@@ -83,7 +83,11 @@ describe("CLI boundary (guard)", () => {
     expect(Object.keys(pkg.dependencies ?? {})).not.toContain("@rdd-toolkit/sandbox");
   });
 
-  it("ships no commands in this Story", () => {
-    expect(builtInCommands).toEqual([]);
+  it("ships exactly the init command", () => {
+    expect(builtInCommands.map((c) => c.name)).toEqual(["init"]);
+  });
+
+  it("never reads standard input", () => {
+    for (const { file, code } of sources()) expect(code, file).not.toMatch(/process\s*\.\s*stdin|\bstdin\b/);
   });
 });

@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RddFailure } from "@rdd-toolkit/core";
-import { run, type CommandContext, type CommandDefinition } from "../src/index.js";
+import { CommandInterrupted, run, type CommandContext, type CommandDefinition } from "../src/index.js";
 import { capture, greetCommand, simple } from "./helpers.js";
 
 let root: string;
@@ -221,5 +221,66 @@ describe("failures and exit codes", () => {
     for (const argv of [["nope"], ["greet"], ["--cwd", path.join(root, "missing"), "greet", "x"]]) {
       expect((await exec(argv)).stdout).toBe("");
     }
+  });
+});
+
+describe("interruption handling (contract)", () => {
+  const spy = (handlesInterruption: boolean, signals: AbortSignal[] = []): CommandDefinition => ({
+    name: "spy",
+    summary: "Spy",
+    description: "Spy.",
+    ...(handlesInterruption ? { handlesInterruption: true } : {}),
+    handler(context) {
+      signals.push(context.signal);
+    },
+  });
+
+  it("always supplies a signal that is not aborted", async () => {
+    const signals: AbortSignal[] = [];
+    await exec(["spy"], [spy(false, signals)]);
+    expect(signals).toHaveLength(1);
+    expect(signals[0]).toBeInstanceOf(AbortSignal);
+    expect(signals[0]?.aborted).toBe(false);
+  });
+
+  it("passes the host's signal to the command", async () => {
+    const signals: AbortSignal[] = [];
+    const io = capture();
+    const controller = new AbortController();
+    await run(["spy"], { commands: [spy(true, signals)], ...io, getVersion: () => "1", base: root, signal: controller.signal });
+    expect(signals[0]).toBe(controller.signal);
+  });
+
+  it("calls the interruption hook only for a command that handles interruption, and before its handler", async () => {
+    const order: string[] = [];
+    const io = capture();
+    const hooked = (handles: boolean): CommandDefinition => ({ ...spy(handles), handler: () => void order.push("handler") });
+    await run(["spy"], { commands: [hooked(false)], ...io, getVersion: () => "1", base: root, onInterruptible: () => void order.push("hook") });
+    expect(order).toEqual(["handler"]);
+    order.length = 0;
+    await run(["spy"], { commands: [hooked(true)], ...io, getVersion: () => "1", base: root, onInterruptible: () => void order.push("hook") });
+    expect(order).toEqual(["hook", "handler"]);
+  });
+
+  it("never calls the hook for help, version or a usage error", async () => {
+    let called = false;
+    for (const argv of [["--help"], ["spy", "--help"], ["--version"], ["spy", "extra"], ["nope"]]) {
+      const io = capture();
+      await run(argv, { commands: [spy(true)], ...io, getVersion: () => "1", base: root, onInterruptible: () => void (called = true) });
+    }
+    expect(called).toBe(false);
+  });
+
+  it("maps CommandInterrupted to stderr 'rdd: error: <message>' and exit code 130", async () => {
+    const command: CommandDefinition = {
+      name: "stop",
+      summary: "Stop",
+      description: "Stop.",
+      handlesInterruption: true,
+      handler() {
+        throw new CommandInterrupted("stopped\nsecond line");
+      },
+    };
+    expect(await exec(["stop"], [command])).toEqual({ code: 130, stdout: "", stderr: "rdd: error: stopped\nsecond line\n" });
   });
 });

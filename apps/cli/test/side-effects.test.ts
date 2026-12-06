@@ -1,4 +1,4 @@
-import { lstatSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { binPath, cleanEnv, exec, fixturePath, tempDir } from "./process-helpers.js";
@@ -59,4 +59,36 @@ describe("side-effect freedom", () => {
     expect(snapshot(work).join("\n")).not.toContain(".rdd");
     expect(snapshot(home).join("\n")).not.toContain(".rdd");
   });
+
+  it("init invocations that must not write leave the project and the home directory unchanged, creating no .rdd", async () => {
+    const env = cleanEnv({ HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: path.join(home, ".config") });
+    const clean = path.join(work, "clean");
+    const conflicting = path.join(work, "conflicting");
+    const invalid = path.join(work, "invalid");
+    for (const dir of [clean, conflicting, invalid]) mkdirSync(dir);
+    writeFileSync(path.join(conflicting, "AGENTS.md"), "user content");
+    mkdirSync(path.join(invalid, ".rdd"));
+    writeFileSync(path.join(invalid, ".rdd", "manifest.json"), "{ nope");
+
+    const before = [snapshot(clean), snapshot(conflicting), snapshot(invalid), snapshot(home)];
+    const runs: Array<[string, string[]]> = [
+      [clean, ["init", "--help"]],
+      [clean, ["init", "--dry-run"]],
+      [clean, ["init", "extra"]],
+      [clean, ["init", "--unknown"]],
+      [clean, ["init", "--agent", "x"]],
+      [clean, ["init", "--dry-run", "--dry-run"]],
+      [conflicting, ["init", "--dry-run"]],
+      [conflicting, ["init"]],
+      [invalid, ["init", "--dry-run"]],
+      [invalid, ["init"]],
+    ];
+    for (const [cwd, args] of runs) await exec(binPath, args, { cwd, env });
+
+    expect([snapshot(clean), snapshot(conflicting), snapshot(invalid), snapshot(home)]).toEqual(before);
+    expect(snapshot(clean).join("\n")).not.toContain(".rdd");
+    expect(snapshot(conflicting).join("\n")).not.toContain(".rdd");
+    expect(snapshot(home)).toEqual([]);
+  });
 });
+

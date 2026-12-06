@@ -1,0 +1,118 @@
+# Project Initialization
+
+Verified current behavior of `rdd init`, the project manifest it writes, and the guarantees it does and does not make. Source: `packages/core/src/initialization/`, `packages/schemas/src/project.ts`, `apps/cli/src/commands/init.ts` and `init-output.ts`. Established by Story `v1/003-project-initialization`. Architecture and test seams are in [technical/project-initialization.md](../technical/project-initialization.md); the CLI contract in [cli.md](cli.md); the methodology it installs in [distributed-methodology.md](../methodology/distributed-methodology.md).
+
+## What the command does
+
+`rdd init [--dry-run]` turns the working directory (global `--cwd`, default the process working directory; it must already exist) into an RDD project. It takes no positional argument and has no agent option. It never overwrites, renames, merges, deletes or repairs existing content, has no force mode, never prompts and never reads standard input.
+
+It creates, when absent:
+- **Resources:** every distributed methodology resource whose kind is `governing` or `template`, at its logical path, byte-for-byte as returned by Core's verified read. The set follows the manifest's kinds, not file names. For methodology `1.0.0` it is `AGENTS.md`, `DEVELOPMENT_METHODOLOGY.md`, `PRODUCT_METHODOLOGY.md` and `TEST_METHODOLOGY.md` (the two templates keep their placeholder text; `PRODUCT_METHODOLOGY.md` has no trailing newline). Resources of kind `skill` are **not** installed: they are agent-specific and belong to the agent integrations of a later Story.
+- **Directories:** `knowledge/`, `knowledge/fundamental/`, `knowledge/ongoing/` and `.rdd/` (the list is `PROJECT_DIRECTORIES` in `@rdd-toolkit/schemas`). `knowledge/` is a planned entry in its own right.
+- **The manifest:** `.rdd/manifest.json` (`PROJECT_MANIFEST_PATH`), written last.
+
+It creates nothing else: no version, Story, registry, test or Sandbox file, no placeholder, no `.rdd/local.json`, and no `.gitignore`. It never reads, writes or detects `.git` or `.gitignore`, and runs no child process, network access or global configuration read.
+
+## Plan, classification and refusal
+
+Every run first builds a complete plan from the actual filesystem and the verified bundled methodology. Each planned entry is exactly one of `create`, `unchanged` or `conflict`; entries are in code-unit path order, so parents precede children.
+
+| Conflict reason | Message text |
+|---|---|
+| a file with different content (including an empty file) at a resource path | `a file with different content exists` |
+| a symbolic link at a planned path, whatever it points to | `a symbolic link exists` |
+| the wrong type (a directory at a file path, a non-directory at a directory path) | `a directory or other non-file exists where a file is planned` / `a file or other non-directory exists where a directory is planned` |
+| a name differing only by letter case (on any volume, even when the exact name also exists) | `an entry differing only by letter case exists: "<name>"` |
+| an entry that cannot be examined | `cannot be examined (<code>)` |
+
+- A real directory at a planned directory path is `unchanged`, and its other contents are never read or touched. An identical file is `unchanged` and is never rewritten.
+- A conflict at a directory is reported once; planned paths beneath it are omitted.
+- Only the planned paths are examined. The only listings are one non-recursive listing of names in the project root, `knowledge/` and `.rdd/` (each only when it exists), used to find case-only variants. If the filesystem contradicts a listing (an entry appeared after it was made, as in a concurrent run), the directory is listed once more and the entry is classified by what it is.
+- Any conflict refuses the whole run: nothing is created, not even non-conflicting entries. The user resolves the conflict (for example by moving a file) and runs again.
+
+## Existing manifest
+
+Before planning, `.rdd/manifest.json` is examined without following links:
+- **Valid manifest:** the project is already initialized. Nothing else is examined or changed (the bundled methodology is not even read), exit 0, even if the recorded methodology version differs or managed files were since edited or deleted. The output says that `rdd init` does not update or verify an initialized project.
+- **No manifest** (including a `.rdd` that is missing, a link or a file, or a case-only variant such as `.rdd/Manifest.json`, which is never read): the plan decides. A run interrupted before the manifest was written, or a manual copy of identical resources, is completed by running again and converges to the same result as a clean run.
+- **The manifest path exists but is invalid:** an operational failure `existing project manifest ".rdd/manifest.json" is invalid: <reason>; nothing was changed`, for a real run and a preview. Reasons: `it is not a regular file` (a directory or a link), `it cannot be read (<code>)`, `it cannot be examined (<code>)`, `it is larger than 1 MiB`, `it is not valid UTF-8 text`, or the parser's reason (not valid JSON, an unknown field, a wrong type, an unsupported format version, and so on).
+
+## Preview
+
+`--dry-run` builds the same plan, writes the plan to stdout and writes nothing (no file, directory or temporary file). It exits 0 when the real run would be accepted and 1, with the refusal on stderr, when it would be refused. A successful preview describes planning and conflict classification for the state at that moment. It does not predict that writes will succeed (a read-only root previews cleanly and the real run fails), and the real run always plans again.
+
+## Output
+
+All output is plain text, deterministic for identical state, with project-relative `/` paths (a directory ends in `/`). The canonical project root is the one absolute path printed, once, in the stdout header `Project root: <root>`, exactly as resolved; it is never written to any file, and failures after the root is resolved print relative paths only. Failures that resolve the root itself keep the working-directory messages of [cli.md](cli.md).
+
+| Outcome | stdout | stderr | Exit |
+|---|---|---|---|
+| Initialized | `Project root:`, `Created:` list, `Unchanged:` list (each omitted when empty), `Initialized with methodology <v>: <n> created, <n> unchanged.` | warning lines only if a temporary file remains | 0 |
+| Already initialized | `Project root:` and `Already initialized with methodology <v>. Nothing was changed: rdd init does not update or verify an initialized project.` | — | 0 |
+| Preview | `Project root:`, `Plan:` with one line per entry (`create`, `unchanged` or `conflict` plus the reason), `Dry run: no changes were made (<n> to create, <n> unchanged, <n> conflict(s)).` | the refusal, when there are conflicts | 0, or 1 with conflicts |
+| Refused (real run) | — | `rdd: error: initialization refused because of <n> conflict(s); nothing was changed`, then one `  <path>: <reason>` line per conflict | 1 |
+| Failed while applying | — | `rdd: error: cannot create "<path>": <reason>`, `Created before the failure:` list (or `Nothing was created.`), a `Temporary files that could not be removed:` block if any, `No manifest was written by this run. Run "rdd init" again after resolving the cause.` | 1 |
+| Interrupted before the commit point | — | `rdd: error: initialization was interrupted`, then the same list forms (heading `Created before the interruption:`) and `No manifest was written by this run. Run "rdd init" again to complete the initialization.` | 130 for SIGINT; termination by SIGTERM for SIGTERM |
+| Other | — | `the bundled methodology cannot be used: <message>`, `the Toolkit version cannot be determined`, the invalid-manifest message above | 1 |
+
+Usage errors (`rdd init extra`, an unknown or repeated option, an empty `--cwd`) exit 2 with the CLI's usage messages. The failure reasons are `permission denied (EACCES)`, `no space left on device (ENOSPC)`, `disk quota exceeded (EDQUOT)`, `read-only file system (EROFS)`, `name too long (ENAMETOOLONG)`, `an entry appeared at this path after planning (EEXIST)`, `a parent directory changed after planning`, `the temporary file changed after it was written`, `the file was created, but its temporary file could not be removed`, and `cannot be created (<code>)` for any other error code.
+
+## Applying the plan, and the commit point
+
+Order: missing directories (parents first), then resource files, then the manifest.
+- Each file is first written completely to a temporary file `.rdd/init-<16 hex>.tmp`, created exclusively, and then published by a hard link to its final name. The final name therefore never holds a partial file, and publication never replaces anything: if the name exists, the link fails and the run fails.
+- Immediately before every directory creation, temporary-file creation, publication and removal, the root and each parent are checked to be real directories (not links). Directories are created one level at a time; a directory that appears at a planned path is accepted only if it is a real directory, and is then reported as unchanged.
+- The temporary files a run created are removed in a `finally` step, only through that run's ownership records and only if each is still the file it created. A file that cannot be removed safely is left in place and reported; nothing else is ever deleted, and nothing created is rolled back.
+- **The commit point is the successful link of the manifest.** Before it, a failure or a handled interruption ends the run with a report that *this run* wrote no manifest (a resource's temporary file that cannot be removed also stops the run). From it on, the result is always success with exit 0, even if a signal arrives or the manifest's temporary file cannot be removed (reported as a warning).
+- Interruption is cooperative: the signal is checked before each directory, each file and each link up to the commit point, and never after it.
+- No data is flushed to disk explicitly.
+
+## Failure and concurrency model
+
+Init protects an honest user working in a directory they control. It uses ordinary filesystem operations, has no transactions and no locks, and is not a defense against a hostile process that can already write to the project.
+
+| Situation | Guaranteed | Not guaranteed |
+|---|---|---|
+| Ordinary interruption of one run (SIGINT, SIGTERM, a handled error, a failed write, a crash of the process) | No resource or manifest is partial under its final name; entries already created stay; no manifest unless every resource was installed or verified; a rerun converges | Durability across an operating-system crash or power loss (an incomplete file under a final name would then be reported as a differing-file conflict); cleanup of temporary files after an uncatchable kill (they are left, never deleted by init); any report from a killed process |
+| Two runs on one directory at once | Neither overwrites or truncates what the other created; each ends in success or a reported failure and reports only entries it created; at most one run creates the manifest; a rerun converges | Locking, a deterministic winner, or the same report from both runs |
+| An entry appearing at a planned path after planning | It is not replaced; the run fails and names the path (an identical file that appears is still a collision) | That the earlier preview still describes the state |
+| A parent replaced, or an installed or unchanged file edited, during or after the run | Planning does not follow links; each parent is re-checked immediately before each mutation; the manifest records the bytes init created or compared | Protection against a swap between that check and the write; detection of any later change to an installed or unchanged file; any statement about the project after the run ends |
+
+The manifest records what init established; it is not a continuing guarantee, and later drift is for validation. The Toolkit is not a security boundary against actors that can already write to the project.
+
+## Project manifest, format version 1
+
+`.rdd/manifest.json` is deterministic text: fixed key order, two-space indentation, sorted entries, a final LF, no timestamps, absolute paths, user, host, environment or random values. A reformatted manifest still parses.
+
+```json
+{
+  "formatVersion": 1,
+  "methodologyVersion": "1.0.0",
+  "toolkitVersion": "0.0.0",
+  "integrations": [],
+  "resources": [
+    { "path": "AGENTS.md", "kind": "template", "size": 13259, "sha256": "<64 lowercase hex>" }
+  ]
+}
+```
+
+| Field | Rule |
+|---|---|
+| `formatVersion` | Integer 1. A larger integer is refused as `unsupported format version <n>`; anything else that is not a positive integer is invalid |
+| `methodologyVersion` | Strict `MAJOR.MINOR.PATCH`, the version of the bundled methodology installed |
+| `toolkitVersion` | Semantic version (optional `-prerelease` and `+build`) of the CLI package that ran init. Recorded only; independent of the methodology version and never used to decide anything |
+| `resources` | The core-installed resources: exactly `path`, `kind` (`governing`, `skill` or `template`), `size`, `sha256` of the installed bytes; sorted by path in code-unit order; `unchanged` resources are recorded like created ones |
+| `integrations` | Selected integrations, each exactly `id` (lowercase kebab-case) and `resources` (same entry form), sorted by `id`. Always `[]` for the shipped CLI |
+
+Validation is strict: unknown fields or wrong types are invalid; no path may be duplicated or differ only by case across `resources` and every integration's resources; no path may be `.rdd` or lie inside `.rdd/`. The parser and serializer are pure functions in `@rdd-toolkit/schemas` (`parseProjectManifest`, `serializeProjectManifest`), shared with later validation and update Stories.
+
+## Integration extension point
+
+Core's `initializeProject` accepts an optional `integrations` list (id, directories, files with kind and bytes). Their entries enter the same plan, preview, classification, refusal, write path and manifest, attributed to the integration's id (`integration` on a plan entry, a record under `integrations` in the manifest), and the core `resources` entries do not change meaning or position. The shipped CLI passes none and exposes no agent option or agent file; `rdd init --agent x` is an unknown-option usage error. A malformed integration (an invalid or duplicate id, a reserved or invalid path, an unplanned parent, a collision with a core path or a case-only clash) is a programming error, thrown before anything is read or written. An already initialized project ignores the list.
+
+## Limitations
+
+- **Hard links are required.** On a filesystem without them (for example FAT or exFAT) the publication fails with a reported reason and nothing partial; there is deliberately no non-exclusive fallback (Product Owner decision).
+- Verified on macOS with Node 24.22.2 only. The case-only-variant rule was also verified by hand on a case-sensitive APFS volume; Linux and Windows are not verified.
+- Skills and other agent-specific files, adoption of an existing RDD project, validation and methodology updates are not provided.
+- No guarantee beyond the model above (operating-system crashes, uncatchable kills, a hostile or racing writer).

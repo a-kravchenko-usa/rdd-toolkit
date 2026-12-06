@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { cleanEnv, packageRoot, tempDir } from "./process-helpers.js";
+import { binPath, cleanEnv, packageRoot, tempDir } from "./process-helpers.js";
 
 // Local installation verification (FR-014): pack the workspaces in the dependency chain, install
 // the tarballs offline into an isolated prefix, and run the installed executable. It asserts
@@ -133,6 +133,44 @@ describe("local installation (offline, isolated prefix)", () => {
     // The exact message proves the installed CLI recognizes the installed Core's failure type;
     // a duplicate Core copy would produce "unexpected internal error" instead.
     expect(result.stderr).toBe(`rdd: error: working directory does not exist: ${JSON.stringify(missing)}\n`);
+  });
+
+  it("initializes a project offline through the installed executable, identically to the repository build (SC-002)", () => {
+    const [installedTarget, repositoryTarget] = [path.join(tmp, "project-installed"), path.join(tmp, "project-repository")];
+    mkdirSync(installedTarget);
+    mkdirSync(repositoryTarget);
+
+    const installed = runInstalled(["--cwd", installedTarget, "init"]);
+    const repository = spawnSync(process.execPath, [binPath, "--cwd", repositoryTarget, "init"], { cwd: tmp, env: isolated, encoding: "utf8" });
+    expect(installed.status).toBe(0);
+    expect(repository.status).toBe(0);
+    expect(installed.stderr).toBe("");
+    expect(repository.stderr).toBe("");
+    // The reports differ only by the project root.
+    expect(installed.stdout.split(installedTarget).join("<root>")).toBe(repository.stdout.split(repositoryTarget).join("<root>"));
+
+    const tree = (root: string): Array<[string, string, string]> => {
+      const out: Array<[string, string, string]> = [];
+      const walk = (dir: string): void => {
+        for (const entry of readdirSync(dir).sort()) {
+          const full = path.join(dir, entry);
+          const relative = path.relative(root, full);
+          if (lstatSync(full).isDirectory()) {
+            out.push([relative, "directory", ""]);
+            walk(full);
+          } else out.push([relative, "file", readFileSync(full).toString("base64")]);
+        }
+      };
+      walk(root);
+      return out;
+    };
+    const installedTree = tree(installedTarget);
+    expect(installedTree.length).toBeGreaterThan(5);
+    expect(installedTree).toEqual(tree(repositoryTarget));
+    expect(installedTree.map(([name]) => name)).toContain(path.join(".rdd", "manifest.json"));
+    // The Toolkit version recorded is the installed package's.
+    const manifest = JSON.parse(readFileSync(path.join(installedTarget, ".rdd", "manifest.json"), "utf8")) as { toolkitVersion: string };
+    expect(manifest.toolkitVersion).toBe(packageVersion);
   });
 
   it("cleans up and leaves the real global npm prefix untouched", () => {

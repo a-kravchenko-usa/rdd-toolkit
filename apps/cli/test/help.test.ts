@@ -45,6 +45,12 @@ Global options:
   -h, --help    Show help and exit
   --version     Show the Toolkit version and exit
   --cwd <path>  Directory to operate on (default: current directory)
+
+Exit codes:
+  0    Success
+  1    Operational failure or unexpected internal error
+  2    Usage error
+  130  Interrupted (SIGINT)
 `;
 
 function registryOf(...names: string[]): CommandRegistry {
@@ -93,6 +99,12 @@ Global options:
   -h, --help    Show help and exit
   --version     Show the Toolkit version and exit
   --cwd <path>  Directory to operate on (default: current directory)
+
+Exit codes:
+  0    Success
+  1    Operational failure or unexpected internal error
+  2    Usage error
+  130  Interrupted (SIGINT)
 `);
   });
 });

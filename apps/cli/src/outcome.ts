@@ -1,4 +1,5 @@
 import { isRddFailure } from "@rdd-toolkit/core";
+import { CommandInterrupted } from "./command.js";
 
 /** The single exit-code contract (a stable interface; changes need Product Owner approval). */
 export const EXIT_CODES = {
@@ -31,6 +32,7 @@ function describeUnknown(value: unknown): string {
  * `commandName` is the command being invoked, when known; it selects the help hint.
  */
 export function describeFailure(error: unknown, commandName?: string): FailureOutput {
+  if (error instanceof CommandInterrupted) return { exitCode: EXIT_CODES.interrupted, stderr: `rdd: error: ${error.message}\n` };
   if (isRddFailure(error)) {
     const message = `rdd: error: ${error.message}\n`;
     if (error.category === "usage") {

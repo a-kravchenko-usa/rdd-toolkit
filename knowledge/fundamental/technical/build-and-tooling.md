@@ -29,7 +29,7 @@ The root `workspaces` list is `apps/*`, `packages/*`, `tests/reporter` and `tool
 ## TypeScript
 
 - `tsconfig.base.json`: target/lib ES2023, `module`/`moduleResolution` NodeNext, `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `verbatimModuleSyntax`, `isolatedModules`, `types: []`.
-- Library workspaces: `tsconfig.json` (noEmit, includes `src` and `test`) and `tsconfig.build.json` (emits declarations to `dist`, includes `src` only, `types: ["node"]`). `tests/reporter`, `tools/methodology`, `apps/cli`, `packages/core` and `packages/methodology` also set `types` to `["node"]` in `tsconfig.json`, because their tests use `node:` modules.
+- Library workspaces: `tsconfig.json` (noEmit, includes `src` and `test`) and `tsconfig.build.json` (emits declarations to `dist`, includes `src` only, `types: ["node"]`). `tests/reporter`, `tools/methodology`, `apps/cli`, `packages/core`, `packages/methodology` and `packages/schemas` also set `types` to `["node"]` in `tsconfig.json`, because their tests use `node:` modules.
 - Sandbox: a single `tsconfig.json` overriding to DOM libs, `ESNext`/`Bundler` resolution, `jsx: react-jsx`, `types: ["vite/client"]`, noEmit.
 
 ## Linting
@@ -46,7 +46,7 @@ One root flat config (`eslint.config.js`): `@eslint/js` recommended plus `typesc
 
 ## Verified behavior
 
-On 2026-12-06 from the repository root, `npm run build`, `lint`, `typecheck` and `npm test` completed successfully. `npm test` executed 655 tests (all passed) and recorded them in `tests/status/TEST-STATUS.md`. A full `npm test` takes about 14 s locally.
+On 2026-12-06 from the repository root, `npm run build`, `lint`, `typecheck` and `npm test` completed successfully. `npm test` executed 887 tests (all passed) and recorded them in `tests/status/TEST-STATUS.md`. A full `npm test` takes about 170 s locally (one measurement, build cached): the process-level tests of `rdd init` (interruption at several points, 30 two-process pairs, pseudo-terminal, installed package) account for most of it.
 
 ## Not present
 

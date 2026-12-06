@@ -12,6 +12,10 @@ export interface RunDependencies {
   getVersion: () => string | Promise<string>;
   /** Directory that relative `--cwd` values resolve against. Defaults to the process working directory. */
   base?: string;
+  /** Becomes the `signal` of the command context. Defaults to a signal that is never aborted. */
+  signal?: AbortSignal;
+  /** Called just before the handler of a command that handles interruption runs, so the host can start routing signals to `signal`. */
+  onInterruptible?: () => void;
 }
 
 /**
@@ -42,12 +46,14 @@ export async function run(argv: readonly string[], dependencies: RunDependencies
           ...(invocation.cwd === undefined ? {} : { requested: invocation.cwd }),
           ...(dependencies.base === undefined ? {} : { base: dependencies.base }),
         });
+        if (invocation.command.handlesInterruption === true) dependencies.onInterruptible?.();
         await invocation.command.handler({
           options: invocation.options,
           arguments: invocation.arguments,
           cwd,
           stdout,
           stderr,
+          signal: dependencies.signal ?? new AbortController().signal,
         });
         return EXIT_CODES.success;
       }

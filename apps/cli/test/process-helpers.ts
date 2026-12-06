@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdtempSync, realpathSync } from "node:fs";
+import { existsSync, mkdtempSync, realpathSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -55,4 +55,27 @@ export function bash(script: string, file: string, args: string[], options: { cw
     stdio: ["ignore", "pipe", "pipe"],
   });
   return finish(child);
+}
+
+export interface Paused {
+  child: ChildProcess;
+  /** Resolves when the fixture announced that it reached the pause point. */
+  reached: Promise<void>;
+}
+
+/** Starts the fixture's paused init on `root`; the handshake file appears when the pause point is reached. */
+export function startPausedInit(root: string, point: string, handshake: string, home: string): Paused {
+  const env = cleanEnv({ HOME: home, USERPROFILE: home, RDD_FIXTURE_PAUSE: point, RDD_FIXTURE_HANDSHAKE: handshake });
+  const child = start(fixturePath, ["--cwd", root, "init-paused"], { env });
+  const reached = new Promise<void>((resolve, reject) => {
+    const started = Date.now();
+    const poll = (): void => {
+      if (existsSync(handshake)) return resolve();
+      if (child.exitCode !== null || child.signalCode !== null) return reject(new Error("the fixture ended before it reached the pause point"));
+      if (Date.now() - started > 20_000) return reject(new Error("the pause point was not reached"));
+      setTimeout(poll, 20);
+    };
+    poll();
+  });
+  return { child, reached };
 }

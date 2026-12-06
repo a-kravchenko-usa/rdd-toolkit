@@ -1,0 +1,89 @@
+import type { MethodologyLocation, ResourceKind } from "@rdd-toolkit/methodology";
+
+/**
+ * An integration selected by the user (an agent adapter, in a later Story). Its directories and
+ * files enter the same plan, preview, conflict rules, write safety and manifest as the core
+ * resources, attributed to its identifier. Paths are project-relative.
+ */
+export interface InitializationIntegration {
+  /** Lowercase kebab-case identifier. */
+  id: string;
+  /** Directories it needs. Every ancestor of one of its paths must be a project directory or one of these. */
+  directories: readonly string[];
+  files: readonly { path: string; kind: ResourceKind; content: Uint8Array }[];
+}
+
+/** What the caller asks for. `root` must be the canonical absolute project root (see `resolveWorkingDirectory`). */
+export interface InitializationRequest {
+  /** Canonical absolute project root. */
+  root: string;
+  /** The Toolkit version recorded in the manifest. Supplied by the caller: Core reads no package.json. */
+  toolkitVersion: string;
+  /** Plan and report only; write nothing. */
+  dryRun?: boolean;
+  /** The integrations the user selected. The shipped CLI passes none. */
+  integrations?: readonly InitializationIntegration[];
+  /** Cooperative interruption: checked before every step up to the manifest's publication, and never after it. */
+  signal?: AbortSignal;
+  /** Where the bundled methodology is read from. Defaults to the bundled copy; tests supply fixtures. */
+  methodology?: MethodologyLocation;
+}
+
+export type ConflictReason = "different-content" | "symbolic" | "wrong-type" | "case-variant" | "cannot-examine";
+
+export interface InitializationConflict {
+  reason: ConflictReason;
+  /** The existing name for `case-variant` (when known); the error code for `cannot-examine`. */
+  detail?: string;
+}
+
+export interface InitializationPlanEntry {
+  /** Project-relative, `/` separators. */
+  path: string;
+  type: "directory" | "file";
+  action: "create" | "unchanged" | "conflict";
+  /** Present only when `action` is `conflict`. */
+  conflict?: InitializationConflict;
+  /** The identifier of the integration that contributes this entry; absent for core entries. */
+  integration?: string;
+}
+
+/** A temporary file this run created and could not safely remove. */
+export interface InitializationLeftover {
+  /** Project-relative path of the temporary file. */
+  path: string;
+  reason: string;
+}
+
+export type InitializationResult =
+  /** A valid manifest exists. Nothing else was examined and nothing was changed. */
+  | { status: "already-initialized"; root: string; methodologyVersion: string }
+  /** A dry run: the plan for the state at that moment. Conflicts, if any, are in the plan. */
+  | { status: "previewed"; root: string; methodologyVersion: string; plan: readonly InitializationPlanEntry[] }
+  /** The plan contains conflicts, so nothing was changed. */
+  | { status: "refused"; root: string; plan: readonly InitializationPlanEntry[] }
+  /**
+   * The manifest was published, so the project is initialized by this run. `created` and
+   * `unchanged` are project-relative paths in path order; a directory ends in `/`. `leftovers` is normally empty.
+   */
+  | {
+      status: "initialized";
+      root: string;
+      methodologyVersion: string;
+      created: readonly string[];
+      unchanged: readonly string[];
+      leftovers: readonly InitializationLeftover[];
+    }
+  /**
+   * The run stopped before publishing the manifest because a step failed. `created` lists what
+   * this run created (nothing is ever deleted or rolled back). This run published no manifest.
+   */
+  | {
+      status: "failed";
+      root: string;
+      failure: { path: string; reason: string };
+      created: readonly string[];
+      leftovers: readonly InitializationLeftover[];
+    }
+  /** The run stopped before publishing the manifest because of the request's signal. This run published no manifest. */
+  | { status: "interrupted"; root: string; created: readonly string[]; leftovers: readonly InitializationLeftover[] };

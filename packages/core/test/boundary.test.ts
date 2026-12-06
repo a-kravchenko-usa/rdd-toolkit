@@ -60,10 +60,47 @@ describe("Core boundary (guard)", () => {
     }
   });
 
-  it("never writes, deletes, renames or links anything in the filesystem", () => {
-    const mutating =
-      /\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdir|mkdirSync|mkdtemp|mkdtempSync|rm|rmSync|rmdir|rmdirSync|unlink|unlinkSync|rename|renameSync|copyFile|copyFileSync|cp|cpSync|symlink|symlinkSync|link|linkSync|truncate|truncateSync|ftruncate|chmod|chown|utimes|futimes|createWriteStream|O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND)\b/;
-    for (const { file, code } of sources()) expect(code, file).not.toMatch(mutating);
+  const PORT = path.join("src", "initialization", "project-file-system.ts");
+  const MUTATING =
+    /\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdir|mkdirSync|mkdtemp|mkdtempSync|rm|rmSync|rmdir|rmdirSync|unlink|unlinkSync|rename|renameSync|copyFile|copyFileSync|cp|cpSync|symlink|symlinkSync|link|linkSync|truncate|truncateSync|ftruncate|chmod|chown|utimes|futimes|createWriteStream|O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND)\b/;
+
+  it("never writes, deletes, renames or links anything in the filesystem, outside the single project port module", () => {
+    for (const { file, code } of sources()) {
+      if (file === PORT) continue;
+      expect(code, file).not.toMatch(MUTATING);
+    }
+  });
+
+  it("allows only the project port module (and the two read modules) to import the filesystem", () => {
+    const allowed = new Set([path.join("src", "methodology.ts"), path.join("src", "working-directory.ts"), PORT]);
+    for (const { file, code } of sources()) {
+      if (allowed.has(file)) continue;
+      for (const module of importedModules(code)) expect(module, `${file} imports ${module}`).not.toMatch(/^(node:)?fs(\/|$)/);
+    }
+  });
+
+  it("lets the project port module mutate only through mkdir, open, link and unlink, exclusively creating", () => {
+    const port = sources().find(({ file }) => file === PORT);
+    expect(port, "the port module exists").toBeDefined();
+    const code = port?.code ?? "";
+    // The narrowed rule (approved 2026-12-06): nothing but non-recursive mkdir, exclusive open, link and unlink of run temporaries.
+    const FORBIDDEN_IN_PORT =
+      /\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdirSync|mkdtemp|mkdtempSync|rm|rmSync|rmdir|rmdirSync|unlinkSync|rename|renameSync|copyFile|copyFileSync|cp|cpSync|symlink|symlinkSync|linkSync|truncate|truncateSync|ftruncate|chmod|chown|utimes|futimes|createWriteStream|O_RDWR|O_TRUNC|O_APPEND|recursive)\b/;
+    expect(code).not.toMatch(FORBIDDEN_IN_PORT);
+    // Every creation is exclusive.
+    for (const line of code.split("\n").filter((l) => /\bO_CREAT\b/.test(l))) expect(line).toMatch(/\bO_EXCL\b/);
+    // Only these filesystem functions are imported, and the write-capable ones are exactly the allowed four.
+    const imported = [...code.matchAll(/import\s*\{([^}]*)\}\s*from\s*["']node:fs\/promises["']/g)].flatMap((m) => (m[1] ?? "").split(",").map((n) => n.trim()));
+    expect(imported.sort()).toEqual(["link", "lstat", "mkdir", "open", "readdir", "unlink"]);
+  });
+
+  it("has no environment, standard input or clock access in the initialization sources", () => {
+    for (const { file, code } of sources()) {
+      if (!file.startsWith(path.join("src", "initialization") + path.sep)) continue;
+      for (const pattern of [/process\s*\.\s*env/, /process\s*\.\s*stdin/, /\bDate\b/]) {
+        expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
+      }
+    }
   });
 
   it("keeps the methodology module free of content decoding, evaluation and package-version reading", () => {

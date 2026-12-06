@@ -3,7 +3,7 @@ import type { CommandDefinition } from "./command.js";
 import { builtInCommands } from "./commands/index.js";
 import { EXIT_CODES, describeFailure } from "./outcome.js";
 import { run } from "./run.js";
-import { readPackageVersion } from "./version.js";
+import { readToolkitVersion } from "./version.js";
 
 export interface MainOptions {
   /** Commands to register. Defaults to the shipped commands; tests and probes supply their own. */
@@ -13,13 +13,39 @@ export interface MainOptions {
 /**
  * Process wiring: runs the CLI against the real argv and standard streams and sets the exit code.
  * Exit codes are set without forcing an exit, so piped output drains completely.
+ *
+ * Signals: a command that does not handle interruption is ended at once by SIGINT (exit 130),
+ * and SIGTERM keeps Node's default. While a command that handles interruption runs, SIGINT and
+ * SIGTERM abort its signal instead, and the exit follows what the command reports: 130 (or
+ * termination by SIGTERM) when it stopped because of the interruption, its own exit code when
+ * it completed or failed anyway. A second signal ends the process at once.
  */
 export async function runMain(options: MainOptions = {}): Promise<void> {
   let outcome: number | undefined;
+  const controller = new AbortController();
+  let received: NodeJS.Signals | undefined;
 
-  process.on("SIGINT", () => {
+  const endAtOnce = (signal: NodeJS.Signals): void => {
+    if (signal === "SIGINT") process.exit(EXIT_CODES.interrupted);
+    process.removeAllListeners("SIGTERM");
+    process.kill(process.pid, "SIGTERM");
+  };
+
+  const defaultInterrupt = (): void => {
     process.exit(EXIT_CODES.interrupted);
-  });
+  };
+  process.on("SIGINT", defaultInterrupt);
+
+  const cooperate = (signal: NodeJS.Signals): void => {
+    if (received !== undefined) return endAtOnce(signal);
+    received = signal;
+    controller.abort();
+  };
+  const startCooperating = (): void => {
+    process.off("SIGINT", defaultInterrupt);
+    process.on("SIGINT", () => cooperate("SIGINT"));
+    process.on("SIGTERM", () => cooperate("SIGTERM"));
+  };
 
   const streamError = (error: NodeJS.ErrnoException): void => {
     if (error.code === "EPIPE") process.exit(outcome ?? EXIT_CODES.success);
@@ -34,11 +60,18 @@ export async function runMain(options: MainOptions = {}): Promise<void> {
       commands: options.commands ?? builtInCommands,
       stdout: { write: (text) => void process.stdout.write(text) },
       stderr: { write: (text) => void process.stderr.write(text) },
-      getVersion: () => readPackageVersion(new URL("../package.json", import.meta.url)),
+      getVersion: () => readToolkitVersion(),
+      signal: controller.signal,
+      onInterruptible: startCooperating,
     });
   } catch (error) {
     process.stderr.write(describeFailure(error).stderr);
     outcome = EXIT_CODES.operational;
   }
   process.exitCode = outcome;
+
+  // The command stopped because of SIGTERM: end "terminated by SIGTERM" once stderr has drained.
+  if (received === "SIGTERM" && outcome === EXIT_CODES.interrupted) {
+    process.stderr.write("", () => endAtOnce("SIGTERM"));
+  }
 }

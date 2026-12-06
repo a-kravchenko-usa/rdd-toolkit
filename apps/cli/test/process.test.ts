@@ -24,7 +24,7 @@ describe("shipped executable (bin/rdd.js): built-in behavior", () => {
     expect(long.code).toBe(0);
     expect(long.stderr).toBe("");
     expect(long.stdout).toContain("Usage: rdd [options] <command> [command options]");
-    expect(long.stdout).toContain("No commands are available.");
+    expect(long.stdout).toContain("init  Initialize an RDD project in the working directory");
     expect(long.stdout).toContain("130  Interrupted (SIGINT)");
     expect(await cli(["-h"])).toEqual(long);
     expect(await cli([])).toEqual(long);
@@ -168,3 +168,63 @@ describe("a deleted working directory", () => {
     }
   });
 });
+
+describe("interruption handling through the process (fixture commands)", () => {
+  async function launch(args: string[]): Promise<{ child: ReturnType<typeof start>; done: Promise<Finished>; output: () => string; ready: () => Promise<void> }> {
+    const child = start(fixturePath, args, { cwd: tmp });
+    // Collect the complete output from the start, so nothing read while waiting is lost.
+    const done = finish(child);
+    let seen = "";
+    child.stdout?.on("data", (d: Buffer | string) => (seen += d.toString()));
+    const ready = async (): Promise<void> => {
+      for (let i = 0; i < 500 && !seen.includes("ready\n"); i++) await new Promise((r) => setTimeout(r, 20));
+      expect(seen).toContain("ready\n");
+    };
+    return { child, done, output: () => seen, ready };
+  }
+
+  it("a command that does not handle interruption is still ended at once: SIGINT gives 130, SIGTERM ends by SIGTERM", async () => {
+    for (const [signal, expected] of [["SIGINT", { code: 130, signal: null }], ["SIGTERM", { code: null, signal: "SIGTERM" }]] as const) {
+      const { child, done, ready } = await launch(["wait"]);
+      await ready();
+      child.kill(signal);
+      expect(await done).toMatchObject(expected);
+    }
+  });
+
+  it("a command that stops because of the signal reports it: SIGINT gives 130, SIGTERM ends by SIGTERM after the report", async () => {
+    const sigint = await launch(["coop-stop"]);
+    await sigint.ready();
+    sigint.child.kill("SIGINT");
+    expect(await sigint.done).toEqual({ code: 130, signal: null, stdout: "ready\n", stderr: "rdd: error: stopped by the signal\n" });
+
+    const sigterm = await launch(["coop-stop"]);
+    await sigterm.ready();
+    sigterm.child.kill("SIGTERM");
+    expect(await sigterm.done).toEqual({ code: null, signal: "SIGTERM", stdout: "ready\n", stderr: "rdd: error: stopped by the signal\n" });
+  });
+
+  it("a command that completes despite the signal keeps its own outcome: exit 0, for both signals", async () => {
+    for (const signal of ["SIGINT", "SIGTERM"] as const) {
+      const { child, done, ready } = await launch(["coop-finish"]);
+      await ready();
+      child.kill(signal);
+      expect(await done).toEqual({ code: 0, signal: null, stdout: "ready\ndone\n", stderr: "" });
+    }
+  });
+
+  it("a second SIGINT while the command is finishing ends the process at once with 130", async () => {
+    const { child, done, output, ready } = await launch(["coop-slow"]);
+    await ready();
+    child.kill("SIGINT");
+    for (let i = 0; i < 500 && !output().includes("cleaning"); i++) await new Promise((r) => setTimeout(r, 20));
+    expect(output()).toContain("cleaning");
+    child.kill("SIGINT");
+    expect(await done).toMatchObject({ code: 130, signal: null });
+  });
+
+  it("a command that handles interruption but is never signalled runs normally", async () => {
+    expect(await fixture(["coop-ready"])).toEqual({ code: 0, signal: null, stdout: "aborted=false\n", stderr: "" });
+  });
+});
+

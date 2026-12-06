@@ -1,14 +1,14 @@
 # RDD CLI
 
-Verified current behavior of the `rdd` command-line interface and the shared Core primitives it uses. Source: `apps/cli/src/`, `packages/core/src/`. Established by Story `v1/001-cli-foundation`.
+Verified current behavior of the `rdd` command-line interface and the shared Core primitives it uses. Source: `apps/cli/src/`, `packages/core/src/`. Established by Story `v1/001-cli-foundation`; the `init` command, command-help exit codes and interruption handling by Story `v1/003-project-initialization`.
 
-The CLI currently ships **no product commands**. It provides the executable, `--help`, `--version`, command registration, the error and exit-code contract, and working-directory resolution. Initialization, adoption, validation, methodology updates, agent integrations and Studio do not exist yet.
+The CLI ships **one product command**, `init` (see [project-initialization.md](project-initialization.md) for its full contract). Besides it, the CLI provides the executable, `--help`, `--version`, command registration, the error and exit-code contract, working-directory resolution and interruption handling. Adoption, validation, methodology updates, agent integrations and Studio do not exist yet.
 
 ## Executable
 
 - The executable is `rdd`, declared by `@rdd-toolkit/cli` and implemented by `apps/cli/bin/rdd.js`. That shim imports the built `dist/main.js` and runs `runMain()`. Invocation through a symbolic link works.
-- The version printed is the `version` field of the CLI package's own `package.json`, read only when `--version` is requested. It is currently `0.0.0`.
-- Output is plain English text. There are no ANSI escape sequences, no prompts, and no behavior that depends on whether output is a terminal.
+- The version printed is the `version` field of the CLI package's own `package.json`, read only when `--version` is requested or when `init` needs to record it (`readToolkitVersion`). It is currently `0.0.0`.
+- Output is plain English text. There are no ANSI escape sequences, no prompts, and no behavior that depends on whether output is a terminal (verified for `init` with a pseudo-terminal). Standard input is never read.
 - Help, version and command results go to stdout; errors go to stderr.
 
 ## Global options and precedence
@@ -42,7 +42,7 @@ Global help (`rdd`, `rdd --help`, `rdd -h`) has these sections:
 1. The usage line `Usage: rdd [options] <command> [command options]`.
 2. The description `Reconciliation-Driven Development toolkit.`
 3. `Options:` lists the global options.
-4. `Commands:` lists commands sorted by name with their summaries, or `No commands are available.` when none are registered.
+4. `Commands:` lists commands sorted by name with their summaries (currently `init`), or `No commands are available.` when none are registered.
 5. A line pointing to `rdd <command> --help`.
 6. `Exit codes:` lists the exit-code table.
 
@@ -52,25 +52,27 @@ Command help has these sections:
 2. The description.
 3. `Arguments:` and `Options:`, when present.
 4. `Global options:`.
+5. `Exit codes:` (the same table as global help).
 
 Columns are padded to the longest entry. There is no wrapping and no terminal-width dependence.
 
 ## Errors and exit codes
 
-The exit codes form a stable contract: changing them requires Product Owner approval. They are defined once in `EXIT_CODES` (`apps/cli/src/outcome.ts`), which is also used to render help.
+The exit codes form a stable contract: changing them requires Product Owner approval. They are defined once in `EXIT_CODES` (`apps/cli/src/outcome.ts`), which is also used to render help. No exit code was added for `init`.
 
 | Outcome | Exit code | stderr |
 |---|---|---|
 | Success | 0 | — |
-| Operational failure (`RddFailure` category `operational`) | 1 | `rdd: error: <message>` |
+| Operational failure (`RddFailure` category `operational`) | 1 | `rdd: error: <message>` (the message may span several lines) |
 | Unexpected internal error (anything else thrown or rejected) | 1 | `rdd: error: unexpected internal error: <first line of message>` |
 | Usage error (`RddFailure` category `usage`, including every argument error) | 2 | `rdd: error: <message>` then `Run "rdd --help" for usage.`, or `Run "rdd <command> --help" for usage.` once the command is known |
-| Interrupted by SIGINT | 130 | — |
+| Interrupted: SIGINT ending a command that does not handle interruption, or `CommandInterrupted` thrown by one that does | 130 | for `CommandInterrupted`: `rdd: error: <message>`; otherwise none |
 
 - Stack traces are never printed.
 - User-supplied values in messages are rendered with `JSON.stringify`.
 - If the reader of stdout closes early (EPIPE), the process ends silently, keeping the outcome's exit code, or 0 when no outcome exists yet.
 - Exit codes are set without forcing an exit, so piped output drains.
+- A warning line has the form `rdd: warning: <text>`; only `init` uses it (for a temporary file that could not be removed after a successful initialization).
 
 Argument-error messages:
 
@@ -101,19 +103,21 @@ Resolution never searches ancestor directories, never reads project markers such
 
 ## Command registration (for Toolkit developers)
 
-- Shipped commands are listed in `builtInCommands` (`apps/cli/src/commands/index.ts`), which is the single registration point. It is currently empty.
+- Shipped commands are listed in `builtInCommands` (`apps/cli/src/commands/index.ts`), which is the single registration point. It currently holds `createInitCommand()`.
 - A command definition declares:
   - `name`
   - a one-line `summary`
   - `description`
   - `options`: each `{ name, type: "string" | "boolean", description, valueName? }`
   - `arguments`: each `{ name, description, required? }`
+  - `handlesInterruption?` (see Interruption below)
   - `handler(context)`, which may be async
 - The handler receives:
   - the parsed `options`
   - the named `arguments`
   - the resolved `cwd`
   - `stdout` and `stderr` channels, each with `write(text)`
+  - `signal`: an `AbortSignal`, aborted only when the host aborts it (see Interruption)
 - `CommandRegistry.register()` throws `CommandRegistrationError` and leaves the registry unchanged for:
   - a command or option name that is not lowercase kebab-case
   - the reserved command names `help` and `version`
@@ -123,7 +127,20 @@ Resolution never searches ancestor directories, never reads project markers such
   - a missing handler
   - a required argument after an optional one
 - Command names are a single segment. Nested command groups do not exist.
-- Tests and probes can call `run(argv, dependencies)` in-process, or `runMain({ commands })` as a process, with their own commands.
+- `run(argv, dependencies)` accepts optional `signal` (becomes the context's `signal`; default a signal never aborted) and `onInterruptible` (called just before the handler of a command with `handlesInterruption`, never for help, version or usage errors).
+- Tests and probes can call `run(argv, dependencies)` in-process, or `runMain({ commands })` as a process, with their own commands. `createInitCommand({ initialize?, getToolkitVersion? })` lets them supply a different initialization operation (for example one reading a fixture methodology).
+
+## Interruption
+
+- A command without `handlesInterruption` behaves as before: SIGINT ends the process at once with exit code 130, and SIGTERM keeps Node's default (termination by the signal).
+- A command with `handlesInterruption` (only `init`) is run with SIGINT and SIGTERM routed to its `signal` instead. It decides what happened:
+  - If it stopped because of the interruption it throws `CommandInterrupted(message)`. The CLI prints `rdd: error: <message>` and exits 130; for SIGTERM the process ends terminated by SIGTERM, after stderr has drained.
+  - If it completed or failed for another reason, its own exit code stands (0 or 1), even though a signal arrived.
+- A second signal while the command is finishing ends the process at once (130, or termination by SIGTERM). A process ended this way, or killed, reports nothing.
+
+## `rdd init`
+
+`rdd init [--dry-run]` initializes the working directory as an RDD project, or previews doing so. It is the only command that writes, and the only place the CLI exposes the `Project root:` line and the `rdd: warning:` form. Its behavior, output, failure model and manifest are in [project-initialization.md](project-initialization.md). The CLI part (`apps/cli/src/commands/init.ts`, `init-output.ts`) only parses, calls Core's `initializeProject` and formats the structured result; it contains no `.rdd` or manifest-file literal.
 
 ## Boundaries
 
@@ -134,18 +151,22 @@ These boundaries are enforced by guard tests (see [test-infrastructure.md](../te
   - no dependency on the CLI
   - no network, child-process or version-control imports
   - runtime dependencies limited to `@rdd-toolkit/*`
+  - filesystem writes only in one module, `src/initialization/project-file-system.ts`, under the narrowed rule in [technical/project-initialization.md](../technical/project-initialization.md)
+  - no environment, standard-input or clock access in the initialization sources
 - **CLI:**
   - imports Core only through `@rdd-toolkit/core`
   - no network, child-process, version-control or `readline` imports
-  - no `isTTY` checks and no ANSI sequences
+  - no `isTTY` checks, no ANSI sequences and no reading of standard input
+  - writes nothing itself, and names no `.rdd` or manifest-file literal
+  - ships exactly the `init` command
   - runtime dependencies limited to `@rdd-toolkit/*`
-- **Both:** running the CLI writes no files, creates no `.rdd/`, reads no user or global configuration, and accesses no network.
+- **Both:** the CLI creates no `.rdd/` and writes no file except through a real (non-preview) `rdd init` that is accepted. `--help`, `--version`, usage errors, unknown commands, `rdd init --dry-run`, a refused `rdd init` and an `rdd init` on an already initialized or invalid-manifest project change nothing. The CLI reads no user or global configuration and accesses no network.
 
 ## Local installation
 
-The CLI and its workspace dependency chain (`cli`, `agents`, `core`, `schemas`, `methodology`) can be packed and installed offline into an isolated prefix. After that install, `rdd` resolves on that prefix's `PATH`. This is verified automatically (see test-infrastructure.md). The final npm package name and distribution packaging are not established.
+The CLI and its workspace dependency chain (`cli`, `agents`, `core`, `schemas`, `methodology`) can be packed and installed offline into an isolated prefix. After that install, `rdd` resolves on that prefix's `PATH`, and `rdd init` in an empty directory produces exactly the tree, bytes and manifest that the repository build produces. This is verified automatically (see test-infrastructure.md). The final npm package name and distribution packaging are not established.
 
 ## Known limitations
 
 - Verified only on macOS with Node 24.22.2, although the declared engines are `^20.19.0 || >=22.12.0`.
-- If the CLI's own `package.json` cannot be read, `rdd --version` reports `unexpected internal error` with Node's message, which includes that file's absolute path. This is tracked in the `v1` Issues registry as Q-001.
+- If the CLI's own `package.json` cannot be read, `rdd --version` reports `unexpected internal error` with Node's message, which includes that file's absolute path. This is tracked in the `v1` Issues registry as Q-001. `rdd init` does not share it: it reports the fixed message `the Toolkit version cannot be determined`.

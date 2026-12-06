@@ -67,5 +67,6 @@ export function renderCommandHelp(command: CommandDefinition): string {
     lines.push("", "Options:", ...table(options.map((o) => ({ term: optionTerm(o), description: o.description }))));
   }
   lines.push("", "Global options:", ...table(GLOBAL_OPTION_ROWS));
+  lines.push("", "Exit codes:", ...table(EXIT_CODE_ROWS));
   return `${lines.join("\n")}\n`;
 }

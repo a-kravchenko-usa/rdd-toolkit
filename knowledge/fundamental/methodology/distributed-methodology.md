@@ -49,7 +49,7 @@ Core is the only runtime reader of the distributed copy. Its public API is exact
 - `listMethodologyResources()`: `{ path, kind, size, sha256 }` for each resource, sorted by path.
 - `readMethodologyResource(logicalPath)`: the exact bytes, verified.
 
-There is no write, delete or update operation, and no code interprets content. The CLI imports nothing from the methodology package; `rdd --version` reports the Toolkit version, not the methodology version.
+There is no write, delete or update operation, and no code interprets content. The CLI imports nothing from the methodology package; `rdd --version` reports the Toolkit version, not the methodology version. Project initialization (`initializeProject`, see [project-initialization.md](../product/project-initialization.md)) is a separate Core operation that uses these three functions to read the version and the resources it installs into a project; it adds nothing to the methodology API.
 
 `readMethodologyResource` checks in this order: (1) the path's syntax, with no filesystem access; (2) the manifest; (3) membership of the exact (case-sensitive) path in the manifest; (4) the resource: `lstat` (missing, symbolic link or non-regular file), a `realpath` containment check (a link in an intermediate directory is refused), the manifest size, a read with `O_NOFOLLOW`, then the SHA-256. Unverified content is never returned and nothing is repaired.
 
@@ -76,7 +76,7 @@ Permanent, run by `npm test`:
 
 - `tools/methodology/test/distributed-copy.test.ts`: the real distributed copy passes the integrity check with its ledger (every file listed and matching, valid kinds, the ledger records the manifest's version with the current resource-set identity), is served consistently by Core, and every stored file is inert. It names no version, path, count or content, so it needs no change when a new version is approved.
 - `tools/methodology/test/accepted-version.test.ts`: the ledger records `1.0.0` with the accepted identity above. Ledger entries are never removed or changed, so this stays true for every later version.
-- Guard tests: the methodology package imports only `node:path`, `node:url` and `node:crypto`; Core never writes and does not decode or evaluate content; the CLI does not import the methodology package or mention its manifest; the tools read no package version, date, environment, child process or version-control data; no runtime source names a development-copy file; no script or task invokes the tools; `.gitattributes` holds the `-text` rules.
+- Guard tests: the methodology package imports only `node:path`, `node:url` and `node:crypto`; the methodology access in Core never writes (only the single project port module of the initialization code may, see [technical/project-initialization.md](../technical/project-initialization.md)) and does not decode or evaluate content; the CLI does not import the methodology package or mention its manifest; the tools read no package version, date, environment, child process or version-control data; no runtime source names a development-copy file; no script or task invokes the tools; `.gitattributes` holds the `-text` rules.
 - `tools/methodology/test/packaged-install.test.ts`: packs `packages/methodology`, `packages/schemas` and `packages/core`, installs them offline into an isolated prefix (path with a space and non-ASCII characters), reads the whole distribution through the installed Core, checks bytes equal the repository's copy and verify against the manifest, checks the tarball holds only `package.json`, `dist/**`, `manifest.json` and `resources/**` (no ledger, tests or fixtures), and that the global npm prefix is untouched.
 
 The development copy is **not** compared by any gate; changing it never requires, triggers or fails anything about the distributed copy.
@@ -93,4 +93,4 @@ One-time manual checks, recorded in `tests/status/TEST-STATUS-by-hand.md`: the r
 
 - Verified on macOS with Node 24.22.2 only; Windows is deferred.
 - The tools' comparison layout (root `AGENTS.md`, root `*_METHODOLOGY.md`, `.claude/skills/`) is development-only and would need extending if a methodology resource is added elsewhere; files outside it are counted, not hidden.
-- No command installs the resources into a user's project, adapts them for an agent, or updates a project's methodology; those belong to later Stories.
+- `rdd init` installs the `governing` and `template` resources into a user's project and records them in the project manifest. No command installs the `skill` resources, adapts anything for an agent, adopts an existing project or updates a project's methodology; those belong to later Stories.

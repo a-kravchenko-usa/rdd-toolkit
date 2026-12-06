@@ -9,3 +9,8 @@ export function readPackageVersion(location: URL | string): string {
   }
   return version;
 }
+
+/** The Toolkit version: the `version` field of this package's own package.json, read on demand. */
+export function readToolkitVersion(): string {
+  return readPackageVersion(new URL("../package.json", import.meta.url));
+}

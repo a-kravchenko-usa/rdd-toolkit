@@ -32,6 +32,11 @@ export interface CommandContext {
   readonly cwd: string;
   readonly stdout: OutputChannel;
   readonly stderr: OutputChannel;
+  /**
+   * Aborted when the process receives an interruption signal and the command asked to handle it
+   * (`handlesInterruption`). For every other command it is never aborted.
+   */
+  readonly signal: AbortSignal;
 }
 
 export interface CommandDefinition {
@@ -41,7 +46,25 @@ export interface CommandDefinition {
   description: string;
   options?: readonly OptionDefinition[];
   arguments?: readonly ArgumentDefinition[];
+  /**
+   * True when the command stops cleanly on an interruption signal instead of being ended at
+   * once. Such a command decides what happened and reports it truthfully: it throws
+   * {@link CommandInterrupted} when it stopped because of the interruption, and otherwise
+   * finishes as usual (a signal that arrives after its work is complete changes nothing).
+   */
+  handlesInterruption?: boolean;
   handler(context: CommandContext): void | Promise<void>;
+}
+
+/**
+ * Thrown by a command that stopped because of an interruption signal. The message is printed
+ * to stderr as `rdd: error: <message>` and the exit code is 130.
+ */
+export class CommandInterrupted extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CommandInterrupted";
+  }
 }
 
 /** Thrown for an invalid definition. This is a programming error, never a user error. */

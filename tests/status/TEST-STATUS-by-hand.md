@@ -33,3 +33,23 @@ Executed 2026-12-06T00:01:17-06:00 on macOS, Node v24.22.2, base commit `30f63b1
 
 The checksum is the SHA-256 of the sorted lines of per-file SHA-256 values (`shasum -a 256`). No build, lint, typecheck, test or packing step created or changed the distributed resources, the manifest or the methodology version.
 
+
+## Story 003, project initialization: manual checks M-1 and M-2
+
+Executed 2026-12-06 (between about 09:50 and 10:00, UTC-06:00) on macOS 27.2.1 (Darwin), Node v24.22.2, base commit `6e56705764a64159ae063a6da349d1a808dfd1fc` with uncommitted changes (the Story 003 work in progress). The built executable `apps/cli/bin/rdd.js` was run in isolated temporary locations only; nothing inside the repository was touched.
+
+| ID | Check | Command | Outcome |
+|---|---|---|---|
+| M-2 | The set installed for methodology `1.0.0`, and byte fidelity of the smallest resource | `rdd --cwd <empty temporary directory> init`, then a listing and the last byte of `PRODUCT_METHODOLOGY.md` | **Observed**: exit 0, 9 created: `.rdd/`, `.rdd/manifest.json`, `AGENTS.md`, `DEVELOPMENT_METHODOLOGY.md`, `PRODUCT_METHODOLOGY.md`, `TEST_METHODOLOGY.md`, `knowledge/`, `knowledge/fundamental/`, `knowledge/ongoing/`. No other entry. `PRODUCT_METHODOLOGY.md` is 21 bytes and its last byte is `y` (no trailing newline). |
+| M-1a | A case-sensitive volume exists for the check | `hdiutil create -size 20m -fs "Case-sensitive APFS" -volname rddcs -type SPARSE <image in the session scratchpad>`, then `hdiutil attach -nobrowse`; `diskutil info` | **Done**: file system personality `Case-sensitive APFS`, mounted at `/Volumes/rddcs` without administrator rights |
+| M-1b | The case-variant cases on that volume (AC-006, AC-017) | `rdd --cwd <directory> init --dry-run` and `rdd --cwd <directory> init` for each directory below | **Passed**: every case gave the same outcome as on the case-insensitive host volume. Dry run and real run both reported one conflict and exit 1; the real run changed nothing (the directory held only the planted entries). |
+| | a variant of a resource name (`agents.md`) | | conflict at `AGENTS.md`: `an entry differing only by letter case exists: "agents.md"` |
+| | a variant of `knowledge` (`Knowledge`) | | conflict at `knowledge/`, name `"Knowledge"` |
+| | a variant of `.rdd` (`.RDD`) | | conflict at `.rdd/`, name `".RDD"` |
+| | a variant inside `knowledge/` (`knowledge/Fundamental`) | | conflict at `knowledge/fundamental/`, name `"Fundamental"` |
+| | a variant of the manifest name (`.rdd/Manifest.json`, content `{}`) | | conflict at `.rdd/manifest.json`, name `"Manifest.json"`; it was neither read as a manifest nor treated as already initialized |
+| | `AGENTS.md` (identical to the bundled one) and `agents.md` both present (possible only on a case-sensitive volume) | | conflict at `AGENTS.md`: variant `"agents.md"`, even though the exact name exists |
+| | a clean directory on the same volume | | initialized normally: 9 created, 0 unchanged |
+| M-1c | Cleanup | `hdiutil detach /Volumes/rddcs`, then removal of the image file | **Done**: the volume is no longer mounted and the image file no longer exists |
+
+Limits: M-1 used the case-sensitive APFS volume of this macOS version only. Linux and Windows are not verified. The simulated case-sensitive port test remains the automated evidence for the same rule.

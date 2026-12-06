@@ -8,7 +8,19 @@ The PO maintains [`PRODUCT_METHODOLOGY.md`](PRODUCT_METHODOLOGY.md) as a product
 
 ## 2. Project Identity
 
-Define the project identity, purpose, intended users, deliverables and scope here with Product Owner approval. Until established, do not infer product requirements or technology choices. Load approved domain knowledge from Fundamental.
+RDD Toolkit is an open-source developer toolkit for Reconciliation-Driven Development (RDD), designed for individual developers and teams building software with AI agents.
+
+The product consists of:
+
+- **RDD CLI** — a command-line interface for initializing, adopting, validating and updating RDD projects.
+- **RDD Studio** — a local, browser-based visual environment for navigating project knowledge and interacting with AI agents.
+- **RDD Core** — shared internal functionality powering CLI and Studio.
+- **RDD Methodology** — independently versioned methodology resources distributed with the Toolkit.
+- **AI Agent Integrations** — adapters for supported locally installed AI agents.
+
+The product aims to simplify AI-driven software development, reduce cognitive load and maintain structured, reliable project knowledge throughout the development lifecycle.
+
+RDD Toolkit is distributed under the MIT license. Its primary supported platform is macOS. English is the official product language.
 
 ## 3. Knowledge Architecture
 
@@ -39,7 +51,20 @@ Version lifecycle commands automate Knowledge organization, not strategic produc
 
 ## 6. Global Project Invariants
 
-Record project-specific mandatory invariants here with Product Owner approval. Keep detailed contracts in Fundamental and procedural obligations in Product Methodology. Apply applicable security, privacy, accessibility, legal, data integrity and quality requirements; do not invent domain-specific policies. An unconfigured invariant is not permission to disregard mandatory requirements.
+- **Local-first:** The product operates on the local filesystem without requiring cloud services, databases, user accounts or remote infrastructure.
+- **Version control independence:** The product must not detect, depend on, integrate with or execute operations against Git or any other version control system.
+- **Methodology authority:** RDD workflow rules remain defined by the methodology. Application code must not duplicate or independently enforce methodological reasoning or workflow governance.
+- **Filesystem truth:** The product must reflect actual project state. Missing, incomplete or invalid artifacts must never be silently fabricated, repaired or represented as completed.
+- **Knowledge integrity:** User knowledge, customizations and historical snapshots must not be silently overwritten, deleted or modified.
+- **Independent versioning:** Toolkit and methodology versions remain independent. Methodology updates require explicit user authorization.
+- **Agent independence:** AI integrations use supported locally installed agents and their existing authentication. The product must not manage AI credentials or replace native agent interaction.
+- **Shared Core:** CLI and Studio must use shared Core functionality rather than duplicate business logic.
+- **Project isolation:** Each Studio instance operates within a single local project. File access through Studio must remain within the project boundary. The integrated terminal retains normal local shell permissions.
+- **Sandbox isolation:** Experimental prototypes must remain isolated from production components. Production packages must not depend on Sandbox.
+- **Distribution integrity:** The Toolkit must be distributed as a self-contained npm package containing CLI, Studio, methodology resources and supported agent integrations.
+- **Open-source accessibility:** The product must remain free to use and distributed under the MIT license.
+- **Sandbox root:** `apps/sandbox/` is the designated
+  isolated Sandbox root for this project.
 
 ## 7. Quality & Product Governance
 

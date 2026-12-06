@@ -103,6 +103,71 @@ Read the installed RDD methodology and inspect the actual repository. Establish 
 
 **Expected outcome and acceptance gate:** Fundamental accurately describes current state; future vision remains clearly separate.
 
+### Step 04a — Establish Test Infrastructure
+
+**Actor:** AI Agent
+
+**Prerequisites:**
+- Step 04 is completed.
+- Project Identity and Global Project Invariants are established in `AGENTS.md`.
+- `TEST_METHODOLOGY.md` is installed.
+- The initial workspace scaffold and existing baseline tests are operational.
+
+**Objective:**
+
+Establish the minimum functional testing infrastructure required by the RDD Test Methodology before starting product development.
+
+**Actions:**
+
+1. Read `TEST_METHODOLOGY.md` in full and inspect the existing workspace structure, test runners, test commands, and baseline tests.
+2. Identify gaps between the existing testing infrastructure and the mandatory requirements of the Test Methodology.
+3. Establish `tests/README.md` as the authoritative entry point for project-specific testing infrastructure, documenting:
+   - Test runners and test discovery rules.
+   - Test locations and execution commands.
+   - Workspace dependency and affected-scope selection.
+   - Applicable Onion verification procedures.
+   - Automated test result reporting.
+4. Implement the automated test reporting mechanism in accordance with Section 8 of `TEST_METHODOLOGY.md`. The mechanism must support:
+   - Stable, repository-wide test identities.
+   - Actual execution outcomes.
+   - Execution timestamps with timezone information.
+   - Tested Git revision and uncommitted working-tree state.
+   - Preservation of previous results for tests not executed during the current run.
+   - Accurate recording of failed attempts and reruns.
+   - Deterministic, Git-merge-friendly report generation.
+5. Establish the `tests/status/` directory and automatically generate `tests/status/TEST-STATUS.md` by executing the existing tests.
+6. Verify that the reporting mechanism correctly handles successful executions, failures, partial test runs, and repeated executions using isolated test fixtures.
+7. Reconcile the relevant Fundamental Knowledge to reflect the newly established testing infrastructure.
+
+**Constraints:**
+
+- Do not modify the RDD Test Methodology to accommodate implementation limitations.
+- Do not manually fabricate or populate automated test execution results.
+- Do not introduce product functionality.
+- Do not introduce Git dependencies into the distributed RDD Toolkit. Git usage within the Toolkit's own development and testing infrastructure is permitted.
+- Do not introduce unnecessary testing frameworks, infrastructure, or speculative automation.
+- Do not create specialized test reports before corresponding execution evidence exists.
+- Do not register a version or Story.
+- Do not commit changes automatically.
+- Escalate material ambiguities or requirements that cannot be satisfied within the current bootstrap scope to the Product Owner.
+
+**Expected Outcome:**
+
+The repository has a documented, operational testing infrastructure that supports the applicable requirements of the RDD Test Methodology and automatically records actual test execution results.
+
+**Acceptance Gate:**
+
+- [ ] `tests/README.md` accurately describes the implemented testing infrastructure.
+- [ ] All existing baseline tests remain discoverable and pass.
+- [ ] Automated test reporting satisfies the reporting contract defined in `TEST_METHODOLOGY.md`.
+- [ ] `tests/status/TEST-STATUS.md` is generated from actual test executions.
+- [ ] Reporting behavior is verified using isolated test fixtures.
+- [ ] Build, lint, typecheck, and test commands pass.
+- [ ] Relevant Fundamental Knowledge reflects the actual implementation.
+- [ ] No product functionality or unintended dependencies have been introduced.
+- [ ] Remaining limitations and deferred infrastructure requirements are explicitly reported.
+- [ ] Product Owner approves the result before proceeding to Step 05.
+
 ### Step 05 — Validate Project Bootstrap
 
 **Actor:** AI + Human  

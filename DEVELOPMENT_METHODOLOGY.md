@@ -206,7 +206,7 @@ Version operations are outside the six-stage Story pipeline. They automate Knowl
 
 ### `/register-version` — Independent Version Registration
 
-Accept an explicit new version name and Base Version (e.g. `/register-version Create v1.1 based on v1`). Initialize the Version Control Hub and registries, with status `In Development`, and an empty `stories/` directory. Inherit from the explicitly designated base alone under [Problem inheritance and synchronization](#problem-inheritance-and-synchronization). Never migrate Stories or Sandbox cases, scan other versions for prior migrations, or change another version's status. A hotfix version can coexist with longer-running development and retain independent decisions.
+Accept an explicit new version name. If no registered versions exist under `knowledge/ongoing/`, including when the directory is absent or empty, register the initial version without a Base Version. Otherwise, require an explicit existing Base Version (e.g. `/register-version Create v1.1 based on v1`). Initialize the Version Control Hub and registries, with status `In Development`, and an empty `stories/` directory. For the initial version, record Base Version as `—` and initialize empty registries without inheritance. For subsequent versions, inherit from the explicitly designated base alone under [Problem inheritance and synchronization](#problem-inheritance-and-synchronization). Never migrate Stories or Sandbox cases, scan other versions for prior migrations, or change another version's status. A hotfix version can coexist with longer-running development and retain independent decisions.
 
 ### `/release-version` — Knowledge Transition After Product Release
 

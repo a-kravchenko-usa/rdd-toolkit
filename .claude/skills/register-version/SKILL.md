@@ -1,6 +1,6 @@
 ---
 name: register-version
-description: Register an independent development version from an explicit base and inherit applicable Issue and Release Blocker references under RDD rules without migrating Stories or modifying product code.
+description: Register an initial development version without a base or an independent development version from an explicit existing base, following RDD inheritance rules without migrating Stories or modifying product code.
 ---
 
 # Version Registration
@@ -9,9 +9,10 @@ You are acting as a **Version Registration Coordinator**. This command initializ
 
 ## 1. Resolve Registration Input
 
-- Accept the new version name and Base Version in the free-form prompt, e.g. `/register-version Create v1.1 based on v1`.
-- Resolve the base under `knowledge/ongoing/` and read its `<version>.md`, `ISSUES.md`, and `RELEASE-BLOCKERS.md`.
-- Require an explicit, unambiguous new name and existing base. If either is missing, ambiguous, or the destination already exists, ask the Product Owner before modifying anything. Preserve the requested version name exactly, provided it is a safe directory name.
+- Accept an explicit new version name and, when required, a Base Version in the free-form prompt.
+- If `knowledge/ongoing/` is absent, empty, or contains no registered versions, allow initial registration without a Base Version, e.g. `/register-version Create v1`.
+- If registered versions exist, require an explicit existing Base Version, e.g. `/register-version Create v1.1 based on v1`. Resolve the base under `knowledge/ongoing/` and read its `<version>.md`, `ISSUES.md`, and `RELEASE-BLOCKERS.md`.
+- Require an explicit, unambiguous new name. If required input is missing, registration state is ambiguous or incomplete, or the destination already exists, ask the Product Owner before modifying anything. Preserve the requested version name exactly, provided it is a safe directory name.
 - In distributed development, registration is coordinated by the designated Orchestrator against the agreed shared repository state. Do not automatically pull, commit, merge, or push.
 
 ## 2. Initialize Version Structure
@@ -42,9 +43,12 @@ Initialize the Version Control Hub:
 |---|---|
 ```
 
+For initial version registration, use `- **Base Version:** —` instead of the Base Version link.
 The Stories table is a summary; each Story Control Hub remains authoritative for its own state. The Version Control Hub is authoritative for version status.
 
 ## 3. Inherit Version Registry References
+
+For initial version registration, initialize empty `ISSUES.md` and `RELEASE-BLOCKERS.md` registries using the RDD Core conventions. Skip all inheritance operations below and proceed to Section 4. The following instructions apply only when an existing Base Version is designated.
 
 - Initialize both registries using the base version's conventions and follow the [RDD Core inheritance rules](../../../DEVELOPMENT_METHODOLOGY.md#problem-inheritance-and-synchronization). Use the explicit base's recorded status and scope. Preserve stable identities and link original finding and decision evidence. Rebase relative links. Keep released base records intact.
 - Carry unresolved references and applicable Known Behavior under the Core rules. Record uncertain applicability or decision conflicts in the version hub and complete registration. Leave an uncertain acceptance unassigned. Existing escalation still applies to identity collisions and unrelated ambiguities.

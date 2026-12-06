@@ -18,7 +18,7 @@ Inventory of what is installed. The documents listed here are the authoritative 
 ## Knowledge structure currently present
 
 - `knowledge/fundamental/`: this knowledge (no `show-runners/` yet).
-- `knowledge/ongoing/`: does not exist. No version is registered and no Story exists.
+- `knowledge/ongoing/`: version-specific work. It is the authoritative source for registered versions and Story state, which this knowledge does not duplicate.
 
 ## Referenced but absent
 

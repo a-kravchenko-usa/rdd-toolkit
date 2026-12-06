@@ -1,0 +1,143 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { cleanEnv, packageRoot, tempDir } from "./process-helpers.js";
+
+// Local installation verification (FR-014): pack the workspaces in the dependency chain, install
+// the tarballs offline into an isolated prefix, and run the installed executable. It asserts
+// behavior only, not tarball contents or packaging policy (Story 008).
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
+
+const repoRoot = path.resolve(packageRoot, "../..");
+const CHAIN = ["apps/cli", "packages/agents", "packages/core", "packages/schemas", "packages/methodology"];
+const packageVersion = (JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")) as { version: string }).version;
+
+let tmp = "";
+let prefix = "";
+let isolated: NodeJS.ProcessEnv;
+let globalBefore: GlobalNames;
+
+interface GlobalNames {
+  modules: string[];
+  bin: string[];
+}
+
+/** An environment with no inherited npm configuration, and with HOME, cache and config inside `tmp`. */
+function isolatedEnv(home: string): NodeJS.ProcessEnv {
+  const env = cleanEnv();
+  for (const key of Object.keys(env)) if (key.toLowerCase().startsWith("npm_") || key === "INIT_CWD") delete env[key];
+  return {
+    ...env,
+    HOME: home,
+    npm_config_cache: path.join(home, ".npm"),
+    npm_config_userconfig: path.join(home, ".npmrc"),
+    npm_config_globalconfig: path.join(home, ".npmrc-global"),
+    npm_config_update_notifier: "false",
+  };
+}
+
+function npm(args: string[], options: { cwd: string; env: NodeJS.ProcessEnv }): string {
+  const result = spawnSync("npm", args, { cwd: options.cwd, env: options.env, encoding: "utf8" });
+  if (result.status !== 0) throw new Error(`npm ${args.join(" ")} failed (${String(result.status)}):\n${result.stdout}\n${result.stderr}`);
+  return result.stdout;
+}
+
+function globalNames(): GlobalNames {
+  // A read-only query against the developer's real npm configuration.
+  const real = cleanEnv();
+  const globalPrefix = spawnSync("npm", ["prefix", "-g"], { env: real, encoding: "utf8" }).stdout.trim();
+  const list = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir).sort() : []);
+  return { modules: list(path.join(globalPrefix, "lib", "node_modules")), bin: list(path.join(globalPrefix, "bin")) };
+}
+
+function runInstalled(args: string[], script?: string) {
+  const env = { ...isolated, PATH: `${path.join(prefix, "node_modules", ".bin")}${path.delimiter}${process.env["PATH"] ?? ""}` };
+  const [command, commandArgs] = script === undefined ? ["rdd", args] : [process.execPath, [script, ...args]];
+  return spawnSync(command, commandArgs, { cwd: tmp, env, encoding: "utf8" });
+}
+
+describe("local installation (offline, isolated prefix)", () => {
+  beforeAll(() => {
+    globalBefore = globalNames();
+    tmp = tempDir("rdd-install-");
+    const home = path.join(tmp, "home");
+    const tarballs = path.join(tmp, "tarballs");
+    prefix = path.join(tmp, "prefix");
+    mkdirSync(home);
+    mkdirSync(tarballs);
+    mkdirSync(prefix);
+    isolated = isolatedEnv(home);
+
+    for (const workspace of CHAIN) {
+      npm(["pack", "--workspace", workspace, "--pack-destination", tarballs, "--silent"], { cwd: repoRoot, env: isolated });
+    }
+    const files = readdirSync(tarballs).filter((f) => f.endsWith(".tgz")).map((f) => path.join(tarballs, f));
+    expect(files).toHaveLength(CHAIN.length);
+    npm(["install", "--prefix", prefix, "--offline", "--no-audit", "--no-fund", ...files], { cwd: tmp, env: isolated });
+  });
+
+  afterAll(() => {
+    if (tmp !== "") rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it("resolves rdd on PATH of the isolated environment", () => {
+    const result = spawnSync("bash", ["-c", "command -v rdd"], {
+      cwd: tmp,
+      env: { ...isolated, PATH: `${path.join(prefix, "node_modules", ".bin")}${path.delimiter}${process.env["PATH"] ?? ""}` },
+      encoding: "utf8",
+    });
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim()).toBe(path.join(prefix, "node_modules", ".bin", "rdd"));
+  });
+
+  it("prints help and exits 0 through the installed executable", () => {
+    const result = runInstalled(["--help"]);
+    expect(result.status).toBe(0);
+    expect(result.stderr).toBe("");
+    expect(result.stdout).toContain("Usage: rdd [options] <command> [command options]");
+  });
+
+  it("prints the package version and exits 0", () => {
+    const result = runInstalled(["--version"]);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe(`${packageVersion}\n`);
+    expect(result.stderr).toBe("");
+  });
+
+  it("reports an unknown command with exit 2", () => {
+    const result = runInstalled(["nope"]);
+    expect(result.status).toBe(2);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toBe('rdd: error: unknown command "nope"\nRun "rdd --help" for usage.\n');
+  });
+
+  it("maps a Core working-directory failure through the installed packages' public interface", () => {
+    // The shipped CLI registers no commands, so a test-only command is registered through the installed
+    // package's public runMain. The probe lives outside the repository, so it can only resolve the installed copy.
+    const probe = path.join(prefix, "probe.mjs");
+    writeFileSync(
+      probe,
+      [
+        'import { runMain } from "@rdd-toolkit/cli";',
+        "await runMain({",
+        '  commands: [{ name: "probe", summary: "Test-only probe", description: "Test-only probe.", handler() { throw new Error("the probe handler must not run"); } }],',
+        "});",
+        "",
+      ].join("\n"),
+    );
+    const missing = path.join(tmp, "does-not-exist");
+    const result = runInstalled(["--cwd", missing, "probe"], probe);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe("");
+    // The exact message proves the installed CLI recognizes the installed Core's failure type;
+    // a duplicate Core copy would produce "unexpected internal error" instead.
+    expect(result.stderr).toBe(`rdd: error: working directory does not exist: ${JSON.stringify(missing)}\n`);
+  });
+
+  it("cleans up and leaves the real global npm prefix untouched", () => {
+    rmSync(tmp, { recursive: true, force: true });
+    expect(existsSync(tmp)).toBe(false);
+    expect(globalNames()).toEqual(globalBefore);
+  });
+});

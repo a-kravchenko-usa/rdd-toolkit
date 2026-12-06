@@ -6,16 +6,18 @@ The repository is an npm-workspaces monorepo (`apps/*`, `packages/*` and `tests/
 
 | Workspace | Package | Kind | Current content |
 |-----------|---------|------|-----------------|
-| `apps/cli` | `@rdd-toolkit/cli` | TypeScript library build | `src/index.ts` exporting `packageName` only. No `bin` entry and no executable. |
+| `apps/cli` | `@rdd-toolkit/cli` | TypeScript library build with an executable | The `rdd` CLI foundation: command registry, argument analysis, help, outcome mapping, process wiring. Ships no product commands. See [cli.md](../product/cli.md). |
 | `apps/studio` | `@rdd-toolkit/studio` | TypeScript library build | `src/index.ts` exporting `packageName` only. No React, Vite or server code. |
 | `apps/sandbox` | `@rdd-toolkit/sandbox` | React 19 + Vite app | `App.tsx` renders a list from `src/mockData.ts` (three hard-coded mock folders). |
-| `packages/core` | `@rdd-toolkit/core` | TypeScript library build | `src/index.ts` exporting `packageName` only. |
+| `packages/core` | `@rdd-toolkit/core` | TypeScript library build | Failure categories (`RddFailure`, `isRddFailure`) and working-directory resolution (`resolveWorkingDirectory`). |
 | `packages/methodology` | `@rdd-toolkit/methodology` | TypeScript library build | `src/index.ts` exporting `packageName` only. It bundles no methodology resources. |
 | `packages/agents` | `@rdd-toolkit/agents` | TypeScript library build | `src/index.ts` exporting `packageName` only. No agent adapters. |
 | `packages/schemas` | `@rdd-toolkit/schemas` | TypeScript library build | `src/index.ts` exporting `packageName` only. No schemas. |
 | `tests/reporter` | `@rdd-toolkit/test-reporter` | TypeScript build with a CLI (`dist/cli.js`) | Test execution reporter and its tests. Development infrastructure only; see [test-infrastructure.md](../testing/test-infrastructure.md). |
 
-`packageName` is a placeholder string constant used by smoke tests. No workspace implements product behavior; `tests/reporter` is test tooling, not product functionality.
+Every library workspace still exports `packageName`, a placeholder string constant used by smoke tests. Only `cli` and `core` implement product behavior (the CLI foundation). `studio`, `methodology`, `agents` and `schemas` remain placeholders. `tests/reporter` is test tooling, not product functionality.
+
+`cli` declares a dependency on `agents` but does not use it yet.
 
 ## Declared dependency graph
 
@@ -33,6 +35,13 @@ Declared in each `package.json` (`"*"` workspace ranges):
 ## Package exports
 
 Library workspaces export a single entry (`.`) with `types: ./dist/index.d.ts` and `default: ./dist/index.js`, and list `dist` under `files`. Workspace consumers therefore resolve through built `dist` output, which is why dependent tasks require the dependency build first (see build-and-tooling.md).
+
+Public interfaces:
+
+- `core`: `RddFailure`, `isRddFailure`, the `FailureCategory` type, `resolveWorkingDirectory` and its options type.
+- `cli`: `run`, `runMain`, `CommandRegistry`, `CommandRegistrationError`, `EXIT_CODES`, and the command definition types.
+
+`cli` additionally declares `"bin": { "rdd": "./bin/rdd.js" }` and lists `bin` under `files`. `bin/rdd.js` is a tracked shim (mode 755) that imports `dist/main.js`, so the executable requires a build. npm links it as `node_modules/.bin/rdd` in the repository, so `npx rdd` works from the root after `npm install && npm run build`.
 
 ## Other repository content
 

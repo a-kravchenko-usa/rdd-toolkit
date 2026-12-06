@@ -27,7 +27,7 @@
 ## TypeScript
 
 - `tsconfig.base.json`: target/lib ES2023, `module`/`moduleResolution` NodeNext, `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `verbatimModuleSyntax`, `isolatedModules`, `types: []`.
-- Library workspaces (`tests/reporter` sets `types` to `["node"]` in `tsconfig.json`): `tsconfig.json` (noEmit, includes `src` and `test`) and `tsconfig.build.json` (emits declarations to `dist`, includes `src` only, `types: ["node"]`).
+- Library workspaces: `tsconfig.json` (noEmit, includes `src` and `test`) and `tsconfig.build.json` (emits declarations to `dist`, includes `src` only, `types: ["node"]`). `tests/reporter`, `apps/cli` and `packages/core` also set `types` to `["node"]` in `tsconfig.json`, because their tests use `node:` modules.
 - Sandbox: a single `tsconfig.json` overriding to DOM libs, `ESNext`/`Bundler` resolution, `jsx: react-jsx`, `types: ["vite/client"]`, noEmit.
 
 ## Linting
@@ -40,8 +40,8 @@ One root flat config (`eslint.config.js`): `@eslint/js` recommended plus `typesc
 
 ## Verified behavior
 
-On 2026-12-05 from the repository root, `npm run build`, `lint`, `typecheck` and `npm test` completed successfully. `npm test` executed 37 tests and recorded them in `tests/status/TEST-STATUS.md`.
+On 2026-12-05 from the repository root, `npm run build`, `lint`, `typecheck` and `npm test` completed successfully. `npm test` executed 189 tests (all passed) and recorded them in `tests/status/TEST-STATUS.md`. A full `npm test` takes about 11 s locally.
 
 ## Not present
 
-No `bin` mapping, no packaging or `npm pack` configuration, no distribution allow-lists beyond each library's `files: ["dist"]`, no CI configuration, no pre-commit hooks, no formatter.
+No packaging or `npm pack` configuration (the local installation test packs workspaces with default settings, see test-infrastructure.md), no distribution allow-lists beyond each workspace's `files` (`["dist"]`, plus `bin` for `apps/cli`), no CI configuration, no pre-commit hooks, no formatter. The only `bin` mapping is `rdd` in `apps/cli` (see workspace-architecture.md).

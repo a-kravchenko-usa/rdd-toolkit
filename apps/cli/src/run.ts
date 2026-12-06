@@ -1,0 +1,60 @@
+import { resolveWorkingDirectory } from "@rdd-toolkit/core";
+import { CommandRegistry, type CommandDefinition, type OutputChannel } from "./command.js";
+import { renderCommandHelp, renderGlobalHelp } from "./help.js";
+import { ArgumentError, analyze } from "./parse.js";
+import { EXIT_CODES, describeFailure } from "./outcome.js";
+
+export interface RunDependencies {
+  commands: readonly CommandDefinition[];
+  stdout: OutputChannel;
+  stderr: OutputChannel;
+  /** Supplies the Toolkit version; called only when `--version` is requested. */
+  getVersion: () => string | Promise<string>;
+  /** Directory that relative `--cwd` values resolve against. Defaults to the process working directory. */
+  base?: string;
+}
+
+/**
+ * Runs the CLI in-process and returns the exit code. It never terminates the process and writes
+ * only to the channels it is given.
+ */
+export async function run(argv: readonly string[], dependencies: RunDependencies): Promise<number> {
+  const { stdout, stderr } = dependencies;
+  let commandName: string | undefined;
+  try {
+    const registry = new CommandRegistry();
+    for (const command of dependencies.commands) registry.register(command);
+
+    const invocation = analyze(argv, registry);
+    switch (invocation.kind) {
+      case "help":
+        stdout.write(renderGlobalHelp(registry));
+        return EXIT_CODES.success;
+      case "command-help":
+        stdout.write(renderCommandHelp(invocation.command));
+        return EXIT_CODES.success;
+      case "version":
+        stdout.write(`${await dependencies.getVersion()}\n`);
+        return EXIT_CODES.success;
+      case "run": {
+        commandName = invocation.command.name;
+        const cwd = await resolveWorkingDirectory({
+          ...(invocation.cwd === undefined ? {} : { requested: invocation.cwd }),
+          ...(dependencies.base === undefined ? {} : { base: dependencies.base }),
+        });
+        await invocation.command.handler({
+          options: invocation.options,
+          arguments: invocation.arguments,
+          cwd,
+          stdout,
+          stderr,
+        });
+        return EXIT_CODES.success;
+      }
+    }
+  } catch (error) {
+    const failure = describeFailure(error, (error instanceof ArgumentError ? error.commandName : undefined) ?? commandName);
+    stderr.write(failure.stderr);
+    return failure.exitCode;
+  }
+}

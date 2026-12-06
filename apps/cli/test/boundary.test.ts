@@ -1,0 +1,82 @@
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { builtInCommands } from "../src/commands/index.js";
+
+const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+function sources(): Array<{ file: string; code: string }> {
+  const dir = path.join(packageRoot, "src");
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith(".ts"))
+    .map((e) => {
+      const file = path.join(e.parentPath, e.name);
+      const raw = readFileSync(file, "utf8");
+      const code = raw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\s\/\/.*$/gm, "");
+      return { file: path.relative(packageRoot, file), code };
+    });
+}
+
+function importedModules(code: string): string[] {
+  return [...code.matchAll(/(?:from|import\(|require\()\s*["']([^"']+)["']/g)].map((m) => m[1] ?? "");
+}
+
+const FORBIDDEN_MODULES = [
+  /^(node:)?(http|https|http2|net|dns|dgram|tls|child_process|cluster|readline)(\/|$)/,
+  /(^|\/)(simple-git|isomorphic-git|nodegit|dugite)(\/|$)/,
+  /sandbox/,
+];
+
+describe("CLI boundary (guard)", () => {
+  it("finds the CLI sources", () => {
+    expect(sources().length).toBeGreaterThan(0);
+  });
+
+  it("imports Core only through its public entry point", () => {
+    let imports = 0;
+    for (const { file, code } of sources()) {
+      for (const module of importedModules(code)) {
+        if (module.includes("rdd-toolkit/core") || /core\/(src|dist)/.test(module)) {
+          imports++;
+          expect(module, `${file} imports ${module}`).toBe("@rdd-toolkit/core");
+        }
+        expect(module, `${file} reaches into another package by relative path`).not.toMatch(/\.\.\/.*(packages|apps)\//);
+      }
+    }
+    expect(imports).toBeGreaterThan(0);
+  });
+
+  it("uses no network, child-process, version-control, readline or Sandbox modules", () => {
+    for (const { file, code } of sources()) {
+      for (const module of importedModules(code)) {
+        for (const forbidden of FORBIDDEN_MODULES) expect(module, `${file} imports ${module}`).not.toMatch(forbidden);
+      }
+    }
+  });
+
+  it("has no terminal-capability or color behavior and no version-control path logic", () => {
+    for (const { file, code } of sources()) {
+      for (const pattern of [/\bisTTY\b/, /\\u001b|\\x1b|\\e\[/i, /\bchalk\b|\bkleur\b|\bpicocolors\b/, /["'`]\.git["'`/]/]) {
+        expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
+      }
+    }
+  });
+
+  it("writes nothing and creates no project metadata", () => {
+    for (const { file, code } of sources()) {
+      expect(code, file).not.toMatch(/\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdir|mkdirSync|rm|rmSync|unlink|createWriteStream)\b/);
+      expect(code, file).not.toMatch(/["'`]\.rdd["'`/]/);
+    }
+  });
+
+  it("declares runtime dependencies only on workspace packages", () => {
+    const pkg = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")) as { dependencies?: Record<string, string> };
+    for (const name of Object.keys(pkg.dependencies ?? {})) expect(name).toMatch(/^@rdd-toolkit\//);
+    expect(Object.keys(pkg.dependencies ?? {})).not.toContain("@rdd-toolkit/sandbox");
+  });
+
+  it("ships no commands in this Story", () => {
+    expect(builtInCommands).toEqual([]);
+  });
+});

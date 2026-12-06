@@ -9,12 +9,21 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "bin": {
+    "rdd": "./bin/rdd.js"
+  },
+  "files": [
+    "dist",
+    "bin"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
-  "dependencies": {"@rdd-toolkit/core": "*", "@rdd-toolkit/agents": "*"}
+  "dependencies": {
+    "@rdd-toolkit/core": "*",
+    "@rdd-toolkit/agents": "*"
+  }
 }

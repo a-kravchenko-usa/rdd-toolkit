@@ -1,0 +1,104 @@
+/** Names reserved for the built-in global options; commands cannot declare options with these names. */
+export const GLOBAL_OPTION_NAMES: readonly string[] = ["help", "version", "cwd"];
+
+/** Names reserved for built-in behavior; commands cannot use them. */
+export const RESERVED_COMMAND_NAMES: readonly string[] = ["help", "version"];
+
+export interface OutputChannel {
+  write(text: string): void;
+}
+
+export interface OptionDefinition {
+  name: string;
+  type: "string" | "boolean";
+  description: string;
+  /** Placeholder shown in help for string options, e.g. `file`. Defaults to `value`. */
+  valueName?: string;
+}
+
+export interface ArgumentDefinition {
+  name: string;
+  description: string;
+  /** Defaults to true. A required argument cannot follow an optional one. */
+  required?: boolean;
+}
+
+export interface CommandContext {
+  /** Values of the options the user supplied, by option name. */
+  readonly options: Readonly<Record<string, string | boolean>>;
+  /** Values of the positional arguments the user supplied, by argument name. */
+  readonly arguments: Readonly<Record<string, string>>;
+  /** The resolved, canonical working directory (absolute). */
+  readonly cwd: string;
+  readonly stdout: OutputChannel;
+  readonly stderr: OutputChannel;
+}
+
+export interface CommandDefinition {
+  name: string;
+  /** One line, shown in the command list. */
+  summary: string;
+  description: string;
+  options?: readonly OptionDefinition[];
+  arguments?: readonly ArgumentDefinition[];
+  handler(context: CommandContext): void | Promise<void>;
+}
+
+/** Thrown for an invalid definition. This is a programming error, never a user error. */
+export class CommandRegistrationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CommandRegistrationError";
+  }
+}
+
+const NAME = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
+
+export class CommandRegistry {
+  readonly #commands = new Map<string, CommandDefinition>();
+
+  /** Registers a command, or throws and leaves the registry unchanged. */
+  register(definition: CommandDefinition): void {
+    const { name } = definition;
+    const fail = (reason: string): never => {
+      throw new CommandRegistrationError(`cannot register command ${JSON.stringify(name)}: ${reason}`);
+    };
+    if (typeof name !== "string" || !NAME.test(name)) fail("name must be lowercase kebab-case");
+    if (RESERVED_COMMAND_NAMES.includes(name)) fail("name is reserved");
+    if (this.#commands.has(name)) fail("a command with this name is already registered");
+    if (typeof definition.summary !== "string" || definition.summary.trim() === "" || /[\r\n]/.test(definition.summary)) {
+      fail("summary must be a single non-empty line");
+    }
+    if (typeof definition.handler !== "function") fail("handler must be a function");
+
+    const optionNames = new Set<string>();
+    for (const option of definition.options ?? []) {
+      if (!NAME.test(option.name)) fail(`option name ${JSON.stringify(option.name)} must be lowercase kebab-case`);
+      if (GLOBAL_OPTION_NAMES.includes(option.name)) fail(`option ${JSON.stringify(option.name)} collides with a global option`);
+      if (optionNames.has(option.name)) fail(`option ${JSON.stringify(option.name)} is declared more than once`);
+      optionNames.add(option.name);
+    }
+
+    let sawOptional = false;
+    const argumentNames = new Set<string>();
+    for (const argument of definition.arguments ?? []) {
+      if (argument.name === "" || /\s/.test(argument.name)) fail("argument names must be non-empty and contain no whitespace");
+      if (argumentNames.has(argument.name)) fail(`argument ${JSON.stringify(argument.name)} is declared more than once`);
+      argumentNames.add(argument.name);
+      const required = argument.required ?? true;
+      if (required && sawOptional) fail("a required argument cannot follow an optional one");
+      if (!required) sawOptional = true;
+    }
+
+    this.#commands.set(name, definition);
+  }
+
+  get(name: string): CommandDefinition | undefined {
+    return this.#commands.get(name);
+  }
+
+  /** All commands sorted by name (code-unit order), independent of registration order and locale. */
+  list(): readonly CommandDefinition[] {
+    return [...this.#commands.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  }
+}

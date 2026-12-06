@@ -5,7 +5,16 @@ The authoritative entry point for commands, locations and procedures is [`tests/
 ## Runner and tests
 
 - Runner: Vitest (`vitest run`) per workspace. Every workspace in the root `workspaces` list that defines a `test` script is discovered for reporting automatically.
-- Existing tests: one smoke test in each of the six TypeScript workspaces (asserts the placeholder `packageName` and that declared workspace dependencies resolve), one mock-data test in `apps/sandbox`, and 30 tests in `tests/reporter` that cover the reporter using isolated temporary fixtures. Total: 37 tests in 10 files. No component, integration, end-to-end or browser tests, mock agents or product fixtures exist.
+- Existing tests: 189 tests in 21 files.
+  - One smoke test in each of the six TypeScript workspaces (asserts the placeholder `packageName` and that declared workspace dependencies resolve), and one mock-data test in `apps/sandbox`.
+  - `packages/core` (26 more): unit tests for failure categories and working-directory resolution, plus a source guard test.
+  - `apps/cli` (126 more): unit and in-process integration tests through `run()` (`registry`, `help`, `run`, `version`); child-process integration tests of the built `bin/rdd.js` and of a test-only fixture CLI (`process`, `side-effects`); a source guard test (`boundary`); and a local installation test (`install`).
+  - `tests/reporter`: 30 tests using isolated temporary fixtures.
+- Kinds of test and their conventions:
+  - **Guard tests** (`boundary.test.ts` in `packages/core` and `apps/cli`) statically scan their own workspace's sources and `package.json`. They enforce the boundaries listed in [cli.md](../product/cli.md): no forbidden imports or output, no non-workspace runtime dependencies.
+  - **Child-process tests** run Node on built `dist` output, which `npm test` builds first. Behavior that needs a command uses `apps/cli/test/fixtures/test-cli.mjs`, which calls `runMain` with test-only commands; it is not shipped (`files` excludes `test`).
+  - **The installation test** (`apps/cli/test/install.test.ts`, about 1.4 s as measured during Implement) runs `npm pack` on the five workspaces in the CLI dependency chain and installs the tarballs with `--offline` into a temporary prefix. HOME, the npm cache and npm configuration are isolated, and inherited `npm_*` variables are removed. It runs the installed `rdd`, and checks a working-directory failure through the installed package with a test-only probe script. Finally, it asserts the temporary directory is removed and the real global npm prefix's `lib/node_modules` and `bin` names are unchanged. It invokes `npm` but needs no network.
+- No component, end-to-end or browser tests, mock agents or product fixtures exist.
 
 ## Commands
 

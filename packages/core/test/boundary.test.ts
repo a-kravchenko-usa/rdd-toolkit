@@ -123,6 +123,19 @@ describe("Core boundary (guard)", () => {
     expect(declared).toEqual(["getMethodologyVersion", "listMethodologyResources", "readMethodologyResource"]);
   });
 
+  it("exports exactly two initialization entry points: the initialization and the read-only manifest reading (Story 004)", async () => {
+    const index = await import("../src/index.js");
+    expect(Object.keys(index).filter((name) => /^(initializ|readProject)/i.test(name)).sort()).toEqual(["initializeProject", "readProjectManifest"]);
+  });
+
+  it("keeps the manifest reading free of every mutating port operation", () => {
+    for (const name of ["project-manifest.ts", "manifest-examination.ts"]) {
+      const module = sources().find(({ file }) => file === path.join("src", "initialization", name));
+      expect(module, `src/initialization/${name} exists`).toBeDefined();
+      expect(module?.code, name).not.toMatch(/\b(makeDirectory|writeTemporary|verifyTemporary|publish|removeTemporary|pendingTemporaries)\b/);
+    }
+  });
+
   it("declares runtime dependencies only on workspace packages", () => {
     const pkg = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")) as { dependencies?: Record<string, string> };
     for (const name of Object.keys(pkg.dependencies ?? {})) {

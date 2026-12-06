@@ -2,6 +2,7 @@ import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import type { AgentAdapter } from "@rdd-toolkit/agents";
 import { PROJECT_MANIFEST_PATH, initializeProject } from "@rdd-toolkit/core";
 import type { InitializationResult } from "@rdd-toolkit/core";
 import type { InitializationRequest } from "@rdd-toolkit/core";
@@ -33,8 +34,13 @@ and records what was installed in .rdd/manifest.json.
 Existing files are never overwritten: if anything conflicts, nothing is changed.
 A project that is already initialized is left unchanged.
 
+With --agent <ids> it also installs the files the listed AI agents need (supported: claude-code).
+Selection is explicit, and installing does not need the agent to be installed: rdd init never runs an agent.
+An initialized project cannot receive an integration: adding one to it is not supported.
+
 Options:
-  --dry-run  Show the plan and any conflicts, then exit without changing anything
+  --dry-run      Show the plan and any conflicts, then exit without changing anything
+  --agent <ids>  Install integration files for the listed agents (comma-separated; supported: claude-code)
 
 Global options:
   -h, --help    Show help and exit
@@ -56,11 +62,16 @@ describe("help and registration (AC-001)", () => {
   it("lists init in global help with its summary", () => {
     const registry = new CommandRegistry();
     for (const command of builtInCommands) registry.register(command);
-    expect(renderGlobalHelp(registry)).toContain("  init  Initialize an RDD project in the working directory\n");
+    expect(renderGlobalHelp(registry)).toContain("  init    Initialize an RDD project in the working directory\n");
   });
 
-  it("mentions no agent option anywhere in its help", async () => {
-    expect((await runInit(["init", "--help"])).stdout).not.toMatch(/agent/i);
+  it("describes --agent: the supported id, that selection is explicit, that the agent need not be installed, and that an initialized project cannot receive an integration (FR-025)", async () => {
+    const help = (await runInit(["init", "--help"])).stdout;
+    expect(help).toContain("--agent <ids>");
+    expect(help).toContain("supported: claude-code");
+    expect(help).toContain("Selection is explicit");
+    expect(help).toContain("does not need the agent to be installed");
+    expect(help).toContain("An initialized project cannot receive an integration");
   });
 });
 
@@ -68,7 +79,7 @@ describe("usage errors change nothing (AC-001)", () => {
   const CASES: Array<[string[], string]> = [
     [["init", "extra"], 'unexpected argument "extra"'],
     [["init", "--unknown"], 'unknown option "--unknown"'],
-    [["init", "--agent", "x"], 'unknown option "--agent"'],
+    [["init", "--agent", "x"], 'unknown integration id "x"; supported: claude-code'],
     [["init", "--dry-run", "--dry-run"], 'option "--dry-run" was specified more than once'],
     [["init", "--dry-run=yes"], 'option "--dry-run" does not take a value'],
   ];
@@ -259,7 +270,7 @@ describe("how every result maps to output and exit code (AC-014)", () => {
   }
 
   it("failed: exit 1, the failure on stderr, nothing on stdout", async () => {
-    expect(await with_({ status: "failed", root: "/r", failure: { path: "a", reason: "permission denied (EACCES)" }, created: [".rdd/"], leftovers: [] })).toEqual({
+    expect(await with_({ status: "failed", root: "/r", failure: { path: "a", reason: "permission denied (EACCES)" }, created: [".rdd/"], leftovers: [], integrationPaths: {} })).toEqual({
       code: 1,
       stdout: "",
       stderr: 'rdd: error: cannot create "a": permission denied (EACCES)\nCreated before the failure:\n  .rdd/\nNo manifest was written by this run. Run "rdd init" again after resolving the cause.\n',
@@ -267,7 +278,7 @@ describe("how every result maps to output and exit code (AC-014)", () => {
   });
 
   it("interrupted: exit 130, the interruption on stderr, nothing on stdout", async () => {
-    expect(await with_({ status: "interrupted", root: "/r", created: [], leftovers: [] })).toEqual({
+    expect(await with_({ status: "interrupted", root: "/r", created: [], leftovers: [], integrationPaths: {} })).toEqual({
       code: 130,
       stdout: "",
       stderr: 'rdd: error: initialization was interrupted\nNothing was created.\nNo manifest was written by this run. Run "rdd init" again to complete the initialization.\n',
@@ -282,6 +293,7 @@ describe("how every result maps to output and exit code (AC-014)", () => {
       created: [".rdd/manifest.json"],
       unchanged: [],
       leftovers: [{ path: ".rdd/init-0123456789abcdef.tmp", reason: "cannot be removed (EACCES)" }],
+      integrationPaths: {},
     });
     expect(result.code).toBe(0);
     expect(result.stdout).toContain("Initialized with methodology 1.0.0: 1 created, 0 unchanged.");
@@ -300,5 +312,142 @@ describe("how every result maps to output and exit code (AC-014)", () => {
     await runInit(["init"], { cwd: tempDir(), commands: [command] });
     expect(seen).toBeInstanceOf(AbortSignal);
     expect(seen?.aborted).toBe(false);
+  });
+});
+
+describe("selecting an integration with --agent (FR-008 to FR-011, AC-006, AC-007)", () => {
+  const testAdapter = (id = "test-agent"): AgentAdapter => ({
+    id,
+    displayName: `Test ${id}`,
+    executable: id,
+    contribute: () => ({
+      directories: [`.${id}`],
+      files: [{ path: `.${id}/one.md`, kind: "skill", content: new TextEncoder().encode("one\n") }],
+    }),
+    invocation: { fixedArguments: [], promptPrefix: ["--"], commandPrompt: (c, t) => `${c} ${t}`, refusePrompt: () => undefined },
+  });
+
+  it("passes one source per selected id, in the given order, and none without --agent", async () => {
+    const seen: InitializationRequest[] = [];
+    const command = createInitCommand({
+      adapters: [testAdapter("zeta"), testAdapter("alpha")],
+      initialize: (request) => {
+        seen.push(request);
+        return initializeProject({ ...request, dryRun: true });
+      },
+    });
+    const root = tempDir();
+    await runInit(["init", "--dry-run"], { cwd: root, commands: [command] });
+    await runInit(["init", "--agent", "zeta,alpha", "--dry-run"], { cwd: root, commands: [command] });
+    expect(seen[0]?.integrationSources).toBeUndefined();
+    expect(seen[1]?.integrationSources?.map((s) => s.id)).toEqual(["zeta", "alpha"]);
+    expect(seen[1]?.integrations).toBeUndefined();
+  });
+
+  it("previews with every integration entry attributed, names the integration in the summary, and writes nothing", async () => {
+    const root = tempDir();
+    const result = await runInit(["init", "--agent", "claude-code", "--dry-run"], { cwd: root });
+    expect(result.code).toBe(0);
+    expect(result.stderr).toBe("");
+    expect(result.stdout).toContain("  create     .claude/ (claude-code)\n");
+    expect(result.stdout).toContain("  create     .claude/skills/ (claude-code)\n");
+    expect(result.stdout).toContain("  create     CLAUDE.md (claude-code)\n");
+    expect(result.stdout).toContain("  create     AGENTS.md\n");
+    expect(result.stdout).toMatch(/Dry run with integration claude-code: no changes were made \(\d+ to create, 0 unchanged, 0 conflicts\)\.\n$/);
+    expect(snapshot(root)).toEqual([]);
+  });
+
+  it("creates exactly the previewed entries, and reports them attributed with the integration in the summary", async () => {
+    const root = tempDir();
+    const preview = await runInit(["init", "--agent", "claude-code", "--dry-run"], { cwd: root });
+    const planned = [...preview.stdout.matchAll(/^ {2}create {5}(\S+?)( \(claude-code\))?$/gm)].map((m) => m[1] ?? "");
+    const result = await runInit(["init", "--agent", "claude-code"], { cwd: root });
+    expect(result.code).toBe(0);
+    expect(result.stderr).toBe("");
+    const created = [...result.stdout.matchAll(/^ {2}(\S+?)( \(claude-code\))?$/gm)].map((m) => m[1] ?? "");
+    expect([...created].sort()).toEqual([...planned].sort());
+    expect(result.stdout).toContain("  CLAUDE.md (claude-code)\n");
+    expect(result.stdout).toContain("  AGENTS.md\n");
+    expect(result.stdout).toMatch(/Initialized with methodology \d+\.\d+\.\d+ and integration claude-code: \d+ created, 0 unchanged\.\n$/);
+    expect(result.stdout.split("\n").filter((l) => /^ {2}\S/.test(l) && !l.includes("(claude-code)") && /skills|CLAUDE/.test(l))).toEqual([]);
+  });
+
+  it("names several integrations in order, singular for one and plural for more", async () => {
+    const root = tempDir();
+    const command = createInitCommand({ adapters: [testAdapter("zeta"), testAdapter("alpha")] });
+    const result = await runInit(["init", "--agent", "zeta,alpha"], { cwd: root, commands: [command] });
+    expect(result.stdout).toMatch(/Initialized with methodology \S+ and integrations alpha, zeta: /);
+    expect(result.stdout).toContain("  .alpha/one.md (alpha)\n");
+    expect(result.stdout).toContain("  .zeta/one.md (zeta)\n");
+  });
+
+  it("refuses with the Story 003 refusal, the conflicting integration entry attributed, for a preview and a real run", async () => {
+    const root = tempDir();
+    write(root, "CLAUDE.md", "the user's own instructions\n");
+    const before = snapshot(root);
+    const preview = await runInit(["init", "--agent", "claude-code", "--dry-run"], { cwd: root });
+    const real = await runInit(["init", "--agent", "claude-code"], { cwd: root });
+    const refusal = 'rdd: error: initialization refused because of 1 conflict; nothing was changed\n  CLAUDE.md (claude-code): a file with different content exists\n';
+    expect(preview.code).toBe(1);
+    expect(preview.stdout).toContain("  conflict   CLAUDE.md (claude-code): a file with different content exists\n");
+    expect(preview.stderr).toBe(refusal);
+    expect(real).toEqual({ code: 1, stdout: "", stderr: refusal });
+    expect(snapshot(root)).toEqual(before);
+  });
+
+  it("refuses an initialized project, for a preview and a real run, and changes nothing; without --agent it still succeeds", async () => {
+    const root = tempDir();
+    expect((await runInit(["init"], { cwd: root })).code).toBe(0);
+    const before = snapshot(root);
+    const message = "rdd: error: the project is already initialized; adding integrations to an initialized project is not supported. Nothing was changed.\n";
+    for (const args of [["init", "--agent", "claude-code"], ["init", "--agent", "claude-code", "--dry-run"]]) {
+      expect(await runInit(args, { cwd: root })).toEqual({ code: 1, stdout: "", stderr: message });
+    }
+    expect(snapshot(root)).toEqual(before);
+    const again = await runInit(["init"], { cwd: root });
+    expect(again.code).toBe(0);
+    expect(again.stdout).toContain("Already initialized with methodology");
+  });
+
+  it("rejects every invalid selection as a usage error naming its cause, before anything is read, run or written", async () => {
+    let initializations = 0;
+    let versionReads = 0;
+    const command = createInitCommand({
+      getToolkitVersion: () => (versionReads++, "0.0.0"),
+      initialize: () => {
+        initializations++;
+        return Promise.reject(new Error("must not be called"));
+      },
+    });
+    const cases: Array<[string[], string]> = [
+      [["init", "--agent"], 'option "--agent" requires a value'],
+      [["init", "--agent", ""], 'option "--agent" requires at least one integration id'],
+      [["init", "--agent=a,,b"], 'option "--agent" contains an empty integration id'],
+      [["init", "--agent=claude-code,"], 'option "--agent" contains an empty integration id'],
+      [["init", "--agent", "claude-code,claude-code"], 'integration id "claude-code" was specified more than once'],
+      [["init", "--agent", "Claude-Code"], 'unknown integration id "Claude-Code"; supported: claude-code'],
+      [["init", "--agent= claude-code"], 'unknown integration id " claude-code"; supported: claude-code'],
+      [["init", "--agent", "unknown"], 'unknown integration id "unknown"; supported: claude-code'],
+      [["init", "--agent", "claude-code", "--agent", "claude-code"], 'option "--agent" was specified more than once'],
+    ];
+    for (const [args, message] of cases) {
+      const root = tempDir();
+      const result = await runInit(args, { cwd: root, commands: [command] });
+      expect(result, args.join(" ")).toEqual({ code: 2, stdout: "", stderr: `rdd: error: ${message}\nRun "rdd init --help" for usage.\n` });
+      expect(snapshot(root)).toEqual([]);
+    }
+    expect([initializations, versionReads]).toEqual([0, 0]);
+  });
+
+  it("works for any conforming adapter with no change to initialization, conflict, manifest or selection code (AC-001)", async () => {
+    const root = tempDir();
+    const command = createInitCommand({ adapters: [testAdapter()] });
+    const first = await runInit(["init", "--agent", "test-agent"], { cwd: root, commands: [command] });
+    expect(first.code).toBe(0);
+    const manifest = JSON.parse(readFileSync(path.join(root, PROJECT_MANIFEST_PATH), "utf8")) as { integrations: Array<{ id: string; resources: Array<{ path: string; kind: string }> }> };
+    expect(manifest.integrations.map((i) => [i.id, i.resources.map((r) => r.path)])).toEqual([["test-agent", [".test-agent/one.md"]]]);
+    const shipped = await runInit(["init", "--agent", "test-agent", "--dry-run"], { cwd: tempDir() });
+    expect(shipped.code).toBe(2);
+    expect(shipped.stderr).toContain('unknown integration id "test-agent"; supported: claude-code');
   });
 });

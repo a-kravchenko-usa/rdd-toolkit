@@ -15,3 +15,7 @@ export { runMain } from "./main.js";
 export type { MainOptions } from "./main.js";
 export { createInitCommand } from "./commands/init.js";
 export type { InitDependencies } from "./commands/init.js";
+export { createAgentsCommand } from "./commands/agents.js";
+export type { AgentsDependencies } from "./commands/agents.js";
+export { createAgentCommand } from "./commands/agent.js";
+export type { AgentDependencies } from "./commands/agent.js";

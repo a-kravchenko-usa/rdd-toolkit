@@ -5,42 +5,67 @@ import {
   PROJECT_DIRECTORIES,
   PROJECT_MANIFEST_FORMAT_VERSION,
   PROJECT_MANIFEST_PATH,
-  ProjectManifestFormatError,
   isIntegrationId,
   isToolkitVersion,
-  parseProjectManifest,
   serializeProjectManifest,
 } from "@rdd-toolkit/schemas";
 import type { ProjectIntegration } from "@rdd-toolkit/schemas";
 import path from "node:path";
+import { MANIFEST_DIRECTORY, examineManifest } from "./manifest-examination.js";
 import { INSTALLED_RESOURCE_KINDS, classifyPlan, codeOf, createListings } from "./plan.js";
-import type { Listings, PlannedEntry } from "./plan.js";
+import type { PlannedEntry } from "./plan.js";
 import type { ProjectFileSystem } from "./project-file-system.js";
-import type { InitializationIntegration, InitializationLeftover, InitializationPlanEntry, InitializationRequest, InitializationResult } from "./types.js";
-
-const MAX_MANIFEST_BYTES = 1024 * 1024;
-const MANIFEST_DIRECTORY = ".rdd";
-const MANIFEST_NAME = "manifest.json";
+import type {
+  InitializationIntegration,
+  InitializationLeftover,
+  InitializationPlanEntry,
+  InitializationRequest,
+  InitializationResult,
+  InstallableResource,
+  IntegrationPaths,
+  IntegrationSource,
+} from "./types.js";
 
 const reservedPath = (p: string): boolean => p.toLowerCase() === MANIFEST_DIRECTORY || p.toLowerCase().startsWith(`${MANIFEST_DIRECTORY}/`);
 
-/** Syntax of the integrations. A violation is a programming error in the caller, not a user error. */
-function validateIntegrations(integrations: readonly InitializationIntegration[]): void {
+/** Syntax of one integration's identifier. A violation is a programming error in the caller, not a user error. */
+function validateIntegrationId(id: unknown): void {
+  if (!isIntegrationId(id as string)) throw new Error(`invalid integration id: ${JSON.stringify(id)}`);
+}
+
+/** Syntax of one integration's paths, kinds and contents. A violation is a programming error, not a user error. */
+function validateIntegrationContent(integration: InitializationIntegration): void {
+  if (!Array.isArray(integration.directories as unknown) || !Array.isArray(integration.files as unknown)) {
+    throw new Error(`integration ${integration.id}: directories and files must be arrays`);
+  }
+  const paths = [...integration.directories, ...integration.files.map((f) => f.path)];
+  for (const p of paths) {
+    if (!isValidLogicalPath(p)) throw new Error(`integration ${integration.id}: invalid path ${JSON.stringify(p)}`);
+    if (reservedPath(p)) throw new Error(`integration ${integration.id}: path ${JSON.stringify(p)} is reserved for the Toolkit`);
+  }
+  for (const file of integration.files) {
+    if (!(RESOURCE_KINDS as readonly string[]).includes(file.kind)) throw new Error(`integration ${integration.id}: invalid kind ${JSON.stringify(file.kind)}`);
+    if (!(file.content instanceof Uint8Array)) throw new Error(`integration ${integration.id}: the content of ${JSON.stringify(file.path)} is not bytes`);
+  }
+}
+
+/** Syntax of the integrations and sources of a request; identifiers are unique across both lists. */
+function validateIntegrations(integrations: readonly InitializationIntegration[], sources: readonly IntegrationSource[]): void {
   if (!Array.isArray(integrations as unknown)) throw new Error("integrations must be an array");
+  if (!Array.isArray(sources as unknown)) throw new Error("integrationSources must be an array");
   const ids = new Set<string>();
+  const claim = (id: string): void => {
+    validateIntegrationId(id);
+    if (ids.has(id)) throw new Error(`duplicate integration id: ${JSON.stringify(id)}`);
+    ids.add(id);
+  };
   for (const integration of integrations) {
-    if (!isIntegrationId(integration.id)) throw new Error(`invalid integration id: ${JSON.stringify(integration.id)}`);
-    if (ids.has(integration.id)) throw new Error(`duplicate integration id: ${JSON.stringify(integration.id)}`);
-    ids.add(integration.id);
-    const paths = [...integration.directories, ...integration.files.map((f) => f.path)];
-    for (const p of paths) {
-      if (!isValidLogicalPath(p)) throw new Error(`integration ${integration.id}: invalid path ${JSON.stringify(p)}`);
-      if (reservedPath(p)) throw new Error(`integration ${integration.id}: path ${JSON.stringify(p)} is reserved for the Toolkit`);
-    }
-    for (const file of integration.files) {
-      if (!(RESOURCE_KINDS as readonly string[]).includes(file.kind)) throw new Error(`integration ${integration.id}: invalid kind ${JSON.stringify(file.kind)}`);
-      if (!(file.content instanceof Uint8Array)) throw new Error(`integration ${integration.id}: the content of ${JSON.stringify(file.path)} is not bytes`);
-    }
+    claim(integration.id);
+    validateIntegrationContent(integration);
+  }
+  for (const source of sources) {
+    claim(source.id);
+    if (typeof source.contribute !== "function") throw new Error(`integration source ${source.id}: contribute must be a function`);
   }
 }
 
@@ -48,79 +73,18 @@ function validateRequest(request: InitializationRequest): void {
   if (typeof request.root !== "string" || !path.isAbsolute(request.root)) throw new Error("the project root must be an absolute path");
   if (!isToolkitVersion(request.toolkitVersion)) throw new Error("the Toolkit version is not a valid version");
   if (request.dryRun !== undefined && typeof request.dryRun !== "boolean") throw new Error("dryRun must be a boolean");
-  if (request.integrations !== undefined) validateIntegrations(request.integrations);
-}
-
-function invalidManifest(reason: string): RddFailure {
-  return new RddFailure(
-    "operational",
-    `existing project manifest ${JSON.stringify(PROJECT_MANIFEST_PATH)} is invalid: ${reason}; nothing was changed`,
-  );
-}
-
-/**
- * FR-012: examines an existing manifest without following links. Returns the recorded
- * methodology version of a valid manifest, `undefined` when there is no manifest to examine
- * (planning then classifies the paths), and throws an operational failure for an invalid one.
- */
-async function examineManifest(fileSystem: ProjectFileSystem, listings: Listings): Promise<string | undefined> {
-  const root = await listings.get("");
-  if (!root.ok) throw new RddFailure("operational", `the project root cannot be examined (${root.code})`);
-  if (!root.names.includes(MANIFEST_DIRECTORY)) return undefined;
-
-  try {
-    if ((await fileSystem.inspect(MANIFEST_DIRECTORY))?.type !== "directory") return undefined;
-  } catch {
-    return undefined;
-  }
-  const inside = await listings.get(MANIFEST_DIRECTORY);
-  if (!inside.ok || !inside.names.includes(MANIFEST_NAME)) return undefined;
-
-  let info;
-  try {
-    info = await fileSystem.inspect(PROJECT_MANIFEST_PATH);
-  } catch (error) {
-    throw invalidManifest(`it cannot be examined (${codeOf(error)})`);
-  }
-  if (info === undefined) return undefined;
-  // A symbolic link is not a regular file either: it is refused, never followed.
-  if (info.type !== "file") throw invalidManifest("it is not a regular file");
-
-  let bytes: Uint8Array;
-  try {
-    bytes = await fileSystem.readPrefix(PROJECT_MANIFEST_PATH, MAX_MANIFEST_BYTES + 1);
-  } catch (error) {
-    throw invalidManifest(`it cannot be read (${codeOf(error)})`);
-  }
-  if (bytes.length > MAX_MANIFEST_BYTES) throw invalidManifest("it is larger than 1 MiB");
-
-  let text: string;
-  try {
-    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  } catch {
-    throw invalidManifest("it is not valid UTF-8 text");
-  }
-  try {
-    return parseProjectManifest(text).methodologyVersion;
-  } catch (error) {
-    if (error instanceof ProjectManifestFormatError) throw invalidManifest(error.message);
-    throw error;
+  if (request.integrations !== undefined || request.integrationSources !== undefined) {
+    validateIntegrations(request.integrations ?? [], request.integrationSources ?? []);
   }
 }
 
-interface BundledResource {
-  readonly path: string;
-  readonly kind: (typeof INSTALLED_RESOURCE_KINDS)[number];
-  readonly bytes: Uint8Array;
-}
-
-/** FR-013: reads the version and every installed resource through Core's verified access, before any write. */
-async function readBundled(request: InitializationRequest): Promise<{ version: string; resources: BundledResource[] }> {
+/** FR-013: reads the version and every needed resource through Core's verified access, before any write. */
+async function readBundled(request: InitializationRequest, readAllKinds: boolean): Promise<{ version: string; resources: InstallableResource[] }> {
   try {
     const location = request.methodology;
     const version = await getMethodologyVersion(location);
-    const listed = (await listMethodologyResources(location)).filter((r) => INSTALLED_RESOURCE_KINDS.includes(r.kind));
-    const resources: BundledResource[] = [];
+    const listed = (await listMethodologyResources(location)).filter((r) => readAllKinds || INSTALLED_RESOURCE_KINDS.includes(r.kind));
+    const resources: InstallableResource[] = [];
     for (const resource of listed) {
       resources.push({ path: resource.path, kind: resource.kind, bytes: await readMethodologyResource(resource.path, location) });
     }
@@ -133,7 +97,32 @@ async function readBundled(request: InitializationRequest): Promise<{ version: s
   }
 }
 
-function plannedEntries(resources: readonly BundledResource[], integrations: readonly InitializationIntegration[], manifestBytes: Uint8Array): PlannedEntry[] {
+/**
+ * Calls each source with its own copy of the verified resources. An operational failure
+ * propagates unchanged (it names the resource and the integration, and precedes any write);
+ * every other failure is a programming error in the source.
+ */
+function resolveSources(sources: readonly IntegrationSource[], resources: readonly InstallableResource[]): InitializationIntegration[] {
+  return sources.map((source) => {
+    try {
+      const contribution = source.contribute(resources.map((r) => ({ path: r.path, kind: r.kind, bytes: new Uint8Array(r.bytes) })));
+      if (typeof contribution !== "object" || contribution === null || !Array.isArray(contribution.directories as unknown) || !Array.isArray(contribution.files as unknown)) {
+        throw new Error(`integration source ${source.id}: the contribution must hold arrays of directories and files`);
+      }
+      const integration: InitializationIntegration = { id: source.id, directories: [...contribution.directories], files: [...contribution.files] };
+      validateIntegrationContent(integration);
+      return integration;
+    } catch (error) {
+      if (isRddFailure(error)) {
+        if (error.category === "operational") throw error;
+        throw new Error(`integration source ${source.id} threw a ${error.category} failure: ${error.message}`, { cause: error });
+      }
+      throw error;
+    }
+  });
+}
+
+function plannedEntries(resources: readonly InstallableResource[], integrations: readonly InitializationIntegration[], manifestBytes: Uint8Array): PlannedEntry[] {
   return [
     ...PROJECT_DIRECTORIES.map((directory): PlannedEntry => ({ path: directory, type: "directory" })),
     ...resources.map((r): PlannedEntry => ({ path: r.path, type: "file", bytes: r.bytes })),
@@ -167,13 +156,15 @@ function manifestIntegrations(integrations: readonly InitializationIntegration[]
 export async function runInitialization(request: InitializationRequest, fileSystem: ProjectFileSystem): Promise<InitializationResult> {
   validateRequest(request);
   const root = request.root;
-  const integrations = request.integrations ?? [];
+  const sources = request.integrationSources ?? [];
   const listings = createListings(fileSystem);
 
   const recorded = await examineManifest(fileSystem, listings);
-  if (recorded !== undefined) return { status: "already-initialized", root, methodologyVersion: recorded };
+  if (recorded !== undefined) return { status: "already-initialized", root, methodologyVersion: recorded.methodologyVersion };
 
-  const bundled = await readBundled(request);
+  const everything = await readBundled(request, sources.length > 0);
+  const bundled = { version: everything.version, resources: everything.resources.filter((r) => INSTALLED_RESOURCE_KINDS.includes(r.kind)) };
+  const integrations = [...(request.integrations ?? []), ...resolveSources(sources, everything.resources)];
   const manifestBytes = new TextEncoder().encode(
     serializeProjectManifest({
       formatVersion: PROJECT_MANIFEST_FORMAT_VERSION,
@@ -187,7 +178,7 @@ export async function runInitialization(request: InitializationRequest, fileSyst
   const planned = plannedEntries(bundled.resources, integrations, manifestBytes);
   const plan = await classifyPlan(fileSystem, listings, planned);
 
-  if (request.signal?.aborted === true) return { status: "interrupted", root, created: [], leftovers: [] };
+  if (request.signal?.aborted === true) return { status: "interrupted", root, created: [], leftovers: [], integrationPaths: {} };
 
   if (request.dryRun === true) return { status: "previewed", root, methodologyVersion: bundled.version, plan };
   if (plan.some((entry) => entry.action === "conflict")) return { status: "refused", root, plan };
@@ -293,9 +284,14 @@ async function installFile(
 
 const byPath = (a: InitializationPlanEntry, b: InitializationPlanEntry): number => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 
+/** The label-to-integration map of the entries that belong to an integration. */
+const attribution = (entries: readonly InitializationPlanEntry[]): IntegrationPaths =>
+  Object.fromEntries(labelled(entries).flatMap(([label, entry]) => (entry.integration === undefined ? [] : [[label, entry.integration] as const])));
+
 /** Sorted by path; a directory is shown with a trailing slash. */
-const labels = (entries: readonly InitializationPlanEntry[]): string[] =>
-  [...entries].sort(byPath).map((e) => (e.type === "directory" ? `${e.path}/` : e.path));
+const labelled = (entries: readonly InitializationPlanEntry[]): Array<[string, InitializationPlanEntry]> =>
+  [...entries].sort(byPath).map((e) => [e.type === "directory" ? `${e.path}/` : e.path, e]);
+const labels = (entries: readonly InitializationPlanEntry[]): string[] => labelled(entries).map(([label]) => label);
 
 /**
  * Plan §1.5: directories, then resources, then the manifest. The manifest's publication is the
@@ -346,12 +342,21 @@ async function apply(
       }
     }
   } catch (error) {
-    if (error instanceof Interrupted) return { status: "interrupted", root, created: labels(created), leftovers };
-    if (error instanceof ApplyFault) return { status: "failed", root, failure: { path: error.path, reason: error.reason }, created: labels(created), leftovers };
+    const integrationPaths = attribution(created);
+    if (error instanceof Interrupted) return { status: "interrupted", root, created: labels(created), leftovers, integrationPaths };
+    if (error instanceof ApplyFault) return { status: "failed", root, failure: { path: error.path, reason: error.reason }, created: labels(created), leftovers, integrationPaths };
     const reason = describeError(error);
-    if (reason !== undefined) return { status: "failed", root, failure: { path: current, reason }, created: labels(created), leftovers };
+    if (reason !== undefined) return { status: "failed", root, failure: { path: current, reason }, created: labels(created), leftovers, integrationPaths };
     throw error;
   }
 
-  return { status: "initialized", root, methodologyVersion, created: labels(created), unchanged: labels(unchanged), leftovers };
+  return {
+    status: "initialized",
+    root,
+    methodologyVersion,
+    created: labels(created),
+    unchanged: labels(unchanged),
+    leftovers,
+    integrationPaths: attribution([...created, ...unchanged]),
+  };
 }

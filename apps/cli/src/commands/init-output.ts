@@ -8,6 +8,16 @@ type Interrupted = Extract<InitializationResult, { status: "interrupted" }>;
 
 const label = (entry: Pick<InitializationPlanEntry, "path" | "type">): string => (entry.type === "directory" ? `${entry.path}/` : entry.path);
 
+/** An integration's entry ends with ` (<id>)`; a core entry is unchanged (FR-010). */
+const attributed = (text: string, integration: string | undefined): string => (integration === undefined ? text : `${text} (${integration})`);
+
+/** The listing of labels (as in `created`), each attributed to its integration when it has one. */
+const attributedList = (labels: readonly string[], paths: Readonly<Record<string, string>>): string[] =>
+  labels.map((l) => `  ${attributed(l, paths[l])}`);
+
+/** `integration claude-code` or `integrations a, b`: the selected ids, sorted, for the summary lines. */
+const integrationsPhrase = (ids: readonly string[]): string => `integration${ids.length === 1 ? "" : "s"} ${[...ids].sort().join(", ")}`;
+
 /** The text of one conflict reason (plan §4). */
 export function conflictText(conflict: InitializationConflict, type: InitializationPlanEntry["type"]): string {
   switch (conflict.reason) {
@@ -35,7 +45,7 @@ export function refusalMessage(plan: readonly InitializationPlanEntry[]): string
   const conflicts = plan.filter((e) => e.action === "conflict" && e.conflict !== undefined);
   return [
     `initialization refused because of ${plural(conflicts.length, "conflict")}; nothing was changed`,
-    ...conflicts.map((e) => `  ${label(e)}: ${conflictText(e.conflict as InitializationConflict, e.type)}`),
+    ...conflicts.map((e) => `  ${attributed(label(e), e.integration)}: ${conflictText(e.conflict as InitializationConflict, e.type)}`),
   ].join("\n");
 }
 
@@ -44,14 +54,15 @@ export function hasConflicts(plan: readonly InitializationPlanEntry[]): boolean 
 }
 
 /** The preview plan, written to stdout. */
-export function renderPreview(result: Previewed): string {
+export function renderPreview(result: Previewed, integrations: readonly string[] = []): string {
   const lines = [`Project root: ${result.root}`, "Plan:"];
   for (const entry of result.plan) {
     const detail = entry.action === "conflict" && entry.conflict !== undefined ? `: ${conflictText(entry.conflict, entry.type)}` : "";
-    lines.push(`  ${entry.action.padEnd(9)}  ${label(entry)}${detail}`);
+    lines.push(`  ${entry.action.padEnd(9)}  ${attributed(label(entry), entry.integration)}${detail}`);
   }
   const count = (action: InitializationPlanEntry["action"]): number => result.plan.filter((e) => e.action === action).length;
-  lines.push(`Dry run: no changes were made (${count("create")} to create, ${count("unchanged")} unchanged, ${plural(count("conflict"), "conflict")}).`);
+  const heading = integrations.length === 0 ? "Dry run" : `Dry run with ${integrationsPhrase(integrations)}`;
+  lines.push(`${heading}: no changes were made (${count("create")} to create, ${count("unchanged")} unchanged, ${plural(count("conflict"), "conflict")}).`);
   return `${lines.join("\n")}\n`;
 }
 
@@ -65,11 +76,12 @@ export function renderAlreadyInitialized(result: AlreadyInitialized): string {
 }
 
 /** The success report, written to stdout. An empty section is omitted. */
-export function renderInitialized(result: Initialized): string {
+export function renderInitialized(result: Initialized, integrations: readonly string[] = []): string {
   const lines = [`Project root: ${result.root}`];
-  if (result.created.length > 0) lines.push("Created:", ...result.created.map((p) => `  ${p}`));
-  if (result.unchanged.length > 0) lines.push("Unchanged:", ...result.unchanged.map((p) => `  ${p}`));
-  lines.push(`Initialized with methodology ${result.methodologyVersion}: ${result.created.length} created, ${result.unchanged.length} unchanged.`);
+  if (result.created.length > 0) lines.push("Created:", ...attributedList(result.created, result.integrationPaths));
+  if (result.unchanged.length > 0) lines.push("Unchanged:", ...attributedList(result.unchanged, result.integrationPaths));
+  const what = integrations.length === 0 ? `methodology ${result.methodologyVersion}` : `methodology ${result.methodologyVersion} and ${integrationsPhrase(integrations)}`;
+  lines.push(`Initialized with ${what}: ${result.created.length} created, ${result.unchanged.length} unchanged.`);
   return `${lines.join("\n")}\n`;
 }
 
@@ -79,15 +91,15 @@ function leftoverBlock(leftovers: readonly InitializationLeftover[]): string[] {
   return leftovers.length === 0 ? [] : ["Temporary files that could not be removed:", ...leftovers.map((l) => `  ${l.path}: ${l.reason}`)];
 }
 
-function createdBlock(created: readonly string[], when: "failure" | "interruption"): string[] {
-  return created.length === 0 ? ["Nothing was created."] : [`Created before the ${when}:`, ...created.map((p) => `  ${p}`)];
+function createdBlock(created: readonly string[], when: "failure" | "interruption", paths: Readonly<Record<string, string>>): string[] {
+  return created.length === 0 ? ["Nothing was created."] : [`Created before the ${when}:`, ...attributedList(created, paths)];
 }
 
 /** The failure message (an operational failure): what failed, what this run had created, and how to recover. */
 export function failureMessage(result: Failed): string {
   return [
     `cannot create ${JSON.stringify(result.failure.path)}: ${result.failure.reason}`,
-    ...createdBlock(result.created, "failure"),
+    ...createdBlock(result.created, "failure", result.integrationPaths),
     ...leftoverBlock(result.leftovers),
     `${NO_MANIFEST} Run "rdd init" again after resolving the cause.`,
   ].join("\n");
@@ -97,7 +109,7 @@ export function failureMessage(result: Failed): string {
 export function interruptionMessage(result: Interrupted): string {
   return [
     "initialization was interrupted",
-    ...createdBlock(result.created, "interruption"),
+    ...createdBlock(result.created, "interruption", result.integrationPaths),
     ...leftoverBlock(result.leftovers),
     `${NO_MANIFEST} Run "rdd init" again to complete the initialization.`,
   ].join("\n");

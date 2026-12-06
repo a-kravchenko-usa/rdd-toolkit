@@ -37,6 +37,12 @@ export interface CommandContext {
    * (`handlesInterruption`). For every other command it is never aborted.
    */
   readonly signal: AbortSignal;
+  /**
+   * Registers a listener for every interruption signal the process receives while the command
+   * runs. It fires only for a command that relays signals (`relaysSignals`); for every other
+   * command the listener never fires.
+   */
+  onSignal(listener: (signal: "SIGINT" | "SIGTERM") => void): void;
 }
 
 export interface CommandDefinition {
@@ -53,6 +59,14 @@ export interface CommandDefinition {
    * finishes as usual (a signal that arrives after its work is complete changes nothing).
    */
   handlesInterruption?: boolean;
+  /**
+   * True when the command runs a child that must receive the interruption itself (an AI agent
+   * session). The process then never ends on a signal: every SIGINT and SIGTERM is passed to the
+   * command's `onSignal` listeners, and the command decides what to relay and how it ends,
+   * throwing {@link CommandInterrupted} (with the signal) when it stopped because of one.
+   * Cannot be combined with `handlesInterruption`.
+   */
+  relaysSignals?: boolean;
   handler(context: CommandContext): void | Promise<void>;
 }
 
@@ -61,9 +75,13 @@ export interface CommandDefinition {
  * to stderr as `rdd: error: <message>` and the exit code is 130.
  */
 export class CommandInterrupted extends Error {
-  constructor(message: string) {
+  /** The signal that caused the interruption. Without it the interruption is treated as SIGINT (exit 130). */
+  readonly signal: "SIGINT" | "SIGTERM" | undefined;
+
+  constructor(message: string, signal?: "SIGINT" | "SIGTERM") {
     super(message);
     this.name = "CommandInterrupted";
+    this.signal = signal;
   }
 }
 
@@ -93,6 +111,9 @@ export class CommandRegistry {
       fail("summary must be a single non-empty line");
     }
     if (typeof definition.handler !== "function") fail("handler must be a function");
+    if (definition.relaysSignals === true && definition.handlesInterruption === true) {
+      fail("a command cannot both relay signals and handle interruption");
+    }
 
     const optionNames = new Set<string>();
     for (const option of definition.options ?? []) {

@@ -1,0 +1,154 @@
+import { describe, expect, it } from "vitest";
+import { RddFailure, isRddFailure, listMethodologyResources, readMethodologyResource } from "@rdd-toolkit/core";
+import type { InstallableResource } from "@rdd-toolkit/core";
+import { describeInvocation, findAgentAdapter } from "../src/index.js";
+
+const adapter = findAgentAdapter("claude-code");
+if (adapter === undefined) throw new Error("claude-code is not registered");
+
+async function distributed(): Promise<InstallableResource[]> {
+  const listed = await listMethodologyResources();
+  return Promise.all(listed.map(async (r) => ({ path: r.path, kind: r.kind, bytes: await readMethodologyResource(r.path) })));
+}
+
+/** Every directory on the way to `path`, outermost first. */
+const ancestors = (path: string): string[] => path.split("/").slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join("/"));
+
+describe("the Claude Code contribution (FR-012, FR-013, AC-008, AC-009)", () => {
+  it("installs exactly the distributed skill resources, byte-identical at their logical paths with kind skill", async () => {
+    const resources = await distributed();
+    const skills = resources.filter((r) => r.kind === "skill");
+    expect(skills.length).toBeGreaterThan(0);
+    const contribution = adapter.contribute(resources);
+    const installed = contribution.files.filter((f) => f.kind === "skill");
+    expect(installed.map((f) => f.path)).toEqual(skills.map((s) => s.path).sort());
+    for (const file of installed) {
+      const source = skills.find((s) => s.path === file.path);
+      expect(Buffer.from(file.content).equals(Buffer.from(source?.bytes ?? new Uint8Array())), file.path).toBe(true);
+    }
+  });
+
+  it("creates the directories its files need, and no others", async () => {
+    const resources = await distributed();
+    const contribution = adapter.contribute(resources);
+    const needed = new Set<string>();
+    for (const skill of resources.filter((r) => r.kind === "skill")) for (const directory of ancestors(skill.path)) needed.add(directory);
+    expect([...contribution.directories].sort()).toEqual([...needed].sort());
+    expect(contribution.directories.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("adds the pointer: CLAUDE.md with exactly the 11 approved bytes, kind template", async () => {
+    const contribution = adapter.contribute(await distributed());
+    const pointer = contribution.files.find((f) => f.path === "CLAUDE.md");
+    expect(pointer?.kind).toBe("template");
+    expect(Buffer.from(pointer?.content ?? new Uint8Array()).toString("hex")).toBe("404147454e54532e6d640a");
+    expect(pointer?.content.length).toBe(11);
+    expect(contribution.files.filter((f) => f.path === "CLAUDE.md")).toHaveLength(1);
+  });
+
+  it("installs nothing of another kind and sorts its files by path", async () => {
+    const contribution = adapter.contribute(await distributed());
+    expect(new Set(contribution.files.map((f) => f.kind))).toEqual(new Set(["skill", "template"]));
+    expect(contribution.files.map((f) => f.path)).toEqual([...contribution.files.map((f) => f.path)].sort());
+  });
+
+  it("gives its own copy of the bytes: changing the contribution never changes the input", async () => {
+    const resources = await distributed();
+    const before = Buffer.from(resources.find((r) => r.kind === "skill")?.bytes ?? new Uint8Array());
+    for (const file of adapter.contribute(resources).files) file.content.fill(0);
+    expect(Buffer.from(resources.find((r) => r.kind === "skill")?.bytes ?? new Uint8Array()).equals(before)).toBe(true);
+  });
+
+  it("fails a skill outside its layout, naming the resource and the integration, before returning anything", async () => {
+    const resources = await distributed();
+    const offLayout: InstallableResource = { path: ".agent/skills/one/SKILL.md", kind: "skill", bytes: new Uint8Array([1]) };
+    for (const bad of [offLayout, { ...offLayout, path: "elsewhere/rdd-x/SKILL.md" }]) {
+      let thrown: unknown;
+      try {
+        adapter.contribute([...resources, bad]);
+      } catch (error) {
+        thrown = error;
+      }
+      expect(isRddFailure(thrown)).toBe(true);
+      expect((thrown as RddFailure).category).toBe("operational");
+      expect((thrown as RddFailure).message).toContain(`the claude-code integration cannot install methodology resource ${JSON.stringify(bad.path)}`);
+    }
+    // A skill with the right folder but a deeper or different file name does not fit either.
+    const skills = resources.filter((r) => r.kind === "skill");
+    const first = skills[0]?.path ?? "";
+    for (const path of [first.replace(/SKILL\.md$/, "OTHER.md"), `${first.replace(/\/SKILL\.md$/, "")}/deeper/SKILL.md`]) {
+      expect(() => adapter.contribute([{ path, kind: "skill", bytes: new Uint8Array() }])).toThrow(/cannot install methodology resource/);
+    }
+  });
+
+  it("ignores resources of other kinds", async () => {
+    const resources = await distributed();
+    const others = resources.filter((r) => r.kind !== "skill");
+    expect(others.length).toBeGreaterThan(0);
+    const contribution = adapter.contribute(others);
+    expect(contribution.files.map((f) => f.path)).toEqual(["CLAUDE.md"]);
+  });
+});
+
+describe("the Claude Code invocation description (FR-017, AC-013)", () => {
+  it("starts `claude` with no arguments, and with a prompt as one argument after --", () => {
+    expect(describeInvocation(adapter)).toEqual({ executable: "claude", arguments: [] });
+    expect(describeInvocation(adapter, "hello world")).toEqual({ executable: "claude", arguments: ["--", "hello world"] });
+  });
+
+  it("is pure data: equal across calls, JSON-serializable, no shell string, nothing changes the adapter", () => {
+    const first = describeInvocation(adapter, "x y");
+    const second = describeInvocation(adapter, "x y");
+    expect(first).toEqual(second);
+    expect(JSON.parse(JSON.stringify(first))).toEqual(first);
+    for (const argument of first.arguments) expect(typeof argument).toBe("string");
+    expect(adapter.invocation.fixedArguments).toEqual([]);
+    expect(adapter.invocation.promptPrefix).toEqual(["--"]);
+    expect(first.executable).not.toMatch(/\s/);
+  });
+
+  it("writes a methodology command with text as /<command> <text>, and without text as /<command>", () => {
+    expect(adapter.invocation.commandPrompt("rdd-specify", "Add a login page")).toBe("/rdd-specify Add a login page");
+    expect(adapter.invocation.commandPrompt("rdd-plan", "")).toBe("/rdd-plan");
+    expect(adapter.invocation.commandPrompt("rdd-specify", " spaced  text ")).toBe("/rdd-specify  spaced  text ");
+  });
+});
+
+describe("the prompt refusal rule (FR-020, AC-016, D-4)", () => {
+  it("refuses a prompt that is a single lowercase word, with a fixed reason that never repeats the prompt", () => {
+    const words = ["update", "help", "hello", "a", "mcp", "auto-mode", "setup-token", "x1", "doctor", "install", "plugins", "a-b-c", "word9"];
+    const reasons = new Set<string>();
+    for (const word of words) {
+      const reason = adapter.invocation.refusePrompt(word);
+      expect(reason, word).toMatch(/^the prompt cannot be passed to Claude Code: a prompt that is a single lowercase word is refused to protect against Claude Code subcommand dispatch$/);
+      if (word.length > 2) expect(reason, word).not.toContain(word);
+      reasons.add(reason ?? "");
+    }
+    expect(reasons.size).toBe(1);
+  });
+
+  it("accepts every prompt that is not a single lowercase word, including every methodology command form", () => {
+    const accepted = [
+      "Hello",
+      "hello world",
+      "/rdd-plan",
+      "/rdd-specify Add a login page",
+      "1abc",
+      "-x",
+      "--dangerously-skip-permissions",
+      "-p",
+      "-- x",
+      "a_b",
+      " hello",
+      "hello ",
+      "hello\n",
+      "été",
+      "update!",
+      "; touch pwned",
+      "$(touch pwned)",
+      "UPDATE",
+      "line one\nline two",
+    ];
+    for (const prompt of accepted) expect(adapter.invocation.refusePrompt(prompt), JSON.stringify(prompt)).toBeUndefined();
+  });
+});

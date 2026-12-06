@@ -2,21 +2,21 @@
 
 **Input:** approved [`01-spec.md`](./01-spec.md) revision 2 (Product Owner, 2026-12-06; 25 FR, 22 AC, 10 BR, 9 NFR; amendments in spec §11).
 
-**Status:** revision 1, awaiting Product Owner approval. The compatibility investigation (FR-024, §0) found results that differ from what the specification assumes, or that the specification leaves to Plan. These are listed as decisions **D-1 to D-6** in §0.6, with the specification clarifications they would require. None of the clarifications has been applied to `01-spec.md` yet. They will be applied, preserving identifiers, only after approval.
+**Status:** revision 2, **approved by the Product Owner on 2026-12-06** with decisions D-1 to D-5, clarifications C-1 to C-8, the six scenarios and the Sandbox skip, subject to five final corrections that this text incorporates (clarifications C-9 to C-11, the corrected D-4 message, and D-6 closed as a resolved known naming conflict). C-1 to C-11 are applied to `01-spec.md` (its §13). Revision 2 aligned the plan with the committed RDD Methodology **2.0.0** (commit `256b034`); see [Revision 2 changes](#revision-2-changes-methodology-200).
 
 **Context checked during planning:**
 - **Show-Runners:** none configured (`knowledge/fundamental/show-runners/` is absent). No brief, no review obligation.
 - **Product Methodology:** `PRODUCT_METHODOLOGY.md` holds only its heading. No obligations.
 - **Issues:**
-  - `Q-001` is open and unrelated.
+  - `Q-001` was resolved on 2026-12-06 by a Bug Fix (`rdd --version` now reports a fixed message). It is unrelated to this Story.
   - `Q-002` (Resolved) applies through clarification C-6 of Story 003. The listing rule is reused unchanged (§1.3).
   - No Known Behavior applies. No Release Blockers.
 - **Fundamental knowledge read:**
   - `product/cli.md` and `product/project-initialization.md`
   - `technical/project-initialization.md` and `technical/workspace-architecture.md`
-  - `methodology/distributed-methodology.md`
+  - `methodology/distributed-methodology.md` and `methodology/installed-methodology.md` (both updated for methodology 2.0.0)
   - `testing/test-infrastructure.md`
-  - `TEST_METHODOLOGY.md`
+  - `TEST_METHODOLOGY.md` and `DEVELOPMENT_METHODOLOGY.md` (methodology 2.0.0)
 - **Code inspected:**
   - `apps/cli/src/` (`command.ts`, `parse.ts`, `run.ts`, `main.ts`, `outcome.ts`, `commands/`)
   - `packages/core/src/initialization/`
@@ -24,8 +24,32 @@
   - `packages/agents/` (a placeholder)
   - the Core and CLI guards
   - the `tools/methodology` guard
-- **Recorded test evidence:** `tests/status/TEST-STATUS.md`, the last full run on 2026-12-06 with all tests passing. The Story 003 suites this plan extends are listed in `testing/test-infrastructure.md`.
+- **Recorded test evidence:** `tests/status/TEST-STATUS.md`. The latest recorded run, on 2026-12-06 for the methodology 2.0.0 change, passed every current test. The registry still holds two failed records, from 09:19 and 09:30, under test titles that no longer exist because those tests were renamed. They do not describe current tests. The Story 003 suites this plan extends are listed in `testing/test-infrastructure.md`.
 - **No real-agent experiment was run.** Only documentation and read-only local inspection were used: `claude --version`, `claude --help`, and text inside the installed executable. Every real-agent check is listed in §6.6 for explicit Product Owner request.
+
+### Revision 2 changes (methodology 2.0.0)
+
+Methodology 2.0.0 is the version `packages/methodology` now distributes, and the one `rdd init` installs. It changes two things that matter to this Story:
+- **Command namespace.** Every Skill is renamed with an `rdd-` prefix. The directory name, the frontmatter `name` and the slash command are all the same, for example `.claude/skills/rdd-specify/SKILL.md` and `/rdd-specify`.
+- **Bug Fix Lifecycle.** Two Skills are added, `rdd-fix` and `rdd-reconcile-fix`, and the governing documents gain the related rules. The distribution goes from 10 to 12 `skill` resources, and the ten 1.0.0 Skill paths are no longer distributed.
+
+**Unchanged:** the architecture and decisions D-1 to D-5. Every mechanism in this plan was already independent of skill names and counts:
+- The skill set is derived from Core's resource list by kind, so the adapter code needs no change.
+- The 2.0.0 skills keep the `.claude/skills/<name>/SKILL.md` layout.
+- Each skill's frontmatter still holds only `name` and `description`, and its relative links still go `../../../` to root documents that `rdd init` installs.
+- No test names a skill or a count.
+
+The Bug Fix Lifecycle adds no product behavior. Its two Skills are installed exactly like the others. `rdd init` creates no `fixes/` folder, because the methodology creates one only when a fix workspace is first needed.
+
+| Area | Change in revision 2 |
+|---|---|
+| §0.1, §0.2 (FR-024 a) | All twelve 2.0.0 skills are accounted for. No `rdd-` name matches a Claude Code built-in command, alias or subcommand, so **D-6 is resolved** (§0.6). |
+| §0.6 | D-6 resolved and kept as a record. New clarification **C-8**: the specification's methodology-specific examples are updated to 2.0.0. |
+| §1.2, §1.4, §2, §4 | Examples updated: `/rdd-specify`, `.claude/skills/rdd-fix/`, methodology `2.0.0`, twelve skill files. No interface changes. |
+| §5 | Adds the Bug Fix Lifecycle obligation (no product impact) and the renamed stage commands. |
+| §6.2 | SC-002 uses `/rdd-specify`. SC-003 adds a user skill with a 1.0.0 name, which must be preserved. SC-005 takes its conflicting skill path from Core's list instead of naming `plan`. Scenario IDs and the count (six) are unchanged. |
+| §6.5, §6.6, §7 | Stage commands renamed. R-3 checks the twelve `/rdd-*` commands instead of the `/plan` shadowing question. R-5 uses `/rdd-register-story`. |
+| §8 | The built-in shadowing risk is removed. New risk: skills a user installed under 1.0.0 names coexist with the new ones. |
 
 ---
 
@@ -37,14 +61,15 @@
 |---|---|
 | `claude` first on this machine's search path | `~/.local/bin/claude`, a link to the native executable `~/.local/share/claude/versions/2.1.97` (Mach-O arm64). `claude --version` prints `2.1.97 (Claude Code)` in 0.25 s. |
 | Claude Code used by the desktop app on this machine | 2.1.335 (bundled; not on the search path) |
-| Current official documentation | code.claude.com/docs, read 2026-12-06. The changelog's latest entry is 2.1.337. |
+| Current official documentation | code.claude.com/docs, read 2026-12-06. The changelog's latest entry is 2.1.337. The commands and skills pages were read again for revision 2. |
+| Distributed methodology | **2.0.0**, 16 resources, 12 of kind `skill` (`packages/methodology/manifest.json`). Revision 1 investigated 1.0.0, which had 10. |
 
 Evidence classes:
 - **D:** documented, with the URL.
 - **L:** locally inspected: help output, version output, or text embedded in the 2.1.97 executable.
 - **R:** checked against the real agent. **No finding is in class R yet.**
 
-Mock-based tests are never cited as compatibility evidence (NFR-7).
+Mock-based tests are never cited as compatibility evidence (NFR-7). **No real-agent compatibility is claimed in this plan:** findings of class D and L are documentation and static inspection; real compatibility is established only by the real-agent checks in §6.6 (AC-022), none of which has run.
 
 ### 0.2 (a) Skill discovery and `/<name>` invocation
 
@@ -53,13 +78,15 @@ Mock-based tests are never cited as compatibility evidence (NFR-7).
 | Project skills are discovered at `.claude/skills/<name>/SKILL.md` in the start directory and every parent up to the repository root. Nested `.claude/skills` load only when Claude works in that subdirectory. | D: `/docs/en/skills` |
 | The command name is the frontmatter `name` or, when absent, the directory name. Every distributed skill has `name` equal to its directory name and a `description`. All frontmatter fields are optional. | D: `/docs/en/skills`, L: the distributed resources |
 | Skills and custom slash commands merged in 2.1.3, so skills are invoked as `/<name>`. | D: changelog 2.1.3 |
-| **Built-in commands with the same names exist:** `/plan` (since 2.1.0), `/tasks` and `/sandbox`. The current docs say that in a local terminal session a project skill replaces the built-in command, but not its aliases. No version is given for that rule, so behavior on 2.1.97 is **not verified**. `specify`, `implement`, `reconcile`, `reconcile-methodology`, `register-story`, `register-version` and `release-version` have no built-in namesake. | D: `/docs/en/commands`, `/docs/en/skills` |
+| **No built-in namesake under methodology 2.0.0.** Claude Code has built-in commands named `/plan`, `/tasks` and `/sandbox`, which collided with three 1.0.0 skill names (revision 1, D-6). Every 2.0.0 skill name starts with `rdd-`. The documented built-in commands, aliases and bundled skills include no name starting with `rdd`. The 2.1.97 executable contains no `rdd` token at all, so none of its commands, subcommands or bundled skills uses such a name. | D: `/docs/en/commands`, `/docs/en/skills`, re-read 2026-12-06. The commands table was read in part, so the D evidence alone is not conclusive. L: a byte search of the 2.1.97 executable. |
+| The docs rule for a name collision, kept for reference: in a local terminal session a project skill replaces a built-in command of the same name, but not its aliases. It no longer applies to any distributed skill. | D: `/docs/en/skills` |
+| Hyphens in names are not new. The 1.0.0 skills `reconcile-methodology`, `register-story`, `register-version` and `release-version` already had them, and every 2.0.0 name is lowercase ASCII letters and hyphens, at most 25 characters. | L: the distributed resources |
 | A personal skill (`~/.claude/skills/<name>`) or an enterprise skill of the same name takes precedence over a project skill. A project skill takes precedence over a legacy `.claude/commands/<name>.md`. | D: `/docs/en/skills` |
 | Relative links in `SKILL.md` are not resolved by Claude Code. The model follows them as paths. The distributed skills link `../../../<document>`, which from `.claude/skills/<name>/` is the project root. | D (ambiguous): `/docs/en/skills`. The path arithmetic is verified by AC-008. |
 
-**All ten distributed skills, accounted for:**
-- `implement`, `reconcile`, `reconcile-methodology`, `register-story`, `register-version`, `release-version` and `specify`: discoverable and invocable per the docs.
-- `plan`, `tasks` and `sandbox`: discoverable; invocable per the current docs, which say the skill replaces the built-in; **unverified on 2.1.97** (D-6).
+**All twelve distributed skills (methodology 2.0.0), accounted for:** `rdd-fix`, `rdd-implement`, `rdd-plan`, `rdd-reconcile`, `rdd-reconcile-fix`, `rdd-reconcile-methodology`, `rdd-register-story`, `rdd-register-version`, `rdd-release-version`, `rdd-sandbox`, `rdd-specify` and `rdd-tasks`.
+- Per the docs, each one can be discovered and invoked as `/<name>`, and none has a built-in namesake.
+- Real confirmation on the installed version is part of R-3 (§6.6), which needs no model call.
 
 ### 0.3 (b) Loading `AGENTS.md`
 
@@ -99,7 +126,7 @@ The Toolkit never pre-trusts a folder and never edits `~/.claude.json` (BR-5, FR
 **Resulting invocation (FR-017):**
 - Without a prompt: `claude` with no arguments.
 - With a prompt: `claude -- <prompt>`, where the prompt is exactly one argument with unchanged bytes.
-- The methodology command form is `/<command> <text>`, or `/<command>` when the text is empty.
+- The methodology command form is `/<command> <text>`, or `/<command>` when the text is empty, for example `/rdd-specify Add a login page`.
 - Prompts in the subcommand class are refused (D-4).
 
 ### 0.6 Findings that need a Product Owner decision
@@ -111,7 +138,7 @@ Each decision below lists the specification clarification it would need. These a
 - **Proposal:** the `claude-code` integration always installs `CLAUDE.md` at the project root. Its exact bytes are the 11 bytes `@AGENTS.md` followed by one LF (`40 41 47 45 4E 54 53 2E 6D 64 0A`). There is no comment, no templating and no other text.
   - On Claude Code 2.1.277 or later, the documented import does not cause a double read.
   - It also keeps `AGENTS.md` loaded if the user later adds a `CLAUDE.local.md`, which on 2.1.277 or later would otherwise suppress the native read.
-- **Consequence:** an existing `CLAUDE.md` (or a case-only variant such as `claude.md`) is a conflict that refuses `rdd init --agent claude-code` (FR-013, FR-014). Many existing repositories have one. The user must move it. Adopting existing agent folders is Story 005.
+- **Consequence (as corrected by the Product Owner, C-9):** an existing `CLAUDE.md` with exactly the pointer bytes is `unchanged`, attributed to `claude-code`, recorded in the manifest and not rewritten, like an identical skill. An existing `CLAUDE.md` with any other content (including empty), a symbolic link, a directory, a case-only variant such as `claude.md`, or an entry that cannot be examined is a conflict that refuses `rdd init --agent claude-code` (FR-013, FR-014). Many existing repositories have their own `CLAUDE.md`; the user must move it. Adopting existing agent folders is Story 005.
 - **Clarification C-1:**
   - FR-013 and AC-009 state that the pointer is required and give its exact bytes.
   - The spec §12 "Pointer file" investigation is closed with this result.
@@ -133,14 +160,14 @@ Each decision below lists the specification clarification it would need. These a
   - The literals name the files to *install*. No runtime code reads the development copy.
 - **Clarification C-3:** amendment 3 of spec §11 also covers this exception.
 
-**D-4 — Prompts refused because Claude Code would run them as one of its own commands (FR-020, AC-016). Recommended: refuse a single lowercase word.**
+**D-4 — Prompts refused to protect against potential Claude Code subcommand dispatch (FR-020, AC-016). Approved for v1: refuse a single lowercase word.** The rule is protective: it does not claim that every matching word is a Claude Code subcommand.
 - **Finding:** §0.5. A prompt that equals a Claude Code subcommand name or alias, or `help`, is dispatched as that command even after `--`. The Toolkit cannot prevent this without changing the prompt's bytes.
 - **Rule options:**
   - **Generic (recommended):** refuse, as a usage error that starts nothing, any prompt that matches `^[a-z][a-z0-9-]*$` (a single word of lowercase ASCII letters, digits and hyphens).
     - It covers every current subcommand and any future one named in the same style, without a version-dependent list.
-    - Cost: a one-word lowercase prompt such as `hello` is refused. Any other character, such as a space, capital letter or `/`, makes the prompt valid. Every methodology command prompt starts with `/`.
+    - Cost: a one-word lowercase prompt such as `hello` is refused. Any other character, such as a space, capital letter or `/`, makes the prompt valid. Every methodology command prompt starts with `/`, so a bare command such as `/rdd-plan` is accepted.
   - **Fixed list:** refuse exactly the 2.1.97 names plus `help`. It is narrower, but it silently becomes unsafe when Claude Code adds a subcommand.
-- **Placement:** the rule belongs to the adapter's invocation description, as adapter data. The message is `the prompt <json> cannot be passed to Claude Code: a single lowercase word would be run as one of its own commands`.
+- **Placement:** the rule belongs to the adapter's invocation description, as adapter data. The message is fixed and does not repeat the rejected prompt: `the prompt cannot be passed to Claude Code: a prompt that is a single lowercase word is refused to protect against Claude Code subcommand dispatch`.
 - **Clarification C-4:** FR-020 and AC-016 record this class and its rule.
 
 **D-5 — Exactly-once signal delivery: two paths where it cannot be achieved (FR-019, AC-015). Recommended: accept the mechanism in §1.6 with these residual paths.**
@@ -160,14 +187,25 @@ Each decision below lists the specification clarification it would need. These a
   - FR-019 and AC-015 record R-a and R-b as accepted limitations.
   - The trust-boundary row "Signals and children" gains them.
 
-**D-6 — Built-in commands named `/plan`, `/tasks`, `/sandbox` (FR-024 a). Recommended: proceed and verify in R-3, with no minimum version.**
-- **Finding:** §0.2. Current docs say the project skill replaces the built-in in a local terminal session, but this is not verified for 2.1.97.
-- **Proposal:**
+**D-6 — Built-in commands named `/plan`, `/tasks`, `/sandbox` (FR-024 a). Closed by the Product Owner as a resolved known naming conflict.** Real discovery and invocation of the installed skills is still verified by R-3; it is not inferred from this static evidence.
+- **Revision 1 finding:** three 1.0.0 skill names equaled Claude Code built-in commands, and whether the project skill won on 2.1.97 was unverified.
+- **Revision 2:** the 2.0.0 names (`rdd-plan`, `rdd-tasks`, `rdd-sandbox`, …) have no built-in namesake (§0.2), so the question no longer arises for any distributed skill.
+- **Still true, and documented at reconciliation:**
   - No minimum Claude Code version is enforced (FR-004 stays).
-  - R-3 observes, without a model call, which command `/plan`, `/tasks` and `/sandbox` resolve to in Claude Code's command menu.
-  - If R-3 shows the built-in wins on the installed version, that is recorded as a limitation, and any further action returns to the Product Owner.
-  - The documentation states that a personal skill of the same name overrides the project's skill.
-- **Clarification:** none. It is an Edge Case addition to spec §10, recorded at reconciliation.
+  - A personal skill (`~/.claude/skills/<name>`) of the same name overrides the project's skill.
+- **Clarification:** none. The identifier is kept so the revision 1 record can be traced.
+
+**C-8 — Methodology 2.0.0 alignment of the specification (no change in meaning).** The approved specification gives examples and counts from methodology 1.0.0. Its requirements already say that the skill set follows the manifest's kinds and never a list of names, so only illustrative text is out of date. Proposed edits, preserving every identifier:
+- **§2 Problem Statement:** "cannot run `/specify`" becomes "cannot run `/rdd-specify`", and "The ten distributed `skill` resources" becomes "The distributed `skill` resources (twelve in methodology 2.0.0)".
+- **§5 User Stories:** `--prompt "/specify …"` becomes `--prompt "/rdd-specify …"`.
+- **FR-012:** "(for methodology `1.0.0`, ten files `.claude/skills/<name>/SKILL.md`)" becomes "(for methodology `2.0.0`, twelve files `.claude/skills/rdd-<name>/SKILL.md`)".
+- **FR-017:** "(for example `/specify` followed by the text)" becomes "(for example `/rdd-specify` followed by the text)".
+- **AC-010:**
+  - "a user's own `plan` or `specify` skill" becomes "a user's own `rdd-plan` or `rdd-specify` skill".
+  - The case-only example `.claude/skills/Specify` becomes `.claude/skills/RDD-Specify`.
+- **§10 Edge Cases:**
+  - The methodology-name example (`plan`, `implement`, `specify`, `tasks`) becomes (`rdd-plan`, `rdd-implement`, `rdd-specify`, `rdd-tasks`).
+  - One sentence is added: "A user's own skill named as in an earlier methodology (for example `plan` from 1.0.0) is ordinary user content: it is preserved and not recorded, and Claude Code lists it beside the installed skills." This follows from FR-014 and FR-016 and adds no behavior.
 
 **Two further planning clarifications that are not compatibility findings:**
 
@@ -208,7 +246,7 @@ interface AgentInvocation {
   executable: string;                    // e.g. "claude"
   fixedArguments: readonly string[];     // [] for claude-code
   promptPrefix: readonly string[];       // arguments placed before the prompt: ["--"] for claude-code
-  commandPrompt(command: string, text: string): string;   // "/specify text" or "/specify"
+  commandPrompt(command: string, text: string): string;   // "/rdd-specify text" or "/rdd-specify"
   refusePrompt(prompt: string): string | undefined;        // refusal reason (D-4), or undefined
 }
 
@@ -332,7 +370,8 @@ interface AgentAdapter {
    - An invalid manifest gives Core's invalid-manifest failure.
    - A manifest without an integration of that id gives `the project was initialized without the <id> integration`.
    - Installed files are not checked (validation is Story 006).
-3. **Availability:** `detectAgent`. Anything but `available` gives `<Display name> is not available: <reason>`. Signals during detection abort it: the query is killed, nothing is started, and the run reports an interruption (exit 130, or SIGTERM termination).
+3. **Availability:** `detectAgent`. Anything but `available` gives `<Display name> is not available: <reason>`.
+   - **No lost interruption before start (C-11).** The session subscribes to SIGINT and SIGTERM through `signals` **before step 2** and records every signal from then on. A signal recorded during steps 2 and 3 aborts detection (the query's group is killed), nothing is started, and the run ends interrupted (exit 130, or SIGTERM termination). Immediately before `spawn` the session checks the record again and starts nothing if a signal is present. A signal arriving after that check, while `spawn` is in progress, is kept pending and applied once the child exists, under the step 5 policy. No window exists in which a received signal is neither acted on nor relayed.
 4. **Start:** `spawn(path, describeInvocation(adapter, prompt).arguments, { cwd: root, stdio: "inherit", argv0: adapter.executable })`.
    - No shell, no `detached`, no `env` option.
    - Exactly one child.
@@ -417,7 +456,7 @@ The FR-019 limits are not protected: an uncatchable kill of the Toolkit, and pro
 ## 2. Database & Persistence Changes
 
 There is no new storage. The project manifest gains integration entries under the existing format version 1 rules (FR-015):
-- `integrations: [{ id: "claude-code", resources: [...] }]`, with resources sorted by path: the ten skill files, then `CLAUDE.md` (D-2).
+- `integrations: [{ id: "claude-code", resources: [...] }]`, with resources sorted by path: the derived skill files (twelve for methodology 2.0.0), then `CLAUDE.md` (D-2).
 - No agent version, availability, executable location, timestamp, user, host, environment or credential is recorded.
 - Detection results are never stored.
 
@@ -430,7 +469,7 @@ Library interfaces only (no network API):
 
 ## 4. User Interface Changes (terminal)
 
-Every output is plain, deterministic text: no ANSI codes and no `isTTY` behavior. The only absolute path is `Project root:` in `init`.
+Every Toolkit-authored output is plain, deterministic text: no ANSI codes and no `isTTY` behavior. The only absolute path the Toolkit prints is `Project root:` in `init`. These guarantees cover Toolkit-controlled data only (C-10): the version text in `rdd agents` is the external executable's first line, sanitized and capped but not otherwise controlled, and the agent session writes directly to the terminal.
 
 **`rdd init --agent claude-code`, success (stdout):**
 ```
@@ -438,15 +477,15 @@ Project root: <root>
 Created:
   .claude/ (claude-code)
   .claude/skills/ (claude-code)
-  .claude/skills/implement/ (claude-code)
-  .claude/skills/implement/SKILL.md (claude-code)
+  .claude/skills/rdd-fix/ (claude-code)
+  .claude/skills/rdd-fix/SKILL.md (claude-code)
   …
   .rdd/
   .rdd/manifest.json
   AGENTS.md
   CLAUDE.md (claude-code)
   …
-Initialized with methodology 1.0.0 and integration claude-code: <n> created, <n> unchanged.
+Initialized with methodology 2.0.0 and integration claude-code: <n> created, <n> unchanged.
 ```
 
 - **Attribution:** an integration entry ends with ` (<id>)` in the `Created:` and `Unchanged:` lists, in the preview plan, in the refusal's conflict lines and in the failure and interruption lists.
@@ -481,7 +520,7 @@ There is no header, no path and no executable location.
   - that the agent starts in the project root with its own login, permissions and trust prompts
   - that the Toolkit manages no credentials and passes no permission flags
   - that a prompt beginning with `-` is written `--prompt=<text>`
-  - that a single lowercase word is refused (D-4)
+  - that a prompt that is a single lowercase word is refused to protect against potential Claude Code subcommand dispatch (D-4)
   - the exit-code behavior (0, 1, 130)
 - Every command help keeps the `Exit codes:` table. No exit code is added.
 
@@ -498,8 +537,9 @@ There is no header, no path and no executable location.
 | Shared Core | Initialization stays in Core; agent logic is in Agents; the CLI only parses and presents (NFR-5). |
 | Project isolation | Writes only inside the root; the agent's cwd is the root. |
 | Sandbox isolation | No Sandbox dependency. |
-| Credentials | No reading, storing or passing beyond the inherited environment; guard and canary tests (FR-022, AC-018). |
+| Credentials and privacy | No reading, storing or passing beyond the inherited environment; guard and canary tests (FR-022, AC-018). The guarantees cover Toolkit-authored files and output only; external executable output cannot be guaranteed free of paths, credentials or other sensitive information (C-10). |
 | Distribution integrity | Unchanged packaging; the installation test is extended (§6.3). Story 008 owns final packaging. |
+| Bug Fix Lifecycle (methodology 2.0.0) | No product impact. `rdd-fix` and `rdd-reconcile-fix` are installed like every other `skill` resource. The Toolkit implements no lifecycle logic (methodology authority) and creates no `fixes/` folder. During this Story, a defect found while implementing is handled within the Story Lifecycle (`/rdd-implement`), not through `/rdd-fix`. |
 
 - **Affected data:**
   - The manifest's integration entries.
@@ -507,7 +547,7 @@ There is no header, no path and no executable location.
   - The agent's version text, shown on the terminal only.
 - **Data classification:** none is defined by the project.
 - **Registries:** none affected at planning. No Issue is registered.
-- **Fundamental updates at `/reconcile`:**
+- **Fundamental updates at `/rdd-reconcile`:**
   - `product/cli.md`: commands, signal relay, guards.
   - `product/project-initialization.md`: the `--agent` option, attribution, the limitations section.
   - `technical/project-initialization.md`: integration sources, `readProjectManifest`.
@@ -569,12 +609,12 @@ There is no header, no path and no executable location.
   - A canary environment variable is set.
 - **Steps:**
   1. `rdd agents`.
-  2. `rdd --cwd P agent claude-code --prompt "/specify Add a login page"`, with input `hello\n` on stdin.
+  2. `rdd --cwd P agent claude-code --prompt "/rdd-specify Add a login page"`, with input `hello\n` on stdin.
   3. `rdd --cwd P agent claude-code`, with the mock configured to exit 3.
 - **Expected Result:**
   - **Step 1:** exit 0. Stdout is exactly `claude-code  Claude Code  available    9.9.9 (Claude Code)`. Nothing is created in `P` or `HOME`.
   - **Step 2:** exit 0.
-    - The mock recorded cwd = `P`'s canonical path, and `argv` = `["--", "/specify Add a login page"]`.
+    - The mock recorded cwd = `P`'s canonical path, and `argv` = `["--", "/rdd-specify Add a login page"]`.
     - Its environment equals the caller's, including the canary.
     - It read `hello\n`.
     - `rdd`'s stdout and stderr contain the mock's markers and nothing else.
@@ -585,7 +625,9 @@ There is no header, no path and no executable location.
 - **Precondition:** directory `T` contains:
   - `.claude/settings.local.json`, with canary content
   - `.claude/skills/` with 3,000 user skill directories
+  - one of them is a user skill named as in methodology 1.0.0, `.claude/skills/plan/SKILL.md`. As a precondition, the test asserts that its path is not in Core's current list.
   - one distributed skill already present with identical bytes
+  - a `CLAUDE.md` with exactly the approved pointer bytes (C-9)
 - **Steps:**
   1. `rdd --cwd T init --agent claude-code --dry-run`.
   2. `rdd --cwd T init --agent claude-code`.
@@ -594,8 +636,9 @@ There is no header, no path and no executable location.
   - **Step 2:** exit 0.
     - `.claude/` and `.claude/skills/` keep their inode and mode.
     - Every user entry is byte-identical with the same mtime, and none was opened. The fs-trace preload shows no access below `.claude/` other than the planned paths and one names-only listing of each existing directory that receives an entry, with no recursion.
-    - The identical skill is not rewritten (same inode and mtime) and is recorded in the manifest.
+    - The identical skill and the identical `CLAUDE.md` are not rewritten (same inode and mtime), are reported `unchanged` with ` (claude-code)` in step 1, and are recorded in the manifest.
     - `settings.local.json` is untouched.
+    - The 1.0.0-named user skill is untouched and is not recorded in the manifest. It is ordinary user content (FR-014, FR-016).
 
 #### SC-004: Interrupted initialization with an integration, then recovery [Offline / Cross-Cutting]
 - **Target Surface:** the test-only fixture CLI (`init-paused`, extended with `--agent`) and the built `rdd`.
@@ -615,7 +658,7 @@ There is no header, no path and no executable location.
 - **Target Surface:** the built `rdd` in child processes, with a tripwire `claude` first on `PATH`.
 - **Precondition:** directory `T` contains:
   - a user `CLAUDE.md` with its own text
-  - a differing `.claude/skills/plan/SKILL.md`
+  - a differing file at the logical path of the first `skill` resource in Core's list (for methodology 2.0.0, `.claude/skills/rdd-fix/SKILL.md`). The test takes the path from Core and never names it.
 - **Steps:**
   1. `rdd --cwd T init --agent claude-code`.
   2. `rdd --cwd T init --agent Claude-Code`, then `--agent claude-code,claude-code`, then `--agent ""`.
@@ -624,11 +667,11 @@ There is no header, no path and no executable location.
   5. `rdd --cwd T agent claude-code --prompt update`, then `rdd --cwd T agent nope`.
   6. Replace the tripwire with a mock whose `--version` exits 1, then run `rdd --cwd T agent claude-code`.
 - **Expected Result:**
-  - **Step 1:** exit 1. The Story 003 refusal lists `CLAUDE.md (claude-code): a file with different content exists` and the skill path with the same reason. Nothing is created.
+  - **Step 1:** exit 1. The Story 003 refusal lists `CLAUDE.md (claude-code): a file with different content exists` and that skill path, attributed, with the same reason. Nothing is created.
   - **Step 2:** each run exits 2 with its usage message (listing `claude-code` where relevant), and nothing is created.
   - **Step 3:** exit 1, `the working directory is not an initialized RDD project`.
   - **Step 4:** exit 0. The project is initialized.
-  - **Step 5:** each run exits 2 (the D-4 message; then `unknown integration id`).
+  - **Step 5:** each run exits 2 (the fixed D-4 message, which does not contain `update`; then `unknown integration id`).
   - **Step 6:** exit 1, `Claude Code is not available: the version query failed`.
   - The tripwire record never shows a non-`--version` invocation. Steps 1, 2, 4 and 5 recorded no execution at all.
 
@@ -644,11 +687,14 @@ There is no header, no path and no executable location.
   3. Without a terminal: send SIGINT to `rdd`'s process alone.
   4. Without a terminal: send SIGTERM to `rdd`'s process alone.
   5. Under the pseudo-terminal: send SIGTERM to `rdd`'s process alone.
+  6. With a mock whose `--version` answer waits on a handshake: under the pseudo-terminal type the interrupt character while detection runs; repeat without a terminal with SIGTERM to `rdd` alone (C-11).
 - **Expected Result:**
   - **Step 1:** the mock saw terminals and counted exactly 1 SIGINT; `rdd` exits 130 after the mock ended.
   - **Step 2:** exactly 1 SIGINT; `rdd` exits 0 only after the mock ended.
   - **Step 3:** exactly 1 SIGINT; exit 130.
   - **Steps 4 and 5:** exactly 1 SIGTERM; `rdd` ends terminated by SIGTERM after stderr drained.
+  - **Step 6:** the agent is never started (the mock's start record is absent), the query process is gone, and `rdd` exits 130 (interrupt) or ends terminated by SIGTERM.
+  - The residual paths R-a and R-b (C-5) are accepted limitations and are not asserted.
   - In every step no mock process remains after `rdd` ends, and `rdd` never ended before the mock.
 
 ### 6.3 Verification matrix (lower layers)
@@ -659,15 +705,15 @@ There is no header, no path and no executable location.
 | `packages/core/test/initialization-faults.test.ts`, `initialization-commit.test.ts` (extended) | The existing matrices run again with a Core-local test source that installs the fixture distribution's `skill` resources at their paths: injected errors at every step, interruption at every step, collisions, parent swaps, overlapping pairs, the commit point, ownership (AC-012). |
 | `packages/core/test/project-manifest-read.test.ts` (new) | `readProjectManifest`: absent, valid, every invalid form, no link following, read-only (FR-018). |
 | `packages/agents/test/contract-conformance.test.ts` (new) | Every registered adapter plus the test-only adapter: id validity, names, executable without `/`, logical paths, case-distinct, outside `.rdd/`, disjoint from Core's paths and each other's, stable contributions. The shipped registry is exactly `claude-code` (AC-001). |
-| `packages/agents/test/claude-code.test.ts` (new) | <ul><li>Contribution derived from Core's list: same bytes, kind `skill`, the needed directories.</li><li>Pointer bytes.</li><li>A fixture distribution with an off-layout `skill` throws the named failure.</li><li>Invocation description: pure, equal across calls, no shell string, `--` placement.</li><li>`refusePrompt` table (AC-008, AC-009, AC-013, AC-016).</li></ul> |
+| `packages/agents/test/claude-code.test.ts` (new) | <ul><li>Contribution derived from Core's list: same bytes, kind `skill`, the needed directories.</li><li>Pointer bytes.</li><li>The D-4 refusal text never contains the prompt.</li><li>A fixture distribution with an off-layout `skill` throws the named failure.</li><li>Invocation description: pure, equal across calls, no shell string, `--` placement.</li><li>`refusePrompt` table (AC-008, AC-009, AC-013, AC-016).</li></ul> |
 | `packages/agents/test/detection.test.ts` (new) | Every AC-002 case with mock executables, run in process with seams: `not-found` forms (unset or empty `PATH`, relative entry, directory, non-executable, dangling link), link to a valid executable, every `not-usable` form, the timeout with SIGTERM then SIGKILL (the query's pid is gone afterwards), the abort kill, the 4096-byte and 120-character caps, control-character removal, first absolute match, no caching, a mock failing on any argument but `--version`, canary environment and `HOME` files never read. |
-| `packages/agents/test/session.test.ts` (new) | Refusal order and messages; `describeInvocation` arguments reach `spawn`; the signal policy table for (controlling terminal yes/no) × (SIGINT/SIGTERM); `interruptedBy` and ending results; `spawn` error (FR-018, FR-019, C-7). |
+| `packages/agents/test/session.test.ts` (new) | Refusal order and messages; `describeInvocation` arguments reach `spawn`; the signal policy table for (controlling terminal yes/no) × (SIGINT/SIGTERM); a signal recorded during manifest read, during detection, at the pre-spawn check and while `spawn` is in progress (C-11); `interruptedBy` and ending results; `spawn` error (FR-018, FR-019, C-7). |
 | `packages/agents/test/boundary.test.ts` (new) | §1.8 (AC-017, AC-018 guard part, AC-019, AC-016 flag guard). |
 | `apps/cli/test/agent-selection.test.ts` (new) | Every AC-004 syntax case and its message. |
 | `apps/cli/test/init.test.ts`, `init-output.test.ts` (extended) | Goldens with an integration (preview, initialized, refused, failed, interrupted, attribution, summary forms); FR-011 refusal for real and preview; unchanged Story 003 goldens without `--agent` (AC-004, AC-006, AC-007). |
 | `apps/cli/test/agents-command.test.ts`, `agent-command.test.ts` (new, in-process) | Output goldens for every detection state including the test-only adapter; extra argument usage error; result-to-exit mapping and messages; `relaysSignals` registration rules; `onSignal` delivery; `CommandInterrupted.signal` (AC-003, AC-014). |
 | `apps/cli/test/help.test.ts` (extended) | Global, `init`, `agents`, `agent` help goldens with the FR-025 items and the exit-code table (AC-021). |
-| `apps/cli/test/agent-process.test.ts` (new) | <ul><li>Child processes with mocks: cwd, argv, environment and streams, with and without a prompt.</li><li>Exit N and signal endings.</li><li>Every AC-016 prompt in `--prompt=<text>` form arrives as one unchanged argument after `--`, and no `pwned` file exists.</li><li>Captured output empty on success.</li><li>Interrupting `rdd agents` while the query ignores SIGTERM: exit 130 and the query pid is gone.</li><li>The tripwire matrix (AC-005, AC-019): `--help`, `--version`, usage errors, every `init` form and refusal run nothing; `agents` and `agent` run it.</li><li>Canary scan of all output, project files, manifest and `HOME` before and after.</li><li>An fs-trace preload (`apps/cli/test/fixtures/fs-trace.mjs`, test-only: wraps `fs` and `fs/promises` and calls `syncBuiltinESMExports`) shows no canary path opened by `rdd` (AC-014 to AC-019).</li></ul> |
+| `apps/cli/test/agent-process.test.ts` (new) | <ul><li>Child processes with mocks: cwd, argv, environment and streams, with and without a prompt.</li><li>Exit N and signal endings.</li><li>Every AC-016 prompt in `--prompt=<text>` form arrives as one unchanged argument after `--`, and no `pwned` file exists.</li><li>Captured output empty on success.</li><li>Interrupting `rdd agents` while the query ignores SIGTERM: exit 130 and the query pid is gone.</li><li>The tripwire matrix (AC-005, AC-019): `--help`, `--version`, usage errors, every `init` form and refusal run nothing; `agents` and `agent` run it.</li><li>Canary scan of all Toolkit-authored output (mocks never print canaries), project files, manifest and `HOME` before and after.</li><li>An fs-trace preload (`apps/cli/test/fixtures/fs-trace.mjs`, test-only: wraps `fs` and `fs/promises` and calls `syncBuiltinESMExports`) shows no canary path opened by `rdd` (AC-014 to AC-019).</li></ul> |
 | `apps/cli/test/init-process.test.ts` (extended) | Interruption by SIGINT and SIGTERM at integration steps; 30 two-process pairs with `--agent`; path with spaces and non-ASCII characters (AC-012). |
 | `apps/cli/test/side-effects.test.ts` (extended) | `agents`, `agent` refusals, help and usage errors change nothing in the project or `HOME` (AC-003, AC-018). |
 | `apps/cli/test/boundary.test.ts` (updated) | Ships exactly `agent`, `agents`, `init`; Agents imported only through its entry point; existing prohibitions (AC-019). |
@@ -687,7 +733,7 @@ There is no header, no path and no executable location.
 | FR-010 / AC-006 | `init-output`, SC-001 step 1 |
 | FR-011 / AC-007 | `init`, SC-001 step 4 |
 | FR-012 / AC-008 | `claude-code`, SC-001, `install` |
-| FR-013 / AC-009 | `claude-code` (pointer bytes), SC-001, SC-005 (conflict); real behavior R-4 |
+| FR-013 / AC-009 | `claude-code` (pointer bytes), SC-001, SC-003 (identical pointer `unchanged`, C-9), SC-005 (differing content refuses); real behavior R-4 |
 | FR-014 / AC-010 | `initialization-integrations`, SC-003, SC-005 |
 | FR-015 / AC-011 | `initialization-integrations`, SC-001 |
 | FR-016 / AC-012 | extended fault and commit suites, `init-process`, SC-004 |
@@ -707,8 +753,9 @@ There is no header, no path and no executable location.
 | NFR-6 | SC-002 path, `init-process` |
 | NFR-7 | Common conditions in §6.1; no mock test is cited in §0 |
 | NFR-9 | SC-004, SC-006 |
+| C-8 (methodology 2.0.0 alignment) | No verification changes. Expected sets are derived from Core's list, so every test above passes for any distributed skill set. SC-003 covers preservation of a 1.0.0-named user skill. |
 
-### 6.5 Gates during `/implement`
+### 6.5 Gates during `/rdd-implement`
 
 - Affected-workspace checks per parent slice: Core, Agents, CLI and `tools/methodology` for the guard.
 - Onion before any commit.
@@ -724,15 +771,15 @@ There is no header, no path and no executable location.
 | **Common conditions** | <ul><li>A temporary project outside the repository.</li><li>The real `HOME`, which cannot be isolated (spec §7).</li><li>Before and after each check, record what Claude Code wrote in `~/.claude.json` and `~/.claude/` (names and modification times only, never contents).</li><li>A check that cannot run is recorded as not run.</li></ul> | — |
 | R-1 | `rdd agents` reports the real version text | no |
 | R-2 | `rdd init --agent claude-code` result matches AC-008 and the D-1 pointer | no |
-| R-3 | <ul><li>`rdd agent claude-code`, no prompt: record the trust dialog shown and accept it (the user's action).</li><li>Type `/` and confirm all ten skills appear with their descriptions.</li><li>Record what `/plan`, `/tasks` and `/sandbox` resolve to (D-6).</li><li>Run `/memory` to see whether `CLAUDE.md` and the imported `AGENTS.md` are listed.</li><li>Exit with a double Ctrl-C and record the exit code.</li></ul> | no |
+| R-3 | <ul><li>`rdd agent claude-code`, no prompt: record the trust dialog shown and accept it (the user's action).</li><li>Type `/rdd-` and confirm that every installed skill (twelve for methodology 2.0.0) appears with its description and is offered as the project skill (§0.2).</li><li>Run `/memory` to see whether `CLAUDE.md` and the imported `AGENTS.md` are listed.</li><li>Exit with a double Ctrl-C and record the exit code.</li></ul> | no |
 | R-4 | One prompt, `rdd agent claude-code --prompt=<approved text>`, asking Claude, without tools, to quote the first heading of its project instructions. This confirms `AGENTS.md` is in context. | **yes, separate approval** |
-| R-5 | Invoke one skill for real, for example `/register-story` in the temporary project, and observe that it runs | **yes, separate approval** |
+| R-5 | Invoke one skill for real, for example `/rdd-register-story` in the temporary project, and observe that it runs | **yes, separate approval** |
 | R-6 | <ul><li>Ctrl-C at the idle prompt (raw-mode behavior).</li><li>`kill -TERM <rdd pid>` from another terminal: Claude Code ends; `rdd` ends terminated by SIGTERM.</li><li>Ctrl-Z behavior: record whether the terminal returns to the shell (§8).</li></ul> | no |
 | R-7 | Scan the project and the manifest for credentials and for the version text | no |
 
 ---
 
-## 7. Delivery Boundaries (input for `/tasks`)
+## 7. Delivery Boundaries (input for `/rdd-tasks`)
 
 1. **Core integration sources.**
    - `IntegrationSource`, resolution order, attribution, `readProjectManifest`.
@@ -759,11 +806,12 @@ Each boundary depends on the previous one.
 
 ## 8. Potential Risks & Mitigations
 
-- **Built-in command shadowing on older Claude Code (D-6).** If 2.1.97 keeps its own `/plan`, `/tasks` and `/sandbox`, three methodology commands are hidden there. Mitigation: R-3 measures it, and the limitation is documented. No renaming, because the resources stay byte-identical.
+- **Skills a user installed under 1.0.0 names.** Some users may have copied the 1.0.0 Skills into `.claude/skills/plan/` and similar folders by hand. After `rdd init --agent claude-code` these stay next to the new `rdd-` skills, and Claude Code lists both. In such a folder, the user's `/plan` overrides Claude Code's own `/plan`. The Toolkit preserves this content and never removes or migrates it (knowledge integrity). Adoption and updates belong to Stories 005 and 007. Covered by SC-003. Built-in shadowing of distributed skills no longer applies (D-6 resolved).
+- **Future methodology renames.** A later methodology version may again rename or add skills. Installation follows Core's list, so only newly initialized projects receive the new set. Updating installed integrations is Story 007.
 - **Job control.** If Claude Code suspends with Ctrl-Z by stopping only its own process, the Toolkit is not stopped and the shell keeps waiting. Node cannot observe a stopped child. Mitigation: observe in R-6. If it happens, it is recorded as a limitation and returned to the Product Owner. Node offers no fix without a native helper.
 - **Residual signal paths (D-5).** They are documented in help (`agent --help`) and in Fundamental at reconciliation.
 - **`/dev/tty` probe.** On an unusual platform the probe could misreport. macOS is the only verified platform (NFR-6), and the seam keeps the tests deterministic.
-- **Existing `CLAUDE.md` in many repositories (D-1).** `init --agent claude-code` refuses there. That is intended (FR-013, FR-014), and adoption is Story 005. The refusal names the file.
+- **Existing `CLAUDE.md` in many repositories (D-1, C-9).** `init --agent claude-code` refuses when its content differs from the pointer; a byte-identical one is accepted as `unchanged`. That is intended (FR-013, FR-014), and adoption is Story 005. The refusal names the file.
 - **Claude Code changes its command-line parser or subcommands.** The D-4 generic rule tolerates new subcommands. A change to `--` handling would need a new investigation. The compatibility record names the version investigated.
 - **Version query side effects.** `claude --version` may check for updates or write its own state. This is outside the Toolkit's control and documented (spec §7). Locally it took 0.25 s against a 5 s limit.
 - **Test timing.** Signal and pseudo-terminal tests can be slow or flaky under load. Mitigation: handshake files rather than sleeps (the Story 003 technique), a pid check for remaining processes, and timeouts generous enough for normal load.

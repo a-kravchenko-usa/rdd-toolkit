@@ -1,0 +1,147 @@
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { AGENT_ADAPTERS } from "../src/index.js";
+
+const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+function sources(): Array<{ file: string; code: string }> {
+  const dir = path.join(packageRoot, "src");
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith(".ts"))
+    .map((e) => {
+      const file = path.join(e.parentPath, e.name);
+      const raw = readFileSync(file, "utf8");
+      // Comments may mention forbidden things in order to forbid them.
+      const code = raw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\s\/\/.*$/gm, "");
+      return { file: path.relative(packageRoot, file), code };
+    });
+}
+
+function importedModules(code: string): string[] {
+  const found: string[] = [];
+  for (const m of code.matchAll(/(?:from|import\(|require\()\s*["']([^"']+)["']/g)) found.push(m[1] ?? "");
+  return found;
+}
+
+/** The one module that may execute a process (FR-023). */
+const PROCESS_MODULE = path.join("src", "process.ts");
+
+/** Exactly two operations execute a process (FR-023): the version query and the agent start. */
+const SPAWN_CALLS = 2;
+const ALLOWED_FILESYSTEM_NAMES = ["access", "constants", "open", "stat"];
+
+describe("Agents boundary (guard, plan §1.8)", () => {
+  it("finds the Agents sources", () => {
+    expect(sources().length).toBeGreaterThan(0);
+  });
+
+  it("ships exactly the claude-code adapter, and no source imports from test/", () => {
+    expect(AGENT_ADAPTERS.map((a) => a.id)).toEqual(["claude-code"]);
+    for (const { file, code } of sources()) {
+      for (const module of importedModules(code)) expect(module, `${file} imports ${module}`).not.toMatch(/(^|\/)test(\/|$)/);
+    }
+  });
+
+  it("has no terminal output, standard input, process termination or argument parsing", () => {
+    for (const { file, code } of sources()) {
+      for (const pattern of [/\bconsole\./, /process\s*\.\s*exit/, /process\s*\.\s*(stdout|stderr|stdin)/, /\bparseArgs\b/, /process\s*\.\s*argv/, /\bisTTY\b/, /\breadline\b/]) {
+        expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
+      }
+    }
+  });
+
+  it("imports no network, readline, version-control, CLI, Studio or Sandbox modules, and executes processes only in the designated module", () => {
+    const FORBIDDEN = [
+      /^node:(http|https|http2|net|dns|dgram|tls|cluster|readline)(\/|$)/,
+      /^(http|https|http2|net|dns|dgram|tls|cluster|readline)(\/|$)/,
+      /(^|\/)(simple-git|isomorphic-git|nodegit|dugite)(\/|$)/,
+      /^@rdd-toolkit\/(cli|studio|sandbox|test-reporter|schemas|methodology)(\/|$)/,
+    ];
+    for (const { file, code } of sources()) {
+      for (const module of importedModules(code)) {
+        for (const forbidden of FORBIDDEN) expect(module, `${file} imports ${module}`).not.toMatch(forbidden);
+        if (/^(node:)?child_process(\/|$)/.test(module)) expect(file, `${file} imports ${module}`).toBe(PROCESS_MODULE);
+      }
+    }
+  });
+
+  it("has no version-control path logic", () => {
+    for (const { file, code } of sources()) expect(code, file).not.toMatch(/["'`]\.git["'`/]/);
+  });
+
+  it("never writes, deletes, renames or links anything in the filesystem, and never writes to a stream", () => {
+    const MUTATING =
+      /\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdir|mkdirSync|mkdtemp|mkdtempSync|rm|rmSync|rmdir|rmdirSync|unlink|unlinkSync|rename|renameSync|copyFile|copyFileSync|cp|cpSync|symlink|symlinkSync|link|linkSync|truncate|truncateSync|ftruncate|chmod|chown|utimes|futimes|createWriteStream|O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND)\b/;
+    for (const { file, code } of sources()) expect(code, file).not.toMatch(MUTATING);
+  });
+
+  it("allows filesystem imports only in the process module", () => {
+    for (const { file, code } of sources()) {
+      if (file === PROCESS_MODULE) continue;
+      for (const module of importedModules(code)) expect(module, `${file} imports ${module}`).not.toMatch(/^(node:)?fs(\/|$)/);
+    }
+  });
+
+  it("starts processes only in the designated module, only through spawn, never with a shell or an environment option", () => {
+    const module = sources().find(({ file }) => file === PROCESS_MODULE);
+    expect(module, "src/process.ts exists").toBeDefined();
+    const code = module?.code ?? "";
+    for (const { file, code: other } of sources()) {
+      if (file === PROCESS_MODULE) continue;
+      expect(other, file).not.toMatch(/(?<![.\w])(spawn|spawnSync|exec|execSync|execFile|execFileSync|fork)\s*\(/);
+    }
+    expect(code).not.toMatch(/(?<![.\w])(spawnSync|exec|execSync|execFile|execFileSync|fork)\s*\(/);
+    expect(code).not.toMatch(/\bshell\s*:/);
+    expect(code).not.toMatch(/\benv\s*:/);
+    // The version query and the agent start.
+    expect([...code.matchAll(/\bspawn\s*\(/g)].length).toBe(SPAWN_CALLS);
+  });
+
+  it("reads no stream of a child except the version query's standard output", () => {
+    const code = sources().find(({ file }) => file === PROCESS_MODULE)?.code ?? "";
+    // The version query pipes standard output only; standard input and error are ignored.
+    expect([...code.matchAll(/"pipe"/g)].length).toBe(1);
+    expect(code).toContain('stdio: ["ignore", "pipe", "ignore"]');
+    expect([...code.matchAll(/\.(stdout|stderr|stdin)\b/g)].map((m) => m[1])).toEqual(["stdout"]);
+    // The agent start attaches the Toolkit's own streams directly: nothing of it is read, buffered or parsed (FR-021).
+    expect([...code.matchAll(/stdio:\s*"inherit"/g)].length).toBe(1);
+    const start = /spawn\([^;]*stdio:\s*"inherit"[^;]*\)/.exec(code)?.[0] ?? "";
+    expect(start).not.toBe("");
+    expect(start).not.toMatch(/detached|shell|env\s*:/);
+  });
+
+  it("opens `/dev/tty` only to read, never makes it a controlling terminal, and never forces an interactive agent to end", () => {
+    const all = sources();
+    const process = all.find(({ file }) => file === PROCESS_MODULE)?.code ?? "";
+    expect(process).toMatch(/open\(\s*"\/dev\/tty",\s*constants\.O_RDONLY \| constants\.O_NOCTTY\s*\)/);
+    expect([...process.matchAll(/\bopen\s*\(/g)].length).toBe(1);
+    for (const { file, code } of all) {
+      if (file !== PROCESS_MODULE) expect(code, file).not.toMatch(/\/dev\/tty/);
+    }
+    // The session relays at most SIGTERM or SIGINT and sends no forced kill of its own.
+    const session = all.find(({ file }) => file === path.join("src", "session.ts"))?.code ?? "";
+    expect(session).not.toMatch(/SIGKILL|SIGSTOP|SIGHUP|SIGQUIT/);
+    expect(session).not.toMatch(/\.kill\s*\(|process\.kill/);
+  });
+
+  it("limits filesystem reads to the search-path lookup and the terminal probe", () => {
+    const code = sources().find(({ file }) => file === PROCESS_MODULE)?.code ?? "";
+    const imported = [...code.matchAll(/import\s*\{([^}]*)\}\s*from\s*["']node:fs(?:\/promises)?["']/g)].flatMap((m) => (m[1] ?? "").split(",").map((n) => n.trim()));
+    expect(imported.sort()).toEqual(ALLOWED_FILESYSTEM_NAMES);
+  });
+
+  it("names no agent credential, configuration location or environment variable, and no permission, model, settings or sandbox flag", () => {
+    const CREDENTIALS = [/ANTHROPIC_/, /CLAUDE_CODE_/, /CLAUDE_CONFIG_DIR/, /\.credentials/, /\.claude\.json/, /Keychain/i, /\bHOME\b/, /process\s*\.\s*env\b(?!\s*\.\s*PATH)/];
+    const FLAGS = [/--dangerously/, /--permission-mode/, /--allow/, /--model/, /--settings/, /--setting-sources/, /--bare/, /--mcp-config/, /--add-dir/, /["']-p["']/, /--print/];
+    for (const { file, code } of sources()) {
+      for (const pattern of [...CREDENTIALS, ...FLAGS]) expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
+    }
+  });
+
+  it("declares runtime dependencies only on workspace packages, and only Core", () => {
+    const pkg = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")) as { dependencies?: Record<string, string> };
+    expect(Object.keys(pkg.dependencies ?? {})).toEqual(["@rdd-toolkit/core"]);
+  });
+});

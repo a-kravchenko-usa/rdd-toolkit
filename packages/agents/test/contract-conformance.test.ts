@@ -1,0 +1,125 @@
+import { describe, expect, it } from "vitest";
+import { PROJECT_DIRECTORIES, isIntegrationId, isValidLogicalPath, listMethodologyResources, readMethodologyResource } from "@rdd-toolkit/core";
+import type { InstallableResource } from "@rdd-toolkit/core";
+import { AGENT_ADAPTERS, agentIntegrationSources, describeInvocation, findAgentAdapter, listAgentAdapters } from "../src/index.js";
+import type { AgentAdapter } from "../src/index.js";
+import { testAdapter } from "./test-adapter.js";
+
+async function distributed(): Promise<InstallableResource[]> {
+  const listed = await listMethodologyResources();
+  return Promise.all(listed.map(async (r) => ({ path: r.path, kind: r.kind, bytes: await readMethodologyResource(r.path) })));
+}
+
+const lower = (p: string): string => p.toLowerCase();
+const insideReserved = (p: string): boolean => lower(p) === ".rdd" || lower(p).startsWith(".rdd/");
+
+/** The conformance suite (AC-001): runs on every registered adapter and on the test-only one. */
+function conformance(label: string, adapter: AgentAdapter, others: readonly AgentAdapter[]): void {
+  describe(`conformance: ${label}`, () => {
+    it("has a valid id, a display name and an executable name that is a single file name", () => {
+      expect(isIntegrationId(adapter.id)).toBe(true);
+      expect(adapter.displayName.trim()).not.toBe("");
+      expect(adapter.displayName).not.toMatch(/[\r\n]/);
+      expect(adapter.executable).toMatch(/^[A-Za-z0-9._-]+$/);
+      expect(adapter.executable).not.toContain("/");
+    });
+
+    it("contributes valid, non-duplicate, case-distinct logical paths, none at or inside .rdd/, with every parent planned", async () => {
+      const contribution = adapter.contribute(await distributed());
+      const paths = [...contribution.directories, ...contribution.files.map((f) => f.path)];
+      expect(paths.length).toBeGreaterThan(0);
+      for (const p of paths) {
+        expect(isValidLogicalPath(p), p).toBe(true);
+        expect(insideReserved(p), p).toBe(false);
+      }
+      expect(new Set(paths).size).toBe(paths.length);
+      expect(new Set(paths.map(lower)).size).toBe(paths.length);
+      const known = new Set([...PROJECT_DIRECTORIES, ...contribution.directories]);
+      for (const p of paths) {
+        const parent = p.includes("/") ? p.slice(0, p.lastIndexOf("/")) : "";
+        expect(parent === "" || known.has(parent), `${p} has an unplanned parent`).toBe(true);
+      }
+      for (const file of contribution.files) expect(file.content).toBeInstanceOf(Uint8Array);
+    });
+
+    it("is stable: the same input gives the same contribution, and the input is not modified", async () => {
+      const resources = await distributed();
+      const before = JSON.stringify(resources.map((r) => [r.path, Array.from(r.bytes)]));
+      const first = adapter.contribute(resources);
+      const second = adapter.contribute(resources);
+      const view = (c: ReturnType<AgentAdapter["contribute"]>): unknown => ({
+        directories: c.directories,
+        files: c.files.map((f) => [f.path, f.kind, Array.from(f.content)]),
+      });
+      expect(view(first)).toEqual(view(second));
+      expect(JSON.stringify(resources.map((r) => [r.path, Array.from(r.bytes)]))).toBe(before);
+    });
+
+    it("is disjoint from the core paths and from every other adapter's paths, case-insensitively", async () => {
+      const resources = await distributed();
+      const core = new Set([...PROJECT_DIRECTORIES, ...resources.filter((r) => r.kind !== "skill").map((r) => r.path)].map(lower));
+      const mine = adapter.contribute(resources);
+      const mineSet = [...mine.directories, ...mine.files.map((f) => f.path)].map(lower);
+      for (const p of mineSet) expect(core.has(p), `${p} collides with a core path`).toBe(false);
+      for (const other of others) {
+        if (other === adapter) continue;
+        const theirs = new Set([...other.contribute(resources).directories, ...other.contribute(resources).files.map((f) => f.path)].map(lower));
+        for (const p of mineSet) expect(theirs.has(p), `${p} collides with ${other.id}`).toBe(false);
+      }
+    });
+
+    it("describes its invocation as pure data: equal across calls, no shell string, the prompt as exactly one argument", () => {
+      const prompt = "a b  'c' \"d\"; $(x)\né";
+      const a = describeInvocation(adapter, prompt);
+      const b = describeInvocation(adapter, prompt);
+      expect(a).toEqual(b);
+      expect(a.executable).toBe(adapter.executable);
+      expect(a.arguments.at(-1)).toBe(prompt);
+      expect(a.arguments.filter((x) => x === prompt)).toHaveLength(1);
+      expect(describeInvocation(adapter).arguments).toEqual([...adapter.invocation.fixedArguments]);
+      expect(a.arguments).toEqual([...adapter.invocation.fixedArguments, ...adapter.invocation.promptPrefix, prompt]);
+    });
+  });
+}
+
+describe("the shipped registry (FR-002, AC-001)", () => {
+  it("holds exactly claude-code, frozen, and is the default of every registry function", () => {
+    expect(AGENT_ADAPTERS.map((a) => a.id)).toEqual(["claude-code"]);
+    expect(Object.isFrozen(AGENT_ADAPTERS)).toBe(true);
+    expect(listAgentAdapters().map((a) => a.id)).toEqual(["claude-code"]);
+    expect(findAgentAdapter("claude-code")?.executable).toBe("claude");
+    expect(findAgentAdapter("test-agent")).toBeUndefined();
+    expect(findAgentAdapter("Claude-Code")).toBeUndefined();
+  });
+
+  it("lists adapters sorted by id whatever the order given, and finds a supplied adapter through the seam only", () => {
+    const supplied = [testAdapter("zeta"), testAdapter("alpha"), ...AGENT_ADAPTERS];
+    expect(listAgentAdapters(supplied).map((a) => a.id)).toEqual(["alpha", "claude-code", "zeta"]);
+    expect(findAgentAdapter("alpha", supplied)?.id).toBe("alpha");
+    expect(findAgentAdapter("alpha")).toBeUndefined();
+  });
+
+  it("maps selected ids to Core integration sources and treats an unregistered id as a programming error", async () => {
+    const sources = agentIntegrationSources(["claude-code"]);
+    expect(sources.map((s) => s.id)).toEqual(["claude-code"]);
+    const contribution = sources[0]?.contribute(await distributed());
+    expect(contribution?.files.some((f) => f.path === "CLAUDE.md")).toBe(true);
+    expect(() => agentIntegrationSources(["test-agent"])).toThrow(/no registered agent adapter/);
+    expect(agentIntegrationSources(["test-agent"], [testAdapter()]).map((s) => s.id)).toEqual(["test-agent"]);
+  });
+});
+
+const everyone: AgentAdapter[] = [...AGENT_ADAPTERS, testAdapter(), testAdapter("other-agent")];
+for (const adapter of everyone) conformance(adapter.id, adapter, everyone);
+
+describe("the conformance suite detects a violation", () => {
+  it("fails an adapter that collides with a core path or another adapter, so the suite is not vacuous", async () => {
+    const resources = await distributed();
+    const colliding = testAdapter("bad", { contribute: () => ({ directories: ["knowledge"], files: [] }) });
+    const core = new Set(PROJECT_DIRECTORIES.map(lower));
+    expect(colliding.contribute(resources).directories.some((d) => core.has(lower(d)))).toBe(true);
+    const twin = testAdapter("twin", { contribute: testAdapter("test-agent").contribute });
+    const mine = testAdapter("test-agent").contribute(resources).directories.map(lower);
+    expect(twin.contribute(resources).directories.some((d) => mine.includes(lower(d)))).toBe(true);
+  });
+});

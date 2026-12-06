@@ -169,7 +169,29 @@ describe("the development copy is never read by runtime code or tests (AC-005)",
       filesUnder(directory, (file) => /\.(ts|tsx|js|mjs|cjs)$/.test(file)),
     );
     expect(sources.length).toBeGreaterThan(0);
-    for (const file of sources) expect(readFileSync(file, "utf8"), path.relative(repositoryRoot, file)).not.toMatch(NAMES);
+    for (const file of sources) {
+      let code = readFileSync(file, "utf8");
+      // Story 004, decision D-3 (Product Owner, 2026-12-06): the Claude Code adapter must name exactly two
+      // things to install, the skills folder and the pointer's content. Exactly these two declarations are
+      // allowed, in this one file; every other mention anywhere stays forbidden.
+      if (path.relative(repositoryRoot, file) === path.join("packages", "agents", "src", "claude-code.ts")) {
+        for (const declaration of ['const SKILLS_ROOT = ".claude/skills";', 'const POINTER = "@AGENTS.md\\n";']) {
+          expect(code, `${declaration} is declared once`).toContain(declaration);
+          expect(code.split(declaration).length, declaration).toBe(2);
+          code = code.replace(declaration, "");
+        }
+      }
+      expect(code, path.relative(repositoryRoot, file)).not.toMatch(NAMES);
+    }
+  });
+
+  it("allows the D-3 exception only for the Claude Code adapter", () => {
+    const allowed = path.join("packages", "agents", "src", "claude-code.ts");
+    const sources = [...directories("apps/*/src"), ...directories("packages/*/src")].flatMap((directory) =>
+      filesUnder(directory, (file) => /\.(ts|tsx|js|mjs|cjs)$/.test(file)),
+    );
+    const naming = sources.filter((file) => NAMES.test(readFileSync(file, "utf8"))).map((file) => path.relative(repositoryRoot, file));
+    expect(naming).toEqual(naming.filter((file) => file === allowed));
   });
 
   it("holds for no test that both computes a repository-root path and names a development-copy file (heuristic)", () => {

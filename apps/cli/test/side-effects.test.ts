@@ -70,13 +70,40 @@ describe("side-effect freedom", () => {
     mkdirSync(path.join(invalid, ".rdd"));
     writeFileSync(path.join(invalid, ".rdd", "manifest.json"), "{ nope");
 
-    const before = [snapshot(clean), snapshot(conflicting), snapshot(invalid), snapshot(home)];
+    const initialized = path.join(work, "initialized");
+    const userClaude = path.join(work, "user-claude");
+    mkdirSync(initialized);
+    mkdirSync(userClaude);
+    writeFileSync(path.join(userClaude, "CLAUDE.md"), "the user's own instructions\n");
+    await exec(binPath, ["init"], { cwd: initialized, env });
+    const before = [snapshot(clean), snapshot(conflicting), snapshot(invalid), snapshot(home), snapshot(initialized), snapshot(userClaude)];
     const runs: Array<[string, string[]]> = [
       [clean, ["init", "--help"]],
       [clean, ["init", "--dry-run"]],
       [clean, ["init", "extra"]],
       [clean, ["init", "--unknown"]],
       [clean, ["init", "--agent", "x"]],
+      [clean, ["agent"]],
+      [clean, ["agent", "claude-code", "extra"]],
+      [clean, ["agent", "claude-code", "--prompt"]],
+      [clean, ["agent", "nope"]],
+      [clean, ["agent", "claude-code", "--prompt", "update"]],
+      [clean, ["agent", "claude-code"]],
+      [invalid, ["agent", "claude-code"]],
+      [initialized, ["agent", "claude-code", "--prompt", "update"]],
+      [clean, ["agent", "--help"]],
+      [clean, ["agents", "--help"]],
+      [clean, ["agents", "extra"]],
+      [clean, ["agents", "--all"]],
+      [clean, ["init", "--agent"]],
+      [clean, ["init", "--agent", ""]],
+      [clean, ["init", "--agent", "claude-code,claude-code"]],
+      [clean, ["init", "--agent", "claude-code", "--dry-run"]],
+      [clean, ["init", "--agent", "claude-code", "--agent", "claude-code"]],
+      [userClaude, ["init", "--agent", "claude-code", "--dry-run"]],
+      [userClaude, ["init", "--agent", "claude-code"]],
+      [initialized, ["init", "--agent", "claude-code"]],
+      [initialized, ["init", "--agent", "claude-code", "--dry-run"]],
       [clean, ["init", "--dry-run", "--dry-run"]],
       [conflicting, ["init", "--dry-run"]],
       [conflicting, ["init"]],
@@ -85,7 +112,7 @@ describe("side-effect freedom", () => {
     ];
     for (const [cwd, args] of runs) await exec(binPath, args, { cwd, env });
 
-    expect([snapshot(clean), snapshot(conflicting), snapshot(invalid), snapshot(home)]).toEqual(before);
+    expect([snapshot(clean), snapshot(conflicting), snapshot(invalid), snapshot(home), snapshot(initialized), snapshot(userClaude)]).toEqual(before);
     expect(snapshot(clean).join("\n")).not.toContain(".rdd");
     expect(snapshot(conflicting).join("\n")).not.toContain(".rdd");
     expect(snapshot(home)).toEqual([]);

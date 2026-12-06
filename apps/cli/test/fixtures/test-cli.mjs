@@ -3,7 +3,7 @@
 // (failures, interruption handling, and an init that pauses at an exact step).
 import { CommandInterrupted, createInitCommand, runMain } from "../../dist/index.js";
 import { RddFailure, initializeProject } from "@rdd-toolkit/core";
-import { rmdirSync, writeFileSync } from "node:fs";
+import { existsSync, rmdirSync, writeFileSync } from "node:fs";
 import process from "node:process";
 import { URL } from "node:url";
 import { clearInterval, setInterval, setTimeout } from "node:timers";
@@ -103,6 +103,25 @@ const commands = [
       await new Promise(() => undefined);
     },
     { handlesInterruption: true },
+  ),
+  // A command that relays signals: it records each one, never ends on its own, and ends when released.
+  command(
+    "relay",
+    async (context) => {
+      const received = [];
+      context.onSignal((signal) => {
+        received.push(signal);
+        context.stdout.write(`got:${signal}\n`);
+      });
+      context.stdout.write("ready\n");
+      const release = process.env["RDD_FIXTURE_RELEASE"];
+      const keepAlive = setInterval(() => undefined, 1000);
+      while (release === undefined || !existsSync(release)) await new Promise((resolve) => setTimeout(resolve, 20));
+      clearInterval(keepAlive);
+      const first = received[0];
+      if (first !== undefined && process.env["RDD_FIXTURE_RELAY_OUTCOME"] !== "finish") throw new CommandInterrupted("relayed interruption", first);
+    },
+    { relaysSignals: true },
   ),
   command("coop-ready", (context) => {
     context.stdout.write(`aborted=${context.signal.aborted}\n`);

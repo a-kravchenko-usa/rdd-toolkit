@@ -1,8 +1,11 @@
+import { AGENT_ADAPTERS, agentIntegrationSources, listAgentAdapters } from "@rdd-toolkit/agents";
+import type { AgentAdapter } from "@rdd-toolkit/agents";
 import { PROJECT_DIRECTORIES, PROJECT_MANIFEST_PATH, RddFailure, initializeProject } from "@rdd-toolkit/core";
 import type { InitializationRequest, InitializationResult } from "@rdd-toolkit/core";
 import { CommandInterrupted } from "../command.js";
 import type { CommandDefinition } from "../command.js";
 import { readToolkitVersion } from "../version.js";
+import { parseAgentSelection } from "./agent-selection.js";
 import { failureMessage, hasConflicts, interruptionMessage, leftoverWarnings, refusalMessage, renderAlreadyInitialized, renderInitialized, renderPreview } from "./init-output.js";
 
 export interface InitDependencies {
@@ -10,31 +13,51 @@ export interface InitDependencies {
   initialize?: (request: InitializationRequest) => Promise<InitializationResult>;
   /** The Toolkit version recorded in the manifest. */
   getToolkitVersion?: () => string;
+  /** The registered agent adapters. Defaults to the shipped registry; only tests supply others (the test seam). */
+  adapters?: readonly AgentAdapter[];
 }
 
 function list(items: readonly string[]): string {
   return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1] ?? ""}`;
 }
 
-const DESCRIPTION = [
+const description = (supported: readonly string[]): string => [
   "Initialize an RDD project in the working directory.",
   "Installs the bundled methodology's governing documents and templates,",
   `creates ${list(PROJECT_DIRECTORIES.map((d) => `${d}/`))},`,
   `and records what was installed in ${PROJECT_MANIFEST_PATH}.`,
   "Existing files are never overwritten: if anything conflicts, nothing is changed.",
   "A project that is already initialized is left unchanged.",
+  "",
+  `With --agent <ids> it also installs the files the listed AI agents need (supported: ${supported.join(", ")}).`,
+  "Selection is explicit, and installing does not need the agent to be installed: rdd init never runs an agent.",
+  "An initialized project cannot receive an integration: adding one to it is not supported.",
 ].join("\n");
 
 export function createInitCommand(dependencies: InitDependencies = {}): CommandDefinition {
   const initialize = dependencies.initialize ?? initializeProject;
   const getToolkitVersion = dependencies.getToolkitVersion ?? readToolkitVersion;
+  const adapters = dependencies.adapters ?? AGENT_ADAPTERS;
+  const supported = listAgentAdapters(adapters).map((a) => a.id);
   return {
     name: "init",
     summary: "Initialize an RDD project in the working directory",
-    description: DESCRIPTION,
+    description: description(supported),
     handlesInterruption: true,
-    options: [{ name: "dry-run", type: "boolean", description: "Show the plan and any conflicts, then exit without changing anything" }],
+    options: [
+      { name: "dry-run", type: "boolean", description: "Show the plan and any conflicts, then exit without changing anything" },
+      {
+        name: "agent",
+        type: "string",
+        valueName: "ids",
+        description: `Install integration files for the listed agents (comma-separated; supported: ${supported.join(", ")})`,
+      },
+    ],
     async handler(context) {
+      // Usage errors come first (FR-009): nothing is read, examined or run before the selection is valid.
+      const agent = context.options["agent"];
+      const selected = typeof agent === "string" ? parseAgentSelection(agent, supported) : [];
+
       let toolkitVersion: string;
       try {
         toolkitVersion = getToolkitVersion();
@@ -42,20 +65,32 @@ export function createInitCommand(dependencies: InitDependencies = {}): CommandD
         throw new RddFailure("operational", "the Toolkit version cannot be determined");
       }
 
-      const result = await initialize({ root: context.cwd, toolkitVersion, dryRun: context.options["dry-run"] === true, signal: context.signal });
+      const result = await initialize({
+        root: context.cwd,
+        toolkitVersion,
+        dryRun: context.options["dry-run"] === true,
+        signal: context.signal,
+        ...(selected.length === 0 ? {} : { integrationSources: agentIntegrationSources(selected, adapters) }),
+      });
       switch (result.status) {
         case "already-initialized":
+          if (selected.length > 0) {
+            throw new RddFailure(
+              "operational",
+              "the project is already initialized; adding integrations to an initialized project is not supported. Nothing was changed.",
+            );
+          }
           context.stdout.write(renderAlreadyInitialized(result));
           return;
         case "previewed":
-          context.stdout.write(renderPreview(result));
+          context.stdout.write(renderPreview(result, selected));
           if (hasConflicts(result.plan)) throw new RddFailure("operational", refusalMessage(result.plan));
           return;
         case "refused":
           throw new RddFailure("operational", refusalMessage(result.plan));
         case "initialized":
           // The manifest was published, so this is a success even if a signal arrived or a temporary file remains.
-          context.stdout.write(renderInitialized(result));
+          context.stdout.write(renderInitialized(result, selected));
           if (result.leftovers.length > 0) context.stderr.write(leftoverWarnings(result.leftovers));
           return;
         case "failed":

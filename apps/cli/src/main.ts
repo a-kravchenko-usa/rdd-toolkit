@@ -19,6 +19,10 @@ export interface MainOptions {
  * SIGTERM abort its signal instead, and the exit follows what the command reports: 130 (or
  * termination by SIGTERM) when it stopped because of the interruption, its own exit code when
  * it completed or failed anyway. A second signal ends the process at once.
+ *
+ * A command that relays signals (an agent session) is different: every SIGINT and SIGTERM is
+ * handed to the command, the process never ends on one by itself, and the exit follows what the
+ * command reports (130, or termination by SIGTERM when it names that signal).
  */
 export async function runMain(options: MainOptions = {}): Promise<void> {
   let outcome: number | undefined;
@@ -35,6 +39,14 @@ export async function runMain(options: MainOptions = {}): Promise<void> {
     process.exit(EXIT_CODES.interrupted);
   };
   process.on("SIGINT", defaultInterrupt);
+
+  // A command that relays signals decides what each one means; the process never ends on its own for it.
+  let relayedTermination: "SIGINT" | "SIGTERM" | undefined;
+  const startRelaying = (deliver: (signal: "SIGINT" | "SIGTERM") => void): void => {
+    process.off("SIGINT", defaultInterrupt);
+    process.on("SIGINT", () => deliver("SIGINT"));
+    process.on("SIGTERM", () => deliver("SIGTERM"));
+  };
 
   const cooperate = (signal: NodeJS.Signals): void => {
     if (received !== undefined) return endAtOnce(signal);
@@ -63,6 +75,10 @@ export async function runMain(options: MainOptions = {}): Promise<void> {
       getVersion: () => readToolkitVersion(),
       signal: controller.signal,
       onInterruptible: startCooperating,
+      onRelaying: startRelaying,
+      onInterruptedBy: (signal) => {
+        relayedTermination = signal;
+      },
     });
   } catch (error) {
     process.stderr.write(describeFailure(error).stderr);
@@ -71,7 +87,7 @@ export async function runMain(options: MainOptions = {}): Promise<void> {
   process.exitCode = outcome;
 
   // The command stopped because of SIGTERM: end "terminated by SIGTERM" once stderr has drained.
-  if (received === "SIGTERM" && outcome === EXIT_CODES.interrupted) {
+  if ((received === "SIGTERM" || relayedTermination === "SIGTERM") && outcome === EXIT_CODES.interrupted) {
     process.stderr.write("", () => endAtOnce("SIGTERM"));
   }
 }

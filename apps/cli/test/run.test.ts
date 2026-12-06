@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RddFailure } from "@rdd-toolkit/core";
-import { CommandInterrupted, run, type CommandContext, type CommandDefinition } from "../src/index.js";
+import { CommandInterrupted, run, type CommandContext, type CommandDefinition, type RunDependencies } from "../src/index.js";
 import { capture, greetCommand, simple } from "./helpers.js";
 
 let root: string;
@@ -291,5 +291,85 @@ describe("interruption handling (contract)", () => {
       },
     };
     expect(await exec(["stop"], [command])).toEqual({ code: 130, stdout: "", stderr: "rdd: error: stopped\nsecond line\n" });
+  });
+});
+
+describe("relaying signals (contract)", () => {
+  const relaying = (seen: Array<"SIGINT" | "SIGTERM">, relays: boolean, afterwards?: () => void): CommandDefinition => ({
+    name: "relay",
+    summary: "Relays",
+    description: "Relays.",
+    ...(relays ? { relaysSignals: true } : {}),
+    handler(context) {
+      context.onSignal((signal) => seen.push(signal));
+      afterwards?.();
+    },
+  });
+
+  async function runRelay(command: CommandDefinition, options: { onRelaying?: RunDependencies["onRelaying"]; onInterruptedBy?: RunDependencies["onInterruptedBy"] } = {}) {
+    const io = capture();
+    const code = await run(["relay"], { commands: [command], ...io, getVersion: () => "0.0.0", ...options });
+    return { code, stdout: io.stdout.text, stderr: io.stderr.text };
+  }
+
+  it("announces a relaying command before its handler runs, and delivers every signal to its listeners", async () => {
+    const seen: Array<"SIGINT" | "SIGTERM"> = [];
+    const order: string[] = [];
+    let deliver: ((signal: "SIGINT" | "SIGTERM") => void) | undefined;
+    const result = await runRelay(relaying(seen, true, () => {
+      order.push("handler");
+      deliver?.("SIGINT");
+      deliver?.("SIGTERM");
+      deliver?.("SIGINT");
+    }), { onRelaying: (d) => { order.push("relaying"); deliver = d; } });
+    expect(result.code).toBe(0);
+    expect(order).toEqual(["relaying", "handler"]);
+    expect(seen).toEqual(["SIGINT", "SIGTERM", "SIGINT"]);
+  });
+
+  it("never announces, and never fires a listener of, a command that does not relay", async () => {
+    const seen: Array<"SIGINT" | "SIGTERM"> = [];
+    let announced = 0;
+    let deliver: ((signal: "SIGINT" | "SIGTERM") => void) | undefined;
+    await runRelay(relaying(seen, false, () => deliver?.("SIGINT")), { onRelaying: (d) => { announced++; deliver = d; } });
+    expect(announced).toBe(0);
+    expect(seen).toEqual([]);
+  });
+
+  it("reports the signal of a CommandInterrupted that names one, exits 130, and treats one without a signal as SIGINT", async () => {
+    const named: Array<"SIGINT" | "SIGTERM"> = [];
+    const throwing = (signal?: "SIGINT" | "SIGTERM"): CommandDefinition => ({
+      name: "relay",
+      summary: "Relays",
+      description: "Relays.",
+      relaysSignals: true,
+      handler() {
+        throw new CommandInterrupted("stopped", signal);
+      },
+    });
+    for (const signal of ["SIGINT", "SIGTERM"] as const) {
+      const result = await runRelay(throwing(signal), { onInterruptedBy: (s) => named.push(s) });
+      expect(result).toEqual({ code: 130, stdout: "", stderr: "rdd: error: stopped\n" });
+    }
+    expect(named).toEqual(["SIGINT", "SIGTERM"]);
+    const plain = await runRelay(throwing(), { onInterruptedBy: (s) => named.push(s) });
+    expect(plain.code).toBe(130);
+    expect(named).toHaveLength(2);
+  });
+
+  it("gives a non-relaying command's onSignal as a function that registers nothing", async () => {
+    let registered = false;
+    const command: CommandDefinition = {
+      name: "relay",
+      summary: "Relays",
+      description: "Relays.",
+      handler(context) {
+        expect(typeof context.onSignal).toBe("function");
+        context.onSignal(() => undefined);
+        registered = true;
+      },
+    };
+    expect((await runRelay(command)).code).toBe(0);
+    expect(registered).toBe(true);
   });
 });

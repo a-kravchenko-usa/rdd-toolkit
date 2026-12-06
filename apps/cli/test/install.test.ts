@@ -173,6 +173,57 @@ describe("local installation (offline, isolated prefix)", () => {
     expect(manifest.toolkitVersion).toBe(packageVersion);
   });
 
+  it("initializes with Claude Code offline through the installed executable, identically to the repository build, without running or needing claude (Story 004)", () => {
+    const [installedTarget, repositoryTarget, emptyBin] = [path.join(tmp, "agent-installed"), path.join(tmp, "agent-repository"), path.join(tmp, "empty-bin")];
+    for (const directory of [installedTarget, repositoryTarget, emptyBin]) mkdirSync(directory);
+    const installedScript = path.join(prefix, "node_modules", "@rdd-toolkit", "cli", "bin", "rdd.js");
+    // A search path with no `claude` at all: installing must not need the agent (FR-009).
+    const env = { ...isolated, PATH: emptyBin };
+    const installed = spawnSync(process.execPath, [installedScript, "--cwd", installedTarget, "init", "--agent", "claude-code"], { cwd: tmp, env, encoding: "utf8" });
+    const repository = spawnSync(process.execPath, [binPath, "--cwd", repositoryTarget, "init", "--agent", "claude-code"], { cwd: tmp, env, encoding: "utf8" });
+    expect(installed.status).toBe(0);
+    expect(repository.status).toBe(0);
+    expect(installed.stderr).toBe("");
+    expect(installed.stdout.split(installedTarget).join("<root>")).toBe(repository.stdout.split(repositoryTarget).join("<root>"));
+    expect(installed.stdout).toContain("CLAUDE.md (claude-code)");
+
+    const files = (root: string): Array<[string, string]> => {
+      const out: Array<[string, string]> = [];
+      const walk = (dir: string): void => {
+        for (const entry of readdirSync(dir).sort()) {
+          const full = path.join(dir, entry);
+          if (lstatSync(full).isDirectory()) {
+            out.push([`${path.relative(root, full)}/`, ""]);
+            walk(full);
+          } else out.push([path.relative(root, full), readFileSync(full).toString("base64")]);
+        }
+      };
+      walk(root);
+      return out;
+    };
+    const tree = files(installedTarget);
+    expect(tree).toEqual(files(repositoryTarget));
+    expect(tree.map(([name]) => name)).toEqual(expect.arrayContaining(["CLAUDE.md", ".claude/", ".rdd/manifest.json"]));
+    expect(readFileSync(path.join(installedTarget, ".rdd", "manifest.json")).equals(readFileSync(path.join(repositoryTarget, ".rdd", "manifest.json")))).toBe(true);
+  });
+
+  it("lists the agents through the installed executable: not found when the search path holds no claude, and the commands are in the help", () => {
+    const emptyBin = path.join(tmp, "empty-bin");
+    const installedScript = path.join(prefix, "node_modules", "@rdd-toolkit", "cli", "bin", "rdd.js");
+    const env = { ...isolated, PATH: emptyBin };
+    const agents = spawnSync(process.execPath, [installedScript, "agents"], { cwd: tmp, env, encoding: "utf8" });
+    expect(agents.status).toBe(0);
+    expect(agents.stderr).toBe("");
+    expect(agents.stdout).toBe("claude-code  Claude Code  not found\n");
+
+    const help = spawnSync(process.execPath, [installedScript, "--help"], { cwd: tmp, env, encoding: "utf8" });
+    expect(help.stdout).toContain("  agent   Start an AI agent in this RDD project\n");
+    expect(help.stdout).toContain("  agents  Show which supported AI agents are available\n");
+    const refused = spawnSync(process.execPath, [installedScript, "--cwd", path.join(tmp, "agent-installed"), "agent", "claude-code"], { cwd: tmp, env, encoding: "utf8" });
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toBe("rdd: error: Claude Code is not available: not found on the search path\n");
+  });
+
   it("cleans up and leaves the real global npm prefix untouched", () => {
     rmSync(tmp, { recursive: true, force: true });
     expect(existsSync(tmp)).toBe(false);

@@ -6,6 +6,7 @@ import { afterEach } from "vitest";
 import { serializeManifest, sha256Hex, toStoragePath } from "@rdd-toolkit/methodology";
 import type { ManifestEntry, MethodologyLocation, ResourceKind } from "@rdd-toolkit/methodology";
 import { listMethodologyResources, readMethodologyResource } from "../src/index.js";
+import type { IntegrationSource } from "../src/index.js";
 import type { ProjectFileSystem } from "../src/initialization/project-file-system.js";
 
 const created: string[] = [];
@@ -191,4 +192,36 @@ export async function cleanRunOperations(run: (fileSystem: ProjectFileSystem, ro
   const { createProjectFileSystem } = await import("../src/initialization/project-file-system.js");
   await run(instrument(createProjectFileSystem(root), { before: (op, arg) => void operations.push([op, arg]) }), root);
   return operations;
+}
+
+/** Every distributed resource (all kinds), as Core hands them to an integration source. */
+export async function bundledAllResources(): Promise<BundledResource[]> {
+  const listed = await listMethodologyResources();
+  return Promise.all(listed.map(async (r) => ({ path: r.path, kind: r.kind, bytes: await readMethodologyResource(r.path) })));
+}
+
+/**
+ * A Core-local integration source that behaves like an agent adapter without being one: it
+ * installs every `skill` resource at its logical path, with the directories those paths need.
+ * It names no file and no count, so it follows whatever the distributed methodology lists.
+ */
+export function skillSource(id = "test-agent"): IntegrationSource {
+  return {
+    id,
+    contribute: (resources) => {
+      const skills = resources.filter((r) => r.kind === "skill");
+      const directories = new Set<string>();
+      for (const skill of skills) {
+        const parts = skill.path.split("/").slice(0, -1);
+        for (let i = 1; i <= parts.length; i++) directories.add(parts.slice(0, i).join("/"));
+      }
+      return { directories: [...directories].sort(), files: skills.map((s) => ({ path: s.path, kind: s.kind, content: s.bytes })) };
+    },
+  };
+}
+
+/** What `skillSource` installs from the bundled methodology: its directories and files, sorted by path. */
+export async function skillSourceTree(): Promise<{ directories: string[]; files: string[] }> {
+  const contribution = skillSource().contribute(await bundledAllResources());
+  return { directories: [...contribution.directories].sort(), files: contribution.files.map((f) => f.path).sort() };
 }

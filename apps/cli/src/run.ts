@@ -1,5 +1,5 @@
 import { RddFailure, resolveWorkingDirectory } from "@rdd-toolkit/core";
-import { CommandRegistry, type CommandDefinition, type OutputChannel } from "./command.js";
+import { CommandInterrupted, CommandRegistry, type CommandDefinition, type OutputChannel } from "./command.js";
 import { renderCommandHelp, renderGlobalHelp } from "./help.js";
 import { ArgumentError, analyze } from "./parse.js";
 import { EXIT_CODES, describeFailure } from "./outcome.js";
@@ -16,6 +16,13 @@ export interface RunDependencies {
   signal?: AbortSignal;
   /** Called just before the handler of a command that handles interruption runs, so the host can start routing signals to `signal`. */
   onInterruptible?: () => void;
+  /**
+   * Called just before the handler of a command that relays signals runs. The host then routes
+   * every interruption signal to `deliver`, which passes it to the command's `onSignal` listeners.
+   */
+  onRelaying?: (deliver: (signal: "SIGINT" | "SIGTERM") => void) => void;
+  /** Called when a command ended because of an interruption signal it names, with that signal. */
+  onInterruptedBy?: (signal: "SIGINT" | "SIGTERM") => void;
 }
 
 /**
@@ -55,6 +62,9 @@ export async function run(argv: readonly string[], dependencies: RunDependencies
           ...(dependencies.base === undefined ? {} : { base: dependencies.base }),
         });
         if (invocation.command.handlesInterruption === true) dependencies.onInterruptible?.();
+        const listeners: Array<(signal: "SIGINT" | "SIGTERM") => void> = [];
+        const relays = invocation.command.relaysSignals === true;
+        if (relays) dependencies.onRelaying?.((signal) => listeners.forEach((listener) => listener(signal)));
         await invocation.command.handler({
           options: invocation.options,
           arguments: invocation.arguments,
@@ -62,11 +72,15 @@ export async function run(argv: readonly string[], dependencies: RunDependencies
           stdout,
           stderr,
           signal: dependencies.signal ?? new AbortController().signal,
+          onSignal: (listener) => {
+            if (relays) listeners.push(listener);
+          },
         });
         return EXIT_CODES.success;
       }
     }
   } catch (error) {
+    if (error instanceof CommandInterrupted && error.signal !== undefined) dependencies.onInterruptedBy?.(error.signal);
     const failure = describeFailure(error, (error instanceof ArgumentError ? error.commandName : undefined) ?? commandName);
     stderr.write(failure.stderr);
     return failure.exitCode;

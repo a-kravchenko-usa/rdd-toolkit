@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { listMethodologyResources, readMethodologyResource } from "@rdd-toolkit/core";
 import { snapshot, tempDir, write } from "./init-helpers.js";
-import { binPath, cleanEnv, exec, finish, startPausedInit } from "./process-helpers.js";
+import { binPath, cleanEnv, exec, finish, fsTracePath, startPausedInit } from "./process-helpers.js";
 import type { Finished } from "./process-helpers.js";
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -387,3 +387,149 @@ describe("two processes initializing one directory at the same time (AC-020, mod
   }, 180_000);
 });
 
+
+describe("initialization with an integration (Story 004: FR-016, AC-012, NFR-6, AC-018)", () => {
+  const AGENT = ["--agent", "claude-code"];
+
+  function tree(root: string): string[] {
+    const out: string[] = [];
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        out.push(path.relative(root, full));
+        if (entry.isDirectory()) walk(full);
+      }
+    };
+    walk(root);
+    return out.sort();
+  }
+
+  const files = (root: string): string[] => tree(root).filter((n) => !statSync(path.join(root, n)).isDirectory());
+
+  async function reference(h: string): Promise<{ names: string[]; bytes: Map<string, Buffer> }> {
+    const root = tempDir();
+    expect((await rdd(["init", ...AGENT], { cwd: root, home: h })).code).toBe(0);
+    return { names: tree(root), bytes: new Map(files(root).map((n) => [n, readFileSync(path.join(root, n))])) };
+  }
+
+  it("initializes a project root with spaces and non-ASCII characters and reports it as is", async () => {
+    const [base, h] = [tempDir(), home()];
+    const root = path.join(base, "proyecto ñandú ✓");
+    mkdirSync(root);
+    const result = await rdd(["init", ...AGENT], { cwd: root, home: h });
+    expect(result.code).toBe(0);
+    expect(result.stdout.split("\n")[0]).toBe(`Project root: ${root}`);
+    expect(result.stdout).toContain("  CLAUDE.md (claude-code)\n");
+    expect(tree(root)).toEqual((await reference(h)).names);
+  });
+
+  it("opens no canary file of the home directory, writes nothing there, and prints no canary value", async () => {
+    const [root, h, traceDir] = [tempDir(), home(), tempDir("rdd-cli-init-trace-")];
+    write(h, ".claude/.credentials.json", '{"canary":"CANARY-CREDENTIAL-VALUE"}\n');
+    write(h, ".claude.json", '{"canary":"CANARY-CONFIG-VALUE"}\n');
+    const before = snapshot(h);
+    const trace = path.join(traceDir, "trace.jsonl");
+    const result = await exec(process.execPath, ["--import", fsTracePath, binPath, ...["init", ...AGENT]], {
+      cwd: root,
+      env: { ...env(h), RDD_FS_TRACE: trace, CANARY_ENV: "CANARY-ENV-VALUE" },
+      viaNode: false,
+    });
+    expect(result.code).toBe(0);
+    expect(snapshot(h)).toEqual(before);
+    expect(`${result.stdout}${result.stderr}`).not.toMatch(/CANARY/);
+    const touched = readFileSync(trace, "utf8").trim().split("\n").map((l) => (JSON.parse(l) as { path: string }).path);
+    expect(touched.length).toBeGreaterThan(0);
+    expect(touched.filter((p) => p.startsWith(h))).toEqual([]);
+    for (const name of files(root)) expect(readFileSync(path.join(root, name)).toString("utf8")).not.toMatch(/CANARY/);
+  });
+
+  describe("interruption at integration steps, by SIGINT and SIGTERM", () => {
+    async function interrupted(point: string, signal: "SIGINT" | "SIGTERM"): Promise<{ root: string; home: string; result: Finished }> {
+      const [root, h, scratch] = [tempDir(), home(), tempDir("rdd-cli-init-handshake-")];
+      const paused = startPausedInit(root, point, path.join(scratch, "reached"), h, AGENT);
+      await paused.reached;
+      paused.child.kill(signal);
+      return { root, home: h, result: await finish(paused.child) };
+    }
+
+    for (const signal of ["SIGINT", "SIGTERM"] as const) {
+      for (const [label, rawPoint] of [
+        ["after an integration directory", "dir:3"],
+        ["an integration file's temporary file written but not linked", "temp:2"],
+        ["the manifest's temporary file written but not linked", "temp:MANIFEST"],
+      ] as const) {
+        it(`${signal} ${label}: the interruption outcome with attributed entries, no manifest, nothing partial, and a rerun converges`, async () => {
+          const h0 = home();
+          const clean = await reference(h0);
+          const point = rawPoint.replace("MANIFEST", String(clean.bytes.size));
+          const { root, home: h, result } = await interrupted(point, signal);
+
+          if (signal === "SIGINT") expect(result).toMatchObject({ code: 130, signal: null });
+          else expect(result).toMatchObject({ code: null, signal: "SIGTERM" });
+          expect(result.stderr).toContain("rdd: error: initialization was interrupted\n");
+          expect(result.stderr).toContain('No manifest was written by this run. Run "rdd init" again to complete the initialization.\n');
+          expect(result.stderr).toMatch(/\(claude-code\)\n/);
+          expect(result.stdout).toBe("");
+
+          const names = tree(root);
+          expect(names.filter((n) => n.endsWith(".tmp")), "no temporary file").toEqual([]);
+          expect(names.includes(path.join(".rdd", "manifest.json")), "no manifest").toBe(false);
+          for (const [name, bytes] of clean.bytes) {
+            const file = path.join(root, name);
+            if (existsSync(file)) expect(readFileSync(file).equals(bytes), `${name} is complete`).toBe(true);
+          }
+          const listed = result.stderr.split("Created before the interruption:\n")[1]?.split("\nNo manifest")[0]?.split("\n").map((l) => l.trim().replace(/ \(claude-code\)$/, "").replace(/\/$/, "")) ?? [];
+          for (const entry of listed.filter((l) => l !== "")) expect(names, entry).toContain(entry);
+
+          const rerun = await rdd(["init", ...AGENT], { cwd: root, home: h });
+          expect(rerun.code).toBe(0);
+          expect(tree(root)).toEqual(clean.names);
+          for (const [name, bytes] of clean.bytes) expect(readFileSync(path.join(root, name)).equals(bytes), name).toBe(true);
+        });
+      }
+
+      it(`${signal} after the manifest was linked: success, exit 0, a valid manifest listing the integration, and a rerun is already initialized`, async () => {
+        const { root, home: h, result } = await interrupted("after-manifest-link", signal);
+        expect(result.code).toBe(0);
+        expect(result.signal).toBe(null);
+        expect(result.stdout).toContain("and integration claude-code");
+        expect(result.stderr).toBe("");
+        const manifest = JSON.parse(readFileSync(path.join(root, ".rdd", "manifest.json"), "utf8")) as { integrations: Array<{ id: string }> };
+        expect(manifest.integrations.map((i) => i.id)).toEqual(["claude-code"]);
+        expect((await rdd(["init"], { cwd: root, home: h })).stdout).toContain("Already initialized with methodology");
+      });
+    }
+  });
+
+  it("30 overlapping pairs with the integration: nothing partial or overwritten, at most one manifest creation, and a rerun converges", async () => {
+    const h = home();
+    const clean = await reference(h);
+    for (let iteration = 0; iteration < 30; iteration++) {
+      const root = tempDir();
+      const results = await Promise.all([rdd(["init", ...AGENT], { cwd: root, home: h }), rdd(["init", ...AGENT], { cwd: root, home: h })]);
+      for (const result of results) {
+        expect([0, 1], `iteration ${iteration}`).toContain(result.code);
+        if (result.code === 1) {
+          // A failure is reported (with a path) or a plan was refused, or the other run won and this one was refused as initialized.
+          expect(result.stderr, `iteration ${iteration}`).toMatch(/rdd: error: (cannot create "[^"]+": |initialization refused|the project is already initialized)/);
+          expect(result.stdout).toBe("");
+        } else {
+          expect(result.stdout, `iteration ${iteration}`).toMatch(/Initialized with methodology|Already initialized with methodology/);
+        }
+      }
+      const creators = results.filter((r) => r.code === 0 && /Created:\n[\s\S]*\.rdd\/manifest\.json\n/.test(r.stdout));
+      expect(creators.length, `iteration ${iteration}`).toBeLessThanOrEqual(1);
+      expect(tree(root).filter((n) => n.endsWith(".tmp")), `iteration ${iteration}`).toEqual([]);
+      for (const [name, bytes] of clean.bytes) {
+        const file = path.join(root, name);
+        if (existsSync(file) && name !== ".rdd/manifest.json") expect(readFileSync(file).equals(bytes), `${iteration} ${name}`).toBe(true);
+      }
+      const manifestFile = path.join(root, ".rdd", "manifest.json");
+      if (existsSync(manifestFile)) expect(readFileSync(manifestFile).equals(clean.bytes.get(".rdd/manifest.json") ?? Buffer.alloc(0)), `iteration ${iteration}`).toBe(true);
+      // The manifest is written last: with it the tree is complete; without it a rerun completes the tree.
+      if (!existsSync(manifestFile)) expect((await rdd(["init", ...AGENT], { cwd: root, home: h })).code, `iteration ${iteration} rerun`).toBe(0);
+      expect(tree(root), `iteration ${iteration}`).toEqual(clean.names);
+      for (const [name, bytes] of clean.bytes) expect(readFileSync(path.join(root, name)).equals(bytes), `${iteration} ${name} at the end`).toBe(true);
+    }
+  }, 240_000);
+});

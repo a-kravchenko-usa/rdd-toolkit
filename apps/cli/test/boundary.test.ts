@@ -47,6 +47,19 @@ describe("CLI boundary (guard)", () => {
     expect(imports).toBeGreaterThan(0);
   });
 
+  it("imports Agents only through its public entry point, and never the test-only adapter", () => {
+    let imports = 0;
+    for (const { file, code } of sources()) {
+      for (const module of importedModules(code)) {
+        if (module.includes("rdd-toolkit/agents") || /agents\/(src|dist|test)/.test(module)) {
+          imports++;
+          expect(module, `${file} imports ${module}`).toBe("@rdd-toolkit/agents");
+        }
+      }
+    }
+    expect(imports).toBeGreaterThan(0);
+  });
+
   it("uses no network, child-process, version-control, readline or Sandbox modules", () => {
     for (const { file, code } of sources()) {
       for (const module of importedModules(code)) {
@@ -83,8 +96,8 @@ describe("CLI boundary (guard)", () => {
     expect(Object.keys(pkg.dependencies ?? {})).not.toContain("@rdd-toolkit/sandbox");
   });
 
-  it("ships exactly the init command", () => {
-    expect(builtInCommands.map((c) => c.name)).toEqual(["init"]);
+  it("ships exactly the agent, agents and init commands", () => {
+    expect(builtInCommands.map((c) => c.name).sort()).toEqual(["agent", "agents", "init"]);
   });
 
   it("never reads standard input", () => {

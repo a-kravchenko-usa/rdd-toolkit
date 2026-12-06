@@ -82,3 +82,22 @@ describe("CommandRegistry: rejected", () => {
     expect(noop()).toBeUndefined();
   });
 });
+
+describe("CommandRegistry: relaying signals", () => {
+  it("accepts a command that relays signals", () => {
+    const registry = new CommandRegistry();
+    registry.register({ ...simple("relay"), relaysSignals: true });
+    expect(registry.get("relay")?.relaysSignals).toBe(true);
+  });
+
+  it("rejects a command that both relays signals and handles interruption", () => {
+    rejects({ ...simple("both"), relaysSignals: true, handlesInterruption: true }, /cannot both relay signals and handle interruption/);
+  });
+
+  it("accepts either flag false next to the other", () => {
+    const registry = new CommandRegistry();
+    registry.register({ ...simple("a"), relaysSignals: false, handlesInterruption: true });
+    registry.register({ ...simple("b"), relaysSignals: true, handlesInterruption: false });
+    expect(registry.list().map((c) => c.name)).toEqual(["a", "b"]);
+  });
+});

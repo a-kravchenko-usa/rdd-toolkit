@@ -1,5 +1,7 @@
 import type { CommandDefinition } from "../command.js";
+import { createAgentCommand } from "./agent.js";
+import { createAgentsCommand } from "./agents.js";
 import { createInitCommand } from "./init.js";
 
 /** The single registration point for shipped commands. Later Stories add their commands here. */
-export const builtInCommands: readonly CommandDefinition[] = [createInitCommand()];
+export const builtInCommands: readonly CommandDefinition[] = [createAgentCommand(), createAgentsCommand(), createInitCommand()];

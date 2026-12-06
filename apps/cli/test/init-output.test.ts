@@ -109,6 +109,7 @@ describe("success report", () => {
         created: [".rdd/", ".rdd/manifest.json", "AGENTS.md", "knowledge/fundamental/"],
         unchanged: ["knowledge/"],
         leftovers: [],
+        integrationPaths: {},
       }),
     ).toBe(`Project root: /tmp/project
 Created:
@@ -123,13 +124,13 @@ Initialized with methodology 1.0.0: 4 created, 1 unchanged.
   });
 
   it("omits an empty section", () => {
-    const text = renderInitialized({ status: "initialized", root: "/r", methodologyVersion: "1.0.0", created: ["a"], unchanged: [], leftovers: [] });
+    const text = renderInitialized({ status: "initialized", root: "/r", methodologyVersion: "1.0.0", created: ["a"], unchanged: [], leftovers: [], integrationPaths: {} });
     expect(text).toBe("Project root: /r\nCreated:\n  a\nInitialized with methodology 1.0.0: 1 created, 0 unchanged.\n");
     expect(text).not.toContain("Unchanged:");
   });
 
   it("never says that no manifest was written", () => {
-    expect(renderInitialized({ status: "initialized", root: "/r", methodologyVersion: "1.0.0", created: ["a"], unchanged: [], leftovers: [] })).not.toMatch(/no manifest/i);
+    expect(renderInitialized({ status: "initialized", root: "/r", methodologyVersion: "1.0.0", created: ["a"], unchanged: [], leftovers: [], integrationPaths: {} })).not.toMatch(/no manifest/i);
   });
 });
 
@@ -140,6 +141,7 @@ describe("failure while applying", () => {
     failure: { path: "AGENTS.md", reason: "permission denied (EACCES)" },
     created,
     leftovers,
+    integrationPaths: {},
   });
 
   it("names the path and reason, lists what was created, and says that this run wrote no manifest", () => {
@@ -168,11 +170,11 @@ No manifest was written by this run. Run "rdd init" again after resolving the ca
 
 describe("interruption before the commit point", () => {
   it("reports the interruption, what was created, and how to complete the initialization", () => {
-    expect(interruptionMessage({ status: "interrupted", root: "/r", created: [".rdd/"], leftovers: [] })).toBe(`initialization was interrupted
+    expect(interruptionMessage({ status: "interrupted", root: "/r", created: [".rdd/"], leftovers: [], integrationPaths: {} })).toBe(`initialization was interrupted
 Created before the interruption:
   .rdd/
 No manifest was written by this run. Run "rdd init" again to complete the initialization.`);
-    expect(interruptionMessage({ status: "interrupted", root: "/r", created: [], leftovers: [] })).toBe(`initialization was interrupted
+    expect(interruptionMessage({ status: "interrupted", root: "/r", created: [], leftovers: [], integrationPaths: {} })).toBe(`initialization was interrupted
 Nothing was created.
 No manifest was written by this run. Run "rdd init" again to complete the initialization.`);
   });
@@ -190,5 +192,99 @@ describe("leftover warnings after a successful initialization", () => {
     );
     expect(text).not.toMatch(/no manifest/i);
     expect(leftoverWarnings([])).toBe("");
+  });
+});
+
+describe("integration attribution (FR-010, AC-006)", () => {
+  const owned = (entry: InitializationPlanEntry, integration = "claude-code"): InitializationPlanEntry => ({ ...entry, integration });
+
+  it("attributes integration entries in the preview, the summary names the integrations, core entries keep their form", () => {
+    const plan = [
+      owned(create(".claude", "directory")),
+      owned(unchanged(".claude/skills", "directory")),
+      create("AGENTS.md"),
+      owned(conflict("CLAUDE.md", "file", { reason: "different-content" })),
+    ];
+    const one = renderPreview({ status: "previewed", root: "/r", methodologyVersion: "1.0.0", plan }, ["claude-code"]);
+    expect(one).toBe(`Project root: /r
+Plan:
+  create     .claude/ (claude-code)
+  unchanged  .claude/skills/ (claude-code)
+  create     AGENTS.md
+  conflict   CLAUDE.md (claude-code): a file with different content exists
+Dry run with integration claude-code: no changes were made (2 to create, 1 unchanged, 1 conflict).
+`);
+    const two = renderPreview({ status: "previewed", root: "/r", methodologyVersion: "1.0.0", plan: [create("a")] }, ["zeta", "alpha"]);
+    expect(two).toContain("Dry run with integrations alpha, zeta: no changes were made");
+    expect(renderPreview({ status: "previewed", root: "/r", methodologyVersion: "1.0.0", plan: [create("a")] })).toContain("\nDry run: no changes were made");
+  });
+
+  it("attributes the refusal's conflict lines", () => {
+    expect(refusalMessage([owned(conflict(".claude/skills/x/SKILL.md", "file", { reason: "different-content" })), conflict("AGENTS.md", "file", { reason: "symbolic" })])).toBe(
+      `initialization refused because of 2 conflicts; nothing was changed
+  .claude/skills/x/SKILL.md (claude-code): a file with different content exists
+  AGENTS.md: a symbolic link exists`,
+    );
+  });
+
+  it("attributes the created and unchanged lists of a success, and names the integration in the summary", () => {
+    const text = renderInitialized(
+      {
+        status: "initialized",
+        root: "/r",
+        methodologyVersion: "2.0.0",
+        created: [".claude/", ".claude/skills/", "AGENTS.md", "CLAUDE.md"],
+        unchanged: [".claude/skills/rdd-fix/SKILL.md"],
+        leftovers: [],
+        integrationPaths: { ".claude/": "claude-code", ".claude/skills/": "claude-code", "CLAUDE.md": "claude-code", ".claude/skills/rdd-fix/SKILL.md": "claude-code" },
+      },
+      ["claude-code"],
+    );
+    expect(text).toBe(`Project root: /r
+Created:
+  .claude/ (claude-code)
+  .claude/skills/ (claude-code)
+  AGENTS.md
+  CLAUDE.md (claude-code)
+Unchanged:
+  .claude/skills/rdd-fix/SKILL.md (claude-code)
+Initialized with methodology 2.0.0 and integration claude-code: 4 created, 1 unchanged.
+`);
+  });
+
+  it("attributes the lists in a failure and an interruption, and leaves temporary files unattributed", () => {
+    const failed = failureMessage({
+      status: "failed",
+      root: "/r",
+      failure: { path: "CLAUDE.md", reason: "no space left on device (ENOSPC)" },
+      created: [".claude/", "AGENTS.md"],
+      leftovers: [{ path: ".rdd/init-0123456789abcdef.tmp", reason: "cannot be removed (EACCES)" }],
+      integrationPaths: { ".claude/": "claude-code" },
+    });
+    expect(failed).toBe(`cannot create "CLAUDE.md": no space left on device (ENOSPC)
+Created before the failure:
+  .claude/ (claude-code)
+  AGENTS.md
+Temporary files that could not be removed:
+  .rdd/init-0123456789abcdef.tmp: cannot be removed (EACCES)
+No manifest was written by this run. Run "rdd init" again after resolving the cause.`);
+    const interrupted = interruptionMessage({ status: "interrupted", root: "/r", created: [".claude/"], leftovers: [], integrationPaths: { ".claude/": "claude-code" } });
+    expect(interrupted).toBe(`initialization was interrupted
+Created before the interruption:
+  .claude/ (claude-code)
+No manifest was written by this run. Run "rdd init" again to complete the initialization.`);
+  });
+
+  it("is Story 003's text, byte for byte, when no integration is involved", () => {
+    const core = {
+      status: "initialized" as const,
+      root: "/r",
+      methodologyVersion: "1.0.0",
+      created: ["AGENTS.md"],
+      unchanged: [],
+      leftovers: [],
+      integrationPaths: {},
+    };
+    expect(renderInitialized(core)).toBe("Project root: /r\nCreated:\n  AGENTS.md\nInitialized with methodology 1.0.0: 1 created, 0 unchanged.\n");
   });
 });

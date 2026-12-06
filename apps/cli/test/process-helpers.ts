@@ -1,5 +1,5 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync, realpathSync } from "node:fs";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { chmodSync, closeSync, constants, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, writeFileSync, writeSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -64,9 +64,9 @@ export interface Paused {
 }
 
 /** Starts the fixture's paused init on `root`; the handshake file appears when the pause point is reached. */
-export function startPausedInit(root: string, point: string, handshake: string, home: string): Paused {
+export function startPausedInit(root: string, point: string, handshake: string, home: string, extraArguments: string[] = []): Paused {
   const env = cleanEnv({ HOME: home, USERPROFILE: home, RDD_FIXTURE_PAUSE: point, RDD_FIXTURE_HANDSHAKE: handshake });
-  const child = start(fixturePath, ["--cwd", root, "init-paused"], { env });
+  const child = start(fixturePath, ["--cwd", root, "init-paused", ...extraArguments], { env });
   const reached = new Promise<void>((resolve, reject) => {
     const started = Date.now();
     const poll = (): void => {
@@ -78,4 +78,209 @@ export function startPausedInit(root: string, point: string, handshake: string, 
     poll();
   });
   return { child, reached };
+}
+
+export const fsTracePath = path.join(here, "fixtures", "fs-trace.mjs");
+
+/**
+ * An executable named `name` in a new directory (returned) that appends one line per run to
+ * `record` (its arguments, tab-separated) and then exits with `status`. Used as a tripwire: a
+ * record that exists shows the executable was run.
+ */
+export function mockExecutable(name: string, record: string, options: { version?: string; status?: number } = {}): string {
+  const directory = tempDir("rdd-cli-bin-");
+  mkdirSync(directory, { recursive: true });
+  const file = path.join(directory, name);
+  const lines = [
+    "#!/bin/sh",
+    `printf '%s\n' "$*" >> '${record}'`,
+    ...(options.version === undefined ? [] : [`if [ "$1" = "--version" ]; then echo '${options.version}'; exit 0; fi`]),
+    `exit ${options.status ?? 0}`,
+  ];
+  writeFileSync(file, `${lines.join("\n")}\n`);
+  chmodSync(file, 0o755);
+  return directory;
+}
+
+/** Runs a file with `input` written to its standard input, which is then closed. */
+export function execWithInput(file: string, args: string[], options: { cwd?: string; env?: NodeJS.ProcessEnv; input: string; viaNode?: boolean }): Promise<Finished> {
+  const [command, commandArgs] = options.viaNode === false ? [file, args] : [process.execPath, [file, ...args]];
+  const child = spawn(command, commandArgs, { cwd: options.cwd, env: options.env ?? cleanEnv(), stdio: ["pipe", "pipe", "pipe"] });
+  child.stdin?.end(options.input);
+  return finish(child);
+}
+
+export interface AgentMockOptions {
+  /** The first line printed for `--version`. */
+  version?: string;
+  /** File that receives one JSON line per start (not for `--version`). */
+  record: string;
+  /** The exit status after the run. */
+  exit?: number;
+  /** Read standard input to its end before ending. */
+  readInput?: boolean;
+}
+
+export interface AgentRecord {
+  cwd: string;
+  argv: string[];
+  env: Record<string, string>;
+  stdinIsTTY: boolean;
+  stdoutIsTTY: boolean;
+  input: string;
+}
+
+/**
+ * A mock `claude`: a Node script with an absolute interpreter. `--version` answers; every other
+ * start records what it saw, prints `MARK-OUT` and `MARK-ERR`, and ends. Returns its directory.
+ */
+export function agentExecutable(options: AgentMockOptions): string {
+  const directory = tempDir("rdd-cli-agent-bin-");
+  const body = `#!${process.execPath}
+const fs = require("node:fs");
+const args = process.argv.slice(2);
+if (args.length === 1 && args[0] === "--version") { console.log(${JSON.stringify(options.version ?? "1.0 (Mock)")}); process.exit(0); }
+let input = "";
+if (${options.readInput === true}) { try { input = fs.readFileSync(0, "utf8"); } catch { input = ""; } }
+fs.appendFileSync(${JSON.stringify(options.record)}, JSON.stringify({ cwd: process.cwd(), argv: args, env: process.env, stdinIsTTY: Boolean(process.stdin.isTTY), stdoutIsTTY: Boolean(process.stdout.isTTY), input }) + "\\n");
+process.stdout.write("MARK-OUT\\n");
+process.stderr.write("MARK-ERR\\n");
+process.exit(${options.exit ?? 0});
+`;
+  writeFileSync(path.join(directory, "claude"), body);
+  chmodSync(path.join(directory, "claude"), 0o755);
+  return directory;
+}
+
+export function agentRecords(record: string): AgentRecord[] {
+  if (!existsSync(record)) return [];
+  return readFileSync(record, "utf8").trim().split("\n").filter((l) => l !== "").map((l) => JSON.parse(l) as AgentRecord);
+}
+
+export interface SignalAgentOptions {
+  /** Directory the mock writes its state files into. */
+  state: string;
+  /** `die`: record a signal, then end by that signal. `keep`: record it and keep running until `release` appears. */
+  mode: "die" | "keep";
+  version?: string;
+  /** `--version` records `version-started` and then waits for `version-release` (ignoring SIGTERM). */
+  blockVersion?: boolean;
+}
+
+/**
+ * A mock `claude` that counts the signals it receives (one line each in `signals.log`), writes
+ * `ready.json` (pid, parent pid, terminals) when it runs and `ended` when it ends. Returns its directory.
+ */
+export function signalAgentExecutable(options: SignalAgentOptions): string {
+  const directory = tempDir("rdd-cli-signal-bin-");
+  mkdirSync(options.state, { recursive: true });
+  const body = `#!${process.execPath}
+const fs = require("node:fs");
+const path = require("node:path");
+const state = ${JSON.stringify(options.state)};
+const at = (n) => path.join(state, n);
+const args = process.argv.slice(2);
+if (args.length === 1 && args[0] === "--version") {
+  if (${options.blockVersion === true}) {
+    fs.writeFileSync(at("version-started"), String(process.pid));
+    process.on("SIGTERM", () => {});
+    const wait = () => { if (fs.existsSync(at("version-release"))) { console.log(${JSON.stringify(options.version ?? "1.0 (Mock)")}); process.exit(0); } setTimeout(wait, 20); };
+    wait();
+  } else { console.log(${JSON.stringify(options.version ?? "1.0 (Mock)")}); process.exit(0); }
+} else {
+  fs.writeFileSync(at("ready.json"), JSON.stringify({ pid: process.pid, ppid: process.ppid, stdinIsTTY: Boolean(process.stdin.isTTY), stdoutIsTTY: Boolean(process.stdout.isTTY), argv: args }));
+  process.on("exit", () => { try { fs.writeFileSync(at("ended"), String(Date.now())); } catch {} });
+  for (const signal of ["SIGINT", "SIGTERM"]) {
+    process.on(signal, () => {
+      fs.appendFileSync(at("signals.log"), signal + "\\n");
+      if (${options.mode === "die"}) { process.removeAllListeners(signal); process.kill(process.pid, signal); }
+    });
+  }
+  const tick = () => { if (fs.existsSync(at("release"))) process.exit(0); setTimeout(tick, 20); };
+  tick();
+}
+`;
+  writeFileSync(path.join(directory, "claude"), body);
+  chmodSync(path.join(directory, "claude"), 0o755);
+  return directory;
+}
+
+export function signalsReceived(state: string): string[] {
+  const file = path.join(state, "signals.log");
+  return existsSync(file) ? readFileSync(file, "utf8").split("\n").filter((l) => l !== "") : [];
+}
+
+export async function waitForFile(file: string, ms = 20_000): Promise<void> {
+  const started = Date.now();
+  while (!existsSync(file)) {
+    if (Date.now() - started > ms) throw new Error(`${file} did not appear`);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
+export function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+export interface PtyRun {
+  /** Types text at the pseudo-terminal, as a user would (`"\x03"` is the interrupt character). */
+  type(text: string): void;
+  /** Resolves when the command ended: its exit status as the shell saw it (128 + n for a signal), and what it printed. */
+  ended: Promise<{ status: number; output: string }>;
+}
+
+const quote = (text: string): string => `'${text.replace(/'/g, `'\\''`)}'`;
+
+/**
+ * Runs `command` under a pseudo-terminal (`/usr/bin/script -q /dev/null`, macOS syntax), so it
+ * has a controlling terminal and an interrupt typed at the terminal reaches its foreground
+ * process group. Input is fed through a FIFO, because `script` needs a pipe, not a socket, on
+ * its standard input.
+ */
+export function runUnderPty(command: string[], options: { cwd?: string; env?: NodeJS.ProcessEnv }): PtyRun {
+  const directory = tempDir("rdd-cli-pty-");
+  const fifo = path.join(directory, "input");
+  const statusFile = path.join(directory, "status");
+  execFileSync("mkfifo", [fifo]);
+  const inner = `${command.map(quote).join(" ")}; echo $? > ${quote(statusFile)}`;
+  const outer = `cat ${quote(fifo)} | /usr/bin/script -q /dev/null /bin/sh -c ${quote(inner)}`;
+  const child = spawn("/bin/sh", ["-c", outer], { cwd: options.cwd, env: options.env ?? cleanEnv(), stdio: ["ignore", "pipe", "pipe"] });
+  const input = openSync(fifo, constants.O_RDWR);
+  let output = "";
+  child.stdout?.setEncoding("utf8").on("data", (d: string) => (output += d));
+  child.stderr?.setEncoding("utf8").on("data", (d: string) => (output += d));
+  // The pipeline ends only when `cat` sees the end of the FIFO, which happens once this side closes it. So the end of the
+  // command is read from the status file, and the FIFO is closed then.
+  const ended = new Promise<{ status: number; output: string }>((resolve, reject) => {
+    child.on("error", reject);
+    const started = Date.now();
+    const poll = (): void => {
+      if (existsSync(statusFile) && readFileSync(statusFile, "utf8").trim() !== "") {
+        try {
+          closeSync(input);
+        } catch {
+          // Already closed.
+        }
+        // Let the terminal's last output drain before reporting.
+        setTimeout(() => resolve({ status: Number(readFileSync(statusFile, "utf8").trim()), output }), 100);
+        return;
+      }
+      if (Date.now() - started > 90_000) {
+        try {
+          closeSync(input);
+        } catch {
+          // Already closed.
+        }
+        return reject(new Error("the command under the pseudo-terminal did not end"));
+      }
+      setTimeout(poll, 20);
+    };
+    poll();
+  });
+  return { type: (text) => void writeSync(input, text), ended };
 }

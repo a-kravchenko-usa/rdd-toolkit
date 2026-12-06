@@ -300,6 +300,7 @@ describe("initializing an empty directory (FR-004, FR-005, FR-006, FR-007, FR-01
       }),
       unchanged: [],
       leftovers: [],
+      integrationPaths: {},
     });
     for (const resource of resources) {
       expect(Buffer.from(readFileSync(path.join(root, ...resource.path.split("/")))).equals(Buffer.from(resource.bytes)), resource.path).toBe(true);

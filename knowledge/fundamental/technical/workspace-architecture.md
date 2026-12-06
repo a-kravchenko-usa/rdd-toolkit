@@ -6,19 +6,19 @@ The repository is an npm-workspaces monorepo (`apps/*`, `packages/*`, `tests/rep
 
 | Workspace | Package | Kind | Current content |
 |-----------|---------|------|-----------------|
-| `apps/cli` | `@rdd-toolkit/cli` | TypeScript library build with an executable | The `rdd` CLI: command registry, argument analysis, help, outcome mapping, process wiring with cooperative interruption, and the `init` command. See [cli.md](../product/cli.md) and [project-initialization.md](../product/project-initialization.md). |
+| `apps/cli` | `@rdd-toolkit/cli` | TypeScript library build with an executable | The `rdd` CLI: command registry, argument analysis, help, outcome mapping, process wiring with cooperative interruption and signal relay, and the `init`, `agents` and `agent` commands. See [cli.md](../product/cli.md), [project-initialization.md](../product/project-initialization.md) and [agent-integrations.md](../product/agent-integrations.md). |
 | `apps/studio` | `@rdd-toolkit/studio` | TypeScript library build | `src/index.ts` exporting `packageName` only. No React, Vite or server code. |
 | `apps/sandbox` | `@rdd-toolkit/sandbox` | React 19 + Vite app | `App.tsx` renders a list from `src/mockData.ts` (three hard-coded mock folders). |
-| `packages/core` | `@rdd-toolkit/core` | TypeScript library build | Failure categories (`RddFailure`, `isRddFailure`), working-directory resolution (`resolveWorkingDirectory`), read-only methodology access (`getMethodologyVersion`, `listMethodologyResources`, `readMethodologyResource`) and project initialization (`initializeProject`, in `src/initialization/`, the only Core code that writes). See [project-initialization.md](project-initialization.md). |
+| `packages/core` | `@rdd-toolkit/core` | TypeScript library build | Failure categories (`RddFailure`, `isRddFailure`), working-directory resolution (`resolveWorkingDirectory`), read-only methodology access (`getMethodologyVersion`, `listMethodologyResources`, `readMethodologyResource`) and project initialization (`initializeProject` and the read-only `readProjectManifest`, in `src/initialization/`, the only Core code that writes). See [project-initialization.md](project-initialization.md). |
 | `packages/methodology` | `@rdd-toolkit/methodology` | TypeScript library build with data | The distributed methodology: `resources/` (16 resources, version `2.0.0`), `manifest.json`, the development-only `version-ledger.json`, and pure format functions with no filesystem access. See [distributed-methodology.md](../methodology/distributed-methodology.md). |
-| `packages/agents` | `@rdd-toolkit/agents` | TypeScript library build | `src/index.ts` exporting `packageName` only. No agent adapters. |
+| `packages/agents` | `@rdd-toolkit/agents` | TypeScript library build | The Agent Adapter Contract, the registry (`claude-code` only), the Claude Code adapter, detection, the agent session and the signal policy. `src/process.ts` is the only module in the product that executes a process or reads the filesystem for an agent. Depends only on Core. See [agent-integrations.md](../product/agent-integrations.md). |
 | `packages/schemas` | `@rdd-toolkit/schemas` | TypeScript library build | The project data contract (`src/project.ts`): the project manifest format version 1 (parse, validate, serialize), the manifest path and the required project directories, as pure functions. Exports `packageName` too. |
 | `tests/reporter` | `@rdd-toolkit/test-reporter` | TypeScript build with a CLI (`dist/cli.js`) | Test execution reporter and its tests. Development infrastructure only; see [test-infrastructure.md](../testing/test-infrastructure.md). |
 | `tools/methodology` | `@rdd-toolkit/methodology-tools` | TypeScript build with a CLI (`dist/cli.js`) | Development commands for the distributed methodology (`regenerate`, `verify`), the permanent gate and anchor tests on the distributed copy, and the packaged-install test. Development infrastructure only; no npm script or task invokes it. See [distributed-methodology.md](../methodology/distributed-methodology.md). |
 
-Every library workspace still exports `packageName`, a placeholder string constant used by smoke tests. Only `cli`, `core`, `methodology` and `schemas` implement product behavior (the CLI with project initialization, the distributed methodology and the project data contract). `studio` and `agents` remain placeholders. `tests/reporter` and `tools/methodology` are development tooling, not product functionality.
+Every library workspace still exports `packageName`, a placeholder string constant used by smoke tests. Only `cli`, `core`, `methodology`, `schemas` and `agents` implement product behavior (the CLI with project initialization and the agent commands, the distributed methodology, the project data contract and the agent integrations). `studio` remains a placeholder. `tests/reporter` and `tools/methodology` are development tooling, not product functionality.
 
-`cli` declares a dependency on `agents` but does not use it yet.
+`cli` uses `agents` through its public entry point only (a CLI guard enforces it).
 
 ## Declared dependency graph
 
@@ -41,10 +41,11 @@ Library workspaces export a single entry (`.`) with `types: ./dist/index.d.ts` a
 
 Public interfaces:
 
-- `core`: `RddFailure`, `isRddFailure`, the `FailureCategory` type, `resolveWorkingDirectory` and its options type, `getMethodologyVersion`, `listMethodologyResources`, `readMethodologyResource` and the `MethodologyResource` and `MethodologyLocation` types; `initializeProject`, `PROJECT_DIRECTORIES`, `PROJECT_MANIFEST_PATH` and the initialization types listed in [project-initialization.md](project-initialization.md).
+- `core`: `RddFailure`, `isRddFailure`, the `FailureCategory` type, `resolveWorkingDirectory` and its options type, `getMethodologyVersion`, `listMethodologyResources`, `readMethodologyResource` and the `MethodologyResource` and `MethodologyLocation` types; `initializeProject`, `readProjectManifest`, `PROJECT_DIRECTORIES`, `PROJECT_MANIFEST_PATH`, `isIntegrationId`, `isValidLogicalPath`, the `ResourceKind` type and the initialization types listed in [project-initialization.md](project-initialization.md).
 - `methodology`: the format functions, `methodologyLocation` and types listed in [distributed-methodology.md](../methodology/distributed-methodology.md), and `packageName`.
 - `schemas`: `PROJECT_DIRECTORIES`, `PROJECT_MANIFEST_PATH`, `PROJECT_MANIFEST_FORMAT_VERSION`, `parseProjectManifest`, `serializeProjectManifest`, `isToolkitVersion`, `isIntegrationId`, `ProjectManifestFormatError`, the manifest types and `packageName`.
-- `cli`: `run`, `runMain`, `CommandRegistry`, `CommandRegistrationError`, `CommandInterrupted`, `createInitCommand`, `EXIT_CODES`, and the command definition types.
+- `agents`: `AGENT_ADAPTERS`, `listAgentAdapters`, `findAgentAdapter`, `agentIntegrationSources`, `describeInvocation`, `detectAgent`, `detectAgents`, `versionText`, `startAgentSession`, the default limits, and the contract and result types listed in [agent-integrations.md](../product/agent-integrations.md), and `packageName`.
+- `cli`: `run`, `runMain`, `CommandRegistry`, `CommandRegistrationError`, `CommandInterrupted`, `createInitCommand`, `createAgentsCommand`, `createAgentCommand`, `EXIT_CODES`, and the command definition types.
 
 `cli` additionally declares `"bin": { "rdd": "./bin/rdd.js" }` and lists `bin` under `files`. `bin/rdd.js` is a tracked shim (mode 755) that imports `dist/main.js`, so the executable requires a build. npm links it as `node_modules/.bin/rdd` in the repository, so `npx rdd` works from the root after `npm install && npm run build`.
 

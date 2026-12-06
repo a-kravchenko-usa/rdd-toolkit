@@ -1,4 +1,4 @@
-import { accessSync, constants, mkdirSync, openSync, closeSync, readFileSync, rmSync, statSync, symlinkSync } from "node:fs";
+import { accessSync, constants, mkdirSync, openSync, closeSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bash, binPath, cleanEnv, exec, finish, fixturePath, packageRoot, start, tempDir, type Finished } from "./process-helpers.js";
@@ -24,7 +24,7 @@ describe("shipped executable (bin/rdd.js): built-in behavior", () => {
     expect(long.code).toBe(0);
     expect(long.stderr).toBe("");
     expect(long.stdout).toContain("Usage: rdd [options] <command> [command options]");
-    expect(long.stdout).toContain("init  Initialize an RDD project in the working directory");
+    expect(long.stdout).toContain("agents  Show which supported AI agents are available\n  init    Initialize an RDD project in the working directory");
     expect(long.stdout).toContain("130  Interrupted (SIGINT)");
     expect(await cli(["-h"])).toEqual(long);
     expect(await cli([])).toEqual(long);
@@ -228,3 +228,70 @@ describe("interruption handling through the process (fixture commands)", () => {
   });
 });
 
+
+describe("a command that relays signals (relaysSignals)", () => {
+  async function launchRelay(extra: Record<string, string> = {}): Promise<{ child: ReturnType<typeof start>; release: () => void; output: () => string }> {
+    const marker = path.join(tmp, "release");
+    const child = start(fixturePath, ["relay"], { env: cleanEnv({ RDD_FIXTURE_RELEASE: marker, ...extra }) });
+    let out = "";
+    child.stdout?.setEncoding("utf8").on("data", (d: string) => (out += d));
+    for (let i = 0; i < 500 && !out.includes("ready\n"); i++) await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(out).toContain("ready\n");
+    return { child, release: () => void writeFileSync(marker, ""), output: () => out };
+  }
+
+  const settle = (ms = 250): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+  it("hands every SIGINT and SIGTERM to the command and never ends on one by itself, not even on a second signal", async () => {
+    const { child, release, output } = await launchRelay();
+    child.kill("SIGINT");
+    await settle();
+    child.kill("SIGINT");
+    await settle();
+    child.kill("SIGTERM");
+    await settle();
+    expect(child.exitCode).toBeNull();
+    expect(child.signalCode).toBeNull();
+    expect(output()).toContain("got:SIGINT\ngot:SIGINT\ngot:SIGTERM\n");
+    release();
+    const result = await finish(child);
+    // The command reported the first signal it received.
+    expect(result).toMatchObject({ code: 130, signal: null });
+    expect(result.stderr).toBe("rdd: error: relayed interruption\n");
+  });
+
+  it("ends terminated by SIGTERM, after stderr has drained, when the command reports SIGTERM", async () => {
+    const { child, release, output } = await launchRelay();
+    child.kill("SIGTERM");
+    await settle();
+    expect(child.exitCode).toBeNull();
+    expect(output()).toContain("got:SIGTERM\n");
+    release();
+    const result = await finish(child);
+    expect(result).toMatchObject({ code: null, signal: "SIGTERM" });
+    expect(result.stderr).toBe("rdd: error: relayed interruption\n");
+  });
+
+  it("exits with the command's own outcome when it finishes although a signal arrived", async () => {
+    const { child, release } = await launchRelay({ RDD_FIXTURE_RELAY_OUTCOME: "finish" });
+    child.kill("SIGINT");
+    await settle();
+    release();
+    expect(await finish(child)).toMatchObject({ code: 0, signal: null, stderr: "" });
+  });
+
+  it("exits 0 when released without any signal", async () => {
+    const { child, release } = await launchRelay();
+    release();
+    expect(await finish(child)).toMatchObject({ code: 0, signal: null, stderr: "" });
+  });
+
+  it("leaves every other command's behavior as it was: a command that does not relay is still ended at once by SIGINT", async () => {
+    const child = start(fixturePath, ["wait"], { env: cleanEnv() });
+    let out = "";
+    child.stdout?.setEncoding("utf8").on("data", (d: string) => (out += d));
+    for (let i = 0; i < 500 && !out.includes("ready\n"); i++) await new Promise((resolve) => setTimeout(resolve, 20));
+    child.kill("SIGINT");
+    expect(await finish(child)).toMatchObject({ code: 130, signal: null });
+  });
+});

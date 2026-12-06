@@ -4,15 +4,17 @@ The methodology resources that travel inside the Toolkit's npm package, how they
 
 ## What is distributed
 
-`packages/methodology` carries one methodology version, currently **`1.0.0`**, with 14 resources:
+`packages/methodology` carries one methodology version, currently **`2.0.0`**, with 16 resources:
 
 | Kind | Resources |
 |------|-----------|
 | `governing` (2) | `DEVELOPMENT_METHODOLOGY.md`, `TEST_METHODOLOGY.md` |
-| `template` (2) | `AGENTS.md` (the original generic template: sections 2 and 6 hold their placeholder text, with none of this project's identity or invariants) and `PRODUCT_METHODOLOGY.md` (the starting document: the heading `# Product Methodology` only) |
-| `skill` (10) | `.claude/skills/<name>/SKILL.md` for `implement`, `plan`, `reconcile`, `reconcile-methodology`, `register-story`, `register-version`, `release-version`, `sandbox`, `specify`, `tasks` |
+| `template` (2) | `AGENTS.md` (the generic template: sections 2 and 6 hold their placeholder text, with none of this project's identity or invariants; every other section equals the development copy's) and `PRODUCT_METHODOLOGY.md` (the starting document: the heading `# Product Methodology` only) |
+| `skill` (12) | `.claude/skills/<name>/SKILL.md` for `rdd-fix`, `rdd-implement`, `rdd-plan`, `rdd-reconcile`, `rdd-reconcile-fix`, `rdd-reconcile-methodology`, `rdd-register-story`, `rdd-register-version`, `rdd-release-version`, `rdd-sandbox`, `rdd-specify`, `rdd-tasks` |
 
-The governing documents and Skills are byte-for-byte the repository's methodology files at the time of acceptance. Provenance of `1.0.0`: the Product Owner declared that no separate authoritative source exists and approved the repository's methodology as the starting point, with the two templates above. The accepted resource set has the identity digest `a2a0dbc78a5a67b428156478bc2ebeb85a233aab3770394b9c20391a7fc9f4ba` (see below). No project knowledge, Story, test or roadmap file is distributed.
+The governing documents and Skills are byte-for-byte the repository's methodology files at the time of acceptance. Provenance of `1.0.0`: the Product Owner declared that no separate authoritative source exists and approved the repository's methodology as the starting point, with the two templates above. Its accepted resource set has the identity digest `a2a0dbc78a5a67b428156478bc2ebeb85a233aab3770394b9c20391a7fc9f4ba` (see below).
+
+Provenance of `2.0.0`: a Product Owner-approved revision of the development copy that puts every Skill under the `rdd-` namespace (directory name, frontmatter `name` and slash command) and adds the Bug Fix Lifecycle (`rdd-fix`, `rdd-reconcile-fix`, and the related rules in the governing documents and the version lifecycle Skills). The ten earlier Skill paths are no longer distributed. Its resource set has the identity digest `95b0d7290ce41cc82877d054d3af2f9347ef968d2ab58751ea67c25b3f1e2d46`. No project knowledge, Story, test or roadmap file is distributed.
 
 ## Package contents (`packages/methodology`)
 
@@ -31,7 +33,7 @@ The root `.gitattributes` marks `packages/methodology/resources/**`, `manifest.j
 ### Logical paths and versions
 
 - A logical path is non-empty and made of `/`-separated segments, each matching `^\.?[A-Za-z0-9][A-Za-z0-9._-]*$`. This rejects `.`, `..`, empty segments, absolute paths, backslashes, `%`, control characters including NUL, spaces and non-ASCII characters. A segment never starts with `_`, which keeps the storage mapping injective. Two manifest paths that differ only by case are invalid.
-- A methodology version is strictly `MAJOR.MINOR.PATCH` (integers without leading zeros; no pre-release or build suffix). The initial value is `1.0.0`. The methodology version is independent of every package `version` field and of the Toolkit version; it is never derived from them, from dates or from version control.
+- A methodology version is strictly `MAJOR.MINOR.PATCH` (integers without leading zeros; no pre-release or build suffix). The initial value was `1.0.0`; the ledger records `1.0.0` and `2.0.0`. The methodology version is independent of every package `version` field and of the Toolkit version; it is never derived from them, from dates or from version control.
 
 ### Manifest
 
@@ -75,7 +77,7 @@ A private workspace (`@rdd-toolkit/methodology-tools`, never distributed). Run a
 Permanent, run by `npm test`:
 
 - `tools/methodology/test/distributed-copy.test.ts`: the real distributed copy passes the integrity check with its ledger (every file listed and matching, valid kinds, the ledger records the manifest's version with the current resource-set identity), is served consistently by Core, and every stored file is inert. It names no version, path, count or content, so it needs no change when a new version is approved.
-- `tools/methodology/test/accepted-version.test.ts`: the ledger records `1.0.0` with the accepted identity above. Ledger entries are never removed or changed, so this stays true for every later version.
+- `tools/methodology/test/accepted-version.test.ts`: the ledger records `1.0.0` and `2.0.0` with their accepted identities above. Ledger entries are never removed or changed, so this stays true for every later version.
 - Guard tests: the methodology package imports only `node:path`, `node:url` and `node:crypto`; the methodology access in Core never writes (only the single project port module of the initialization code may, see [technical/project-initialization.md](../technical/project-initialization.md)) and does not decode or evaluate content; the CLI does not import the methodology package or mention its manifest; the tools read no package version, date, environment, child process or version-control data; no runtime source names a development-copy file; no script or task invokes the tools; `.gitattributes` holds the `-text` rules.
 - `tools/methodology/test/packaged-install.test.ts`: packs `packages/methodology`, `packages/schemas` and `packages/core`, installs them offline into an isolated prefix (path with a space and non-ASCII characters), reads the whole distribution through the installed Core, checks bytes equal the repository's copy and verify against the manifest, checks the tarball holds only `package.json`, `dist/**`, `manifest.json` and `resources/**` (no ledger, tests or fixtures), and that the global npm prefix is untouched.
 
@@ -88,6 +90,10 @@ Only through an explicit action approved by the Product Owner: replace the resou
 ## Initial acceptance of `1.0.0`
 
 One-time manual checks, recorded in `tests/status/TEST-STATUS-by-hand.md`: the resource files were compared with an isolated snapshot of the approved source before any version existed (the pre-version state) and again after version assignment, with no differences; the set, kinds and template content were confirmed and approved by the Product Owner; the accepted identity was recorded. Because the snapshot was derived from the repository's own files, these checks confirm fidelity to the approved derivation, not to an independent source.
+
+## Acceptance of `2.0.0`
+
+One-time checks, recorded in `tests/status/TEST-STATUS-by-hand.md`: the governing documents and the twelve Skills were copied from the approved development copy, and the `AGENTS.md` template was built from the development copy with its sections 2 and 6 replaced by the unchanged placeholders; `regenerate --version 2.0.0` added the version with the identity above while keeping the `1.0.0` ledger entry; `verify --development-copy` reported no differences outside the templates; build, lint, typecheck and the full test suite, including the offline packaged installation, passed.
 
 ## Limitations
 

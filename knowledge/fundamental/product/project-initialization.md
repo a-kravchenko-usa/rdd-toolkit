@@ -7,7 +7,7 @@ Verified current behavior of `rdd init`, the project manifest it writes, and the
 `rdd init [--dry-run]` turns the working directory (global `--cwd`, default the process working directory; it must already exist) into an RDD project. It takes no positional argument and has no agent option. It never overwrites, renames, merges, deletes or repairs existing content, has no force mode, never prompts and never reads standard input.
 
 It creates, when absent:
-- **Resources:** every distributed methodology resource whose kind is `governing` or `template`, at its logical path, byte-for-byte as returned by Core's verified read. The set follows the manifest's kinds, not file names. For methodology `1.0.0` it is `AGENTS.md`, `DEVELOPMENT_METHODOLOGY.md`, `PRODUCT_METHODOLOGY.md` and `TEST_METHODOLOGY.md` (the two templates keep their placeholder text; `PRODUCT_METHODOLOGY.md` has no trailing newline). Resources of kind `skill` are **not** installed: they are agent-specific and belong to the agent integrations of a later Story.
+- **Resources:** every distributed methodology resource whose kind is `governing` or `template`, at its logical path, byte-for-byte as returned by Core's verified read. The set follows the manifest's kinds, not file names. For methodology `2.0.0` it is `AGENTS.md`, `DEVELOPMENT_METHODOLOGY.md`, `PRODUCT_METHODOLOGY.md` and `TEST_METHODOLOGY.md` (the two templates keep their placeholder text; `PRODUCT_METHODOLOGY.md` has no trailing newline). Resources of kind `skill` are **not** installed: they are agent-specific and belong to the agent integrations of a later Story.
 - **Directories:** `knowledge/`, `knowledge/fundamental/`, `knowledge/ongoing/` and `.rdd/` (the list is `PROJECT_DIRECTORIES` in `@rdd-toolkit/schemas`). `knowledge/` is a planned entry in its own right.
 - **The manifest:** `.rdd/manifest.json` (`PROJECT_MANIFEST_PATH`), written last.
 
@@ -87,11 +87,11 @@ The manifest records what init established; it is not a continuing guarantee, an
 ```json
 {
   "formatVersion": 1,
-  "methodologyVersion": "1.0.0",
+  "methodologyVersion": "2.0.0",
   "toolkitVersion": "0.0.0",
   "integrations": [],
   "resources": [
-    { "path": "AGENTS.md", "kind": "template", "size": 13259, "sha256": "<64 lowercase hex>" }
+    { "path": "AGENTS.md", "kind": "template", "size": 15391, "sha256": "<64 lowercase hex>" }
   ]
 }
 ```

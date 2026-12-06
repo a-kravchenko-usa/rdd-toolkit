@@ -11,10 +11,26 @@ import { parseLedger } from "../src/ledger.js";
 
 const ACCEPTED_1_0_0 = "a2a0dbc78a5a67b428156478bc2ebeb85a233aab3770394b9c20391a7fc9f4ba";
 
+// Version 2.0.0 denotes the distribution with the rdd- Skill namespace and the Bug Fix Lifecycle,
+// accepted by the Product Owner (tests/status/TEST-STATUS-by-hand.md, methodology 2.0.0, check D4).
+// Like the 1.0.0 anchor, it stays true for every later version.
+const ACCEPTED_2_0_0 = "95b0d7290ce41cc82877d054d3af2f9347ef968d2ab58751ea67c25b3f1e2d46";
+
+async function readLedgerEntries() {
+  const ledgerPath = path.join(path.dirname(methodologyLocation.manifestPath), "version-ledger.json");
+  return parseLedger(await readFile(ledgerPath, "utf8")).versions;
+}
+
 describe("the accepted initial distribution (permanent anchor)", () => {
   it("is still the resource set that version 1.0.0 denotes", async () => {
-    const ledgerPath = path.join(path.dirname(methodologyLocation.manifestPath), "version-ledger.json");
-    const ledger = parseLedger(await readFile(ledgerPath, "utf8"));
-    expect(ledger.versions.find((entry) => entry.version === "1.0.0")).toEqual({ version: "1.0.0", identity: ACCEPTED_1_0_0 });
+    const versions = await readLedgerEntries();
+    expect(versions.find((entry) => entry.version === "1.0.0")).toEqual({ version: "1.0.0", identity: ACCEPTED_1_0_0 });
+  });
+});
+
+describe("the accepted 2.0.0 distribution (permanent anchor)", () => {
+  it("is still the resource set that version 2.0.0 denotes", async () => {
+    const versions = await readLedgerEntries();
+    expect(versions.find((entry) => entry.version === "2.0.0")).toEqual({ version: "2.0.0", identity: ACCEPTED_2_0_0 });
   });
 });

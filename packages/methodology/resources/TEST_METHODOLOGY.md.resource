@@ -1,12 +1,12 @@
 # Test Methodology & QA Governance
 
-This document governs testing decisions and verification across the repository, including the Story planning and implementation gates. The test infrastructure entry point describes how the repository implements these rules. [Testing infrastructure](tests/README.md)
+This document governs testing decisions and verification across the repository, including the Story planning and implementation gates and Bug Fix verification. The test infrastructure entry point describes how the repository implements these rules. [Testing infrastructure](tests/README.md)
 
 ---
 
 ## 1. The Test Pyramid Gate (Surface-Area Classification)
 
-Before designing any tests during `/plan`, classify the story's surface area and assign only the required verification layers:
+Before designing any tests during `/rdd-plan`, classify the story's surface area and assign only the required verification layers:
 
 | Story Surface Area | Required Test Layers | E2E / Simulator Budget |
 | :--- | :--- | :--- |
@@ -24,7 +24,7 @@ Every new ordinary automated test must be discoverable by its runner and partici
 
 ## 2. The 3–6 Scenario Budget (for User-Facing Features)
 
-When a Story is classified as a User-Facing Feature / Multi-Step Flow, act as a **Technical QA Lead** during `/plan` and design **3 to 6 deterministic behavioral scenarios** in `02-plan.md` (or update existing scenario documents). Never write just 1 happy-path test, and never exceed 6 scenarios per story.
+When a Story is classified as a User-Facing Feature / Multi-Step Flow, act as a **Technical QA Lead** during `/rdd-plan` and design **3 to 6 deterministic behavioral scenarios** in `02-plan.md` (or update existing scenario documents). Never write just 1 happy-path test, and never exceed 6 scenarios per story.
 
 Distribute the budget across these four buckets. The 3–6 budget applies to the entire Story, not each parent slice. For isolated UI changes, retain the 0–1 budget in Section 1; for non-UI work, retain the zero E2E budget. When mobile or persistence is touched in a user-facing feature, include the required Offline / Cross-Cutting scenario within the same budget:
 
@@ -37,7 +37,7 @@ Distribute the budget across these four buckets. The 3–6 budget applies to the
 
 ## 3. Scenario Format: Behavioral Contracts (Not Code Scripts)
 
-During `/plan`, the proposed implementation may not exist yet. Planned test scenarios in `02-plan.md` must be written as **deterministic behavioral contracts**—never raw executable test scripts, and never vague goals.
+During `/rdd-plan`, the proposed implementation may not exist yet. Planned test scenarios in `02-plan.md` must be written as **deterministic behavioral contracts**—never raw executable test scripts, and never vague goals.
 
 Every scenario must use this exact structure:
 
@@ -52,23 +52,31 @@ Every scenario must use this exact structure:
 - **Expected Result (Pass/Fail Oracle):** Exact observable outputs, UI state, or persisted state that proves the scenario passed.
 ```
 
-Assign stable Story-local identifiers (`SC-001`, `SC-002`, ...). Preserve existing identifiers during plan refinement; allocate new identifiers without reusing retired ones. Use these identifiers in `/tasks`, `/implement`, and `/reconcile` to trace planned scenarios to verification evidence. A Story-local scenario identifier is not a globally unique executable test identity.
+Assign stable Story-local identifiers (`SC-001`, `SC-002`, ...). Preserve existing identifiers during plan refinement; allocate new identifiers without reusing retired ones. Use these identifiers in `/rdd-tasks`, `/rdd-implement`, and `/rdd-reconcile` to trace planned scenarios to verification evidence. A Story-local scenario identifier is not a globally unique executable test identity.
 
 ---
 
-## 4. The Hard Execution Lock (During `/implement`)
+## 4. The Hard Execution Lock (During `/rdd-implement` and `/rdd-fix`)
 
-To prevent runaway interactive verification loops and token exhaustion during `/implement`, the AI agent is bound by these strict execution rules:
+To prevent runaway interactive verification loops and token exhaustion during `/rdd-implement`, the AI agent is bound by these strict execution rules:
 
-**Parent-Slice Gate:** During `/tasks`, map the approved scenario IDs, unit/component tests, and guard checks to the parent slices that unlock them. During `/implement`, complete all sub-slices of a parent before running its required verification. Do not run E2E suites or Showrunner reviews between sub-slices. Execute the mapped checks and record actual evidence before marking the parent complete; satisfy applicable review decisions under the development methodology.
+**Parent-Slice Gate:** During `/rdd-tasks`, map the approved scenario IDs, unit/component tests, and guard checks to the parent slices that unlock them. During `/rdd-implement`, complete all sub-slices of a parent before running its required verification. Do not run E2E suites or Showrunner reviews between sub-slices. Execute the mapped checks and record actual evidence before marking the parent complete; satisfy applicable review decisions under the development methodology.
 
-1. **No Exploratory Tapping:** The agent is **strictly forbidden** from freely navigating or tapping around interactive test environments outside the approved steps in `02-plan.md`.
+1. **No Exploratory Tapping:** The agent is **strictly forbidden** from freely navigating or tapping around interactive test environments outside the approved steps in `02-plan.md`. The narrowly scoped exception for standalone Bug Fix investigation below does not extend to the Story Lifecycle.
 2. **Script Translation Only:** For E2E verification, the agent may only translate the approved behavioral scenarios from `02-plan.md` into deterministic test files (e.g., project-supported deterministic test scripts) and execute those specific files.
 3. **The 2-Strike Circuit Breaker:** For a failing test during Implement, allow at most two failed attempts, including simulator/browser tests:
    * **Attempt 1:** Inspect logs/screenshots, classify the failure under Section 6, fix the underlying code or selector bug where appropriate, and re-run that single failing test.
    * **Attempt 2:** If it fails a second time, **stop immediately**. Do not loop or improvise workarounds. Report the failure trace, available evidence/state, and root-cause hypothesis to the user.
 
-Persist failed-attempt counts and evidence in the Story execution record (using `03-implementation-log.md` when needed). Resuming a session or invoking `/implement` again does not reset the circuit breaker. Do not bypass the stop by switching agents or execution commands; obtain Product Owner direction before further attempts. Nightly Net is a separate mode, not an exception to the Implement limit.
+Persist failed-attempt counts and evidence in the Story execution record (using `03-implementation-log.md` when needed). Resuming a session or invoking `/rdd-implement` again does not reset the circuit breaker. Do not bypass the stop by switching agents or execution commands; obtain Product Owner direction before further attempts. Nightly Net is a separate mode, not an exception to the Implement limit.
+
+**Bug Fixes:** Standalone Bug Fixes (`/rdd-fix`) follow the principle *freedom of investigation, discipline of verification*. Story testing rules are unchanged.
+
+* **Investigation:** Exploratory testing is permitted during standalone defect investigation, within the affected scope. Agents may explore relevant screens, alternative interaction sequences, boundary conditions and investigative hypotheses. A Direct Fix needs no investigation documentation.
+* **Verification:** After correction, reproducible deterministic verification is required, derived from the defect reproduction, the established expected behavior and regression risks, and scaled by Sections 1 and 5. A fix has no Parent-Slice Gate or planned `SC-*` scenarios. Test the corrected behavior for accepted and rejected conditions under Section 1's behavioral coverage rule. Additional exploratory verification is permitted.
+* **2-Strike Circuit Breaker:** The limit counts failed correction and verification attempts, not unsuccessful investigative hypotheses. A Documented Fix persists failed-attempt counts and evidence in its workspace. A Direct Fix that reaches the limit stops for Product Owner direction; it does not automatically create documentation or register an Issue. Restarting a session, switching agents or invoking `/rdd-fix` again does not reset the circuit breaker; a resumed Direct Fix determines earlier failed attempts from the recorded test results (Section 8).
+
+---
 
 ## 5. Test Execution Gates
 
@@ -127,7 +135,7 @@ The release process separates verification, delivery and any external publicatio
 - External submissions, legal facts, secrets and account setup remain manual where they require human authority, money or a secret.
 - A release blocker is settled only after the Product Owner considers the work verified in the project-approved release verification environment or equivalent delivery context, or through authorized forward resolution under the development methodology.
 
-The actual product release and its readiness decisions remain the responsibility of the human team. `/register-version` and `/release-version` are Knowledge lifecycle commands, not test or deployment commands. They must not run tests, regenerate `tests/status/TEST-STATUS.md`, or reassess completed work. Preserve recorded Story test evidence during migration. Open Issues and Release Blockers do not prevent recording an already performed release through `/release-version`.
+The actual product release and its readiness decisions remain the responsibility of the human team. `/rdd-register-version` and `/rdd-release-version` are Knowledge lifecycle commands, not test or deployment commands. They must not run tests, regenerate `tests/status/TEST-STATUS.md`, or reassess completed work. Preserve recorded Story test evidence during migration. Open Issues and Release Blockers do not prevent recording an already performed release through `/rdd-release-version`.
 
 ---
 

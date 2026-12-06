@@ -65,10 +65,19 @@ describe("precedence and bare invocation", () => {
     expect(getVersion).toHaveBeenCalledTimes(1);
   });
 
-  it("supports an asynchronous version source and reports a failing one as an internal error", async () => {
+  it("supports an asynchronous version source and reports a failing one with a fixed operational message", async () => {
     expect((await exec(["--version"], [], { getVersion: async () => "2.0.0" })).stdout).toBe("2.0.0\n");
     const failed = await exec(["--version"], [], { getVersion: () => { throw new Error("cannot read version"); } });
-    expect(failed).toEqual({ code: 1, stdout: "", stderr: "rdd: error: unexpected internal error: cannot read version\n" });
+    expect(failed).toEqual({ code: 1, stdout: "", stderr: "rdd: error: the Toolkit version cannot be determined\n" });
+  });
+
+  it("never shows the failure's own message, which may name an internal path (Q-001)", async () => {
+    const secret = "ENOENT: no such file or directory, open '/private/internal/cli/package.json'";
+    for (const getVersion of [() => { throw new Error(secret); }, () => Promise.reject(new Error(secret))]) {
+      const failed = await exec(["--version"], [], { getVersion });
+      expect(failed).toEqual({ code: 1, stdout: "", stderr: "rdd: error: the Toolkit version cannot be determined\n" });
+      expect(failed.stderr).not.toContain("/private/internal");
+    }
   });
 });
 

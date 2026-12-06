@@ -53,3 +53,31 @@ Executed 2026-12-06 (between about 09:50 and 10:00, UTC-06:00) on macOS 27.2.1 (
 | M-1c | Cleanup | `hdiutil detach /Volumes/rddcs`, then removal of the image file | **Done**: the volume is no longer mounted and the image file no longer exists |
 
 Limits: M-1 used the case-sensitive APFS volume of this macOS version only. Linux and Windows are not verified. The simulated case-sensitive port test remains the automated evidence for the same rule.
+
+## Bug Fix Q-001: `rdd --version` with a broken CLI `package.json`
+
+Date: 2026-12-06. Context: macOS, Node 24.22.2, the built `apps/cli` (`dist` and `bin`) copied into an isolated scratch directory whose `node_modules` linked to the repository's, against an uncommitted working tree based on `cd2dbe8`. The scratch directory was removed afterwards.
+
+| ID | Check | Command | Outcome |
+|---|---|---|---|
+| F-1 | `package.json` missing | `node bin/rdd.js --version` | **Passed**: exit 1, stderr `rdd: error: the Toolkit version cannot be determined`, no path |
+| F-2 | `package.json` without a `version` field | same | **Passed**: same message and exit code |
+| F-3 | `package.json` with a non-string `version` | same | **Passed**: same message and exit code |
+| F-4 | Valid `package.json` (`"version":"0.0.0"`) | same | **Passed**: stdout `0.0.0`, exit 0 |
+| F-5 | `package.json` that is not valid JSON | same | **Observed, outside the CLI**: Node's own module loader refuses the package before any CLI code runs (`ERR_INVALID_PACKAGE_CONFIG`, with a stack trace and the absolute path). The CLI cannot handle this case. |
+
+## Methodology 2.0.0: distribution acceptance
+
+These one-time checks establish that methodology version `2.0.0` is the distribution approved by the Product Owner (decision of 2026-12-06: the `rdd-` Skill namespace for all twelve Skills and the final Bug Fix Lifecycle, distributed as authorized methodology maintenance without a Story). Executed 2026-12-06 on macOS (Darwin), Node v24.22.2, base commit `cd2dbe8` with uncommitted changes. The permanent gates remain the automated tests `tools/methodology/test/distributed-copy.test.ts` and `accepted-version.test.ts`.
+
+| ID | Check | Command | Outcome |
+|---|---|---|---|
+| D1 | Replace the resources | copy `DEVELOPMENT_METHODOLOGY.md`, `TEST_METHODOLOGY.md` and `.claude/skills/rdd-*/SKILL.md` to their storage names; remove the ten unprefixed Skill resources; keep `PRODUCT_METHODOLOGY.md` | **Done**: 16 resource files (2 governing, 2 templates, 12 Skills), no unprefixed Skill path remains |
+| D2 | Generic `AGENTS.md` template | built from the development copy with the bodies of sections 2 and 6 replaced by the unchanged placeholders; the template's changes compared with the development copy's changes against `HEAD` | **Passed**: identical change sets; both placeholders present; none of `RDD Toolkit`, `apps/sandbox`, `Studio`, `MIT`, `macOS` |
+| D3 | Assign the version | `node tools/methodology/dist/cli.js regenerate --version 2.0.0 --kind .claude/skills/<rdd-name>/SKILL.md=skill …` (12 kinds) | **Done**, exit 0: `methodology version: 2.0.0`, `resources: 16`, `manifest: written`, `ledger: version added` |
+| D4 | Ledger | `version-ledger.json` | **Passed**: `1.0.0` keeps `a2a0dbc78a5a67b428156478bc2ebeb85a233aab3770394b9c20391a7fc9f4ba`; `2.0.0` recorded with `95b0d7290ce41cc82877d054d3af2f9347ef968d2ab58751ea67c25b3f1e2d46` |
+| D5 | Development-copy diagnostic | `node tools/methodology/dist/cli.js verify --development-copy` and with `--include-templates` | **Ran**, exit 0 (informational): `no differences` without templates; with templates only `different AGENTS.md` (the expected template difference) |
+| D6 | Full verification | `npm run build && npm run lint && npm run typecheck && npm test` | **Passed**: exit 0; 888 executed tests passed, 0 failed (recorded in `TEST-STATUS.md`), including `distributed-copy`, `accepted-version` and the offline `packaged-install` test |
+| D7 | Distribution artifacts unchanged by D6 | SHA-256 of every file under `resources/`, `manifest.json` and `version-ledger.json` before and after D6 | **Passed**: identical |
+| D8 | Installed result | `node apps/cli/bin/rdd.js --cwd <empty scratch directory> init` | **Passed**: `Initialized with methodology 2.0.0: 9 created, 0 unchanged.`; the manifest records 4 core resources and `methodologyVersion` `2.0.0`; the installed `AGENTS.md` equals the template byte for byte. The scratch directory was removed. |
+| D9 | Accepted identity pinned | `ACCEPTED_2_0_0` added to `tools/methodology/test/accepted-version.test.ts` beside the unchanged `1.0.0` anchor; `npm run typecheck`, `npm run lint`, `npm test -- --workspace tools/methodology` | **Passed**: both anchors pass; 209 executed tests passed, 0 failed (recorded in `TEST-STATUS.md`) |

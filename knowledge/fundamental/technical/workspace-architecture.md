@@ -10,7 +10,7 @@ The repository is an npm-workspaces monorepo (`apps/*`, `packages/*`, `tests/rep
 | `apps/studio` | `@rdd-toolkit/studio` | TypeScript library build | `src/index.ts` exporting `packageName` only. No React, Vite or server code. |
 | `apps/sandbox` | `@rdd-toolkit/sandbox` | React 19 + Vite app | `App.tsx` renders a list from `src/mockData.ts` (three hard-coded mock folders). |
 | `packages/core` | `@rdd-toolkit/core` | TypeScript library build | Failure categories (`RddFailure`, `isRddFailure`), working-directory resolution (`resolveWorkingDirectory`), read-only methodology access (`getMethodologyVersion`, `listMethodologyResources`, `readMethodologyResource`) and project initialization (`initializeProject`, in `src/initialization/`, the only Core code that writes). See [project-initialization.md](project-initialization.md). |
-| `packages/methodology` | `@rdd-toolkit/methodology` | TypeScript library build with data | The distributed methodology: `resources/` (14 resources, version `1.0.0`), `manifest.json`, the development-only `version-ledger.json`, and pure format functions with no filesystem access. See [distributed-methodology.md](../methodology/distributed-methodology.md). |
+| `packages/methodology` | `@rdd-toolkit/methodology` | TypeScript library build with data | The distributed methodology: `resources/` (16 resources, version `2.0.0`), `manifest.json`, the development-only `version-ledger.json`, and pure format functions with no filesystem access. See [distributed-methodology.md](../methodology/distributed-methodology.md). |
 | `packages/agents` | `@rdd-toolkit/agents` | TypeScript library build | `src/index.ts` exporting `packageName` only. No agent adapters. |
 | `packages/schemas` | `@rdd-toolkit/schemas` | TypeScript library build | The project data contract (`src/project.ts`): the project manifest format version 1 (parse, validate, serialize), the manifest path and the required project directories, as pure functions. Exports `packageName` too. |
 | `tests/reporter` | `@rdd-toolkit/test-reporter` | TypeScript build with a CLI (`dist/cli.js`) | Test execution reporter and its tests. Development infrastructure only; see [test-infrastructure.md](../testing/test-infrastructure.md). |
@@ -50,7 +50,7 @@ Public interfaces:
 
 ## Other repository content
 
-- `.claude/skills/`: ten installed RDD Skills (see [installed-methodology.md](../methodology/installed-methodology.md)).
+- `.claude/skills/`: twelve installed RDD Skills (see [installed-methodology.md](../methodology/installed-methodology.md)).
 - `knowledge/fundamental/`: this knowledge.
 - `tests/`: `README.md` (testing entry point), `status/` (generated results in `TEST-STATUS.md` and recorded manual verification in `TEST-STATUS-by-hand.md`) and `reporter/` (the workspace above).
 - `.gitattributes`: marks the distributed methodology's resources, manifest and ledger `-text`.

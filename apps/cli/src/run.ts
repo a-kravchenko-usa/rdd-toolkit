@@ -1,4 +1,4 @@
-import { resolveWorkingDirectory } from "@rdd-toolkit/core";
+import { RddFailure, resolveWorkingDirectory } from "@rdd-toolkit/core";
 import { CommandRegistry, type CommandDefinition, type OutputChannel } from "./command.js";
 import { renderCommandHelp, renderGlobalHelp } from "./help.js";
 import { ArgumentError, analyze } from "./parse.js";
@@ -37,9 +37,17 @@ export async function run(argv: readonly string[], dependencies: RunDependencies
       case "command-help":
         stdout.write(renderCommandHelp(invocation.command));
         return EXIT_CODES.success;
-      case "version":
-        stdout.write(`${await dependencies.getVersion()}\n`);
+      case "version": {
+        let version: string;
+        try {
+          version = await dependencies.getVersion();
+        } catch {
+          // The underlying error may name internal file paths (FR-009), so it is never shown.
+          throw new RddFailure("operational", "the Toolkit version cannot be determined");
+        }
+        stdout.write(`${version}\n`);
         return EXIT_CODES.success;
+      }
       case "run": {
         commandName = invocation.command.name;
         const cwd = await resolveWorkingDirectory({

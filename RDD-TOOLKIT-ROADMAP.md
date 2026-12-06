@@ -16,7 +16,8 @@ RDD Toolkit makes the completed Reconciliation-Driven Development methodology di
 - Toolkit, methodology and project versions are independent. Explicit opt-in updates only; never silently rewrite methodology or history. Keep the working methodology separate from the distributed copy.
 - Local directory only: no Git detection, Git commands, GitHub integration or VCS dependency in the product. GitHub is used only by humans developing Toolkit. If an existing `.gitignore` is present, a narrowly scoped local-settings ignore entry may be added without disturbing existing content; do not create `.gitignore` for users.
 - Project-local manifest and optional local settings; proposed paths `.rdd/manifest.json` and `.rdd/local.json`. Exact schema is a story-level decision. Record managed resources, versions, paths and checksums where useful. No credentials.
-- Claude Code and Gemini CLI are first-class adapters using installed official agents and their own authentication. Detect available agents and let users select integrations. No proprietary AI API, credentials handling, output-semantic parser, approval system or replacement chat.
+- **Product Owner decision, 2026-12-06:** v1 officially supports Claude Code only. Agent Independence remains a constitutional and architectural principle: a shared, extensible Agent Adapter Contract is defined, with Claude Code as its only production adapter. Other agents (for example Gemini CLI or Codex) may be introduced in future versions; none is planned, registered or assigned to a version now.
+- Claude Code is the supported adapter, using the installed official agent and its own authentication. Detect availability (`rdd agents`) and let users select integrations during initialization; installing integration files does not depend on the agent being installed. No proprietary AI API, credentials handling, output-semantic parser, approval system or replacement chat.
 - Deterministic structural validation only; no workflow automation or semantic enforcement in TypeScript. Studio reflects real filesystem state, including missing folders and commands. No silent repair.
 - macOS required; Linux only if low effort and verified; Windows deferred. English UI, errors and documentation; user content may use any language.
 - One Studio instance per project, independent local ports; localhost binding and protection against unauthorized HTTP/WebSocket access. No project switching.
@@ -27,7 +28,7 @@ RDD Toolkit makes the completed Reconciliation-Driven Development methodology di
 
 ## 2. Execution protocol
 
-Human owns approvals, repository commits, credentials and publication. AI performs scoped implementation and verification. For each story, submit the supplied English prompt to the installed `/specify` command (or its authoritative equivalent). Run subsequent stages exactly as prescribed by the installed RDD methodology. Plan slices, acceptance criteria and test scenarios before implementation; implement and pass tests; obtain acceptance; reconcile fundamental knowledge with actual changes while preserving ongoing history. Do not advance with unresolved blocking failures. Each story below is a scope and acceptance brief, not a replacement for the methodology’s own artifacts.
+Human owns approvals, repository commits, credentials and publication. AI performs scoped implementation and verification. For each story, submit the supplied English prompt to the installed `/rdd-specify` command (or its authoritative equivalent). Run subsequent stages exactly as prescribed by the installed RDD methodology. Plan slices, acceptance criteria and test scenarios before implementation; implement and pass tests; obtain acceptance; reconcile fundamental knowledge with actual changes while preserving ongoing history. Do not advance with unresolved blocking failures. Each story below is a scope and acceptance brief, not a replacement for the methodology’s own artifacts. Standalone product defects found outside Story work follow the installed Bug Fix Lifecycle (`/rdd-fix`, plus `/rdd-reconcile-fix` for a Documented Fix) rather than a Story.
 
 Story numbers 001–018 are roadmap identifiers only. Register actual IDs and versions using the completed methodology. Steps 01–18 are operational milestones separate from story IDs. Total: five phases, eighteen stories and eighteen operational steps.
 
@@ -246,15 +247,15 @@ Specify an explicit project initialization command for arbitrary local directori
 **Actor:** AI + Human  
 **Prerequisites:** 003
 
-**Action:** Support Claude Code and Gemini CLI.
+**Action:** Support Claude Code through a shared, extensible adapter contract. (Revised 2026-12-06 by Product Owner decision: the original scope also named Gemini CLI, which is removed from v1.)
 
 **Specification prompt:**
 
 ``` text
-Specify a shared agent adapter contract and adapters for official locally installed Claude Code and Gemini CLI. Detect availability, let users select integrations during initialization, install appropriate commands/skills according to the authoritative methodology and support local agent invocation. Use existing agent authentication; do not collect credentials, implement an AI API or parse semantic output. Test missing agents, multiple agents and installation conflicts with mocks plus isolated real-agent checks.
+Specify a shared agent adapter contract and an adapter for official locally installed Claude Code, the only production adapter in v1. Detect availability, let users select integrations during initialization, install appropriate commands/skills according to the authoritative methodology and support local agent invocation. Use existing agent authentication; do not collect credentials, implement an AI API or parse semantic output. Test missing agents and installation conflicts with mocks, verify extensibility with a test-only adapter, and run isolated real-agent checks on explicit request.
 ```
 
-**Expected outcome and acceptance gate:** Both adapters work independently; selection and missing-agent behavior verified; no credentials stored.
+**Expected outcome and acceptance gate:** The Claude Code adapter works; selection and missing-agent behavior verified; the contract accepts a test-only adapter; no credentials stored.
 
 ### Story 005 — Existing Project Adoption
 
@@ -446,7 +447,7 @@ Specify a factory representing ongoing knowledge. Entering shows one rocket for 
 **Specification prompt:**
 
 ``` text
-Specify visual controls for available methodology commands. Factory plus opens a prompt input and sends /specify plus user text to a selected supported interactive agent terminal, using the installed command contract. Show transient skeleton hose and activity indicator while running; user handles questions in terminal. Verify actual expected filesystem artifacts before replacing skeleton with real hose. If unsuccessful, retain a clear unresolved state and terminal access. Investigate reliable command completion separately from persistent PTY lifetime; do not infer success from semantic AI output. Missing commands remove corresponding controls. Avoid shell injection and accidental submission.
+Specify visual controls for available methodology commands. Factory plus opens a prompt input and sends /rdd-specify plus user text to a selected supported interactive agent terminal, using the installed command contract. Show transient skeleton hose and activity indicator while running; user handles questions in terminal. Verify actual expected filesystem artifacts before replacing skeleton with real hose. If unsuccessful, retain a clear unresolved state and terminal access. Investigate reliable command completion separately from persistent PTY lifetime; do not infer success from semantic AI output. Missing commands remove corresponding controls. Avoid shell injection and accidental submission.
 ```
 
 **Expected outcome and acceptance gate:** Successful and failed scenarios verified with fixtures and agent checks; external changes reflected; no fake completion or duplicate story.

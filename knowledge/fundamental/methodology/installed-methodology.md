@@ -13,16 +13,18 @@ Inventory of what is installed. The documents listed here are the authoritative 
 
 ## Installed Skills (`.claude/skills/<name>/SKILL.md`)
 
-`register-story`, `specify`, `plan`, `sandbox`, `tasks`, `implement`, `reconcile`, `reconcile-methodology`, `register-version`, `release-version`.
+Story Lifecycle: `rdd-register-story`, `rdd-specify`, `rdd-plan`, `rdd-sandbox`, `rdd-tasks`, `rdd-implement`, `rdd-reconcile`. Bug Fix Lifecycle: `rdd-fix`, `rdd-reconcile-fix`. Version lifecycle: `rdd-register-version`, `rdd-release-version`. Product Methodology maintenance: `rdd-reconcile-methodology`. Each Skill's directory name, frontmatter `name` and slash command are identical.
 
 ## Distributed copy
 
 These files are the **development copy**: they govern work on this repository. A separate, independently versioned copy of the methodology is distributed with the Toolkit in `packages/methodology`; the two are maintained independently and their differences are not defects. See [distributed-methodology.md](distributed-methodology.md).
 
+Current state: the distributed methodology `2.0.0` equals the development copy byte for byte for the governing documents, `PRODUCT_METHODOLOGY.md` and all twelve Skills. `AGENTS.md` differs only in sections 2 and 6, which the distributed template keeps as placeholders.
+
 ## Knowledge structure currently present
 
 - `knowledge/fundamental/`: this knowledge (no `show-runners/` yet).
-- `knowledge/ongoing/`: version-specific work. It is the authoritative source for registered versions and Story state, which this knowledge does not duplicate.
+- `knowledge/ongoing/`: version-specific work. It is the authoritative source for registered versions and Story state, which this knowledge does not duplicate. No fix workspace (`fixes/`) exists.
 
 ## Referenced but absent
 

@@ -7,7 +7,7 @@ The CLI ships **one product command**, `init` (see [project-initialization.md](p
 ## Executable
 
 - The executable is `rdd`, declared by `@rdd-toolkit/cli` and implemented by `apps/cli/bin/rdd.js`. That shim imports the built `dist/main.js` and runs `runMain()`. Invocation through a symbolic link works.
-- The version printed is the `version` field of the CLI package's own `package.json`, read only when `--version` is requested or when `init` needs to record it (`readToolkitVersion`). It is currently `0.0.0`.
+- The version printed is the `version` field of the CLI package's own `package.json`, read only when `--version` is requested or when `init` needs to record it (`readToolkitVersion`). It is currently `0.0.0`. If it cannot be read or is not a non-empty string, `--version` is an operational failure (exit 1) with the fixed message `the Toolkit version cannot be determined`, the same message `rdd init` uses; the underlying error, which may name an internal path, is never shown.
 - Output is plain English text. There are no ANSI escape sequences, no prompts, and no behavior that depends on whether output is a terminal (verified for `init` with a pseudo-terminal). Standard input is never read.
 - Help, version and command results go to stdout; errors go to stderr.
 
@@ -169,4 +169,4 @@ The CLI and its workspace dependency chain (`cli`, `agents`, `core`, `schemas`, 
 ## Known limitations
 
 - Verified only on macOS with Node 24.22.2, although the declared engines are `^20.19.0 || >=22.12.0`.
-- If the CLI's own `package.json` cannot be read, `rdd --version` reports `unexpected internal error` with Node's message, which includes that file's absolute path. This is tracked in the `v1` Issues registry as Q-001. `rdd init` does not share it: it reports the fixed message `the Toolkit version cannot be determined`.
+- If the CLI's own `package.json` is not valid JSON, Node's module loader refuses the package before any CLI code runs, printing its own error with a stack trace and the file's absolute path. The CLI cannot intercept this.

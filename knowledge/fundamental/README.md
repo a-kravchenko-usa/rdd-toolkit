@@ -2,7 +2,7 @@
 
 Durable, verified description of the **current** state of this repository. Future requirements, proposals and plans do not belong here; they live in planning input or `knowledge/ongoing/`.
 
-Last verified against the repository: 2026-12-06 (initial establishment; testing infrastructure added in Step 04a; CLI foundation reconciled from Story `v1/001-cli-foundation`; methodology distribution reconciled from Story `v1/002-methodology-distribution`; project initialization reconciled from Story `v1/003-project-initialization`).
+Last verified against the repository: 2026-12-06 (initial establishment; testing infrastructure added in Step 04a; CLI foundation reconciled from Story `v1/001-cli-foundation`; methodology distribution reconciled from Story `v1/002-methodology-distribution`; project initialization reconciled from Story `v1/003-project-initialization`; methodology `2.0.0` distributed with the `rdd-` Skill namespace and the Bug Fix Lifecycle).
 
 ## Index
 

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.turbo/
+*.tsbuildinfo
+coverage/
+*.tgz
+.env
+.env.*
+.DS_Store
+*.log
+
+# Claude Code local settings
+.claude/settings.local.json

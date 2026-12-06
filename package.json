@@ -12,7 +12,8 @@
   "workspaces": [
     "apps/*",
     "packages/*",
-    "tests/reporter"
+    "tests/reporter",
+    "tools/methodology"
   ],
   "scripts": {
     "build": "turbo run build",

@@ -9,7 +9,7 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": ["dist", "resources", "manifest.json"],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint .",

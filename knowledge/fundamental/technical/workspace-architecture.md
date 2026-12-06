@@ -2,20 +2,21 @@
 
 ## Layout
 
-The repository is an npm-workspaces monorepo (`apps/*`, `packages/*` and `tests/reporter`). The root package `rdd-toolkit` is private. All workspace packages are private, versioned `0.0.0`, ESM (`"type": "module"`) and scoped `@rdd-toolkit/*`.
+The repository is an npm-workspaces monorepo (`apps/*`, `packages/*`, `tests/reporter` and `tools/methodology`). The root package `rdd-toolkit` is private. All workspace packages are private, versioned `0.0.0`, ESM (`"type": "module"`) and scoped `@rdd-toolkit/*`.
 
 | Workspace | Package | Kind | Current content |
 |-----------|---------|------|-----------------|
 | `apps/cli` | `@rdd-toolkit/cli` | TypeScript library build with an executable | The `rdd` CLI foundation: command registry, argument analysis, help, outcome mapping, process wiring. Ships no product commands. See [cli.md](../product/cli.md). |
 | `apps/studio` | `@rdd-toolkit/studio` | TypeScript library build | `src/index.ts` exporting `packageName` only. No React, Vite or server code. |
 | `apps/sandbox` | `@rdd-toolkit/sandbox` | React 19 + Vite app | `App.tsx` renders a list from `src/mockData.ts` (three hard-coded mock folders). |
-| `packages/core` | `@rdd-toolkit/core` | TypeScript library build | Failure categories (`RddFailure`, `isRddFailure`) and working-directory resolution (`resolveWorkingDirectory`). |
-| `packages/methodology` | `@rdd-toolkit/methodology` | TypeScript library build | `src/index.ts` exporting `packageName` only. It bundles no methodology resources. |
+| `packages/core` | `@rdd-toolkit/core` | TypeScript library build | Failure categories (`RddFailure`, `isRddFailure`), working-directory resolution (`resolveWorkingDirectory`) and read-only methodology access (`getMethodologyVersion`, `listMethodologyResources`, `readMethodologyResource`). |
+| `packages/methodology` | `@rdd-toolkit/methodology` | TypeScript library build with data | The distributed methodology: `resources/` (14 resources, version `1.0.0`), `manifest.json`, the development-only `version-ledger.json`, and pure format functions with no filesystem access. See [distributed-methodology.md](../methodology/distributed-methodology.md). |
 | `packages/agents` | `@rdd-toolkit/agents` | TypeScript library build | `src/index.ts` exporting `packageName` only. No agent adapters. |
 | `packages/schemas` | `@rdd-toolkit/schemas` | TypeScript library build | `src/index.ts` exporting `packageName` only. No schemas. |
 | `tests/reporter` | `@rdd-toolkit/test-reporter` | TypeScript build with a CLI (`dist/cli.js`) | Test execution reporter and its tests. Development infrastructure only; see [test-infrastructure.md](../testing/test-infrastructure.md). |
+| `tools/methodology` | `@rdd-toolkit/methodology-tools` | TypeScript build with a CLI (`dist/cli.js`) | Development commands for the distributed methodology (`regenerate`, `verify`), the permanent gate and anchor tests on the distributed copy, and the packaged-install test. Development infrastructure only; no npm script or task invokes it. See [distributed-methodology.md](../methodology/distributed-methodology.md). |
 
-Every library workspace still exports `packageName`, a placeholder string constant used by smoke tests. Only `cli` and `core` implement product behavior (the CLI foundation). `studio`, `methodology`, `agents` and `schemas` remain placeholders. `tests/reporter` is test tooling, not product functionality.
+Every library workspace still exports `packageName`, a placeholder string constant used by smoke tests. Only `cli`, `core` and `methodology` implement product behavior (the CLI foundation and the distributed methodology). `studio`, `agents` and `schemas` remain placeholders. `tests/reporter` and `tools/methodology` are development tooling, not product functionality.
 
 `cli` declares a dependency on `agents` but does not use it yet.
 
@@ -23,14 +24,15 @@ Every library workspace still exports `packageName`, a placeholder string consta
 
 Declared in each `package.json` (`"*"` workspace ranges):
 
-- `core` → `schemas`, `methodology`
+- `core` → `schemas`, `methodology` (Core is the only runtime reader of the distributed copy)
 - `agents` → `core`
 - `cli` → `core`, `agents`
 - `studio` → `core`
 - `sandbox` → none. It is independent and no other workspace depends on it. `AGENTS.md` designates `apps/sandbox/` as the project's isolated Sandbox root.
 - `test-reporter` → none, and no workspace depends on it.
+- `methodology-tools` → `methodology` (runtime) and `core` (development only, so its tests read the distributed copy through Core's public interface). No workspace depends on it.
 
-`schemas` and `methodology` have no workspace dependencies.
+`schemas` and `methodology` have no workspace dependencies. The CLI does not depend on `methodology`.
 
 ## Package exports
 
@@ -38,7 +40,8 @@ Library workspaces export a single entry (`.`) with `types: ./dist/index.d.ts` a
 
 Public interfaces:
 
-- `core`: `RddFailure`, `isRddFailure`, the `FailureCategory` type, `resolveWorkingDirectory` and its options type.
+- `core`: `RddFailure`, `isRddFailure`, the `FailureCategory` type, `resolveWorkingDirectory` and its options type, `getMethodologyVersion`, `listMethodologyResources`, `readMethodologyResource` and the `MethodologyResource` and `MethodologyLocation` types.
+- `methodology`: the format functions, `methodologyLocation` and types listed in [distributed-methodology.md](../methodology/distributed-methodology.md), and `packageName`.
 - `cli`: `run`, `runMain`, `CommandRegistry`, `CommandRegistrationError`, `EXIT_CODES`, and the command definition types.
 
 `cli` additionally declares `"bin": { "rdd": "./bin/rdd.js" }` and lists `bin` under `files`. `bin/rdd.js` is a tracked shim (mode 755) that imports `dist/main.js`, so the executable requires a build. npm links it as `node_modules/.bin/rdd` in the repository, so `npx rdd` works from the root after `npm install && npm run build`.
@@ -47,5 +50,6 @@ Public interfaces:
 
 - `.claude/skills/`: ten installed RDD Skills (see [installed-methodology.md](../methodology/installed-methodology.md)).
 - `knowledge/fundamental/`: this knowledge.
-- `tests/`: `README.md` (testing entry point), `status/` (generated results) and `reporter/` (the workspace above).
-- Root documents: `AGENTS.md`, `DEVELOPMENT_METHODOLOGY.md`, `TEST_METHODOLOGY.md`, `PRODUCT_METHODOLOGY.md` (empty), `README.md`, `LICENSE` (MIT), `RDD-TOOLKIT-ROADMAP.md` (planning input, not system state).
+- `tests/`: `README.md` (testing entry point), `status/` (generated results in `TEST-STATUS.md` and recorded manual verification in `TEST-STATUS-by-hand.md`) and `reporter/` (the workspace above).
+- `.gitattributes`: marks the distributed methodology's resources, manifest and ledger `-text`.
+- Root documents: `AGENTS.md`, `DEVELOPMENT_METHODOLOGY.md`, `TEST_METHODOLOGY.md`, `PRODUCT_METHODOLOGY.md` (heading only), `README.md`, `LICENSE` (MIT), `RDD-TOOLKIT-ROADMAP.md` (planning input, not system state).

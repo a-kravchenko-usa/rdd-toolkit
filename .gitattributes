@@ -1,0 +1,5 @@
+# The distributed methodology must reach users byte for byte. Never let Git convert line endings
+# (or anything else) in the distributed resources, the manifest or the version ledger.
+packages/methodology/resources/** -text
+packages/methodology/manifest.json -text
+packages/methodology/version-ledger.json -text

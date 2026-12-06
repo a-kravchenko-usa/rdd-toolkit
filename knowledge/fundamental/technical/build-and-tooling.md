@@ -21,13 +21,15 @@
 
 ## Per-workspace scripts
 
-- Library workspaces (`cli`, `studio`, `core`, `methodology`, `agents`, `schemas`) and `tests/reporter` (which additionally builds a runnable `dist/cli.js`): `build` = `tsc -p tsconfig.build.json`, `typecheck` = `tsc -p tsconfig.json`, `lint` = `eslint .`, `test` = `vitest run`.
+The root `workspaces` list is `apps/*`, `packages/*`, `tests/reporter` and `tools/methodology`.
+
+- Library workspaces (`cli`, `studio`, `core`, `methodology`, `agents`, `schemas`), `tests/reporter` and `tools/methodology` (the latter two additionally build a runnable `dist/cli.js`): `build` = `tsc -p tsconfig.build.json`, `typecheck` = `tsc -p tsconfig.json`, `lint` = `eslint .`, `test` = `vitest run`.
 - `sandbox`: `dev` = `vite`, `build` = `vite build`, plus the same `typecheck`, `lint` and `test`.
 
 ## TypeScript
 
 - `tsconfig.base.json`: target/lib ES2023, `module`/`moduleResolution` NodeNext, `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `verbatimModuleSyntax`, `isolatedModules`, `types: []`.
-- Library workspaces: `tsconfig.json` (noEmit, includes `src` and `test`) and `tsconfig.build.json` (emits declarations to `dist`, includes `src` only, `types: ["node"]`). `tests/reporter`, `apps/cli` and `packages/core` also set `types` to `["node"]` in `tsconfig.json`, because their tests use `node:` modules.
+- Library workspaces: `tsconfig.json` (noEmit, includes `src` and `test`) and `tsconfig.build.json` (emits declarations to `dist`, includes `src` only, `types: ["node"]`). `tests/reporter`, `tools/methodology`, `apps/cli`, `packages/core` and `packages/methodology` also set `types` to `["node"]` in `tsconfig.json`, because their tests use `node:` modules.
 - Sandbox: a single `tsconfig.json` overriding to DOM libs, `ESNext`/`Bundler` resolution, `jsx: react-jsx`, `types: ["vite/client"]`, noEmit.
 
 ## Linting
@@ -38,10 +40,14 @@ One root flat config (`eslint.config.js`): `@eslint/js` recommended plus `typesc
 
 `node_modules/`, `dist/`, `.turbo/`, `*.tsbuildinfo`, `coverage/`, `*.tgz`, `.env`, `.env.*`, `.DS_Store`, `*.log`, `.claude/settings.local.json`.
 
+## Line-ending protection (`.gitattributes`)
+
+`packages/methodology/resources/**`, `packages/methodology/manifest.json` and `packages/methodology/version-ledger.json` are marked `-text`, so Git never converts their line endings (the distributed methodology must stay byte-exact; see [distributed-methodology.md](../methodology/distributed-methodology.md)).
+
 ## Verified behavior
 
-On 2026-12-05 from the repository root, `npm run build`, `lint`, `typecheck` and `npm test` completed successfully. `npm test` executed 189 tests (all passed) and recorded them in `tests/status/TEST-STATUS.md`. A full `npm test` takes about 11 s locally.
+On 2026-12-06 from the repository root, `npm run build`, `lint`, `typecheck` and `npm test` completed successfully. `npm test` executed 655 tests (all passed) and recorded them in `tests/status/TEST-STATUS.md`. A full `npm test` takes about 14 s locally.
 
 ## Not present
 
-No packaging or `npm pack` configuration (the local installation test packs workspaces with default settings, see test-infrastructure.md), no distribution allow-lists beyond each workspace's `files` (`["dist"]`, plus `bin` for `apps/cli`), no CI configuration, no pre-commit hooks, no formatter. The only `bin` mapping is `rdd` in `apps/cli` (see workspace-architecture.md).
+No packaging or `npm pack` configuration (the installation tests pack workspaces with default settings, see test-infrastructure.md), no distribution allow-lists beyond each workspace's `files` (`["dist"]`, plus `bin` for `apps/cli`, and `resources` and `manifest.json` for `packages/methodology`), no CI configuration, no pre-commit hooks, no formatter. The only `bin` mapping is `rdd` in `apps/cli` (see workspace-architecture.md).

@@ -9,11 +9,15 @@ Inventory of what is installed. The documents listed here are the authoritative 
 | `AGENTS.md` | Present, with §2 Project Identity and §6 Global Project Invariants configured by the Product Owner (including the designation of `apps/sandbox/` as the isolated Sandbox root). |
 | `DEVELOPMENT_METHODOLOGY.md` | Present (RDD Core). |
 | `TEST_METHODOLOGY.md` | Present (Testing Governance). |
-| `PRODUCT_METHODOLOGY.md` | Present but empty (zero lines), so it adds no obligations. |
+| `PRODUCT_METHODOLOGY.md` | Present and holding only its heading (`# Product Methodology`, 21 bytes, no trailing newline), so it adds no obligations. |
 
 ## Installed Skills (`.claude/skills/<name>/SKILL.md`)
 
 `register-story`, `specify`, `plan`, `sandbox`, `tasks`, `implement`, `reconcile`, `reconcile-methodology`, `register-version`, `release-version`.
+
+## Distributed copy
+
+These files are the **development copy**: they govern work on this repository. A separate, independently versioned copy of the methodology is distributed with the Toolkit in `packages/methodology`; the two are maintained independently and their differences are not defects. See [distributed-methodology.md](distributed-methodology.md).
 
 ## Knowledge structure currently present
 
@@ -23,5 +27,5 @@ Inventory of what is installed. The documents listed here are the authoritative 
 ## Referenced but absent
 
 - `knowledge/fundamental/show-runners/README.md`: no Show-Runner profiles are configured.
-- `tests/status/TEST-STATUS-by-hand.md`, `tests/status/FLAKY.md`, `tests/status/net/`: not created yet (see [test-infrastructure.md](../testing/test-infrastructure.md)). `tests/README.md` and `tests/status/TEST-STATUS.md` exist.
+- `tests/status/FLAKY.md` and `tests/status/net/`: not created yet (see [test-infrastructure.md](../testing/test-infrastructure.md)). `tests/README.md`, `tests/status/TEST-STATUS.md` and `tests/status/TEST-STATUS-by-hand.md` exist.
 - A dedicated Story 0 migration protocol: `AGENTS.md` and `DEVELOPMENT_METHODOLOGY.md` refer to it, but no document or Skill defining it is installed.

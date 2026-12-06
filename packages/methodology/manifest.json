@@ -1,0 +1,89 @@
+{
+  "methodologyVersion": "1.0.0",
+  "resources": [
+    {
+      "path": ".claude/skills/implement/SKILL.md",
+      "kind": "skill",
+      "size": 12159,
+      "sha256": "3018db66967b7f16a122d316a8a301d1fb1e9ba543e34c0a55ed2b1c21cb7a23"
+    },
+    {
+      "path": ".claude/skills/plan/SKILL.md",
+      "kind": "skill",
+      "size": 10151,
+      "sha256": "82f994c017ad9558d3c3c4ada16c47c4f8c6a04cf05413c8ac197892d365f7d2"
+    },
+    {
+      "path": ".claude/skills/reconcile-methodology/SKILL.md",
+      "kind": "skill",
+      "size": 4291,
+      "sha256": "2c1a9408901c11a5bbecebc03087e4b9b2b3289138e84ddef69f4ab13e035ae0"
+    },
+    {
+      "path": ".claude/skills/reconcile/SKILL.md",
+      "kind": "skill",
+      "size": 11122,
+      "sha256": "05d75e25a18eb716bbfeec02d2341941dac8621f67224918edd5880101680c7a"
+    },
+    {
+      "path": ".claude/skills/register-story/SKILL.md",
+      "kind": "skill",
+      "size": 5127,
+      "sha256": "35c2f9064af1c5415a6a78c29c8d0ed61c789f5860dcd347c8bef9a28a122b24"
+    },
+    {
+      "path": ".claude/skills/register-version/SKILL.md",
+      "kind": "skill",
+      "size": 3974,
+      "sha256": "732fa74561c940902450fa6ad098986788fe66a63f0b6f1a8456ca8e9a03f25c"
+    },
+    {
+      "path": ".claude/skills/release-version/SKILL.md",
+      "kind": "skill",
+      "size": 9140,
+      "sha256": "f186c4c4f01cba89f1a9a28eea8bab74b5aed457b0f4d7c062cb690298fd1f73"
+    },
+    {
+      "path": ".claude/skills/sandbox/SKILL.md",
+      "kind": "skill",
+      "size": 8040,
+      "sha256": "c50e6f6980f9112e9b203a4be95ae3dc85e0b53e0515b4066967148fc6edb06b"
+    },
+    {
+      "path": ".claude/skills/specify/SKILL.md",
+      "kind": "skill",
+      "size": 10942,
+      "sha256": "d9011761d89c727eed6e06f84e67f68fd0ef1d079986e74f03fdb7a8ee7ac377"
+    },
+    {
+      "path": ".claude/skills/tasks/SKILL.md",
+      "kind": "skill",
+      "size": 8294,
+      "sha256": "895bdc6f9d6c2f804a44d830b6cad8e247c73ea429e83126e7f69bc77762c856"
+    },
+    {
+      "path": "AGENTS.md",
+      "kind": "template",
+      "size": 13259,
+      "sha256": "65582567832e868f3e376e14516db150559f7f9d98136c6b818a49e5b3d42098"
+    },
+    {
+      "path": "DEVELOPMENT_METHODOLOGY.md",
+      "kind": "governing",
+      "size": 30708,
+      "sha256": "8c8ac6f217e7d1ed26bea782be46589cb323616cb9a50e718dd1131a6662c3d9"
+    },
+    {
+      "path": "PRODUCT_METHODOLOGY.md",
+      "kind": "template",
+      "size": 21,
+      "sha256": "77a134cb6c127d070f203b1b7f2e6a5bf35977cb305cab5b63eda60e35507f91"
+    },
+    {
+      "path": "TEST_METHODOLOGY.md",
+      "kind": "governing",
+      "size": 18058,
+      "sha256": "1f25ff1ed389d1380a3a26073021bddbe910fb0a5dd81e2f49558fd9ab75030e"
+    }
+  ]
+}

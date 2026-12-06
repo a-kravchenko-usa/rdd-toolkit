@@ -75,7 +75,7 @@ The reporter's own tests exercise success, failure, partial runs, repeated runs,
 
 These are referenced by the governance but deliberately not created, because no corresponding evidence or decision exists yet:
 
-- `tests/status/TEST-STATUS-by-hand.md`, `tests/status/FLAKY.md` and `tests/status/net/`: created when the first manual verification, confirmed flaky test or Nightly Net run exists.
+- `tests/status/FLAKY.md` and `tests/status/net/`: created when the first confirmed flaky test or Nightly Net run exists. `tests/status/TEST-STATUS-by-hand.md` exists (actual manual verification, recorded separately from generated results).
 - An approved **smoke set**: requires Product Owner selection; none exists.
 - **CI** configuration and a designated integration branch.
 - Component, end-to-end and browser tests; mock agents; persona and load tests. The suite currently has unit, smoke, integration (in-process and child-process) and guard tests; see `knowledge/fundamental/testing/test-infrastructure.md`.

@@ -5,15 +5,19 @@ The authoritative entry point for commands, locations and procedures is [`tests/
 ## Runner and tests
 
 - Runner: Vitest (`vitest run`) per workspace. Every workspace in the root `workspaces` list that defines a `test` script is discovered for reporting automatically.
-- Existing tests: 189 tests in 21 files.
+- Existing tests: 655 tests in 34 files.
   - One smoke test in each of the six TypeScript workspaces (asserts the placeholder `packageName` and that declared workspace dependencies resolve), and one mock-data test in `apps/sandbox`.
-  - `packages/core` (26 more): unit tests for failure categories and working-directory resolution, plus a source guard test.
-  - `apps/cli` (126 more): unit and in-process integration tests through `run()` (`registry`, `help`, `run`, `version`); child-process integration tests of the built `bin/rdd.js` and of a test-only fixture CLI (`process`, `side-effects`); a source guard test (`boundary`); and a local installation test (`install`).
+  - `packages/core` (94 more): unit tests for failure categories and working-directory resolution, integration tests of the methodology access against temporary fixture distributions (`methodology.test.ts`, 65 tests: byte-exact reads, every damage and path case, failure categories and their order, no absolute paths in messages), and a source guard test.
+  - `apps/cli` (127 more): unit and in-process integration tests through `run()` (`registry`, `help`, `run`, `version`); child-process integration tests of the built `bin/rdd.js` and of a test-only fixture CLI (`process`, `side-effects`); a source guard test (`boundary`); and a local installation test (`install`).
+  - `packages/methodology` (189 more): format tests (`manifest.test.ts`, `paths.test.ts`) and a source guard test (`boundary.test.ts`).
+  - `tools/methodology` (208): ledger, integrity, regeneration, comparison and command-line tests against temporary fixtures; guard tests; the permanent gate and anchor on the real distributed copy (`distributed-copy.test.ts`, `accepted-version.test.ts`); and the packaged-install test. What they verify is described in [distributed-methodology.md](../methodology/distributed-methodology.md).
   - `tests/reporter`: 30 tests using isolated temporary fixtures.
 - Kinds of test and their conventions:
-  - **Guard tests** (`boundary.test.ts` in `packages/core` and `apps/cli`) statically scan their own workspace's sources and `package.json`. They enforce the boundaries listed in [cli.md](../product/cli.md): no forbidden imports or output, no non-workspace runtime dependencies.
+  - **Guard tests** (`boundary.test.ts` in `packages/core`, `packages/methodology`, `apps/cli` and `tools/methodology`) statically scan sources and `package.json` files. They enforce the boundaries listed in [cli.md](../product/cli.md) and [distributed-methodology.md](../methodology/distributed-methodology.md): no forbidden imports or output, no non-workspace runtime dependencies, no filesystem writes in Core, no methodology import or manifest mention in the CLI, no script or task invoking the methodology tools, and no development-copy file named in runtime sources. The `tools/methodology` guard also applies a documented heuristic: no test both computes a repository-root path and names a development-copy file.
   - **Child-process tests** run Node on built `dist` output, which `npm test` builds first. Behavior that needs a command uses `apps/cli/test/fixtures/test-cli.mjs`, which calls `runMain` with test-only commands; it is not shipped (`files` excludes `test`).
   - **The installation test** (`apps/cli/test/install.test.ts`, about 1.4 s as measured during Implement) runs `npm pack` on the five workspaces in the CLI dependency chain and installs the tarballs with `--offline` into a temporary prefix. HOME, the npm cache and npm configuration are isolated, and inherited `npm_*` variables are removed. It runs the installed `rdd`, and checks a working-directory failure through the installed package with a test-only probe script. Finally, it asserts the temporary directory is removed and the real global npm prefix's `lib/node_modules` and `bin` names are unchanged. It invokes `npm` but needs no network.
+  - **The packaged-install test** (`tools/methodology/test/packaged-install.test.ts`, about 1.1 s as measured) uses the same technique for `packages/methodology`, `packages/schemas` and `packages/core`, into a prefix whose path contains a space and non-ASCII characters, and asserts the methodology tarball's contents and byte equality with the repository's distributed copy.
+  - **Permissions**: tests of an unreadable manifest and an unreadable resource (`packages/core`) and of an unreadable stored file (`tools/methodology`) use `chmod` and are skipped when the process runs as root.
 - No component, end-to-end or browser tests, mock agents or product fixtures exist.
 
 ## Commands
@@ -34,6 +38,10 @@ Implemented by the private workspace `tests/reporter` (`@rdd-toolkit/test-report
 
 `tests/status/TEST-STATUS.md` exists and was generated by actual executions. It is the latest known result per test, not proof that a whole revision passes.
 
+## Manual verification record
+
+`tests/status/TEST-STATUS-by-hand.md` records actual manual verification with its commands, outcomes and execution context (`TEST_METHODOLOGY.md` §8.1), separately from generated results. It currently holds the initial acceptance of methodology version `1.0.0` and the check that building, linting, typechecking, testing and packing leave the distributed resources, manifest and ledger unchanged.
+
 ## Not established
 
-Not created because no corresponding evidence or decision exists: `tests/status/TEST-STATUS-by-hand.md`, `tests/status/FLAKY.md`, `tests/status/net/`; an approved smoke set; CI configuration and an integration branch; an automatic Ring 2 sample selector (the Onion procedure is documented but manual); declared extra file-read dependencies; platform-specific test identities; pruning of rows for deleted or renamed tests.
+Not created because no corresponding evidence or decision exists: `tests/status/FLAKY.md`, `tests/status/net/`; an approved smoke set; CI configuration and an integration branch; an automatic Ring 2 sample selector (the Onion procedure is documented but manual); declared extra file-read dependencies; platform-specific test identities; pruning of rows for deleted or renamed tests.

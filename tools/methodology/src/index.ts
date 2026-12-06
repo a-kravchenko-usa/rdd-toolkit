@@ -1,0 +1,12 @@
+export { PRE_VERSION_LINE, compareWithSource, exitCodeOf, formatReport } from "./compare.js";
+export type { CompareFinding, CompareOptions, CompareReport, FindingCategory } from "./compare.js";
+export { Rejection, ToolFailure } from "./errors.js";
+export { verifyIntegrity } from "./integrity.js";
+export type { IntegrityCode, IntegrityFinding, IntegrityInput } from "./integrity.js";
+export { LedgerFormatError, compareVersions, parseLedger, serializeLedger, withEntry } from "./ledger.js";
+export type { Ledger, LedgerEntry } from "./ledger.js";
+export { regenerate } from "./regenerate.js";
+export type { RegenerateOptions, RegenerateResult } from "./regenerate.js";
+export { run } from "./run.js";
+export type { Io } from "./run.js";
+export { IGNORED_NAMES, scanResourceRoot } from "./scan.js";

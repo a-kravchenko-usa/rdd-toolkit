@@ -63,6 +63,13 @@ describe("CLI boundary (guard)", () => {
     }
   });
 
+  it("reports only the Toolkit version: it neither imports the methodology package nor mentions its manifest", () => {
+    for (const { file, code } of sources()) {
+      for (const module of importedModules(code)) expect(module, `${file} imports ${module}`).not.toMatch(/rdd-toolkit\/methodology|packages\/methodology/);
+      expect(code, file).not.toMatch(/manifest\.json|version-ledger/);
+    }
+  });
+
   it("writes nothing and creates no project metadata", () => {
     for (const { file, code } of sources()) {
       expect(code, file).not.toMatch(/\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdir|mkdirSync|rm|rmSync|unlink|createWriteStream)\b/);

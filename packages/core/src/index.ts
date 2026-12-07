@@ -35,3 +35,17 @@ export type {
 export { PROJECT_DIRECTORIES, PROJECT_MANIFEST_PATH, isIntegrationId } from "@rdd-toolkit/schemas";
 export { isValidLogicalPath } from "@rdd-toolkit/methodology";
 export type { ResourceKind } from "@rdd-toolkit/methodology";
+export { validateProject } from "./validation/index.js";
+export type {
+  ManifestDiscrepancy,
+  NotVerifiedCode,
+  NotVerifiedNotice,
+  ValidationCheck,
+  ValidationCounts,
+  ValidationFinding,
+  ValidationFindingCode,
+  ValidationReason,
+  ValidationRequest,
+  ValidationResult,
+  ValidationSeverity,
+} from "./validation/index.js";

@@ -171,7 +171,7 @@ describe("help (FR-025, AC-021)", () => {
     const registry = new CommandRegistry();
     for (const command of builtInCommands) registry.register(command);
     const help = renderGlobalHelp(registry);
-    expect(help).toContain("  agent   Start an AI agent in this RDD project\n");
+    expect(help).toContain("  agent     Start an AI agent in this RDD project\n");
     expect(help.indexOf("  agent ")).toBeLessThan(help.indexOf("  agents "));
     expect(help.indexOf("  agents ")).toBeLessThan(help.indexOf("  init "));
   });

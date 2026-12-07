@@ -6,3 +6,12 @@ export type { MethodologyLocation } from "./location.js";
 export { ManifestFormatError, RESOURCE_KINDS, parseManifest, resourceSetIdentity, serializeManifest } from "./manifest.js";
 export type { Manifest, ManifestEntry, ResourceKind } from "./manifest.js";
 export { fromStoragePath, isMethodologyVersion, isValidLogicalPath, toStoragePath } from "./paths.js";
+export {
+  STRUCTURE_RULES_FORMAT,
+  StructureRuleFormatError,
+  parseStructureRuleCatalog,
+  selectStructureRuleSet,
+  structureRuleSetIdentity,
+} from "./structure/format.js";
+export type { StructureDirectoryRule, StructureEntryRule, StructureFileRule, StructureRuleSet } from "./structure/format.js";
+export { STRUCTURE_RULE_SETS } from "./structure/rule-sets.js";

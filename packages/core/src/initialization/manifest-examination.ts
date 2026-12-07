@@ -33,35 +33,54 @@ export async function examineManifest(fileSystem: ProjectFileSystem, listings: L
   const inside = await listings.get(MANIFEST_DIRECTORY);
   if (!inside.ok || !inside.names.includes(MANIFEST_NAME)) return undefined;
 
+  const read = await readManifestFile(fileSystem);
+  if ("absent" in read) return undefined;
+  if ("reason" in read) throw invalidManifest(read.reason);
+  return read.manifest;
+}
+
+/** The outcome of reading the manifest file itself (the path `.rdd/manifest.json`). */
+export type ManifestFileReading =
+  | { readonly manifest: ProjectManifest }
+  | { readonly absent: true }
+  /** The reason text only (for example `it is larger than 1 MiB`), without any command-specific wording. */
+  | { readonly reason: string };
+
+/**
+ * Reads and validates the manifest file at {@link PROJECT_MANIFEST_PATH} without following links.
+ * It assumes nothing about `.rdd`: the caller has established that the manifest name exists. The
+ * reason strings are the single source of the reasons `rdd init`, `rdd adopt` and `rdd validate`
+ * report; read-only.
+ */
+export async function readManifestFile(fileSystem: ProjectFileSystem): Promise<ManifestFileReading> {
   let info;
   try {
     info = await fileSystem.inspect(PROJECT_MANIFEST_PATH);
   } catch (error) {
-    throw invalidManifest(`it cannot be examined (${codeOf(error)})`);
+    return { reason: `it cannot be examined (${codeOf(error)})` };
   }
-  if (info === undefined) return undefined;
+  if (info === undefined) return { absent: true };
   // A symbolic link is not a regular file either: it is refused, never followed.
-  if (info.type !== "file") throw invalidManifest("it is not a regular file");
+  if (info.type !== "file") return { reason: "it is not a regular file" };
 
   let bytes: Uint8Array;
   try {
     bytes = await fileSystem.readPrefix(PROJECT_MANIFEST_PATH, MAX_MANIFEST_BYTES + 1);
   } catch (error) {
-    throw invalidManifest(`it cannot be read (${codeOf(error)})`);
+    return { reason: `it cannot be read (${codeOf(error)})` };
   }
-  if (bytes.length > MAX_MANIFEST_BYTES) throw invalidManifest("it is larger than 1 MiB");
+  if (bytes.length > MAX_MANIFEST_BYTES) return { reason: "it is larger than 1 MiB" };
 
   let text: string;
   try {
     text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
-    throw invalidManifest("it is not valid UTF-8 text");
+    return { reason: "it is not valid UTF-8 text" };
   }
   try {
-    return parseProjectManifest(text);
+    return { manifest: parseProjectManifest(text) };
   } catch (error) {
-    if (error instanceof ProjectManifestFormatError) throw invalidManifest(error.message);
+    if (error instanceof ProjectManifestFormatError) return { reason: error.message };
     throw error;
   }
 }
-

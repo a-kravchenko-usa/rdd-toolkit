@@ -62,7 +62,7 @@ describe("help and registration (AC-001)", () => {
   it("lists init in global help with its summary", () => {
     const registry = new CommandRegistry();
     for (const command of builtInCommands) registry.register(command);
-    expect(renderGlobalHelp(registry)).toContain("  init    Initialize an RDD project in the working directory\n");
+    expect(renderGlobalHelp(registry)).toContain("  init      Initialize an RDD project in the working directory\n");
   });
 
   it("describes --agent: the supported id, that selection is explicit, that the agent need not be installed, and that an initialized project cannot receive an integration (FR-025)", async () => {

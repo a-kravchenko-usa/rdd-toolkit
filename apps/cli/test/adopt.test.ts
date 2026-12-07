@@ -57,7 +57,7 @@ describe("help and registration (FR-001, AC-001)", () => {
     const registry = new CommandRegistry();
     for (const command of builtInCommands) registry.register(command);
     const help = renderGlobalHelp(registry);
-    expect(help).toContain("  adopt   Adopt an existing RDD project in the working directory\n");
+    expect(help).toContain("  adopt     Adopt an existing RDD project in the working directory\n");
     expect(help.indexOf("  adopt ")).toBeLessThan(help.indexOf("  agent "));
   });
 

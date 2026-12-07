@@ -1,8 +1,21 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { constants } from "node:fs";
 import { link, lstat, mkdir, open, readdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import { isValidLogicalPath } from "@rdd-toolkit/methodology";
+
+/** The result of {@link ProjectFileSystem.digest}. */
+export interface FileDigest {
+  /** The number of bytes hashed: at most the limit. */
+  readonly bytes: number;
+  /** SHA-256 of those bytes, as 64 lowercase hexadecimal characters. */
+  readonly sha256: string;
+  /** True when the file holds at least one byte beyond the limit. */
+  readonly more: boolean;
+}
+
+/** The fixed size of the buffer {@link ProjectFileSystem.digest} reads through. */
+export const DIGEST_BUFFER_BYTES = 64 * 1024;
 
 export type EntryType = "file" | "directory" | "symbolic" | "other";
 
@@ -34,6 +47,14 @@ export interface ProjectFileSystem {
   listNames(relativePath: string): Promise<string[]>;
   /** At most `maxBytes` bytes from the start of a regular file, opened without following links. */
   readPrefix(relativePath: string, maxBytes: number): Promise<Uint8Array>;
+  /**
+   * Read-only digest of the start of a regular file, opened without following links: at most
+   * `limit` bytes are hashed (SHA-256) through one fixed buffer, so memory never depends on
+   * `limit` or on the file's size. At least one read request is always issued (for one byte when
+   * `limit` is 0), so a file that cannot be read fails here whatever its size. `more` says that a
+   * byte beyond `limit` exists; that byte is never hashed or kept. Throws with a `code` on failure.
+   */
+  digest(relativePath: string, limit: number): Promise<FileDigest>;
   /** A non-recursive directory creation. Throws with code `EEXIST` when anything exists at the path. */
   makeDirectory(relativePath: string): Promise<void>;
   /**
@@ -73,18 +94,56 @@ function typeOf(stat: { isFile(): boolean; isDirectory(): boolean; isSymbolicLin
 }
 
 const TEMPORARY_DIRECTORY = ".rdd";
-const TEMPORARY_NAME = /^\.rdd\/init-[0-9a-f]{16}\.tmp$/;
+/** The file name (no directory) of every temporary file this port creates. Shared so that nothing can drift from it. */
+export const TEMPORARY_FILE_NAME = /^init-[0-9a-f]{16}\.tmp$/;
+
+const isTemporaryPath = (value: string): boolean =>
+  value.startsWith(`${TEMPORARY_DIRECTORY}/`) && TEMPORARY_FILE_NAME.test(value.slice(TEMPORARY_DIRECTORY.length + 1));
+
+/**
+ * True for a name that is safe to use as one segment of a project-relative **read** path. A
+ * folder may be called `release 3` or `001-café`; what is refused is whatever could change the
+ * meaning of a path: the empty name, `.` and `..`, a separator (`/`, and the platform separator
+ * when it differs), NUL, an absolute path, and on Windows a drive letter or UNC prefix. No Unicode
+ * normalization and no case folding is applied: a name is used exactly as a listing returned it.
+ */
+export function isSafeReadSegment(segment: string): boolean {
+  if (typeof segment !== "string" || segment === "" || segment === "." || segment === "..") return false;
+  if (segment.includes("/") || segment.includes("\0")) return false;
+  if (path.sep !== "/" && (segment.includes(path.sep) || segment.includes(":") || segment.startsWith("\\\\"))) return false;
+  return !path.isAbsolute(segment);
+}
 
 /** Creates the port for `root`, an absolute path. Each port has its own registry of temporary files. */
 export function createProjectFileSystem(root: string): ProjectFileSystem {
   if (!path.isAbsolute(root)) throw new Error("the project root must be an absolute path");
   const registry = new Set<TemporaryRecord>();
 
-  /** Joins a project-relative path to the root. The path must be a valid logical path (or `""` when allowed). */
+  /** Joins a project-relative path to the root. The path must be a valid logical path (or `""` when allowed). Used by every write operation. */
   const resolve = (relativePath: string, allowRoot = false): string => {
     if (relativePath === "" && allowRoot) return root;
     if (!isValidLogicalPath(relativePath)) throw new Error(`invalid project path: ${JSON.stringify(relativePath)}`);
     return path.join(root, ...relativePath.split("/"));
+  };
+
+  /**
+   * Resolves a project-relative **read** path under the containment contract: every segment is a
+   * safe read segment, the candidate is built without normalization and must be unchanged by it,
+   * and it must lie strictly inside the root. A refusal throws `EINVAL` and touches nothing.
+   */
+  const resolveRead = (relativePath: string, allowRoot = false): string => {
+    const refuse = (): never => {
+      throw fault("EINVAL", `invalid project path: ${JSON.stringify(relativePath)}`);
+    };
+    if (typeof relativePath !== "string") return refuse();
+    if (relativePath === "" && allowRoot) return root;
+    const segments = relativePath.split("/");
+    if (!segments.every(isSafeReadSegment)) return refuse();
+    const candidate = (root.endsWith(path.sep) ? root : `${root}${path.sep}`) + segments.join(path.sep);
+    if (path.normalize(candidate) !== candidate) return refuse();
+    const relative = path.relative(root, candidate);
+    if (relative === "" || path.isAbsolute(relative) || relative === ".." || relative.startsWith(`..${path.sep}`)) return refuse();
+    return candidate;
   };
 
   const verify = async (known: TemporaryRecord): Promise<"intact" | "absent" | "changed"> => {
@@ -98,14 +157,14 @@ export function createProjectFileSystem(root: string): ProjectFileSystem {
   };
 
   const owned = (record: TemporaryRecord): TemporaryRecord => {
-    if (!registry.has(record) || !TEMPORARY_NAME.test(record.path)) throw new Error("not a temporary file of this run");
+    if (!registry.has(record) || !isTemporaryPath(record.path)) throw new Error("not a temporary file of this run");
     return record;
   };
 
   return {
     async inspect(relativePath) {
       try {
-        const stat = await lstat(resolve(relativePath, true));
+        const stat = await lstat(resolveRead(relativePath, true));
         return { type: typeOf(stat), size: stat.size };
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
@@ -114,13 +173,13 @@ export function createProjectFileSystem(root: string): ProjectFileSystem {
     },
 
     async listNames(relativePath) {
-      const target = resolve(relativePath, true);
+      const target = resolveRead(relativePath, true);
       if (!(await lstat(target)).isDirectory()) throw fault("ENOTDIR", "not a real directory");
       return readdir(target);
     },
 
     async readPrefix(relativePath, maxBytes) {
-      const handle = await open(resolve(relativePath), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+      const handle = await open(resolveRead(relativePath), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
       try {
         if (!(await handle.stat()).isFile()) throw fault("EINVAL", "not a regular file");
         const buffer = new Uint8Array(maxBytes);
@@ -131,6 +190,29 @@ export function createProjectFileSystem(root: string): ProjectFileSystem {
           filled += bytesRead;
         }
         return buffer.subarray(0, filled);
+      } finally {
+        await handle.close();
+      }
+    },
+
+    async digest(relativePath, limit) {
+      if (!Number.isSafeInteger(limit) || limit < 0) throw new Error("the digest limit must be a non-negative safe integer");
+      const handle = await open(resolveRead(relativePath), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+      try {
+        if (!(await handle.stat()).isFile()) throw fault("EINVAL", "not a regular file");
+        const hash = createHash("sha256");
+        const buffer = new Uint8Array(DIGEST_BUFFER_BYTES);
+        let position = 0;
+        while (position < limit) {
+          const { bytesRead } = await handle.read(buffer, 0, Math.min(DIGEST_BUFFER_BYTES, limit - position), position);
+          if (bytesRead === 0) break;
+          hash.update(buffer.subarray(0, bytesRead));
+          position += bytesRead;
+        }
+        // One more byte is requested, never hashed or kept: it says whether the file goes on, and it
+        // is the read request that establishes readability when the limit is 0.
+        const { bytesRead: beyond } = await handle.read(buffer, 0, 1, position);
+        return { bytes: position, sha256: hash.digest("hex"), more: beyond > 0 };
       } finally {
         await handle.close();
       }

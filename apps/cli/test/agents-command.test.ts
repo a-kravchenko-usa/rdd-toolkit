@@ -181,8 +181,8 @@ Exit codes:
     const registry = new CommandRegistry();
     for (const command of builtInCommands) registry.register(command);
     const help = renderGlobalHelp(registry);
-    expect(help).toContain("  agents  Show which supported AI agents are available\n");
-    expect(help).toContain("  init    Initialize an RDD project in the working directory\n");
+    expect(help).toContain("  agents    Show which supported AI agents are available\n");
+    expect(help).toContain("  init      Initialize an RDD project in the working directory\n");
     expect(help.indexOf("  agents ")).toBeLessThan(help.indexOf("  init "));
   });
 });

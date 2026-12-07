@@ -20,6 +20,10 @@ function projectWithRdd(): { root: string; port: ReturnType<typeof createProject
 }
 
 const INVALID = ["/etc/passwd", "../x", "a/../b", ".", "..", "a//b", "a\\b", "a\0b", "a/", "/a", "a b", "é", "_x"];
+// Story 006 (plan PD-3): the read operations accept any safe folder name, under the read-path
+// containment contract, so these four are valid for reads; every write operation keeps the strict rule.
+const READ_ACCEPTED = ["a\\b", "a b", "é", "_x"];
+const INVALID_READ = INVALID.filter((name) => !READ_ACCEPTED.includes(name));
 
 describe("paths are project-relative and valid", () => {
   it("rejects every invalid path on every path-taking operation, touching nothing", async () => {
@@ -28,11 +32,13 @@ describe("paths are project-relative and valid", () => {
     const before = [snapshot(root), snapshot(outside)];
     const record = await port.writeTemporary(bytes("x"));
     const withTemporary = snapshot(root);
-    for (const bad of [...INVALID, outside, path.join(outside, "x")]) {
+    for (const bad of [...INVALID_READ, outside, path.join(outside, "x")]) {
       await expect(port.inspect(bad), bad).rejects.toThrow(/invalid project path/);
     }
-    for (const bad of [...INVALID, outside, path.join(outside, "x")]) {
+    for (const bad of [...INVALID_READ, outside, path.join(outside, "x")]) {
       await expect(port.readPrefix(bad, 4), bad).rejects.toThrow(/invalid project path/);
+    }
+    for (const bad of [...INVALID, outside, path.join(outside, "x")]) {
       await expect(port.makeDirectory(bad), bad).rejects.toThrow(/invalid project path/);
       await expect(port.publish(record, bad), bad).rejects.toThrow(/invalid project path/);
     }

@@ -128,6 +128,41 @@ describe("Core boundary (guard)", () => {
     expect(Object.keys(index).filter((name) => /^(adopt|initializ|readProject)/i.test(name)).sort()).toEqual(["adoptProject", "initializeProject", "readProjectManifest"]);
   });
 
+  it("exports exactly one validation entry point (Story 006)", async () => {
+    const index = await import("../src/index.js");
+    expect(Object.keys(index).filter((name) => /^validat/i.test(name)).sort()).toEqual(["validateProject"]);
+  });
+
+  describe("structural validation sources (Story 006, plan PD-6)", () => {
+    const validation = (): Array<{ file: string; code: string }> => sources().filter(({ file }) => file.startsWith(path.join("src", "validation") + path.sep));
+
+    it("exist", () => {
+      expect(validation().length).toBeGreaterThan(0);
+    });
+
+    it("use no mutating port operation and import no filesystem module", () => {
+      for (const { file, code } of validation()) {
+        expect(code, file).not.toMatch(/\b(makeDirectory|writeTemporary|verifyTemporary|publish|removeTemporary|pendingTemporaries)\b/);
+        for (const module of importedModules(code)) expect(module, `${file} imports ${module}`).not.toMatch(/^(node:)?fs(\/|$)/);
+      }
+    });
+
+    it("read no environment variable, standard input or clock", () => {
+      for (const { file, code } of validation()) {
+        for (const pattern of [/process\s*\.\s*env/, /process\s*\.\s*stdin/, /\bDate\b/]) expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
+      }
+    });
+
+    it("name no Knowledge layout entry and do not use the project directory list (the layout is data, FR-009)", () => {
+      for (const { file, code } of validation()) {
+        // A layout entry is a quoted or path-delimited name; the check id `knowledge-layout` is a label of a check, not an entry.
+        for (const pattern of [/["'`/](knowledge|fundamental|ongoing|stories|fixes)["'`/]/i, /\bISSUES\b/, /RELEASE-BLOCKERS/, /\.md\b/, /PROJECT_DIRECTORIES/]) {
+          expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
+        }
+      }
+    });
+  });
+
   it("keeps the manifest reading free of every mutating port operation", () => {
     for (const name of ["project-manifest.ts", "manifest-examination.ts", "entry-examination.ts", "adoption-inspection.ts"]) {
       const module = sources().find(({ file }) => file === path.join("src", "initialization", name));

@@ -32,7 +32,13 @@ describe("methodology package boundary (guard)", () => {
   it("imports only node:path, node:url, node:crypto and its own modules", () => {
     for (const { file, code } of sources()) {
       for (const module of importedModules(code)) {
-        if (module.startsWith("./")) continue;
+        if (module.startsWith("./") || module.startsWith("../")) {
+          // The package's own modules only: the resolved path must stay inside src/.
+          const target = path.resolve(packageRoot, path.dirname(file), module);
+          const inside = path.relative(path.join(packageRoot, "src"), target);
+          expect(inside.startsWith("..") || path.isAbsolute(inside), `${file} imports ${module} outside src/`).toBe(false);
+          continue;
+        }
         expect(ALLOWED_MODULES.has(module), `${file} imports ${module}`).toBe(true);
       }
     }
@@ -75,6 +81,29 @@ describe("methodology package boundary (guard)", () => {
         expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
       }
     }
+  });
+
+  it("keeps the structural rule sets as pure literal data (no import, function, arrow, template literal or computed value)", () => {
+    const rules = sources().find((s) => s.file === path.join("src", "structure", "rule-sets.ts"));
+    expect(rules, "src/structure/rule-sets.ts exists").toBeDefined();
+    const code = rules?.code ?? "";
+    for (const pattern of [
+      /\bimport\b/,
+      /\brequire\b/,
+      /\bfunction\b/,
+      /=>/,
+      /`/,
+      /\bnew\b/,
+      /\bclass\b/,
+      /\[\s*["'`A-Za-z_$][^\]]*\]\s*:/,
+      /\.\.\./,
+      /\bprocess\b/,
+      /\(/,
+    ]) {
+      expect(code, `rule-sets.ts matches ${pattern}`).not.toMatch(pattern);
+    }
+    // Everything that is exported is the one catalog.
+    expect([...code.matchAll(/\bexport\s+(\w+)\s+(\w+)/g)].map((m) => `${m[1]} ${m[2]}`)).toEqual(["const STRUCTURE_RULE_SETS"]);
   });
 
   it("declares no runtime dependencies", () => {

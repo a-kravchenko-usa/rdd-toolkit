@@ -96,8 +96,18 @@ describe("CLI boundary (guard)", () => {
     expect(Object.keys(pkg.dependencies ?? {})).not.toContain("@rdd-toolkit/sandbox");
   });
 
-  it("ships exactly the adopt, agent, agents and init commands", () => {
-    expect(builtInCommands.map((c) => c.name).sort()).toEqual(["adopt", "agent", "agents", "init"]);
+  it("ships exactly the adopt, agent, agents, init and validate commands", () => {
+    expect(builtInCommands.map((c) => c.name).sort()).toEqual(["adopt", "agent", "agents", "init", "validate"]);
+  });
+
+  it("reads no environment variable in the validate command files, and names no filesystem module, process or layout entry (Story 006, PD-6)", () => {
+    const validate = sources().filter(({ file }) => /(^|[\\/])validate(-output)?\.ts$/.test(file));
+    expect(validate.map(({ file }) => path.basename(file)).sort()).toEqual(["validate-output.ts", "validate.ts"]);
+    for (const { file, code } of validate) {
+      expect(code, file).not.toMatch(/process\s*\.\s*env/);
+      expect(code, file).not.toMatch(/["'`/](knowledge|fundamental|ongoing|stories|fixes)["'`/]/i);
+      expect(code, file).not.toMatch(/\.rdd|manifest\.json/);
+    }
   });
 
   it("reads no environment variable in the adopt command files (Story 005, PD-2)", () => {

@@ -21,13 +21,21 @@ if (target !== undefined) {
       write(target, `${JSON.stringify({ operation, path: text })}\n`);
     }
   };
+  // An `open` also records its flags (Story 006, AC-002: no open for writing). Other operations keep their two fields.
+  const recordOpen = (operation, path, flags) => {
+    if (typeof path !== "string" && !(path instanceof URL) && !Buffer.isBuffer(path)) return;
+    const text = path instanceof URL ? path.pathname : path.toString();
+    if (text === target) return;
+    write(target, `${JSON.stringify({ operation, path: text, flags: flags === undefined ? null : flags })}\n`);
+  };
   const PATH_FIRST = ["access", "appendFile", "chmod", "copyFile", "lstat", "mkdir", "open", "opendir", "readFile", "readdir", "readlink", "realpath", "rm", "rmdir", "stat", "truncate", "unlink", "utimes", "writeFile", "createReadStream", "createWriteStream", "exists"];
   const PATH_TWO = ["link", "rename", "symlink", "copyFile"];
   const wrap = (module, name, count, sync) => {
     const original = module[name];
     if (typeof original !== "function") return;
     module[name] = function traced(...args) {
-      record(name, ...args.slice(0, count));
+      if (name === "open" || name === "openSync") recordOpen(name, args[0], args[1]);
+      else record(name, ...args.slice(0, count));
       return original.apply(this, args);
     };
     void sync;

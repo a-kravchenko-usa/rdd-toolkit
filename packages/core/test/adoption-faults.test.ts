@@ -1,10 +1,11 @@
-import { chmodSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { chmodSync, readFileSync, rmSync, statSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseProjectManifest } from "@rdd-toolkit/schemas";
 import { adoptProject, initializeProject } from "../src/index.js";
-import type { AdoptionResult } from "../src/index.js";
+import type { AdoptionResult, InitializationResult } from "../src/index.js";
 import { runAdoption } from "../src/initialization/adoption.js";
+import { runInitialization } from "../src/initialization/engine.js";
 import { createProjectFileSystem } from "../src/initialization/project-file-system.js";
 import type { ProjectFileSystem } from "../src/initialization/project-file-system.js";
 import { bundledInstalledResources, cleanRunOperations, errno, instrument, isRoot, names, snapshot, tempDir, write } from "./initialization-helpers.js";
@@ -208,19 +209,36 @@ describe("interruption and the commit point (AC-013, FR-013, FR-019)", () => {
 });
 
 describe("overlapping runs (AC-014, NFR-4)", () => {
+  type RunResult = AdoptionResult | InitializationResult;
+  const succeeded = (r: RunResult): boolean => r.status === "adopted" || r.status === "initialized";
+  /**
+   * A run created the manifest only when it reports the manifest among the entries it created. A success status alone
+   * does not say so: an initialization that plans after another run published an identical manifest succeeds with the
+   * manifest unchanged (Q-005).
+   */
+  const createdManifest = (r: RunResult): boolean => (r.status === "adopted" || r.status === "initialized") && r.created.includes(PROJECT_MANIFEST_PATH);
+  const describeRuns = (results: readonly RunResult[]): string => results.map((r) => `${r.status}${createdManifest(r) ? " (created the manifest)" : ""}`).join(" / ");
+
   async function pair(secondIsInit: boolean): Promise<void> {
     const root = project();
-    const [a, b] = await Promise.all([
+    const results: RunResult[] = await Promise.all([
       adoptProject({ root, toolkitVersion: TOOLKIT, confirm: true }),
       secondIsInit ? initializeProject({ root, toolkitVersion: TOOLKIT }) : adoptProject({ root, toolkitVersion: TOOLKIT, confirm: true }),
     ]);
-    const creators = [a, b].filter((r) => r.status === "adopted" || r.status === "initialized");
-    expect(creators.length, `${a.status} / ${b.status}`).toBeLessThanOrEqual(1);
-    for (const result of [a, b]) {
-      expect(["adopted", "initialized", "already-initialized", "failed", "refused"]).toContain(result.status);
+    const label = describeRuns(results);
+    const creators = results.filter(createdManifest);
+    expect(creators.length, label).toBeLessThanOrEqual(1);
+    // Only these two runs write here, so a success means that exactly one of them published the manifest.
+    if (results.some(succeeded)) expect(creators.length, label).toBe(1);
+    for (const result of results) {
+      expect(["adopted", "initialized", "already-initialized", "failed", "refused"], label).toContain(result.status);
       if (result.status === "adopted") {
-        // It reports only entries it created: the manifest is among them only when this run published it.
-        expect(result.created).toContain(PROJECT_MANIFEST_PATH);
+        // An adoption always plans the manifest as created, so its success means that it published the manifest.
+        expect(result.created, label).toContain(PROJECT_MANIFEST_PATH);
+      }
+      if (result.status === "initialized" && !result.created.includes(PROJECT_MANIFEST_PATH)) {
+        // It reports only entries it created: a manifest it found identical is reported as unchanged.
+        expect(result.unchanged, label).toContain(PROJECT_MANIFEST_PATH);
       }
     }
     expect(noTemporaries(root)).toEqual([]);
@@ -240,6 +258,53 @@ describe("overlapping runs (AC-014, NFR-4)", () => {
 
   it("100 pairs of adoption with initialization: at most one creates the manifest, neither truncates the other's", async () => {
     for (let i = 0; i < 100; i++) await pair(true);
+  });
+
+  it("an initialization that plans after an adoption published the identical manifest reports it unchanged, and only the adoption created it (Q-005)", async () => {
+    // The interleaving established for Q-005, made deterministic with no timing or sleep: the initialization examines the
+    // manifest while `.rdd` does not exist yet, and the adoption runs to completion inside the initialization's first
+    // examination of `.rdd` (its planning), so the initialization finds the identical manifest the adoption published.
+    const root = project();
+    const manifestFile = path.join(root, PROJECT_MANIFEST_PATH);
+    const real = createProjectFileSystem(root);
+    const seen: { adoption?: AdoptionResult; published?: { inode: bigint; bytes: Buffer } } = {};
+    const racing: ProjectFileSystem = {
+      ...real,
+      inspect: async (relativePath) => {
+        if (relativePath === ".rdd" && seen.adoption === undefined) {
+          seen.adoption = await adoptProject({ root, toolkitVersion: TOOLKIT, confirm: true });
+          seen.published = { inode: statSync(manifestFile, { bigint: true }).ino, bytes: readFileSync(manifestFile) };
+        }
+        return real.inspect(relativePath);
+      },
+    };
+    const initialization = await runInitialization({ root, toolkitVersion: TOOLKIT }, racing);
+    const { adoption, published } = seen;
+
+    // The interleaving happened: the adoption ran during the initialization's planning, after its manifest examination.
+    expect(adoption?.status).toBe("adopted");
+    expect(adoption?.status === "adopted" ? adoption.created : []).toContain(PROJECT_MANIFEST_PATH);
+    expect(initialization.status).toBe("initialized");
+    if (adoption === undefined || published === undefined || initialization.status !== "initialized") return;
+
+    // Both runs succeed, but only the adoption created the manifest; the initialization reports it as unchanged.
+    const results: RunResult[] = [adoption, initialization];
+    expect(results.filter(succeeded).length).toBe(2);
+    expect(results.filter(createdManifest).length, describeRuns(results)).toBe(1);
+    expect(initialization.created).not.toContain(PROJECT_MANIFEST_PATH);
+    expect(initialization.unchanged).toContain(PROJECT_MANIFEST_PATH);
+    expect(initialization.unchanged).toContain(".rdd/");
+
+    // Nothing was replaced or rewritten: the manifest is the file the adoption published, byte for byte, and valid.
+    expect(statSync(manifestFile, { bigint: true }).ino).toBe(published.inode);
+    expect(readFileSync(manifestFile).equals(published.bytes)).toBe(true);
+    expect(readFileSync(manifestFile).equals(await cleanManifest())).toBe(true);
+    expect(() => parseProjectManifest(published.bytes.toString("utf8"))).not.toThrow();
+    expect(noTemporaries(root)).toEqual([]);
+
+    // Both commands now find an initialized project.
+    expect((await adoptProject({ root, toolkitVersion: TOOLKIT, confirm: true })).status).toBe("already-initialized");
+    expect((await initializeProject({ root, toolkitVersion: TOOLKIT })).status).toBe("already-initialized");
   });
 
   it("does not modify the project's files in any overlap", async () => {

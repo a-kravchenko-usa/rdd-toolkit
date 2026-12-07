@@ -21,3 +21,5 @@ export { createAgentsCommand } from "./commands/agents.js";
 export type { AgentsDependencies } from "./commands/agents.js";
 export { createAgentCommand } from "./commands/agent.js";
 export type { AgentDependencies } from "./commands/agent.js";
+export { createValidateCommand } from "./commands/validate.js";
+export type { ValidateDependencies } from "./commands/validate.js";

@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { getMethodologyVersion, listMethodologyResources, readMethodologyResource } from "@rdd-toolkit/core";
-import { RESOURCE_KINDS, methodologyLocation, parseManifest, sha256Hex } from "@rdd-toolkit/methodology";
+import { RESOURCE_KINDS, STRUCTURE_RULE_SETS, methodologyLocation, parseManifest, parseStructureRuleCatalog, selectStructureRuleSet, sha256Hex } from "@rdd-toolkit/methodology";
+import { parseLedger } from "../src/ledger.js";
 import { verifyIntegrity } from "../src/integrity.js";
 import { scanResourceRoot } from "../src/scan.js";
 import { inertnessViolation } from "./inert.js";
@@ -37,6 +38,15 @@ describe("the distributed copy (permanent gate)", () => {
       expect(bytes.length, resource.path).toBe(resource.size);
       expect(sha256Hex(bytes), resource.path).toBe(resource.sha256);
     }
+  });
+
+  it("has a structural rule set for the bundled version, and every rule set names a version the ledger records", async () => {
+    const manifest = parseManifest(await readFile(manifestPath, "utf8"));
+    const ledger = parseLedger(await readFile(ledgerPath, "utf8"));
+    const catalog = parseStructureRuleCatalog(STRUCTURE_RULE_SETS);
+    expect(selectStructureRuleSet(catalog, manifest.methodologyVersion), `a rule set for methodology ${manifest.methodologyVersion}`).toBeDefined();
+    const recorded = new Set(ledger.versions.map((entry) => entry.version));
+    for (const set of catalog) expect(recorded.has(set.methodologyVersion), `ledger records ${set.methodologyVersion}`).toBe(true);
   });
 
   it("stores every file inertly: a .resource name, no dot segment, no auto-discovery pattern", async () => {

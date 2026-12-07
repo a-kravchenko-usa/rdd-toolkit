@@ -76,7 +76,7 @@ Facts about Claude Code relied on, with their evidence class: project skills are
 ## Limitations and not established
 
 - Only Claude Code, only on macOS (Node 24.22.2); Linux and Windows are not verified. No minimum Claude Code version is enforced; the version is shown and never recorded.
-- Adding an integration to an initialized project, validating or updating installed integration files, and Studio use of these operations do not exist yet. Existing agent files are only recorded, never installed, by `rdd adopt --agent`, and only the files identical to the adapter's contribution are recorded (see [project-adoption.md](project-adoption.md)).
+- Adding an integration to an initialized project, updating installed integration files, and Studio use of these operations do not exist yet. `rdd validate` checks the files of the integrations a manifest records against the manifest and the adapter's contribution (see [project-validation.md](project-validation.md)); it never runs an agent. Existing agent files are only recorded, never installed, by `rdd adopt --agent`, and only the files identical to the adapter's contribution are recorded (see [project-adoption.md](project-adoption.md)).
 - A personal skill (`~/.claude/skills/<name>`) of the same name overrides a distributed skill; skills a user installed by hand under earlier names stay beside the new ones and are never removed or migrated.
 - The `/dev/tty` probe, the pseudo-terminal tests and the process-group behavior are verified on macOS only.
 - The residual signal paths above are accepted limitations, not defects to be fixed without a native helper.

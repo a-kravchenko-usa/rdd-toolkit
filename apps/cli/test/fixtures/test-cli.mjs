@@ -1,8 +1,8 @@
 // Test-only entry point. It is NOT part of the shipped CLI: it calls the CLI's public runMain
 // with commands that exist only so tests can exercise behavior the shipped CLI cannot reach
 // (failures, interruption handling, and an init that pauses at an exact step).
-import { CommandInterrupted, createAdoptCommand, createInitCommand, runMain } from "../../dist/index.js";
-import { RddFailure, adoptProject, initializeProject } from "@rdd-toolkit/core";
+import { CommandInterrupted, createAdoptCommand, createInitCommand, createValidateCommand, runMain } from "../../dist/index.js";
+import { RddFailure, adoptProject, initializeProject, validateProject } from "@rdd-toolkit/core";
 import { existsSync, rmdirSync, writeFileSync } from "node:fs";
 import process from "node:process";
 import { URL } from "node:url";
@@ -28,12 +28,18 @@ async function pausingFileSystem(root, signal) {
   const inner = createProjectFileSystem(root);
   let directories = 0;
   let temporaries = 0;
+  let listings = 0;
   const pause = async () => {
     if (handshake !== undefined) writeFileSync(handshake, "paused");
     await Promise.race([aborted(signal), new Promise((resolve) => setTimeout(resolve, 30_000))]);
   };
   return {
     ...inner,
+    async listNames(path) {
+      // `list:<n>` pauses before the n-th listing (validation, Story 006).
+      if (point === `list:${++listings}`) await pause();
+      return inner.listNames(path);
+    },
     async makeDirectory(path) {
       await inner.makeDirectory(path);
       if (point === `dir:${++directories}`) await pause();
@@ -60,6 +66,12 @@ async function pausedInit(request) {
 async function pausedAdopt(request) {
   const { runAdoption } = await import(new URL("../../../../packages/core/dist/initialization/adoption.js", import.meta.url).href);
   return runAdoption(request, await pausingFileSystem(request.root, request.signal));
+}
+
+/** The validate command with the real Core engine, pausing before one listing until the run is interrupted. */
+async function pausedValidate(request) {
+  const { runValidation } = await import(new URL("../../../../packages/core/dist/validation/engine.js", import.meta.url).href);
+  return runValidation(request, await pausingFileSystem(request.root, request.signal));
 }
 
 const commands = [
@@ -138,6 +150,7 @@ const commands = [
   }),
   { ...createInitCommand({ initialize: (request) => (process.env["RDD_FIXTURE_PAUSE"] === undefined ? initializeProject(request) : pausedInit(request)) }), name: "init-paused" },
   { ...createAdoptCommand({ adopt: (request) => (process.env["RDD_FIXTURE_PAUSE"] === undefined ? adoptProject(request) : pausedAdopt(request)) }), name: "adopt-paused" },
+  { ...createValidateCommand({ validate: (request) => (process.env["RDD_FIXTURE_PAUSE"] === undefined ? validateProject(request) : pausedValidate(request)) }), name: "validate-paused" },
 ];
 
 // Deleted-cwd mode: remove the (empty) working directory before the CLI starts.

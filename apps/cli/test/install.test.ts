@@ -224,7 +224,22 @@ describe("local installation (offline, isolated prefix)", () => {
     expect(readFileSync(path.join(installedTarget, ".rdd", "manifest.json")).equals(original)).toBe(true);
     expect(readFileSync(path.join(repositoryTarget, ".rdd", "manifest.json")).equals(original)).toBe(true);
     const help = spawnSync(process.execPath, [installedScript, "--help"], { cwd: tmp, env, encoding: "utf8" });
-    expect(help.stdout).toContain("  adopt   Adopt an existing RDD project in the working directory\n");
+    expect(help.stdout).toContain("  adopt     Adopt an existing RDD project in the working directory\n");
+  });
+
+  it("validates a project offline through the installed executable: no error, and the report of the repository build (Story 006)", () => {
+    const [installedTarget, repositoryTarget, emptyBin] = [path.join(tmp, "agent-installed"), path.join(tmp, "agent-repository"), path.join(tmp, "empty-bin")];
+    const installedScript = path.join(prefix, "node_modules", "@rdd-toolkit", "cli", "bin", "rdd.js");
+    const env = { ...isolated, PATH: emptyBin };
+    const installed = spawnSync(process.execPath, [installedScript, "--cwd", installedTarget, "validate"], { cwd: tmp, env, encoding: "utf8" });
+    const repository = spawnSync(process.execPath, [binPath, "--cwd", repositoryTarget, "validate"], { cwd: tmp, env, encoding: "utf8" });
+    expect(installed.status).toBe(0);
+    expect(repository.status).toBe(0);
+    expect(installed.stderr).toBe("");
+    expect(installed.stdout).toContain("No errors found.\n");
+    expect(installed.stdout).toMatch(/^ {2}Recorded resources intact: [1-9]\d*$/m);
+    expect(installed.stdout).not.toContain("Not verified:\n");
+    expect(installed.stdout.split(installedTarget).join("<root>")).toBe(repository.stdout.split(repositoryTarget).join("<root>"));
   });
 
   it("lists the agents through the installed executable: not found when the search path holds no claude, and the commands are in the help", () => {
@@ -237,8 +252,8 @@ describe("local installation (offline, isolated prefix)", () => {
     expect(agents.stdout).toBe("claude-code  Claude Code  not found\n");
 
     const help = spawnSync(process.execPath, [installedScript, "--help"], { cwd: tmp, env, encoding: "utf8" });
-    expect(help.stdout).toContain("  agent   Start an AI agent in this RDD project\n");
-    expect(help.stdout).toContain("  agents  Show which supported AI agents are available\n");
+    expect(help.stdout).toContain("  agent     Start an AI agent in this RDD project\n");
+    expect(help.stdout).toContain("  agents    Show which supported AI agents are available\n");
     const refused = spawnSync(process.execPath, [installedScript, "--cwd", path.join(tmp, "agent-installed"), "agent", "claude-code"], { cwd: tmp, env, encoding: "utf8" });
     expect(refused.status).toBe(1);
     expect(refused.stderr).toBe("rdd: error: Claude Code is not available: not found on the search path\n");

@@ -1,8 +1,8 @@
 # RDD CLI
 
-Verified current behavior of the `rdd` command-line interface and the shared Core primitives it uses. Source: `apps/cli/src/`, `packages/core/src/`. Established by Story `v1/001-cli-foundation`; the `init` command, command-help exit codes and interruption handling by Story `v1/003-project-initialization`; the `agents` and `agent` commands, `init --agent` and signal relay by Story `v1/004-agent-integrations`; the `adopt` command by Story `v1/005-existing-project-adoption`.
+Verified current behavior of the `rdd` command-line interface and the shared Core primitives it uses. Source: `apps/cli/src/`, `packages/core/src/`. Established by Story `v1/001-cli-foundation`; the `init` command, command-help exit codes and interruption handling by Story `v1/003-project-initialization`; the `agents` and `agent` commands, `init --agent` and signal relay by Story `v1/004-agent-integrations`; the `adopt` command by Story `v1/005-existing-project-adoption`; the `validate` command by Story `v1/006-project-validation`.
 
-The CLI ships **four product commands**: `init` (see [project-initialization.md](project-initialization.md) for its full contract), `adopt` (see [project-adoption.md](project-adoption.md)), and `agents` and `agent` (see [agent-integrations.md](agent-integrations.md)). Besides them, the CLI provides the executable, `--help`, `--version`, command registration, the error and exit-code contract, working-directory resolution, interruption handling and signal relay. Validation, methodology updates and Studio do not exist yet.
+The CLI ships **five product commands**: `init` (see [project-initialization.md](project-initialization.md) for its full contract), `adopt` (see [project-adoption.md](project-adoption.md)), `validate` (see [project-validation.md](project-validation.md)), and `agents` and `agent` (see [agent-integrations.md](agent-integrations.md)). Besides them, the CLI provides the executable, `--help`, `--version`, command registration, the error and exit-code contract, working-directory resolution, interruption handling and signal relay. Methodology updates and Studio do not exist yet.
 
 ## Executable
 
@@ -42,7 +42,7 @@ Global help (`rdd`, `rdd --help`, `rdd -h`) has these sections:
 1. The usage line `Usage: rdd [options] <command> [command options]`.
 2. The description `Reconciliation-Driven Development toolkit.`
 3. `Options:` lists the global options.
-4. `Commands:` lists commands sorted by name with their summaries (currently `adopt`, `agent`, `agents` and `init`), or `No commands are available.` when none are registered.
+4. `Commands:` lists commands sorted by name with their summaries (currently `adopt`, `agent`, `agents`, `init` and `validate`), or `No commands are available.` when none are registered.
 5. A line pointing to `rdd <command> --help`.
 6. `Exit codes:` lists the exit-code table.
 
@@ -103,7 +103,7 @@ Resolution never searches ancestor directories, never reads project markers such
 
 ## Command registration (for Toolkit developers)
 
-- Shipped commands are listed in `builtInCommands` (`apps/cli/src/commands/index.ts`), which is the single registration point. It currently holds `createAdoptCommand()`, `createAgentCommand()`, `createAgentsCommand()` and `createInitCommand()`.
+- Shipped commands are listed in `builtInCommands` (`apps/cli/src/commands/index.ts`), which is the single registration point. It currently holds `createAdoptCommand()`, `createAgentCommand()`, `createAgentsCommand()`, `createInitCommand()` and `createValidateCommand()`.
 - A command definition declares:
   - `name`
   - a one-line `summary`
@@ -130,12 +130,12 @@ Resolution never searches ancestor directories, never reads project markers such
   - a command that declares both `relaysSignals` and `handlesInterruption`
 - Command names are a single segment. Nested command groups do not exist.
 - `run(argv, dependencies)` accepts optional `signal` (becomes the context's `signal`; default a signal never aborted) and `onInterruptible` (called just before the handler of a command with `handlesInterruption`, never for help, version or usage errors), `onRelaying` (called once just before the handler of a command with `relaysSignals`, with a function that delivers each signal to the command's listeners) and `onInterruptedBy` (called when a command ends with a `CommandInterrupted` that names its signal).
-- Tests and probes can call `run(argv, dependencies)` in-process, or `runMain({ commands })` as a process, with their own commands. `createInitCommand({ initialize?, getToolkitVersion?, adapters? })` lets them supply a different initialization operation (for example one reading a fixture methodology) or a test-only adapter; `createAdoptCommand({ adopt?, getToolkitVersion?, adapters? })` does the same for adoption; `createAgentsCommand({ detect?, adapters? })` and `createAgentCommand({ start?, adapters? })` do the same for detection and the agent start. The shipped commands use the registered adapters only.
+- Tests and probes can call `run(argv, dependencies)` in-process, or `runMain({ commands })` as a process, with their own commands. `createInitCommand({ initialize?, getToolkitVersion?, adapters? })` lets them supply a different initialization operation (for example one reading a fixture methodology) or a test-only adapter; `createAdoptCommand({ adopt?, getToolkitVersion?, adapters? })` does the same for adoption; `createAgentsCommand({ detect?, adapters? })` and `createAgentCommand({ start?, adapters? })` do the same for detection and the agent start, and `createValidateCommand({ validate?, adapters? })` for validation. The shipped commands use the registered adapters only.
 
 ## Interruption
 
 - A command without `handlesInterruption` behaves as before: SIGINT ends the process at once with exit code 130, and SIGTERM keeps Node's default (termination by the signal).
-- A command with `handlesInterruption` (`init`, `adopt` and `agents`) is run with SIGINT and SIGTERM routed to its `signal` instead. It decides what happened:
+- A command with `handlesInterruption` (`init`, `adopt`, `validate` and `agents`) is run with SIGINT and SIGTERM routed to its `signal` instead. It decides what happened:
   - If it stopped because of the interruption it throws `CommandInterrupted(message)`. The CLI prints `rdd: error: <message>` and exits 130; for SIGTERM the process ends terminated by SIGTERM, after stderr has drained.
   - If it completed or failed for another reason, its own exit code stands (0 or 1), even though a signal arrived.
 - A second signal while the command is finishing ends the process at once (130, or termination by SIGTERM). A process ended this way, or killed, reports nothing.
@@ -148,6 +148,10 @@ Resolution never searches ancestor directories, never reads project markers such
 ## `rdd adopt`
 
 `rdd adopt [--confirm] [--agent <ids>]` attaches the Toolkit to an existing RDD project: by default it reports what it found and writes nothing, and with `--confirm` it writes only the project manifest, recording the resources it verified byte for byte. Its behavior, output, failure model and manifest are in [project-adoption.md](project-adoption.md). The CLI part (`apps/cli/src/commands/adopt.ts`, `adopt-output.ts`; selection through `agent-selection.ts`) only parses, calls Core's `adoptProject` and formats the structured result; it contains no `.rdd` or manifest-file literal, reads no environment variable, and never runs a process, with or without `--agent`.
+
+## `rdd validate`
+
+`rdd validate` validates the structure of the working directory as an initialized RDD project and writes nothing: it reports every structural problem it finds (the manifest, the recorded and expected methodology and integration files, the Knowledge layout the project's methodology prescribes, temporary-file names in `.rdd/`), with stable codes and project-relative paths, and exits 0 when there is no error finding (warnings and not-verified notices allowed) and 1 otherwise. It takes no argument and no command option, reads no document and judges nothing about Story status or workflow. Its behavior, output and failure cases are in [project-validation.md](project-validation.md). The CLI part (`apps/cli/src/commands/validate.ts`, `validate-output.ts`) only builds the request (one integration source for every registered adapter), calls Core's `validateProject` and formats the structured result; it contains no `.rdd` or manifest-file literal, no layout name, reads no environment variable, and never runs a process.
 
 ## `rdd agents` and `rdd agent`
 
@@ -169,16 +173,16 @@ These boundaries are enforced by guard tests (see [test-infrastructure.md](../te
   - no network, child-process, version-control or `readline` imports
   - no `isTTY` checks, no ANSI sequences and no reading of standard input
   - writes nothing itself, and names no `.rdd` or manifest-file literal
-  - ships exactly the `adopt`, `agent`, `agents` and `init` commands
-  - reads no environment variable in the `adopt` command files
+  - ships exactly the `adopt`, `agent`, `agents`, `init` and `validate` commands
+  - reads no environment variable in the `adopt` and `validate` command files, and names no layout entry in the latter
   - imports Agents only through `@rdd-toolkit/agents`, and never a test-only adapter
   - runtime dependencies limited to `@rdd-toolkit/*`
-- **Process execution:** only `rdd agents` and `rdd agent` execute a process; `--help`, `--version`, usage errors, `rdd init` in every form (preview, refusal, real run, with or without `--agent`) and `rdd adopt` in every form (report, refusal, confirmed run, with or without `--agent`) never do, and never consult the executable search path. A guard in `@rdd-toolkit/agents` confines execution to one module and two operations.
-- **Both:** the CLI creates no `.rdd/` and writes no file except through a real (non-preview) `rdd init` that is accepted or a confirmed `rdd adopt` that is accepted. `--help`, `--version`, usage errors, unknown commands, `rdd init --dry-run`, a refused `rdd init`, an `rdd init` on an already initialized or invalid-manifest project, an `rdd adopt` without `--confirm`, a refused `rdd adopt` and an `rdd adopt` on an already initialized or invalid-manifest project change nothing; neither do `rdd agents` and the refusals of `rdd agent`. The CLI reads no user or global configuration and accesses no network.
+- **Process execution:** only `rdd agents` and `rdd agent` execute a process; `--help`, `--version`, usage errors, `rdd init` in every form (preview, refusal, real run, with or without `--agent`), `rdd adopt` in every form (report, refusal, confirmed run, with or without `--agent`) and `rdd validate` in every form never do, and never consult the executable search path. A guard in `@rdd-toolkit/agents` confines execution to one module and two operations.
+- **Both:** the CLI creates no `.rdd/` and writes no file except through a real (non-preview) `rdd init` that is accepted or a confirmed `rdd adopt` that is accepted. `--help`, `--version`, usage errors, unknown commands, `rdd init --dry-run`, a refused `rdd init`, an `rdd init` on an already initialized or invalid-manifest project, an `rdd adopt` without `--confirm`, a refused `rdd adopt` and an `rdd adopt` on an already initialized or invalid-manifest project change nothing; neither do `rdd validate` in any form, `rdd agents` and the refusals of `rdd agent`. The CLI reads no user or global configuration and accesses no network.
 
 ## Local installation
 
-The CLI and its workspace dependency chain (`cli`, `agents`, `core`, `schemas`, `methodology`) can be packed and installed offline into an isolated prefix. After that install, `rdd` resolves on that prefix's `PATH`, and `rdd init` (also with `--agent claude-code`, on a search path with no `claude`) in an empty directory produces exactly the tree, bytes and manifest that the repository build produces; `rdd adopt --confirm --agent claude-code` on that project with its `.rdd/` removed writes the original manifest bytes; `rdd agents` works through the installed executable. This is verified automatically (see test-infrastructure.md). The final npm package name and distribution packaging are not established.
+The CLI and its workspace dependency chain (`cli`, `agents`, `core`, `schemas`, `methodology`) can be packed and installed offline into an isolated prefix. After that install, `rdd` resolves on that prefix's `PATH`, and `rdd init` (also with `--agent claude-code`, on a search path with no `claude`) in an empty directory produces exactly the tree, bytes and manifest that the repository build produces; `rdd adopt --confirm --agent claude-code` on that project with its `.rdd/` removed writes the original manifest bytes; `rdd agents` works through the installed executable; and the installed `rdd validate` on the project the installed `rdd` created prints `No errors found.` with the report of the repository build. This is verified automatically (see test-infrastructure.md). The final npm package name and distribution packaging are not established.
 
 ## Known limitations
 

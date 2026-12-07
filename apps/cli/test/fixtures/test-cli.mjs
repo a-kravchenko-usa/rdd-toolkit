@@ -1,8 +1,8 @@
 // Test-only entry point. It is NOT part of the shipped CLI: it calls the CLI's public runMain
 // with commands that exist only so tests can exercise behavior the shipped CLI cannot reach
 // (failures, interruption handling, and an init that pauses at an exact step).
-import { CommandInterrupted, createInitCommand, runMain } from "../../dist/index.js";
-import { RddFailure, initializeProject } from "@rdd-toolkit/core";
+import { CommandInterrupted, createAdoptCommand, createInitCommand, runMain } from "../../dist/index.js";
+import { RddFailure, adoptProject, initializeProject } from "@rdd-toolkit/core";
 import { existsSync, rmdirSync, writeFileSync } from "node:fs";
 import process from "node:process";
 import { URL } from "node:url";
@@ -20,20 +20,19 @@ async function waitForAbort(signal) {
   clearInterval(keepAlive);
 }
 
-/** The init command with the real Core engine, pausing at one step until the run is interrupted. */
-async function pausedInit(request) {
+/** The project filesystem port, pausing at one step until the run is interrupted (`dir:<n>`, `temp:<n>` or `after-manifest-link`). */
+async function pausingFileSystem(root, signal) {
   const point = process.env["RDD_FIXTURE_PAUSE"] ?? "";
   const handshake = process.env["RDD_FIXTURE_HANDSHAKE"];
-  const { runInitialization } = await import(new URL("../../../../packages/core/dist/initialization/engine.js", import.meta.url).href);
   const { createProjectFileSystem } = await import(new URL("../../../../packages/core/dist/initialization/project-file-system.js", import.meta.url).href);
-  const inner = createProjectFileSystem(request.root);
+  const inner = createProjectFileSystem(root);
   let directories = 0;
   let temporaries = 0;
   const pause = async () => {
     if (handshake !== undefined) writeFileSync(handshake, "paused");
-    await Promise.race([aborted(request.signal), new Promise((resolve) => setTimeout(resolve, 30_000))]);
+    await Promise.race([aborted(signal), new Promise((resolve) => setTimeout(resolve, 30_000))]);
   };
-  const fileSystem = {
+  return {
     ...inner,
     async makeDirectory(path) {
       await inner.makeDirectory(path);
@@ -49,7 +48,18 @@ async function pausedInit(request) {
       if (point === "after-manifest-link" && target === ".rdd/manifest.json") await pause();
     },
   };
-  return runInitialization(request, fileSystem);
+}
+
+/** The init command with the real Core engine, pausing at one step until the run is interrupted. */
+async function pausedInit(request) {
+  const { runInitialization } = await import(new URL("../../../../packages/core/dist/initialization/engine.js", import.meta.url).href);
+  return runInitialization(request, await pausingFileSystem(request.root, request.signal));
+}
+
+/** The adopt command with the real Core procedure, pausing at one step until the run is interrupted. */
+async function pausedAdopt(request) {
+  const { runAdoption } = await import(new URL("../../../../packages/core/dist/initialization/adoption.js", import.meta.url).href);
+  return runAdoption(request, await pausingFileSystem(request.root, request.signal));
 }
 
 const commands = [
@@ -127,6 +137,7 @@ const commands = [
     context.stdout.write(`aborted=${context.signal.aborted}\n`);
   }),
   { ...createInitCommand({ initialize: (request) => (process.env["RDD_FIXTURE_PAUSE"] === undefined ? initializeProject(request) : pausedInit(request)) }), name: "init-paused" },
+  { ...createAdoptCommand({ adopt: (request) => (process.env["RDD_FIXTURE_PAUSE"] === undefined ? adoptProject(request) : pausedAdopt(request)) }), name: "adopt-paused" },
 ];
 
 // Deleted-cwd mode: remove the (empty) working directory before the CLI starts.

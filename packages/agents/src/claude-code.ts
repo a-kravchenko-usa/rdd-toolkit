@@ -41,12 +41,24 @@ function contribute(resources: readonly InstallableResource[]): AgentContributio
   };
 }
 
+/**
+ * FR-017: when the pointer file is not the Toolkit's, whether Claude Code loads the project's
+ * constitution is the user's responsibility. The name of the imported file comes from the
+ * pointer's own content, so no further file name is declared here.
+ */
+function unmanagedNote(path: string): string | undefined {
+  if (path !== POINTER_PATH) return undefined;
+  const imported = POINTER.trim().replace(/^@/, "");
+  return `the Toolkit's pointer is not in place, so whether Claude Code loads the project's ${imported} is your responsibility`;
+}
+
 /** Claude Code, the only agent the Toolkit ships support for in v1. */
 export const claudeCodeAdapter: AgentAdapter = {
   id: "claude-code",
   displayName: "Claude Code",
   executable: "claude",
   contribute,
+  unmanagedNote,
   invocation: {
     fixedArguments: [],
     promptPrefix: ["--"],

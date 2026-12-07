@@ -29,5 +29,5 @@ Current state: the distributed methodology `2.0.0` equals the development copy b
 ## Referenced but absent
 
 - `knowledge/fundamental/show-runners/README.md`: no Show-Runner profiles are configured.
-- `tests/status/FLAKY.md` and `tests/status/net/`: not created yet (see [test-infrastructure.md](../testing/test-infrastructure.md)). `tests/README.md`, `tests/status/TEST-STATUS.md` and `tests/status/TEST-STATUS-by-hand.md` exist.
+- `tests/status/net/`: not created yet (see [test-infrastructure.md](../testing/test-infrastructure.md)); `tests/status/FLAKY.md` exists (one confirmed flaky test). `tests/README.md`, `tests/status/TEST-STATUS.md` and `tests/status/TEST-STATUS-by-hand.md` exist.
 - A dedicated Story 0 migration protocol: `AGENTS.md` and `DEVELOPMENT_METHODOLOGY.md` refer to it, but no document or Skill defining it is installed.

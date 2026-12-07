@@ -68,6 +68,24 @@ function conformance(label: string, adapter: AgentAdapter, others: readonly Agen
       }
     });
 
+    it("has an optional unmanaged-file note that is pure, defined only for its own contribution and free of absolute paths", async () => {
+      if (adapter.unmanagedNote === undefined) return;
+      const own = adapter.contribute(await distributed());
+      const ownPaths = new Set([...own.directories, ...own.files.map((f) => f.path)]);
+      for (const p of ownPaths) {
+        const note = adapter.unmanagedNote(p);
+        expect(adapter.unmanagedNote(p), p).toBe(note);
+        if (note !== undefined) {
+          expect(note.trim(), p).not.toBe("");
+          expect(note, p).not.toMatch(/[\r\n]/);
+          expect(note, p).not.toMatch(/(^|[\s"'(])\/|~/);
+        }
+      }
+      for (const foreign of ["", "not-in-the-contribution.md", "elsewhere/not-in-the-contribution.md"]) {
+        if (!ownPaths.has(foreign)) expect(adapter.unmanagedNote(foreign), foreign).toBeUndefined();
+      }
+    });
+
     it("describes its invocation as pure data: equal across calls, no shell string, the prompt as exactly one argument", () => {
       const prompt = "a b  'c' \"d\"; $(x)\né";
       const a = describeInvocation(adapter, prompt);
@@ -109,8 +127,19 @@ describe("the shipped registry (FR-002, AC-001)", () => {
   });
 });
 
-const everyone: AgentAdapter[] = [...AGENT_ADAPTERS, testAdapter(), testAdapter("other-agent")];
+const noted = testAdapter("noted-agent", {
+  unmanagedNote: (p) => (p === ".noted-agent/commands/one.md" ? "this file is yours to keep in step" : undefined),
+});
+const everyone: AgentAdapter[] = [...AGENT_ADAPTERS, testAdapter(), testAdapter("other-agent"), noted];
 for (const adapter of everyone) conformance(adapter.id, adapter, everyone);
+
+describe("the optional unmanaged-file note (Story 005, PD-3)", () => {
+  it("is optional: the test-only adapter omits it and still conforms", () => {
+    expect(testAdapter().unmanagedNote).toBeUndefined();
+    expect(noted.unmanagedNote?.(".noted-agent/commands/one.md")).toBe("this file is yours to keep in step");
+    expect(AGENT_ADAPTERS.map((a) => typeof a.unmanagedNote)).toEqual(["function"]);
+  });
+});
 
 describe("the conformance suite detects a violation", () => {
   it("fails an adapter that collides with a core path or another adapter, so the suite is not vacuous", async () => {

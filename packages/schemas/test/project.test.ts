@@ -112,6 +112,19 @@ describe("parsing", () => {
     expect(parseProjectManifest(spaced)).toEqual(valid());
   });
 
+  it("round-trips a partial manifest: fewer resources than the bundle, and an integration with empty resources (Story 005, FR-010)", () => {
+    const partial: ProjectManifest = {
+      formatVersion: 1,
+      methodologyVersion: "1.0.0",
+      toolkitVersion: "0.0.0",
+      integrations: [{ id: "agent", resources: [] }],
+      resources: [{ path: "B.md", kind: "governing", size: 0, sha256: SHA2 }],
+    };
+    const text = serializeProjectManifest(partial);
+    expect(parseProjectManifest(text)).toEqual(partial);
+    expect(serializeProjectManifest(parseProjectManifest(text))).toBe(text);
+  });
+
   it("accepts an empty resource list", () => {
     const manifest = raw();
     manifest["resources"] = [];

@@ -33,6 +33,13 @@ export interface AgentAdapter {
    * resources. Throws `RddFailure("operational")` for a resource it cannot install.
    */
   contribute(resources: readonly InstallableResource[]): AgentContribution;
+  /**
+   * Optional and pure (Story 005, PD-3): a sentence for a file of this adapter's own
+   * contribution whose not being managed has a consequence the user must know, or `undefined`
+   * for every other path. It contains no path, user or machine data. Core and the CLI never
+   * learn what any file means to an agent; an adapter without consequences omits the member.
+   */
+  unmanagedNote?(path: string): string | undefined;
   invocation: AgentInvocation;
 }
 

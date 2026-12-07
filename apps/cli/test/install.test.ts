@@ -207,6 +207,26 @@ describe("local installation (offline, isolated prefix)", () => {
     expect(readFileSync(path.join(installedTarget, ".rdd", "manifest.json")).equals(readFileSync(path.join(repositoryTarget, ".rdd", "manifest.json")))).toBe(true);
   });
 
+  it("adopts a project offline through the installed executable, with the manifest the repository build and `rdd init` wrote (Story 005)", () => {
+    const [installedTarget, repositoryTarget, emptyBin] = [path.join(tmp, "agent-installed"), path.join(tmp, "agent-repository"), path.join(tmp, "empty-bin")];
+    const installedScript = path.join(prefix, "node_modules", "@rdd-toolkit", "cli", "bin", "rdd.js");
+    const env = { ...isolated, PATH: emptyBin };
+    const original = readFileSync(path.join(installedTarget, ".rdd", "manifest.json"));
+    for (const target of [installedTarget, repositoryTarget]) rmSync(path.join(target, ".rdd"), { recursive: true });
+
+    const installed = spawnSync(process.execPath, [installedScript, "--cwd", installedTarget, "adopt", "--confirm", "--agent", "claude-code"], { cwd: tmp, env, encoding: "utf8" });
+    const repository = spawnSync(process.execPath, [binPath, "--cwd", repositoryTarget, "adopt", "--confirm", "--agent", "claude-code"], { cwd: tmp, env, encoding: "utf8" });
+    expect(installed.status).toBe(0);
+    expect(repository.status).toBe(0);
+    expect(installed.stderr).toBe("");
+    expect(installed.stdout.split(installedTarget).join("<root>")).toBe(repository.stdout.split(repositoryTarget).join("<root>"));
+    expect(installed.stdout).toMatch(/^Adopted with integration claude-code: /m);
+    expect(readFileSync(path.join(installedTarget, ".rdd", "manifest.json")).equals(original)).toBe(true);
+    expect(readFileSync(path.join(repositoryTarget, ".rdd", "manifest.json")).equals(original)).toBe(true);
+    const help = spawnSync(process.execPath, [installedScript, "--help"], { cwd: tmp, env, encoding: "utf8" });
+    expect(help.stdout).toContain("  adopt   Adopt an existing RDD project in the working directory\n");
+  });
+
   it("lists the agents through the installed executable: not found when the search path holds no claude, and the commands are in the help", () => {
     const emptyBin = path.join(tmp, "empty-bin");
     const installedScript = path.join(prefix, "node_modules", "@rdd-toolkit", "cli", "bin", "rdd.js");

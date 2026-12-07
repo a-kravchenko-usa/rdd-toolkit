@@ -7,8 +7,17 @@ export type { ResolveWorkingDirectoryOptions } from "./working-directory.js";
 export { getMethodologyVersion, listMethodologyResources, readMethodologyResource } from "./methodology.js";
 export type { MethodologyResource } from "./methodology.js";
 export type { MethodologyLocation } from "@rdd-toolkit/methodology";
-export { initializeProject, readProjectManifest } from "./initialization/index.js";
+export { adoptProject, initializeProject, readProjectManifest } from "./initialization/index.js";
 export type {
+  AdoptionBlocking,
+  AdoptionFileEntry,
+  AdoptionFileState,
+  AdoptionInspection,
+  AdoptionManifestConflict,
+  AdoptionPathEntry,
+  AdoptionPathState,
+  AdoptionRequest,
+  AdoptionResult,
   ConflictReason,
   InitializationConflict,
   InitializationIntegration,
@@ -21,6 +30,7 @@ export type {
   IntegrationPaths,
   IntegrationSource,
   ProjectManifestReading,
+  UnverifiableReason,
 } from "./initialization/index.js";
 export { PROJECT_DIRECTORIES, PROJECT_MANIFEST_PATH, isIntegrationId } from "@rdd-toolkit/schemas";
 export { isValidLogicalPath } from "@rdd-toolkit/methodology";

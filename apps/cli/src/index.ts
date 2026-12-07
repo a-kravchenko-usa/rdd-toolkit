@@ -13,6 +13,8 @@ export { run } from "./run.js";
 export type { RunDependencies } from "./run.js";
 export { runMain } from "./main.js";
 export type { MainOptions } from "./main.js";
+export { createAdoptCommand } from "./commands/adopt.js";
+export type { AdoptDependencies } from "./commands/adopt.js";
 export { createInitCommand } from "./commands/init.js";
 export type { InitDependencies } from "./commands/init.js";
 export { createAgentsCommand } from "./commands/agents.js";

@@ -96,8 +96,14 @@ describe("CLI boundary (guard)", () => {
     expect(Object.keys(pkg.dependencies ?? {})).not.toContain("@rdd-toolkit/sandbox");
   });
 
-  it("ships exactly the agent, agents and init commands", () => {
-    expect(builtInCommands.map((c) => c.name).sort()).toEqual(["agent", "agents", "init"]);
+  it("ships exactly the adopt, agent, agents and init commands", () => {
+    expect(builtInCommands.map((c) => c.name).sort()).toEqual(["adopt", "agent", "agents", "init"]);
+  });
+
+  it("reads no environment variable in the adopt command files (Story 005, PD-2)", () => {
+    const adopt = sources().filter(({ file }) => /(^|[\\/])adopt(-output)?\.ts$/.test(file));
+    expect(adopt.map(({ file }) => path.basename(file)).sort()).toEqual(["adopt-output.ts", "adopt.ts"]);
+    for (const { file, code } of adopt) expect(code, file).not.toMatch(/process\s*\.\s*env/);
   });
 
   it("never reads standard input", () => {

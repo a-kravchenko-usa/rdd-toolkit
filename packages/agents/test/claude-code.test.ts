@@ -152,3 +152,25 @@ describe("the prompt refusal rule (FR-020, AC-016, D-4)", () => {
     for (const prompt of accepted) expect(adapter.invocation.refusePrompt(prompt), JSON.stringify(prompt)).toBeUndefined();
   });
 });
+
+describe("the unmanaged-file note (Story 005, FR-017, PD-3)", () => {
+  it("answers only for the pointer path, with the sentence that names the imported file", () => {
+    expect(adapter.unmanagedNote?.("CLAUDE.md")).toBe(
+      "the Toolkit's pointer is not in place, so whether Claude Code loads the project's AGENTS.md is your responsibility",
+    );
+  });
+
+  it("answers undefined for every skill and for any path outside the contribution", async () => {
+    const contribution = adapter.contribute(await distributed());
+    for (const file of contribution.files.filter((f) => f.path !== "CLAUDE.md")) expect(adapter.unmanagedNote?.(file.path), file.path).toBeUndefined();
+    for (const foreign of ["", "claude.md", "CLAUDE.md/", "AGENTS.md", ".claude", ".claude/skills/other/SKILL.md", "x/CLAUDE.md"]) {
+      expect(adapter.unmanagedNote?.(foreign), foreign).toBeUndefined();
+    }
+  });
+
+  it("is pure: the same answer every time, with no absolute path or machine data", () => {
+    const first = adapter.unmanagedNote?.("CLAUDE.md");
+    expect(adapter.unmanagedNote?.("CLAUDE.md")).toBe(first);
+    expect(first).not.toMatch(/(^|[\s"'(])\/|~|[A-Za-z]:\\|\n/);
+  });
+});

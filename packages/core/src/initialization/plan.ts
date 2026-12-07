@@ -1,6 +1,12 @@
 import type { ResourceKind } from "@rdd-toolkit/methodology";
 import type { InitializationConflict, InitializationPlanEntry } from "./types.js";
+import { codeOf, examineEntry, parentOf } from "./entry-examination.js";
+import type { Listings } from "./entry-examination.js";
 import type { ProjectFileSystem } from "./project-file-system.js";
+
+// Re-exported so the modules that already import them from here keep working (Story 005, slice 1).
+export { codeOf, createListings, parentOf } from "./entry-examination.js";
+export type { ListingResult, Listings } from "./entry-examination.js";
 
 /** The resource kinds installed into a project. No file name appears in application code (FR-004). */
 export const INSTALLED_RESOURCE_KINDS: readonly ResourceKind[] = ["governing", "template"];
@@ -12,53 +18,6 @@ export interface PlannedEntry {
   readonly bytes?: Uint8Array;
   /** The contributing integration's identifier; absent for core entries. */
   readonly integration?: string;
-}
-
-export type ListingResult = { readonly ok: true; readonly names: readonly string[] } | { readonly ok: false; readonly code: string };
-
-/** Lists each directory at most once per run, so no directory is ever listed twice. */
-export interface Listings {
-  get(relativePath: string): Promise<ListingResult>;
-  /** Lists the directory again and replaces the cached listing. Used only when the filesystem contradicts a listing. */
-  refresh(relativePath: string): Promise<ListingResult>;
-}
-
-export function createListings(fileSystem: ProjectFileSystem): Listings {
-  const cache = new Map<string, Promise<ListingResult>>();
-  const list = (relativePath: string): Promise<ListingResult> =>
-    fileSystem.listNames(relativePath).then(
-      (names): ListingResult => ({ ok: true, names }),
-      (error: unknown): ListingResult => ({ ok: false, code: codeOf(error) }),
-    );
-  return {
-    get(relativePath) {
-      let listing = cache.get(relativePath);
-      if (listing === undefined) {
-        listing = list(relativePath);
-        cache.set(relativePath, listing);
-      }
-      return listing;
-    },
-    refresh(relativePath) {
-      const listing = list(relativePath);
-      cache.set(relativePath, listing);
-      return listing;
-    },
-  };
-}
-
-export function codeOf(error: unknown): string {
-  const code = (error as NodeJS.ErrnoException | undefined)?.code;
-  return typeof code === "string" && code !== "" ? code : "UNKNOWN";
-}
-
-export function parentOf(path: string): string {
-  const slash = path.lastIndexOf("/");
-  return slash === -1 ? "" : path.slice(0, slash);
-}
-
-function lastSegment(path: string): string {
-  return path.slice(path.lastIndexOf("/") + 1);
 }
 
 const byPath = (a: { path: string }, b: { path: string }): number => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
@@ -108,44 +67,15 @@ async function classifyExisting(
   names: readonly string[],
   hasChildren: boolean,
 ): Promise<Outcome> {
-  const last = lastSegment(entry.path);
-  const variantIn = (list: readonly string[]): string | undefined => list.filter((n) => n !== last && n.toLowerCase() === last.toLowerCase()).sort()[0];
-  const variant = variantIn(names);
-  if (variant !== undefined) return conflictOf("case-variant", variant);
+  const found = await examineEntry(fileSystem, listings, entry.path, entry.type, names, hasChildren);
+  if (found.kind === "absent") return create;
+  if (found.kind === "problem") return conflictOf(found.reason, found.detail);
+  if (found.kind === "directory") return unchanged;
 
-  let info;
-  try {
-    info = await fileSystem.inspect(entry.path);
-  } catch (error) {
-    return conflictOf("cannot-examine", codeOf(error));
-  }
-  if (info === undefined) return create;
-  if (!names.includes(last)) {
-    // The filesystem found an entry although the exact name is not in the listing. Either the
-    // entry appeared after the listing was made (a concurrent run), or the volume matched a
-    // different spelling of the name. A fresh listing tells them apart.
-    const fresh = await listings.refresh(parentOf(entry.path));
-    if (!fresh.ok) return conflictOf("cannot-examine", fresh.code);
-    const found = variantIn(fresh.names);
-    if (found !== undefined) return conflictOf("case-variant", found);
-    if (!fresh.names.includes(last)) return conflictOf("case-variant");
-  }
-  if (info.type === "symbolic") return conflictOf("symbolic");
-
-  if (entry.type === "directory") {
-    if (info.type !== "directory") return conflictOf("wrong-type");
-    if (hasChildren) {
-      const children = await listings.get(entry.path);
-      if (!children.ok) return conflictOf("cannot-examine", children.code);
-    }
-    return unchanged;
-  }
-
-  if (info.type !== "file") return conflictOf("wrong-type");
   const expected = entry.bytes ?? new Uint8Array(0);
   try {
-    const found = await fileSystem.readPrefix(entry.path, expected.length + 1);
-    return sameBytes(found, expected) ? unchanged : conflictOf("different-content");
+    const bytes = await fileSystem.readPrefix(entry.path, expected.length + 1);
+    return sameBytes(bytes, expected) ? unchanged : conflictOf("different-content");
   } catch (error) {
     return conflictOf("cannot-examine", codeOf(error));
   }

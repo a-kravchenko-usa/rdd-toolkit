@@ -272,6 +272,8 @@ Specify explicit adoption of existing local RDD projects. Inspect structure and 
 
 **Expected outcome and acceptance gate:** Fixture projects can be adopted without loss; ambiguous or conflicting cases are reported; repeat adoption is safe.
 
+**Unresolved product decision (recorded 2026-12-06, from the Story 005 specification, open question OQ-3):** Story 005 adopts a project only when at least one governing document is byte-identical to the bundled methodology, and refuses it when none matches, which can happen with a heavily customized project or one on an earlier methodology version (such a project is not refused as such; one with a matching governing document is adopted partially, with nothing migrated). The Toolkit carries a single methodology version, so it has no baseline for an older one. How such a project reaches the bundled methodology (for example Story 007 covering projects without a manifest, or a separate Story) is not decided and is outside Story 005. It must be decided before the first real-world adoption (Step 08).
+
 ### Story 006 — Project Validation
 
 **Actor:** AI + Human  

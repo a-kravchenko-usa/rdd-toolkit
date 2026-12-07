@@ -80,6 +80,23 @@ export function startPausedInit(root: string, point: string, handshake: string, 
   return { child, reached };
 }
 
+/** Starts the fixture's paused adoption on `root`; the handshake file appears when the pause point is reached. */
+export function startPausedAdopt(root: string, point: string, handshake: string, home: string, extraArguments: string[] = []): Paused {
+  const env = cleanEnv({ HOME: home, USERPROFILE: home, RDD_FIXTURE_PAUSE: point, RDD_FIXTURE_HANDSHAKE: handshake });
+  const child = start(fixturePath, ["--cwd", root, "adopt-paused", ...extraArguments], { env });
+  const reached = new Promise<void>((resolve, reject) => {
+    const started = Date.now();
+    const poll = (): void => {
+      if (existsSync(handshake)) return resolve();
+      if (child.exitCode !== null || child.signalCode !== null) return reject(new Error("the fixture ended before it reached the pause point"));
+      if (Date.now() - started > 20_000) return reject(new Error("the pause point was not reached"));
+      setTimeout(poll, 20);
+    };
+    poll();
+  });
+  return { child, reached };
+}
+
 export const fsTracePath = path.join(here, "fixtures", "fs-trace.mjs");
 
 /**

@@ -179,7 +179,7 @@ No exit code was added. Output is deterministic for identical state, contains no
 
 ## Limitations
 
-- Verified on macOS with Node 24.22.2 only. A case-sensitive volume is simulated through a port, not exercised on a real one; Linux and Windows are not verified.
+- Verified on macOS with Node 24.22.2 only. A case-sensitive volume is simulated through a port, not exercised on a real one; Linux and Windows are not verified. Through the installed package (not the repository build), these commands were also verified on macOS under Node 20.19.0 and 22.12.0 and in Linux containers; see [distribution.md](distribution.md).
 - The evidence for filesystem behavior is a trace of the Node `fs` API, not of the operating system. Network and environment non-use rest on static guards and behavior tests.
 - Not verified, and not claimed: operating-system crashes and power loss, a hostile or racing writer that is not a confirmed update, and the effective access of a replaced file (owner, ACLs, extended attributes).
 - Hard links are required for creation and for the coordination state; on a filesystem without them (for example FAT or exFAT) a creation fails with a reported reason and nothing partial.

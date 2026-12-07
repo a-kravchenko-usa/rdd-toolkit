@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { checkIdentity } from "../src/identity.js";
+import { archiveOf, codesOf, contract, jsonOf, replaceSpec, source, validPackageJson, validSpecs, verifyArchive } from "./support/fixture.js";
+
+const expected = {
+  version: (jsonOf(source("apps/cli/package.json") as Buffer)["version"] as string),
+  engines: ((jsonOf(source("package.json") as Buffer)["engines"] as { node: string }).node),
+};
+
+function withPackageJson(change: (json: Record<string, unknown>) => Record<string, unknown>) {
+  const next = change({ ...validPackageJson() });
+  return replaceSpec(validSpecs(), "package.json", { content: `${JSON.stringify(next, null, 2)}\n` });
+}
+
+describe("package identity and metadata (FR-005, FR-006 static check, AC-005, AC-006(a))", () => {
+  it("states the facts the Story fixes: name, version 0.0.0, license and the unchanged engines range", () => {
+    expect(contract.descriptor.package.name).toBe("rdd-toolkit");
+    expect(expected.version).toBe("0.0.0");
+    expect(expected.engines).toBe("^20.19.0 || >=22.12.0");
+    expect(contract.descriptor.package.license).toBe("MIT");
+    expect(contract.descriptor.package.private).toBe(true);
+    expect(Object.keys(contract.descriptor.package.bin)).toEqual(["rdd"]);
+  });
+
+  it("accepts a correct package.json, whose fields are exactly the allowed ones", () => {
+    expect(checkIdentity(validPackageJson(), contract.descriptor, expected)).toEqual([]);
+    expect(Object.keys(validPackageJson())).toEqual(["name", "version", "description", "license", "private", "type", "bin", "files", "engines"]);
+  });
+
+  it.each([
+    ["name", (json: Record<string, unknown>) => ({ ...json, name: "other" }), "name-mismatch"],
+    ["version", (json: Record<string, unknown>) => ({ ...json, version: "9.9.9" }), "version-mismatch"],
+    ["a non-semantic version", (json: Record<string, unknown>) => ({ ...json, version: "latest" }), "version-invalid"],
+    ["license", (json: Record<string, unknown>) => ({ ...json, license: "ISC" }), "license-mismatch"],
+    ["private false", (json: Record<string, unknown>) => ({ ...json, private: false }), "private-not-true"],
+    ["private as a string", (json: Record<string, unknown>) => ({ ...json, private: "true" }), "private-not-true"],
+    ["engines", (json: Record<string, unknown>) => ({ ...json, engines: { node: ">=18" } }), "engines-mismatch"],
+    ["engines with another key", (json: Record<string, unknown>) => ({ ...json, engines: { node: expected.engines, npm: ">=10" } }), "engines-mismatch"],
+    ["the inclusion list", (json: Record<string, unknown>) => ({ ...json, files: ["lib"] }), "files-mismatch"],
+    ["a second executable", (json: Record<string, unknown>) => ({ ...json, bin: { rdd: "bin/rdd.js", other: "bin/other.js" } }), "bin-count"],
+    ["another executable name", (json: Record<string, unknown>) => ({ ...json, bin: { tool: "bin/rdd.js" } }), "bin-mismatch"],
+    ["an author (personal data)", (json: Record<string, unknown>) => ({ ...json, author: "A Person <a@example.test>" }), "unexpected-field"],
+    ["a main entry point", (json: Record<string, unknown>) => ({ ...json, main: "dist/index.js" }), "unexpected-field"],
+    ["exports", (json: Record<string, unknown>) => ({ ...json, exports: "./dist/index.js" }), "unexpected-field"],
+    ["a repository field", (json: Record<string, unknown>) => ({ ...json, repository: "github:x/y" }), "unexpected-field"],
+  ])("fails on %s", (_name, change, code) => {
+    const report = verifyArchive(archiveOf(withPackageJson(change)));
+    expect(report.ok).toBe(false);
+    expect(codesOf(report, "identity")).toContain(code);
+    expect(report.notRun).toEqual(["methodology", "closure"]);
+  });
+
+  it("fails on a missing field", () => {
+    const { description: _omitted, ...rest } = validPackageJson();
+    void _omitted;
+    const report = verifyArchive(archiveOf(replaceSpec(validSpecs(), "package.json", { content: `${JSON.stringify(rest)}\n` })));
+    expect(codesOf(report, "identity")).toContain("missing-field");
+  });
+
+  it("fails when package.json is not a JSON object", () => {
+    for (const content of ["{ not json", "[]", "null"]) {
+      const report = verifyArchive(archiveOf(replaceSpec(validSpecs(), "package.json", { content })));
+      expect(codesOf(report, "identity"), content).toEqual(["package-json-invalid"]);
+    }
+  });
+
+  it("takes the version from its single declaration: a different declaration changes the expected value", () => {
+    const changed = (file: string) => (file === "apps/cli/package.json" ? Buffer.from('{"name":"x","version":"3.2.1"}') : source(file));
+    const report = verifyArchive(archiveOf(validSpecs()), { source: changed });
+    expect(codesOf(report, "identity")).toContain("version-mismatch");
+  });
+});

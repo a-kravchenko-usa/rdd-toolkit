@@ -1,7 +1,6 @@
 {
-  "name": "rdd-toolkit",
+  "name": "rdd-toolkit-repository",
   "private": true,
-  "version": "0.0.0",
   "description": "Reconciliation-Driven Development toolkit: CLI and Studio.",
   "license": "MIT",
   "type": "module",
@@ -13,13 +12,15 @@
     "apps/*",
     "packages/*",
     "tests/reporter",
-    "tools/methodology"
+    "tools/methodology",
+    "tools/distribution"
   ],
   "scripts": {
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run build && node tests/reporter/dist/cli.js"
+    "test": "turbo run build && node tests/reporter/dist/cli.js",
+    "distribution:pack": "TURBO_TELEMETRY_DISABLED=1 turbo run build && node tools/distribution/dist/cli.js pack"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

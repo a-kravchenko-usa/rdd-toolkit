@@ -1,0 +1,39 @@
+{
+  "sequence": 9,
+  "gate": "safeguard",
+  "argv": [
+    "node",
+    "tools/distribution/dist/cli.js",
+    "safeguard-probe",
+    "--tarball",
+    "<HOME>/rdd-toolkit-evidence/008-cli-distribution/artifact/rdd-toolkit-0.0.0.tgz",
+    "--sha256",
+    "5f5e5be2f83c34afbb090ad0077a61ffd9f60c1a64a4553d45af405704e0fe46",
+    "--evidence",
+    "<HOME>/rdd-toolkit-evidence/008-cli-distribution/final"
+  ],
+  "exitStatus": 0,
+  "signal": null,
+  "observed": true,
+  "passed": true,
+  "startedAt": "2026-12-07T18:34:37.143Z",
+  "endedAt": "2026-12-07T18:34:37.584Z",
+  "artifactSha256": "5f5e5be2f83c34afbb090ad0077a61ffd9f60c1a64a4553d45af405704e0fe46",
+  "platform": {
+    "os": "darwin",
+    "osRelease": "macOS 27.2.1 26B131",
+    "kernel": "27.2.0",
+    "architecture": "arm64",
+    "node": {
+      "version": "v24.22.2",
+      "arch": "arm64",
+      "v8": "13.6.233.17-node.63",
+      "executable": "/opt/homebrew/Cellar/node@24/24.22.2_2/bin/node"
+    },
+    "npm": "11.19.1"
+  },
+  "stdoutFile": "logs/09-safeguard.stdout.txt",
+  "stderrFile": "logs/09-safeguard.stderr.txt",
+  "head": "bfa96a9de7babf6bff9acde7743e110be32db114",
+  "treeState": "9 changed paths"
+}

@@ -242,3 +242,22 @@ This is one model call in one session; the answer is consistent with, and not th
 
 Model calls made by this session under the Product Owner's authorizations: R-4 (1), R-5 (1), the first canary experiment (2) and the final verification (1). Nothing in the product source, the distributed methodology, the specification or the plan was changed by any of this.
 
+
+
+## Story v1/008-cli-distribution: final candidate verification (2026-12-07)
+
+Recorded manual and gate verification of the distribution tarball `rdd-toolkit-0.0.0.tgz` (SHA-256 `5f5e5be2f83c34afbb090ad0077a61ffd9f60c1a64a4553d45af405704e0fe46`, 132,094 bytes, 96 entries). The primary, sanitized records (one per gate, each with its independently observed exit status and the artifact digest, the complete captured output, the multi-Node and Linux run records, the acquisition records with checksum and signature results kept separate) are in the tracked bundle [`evidence/5f5e5be2f83c34afbb090ad0077a61ffd9f60c1a64a4553d45af405704e0fe46/`](../../knowledge/ongoing/v1/stories/008-cli-distribution/evidence/5f5e5be2f83c34afbb090ad0077a61ffd9f60c1a64a4553d45af405704e0fe46/bundle.json) of the Story. Execution context: macOS 27.2.1 arm64, toolchain Node.js 24.22.2 and npm 11.19.1.
+
+| Gate | Command | Exit status | Notes |
+|---|---|---|---|
+| statement-fingerprint | `cli.js fingerprint-statement` | 0 | recorded before the pack |
+| build | `npm run build` | 0 | separate from the pack |
+| pack | `cli.js pack --out <dir>` | 0 | the final candidate; a second consecutive pack gave the same SHA-256 |
+| lint, typecheck | `npm run lint`, `npm run typecheck` | 0, 0 | |
+| npm-test | `npm test` (with the tarball and its SHA-256) | 0 | 2,328 of 2,328 passed, 372.7 s |
+| multi-node | `cli.js verify-node` | 0 | Node 20.19.0, 22.12.0, 24.22.2 on macOS; E4 with its positive control |
+| linux | `cli.js verify-linux` | 0 | three containers (`--network none`, non-root, no mount): full, 42 of 42 checks each, E4 |
+| safeguard | `cli.js safeguard-probe` | 0 | static check, inspection, and the executed probe inside the `sandbox-exec` block: `EPRIVATE`, nothing attempted |
+| consistency | `cli.js consistency` | 0 | the statement is supported by the evidence bound to this digest; also passes against the tracked bundle |
+
+One `npm test` was also attempted inside the `sandbox-exec` network block (not a gate): 2,324 of 2,328 passed and 4 existing Core tests about set-user-ID and set-group-ID bits failed, which is an effect of the sandbox profile on file modes and not a network matter; the same four tests passed when rerun outside it (70 of 70). No claim of the statement rests on that run.

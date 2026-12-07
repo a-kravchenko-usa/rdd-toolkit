@@ -1,0 +1,188 @@
+{
+  "kind": "node",
+  "artifactSha256": "5f5e5be2f83c34afbb090ad0077a61ffd9f60c1a64a4553d45af405704e0fe46",
+  "os": "macOS",
+  "osVersion": "27.2.1",
+  "arch": "arm64",
+  "node": "24.22.2",
+  "npm": "11.19.1",
+  "result": "passed",
+  "isolation": {
+    "evidence": "E4",
+    "positiveControl": true,
+    "observation": "sandbox-exec network block; a TCP listener runs on loopback outside the sandbox; a connection from outside the sandbox: connected; a connection from inside the sandbox: error EPERM; a name lookup from inside the sandbox: failed ENOTFOUND"
+  },
+  "platform": {
+    "os": "darwin",
+    "osRelease": "macOS 27.2.1 26B131",
+    "kernel": "27.2.0",
+    "architecture": "arm64",
+    "node": {
+      "version": "v24.22.2",
+      "arch": "arm64",
+      "v8": "13.6.233.17-node.63",
+      "executable": "/opt/homebrew/Cellar/node@24/24.22.2_2/bin/node"
+    },
+    "npm": null
+  },
+  "summary": {
+    "outcome": "full",
+    "passed": 38,
+    "failed": 0,
+    "excluded": 0
+  },
+  "checks": [
+    {
+      "id": "case:help",
+      "status": "passed"
+    },
+    {
+      "id": "case:help-short",
+      "status": "passed"
+    },
+    {
+      "id": "case:version",
+      "status": "passed"
+    },
+    {
+      "id": "case:bare",
+      "status": "passed"
+    },
+    {
+      "id": "case:unknown-command",
+      "status": "passed"
+    },
+    {
+      "id": "case:unknown-option",
+      "status": "passed"
+    },
+    {
+      "id": "case:cwd-missing",
+      "status": "passed"
+    },
+    {
+      "id": "case:adopt-help",
+      "status": "passed"
+    },
+    {
+      "id": "case:adopt-bogus",
+      "status": "passed"
+    },
+    {
+      "id": "case:agent-help",
+      "status": "passed"
+    },
+    {
+      "id": "case:agent-bogus",
+      "status": "passed"
+    },
+    {
+      "id": "case:agents-help",
+      "status": "passed"
+    },
+    {
+      "id": "case:agents-bogus",
+      "status": "passed"
+    },
+    {
+      "id": "case:init-help",
+      "status": "passed"
+    },
+    {
+      "id": "case:init-bogus",
+      "status": "passed"
+    },
+    {
+      "id": "case:update-help",
+      "status": "passed"
+    },
+    {
+      "id": "case:update-bogus",
+      "status": "passed"
+    },
+    {
+      "id": "case:validate-help",
+      "status": "passed"
+    },
+    {
+      "id": "case:validate-bogus",
+      "status": "passed"
+    },
+    {
+      "id": "case:init-empty",
+      "status": "passed"
+    },
+    {
+      "id": "case:init-dry-run",
+      "status": "passed"
+    },
+    {
+      "id": "case:init-claude-code",
+      "status": "passed"
+    },
+    {
+      "id": "case:init-conflict",
+      "status": "passed"
+    },
+    {
+      "id": "case:init-twice",
+      "status": "passed"
+    },
+    {
+      "id": "case:adopt-report",
+      "status": "passed"
+    },
+    {
+      "id": "case:adopt-confirm",
+      "status": "passed"
+    },
+    {
+      "id": "case:adopt-empty-directory",
+      "status": "passed"
+    },
+    {
+      "id": "case:validate-clean",
+      "status": "passed"
+    },
+    {
+      "id": "case:validate-findings",
+      "status": "passed"
+    },
+    {
+      "id": "case:validate-not-initialized",
+      "status": "passed"
+    },
+    {
+      "id": "case:update-preview",
+      "status": "passed"
+    },
+    {
+      "id": "case:update-confirm",
+      "status": "passed"
+    },
+    {
+      "id": "case:agents-none",
+      "status": "passed"
+    },
+    {
+      "id": "case:agents-stub",
+      "status": "passed"
+    },
+    {
+      "id": "case:agent-unavailable",
+      "status": "passed"
+    },
+    {
+      "id": "case:agent-mock",
+      "status": "passed"
+    },
+    {
+      "id": "case:agent-refused-prompt",
+      "status": "passed"
+    },
+    {
+      "id": "installation-unchanged",
+      "status": "passed"
+    }
+  ]
+}

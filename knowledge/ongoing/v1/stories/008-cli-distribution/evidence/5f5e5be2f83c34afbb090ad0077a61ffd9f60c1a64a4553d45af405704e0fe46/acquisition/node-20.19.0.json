@@ -1,0 +1,19 @@
+{
+  "item": "node 20.19.0",
+  "source": "https://nodejs.org/dist/v20.19.0/node-v20.19.0-darwin-arm64.tar.gz",
+  "version": "20.19.0",
+  "size": 41487879,
+  "sha256": "c016cd1975a264a29dc1b07c6fbe60d5df0a0c2beb4113c0450e3d998d1a0d9c",
+  "checksum": {
+    "result": "match",
+    "expected": "c016cd1975a264a29dc1b07c6fbe60d5df0a0c2beb4113c0450e3d998d1a0d9c",
+    "actual": "c016cd1975a264a29dc1b07c6fbe60d5df0a0c2beb4113c0450e3d998d1a0d9c",
+    "note": "A match establishes agreement with the checksum file obtained from the same official origin over HTTPS; it is not authenticity independent of that origin."
+  },
+  "signature": {
+    "result": "not performed",
+    "reason": "no OpenPGP verification is performed by this step (no OpenPGP tool is installed or used)"
+  },
+  "extractedTo": "/private/tmp/claude-501/s/368263465079/scratchpad/reh/nodes/node-v20.19.0-darwin-arm64",
+  "run": "acquired"
+}

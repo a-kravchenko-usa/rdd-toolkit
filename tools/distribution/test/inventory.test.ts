@@ -1,0 +1,146 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { compareDescriptorWithInventory, compareInventory } from "../src/inventory.js";
+import { inventoryEntries, parseInventory } from "../src/contract.js";
+import { manifestRecords, readBundledManifest } from "../src/methodology.js";
+import { readArchive } from "../src/tar.js";
+import { archiveOf, codesOf, contract, replaceSpec, source, validSpecs, verifyArchive, withoutSpec } from "./support/fixture.js";
+import type { EntrySpec } from "./support/archive-writer.js";
+
+const contractDir = path.resolve(import.meta.dirname, "..", "contract");
+
+function compare(specs: readonly EntrySpec[]) {
+  const entries = readArchive(archiveOf(specs).bytes);
+  const bundled = readBundledManifest(entries, contract.descriptor);
+  return compareInventory(entries, contract.inventory, { source, manifestRecord: manifestRecords(bundled.manifest, contract.descriptor) });
+}
+
+const found = (specs: readonly EntrySpec[], code: string) => compare(specs).filter((finding) => finding.code === code);
+
+describe("the inventory contract as authored (FR-007, plan §4.2 and F-9)", () => {
+  const entries = inventoryEntries(contract.inventory);
+
+  it("declares the 96 entries the plan derives, by component", () => {
+    expect(entries).toHaveLength(96);
+    const sizes = Object.fromEntries(contract.inventory.components.map((component) => [component.name, component.entries.length]));
+    expect(sizes).toEqual({ cli: 21, core: 37, agents: 7, schemas: 2, methodology: 26, "package-metadata-and-legal": 3 });
+  });
+
+  it("has one executable root, which is the descriptor's one bin target, and one admitted verification root with its reason", () => {
+    const roots = entries.filter((entry) => entry.role === "executable-root");
+    expect(roots.map((entry) => entry.path)).toEqual(Object.values(contract.descriptor.package.bin));
+    expect(roots[0]?.executable).toBe(true);
+    const verification = entries.filter((entry) => entry.role === "verification-root");
+    expect(verification.map((entry) => entry.path)).toEqual(["dist/index.js"]);
+    expect(verification[0]?.reason).toMatch(/runMain/);
+    expect(entries.filter((entry) => entry.executable).map((entry) => entry.path)).toEqual(["bin/rdd.js"]);
+  });
+
+  it("omits exactly the three type-only modules and declares none of them", () => {
+    expect(contract.descriptor.omittedTypeOnlyModules).toHaveLength(3);
+    const paths = new Set(entries.map((entry) => entry.path));
+    for (const omitted of contract.descriptor.omittedTypeOnlyModules) expect(paths.has(omitted), omitted).toBe(false);
+  });
+
+  it("agrees with the descriptor's inclusion list", () => {
+    expect(compareDescriptorWithInventory(contract.descriptor, contract.inventory)).toEqual([]);
+  });
+
+  it("matches a correct archive exactly", () => {
+    expect(compare(validSpecs())).toEqual([]);
+  });
+});
+
+describe("the comparison fails on every difference and names the path (AC-007)", () => {
+  const specs = validSpecs();
+
+  it("reports an unexpected entry", () => {
+    expect(found([...specs, { path: "package/dist/stale-canary.js", content: "x" }], "unexpected").map((f) => f.path)).toEqual(["dist/stale-canary.js"]);
+  });
+
+  it("reports a missing entry", () => {
+    expect(found(withoutSpec(specs, "dist/help.js"), "missing").map((f) => f.path)).toEqual(["dist/help.js"]);
+  });
+
+  it("reports a duplicate entry when given duplicate entries directly", () => {
+    const entries = readArchive(archiveOf(specs).bytes);
+    const doubled = [...entries, entries.find((entry) => entry.path === "package/LICENSE") as (typeof entries)[number]];
+    const findings = compareInventory(doubled, contract.inventory, { source, manifestRecord: () => undefined }).filter((f) => f.code === "duplicate");
+    expect(findings.map((f) => f.path)).toEqual(["LICENSE"]);
+  });
+
+  it("reports a wrong executable bit and a wrong mode", () => {
+    expect(found(replaceSpec(specs, "bin/rdd.js", { mode: 0o644 }), "executable").map((f) => f.path)).toEqual(["bin/rdd.js"]);
+    expect(found(replaceSpec(specs, "dist/help.js", { mode: 0o755 }), "executable").map((f) => f.path)).toEqual(["dist/help.js"]);
+    expect(found(replaceSpec(specs, "dist/help.js", { mode: 0o600 }), "mode").map((f) => f.path)).toEqual(["dist/help.js"]);
+  });
+
+  it("reports an entry that is not a regular file", () => {
+    expect(found(replaceSpec(specs, "dist/help.js", { type: "2", linkname: "x" }), "type").map((f) => f.path)).toEqual(["dist/help.js"]);
+  });
+
+  it("reports bytes that differ from the governing source", () => {
+    expect(found(replaceSpec(specs, "LICENSE", { content: "not the license" }), "governed-content").map((f) => f.path)).toEqual(["LICENSE"]);
+    expect(found(replaceSpec(specs, "bin/rdd.js", { content: "#!/usr/bin/env node\n" }), "governed-content").map((f) => f.path)).toEqual(["bin/rdd.js"]);
+  });
+
+  it("reports a methodology resource that differs from its manifest record", () => {
+    const resource = (contract.inventory.components.find((component) => component.name === "methodology")?.entries ?? []).find((entry) => "manifest" in (entry.governedBy ?? {}));
+    expect(resource).toBeDefined();
+    const changed = found(replaceSpec(specs, resource?.path ?? "", { content: "changed resource bytes" }), "governed-content");
+    expect(changed.map((f) => f.path)).toEqual([resource?.path]);
+  });
+
+  it("reports resources that have no record when the bundled manifest is invalid", () => {
+    const manifestPath = contract.descriptor.methodology.packedManifest;
+    const findings = compare(replaceSpec(specs, manifestPath, { content: "{ not json" }));
+    expect(findings.filter((f) => f.code === "manifest-record-missing")).toHaveLength(16);
+  });
+});
+
+describe("the inclusion configuration and the inventory are two declarations that must agree (AC-007)", () => {
+  it("fails when the descriptor omits a directory the inventory declares", () => {
+    const smaller = { ...contract.descriptor, package: { ...contract.descriptor.package, files: contract.descriptor.package.files.filter((item) => item !== "lib") } };
+    const codes = compareDescriptorWithInventory(smaller, contract.inventory).map((f) => f.code);
+    expect(codes).toContain("files-not-covered");
+  });
+
+  it("fails when the descriptor lists something the inventory does not declare", () => {
+    const larger = { ...contract.descriptor, package: { ...contract.descriptor.package, files: [...contract.descriptor.package.files, "extra"] } };
+    expect(compareDescriptorWithInventory(larger, contract.inventory)).toEqual([expect.objectContaining({ code: "files-matches-nothing", path: "extra" })]);
+  });
+
+  it("fails when the inventory alone gains an entry the descriptor does not cover", () => {
+    const text = readFileSync(path.join(contractDir, "inventory.json"), "utf8");
+    const changed = parseInventory(text.replace('"path": "package.json"', '"path": "other/package.json"'));
+    expect(compareDescriptorWithInventory(contract.descriptor, changed).map((f) => f.code)).toEqual(expect.arrayContaining(["files-not-covered", "missing"]));
+  });
+
+  it("fails verification when the descriptor's files differ from the archive's package.json, or the inventory differs from the archive", () => {
+    const built = archiveOf(validSpecs());
+    const otherDescriptor = { ...contract, descriptor: { ...contract.descriptor, package: { ...contract.descriptor.package, files: ["LICENSE", "PLATFORMS.md", "bin", "dist", "lib", "extra"] } } };
+    expect(verifyArchive(built, { contract: otherDescriptor }).ok).toBe(false);
+    const smallerInventory = { ...contract, inventory: { components: contract.inventory.components.map((component) => ({ ...component, entries: component.entries.filter((entry) => entry.path !== "dist/help.js") })) } };
+    const report = verifyArchive(built, { contract: smallerInventory });
+    expect(report.ok).toBe(false);
+    expect(codesOf(report, "inventory")).toContain("unexpected");
+  });
+});
+
+describe("the inventory file is validated strictly", () => {
+  const text = readFileSync(path.join(contractDir, "inventory.json"), "utf8");
+
+  it.each([
+    ["a duplicate path", text.replace('"path": "dist/help.js"', '"path": "dist/main.js"')],
+    ["an unsafe path", text.replace('"path": "dist/help.js"', '"path": "../dist/help.js"')],
+    ["a path with a backslash", text.replace('"path": "dist/help.js"', '"path": "dist\\\\help.js"')],
+    ["an unknown field", text.replace('"path": "dist/help.js"', '"surprise": 1, "path": "dist/help.js"')],
+    ["a type that is not file", text.replace('"path": "dist/help.js", "type": "file"', '"path": "dist/help.js", "type": "directory"')],
+    ["no executable root", text.replace(', "role": "executable-root"', "")],
+    ["a verification root without a reason", text.replace(/, "reason": "[^"]*"/, "")],
+    ["another format", text.replace('"format": 1', '"format": 2')],
+  ])("rejects %s", (_name, changed) => {
+    expect(() => parseInventory(changed)).toThrow();
+  });
+});

@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "disclosures": [
+    { "id": "engines-range", "description": "The declared engines range is preserved; every Node version inside it other than the exact versions listed as verified is unverified." },
+    { "id": "npm-versions", "description": "Only the npm versions named in the records were used; every other npm version is unverified." },
+    { "id": "linux-status", "description": "The Linux outcome is stated in exactly one of the FR-018 forms (full, partial with counts and names, or not verified with the reason)." },
+    { "id": "windows", "description": "Windows is not supported and not verified." },
+    { "id": "isolation-evidence", "description": "Each isolation claim names its evidence kind (E1 to E4); no network claim is made without E4 and its positive control." },
+    { "id": "publication-safeguard-limit", "description": "npm publish --dry-run is not a refusal under the toolchain npm; the safeguard is verified by the static check and the refusal probe, and a reduced-evidence outcome is stated as such." },
+    { "id": "known-limitations", "description": "The known limitations that exist in Fundamental knowledge at that time (Claude Code only; the environment-dependent instruction-loading limitation, Issue Q-003)." }
+  ]
+}

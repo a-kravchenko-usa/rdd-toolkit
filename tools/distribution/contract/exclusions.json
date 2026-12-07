@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "categories": [
+    { "id": "sandbox", "description": "Sandbox files. The Sandbox is never distributed.", "rules": [
+      { "kind": "segment", "value": "sandbox" } ] },
+    { "id": "studio", "description": "Any Studio file or placeholder. No Studio content ships until the Product Owner approves a policy change.", "rules": [
+      { "kind": "segment", "value": "studio" } ] },
+    { "id": "repository-knowledge", "description": "The repository's knowledge folders.", "rules": [
+      { "kind": "segment", "value": "knowledge" } ] },
+    { "id": "repository-methodology-files", "description": "The repository's own governing documents and agent folders (the distributed copies are stored inert under lib/methodology/resources).", "rules": [
+      { "kind": "basename", "value": "AGENTS.md" }, { "kind": "basename", "value": "CLAUDE.md" },
+      { "kind": "basename", "value": "DEVELOPMENT_METHODOLOGY.md" }, { "kind": "basename", "value": "TEST_METHODOLOGY.md" },
+      { "kind": "basename", "value": "PRODUCT_METHODOLOGY.md" }, { "kind": "segment", "value": ".claude" } ] },
+    { "id": "development-only-methodology-files", "description": "Development-only files of the methodology package: the version ledger and the update-location record.", "rules": [
+      { "kind": "basename", "value": "version-ledger.json" }, { "kind": "basename", "value": "update-location-record.json" } ] },
+    { "id": "roadmap", "description": "The roadmap and planning documents.", "rules": [
+      { "kind": "basename", "value": "RDD-TOOLKIT-ROADMAP.md" }, { "kind": "basename-prefix", "value": "roadmap" } ] },
+    { "id": "tests-and-fixtures", "description": "Tests, test fixtures, mock agents, the fixture CLI and the test reporter.", "rules": [
+      { "kind": "segment", "value": "test" }, { "kind": "segment", "value": "tests" }, { "kind": "segment", "value": "__tests__" },
+      { "kind": "segment", "value": "fixtures" }, { "kind": "segment", "value": "fixture" }, { "kind": "segment", "value": "__mocks__" },
+      { "kind": "suffix", "value": ".test.js" }, { "kind": "suffix", "value": ".spec.js" },
+      { "kind": "suffix", "value": ".test.mjs" }, { "kind": "basename-prefix", "value": "mock-agent" }, { "kind": "basename-prefix", "value": "fixture-cli" } ] },
+    { "id": "development-tools", "description": "The repository's development tools (the methodology and distribution tooling workspaces).", "rules": [
+      { "kind": "path-prefix", "value": "tools/methodology/" }, { "kind": "path-prefix", "value": "tools/distribution/" } ] },
+    { "id": "typescript-sources-and-configuration", "description": "TypeScript sources, declarations, source maps and build or lint configuration.", "rules": [
+      { "kind": "suffix", "value": ".ts" }, { "kind": "suffix", "value": ".tsx" }, { "kind": "suffix", "value": ".mts" },
+      { "kind": "suffix", "value": ".cts" }, { "kind": "suffix", "value": ".map" }, { "kind": "basename-prefix", "value": "tsconfig" },
+      { "kind": "basename-prefix", "value": "eslint.config" }, { "kind": "basename-prefix", "value": "vitest.config" }, { "kind": "basename", "value": "turbo.json" } ] },
+    { "id": "build-caches", "description": "Build and tool caches.", "rules": [
+      { "kind": "segment", "value": ".turbo" }, { "kind": "segment", "value": ".cache" }, { "kind": "segment", "value": "coverage" },
+      { "kind": "suffix", "value": ".tsbuildinfo" } ] },
+    { "id": "node-modules", "description": "Installed dependencies.", "rules": [
+      { "kind": "segment", "value": "node_modules" } ] },
+    { "id": "version-control-metadata", "description": "Version-control metadata.", "rules": [
+      { "kind": "segment", "value": ".git" }, { "kind": "basename", "value": ".gitignore" }, { "kind": "basename", "value": ".gitattributes" },
+      { "kind": "basename", "value": ".gitmodules" }, { "kind": "basename", "value": ".gitkeep" } ] },
+    { "id": "environment-and-credential-files", "description": "Environment files, package-manager configuration and credential or key files.", "rules": [
+      { "kind": "basename-prefix", "value": ".env" }, { "kind": "basename", "value": ".npmrc" }, { "kind": "basename", "value": ".netrc" },
+      { "kind": "basename", "value": "credentials.json" }, { "kind": "basename", "value": "id_rsa" }, { "kind": "basename", "value": "id_ed25519" },
+      { "kind": "suffix", "value": ".pem" }, { "kind": "suffix", "value": ".key" }, { "kind": "suffix", "value": ".p12" }, { "kind": "suffix", "value": ".pfx" } ] },
+    { "id": "operating-system-metadata", "description": "Operating-system metadata files.", "rules": [
+      { "kind": "basename", "value": ".DS_Store" }, { "kind": "basename", "value": "Thumbs.db" }, { "kind": "basename", "value": "desktop.ini" },
+      { "kind": "basename-prefix", "value": "._" } ] },
+    { "id": "logs", "description": "Log files.", "rules": [
+      { "kind": "suffix", "value": ".log" }, { "kind": "segment", "value": "logs" } ] },
+    { "id": "other-tarballs", "description": "Other archives, including tarballs.", "rules": [
+      { "kind": "suffix", "value": ".tgz" }, { "kind": "suffix", "value": ".tar" }, { "kind": "suffix", "value": ".tar.gz" },
+      { "kind": "suffix", "value": ".zip" }, { "kind": "suffix", "value": ".gz" }, { "kind": "suffix", "value": ".7z" } ] }
+  ]
+}

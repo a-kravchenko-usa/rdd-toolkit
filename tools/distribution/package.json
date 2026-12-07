@@ -1,0 +1,25 @@
+{
+  "name": "@rdd-toolkit/distribution-tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Development tooling that builds, verifies and records the Toolkit's distribution tarball (Story v1/008). Development infrastructure; never distributed.",
+  "type": "module",
+  "files": [],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@rdd-toolkit/methodology": "*"
+  },
+  "devDependencies": {
+    "@rdd-toolkit/agents": "*",
+    "@rdd-toolkit/cli": "*",
+    "@rdd-toolkit/core": "*",
+    "@rdd-toolkit/methodology-tools": "*",
+    "@rdd-toolkit/schemas": "*",
+    "typescript": "~6.0.3"
+  }
+}

@@ -56,6 +56,35 @@ Per `TEST_METHODOLOGY.md` §5. With the repository this small the whole suite ru
 
 Ask the Product Owner before an Onion estimated to exceed ten minutes. After a real bug fix, rerun the failed tests and widen as the methodology describes. A pre-push run is all repository unit tests: `npm test`.
 
+## Distribution tooling (Story v1/008-cli-distribution)
+
+The development workspace `tools/distribution` builds, verifies and records the Toolkit's local distribution tarball. It is not distributed and nothing depends on it. Its commands are `node tools/distribution/dist/cli.js <command>`:
+
+| Command | What it does |
+|---------|--------------|
+| `pack --out <dir>` | Builds the candidate, verifies it in a staging area of its own, publishes it to the existing output directory with one atomic, non-replacing hard link, and re-reads the published path to say honestly whether it is still the verified file. It never overwrites, truncates, renames or deletes anything it did not create. `npm run distribution:pack -- --out <dir>` is a convenience (it runs the build first); **its combined exit status is never gate evidence**. |
+| `verify <tarball> --sha256 <hex>` | Checks a tarball against the reviewed contract in `tools/distribution/contract/`: digest, strict archive reader, archive safety, the 96-entry inventory, exclusions and policies, the bounded pattern scan, package identity, the bundled methodology and the module-graph closure. Read-only. |
+| `gate <name> --evidence <dir> -- <command…>` | Runs one gate command directly (no shell, no pipeline) and records the exit status read from that process, with the complete output. Refuses a command that stands for several. |
+| `fingerprint-statement --evidence <dir>` | Records the SHA-256 of `contract/PLATFORMS.md` before the final pack. |
+| `consistency --tarball <file> --sha256 <hex> --evidence <dir>` | Checks the statement inside the tarball against the evidence bound to the same SHA-256. |
+| `save-bundle --raw <dir> --out <dir>` | Writes the sanitized, tracked evidence bundle `…/evidence/<sha256>/` (JSON and text only, three declared substitutions, 5 MiB limit, no tarball or binary). |
+
+**Evidence.** Raw evidence (unsanitized records and output) lives outside the repository until Reconcile completes; the tracked, sanitized bundle for the final candidate lives in the Story folder under `evidence/<artifact SHA-256>/`. Evidence is bound to one SHA-256: any change to the tarball makes every earlier result inapplicable to the new file.
+
+### Finalization procedure
+
+Followed in order for the final candidate; any failure, or any byte that must change, means a new candidate and every gate again (no result is carried from one digest to another). Nothing is committed by any step.
+
+1. A rehearsal candidate and all gates, to learn what the claims should say (no evidential status; never written to the repository).
+2. Finalize `tools/distribution/contract/PLATFORMS.md` (canonical tagged claims, no digest).
+3. `gate statement-fingerprint`, then `gate build`, then `gate pack` (the direct command, never the convenience script): the final candidate and its SHA-256.
+4. `gate lint`, `typecheck`, `npm-test` (with `RDD_DISTRIBUTION_TARBALL` and `RDD_DISTRIBUTION_SHA256`), `multi-node`, `linux`, `safeguard`, all with the artifact's `--artifact-sha256`, each recording its own observed exit status.
+5. `gate consistency`, then `save-bundle` into the Story's `evidence/<sha256>/`. The raw, unsanitized copy stays outside the repository until Reconcile completes.
+
+Acquisition (`dist/acquire.js`) is run by hand, separately, and its items are removed afterwards; it is never part of `npm test`, packing or any verification.
+
+**Limits you should know.** After SIGKILL, a power loss or a crash, `pack` cannot clean up: its staging area (`rdd-toolkit-pack-<date>-<pid>-<random>`) may remain, is never reused or removed by a later run, and is safe to delete by hand. A kill between the link and the report can leave a published file without a report, which must not be used as a candidate. `pack` detects a change to the published file only at its final check, so every later use must verify the SHA-256.
+
 ## Automated result reporting
 
 Implemented in `tests/reporter` per `TEST_METHODOLOGY.md` §8. It runs Vitest in each workspace, reads Vitest's JSON output, and updates [`status/TEST-STATUS.md`](status/TEST-STATUS.md). Only this mechanism writes that file; do not edit it by hand (resolving merge conflicts faithfully under §8.3 is the exception).

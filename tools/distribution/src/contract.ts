@@ -1,0 +1,446 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { ToolFailure } from "./errors.js";
+
+/**
+ * The contract files (`tools/distribution/contract/*.json`) are hand-authored and reviewed. This
+ * module only reads and validates them. Nothing in this package writes them, and no command
+ * accepts or refreshes them from a build (FR-007).
+ */
+
+export interface GovernedBySource {
+  /** The repository-relative file whose bytes the packed entry must equal. */
+  readonly source: string;
+}
+export interface GovernedByManifest {
+  /** The entry must match its record (size and SHA-256) in the bundled methodology manifest. */
+  readonly manifest: true;
+}
+
+export type InventoryRole = "executable-root" | "verification-root";
+
+export interface InventoryEntry {
+  /** The path inside the package directory. */
+  readonly path: string;
+  readonly type: "file";
+  readonly executable: boolean;
+  readonly governedBy?: GovernedBySource | GovernedByManifest;
+  readonly role?: InventoryRole;
+  /** Required for a verification root: the check that imports it. */
+  readonly reason?: string;
+}
+
+export interface InventoryComponent {
+  readonly name: string;
+  readonly summary: string;
+  readonly entries: readonly InventoryEntry[];
+}
+
+export interface Inventory {
+  readonly components: readonly InventoryComponent[];
+}
+
+export interface PackageFields {
+  readonly name: string;
+  readonly description: string;
+  readonly license: string;
+  readonly private: boolean;
+  readonly type: string;
+  readonly bin: Readonly<Record<string, string>>;
+  readonly files: readonly string[];
+}
+
+export interface Descriptor {
+  readonly package: PackageFields;
+  /** Repository-relative file declaring the Toolkit version (its single declaration). */
+  readonly versionSource: string;
+  /** Repository-relative file declaring `engines.node`. */
+  readonly enginesSource: string;
+  /** Component name to its repository-relative workspace directory. */
+  readonly components: Readonly<Record<string, string>>;
+  readonly methodology: {
+    /** Repository-relative directories and files of the distributed methodology (the development-only ledger included). */
+    readonly resources: string;
+    readonly manifest: string;
+    readonly ledger: string;
+    /** Where the resources and the manifest sit inside the package. */
+    readonly packedResources: string;
+    readonly packedManifest: string;
+  };
+  /** Packed-path of type-only modules that are intentionally not staged (plan F-9). */
+  readonly omittedTypeOnlyModules: readonly string[];
+}
+
+export type ExclusionRuleKind = "segment" | "basename" | "basename-prefix" | "suffix" | "path-prefix";
+
+export interface ExclusionRule {
+  readonly kind: ExclusionRuleKind;
+  readonly value: string;
+}
+export interface ExclusionCategory {
+  readonly id: string;
+  readonly description: string;
+  readonly rules: readonly ExclusionRule[];
+}
+
+export interface ScanSubstitution {
+  readonly id: string;
+  readonly source: "repository-root" | "repository-real-path" | "home-directory" | "user-name";
+  /** Match only as a whole token (not inside a longer identifier). */
+  readonly wholeToken: boolean;
+  /** Values shorter than this are not searched for, and the report says so. */
+  readonly minLength: number;
+}
+export interface ScanPattern {
+  readonly id: string;
+  readonly description: string;
+  readonly regex: string;
+}
+export interface ScanPatterns {
+  /** The version of the pattern list, reported by the scan. */
+  readonly version: number;
+  readonly substitutions: readonly ScanSubstitution[];
+  readonly patterns: readonly ScanPattern[];
+}
+
+export interface PolicyEntry {
+  readonly id: string;
+  readonly description: string;
+  /** Exact tokens that are permitted (a dependency name, a path, a script name). Empty today. */
+  readonly allow: readonly string[];
+}
+
+export interface RequiredDisclosure {
+  readonly id: string;
+  readonly description: string;
+}
+
+export interface Contract {
+  readonly inventory: Inventory;
+  readonly descriptor: Descriptor;
+  readonly exclusions: readonly ExclusionCategory[];
+  readonly scan: ScanPatterns;
+  readonly policy: readonly PolicyEntry[];
+  readonly disclosures: readonly RequiredDisclosure[];
+}
+
+/** The exclusion categories FR-009 lists. A contract that lacks one is invalid. */
+export const REQUIRED_EXCLUSION_CATEGORIES = [
+  "sandbox",
+  "studio",
+  "repository-knowledge",
+  "repository-methodology-files",
+  "development-only-methodology-files",
+  "roadmap",
+  "tests-and-fixtures",
+  "development-tools",
+  "typescript-sources-and-configuration",
+  "build-caches",
+  "node-modules",
+  "version-control-metadata",
+  "environment-and-credential-files",
+  "operating-system-metadata",
+  "logs",
+  "other-tarballs",
+] as const;
+
+/** The policies FR-023 and plan §4.4 name. A contract that lacks one is invalid. */
+export const REQUIRED_POLICIES = [
+  "no-runtime-dependencies",
+  "no-native-modules",
+  "no-platform-specific-artifacts",
+  "no-install-scripts",
+] as const;
+
+class ContractError extends ToolFailure {
+  constructor(file: string, message: string) {
+    super(`contract file ${file} is invalid: ${message}`);
+    this.name = "ContractError";
+  }
+}
+
+type Json = Record<string, unknown>;
+
+function object(value: unknown, file: string, where: string): Json {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new ContractError(file, `${where} is not an object`);
+  }
+  return value as Json;
+}
+
+function keys(value: Json, required: readonly string[], optional: readonly string[], file: string, where: string): void {
+  for (const key of required) if (!(key in value)) throw new ContractError(file, `${where} lacks "${key}"`);
+  for (const key of Object.keys(value)) {
+    if (!required.includes(key) && !optional.includes(key)) throw new ContractError(file, `${where} has the unknown field "${key}"`);
+  }
+}
+
+function text(value: unknown, file: string, where: string): string {
+  if (typeof value !== "string" || value === "") throw new ContractError(file, `${where} is not a non-empty string`);
+  return value;
+}
+
+function list(value: unknown, file: string, where: string): unknown[] {
+  if (!Array.isArray(value)) throw new ContractError(file, `${where} is not an array`);
+  return value;
+}
+
+function textList(value: unknown, file: string, where: string): string[] {
+  return list(value, file, where).map((item, i) => text(item, file, `${where}[${String(i)}]`));
+}
+
+function format(value: Json, file: string): void {
+  if (value["format"] !== 1) throw new ContractError(file, 'the "format" is not 1');
+}
+
+/** A path inside the package: no leading slash, no empty, `.` or `..` segment, no backslash. */
+export function isPackagePath(value: string): boolean {
+  if (value === "" || value.startsWith("/") || value.includes("\\") || value.includes("\0")) return false;
+  return value.split("/").every((segment) => segment !== "" && segment !== "." && segment !== "..");
+}
+
+function repositoryPath(value: unknown, file: string, where: string): string {
+  const result = text(value, file, where);
+  if (!isPackagePath(result)) throw new ContractError(file, `${where} is not a relative path inside the repository`);
+  return result;
+}
+
+export function parseInventory(source: string, file = "inventory.json"): Inventory {
+  const root = object(JSON.parse(source), file, "the file");
+  keys(root, ["format", "components"], [], file, "the file");
+  format(root, file);
+  const seen = new Set<string>();
+  const components = list(root["components"], file, "components").map((raw, i): InventoryComponent => {
+    const where = `components[${String(i)}]`;
+    const component = object(raw, file, where);
+    keys(component, ["name", "summary", "entries"], [], file, where);
+    const entries = list(component["entries"], file, `${where}.entries`).map((rawEntry, j): InventoryEntry => {
+      const at = `${where}.entries[${String(j)}]`;
+      const entry = object(rawEntry, file, at);
+      keys(entry, ["path", "type", "executable"], ["governedBy", "role", "reason"], file, at);
+      const entryPath = text(entry["path"], file, `${at}.path`);
+      if (!isPackagePath(entryPath)) throw new ContractError(file, `${at}.path is not a safe relative path`);
+      if (seen.has(entryPath)) throw new ContractError(file, `${at}.path "${entryPath}" is declared twice`);
+      seen.add(entryPath);
+      if (entry["type"] !== "file") throw new ContractError(file, `${at}.type is not "file"`);
+      if (typeof entry["executable"] !== "boolean") throw new ContractError(file, `${at}.executable is not a boolean`);
+      let governedBy: InventoryEntry["governedBy"];
+      if ("governedBy" in entry) {
+        const governed = object(entry["governedBy"], file, `${at}.governedBy`);
+        if ("source" in governed) {
+          keys(governed, ["source"], [], file, `${at}.governedBy`);
+          governedBy = { source: repositoryPath(governed["source"], file, `${at}.governedBy.source`) };
+        } else {
+          keys(governed, ["manifest"], [], file, `${at}.governedBy`);
+          if (governed["manifest"] !== true) throw new ContractError(file, `${at}.governedBy.manifest is not true`);
+          governedBy = { manifest: true };
+        }
+      }
+      let role: InventoryRole | undefined;
+      if ("role" in entry) {
+        if (entry["role"] !== "executable-root" && entry["role"] !== "verification-root") {
+          throw new ContractError(file, `${at}.role is not executable-root or verification-root`);
+        }
+        role = entry["role"];
+      }
+      let reason: string | undefined;
+      if ("reason" in entry) reason = text(entry["reason"], file, `${at}.reason`);
+      if (role === "verification-root" && reason === undefined) {
+        throw new ContractError(file, `${at} is a verification root without a reason`);
+      }
+      if (role !== "verification-root" && reason !== undefined) {
+        throw new ContractError(file, `${at} has a reason but is not a verification root`);
+      }
+      return {
+        path: entryPath,
+        type: "file",
+        executable: entry["executable"],
+        ...(governedBy ? { governedBy } : {}),
+        ...(role ? { role } : {}),
+        ...(reason ? { reason } : {}),
+      };
+    });
+    return { name: text(component["name"], file, `${where}.name`), summary: text(component["summary"], file, `${where}.summary`), entries };
+  });
+  const roots = components.flatMap((c) => c.entries).filter((e) => e.role === "executable-root");
+  if (roots.length !== 1) throw new ContractError(file, `exactly one executable root is required, found ${String(roots.length)}`);
+  return { components };
+}
+
+export function parseDescriptor(source: string, file = "descriptor.json"): Descriptor {
+  const root = object(JSON.parse(source), file, "the file");
+  keys(root, ["format", "package", "versionSource", "enginesSource", "components", "methodology", "omittedTypeOnlyModules"], [], file, "the file");
+  format(root, file);
+  const pkg = object(root["package"], file, "package");
+  keys(pkg, ["name", "description", "license", "private", "type", "bin", "files"], [], file, "package");
+  const bin = object(pkg["bin"], file, "package.bin");
+  const binEntries = Object.entries(bin).map(([name, target]) => [name, text(target, file, `package.bin.${name}`)] as const);
+  if (typeof pkg["private"] !== "boolean") throw new ContractError(file, "package.private is not a boolean");
+  const components = object(root["components"], file, "components");
+  const methodology = object(root["methodology"], file, "methodology");
+  keys(methodology, ["resources", "manifest", "ledger", "packedResources", "packedManifest"], [], file, "methodology");
+  return {
+    package: {
+      name: text(pkg["name"], file, "package.name"),
+      description: text(pkg["description"], file, "package.description"),
+      license: text(pkg["license"], file, "package.license"),
+      private: pkg["private"],
+      type: text(pkg["type"], file, "package.type"),
+      bin: Object.fromEntries(binEntries),
+      files: textList(pkg["files"], file, "package.files"),
+    },
+    versionSource: repositoryPath(root["versionSource"], file, "versionSource"),
+    enginesSource: repositoryPath(root["enginesSource"], file, "enginesSource"),
+    components: Object.fromEntries(Object.entries(components).map(([name, dir]) => [name, repositoryPath(dir, file, `components.${name}`)])),
+    methodology: {
+      resources: repositoryPath(methodology["resources"], file, "methodology.resources"),
+      manifest: repositoryPath(methodology["manifest"], file, "methodology.manifest"),
+      ledger: repositoryPath(methodology["ledger"], file, "methodology.ledger"),
+      packedResources: repositoryPath(methodology["packedResources"], file, "methodology.packedResources"),
+      packedManifest: repositoryPath(methodology["packedManifest"], file, "methodology.packedManifest"),
+    },
+    omittedTypeOnlyModules: textList(root["omittedTypeOnlyModules"], file, "omittedTypeOnlyModules").map((p) => {
+      if (!isPackagePath(p)) throw new ContractError(file, `omittedTypeOnlyModules lists the unsafe path "${p}"`);
+      return p;
+    }),
+  };
+}
+
+export function parseExclusions(source: string, file = "exclusions.json"): ExclusionCategory[] {
+  const root = object(JSON.parse(source), file, "the file");
+  keys(root, ["format", "categories"], [], file, "the file");
+  format(root, file);
+  const kinds: readonly string[] = ["segment", "basename", "basename-prefix", "suffix", "path-prefix"];
+  const categories = list(root["categories"], file, "categories").map((raw, i): ExclusionCategory => {
+    const where = `categories[${String(i)}]`;
+    const category = object(raw, file, where);
+    keys(category, ["id", "description", "rules"], [], file, where);
+    const rules = list(category["rules"], file, `${where}.rules`).map((rawRule, j): ExclusionRule => {
+      const at = `${where}.rules[${String(j)}]`;
+      const rule = object(rawRule, file, at);
+      keys(rule, ["kind", "value"], [], file, at);
+      const kind = text(rule["kind"], file, `${at}.kind`);
+      if (!kinds.includes(kind)) throw new ContractError(file, `${at}.kind "${kind}" is unknown`);
+      return { kind: kind as ExclusionRuleKind, value: text(rule["value"], file, `${at}.value`) };
+    });
+    if (rules.length === 0) throw new ContractError(file, `${where} has no rules`);
+    return { id: text(category["id"], file, `${where}.id`), description: text(category["description"], file, `${where}.description`), rules };
+  });
+  const ids = categories.map((c) => c.id);
+  if (new Set(ids).size !== ids.length) throw new ContractError(file, "a category is declared twice");
+  for (const required of REQUIRED_EXCLUSION_CATEGORIES) {
+    if (!ids.includes(required)) throw new ContractError(file, `the category "${required}" is missing`);
+  }
+  for (const id of ids) {
+    if (!(REQUIRED_EXCLUSION_CATEGORIES as readonly string[]).includes(id)) throw new ContractError(file, `the category "${id}" is not one FR-009 lists`);
+  }
+  return categories;
+}
+
+export function parseScanPatterns(source: string, file = "scan-patterns.json"): ScanPatterns {
+  const root = object(JSON.parse(source), file, "the file");
+  keys(root, ["format", "version", "substitutions", "patterns"], [], file, "the file");
+  format(root, file);
+  if (!Number.isInteger(root["version"]) || (root["version"] as number) < 1) throw new ContractError(file, "version is not a positive integer");
+  const sources: readonly string[] = ["repository-root", "repository-real-path", "home-directory", "user-name"];
+  const substitutions = list(root["substitutions"], file, "substitutions").map((raw, i): ScanSubstitution => {
+    const where = `substitutions[${String(i)}]`;
+    const item = object(raw, file, where);
+    keys(item, ["id", "source", "wholeToken", "minLength"], [], file, where);
+    const sourceName = text(item["source"], file, `${where}.source`);
+    if (!sources.includes(sourceName)) throw new ContractError(file, `${where}.source "${sourceName}" is unknown`);
+    if (typeof item["wholeToken"] !== "boolean") throw new ContractError(file, `${where}.wholeToken is not a boolean`);
+    if (!Number.isInteger(item["minLength"]) || (item["minLength"] as number) < 1) throw new ContractError(file, `${where}.minLength is not a positive integer`);
+    return {
+      id: text(item["id"], file, `${where}.id`),
+      source: sourceName as ScanSubstitution["source"],
+      wholeToken: item["wholeToken"],
+      minLength: item["minLength"] as number,
+    };
+  });
+  const patterns = list(root["patterns"], file, "patterns").map((raw, i): ScanPattern => {
+    const where = `patterns[${String(i)}]`;
+    const item = object(raw, file, where);
+    keys(item, ["id", "description", "regex"], [], file, where);
+    const regex = text(item["regex"], file, `${where}.regex`);
+    try {
+      new RegExp(regex);
+    } catch {
+      throw new ContractError(file, `${where}.regex is not a valid regular expression`);
+    }
+    return { id: text(item["id"], file, `${where}.id`), description: text(item["description"], file, `${where}.description`), regex };
+  });
+  const ids = [...substitutions.map((s) => s.id), ...patterns.map((p) => p.id)];
+  if (new Set(ids).size !== ids.length) throw new ContractError(file, "an identifier is declared twice");
+  return { version: root["version"] as number, substitutions, patterns };
+}
+
+export function parsePolicy(source: string, file = "policy.json"): PolicyEntry[] {
+  const root = object(JSON.parse(source), file, "the file");
+  keys(root, ["format", "policies"], [], file, "the file");
+  format(root, file);
+  const policies = list(root["policies"], file, "policies").map((raw, i): PolicyEntry => {
+    const where = `policies[${String(i)}]`;
+    const item = object(raw, file, where);
+    keys(item, ["id", "description", "allow"], [], file, where);
+    return { id: text(item["id"], file, `${where}.id`), description: text(item["description"], file, `${where}.description`), allow: textList(item["allow"], file, `${where}.allow`) };
+  });
+  const ids = policies.map((p) => p.id);
+  for (const required of REQUIRED_POLICIES) if (!ids.includes(required)) throw new ContractError(file, `the policy "${required}" is missing`);
+  if (new Set(ids).size !== ids.length) throw new ContractError(file, "a policy is declared twice");
+  return policies;
+}
+
+export function parseDisclosures(source: string, file = "required-disclosures.json"): RequiredDisclosure[] {
+  const root = object(JSON.parse(source), file, "the file");
+  keys(root, ["format", "disclosures"], [], file, "the file");
+  format(root, file);
+  const items = list(root["disclosures"], file, "disclosures").map((raw, i): RequiredDisclosure => {
+    const where = `disclosures[${String(i)}]`;
+    const item = object(raw, file, where);
+    keys(item, ["id", "description"], [], file, where);
+    return { id: text(item["id"], file, `${where}.id`), description: text(item["description"], file, `${where}.description`) };
+  });
+  const ids = items.map((d) => d.id);
+  if (new Set(ids).size !== ids.length) throw new ContractError(file, "a disclosure is declared twice");
+  return items;
+}
+
+/** The directory holding the contract files: `tools/distribution/contract`, next to this package's `dist`. */
+export function defaultContractDirectory(): string {
+  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "contract");
+}
+
+/** Reads and validates all contract files in `directory`. A missing or invalid file is a {@link ToolFailure}. */
+export function loadContract(directory: string = defaultContractDirectory()): Contract {
+  const read = (name: string): string => {
+    try {
+      return readFileSync(path.join(directory, name), "utf8");
+    } catch {
+      throw new ToolFailure(`contract file ${name} cannot be read`);
+    }
+  };
+  const parse = <T>(name: string, parser: (source: string, file: string) => T): T => {
+    try {
+      return parser(read(name), name);
+    } catch (error) {
+      if (error instanceof ToolFailure) throw error;
+      throw new ContractError(name, "it is not valid JSON");
+    }
+  };
+  const contract: Contract = {
+    inventory: parse("inventory.json", parseInventory),
+    descriptor: parse("descriptor.json", parseDescriptor),
+    exclusions: parse("exclusions.json", parseExclusions),
+    scan: parse("scan-patterns.json", parseScanPatterns),
+    policy: parse("policy.json", parsePolicy),
+    disclosures: parse("required-disclosures.json", parseDisclosures),
+  };
+  return contract;
+}
+
+/** All inventory entries in declaration order. */
+export function inventoryEntries(inventory: Inventory): InventoryEntry[] {
+  return inventory.components.flatMap((component) => [...component.entries]);
+}

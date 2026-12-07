@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "package": {
+    "name": "rdd-toolkit",
+    "description": "Reconciliation-Driven Development toolkit: the rdd command-line interface.",
+    "license": "MIT",
+    "private": true,
+    "type": "module",
+    "bin": { "rdd": "bin/rdd.js" },
+    "files": ["LICENSE", "PLATFORMS.md", "bin", "dist", "lib"]
+  },
+  "versionSource": "apps/cli/package.json",
+  "enginesSource": "package.json",
+  "components": {
+    "cli": "apps/cli",
+    "core": "packages/core",
+    "agents": "packages/agents",
+    "schemas": "packages/schemas",
+    "methodology": "packages/methodology"
+  },
+  "methodology": {
+    "resources": "packages/methodology/resources",
+    "manifest": "packages/methodology/manifest.json",
+    "ledger": "packages/methodology/version-ledger.json",
+    "packedResources": "lib/methodology/resources",
+    "packedManifest": "lib/methodology/manifest.json"
+  },
+  "omittedTypeOnlyModules": [
+    "lib/core/dist/initialization/adoption-types.js",
+    "lib/core/dist/initialization/types.js",
+    "lib/core/dist/update/types.js"
+  ]
+}

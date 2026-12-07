@@ -1,0 +1,238 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { checkConsistency, isCombinedCommand } from "../src/evidence.js";
+import type { EvidenceSet, GateRecord, RunRecord } from "../src/evidence.js";
+import { runGate } from "../src/gate.js";
+import { sha256OfBytes } from "../src/inventory.js";
+import { canonicalSentence, checkStatementForm, parseStatement } from "../src/statement.js";
+import { UsageFailure } from "../src/errors.js";
+import { contract } from "./support/fixture.js";
+
+const temporary: string[] = [];
+const tempDir = (): string => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), "dist-evidence-"));
+  temporary.push(directory);
+  return directory;
+};
+afterAll(() => {
+  for (const directory of temporary) rmSync(directory, { recursive: true, force: true });
+});
+
+const D = "a".repeat(64);
+const disclosures = contract.disclosures;
+
+type Claim = { type: string; fields: Record<string, string> };
+function lineOf(claim: Claim): string {
+  const sentence = canonicalSentence(claim, disclosures) as string;
+  const fields = Object.entries(claim.fields).map(([key, value]) => ` ${key}=${value}`).join("");
+  return `- ${sentence} <!-- claim: ${claim.type}${fields} -->`;
+}
+const verified = (node: string): Claim => ({ type: "verified", fields: { os: "macOS", "os-version": "26.2", arch: "arm64", node, npm: "11.19.1" } });
+const disclosureClaims: Claim[] = disclosures.map((item) => ({ type: "disclosure", fields: { id: item.id } }));
+const statementOf = (...claims: Claim[]): string => `# Platforms\n\n${[...claims, ...disclosureClaims].map(lineOf).join("\n")}\n`;
+const linuxNot: Claim = { type: "linux", fields: { outcome: "not-verified", reason: "no_container_available" } };
+const windows: Claim = { type: "windows", fields: {} };
+
+const notVerifiedRun = (digest = D, reason = "no container available"): RunRecord => ({ kind: "linux", artifactSha256: digest, os: "linux", osVersion: "none", arch: "none", node: "none", npm: "none", result: "not-run", outcome: "not-verified", reason });
+const nodeRun = (node: string, digest = D): RunRecord => ({ kind: "node", artifactSha256: digest, os: "macOS", osVersion: "26.2", arch: "arm64", node, npm: "11.19.1", result: "passed" });
+const gate = (sequence: number, name: string, extra: Partial<GateRecord> = {}): GateRecord => ({
+  sequence,
+  gate: name,
+  argv: ["npm", "run", name],
+  exitStatus: 0,
+  signal: null,
+  observed: true,
+  passed: true,
+  startedAt: "t",
+  endedAt: "t",
+  stdoutFile: "x",
+  stderrFile: "y",
+  ...extra,
+});
+
+function check(statement: string, evidence: Partial<EvidenceSet> = {}, digest = D) {
+  const set: EvidenceSet = { artifactSha256: digest, statementFingerprint: sha256OfBytes(Buffer.from(statement)), records: [], runs: [nodeRun("24.22.2", digest), notVerifiedRun(digest)], ...evidence };
+  return checkConsistency({ statementText: statement, tarballSha256: digest, evidence: set, disclosures });
+}
+const codes = (findings: { code: string }[]): string[] => findings.map((finding) => finding.code);
+const GOOD = statementOf(verified("24.22.2"), linuxNot, windows);
+
+describe("the statement's grammar and wording (FR-016, FR-020, AC-016, AC-020)", () => {
+  it("accepts a statement made only of canonical, tagged claims and every required disclosure", () => {
+    expect(checkStatementForm(parseStatement(GOOD), disclosures)).toEqual([]);
+    expect(codes(check(GOOD))).toEqual([]);
+  });
+
+  it("gives each claim type exactly one wording, as strong as its evidence allows", () => {
+    expect(canonicalSentence(verified("20.19.0"), disclosures)).toBe("Verified: macOS 26.2 (arm64) with Node.js 20.19.0, installed with npm 11.19.1.");
+    expect(canonicalSentence({ type: "linux", fields: { outcome: "partial", passed: "30", failed: "0", excluded: "2" } }, disclosures)).toBe("Linux: partial Linux verification: 30 passed, 0 failed, 2 excluded.");
+    expect(canonicalSentence({ type: "linux", fields: { outcome: "full", node: "24.22.2" } }, disclosures)).toBe("Linux: full Linux verification (Node.js 24.22.2).");
+    expect(canonicalSentence(windows, disclosures)).toBe("Windows: not supported and not verified.");
+    expect(canonicalSentence({ type: "disclosure", fields: { id: "windows" } }, disclosures)).toBe("Windows is not supported and not verified.");
+    expect(canonicalSentence({ type: "unknown", fields: {} }, disclosures)).toBeUndefined();
+  });
+
+  it("fails on a sentence that is not canonical, an untagged claim and a missing disclosure, each with its own reason", () => {
+    const altered = GOOD.replace("Verified: macOS", "Fully verified: macOS");
+    expect(codes(checkStatementForm(parseStatement(altered), disclosures))).toEqual(["non-canonical-claim"]);
+    const untagged = `${GOOD}- Linux is fully supported\n`;
+    expect(codes(checkStatementForm(parseStatement(untagged), disclosures))).toEqual(["untagged-claim"]);
+    const missing = GOOD.split("\n").filter((line) => !line.includes("claim: disclosure id=windows")).join("\n");
+    const findings = checkStatementForm(parseStatement(missing), disclosures);
+    expect(findings.map((finding) => [finding.code, finding.message])).toEqual([["missing-disclosure", 'the required disclosure "windows" is absent']]);
+  });
+
+  it("contains no digest of the artifact (the statement never holds its own results)", () => {
+    expect(GOOD).not.toMatch(/\b[0-9a-f]{64}\b/);
+  });
+});
+
+describe("the consistency gate: every kind of failure has its own reason code (AC-020, SC-006 units)", () => {
+  it("unsupported-claim: a verified Node version no passed run supports", () => {
+    const statement = statementOf(verified("24.22.2"), verified("20.19.0"), linuxNot, windows);
+    const findings = check(statement);
+    expect(codes(findings)).toEqual(["unsupported-claim"]);
+    expect(findings[0]?.message).toContain("node=20.19.0");
+  });
+
+  it("unsupported-claim: full Linux verification with an excluded check, and an outcome no Linux run has", () => {
+    const run: RunRecord = { kind: "linux", artifactSha256: D, os: "linux", osVersion: "x", arch: "arm64", node: "24.22.2", npm: "10", result: "passed", outcome: "partial", counts: { passed: 30, failed: 0, excluded: 2 } };
+    const full = statementOf(verified("24.22.2"), { type: "linux", fields: { outcome: "full", node: "24.22.2" } }, windows);
+    expect(codes(check(full, { runs: [nodeRun("24.22.2"), run] }))).toEqual(["unsupported-claim"]);
+    const partial = statementOf(verified("24.22.2"), { type: "linux", fields: { outcome: "partial", passed: "30", failed: "0", excluded: "2" } }, windows);
+    expect(codes(check(partial, { runs: [nodeRun("24.22.2"), run] }))).toEqual([]);
+    expect(codes(check(statementOf(verified("24.22.2"), linuxNot, windows), { runs: [nodeRun("24.22.2"), run] }))).toEqual(["unsupported-claim"]);
+  });
+
+  it("unsupported-claim: a full Linux claim for a Node version no Linux run covers", () => {
+    const run: RunRecord = { kind: "linux", artifactSha256: D, os: "linux", osVersion: "x", arch: "arm64", node: "24.22.2", npm: "10", result: "passed", outcome: "full", counts: { passed: 42, failed: 0, excluded: 0 } };
+    const other = statementOf(verified("24.22.2"), { type: "linux", fields: { outcome: "full", node: "20.19.0" } }, windows);
+    expect(codes(check(other, { runs: [nodeRun("24.22.2"), run] }))).toEqual(["unsupported-claim"]);
+    const same = statementOf(verified("24.22.2"), { type: "linux", fields: { outcome: "full", node: "24.22.2" } }, windows);
+    expect(codes(check(same, { runs: [nodeRun("24.22.2"), run] }))).toEqual([]);
+  });
+
+  it("unsupported-claim: no network connection was made, without E4 and its positive control", () => {
+    const claim: Claim = { type: "isolation", fields: { claim: "no_network_connection_was_made", evidence: "E4" } };
+    const statement = statementOf(verified("24.22.2"), claim, linuxNot, windows);
+    expect(codes(check(statement))).toEqual(["unsupported-claim"]);
+    const weak: RunRecord = { ...nodeRun("24.22.2"), isolation: { evidence: "E3", positiveControl: false, observation: "trace" } };
+    expect(codes(check(statement, { runs: [weak, notVerifiedRun()] }))).toEqual(["unsupported-claim"]);
+    const withoutControl: RunRecord = { ...nodeRun("24.22.2"), isolation: { evidence: "E4", positiveControl: false, observation: "x" } };
+    expect(codes(check(statement, { runs: [withoutControl, notVerifiedRun()] }))).toEqual(["unsupported-claim"]);
+    const strong: RunRecord = { ...nodeRun("24.22.2"), isolation: { evidence: "E4", positiveControl: true, observation: "connect refused inside" } };
+    expect(codes(check(statement, { runs: [strong, notVerifiedRun()] }))).toEqual([]);
+    const weaker: Claim = { type: "isolation", fields: { claim: "installed_offline_with_the_registry_unreachable", evidence: "E2" } };
+    expect(codes(check(statementOf(verified("24.22.2"), weaker, linuxNot, windows), { runs: [{ ...nodeRun("24.22.2"), isolation: { evidence: "E2", positiveControl: false, observation: "registry unreachable" } }, notVerifiedRun()] }))).toEqual([]);
+    const overclaim: Claim = { type: "isolation", fields: { claim: "no_network_connection_was_made", evidence: "E2" } };
+    expect(codes(check(statementOf(verified("24.22.2"), overclaim, linuxNot, windows), { runs: [{ ...nodeRun("24.22.2"), isolation: { evidence: "E2", positiveControl: false, observation: "x" } }, notVerifiedRun()] }))).toEqual(["unsupported-claim"]);
+  });
+
+  it("a Linux not-verified claim needs the record of an attempted verification with its explicit reason, not the absence of a run", () => {
+    expect(codes(check(GOOD, { runs: [nodeRun("24.22.2")] }))).toEqual(["unsupported-claim"]);
+    expect(codes(check(GOOD, { runs: [nodeRun("24.22.2"), notVerifiedRun(D, "")] }))).toEqual(["unsupported-claim"]);
+    expect(codes(check(GOOD, { runs: [nodeRun("24.22.2"), notVerifiedRun(D, "a different reason")] }))).toEqual(["unsupported-claim"]);
+    expect(codes(check(GOOD, { runs: [nodeRun("24.22.2"), notVerifiedRun(D, "no container available")] }))).toEqual([]);
+  });
+
+  it("the statement fingerprint classifies a failure and never lets evidence of another digest be accepted", () => {
+    const other = "c".repeat(64);
+    for (const evidence of [{ artifactSha256: other }, { artifactSha256: other, runs: [nodeRun("24.22.2", other), notVerifiedRun(other)] }, { artifactSha256: other, statementFingerprint: sha256OfBytes(Buffer.from(GOOD)), records: [gate(1, "build", { artifactSha256: other })] }]) {
+      const findings = codes(check(GOOD, evidence));
+      expect(findings.length).toBeGreaterThan(0);
+      expect(findings.every((code) => code === "no-evidence-for-digest" || code === "evidence-bound-to-other-digest")).toBe(true);
+    }
+  });
+
+  it("statement-fingerprint-mismatch: the statement is not the one recorded before packing", () => {
+    expect(codes(check(GOOD, { statementFingerprint: "b".repeat(64) }))).toEqual(["statement-fingerprint-mismatch"]);
+  });
+
+  it("no-evidence-for-digest and evidence-bound-to-other-digest are separate, and binding failures stand alone", () => {
+    expect(codes(check(GOOD, { artifactSha256: "c".repeat(64) }))).toEqual(["no-evidence-for-digest"]);
+    expect(codes(check(GOOD, { artifactSha256: "c".repeat(64), statementFingerprint: "d".repeat(64) }))).toEqual(["evidence-bound-to-other-digest"]);
+    expect(codes(check(GOOD, { records: [], runs: [] }))).toEqual(["no-evidence-for-digest"]);
+    expect(codes(check(GOOD, { runs: [nodeRun("24.22.2", "e".repeat(64))] }))).toEqual(["no-evidence-for-digest"]);
+  });
+
+  it("status-not-observed, combined-gate-record and gate-order", () => {
+    const records = [gate(1, "statement-fingerprint"), gate(2, "build"), gate(3, "pack"), gate(4, "lint")];
+    expect(codes(check(GOOD, { records }))).toEqual([]);
+    expect(codes(check(GOOD, { records: [...records.slice(0, 3), gate(4, "lint", { observed: false, exitStatus: null, passed: false })] }))).toEqual(["status-not-observed"]);
+    expect(codes(check(GOOD, { records: [gate(1, "statement-fingerprint"), gate(2, "build", { argv: ["npm", "run", "distribution:pack"] }), gate(3, "pack")] }))).toContain("combined-gate-record");
+    expect(codes(check(GOOD, { records: [gate(1, "statement-fingerprint"), gate(2, "build", { argv: ["sh", "-c", "npm run build && node pack"] }), gate(3, "pack")] }))).toContain("combined-gate-record");
+    expect(codes(check(GOOD, { records: [gate(1, "build"), gate(2, "pack"), gate(3, "statement-fingerprint")] }))).toEqual(["gate-order"]);
+    expect(codes(check(GOOD, { records: [gate(1, "statement-fingerprint"), gate(2, "lint"), gate(3, "build"), gate(4, "pack")] }))).toEqual(["gate-order"]);
+  });
+
+  it("changing one byte of a verified tarball makes every earlier result inapplicable to the new artifact", () => {
+    const changed = "f".repeat(64);
+    expect(codes(check(GOOD, {}, changed))).toEqual([]);
+    expect(codes(checkConsistency({ statementText: GOOD, tarballSha256: changed, evidence: { artifactSha256: D, statementFingerprint: sha256OfBytes(Buffer.from(GOOD)), records: [], runs: [nodeRun("24.22.2")] }, disclosures }))).toEqual(["no-evidence-for-digest"]);
+  });
+});
+
+describe("the gate runner reads each status from its own process (FR-021, AC-021)", () => {
+  const run = (gateName: string, argv: string[], directory = tempDir()) => ({ record: runGate({ gate: gateName, evidenceDirectory: directory, argv, cwd: directory }), directory });
+
+  it("records an observed zero status as passed, with its complete output and the platform", () => {
+    const { record, directory } = run("lint", [process.execPath, "-e", "console.log('out'); console.error('err')"]);
+    expect(record).toMatchObject({ gate: "lint", exitStatus: 0, observed: true, passed: true, signal: null });
+    expect(readFileSync(path.join(directory, record.stdoutFile), "utf8")).toBe("out\n");
+    expect(readFileSync(path.join(directory, record.stderrFile), "utf8")).toBe("err\n");
+    expect(record.platform?.node.version).toBe(process.version);
+    expect(JSON.parse(readFileSync(path.join(directory, "records", "01-lint.json"), "utf8")).exitStatus).toBe(0);
+  });
+
+  it("records the real non-zero status, never a pass", () => {
+    const { record } = run("typecheck", [process.execPath, "-e", "process.exit(3)"]);
+    expect(record).toMatchObject({ exitStatus: 3, observed: true, passed: false });
+  });
+
+  it("records a command that cannot start as not observed, and not passed", () => {
+    const { record } = run("build", ["/definitely/not/a/command"]);
+    expect(record).toMatchObject({ exitStatus: null, observed: false, passed: false });
+  });
+
+  it("numbers the records in order, in one evidence directory", () => {
+    const directory = tempDir();
+    runGate({ gate: "build", evidenceDirectory: directory, argv: [process.execPath, "-e", "0"], cwd: directory });
+    const second = runGate({ gate: "lint", evidenceDirectory: directory, argv: [process.execPath, "-e", "0"], cwd: directory });
+    expect(second.sequence).toBe(2);
+    expect(existsSync(path.join(directory, "records", "02-lint.json"))).toBe(true);
+  });
+
+  it("refuses a shell, a chain, a pipeline, the convenience script, an unknown gate and an empty command", () => {
+    for (const argv of [["sh", "-c", "npm run build && node pack"], ["bash", "-c", "x"], ["npm", "run", "build", "&&", "node", "x"], ["npm", "run", "distribution:pack"], ["node", "a", "|", "b"]]) {
+      expect(() => run("build", argv), argv.join(" ")).toThrow(UsageFailure);
+    }
+    expect(() => run("not-a-gate", ["node"])).toThrow(/unknown gate/);
+    expect(() => run("build", [])).toThrow(/needs a command/);
+    expect(isCombinedCommand(["npm", "run", "build"])).toBe(false);
+  });
+});
+
+describe("the gate command line (cli.js gate)", () => {
+  const cli = path.resolve(import.meta.dirname, "..", "dist", "cli.js");
+
+  it("records a gate with and without an artifact digest, and exits with the gate's own status", () => {
+    const directory = tempDir();
+    const ok = spawnSync(process.execPath, [cli, "gate", "lint", "--evidence", directory, "--", process.execPath, "-e", "0"], { encoding: "utf8" });
+    expect(ok.status, ok.stderr).toBe(0);
+    const bound = spawnSync(process.execPath, [cli, "gate", "typecheck", "--evidence", directory, "--artifact-sha256", "a".repeat(64), "--", process.execPath, "-e", "process.exit(4)"], { encoding: "utf8" });
+    expect(bound.status).toBe(1);
+    expect(bound.stdout).toContain("exit status 4");
+    expect(JSON.parse(readFileSync(path.join(directory, "records", "02-typecheck.json"), "utf8"))).toMatchObject({ gate: "typecheck", exitStatus: 4, artifactSha256: "a".repeat(64), passed: false });
+    expect(JSON.parse(readFileSync(path.join(directory, "records", "01-lint.json"), "utf8"))).toMatchObject({ gate: "lint", exitStatus: 0, passed: true });
+  });
+
+  it("refuses a missing name, a missing separator and a combined command, with exit 2", () => {
+    const directory = tempDir();
+    expect(spawnSync(process.execPath, [cli, "gate", "--evidence", directory, "--", "true"], { encoding: "utf8" }).status).toBe(2);
+    expect(spawnSync(process.execPath, [cli, "gate", "lint", "--evidence", directory], { encoding: "utf8" }).status).toBe(2);
+    expect(spawnSync(process.execPath, [cli, "gate", "build", "--evidence", directory, "--", "sh", "-c", "a && b"], { encoding: "utf8" }).status).toBe(2);
+  });
+});

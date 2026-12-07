@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "version": 1,
+  "substitutions": [
+    { "id": "repository-path", "source": "repository-root", "wholeToken": false, "minLength": 4 },
+    { "id": "repository-real-path", "source": "repository-real-path", "wholeToken": false, "minLength": 4 },
+    { "id": "home-directory", "source": "home-directory", "wholeToken": false, "minLength": 4 },
+    { "id": "user-name", "source": "user-name", "wholeToken": true, "minLength": 3 }
+  ],
+  "patterns": [
+    { "id": "private-key-header", "description": "A PEM or OpenSSH private-key header.", "regex": "-----BEGIN [A-Z0-9 ]*PRIVATE KEY( BLOCK)?-----" },
+    { "id": "npm-token", "description": "An npm access token.", "regex": "\\bnpm_[A-Za-z0-9]{36}\\b" },
+    { "id": "github-token", "description": "A GitHub personal, OAuth, user, server or refresh token.", "regex": "\\bgh[pousr]_[A-Za-z0-9]{36,}\\b" },
+    { "id": "github-fine-grained-token", "description": "A GitHub fine-grained personal access token.", "regex": "\\bgithub_pat_[A-Za-z0-9_]{22,}\\b" },
+    { "id": "aws-access-key-id", "description": "An AWS access key identifier.", "regex": "\\b(AKIA|ASIA)[0-9A-Z]{16}\\b" },
+    { "id": "google-api-key", "description": "A Google API key.", "regex": "\\bAIza[0-9A-Za-z_-]{35}\\b" },
+    { "id": "google-service-account", "description": "A Google service-account key file.", "regex": "\"type\"\\s*:\\s*\"service_account\"" },
+    { "id": "npmrc-auth-line", "description": "An authentication line of an npm configuration file.", "regex": "(_authToken|_auth|_password)\\s*=" }
+  ]
+}

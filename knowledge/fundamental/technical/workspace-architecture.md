@@ -2,7 +2,7 @@
 
 ## Layout
 
-The repository is an npm-workspaces monorepo (`apps/*`, `packages/*`, `tests/reporter` and `tools/methodology`). The root package `rdd-toolkit` is private. All workspace packages are private, versioned `0.0.0`, ESM (`"type": "module"`) and scoped `@rdd-toolkit/*`.
+The repository is an npm-workspaces monorepo (`apps/*`, `packages/*`, `tests/reporter`, `tools/methodology` and `tools/distribution`). The root package is named **`rdd-toolkit-repository`**, is private and has no `version` (so a stray root `npm pack` cannot produce a second `rdd-toolkit-<version>.tgz`; the distributed package `rdd-toolkit` is built by `tools/distribution`, see [distribution.md](distribution.md)). All workspace packages are private, versioned `0.0.0`, ESM (`"type": "module"`) and scoped `@rdd-toolkit/*`.
 
 | Workspace | Package | Kind | Current content |
 |-----------|---------|------|-----------------|
@@ -14,7 +14,8 @@ The repository is an npm-workspaces monorepo (`apps/*`, `packages/*`, `tests/rep
 | `packages/agents` | `@rdd-toolkit/agents` | TypeScript library build | The Agent Adapter Contract (with its optional `unmanagedNote` and `admits`), the registry (`claude-code` only), the Claude Code adapter, detection, the agent session and the signal policy. `src/process.ts` is the only module in the product that executes a process or reads the filesystem for an agent. Depends only on Core. See [agent-integrations.md](../product/agent-integrations.md). |
 | `packages/schemas` | `@rdd-toolkit/schemas` | TypeScript library build | The project data contract (`src/project.ts`): the project manifest format version 1 (parse, validate, serialize), the manifest path and the required project directories, as pure functions. Exports `packageName` too. |
 | `tests/reporter` | `@rdd-toolkit/test-reporter` | TypeScript build with a CLI (`dist/cli.js`) | Test execution reporter and its tests. Development infrastructure only; see [test-infrastructure.md](../testing/test-infrastructure.md). |
-| `tools/methodology` | `@rdd-toolkit/methodology-tools` | TypeScript build with a CLI (`dist/cli.js`) | Development commands for the distributed methodology (`regenerate`, `verify`, `locations`), the permanent gate and anchor tests on the distributed copy, and the packaged-install test. Development infrastructure only; no npm script or task invokes it. See [distributed-methodology.md](../methodology/distributed-methodology.md). |
+| `tools/methodology` | `@rdd-toolkit/methodology-tools` | TypeScript build with a CLI (`dist/cli.js`) | Development commands for the distributed methodology (`regenerate`, `verify`, `locations`), the permanent gate and anchor tests on the distributed copy, (its former packaged-install test is replaced by the distribution tests). Development infrastructure only; no npm script or task invokes it. See [distributed-methodology.md](../methodology/distributed-methodology.md). |
+| `tools/distribution` | `@rdd-toolkit/distribution-tools` | TypeScript build with a CLI (`dist/cli.js`) and a separate acquisition entry (`dist/acquire.js`) | Builds, verifies and records the Toolkit's one distribution tarball: the packing command, the contract files, the content verification, the installed-package harness, the gates, the evidence and consistency tooling, the npm refusal probe, the multi-Node and Linux runs. Development infrastructure only (`files: []`); the package it builds contains no part of it. See [distribution.md](distribution.md). |
 
 Every library workspace still exports `packageName`, a placeholder string constant used by smoke tests. Only `cli`, `core`, `methodology`, `schemas` and `agents` implement product behavior (the CLI with project initialization and the agent commands, the distributed methodology, the project data contract and the agent integrations). `studio` remains a placeholder. `tests/reporter` and `tools/methodology` are development tooling, not product functionality.
 
@@ -32,6 +33,7 @@ Declared in each `package.json` (`"*"` workspace ranges):
 - `sandbox` → none. It is independent and no other workspace depends on it. `AGENTS.md` designates `apps/sandbox/` as the project's isolated Sandbox root.
 - `test-reporter` → none, and no workspace depends on it.
 - `methodology-tools` → `methodology` (runtime) and `core` (development only, so its tests read the distributed copy through Core's public interface). No workspace depends on it.
+- `distribution-tools` → `methodology` (runtime) and, for affected-scope selection and tests, `cli`, `core`, `agents`, `schemas`, `methodology-tools` and `typescript` (development only). No workspace depends on it.
 
 `methodology` has no workspace dependencies. The CLI does not depend on `methodology` or `schemas`.
 

@@ -1,0 +1,7 @@
+path <HOME>/rdd-toolkit-evidence/008-cli-distribution/artifact/rdd-toolkit-0.0.0.tgz
+name rdd-toolkit
+version 0.0.0
+size 132094
+files 96
+sha256 5f5e5be2f83c34afbb090ad0077a61ffd9f60c1a64a4553d45af405704e0fe46
+published and verified

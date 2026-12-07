@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "policies": [
+    { "id": "no-runtime-dependencies", "description": "The distribution declares no dependency of any kind (FR-003, FR-023). A third-party runtime dependency needs the Product Owner's approval and a change here.", "allow": [] },
+    { "id": "no-native-modules", "description": "The distribution contains no native module or binary (FR-023).", "allow": [] },
+    { "id": "no-platform-specific-artifacts", "description": "The distribution has no platform- or architecture-specific artifact and no platform restriction (FR-023).", "allow": [] },
+    { "id": "no-install-scripts", "description": "The distribution declares no script, so installing it executes no package code (FR-009).", "allow": [] }
+  ]
+}

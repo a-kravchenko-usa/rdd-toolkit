@@ -9,7 +9,7 @@
 
 ## Root scripts
 
-`npm run build | lint | typecheck` each run the same-named Turborepo task across all workspaces. `npm test` runs `turbo run build` and then the test reporter, which executes and records every workspace's tests. There is no root command that executes tests without recording, and `turbo.json` defines no `test` task. See [test-infrastructure.md](../testing/test-infrastructure.md).
+`npm run distribution:pack -- --out <dir>` runs the build and then the packing command (a convenience; its combined exit status is never gate evidence; see [distribution.md](distribution.md)). `npm run build | lint | typecheck` each run the same-named Turborepo task across all workspaces. `npm test` runs `turbo run build` and then the test reporter, which executes and records every workspace's tests. There is no root command that executes tests without recording, and `turbo.json` defines no `test` task. See [test-infrastructure.md](../testing/test-infrastructure.md).
 
 ## Turborepo tasks (`turbo.json`)
 
@@ -21,7 +21,7 @@
 
 ## Per-workspace scripts
 
-The root `workspaces` list is `apps/*`, `packages/*`, `tests/reporter` and `tools/methodology`.
+The root `workspaces` list is `apps/*`, `packages/*`, `tests/reporter`, `tools/methodology` and `tools/distribution`.
 
 - Library workspaces (`cli`, `studio`, `core`, `methodology`, `agents`, `schemas`), `tests/reporter` and `tools/methodology` (the latter two additionally build a runnable `dist/cli.js`): `build` = `tsc -p tsconfig.build.json`, `typecheck` = `tsc -p tsconfig.json`, `lint` = `eslint .`, `test` = `vitest run`.
 - `sandbox`: `dev` = `vite`, `build` = `vite build`, plus the same `typecheck`, `lint` and `test`.
@@ -48,6 +48,10 @@ One root flat config (`eslint.config.js`): `@eslint/js` recommended plus `typesc
 
 On 2026-12-06 from the repository root, `npm run build`, `lint`, `typecheck` and `npm test` completed successfully. `npm test` executed 887 tests (all passed) and recorded them in `tests/status/TEST-STATUS.md`. A full `npm test` takes about 170 s locally (one measurement, build cached): the process-level tests of `rdd init` (interruption at several points, 30 two-process pairs, pseudo-terminal, installed package) account for most of it.
 
+## Packaging
+
+The distributable package `rdd-toolkit` is built by the packing command of `tools/distribution` (see [distribution.md](distribution.md)): it assembles the package from the current sources in a staging area, archives it with an isolated offline `npm pack`, verifies the exact file against the reviewed contract and publishes it with one non-replacing hard link. The workspace packages remain private and are never packed on their own for distribution. The root package is named `rdd-toolkit-repository` and has no `version`.
+
 ## Not present
 
-No packaging or `npm pack` configuration (the installation tests pack workspaces with default settings, see test-infrastructure.md), no distribution allow-lists beyond each workspace's `files` (`["dist"]`, plus `bin` for `apps/cli`, and `resources` and `manifest.json` for `packages/methodology`), no CI configuration, no pre-commit hooks, no formatter. The only `bin` mapping is `rdd` in `apps/cli` (see workspace-architecture.md).
+No CI configuration, no pre-commit hooks, no formatter. No publication configuration: the package is `private` and nothing in the tooling publishes, logs in, creates an account or contacts a registry for writing. The per-workspace `files` allow-lists remain (`["dist"]`, plus `bin` for `apps/cli`, and `resources` and `manifest.json` for `packages/methodology`; `[]` for `tools/distribution`). The only `bin` mapping of a workspace is `rdd` in `apps/cli` (see workspace-architecture.md); the distributed package has its own single `rdd` mapping.

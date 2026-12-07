@@ -1,0 +1,137 @@
+{
+  "format": 1,
+  "components": [
+    {
+      "name": "cli",
+      "summary": "The rdd command: the executable root bin/rdd.js, the CLI modules under dist/, and dist/index.js, the one admitted verification root.",
+      "entries": [
+        {"path": "bin/rdd.js", "type": "file", "executable": true, "governedBy": {"source": "apps/cli/bin/rdd.js"}, "role": "executable-root"},
+        {"path": "dist/command.js", "type": "file", "executable": false},
+        {"path": "dist/commands/adopt-output.js", "type": "file", "executable": false},
+        {"path": "dist/commands/adopt.js", "type": "file", "executable": false},
+        {"path": "dist/commands/agent-selection.js", "type": "file", "executable": false},
+        {"path": "dist/commands/agent.js", "type": "file", "executable": false},
+        {"path": "dist/commands/agents.js", "type": "file", "executable": false},
+        {"path": "dist/commands/index.js", "type": "file", "executable": false},
+        {"path": "dist/commands/init-output.js", "type": "file", "executable": false},
+        {"path": "dist/commands/init.js", "type": "file", "executable": false},
+        {"path": "dist/commands/update-output.js", "type": "file", "executable": false},
+        {"path": "dist/commands/update.js", "type": "file", "executable": false},
+        {"path": "dist/commands/validate-output.js", "type": "file", "executable": false},
+        {"path": "dist/commands/validate.js", "type": "file", "executable": false},
+        {"path": "dist/help.js", "type": "file", "executable": false},
+        {"path": "dist/main.js", "type": "file", "executable": false},
+        {"path": "dist/outcome.js", "type": "file", "executable": false},
+        {"path": "dist/parse.js", "type": "file", "executable": false},
+        {"path": "dist/run.js", "type": "file", "executable": false},
+        {"path": "dist/version.js", "type": "file", "executable": false},
+        {"path": "dist/index.js", "type": "file", "executable": false, "role": "verification-root", "reason": "The installed-package verification imports the CLI's public entry to call runMain with a test-only command (the moved working-directory probe, plan I-5). It is never imported by a runtime module."}
+      ]
+    },
+    {
+      "name": "core",
+      "summary": "Shared Core, vendored under lib/core/dist. The three type-only modules (descriptor.omittedTypeOnlyModules) are not packed.",
+      "entries": [
+        {"path": "lib/core/dist/failure.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/index.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/initialization/adoption-inspection.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/initialization/adoption.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/initialization/apply.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/initialization/bundled.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/initialization/engine.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/initialization/entry-examination.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/initialization/index.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/initialization/manifest-examination.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/initialization/plan.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/initialization/project-file-system.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/initialization/project-manifest.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/methodology.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/update/admission.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/update/apply.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/update/coordination.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/update/decide.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/update/engine.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/update/examine.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/update/index.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/update/interrupted.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/update/plan-id.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/update/plan.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/update/version.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/validation/bundle.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/validation/engine.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/validation/examinable.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/validation/index.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/validation/layout.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/validation/manifest.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/validation/reason.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/validation/report.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/validation/resources.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/validation/temporary.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/validation/types.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/working-directory.js", "type": "file", "executable": false}
+      ]
+    },
+    {
+      "name": "agents",
+      "summary": "The agent adapter registry, with the Claude Code adapter only, vendored under lib/agents/dist.",
+      "entries": [
+        {"path": "lib/agents/dist/claude-code.js", "type": "file", "executable": false},
+        {"path": "lib/agents/dist/contract.js", "type": "file", "executable": false},
+        {"path": "lib/agents/dist/detection.js", "type": "file", "executable": false},
+        {"path": "lib/agents/dist/index.js", "type": "file", "executable": false},
+        {"path": "lib/agents/dist/process.js", "type": "file", "executable": false},
+        {"path": "lib/agents/dist/registry.js", "type": "file", "executable": false},
+        {"path": "lib/agents/dist/session.js", "type": "file", "executable": false}
+      ]
+    },
+    {
+      "name": "schemas",
+      "summary": "The project data contract, vendored under lib/schemas/dist.",
+      "entries": [
+        {"path": "lib/schemas/dist/index.js", "type": "file", "executable": false},
+        {"path": "lib/schemas/dist/project.js", "type": "file", "executable": false}
+      ]
+    },
+    {
+      "name": "methodology",
+      "summary": "The methodology package's code, its manifest and its 16 resources, vendored under lib/methodology. The manifest and each resource are governed by the repository's distributed copy.",
+      "entries": [
+        {"path": "lib/methodology/dist/checksum.js", "type": "file", "executable": false},
+        {"path": "lib/methodology/dist/index.js", "type": "file", "executable": false},
+        {"path": "lib/methodology/dist/location.js", "type": "file", "executable": false},
+        {"path": "lib/methodology/dist/manifest.js", "type": "file", "executable": false},
+        {"path": "lib/methodology/dist/paths.js", "type": "file", "executable": false},
+        {"path": "lib/methodology/dist/structure/format.js", "type": "file", "executable": false},
+        {"path": "lib/methodology/dist/structure/rule-sets.js", "type": "file", "executable": false},
+        {"path": "lib/methodology/dist/update/accepted-locations.js", "type": "file", "executable": false},
+        {"path": "lib/methodology/dist/update/locations.js", "type": "file", "executable": false},
+        {"path": "lib/methodology/manifest.json", "type": "file", "executable": false, "governedBy": {"source": "packages/methodology/manifest.json"}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-reconcile-fix/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-reconcile-methodology/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-register-version/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/AGENTS.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/PRODUCT_METHODOLOGY.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/TEST_METHODOLOGY.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}}
+      ]
+    },
+    {
+      "name": "package-metadata-and-legal",
+      "summary": "The generated package.json, the MIT license and the platform statement.",
+      "entries": [
+        {"path": "package.json", "type": "file", "executable": false},
+        {"path": "LICENSE", "type": "file", "executable": false, "governedBy": {"source": "LICENSE"}},
+        {"path": "PLATFORMS.md", "type": "file", "executable": false, "governedBy": {"source": "tools/distribution/contract/PLATFORMS.md"}}
+      ]
+    }
+  ]
+}

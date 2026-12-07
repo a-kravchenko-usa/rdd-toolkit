@@ -1,0 +1,124 @@
+{
+  "sandbox": [
+    "apps/sandbox/src/App.js",
+    "lib/sandbox/dist/index.js",
+    "sandbox/index.html"
+  ],
+  "studio": [
+    "apps/studio/dist/index.js",
+    "lib/studio/dist/index.js",
+    "studio/app.js"
+  ],
+  "repository-knowledge": [
+    "knowledge/fundamental/README.md",
+    "lib/knowledge/x.js"
+  ],
+  "repository-methodology-files": [
+    "AGENTS.md",
+    "docs/DEVELOPMENT_METHODOLOGY.md",
+    "TEST_METHODOLOGY.md",
+    "PRODUCT_METHODOLOGY.md",
+    "CLAUDE.md",
+    ".claude/skills/rdd-fix/SKILL.md"
+  ],
+  "development-only-methodology-files": [
+    "lib/methodology/version-ledger.json",
+    "update-location-record.json"
+  ],
+  "roadmap": [
+    "RDD-TOOLKIT-ROADMAP.md",
+    "roadmap-notes.md"
+  ],
+  "tests-and-fixtures": [
+    "test/a.js",
+    "dist/tests/x.js",
+    "lib/core/fixtures/p.json",
+    "dist/x.test.js",
+    "dist/x.spec.js",
+    "dist/mock-agent.js",
+    "tests/reporter/dist/cli.js",
+    "dist/fixture-cli.js"
+  ],
+  "development-tools": [
+    "tools/methodology/dist/cli.js",
+    "tools/distribution/dist/cli.js"
+  ],
+  "typescript-sources-and-configuration": [
+    "src/index.ts",
+    "dist/index.d.ts",
+    "dist/index.js.map",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "eslint.config.js",
+    "vitest.config.mjs",
+    "turbo.json"
+  ],
+  "build-caches": [
+    ".turbo/turbo-build.log",
+    "dist/.cache/x",
+    "coverage/lcov.info",
+    "dist/a.tsbuildinfo"
+  ],
+  "node-modules": [
+    "node_modules/x/index.js",
+    "lib/node_modules/y.js"
+  ],
+  "version-control-metadata": [
+    ".git/config",
+    ".gitignore",
+    ".gitattributes",
+    ".gitmodules",
+    "dist/.gitkeep"
+  ],
+  "environment-and-credential-files": [
+    ".env",
+    ".env.local",
+    ".npmrc",
+    ".netrc",
+    "credentials.json",
+    "id_rsa",
+    "id_ed25519",
+    "x.pem",
+    "x.key",
+    "x.p12",
+    "x.pfx"
+  ],
+  "operating-system-metadata": [
+    ".DS_Store",
+    "dist/.DS_Store",
+    "Thumbs.db",
+    "desktop.ini",
+    "dist/._main.js"
+  ],
+  "logs": [
+    "npm-debug.log",
+    "logs/a.txt",
+    "dist/run.log"
+  ],
+  "other-tarballs": [
+    "rdd-toolkit-0.0.0.tgz",
+    "x.tar",
+    "x.tar.gz",
+    "x.zip",
+    "x.gz",
+    "x.7z"
+  ],
+  "allowed": [
+    "bin/rdd.js",
+    "dist/main.js",
+    "dist/commands/agent.js",
+    "dist/commands/init-output.js",
+    "lib/core/dist/index.js",
+    "lib/methodology/manifest.json",
+    "lib/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource",
+    "package.json",
+    "LICENSE",
+    "PLATFORMS.md",
+    "lib/agents/dist/claude-code.js",
+    "dist/studio.js",
+    "dist/sandbox.js",
+    "dist/scripts/run.js",
+    "dist/tools/x.js",
+    "dist/reporter/x.js"
+  ]
+}

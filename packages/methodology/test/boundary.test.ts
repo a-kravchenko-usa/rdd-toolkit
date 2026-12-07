@@ -106,6 +106,20 @@ describe("methodology package boundary (guard)", () => {
     expect([...code.matchAll(/\bexport\s+(\w+)\s+(\w+)/g)].map((m) => `${m[1]} ${m[2]}`)).toEqual(["const STRUCTURE_RULE_SETS"]);
   });
 
+  it("keeps the accepted update location sets as pure literal data: one list of digests and nothing else (G-5)", () => {
+    const accepted = sources().find((s) => s.file === path.join("src", "update", "accepted-locations.ts"));
+    expect(accepted, "src/update/accepted-locations.ts exists").toBeDefined();
+    const code = accepted?.code ?? "";
+    for (const pattern of [/\bimport\b/, /\brequire\b/, /\bfunction\b/, /=>/, /`/, /\bnew\b/, /\bclass\b/, /\.\.\./, /\bprocess\b/, /\(/, /\[\s*[A-Za-z_$]/]) {
+      expect(code, `accepted-locations.ts matches ${pattern}`).not.toMatch(pattern);
+    }
+    expect([...code.matchAll(/\bexport\s+(\w+)\s+(\w+)/g)].map((m) => `${m[1]} ${m[2]}`)).toEqual(["const ACCEPTED_UPDATE_LOCATION_SETS"]);
+    // Only digests: every string literal is 64 lowercase hexadecimal characters.
+    const literals = [...code.matchAll(/"([^"]*)"/g)].map((m) => m[1] ?? "");
+    expect(literals.length).toBeGreaterThan(0);
+    for (const literal of literals) expect(literal).toMatch(/^[0-9a-f]{64}$/);
+  });
+
   it("declares no runtime dependencies", () => {
     const pkg = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")) as { dependencies?: Record<string, string> };
     expect(Object.keys(pkg.dependencies ?? {})).toEqual([]);

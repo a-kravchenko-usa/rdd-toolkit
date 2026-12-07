@@ -174,3 +174,28 @@ describe("the unmanaged-file note (Story 005, FR-017, PD-3)", () => {
     expect(first).not.toMatch(/(^|[\s"'(])\/|~|[A-Za-z]:\\|\n/);
   });
 });
+
+describe("the update-admission rule of Claude Code (Story 007, plan PD-1)", () => {
+  it("admits only the pointer, as a template", () => {
+    expect(adapter.admits?.("CLAUDE.md", "template")).toBe(true);
+    for (const [path, kind] of [
+      ["CLAUDE.md", "skill"],
+      ["CLAUDE.md", "governing"],
+      ["claude.md", "template"],
+      ["CLAUDE.MD", "template"],
+      ["docs/CLAUDE.md", "template"],
+      ["AGENTS.md", "template"],
+      ["", "template"],
+    ] as const) {
+      expect(adapter.admits?.(path, kind), `${path} as ${kind}`).toBe(false);
+    }
+  });
+
+  it("does not admit any file of its skills contribution: those are bundled resources and need no rule of the adapter's", async () => {
+    const resources = await distributed();
+    for (const skill of adapter.contribute(resources).files.filter((f) => f.kind === "skill")) {
+      expect(adapter.admits?.(skill.path, "skill"), skill.path).toBe(false);
+      expect(adapter.admits?.(skill.path, "template"), skill.path).toBe(false);
+    }
+  });
+});

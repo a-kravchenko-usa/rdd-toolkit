@@ -124,8 +124,8 @@ export function findingWords(finding: ValidationFinding, context: WordingContext
     }
     case "temporary-file-present":
       return {
-        message: "the name of a temporary file of rdd init or rdd adopt; it may be left over from an earlier run or belong to an operation running now",
-        hint: "confirm that no rdd init or rdd adopt is running in this project before deciding what to do with it",
+        message: "the name of a temporary file of rdd init, rdd adopt or rdd update; it may be left over from an earlier run or belong to an operation running now",
+        hint: "confirm that no rdd init, rdd adopt or rdd update is running in this project before deciding what to do with it",
       };
   }
 }

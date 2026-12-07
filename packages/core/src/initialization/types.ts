@@ -38,6 +38,14 @@ export interface IntegrationSource {
   /** Lowercase kebab-case identifier. */
   id: string;
   contribute(resources: readonly InstallableResource[]): IntegrationContribution;
+  /**
+   * Optional and pure (Story 007, plan PD-1): whether a file of this source's own contribution, one
+   * that is not a bundled methodology resource, may be written by an update. It can only narrow:
+   * Core applies every global restriction first and never admits a skill through it. A source
+   * without it contributes no admissible file of its own. Initialization, adoption and validation
+   * ignore it.
+   */
+  admits?(path: string, kind: ResourceKind): boolean;
 }
 
 /** What the caller asks for. `root` must be the canonical absolute project root (see `resolveWorkingDirectory`). */

@@ -115,8 +115,8 @@ describe("errors, warnings and not verified, in the order of FR-015 (AC-012)", (
         "  knowledge/ongoing/v1/stories/   layout-missing    the layout of methodology 2.0.0 requires this directory",
         "      create it if the project follows the methodology's layout",
         "Warnings:",
-        "  .rdd/init-0123456789abcdef.tmp  temporary-file-present  the name of a temporary file of rdd init or rdd adopt; it may be left over from an earlier run or belong to an operation running now",
-        "      confirm that no rdd init or rdd adopt is running in this project before deciding what to do with it",
+        "  .rdd/init-0123456789abcdef.tmp  temporary-file-present  the name of a temporary file of rdd init, rdd adopt or rdd update; it may be left over from an earlier run or belong to an operation running now",
+        "      confirm that no rdd init, rdd adopt or rdd update is running in this project before deciding what to do with it",
         "  TEST_METHODOLOGY.md             resource-modified       governing file differs from what was recorded",
         "      expected if you customized it on purpose; validation does not say which version is right",
         "Not verified:",
@@ -191,7 +191,8 @@ describe("the wording of every code (FR-014, BR-3, BR-5, BR-8)", () => {
     const hints = FINDINGS.map((f) => findingWords(f, context).hint ?? "");
     for (const text of [...hints, ...NOTICES.map(noticeWords)]) {
       const commands = [...text.matchAll(/\brdd (\w+)/g)].map((m) => m[1]);
-      for (const command of commands) expect(["init", "adopt"], text).toContain(command);
+      // `update` is named only by the temporary-file wording (Story 007, plan PD-5), which says that no such operation may be running.
+      for (const command of commands) expect(["init", "adopt", "update"], text).toContain(command);
       expect(text, text).not.toMatch(/\b(will|can|could) (be )?(automatically )?(repair|fix|restor|updat|migrat|regenerat)/i);
       expect(text, text).not.toMatch(/\b(run|use) .*(update|repair|fix|migrate)/i);
     }
@@ -208,7 +209,7 @@ describe("the wording of every code (FR-014, BR-3, BR-5, BR-8)", () => {
     const text = `${words.message} ${words.hint}`;
     expect(text).not.toMatch(/interrupt|crash|fail|stale|delete|remove/i);
     expect(words.message).toContain("may be left over from an earlier run or belong to an operation running now");
-    expect(words.hint).toBe("confirm that no rdd init or rdd adopt is running in this project before deciding what to do with it");
+    expect(words.hint).toBe("confirm that no rdd init, rdd adopt or rdd update is running in this project before deciding what to do with it");
   });
 
   it("states the manifest reasons in init's words, and the structured ones in the adoption words", () => {

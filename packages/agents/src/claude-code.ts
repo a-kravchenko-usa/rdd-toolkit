@@ -1,5 +1,5 @@
 import { RddFailure } from "@rdd-toolkit/core";
-import type { InstallableResource } from "@rdd-toolkit/core";
+import type { InstallableResource, ResourceKind } from "@rdd-toolkit/core";
 import type { AgentAdapter, AgentContribution } from "./contract.js";
 
 /**
@@ -52,6 +52,11 @@ function unmanagedNote(path: string): string | undefined {
   return `the Toolkit's pointer is not in place, so whether Claude Code loads the project's ${imported} is your responsibility`;
 }
 
+/** An update may write only the pointer, as a template: the skills it contributes are bundled resources and need no rule of the adapter's. */
+function admits(path: string, kind: ResourceKind): boolean {
+  return path === POINTER_PATH && kind === "template";
+}
+
 /** Claude Code, the only agent the Toolkit ships support for in v1. */
 export const claudeCodeAdapter: AgentAdapter = {
   id: "claude-code",
@@ -59,6 +64,7 @@ export const claudeCodeAdapter: AgentAdapter = {
   executable: "claude",
   contribute,
   unmanagedNote,
+  admits,
   invocation: {
     fixedArguments: [],
     promptPrefix: ["--"],

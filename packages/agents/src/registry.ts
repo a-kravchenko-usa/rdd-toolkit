@@ -1,4 +1,4 @@
-import type { IntegrationSource } from "@rdd-toolkit/core";
+import type { IntegrationSource, ResourceKind } from "@rdd-toolkit/core";
 import { claudeCodeAdapter } from "./claude-code.js";
 import type { AgentAdapter } from "./contract.js";
 
@@ -27,6 +27,10 @@ export function agentIntegrationSources(ids: readonly string[], adapters: readon
   return ids.map((id) => {
     const adapter = findAgentAdapter(id, adapters);
     if (adapter === undefined) throw new Error(`no registered agent adapter has the id ${JSON.stringify(id)}`);
-    return { id: adapter.id, contribute: (resources) => adapter.contribute(resources) };
+    return {
+      id: adapter.id,
+      contribute: (resources) => adapter.contribute(resources),
+      ...(adapter.admits === undefined ? {} : { admits: (path: string, kind: ResourceKind) => adapter.admits?.(path, kind) === true }),
+    };
   });
 }

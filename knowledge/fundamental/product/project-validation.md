@@ -28,7 +28,7 @@ A finding has a severity, a stable code, a project-relative path (a directory en
 | `layout-unusable` | error | a layout entry has the wrong type, is a symbolic link, cannot be examined, or a folder in a member place cannot be listed or is a link |
 | `case-variant` | error | an entry differing only by letter case exists where an exact name is required (on any volume, even if the exact name also exists) |
 | `resource-modified` | warning | a recorded `governing` document or `skill` differs from its record (size or SHA-256) |
-| `temporary-file-present` | warning | a file in `.rdd/` has the name of the temporary file of `rdd init` and `rdd adopt` |
+| `temporary-file-present` | warning | a file in `.rdd/` has the name of the temporary file of `rdd init`, `rdd adopt` and `rdd update` |
 
 Not-verified notices have a code and the check they concern, and **no severity**: they are limitations of the checks, not properties of the project. `version-not-bundled` (two notices, naming both versions: the bundle comparison and the expected-resource check were not performed), `integration-not-registered` (one per recorded integration id with no registered adapter, whatever the versions), `layout-rules-unsupported` (no structural rules support the project's methodology version, so the Knowledge layout was not checked), `manifest-unavailable` (five, for an unusable manifest, and then alone), `resource-not-examined` (one per recorded path outside the examinable set) and `layout-rule-collision` (see Knowledge layout). Each skipped check is counted once, under one reason, and the count line equals the number of notices.
 
@@ -72,7 +72,7 @@ Extra entries (files, hidden directories, further documents) are never findings.
 
 ## Temporary-file names
 
-A regular file in `.rdd/` named `init-<16 lowercase hexadecimal characters>.tmp` is a `temporary-file-present` warning. It is the name of the temporary file that `rdd init` and `rdd adopt` create, so it may be left over from an earlier run **or** belong to an operation running now; validation cannot tell which. The message says exactly that, claims no interruption, recommends no deletion (the hint is to confirm that no `rdd init` or `rdd adopt` is running before deciding), and the file is never opened or removed. A directory of that name, another pattern or a resembling name is no finding.
+A regular file in `.rdd/` named `init-<16 lowercase hexadecimal characters>.tmp` is a `temporary-file-present` warning. It is the name of the temporary file that `rdd init`, `rdd adopt` and `rdd update` create, so it may be left over from an earlier run **or** belong to an operation running now; validation cannot tell which. The message says exactly that, claims no interruption, recommends no deletion (the hint is to confirm that no `rdd init`, `rdd adopt` or `rdd update` is running before deciding), and the file is never opened or removed. A directory of that name, another pattern or a resembling name is no finding.
 
 ## Output and exit codes
 

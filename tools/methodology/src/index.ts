@@ -10,3 +10,5 @@ export type { RegenerateOptions, RegenerateResult } from "./regenerate.js";
 export { run } from "./run.js";
 export type { Io } from "./run.js";
 export { IGNORED_NAMES, scanResourceRoot } from "./scan.js";
+export { LOCATION_RECORD_NAME, LocationRecordFormatError, RUNTIME_ACCEPTED, checkLocationRecord, describeLocations, parseLocationRecord } from "./locations.js";
+export type { Description, DescribeInput, LocationRecord, LocationRecordFinding, LocationSet } from "./locations.js";

@@ -40,6 +40,13 @@ export interface AgentAdapter {
    * learn what any file means to an agent; an adapter without consequences omits the member.
    */
   unmanagedNote?(path: string): string | undefined;
+  /**
+   * Optional and pure (Story 007, plan PD-1): whether a file of this adapter's own contribution,
+   * one that is not a bundled methodology resource, may be written by a methodology update. It can
+   * only narrow: Core applies every global restriction first and never admits a skill through it.
+   * An adapter without it contributes no file of its own that an update can write.
+   */
+  admits?(path: string, kind: ResourceKind): boolean;
   invocation: AgentInvocation;
 }
 

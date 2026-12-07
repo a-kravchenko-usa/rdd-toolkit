@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+import { ACCEPTED_UPDATE_LOCATION_SETS } from "@rdd-toolkit/methodology";
+
+// The development-time anchor of the accepted update location sets (Story 007, plan PD-1).
+// It is a repository gate only: it is not shipped and the installed Toolkit never checks it.
+// Changing the accepted list fails this test. Adding an identity needs explicit Product Owner
+// approval of its inventory, shown by `locations` (added, removed and kind-changed locations),
+// recorded in the Story or fix that makes the change, and made in one change with the record
+// entry and this pin. Identities are never removed from the record.
+
+const ACCEPTED: readonly string[] = [
+  // The location set of methodology 2.0.0 (16 locations: twelve skills, two governing documents,
+  // two templates), approved with the plan of Story 007 on 2026-12-06.
+  "13582c6c70682572ad0f20834a86bc3dd8f5c6f2acf5446b3b44c6b7327f2257",
+];
+
+describe("the accepted update location sets (permanent anchor, development-time only)", () => {
+  it("keeps exactly the approved identities, in order", () => {
+    expect([...ACCEPTED_UPDATE_LOCATION_SETS]).toEqual(ACCEPTED);
+  });
+});

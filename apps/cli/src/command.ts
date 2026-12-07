@@ -30,6 +30,8 @@ export interface CommandContext {
   readonly arguments: Readonly<Record<string, string>>;
   /** The resolved, canonical working directory (absolute). */
   readonly cwd: string;
+  /** Whether the user gave `--cwd` explicitly (only commands that print a command to run again use it). */
+  readonly cwdGiven: boolean;
   readonly stdout: OutputChannel;
   readonly stderr: OutputChannel;
   /**

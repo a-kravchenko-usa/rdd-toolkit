@@ -97,6 +97,23 @@ export function startPausedAdopt(root: string, point: string, handshake: string,
   return { child, reached };
 }
 
+/** Starts the fixture's paused update on `root` (`lock-written`, `lock-published`, `file:<n>`, `before-manifest` or `after-manifest`). */
+export function startPausedUpdate(root: string, point: string, handshake: string, home: string, extraArguments: string[] = [], env: Record<string, string> = {}): Paused {
+  const environment = cleanEnv({ HOME: home, USERPROFILE: home, PATH: "/nonexistent-directory", RDD_FIXTURE_PAUSE: point, RDD_FIXTURE_HANDSHAKE: handshake, ...env });
+  const child = start(fixturePath, ["--cwd", root, "update-paused", ...extraArguments], { env: environment });
+  const reached = new Promise<void>((resolve, reject) => {
+    const started = Date.now();
+    const poll = (): void => {
+      if (existsSync(handshake)) return resolve();
+      if (child.exitCode !== null || child.signalCode !== null) return reject(new Error("the fixture ended before it reached the pause point"));
+      if (Date.now() - started > 30_000) return reject(new Error("the pause point was not reached"));
+      setTimeout(poll, 20);
+    };
+    poll();
+  });
+  return { child, reached };
+}
+
 /** Starts the fixture's paused validation on `root`; the handshake file appears when the pause point (`list:<n>`) is reached. */
 export function startPausedValidate(root: string, point: string, handshake: string, home: string): Paused {
   const env = cleanEnv({ HOME: home, USERPROFILE: home, PATH: "/nonexistent-directory", RDD_FIXTURE_PAUSE: point, RDD_FIXTURE_HANDSHAKE: handshake });

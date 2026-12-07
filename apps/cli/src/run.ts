@@ -69,6 +69,7 @@ export async function run(argv: readonly string[], dependencies: RunDependencies
           options: invocation.options,
           arguments: invocation.arguments,
           cwd,
+          cwdGiven: invocation.cwd !== undefined,
           stdout,
           stderr,
           signal: dependencies.signal ?? new AbortController().signal,

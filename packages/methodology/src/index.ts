@@ -15,3 +15,6 @@ export {
 } from "./structure/format.js";
 export type { StructureDirectoryRule, StructureEntryRule, StructureFileRule, StructureRuleSet } from "./structure/format.js";
 export { STRUCTURE_RULE_SETS } from "./structure/rule-sets.js";
+export { ACCEPTED_UPDATE_LOCATION_SETS } from "./update/accepted-locations.js";
+export { updateLocationSetIdentity } from "./update/locations.js";
+export type { UpdateLocation } from "./update/locations.js";

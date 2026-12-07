@@ -152,3 +152,37 @@ describe("the conformance suite detects a violation", () => {
     expect(twin.contribute(resources).directories.some((d) => mine.includes(lower(d)))).toBe(true);
   });
 });
+
+describe("the optional update-admission rule (Story 007, plan PD-1)", () => {
+  it("is optional: the test-only adapter omits it, and the shipped adapter defines it", () => {
+    expect(testAdapter().admits).toBeUndefined();
+    expect(AGENT_ADAPTERS.map((a) => typeof a.admits)).toEqual(["function"]);
+  });
+
+  for (const adapter of AGENT_ADAPTERS) {
+    it(`${adapter.id}: only narrows: it never admits a skill, a path outside its own contribution or a path that is not valid`, async () => {
+      const resources = await distributed();
+      const contribution = adapter.contribute(resources);
+      const own = new Set(contribution.files.map((f) => f.path));
+      for (const file of contribution.files) {
+        const decision = adapter.admits?.(file.path, file.kind);
+        expect(typeof decision, file.path).toBe("boolean");
+        if (decision === true) expect(file.kind, `${file.path} is admitted by rule, so it is not a skill`).not.toBe("skill");
+      }
+      for (const stranger of ["", "x", "../x", "knowledge/x.md", ".rdd/manifest.json", ".git/config", "a/b/c"]) {
+        if (!own.has(stranger)) expect(adapter.admits?.(stranger, "template"), stranger).toBe(false);
+      }
+      for (const skill of resources.filter((r) => r.kind === "skill")) expect(adapter.admits?.(skill.path, "skill"), skill.path).toBe(false);
+    });
+  }
+
+  it("passes through the shipped rule, and only when the adapter has one, in the integration source", async () => {
+    const [shipped] = agentIntegrationSources(["claude-code"]);
+    expect(typeof shipped?.admits).toBe("function");
+    expect(agentIntegrationSources(["test-agent"], [testAdapter()])[0]?.admits).toBeUndefined();
+    const custom = testAdapter("rule-agent", { admits: (p, k) => p === "x.md" && k === "template" });
+    const [source] = agentIntegrationSources(["rule-agent"], [custom]);
+    expect(source?.admits?.("x.md", "template")).toBe(true);
+    expect(source?.admits?.("x.md", "skill")).toBe(false);
+  });
+});

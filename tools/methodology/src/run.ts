@@ -4,6 +4,8 @@ import { parseArgs } from "node:util";
 import { methodologyLocation } from "@rdd-toolkit/methodology";
 import { compareWithSource, exitCodeOf, formatReport } from "./compare.js";
 import { Rejection, ToolFailure } from "./errors.js";
+import { readTextIfPresent } from "./scan.js";
+import { LOCATION_RECORD_NAME, RUNTIME_ACCEPTED, describeLocations } from "./locations.js";
 import { regenerate } from "./regenerate.js";
 
 export interface Io {
@@ -21,6 +23,7 @@ Usage:
 Commands:
   regenerate  Regenerate the manifest and record the version in the ledger.
   verify      Compare the distributed copy with a source directory, or with the development copy.
+  locations   Show the update locations of the distributed copy and whether the Toolkit accepts them. Read-only.
 
 Options for regenerate:
   --version <MAJOR.MINOR.PATCH>   The methodology version. Required; there is no default.
@@ -40,6 +43,13 @@ Options for verify (exactly one of --source and --development-copy):
                                   (for isolated testing).
   --resources, --manifest, --ledger as above.
 
+Options for locations:
+  --manifest <file>               Manifest (default: packages/methodology/manifest.json).
+  --record <file>                 Record of accepted location sets (default: update-location-record.json next to the manifest).
+                                  Prints the inventory and its identity; when the Toolkit does not accept the identity,
+                                  also the added, removed and kind-changed locations against the latest accepted inventory.
+                                  Exit 0 accepted, 1 not accepted, 2 error. Writes nothing.
+
 Exit codes: 0 success, 1 request rejected or differences found, 2 usage or operational error.
 `;
 
@@ -49,6 +59,7 @@ const OPTIONS = {
   resources: { type: "string" },
   manifest: { type: "string" },
   ledger: { type: "string" },
+  record: { type: "string" },
   source: { type: "string" },
   "development-copy": { type: "boolean" },
   "include-templates": { type: "boolean" },
@@ -60,6 +71,7 @@ const OPTIONS = {
 const COMMAND_OPTIONS: Readonly<Record<string, readonly string[]>> = {
   regenerate: ["version", "kind", "resources", "manifest", "ledger", "help"],
   verify: ["source", "development-copy", "include-templates", "repository", "resources", "manifest", "ledger", "help"],
+  locations: ["manifest", "record", "help"],
 };
 
 /** The repository root, from this tool's own location. Used only by the development-copy diagnostic. */
@@ -151,6 +163,21 @@ async function execute(argv: readonly string[], io: Io): Promise<number> {
     });
     io.stdout(formatReport(report));
     return exitCodeOf(report);
+  }
+  if (command === "locations") {
+    const manifestPath = path.resolve(values.manifest ?? methodologyLocation.manifestPath);
+    const recordPath = path.resolve(values.record ?? path.join(path.dirname(manifestPath), LOCATION_RECORD_NAME));
+    const manifestText = await readTextIfPresent(manifestPath, "manifest");
+    if (manifestText === undefined) throw new ToolFailure("operational", "the manifest is missing");
+    const recordText = await readTextIfPresent(recordPath, "location record");
+    let description;
+    try {
+      description = describeLocations({ manifestText, recordText, accepted: RUNTIME_ACCEPTED });
+    } catch (error) {
+      throw new ToolFailure("operational", `the manifest or the location record is invalid: ${(error as Error).message}`);
+    }
+    io.stdout(description.text);
+    return description.accepted ? 0 : 1;
   }
   throw usageError(`unknown command: ${JSON.stringify(command)}`);
 }

@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { constants } from "node:fs";
-import { link, lstat, mkdir, open, readdir, unlink } from "node:fs/promises";
+import { link, lstat, mkdir, open, readdir, rename, unlink } from "node:fs/promises";
 import path from "node:path";
 import { isValidLogicalPath } from "@rdd-toolkit/methodology";
 
@@ -24,6 +24,14 @@ export interface EntryInfo {
   readonly size: number;
 }
 
+/** What {@link ProjectFileSystem.inspectMetadata} reports about an entry, without following links. */
+export interface EntryMetadata extends EntryInfo {
+  /** The POSIX permission bits (`mode & 0o7777`), including any set-user-ID, set-group-ID or sticky bit. */
+  readonly mode: number;
+  /** The number of hard links to the entry. */
+  readonly links: number;
+}
+
 /**
  * Proof that this port created a temporary file: its project-relative path and the device and
  * inode it had when created. Only records issued by the same port are accepted for publication
@@ -35,6 +43,58 @@ export interface TemporaryRecord {
   readonly inode: bigint;
 }
 
+/** A temporary file that was just written: its record and the permission bits the new file actually received. */
+export interface PreparedTemporary extends TemporaryRecord {
+  /** The POSIX permission bits (`mode & 0o7777`) of the new file, as the system created it (the file-creation mask can only remove bits). */
+  readonly mode: number;
+}
+
+/** The directory that holds the manifest, the temporary files and the coordination state. */
+export const UPDATE_LOCK_NAME = "update.lock";
+/** The project-relative path of the coordination state of a confirmed update. */
+export const UPDATE_LOCK_PATH = ".rdd/update.lock";
+
+/** The fixed content of the coordination state: its purpose and where to read more, with no time, process, user or host data. */
+const UPDATE_LOCK_CONTENT = new TextEncoder().encode(
+  'This file is the coordination state of a confirmed "rdd update" of this project.\nIt exists while an update is being applied, and may remain if one was stopped or could not remove it.\nRemove it yourself only if you are sure that no update is running for this project; see "rdd update --help".\n',
+);
+
+/**
+ * Proof that this port established the coordination state: the device and inode the lock had when
+ * it was published. Only the record this port holds is accepted for release.
+ */
+export interface CoordinationRecord {
+  readonly path: string;
+  readonly device: bigint;
+  readonly inode: bigint;
+}
+
+/**
+ * The end of {@link ProjectFileSystem.establishCoordination}. Whatever the status, the run may hold
+ * the coordination state (see {@link ProjectFileSystem.heldCoordination}) and must release it.
+ */
+export type CoordinationOutcome =
+  | { readonly status: "established" }
+  /** The exact name, or a name that differs only by letter case, already exists. Nothing of the run's own was left for the lock. */
+  | { readonly status: "present"; readonly name: string }
+  /** The coordination state could not be established; `code` is the operating-system error code. */
+  | { readonly status: "unavailable"; readonly code: string }
+  /** The signal was aborted before the state was published. */
+  | { readonly status: "interrupted" }
+  /** The state is published and held, but the temporary file it was made from could not be removed. */
+  | { readonly status: "temporary-not-removed"; readonly code: string }
+  /** The state is published and held, and a name differing only by letter case now exists beside it. */
+  | { readonly status: "variant"; readonly name: string };
+
+/** The end of {@link ProjectFileSystem.releaseCoordination}. */
+export type ReleaseOutcome =
+  | { readonly status: "released" }
+  /** Something other than the state this run published is at the name: it is left in place. */
+  | { readonly status: "changed" }
+  /** Nothing was at the name: someone removed it during the run. */
+  | { readonly status: "absent" }
+  | { readonly status: "failed"; readonly code: string };
+
 /**
  * Everything initialization does to the project's files goes through this port. It is bound to
  * one project root and accepts project-relative paths only, so every path it touches is inside
@@ -43,6 +103,11 @@ export interface TemporaryRecord {
 export interface ProjectFileSystem {
   /** `lstat` without following links. `undefined` when nothing exists at the path. Other failures throw with a `code`. */
   inspect(relativePath: string): Promise<EntryInfo | undefined>;
+  /**
+   * Like {@link inspect}, and also the POSIX permission bits and the link count (`lstat`, never
+   * following links). `undefined` when nothing exists at the path. Read-only.
+   */
+  inspectMetadata(relativePath: string): Promise<EntryMetadata | undefined>;
   /** The entry names directly inside a real directory (one non-recursive listing, names only). */
   listNames(relativePath: string): Promise<string[]>;
   /** At most `maxBytes` bytes from the start of a regular file, opened without following links. */
@@ -60,9 +125,12 @@ export interface ProjectFileSystem {
   /**
    * Writes `bytes` to a new, exclusively created temporary file inside the `.rdd` directory and
    * returns its ownership record. The file is registered as pending as soon as it exists, so a
-   * failed write still leaves it removable through {@link pendingTemporaries}.
+   * failed write still leaves it removable through {@link pendingTemporaries}. With `options.mode`
+   * (permission bits `0o000` to `0o777`) the same exclusive creation requests those bits; the
+   * file-creation mask can only remove bits, so the file is never broader than requested, and the
+   * bits it actually received are returned as `mode`.
    */
-  writeTemporary(bytes: Uint8Array): Promise<TemporaryRecord>;
+  writeTemporary(bytes: Uint8Array, options?: { readonly mode?: number }): Promise<PreparedTemporary>;
   /**
    * `intact` when the record's path still holds a regular file with the recorded device and
    * inode, `absent` when nothing is there, `changed` when something else is.
@@ -74,12 +142,39 @@ export interface ProjectFileSystem {
    */
   publish(record: TemporaryRecord, targetRelativePath: string): Promise<void>;
   /**
+   * Replaces the existing entry at `targetRelativePath` with the temporary file, atomically: the
+   * target name holds all of its previous content or all of the new content, never a mixture. The
+   * only operation of the port that replaces anything. Accepts only a temporary record of this
+   * port whose file is still the one created (`ESTALE` otherwise, replacing nothing), and only a
+   * valid logical target. The existing entry is not examined and a link at the target is replaced,
+   * never followed; a directory at the target fails. The record is dropped once the replacement
+   * has happened. Verifying the target before calling it is two operations, not a compare-and-swap.
+   */
+  replace(record: TemporaryRecord, targetRelativePath: string): Promise<void>;
+  /**
    * Removes a temporary file this port created and drops its record. Already absent counts as
    * removed. Throws `ESTALE`, removing nothing, when the path no longer holds the file created.
    */
   removeTemporary(record: TemporaryRecord): Promise<void>;
   /** Temporary files this port created and has not removed. */
   pendingTemporaries(): readonly TemporaryRecord[];
+  /**
+   * Establishes the coordination state of a confirmed update, `.rdd/update.lock`, without waiting
+   * and without ever replacing, removing or taking over anything. A fresh listing of `.rdd/` must
+   * show neither the exact name nor a name differing only by letter case. The state is made from
+   * a complete temporary file and published by a hard link; ownership is recorded the moment the
+   * publication is known. The optional signal is checked before the temporary file is written and
+   * before the link, never after it.
+   */
+  establishCoordination(options?: { readonly signal?: AbortSignal }): Promise<CoordinationOutcome>;
+  /** The coordination state this port published and has not released, or `undefined`. */
+  heldCoordination(): CoordinationRecord | undefined;
+  /**
+   * Releases the coordination state this port published: removes it only if it is still the file
+   * published (device and inode). Never touches a name that differs only by letter case. The
+   * record is dropped whatever the outcome, so the state is released at most once.
+   */
+  releaseCoordination(record: CoordinationRecord): Promise<ReleaseOutcome>;
 }
 
 function fault(code: string, message: string): Error {
@@ -118,6 +213,7 @@ export function isSafeReadSegment(segment: string): boolean {
 export function createProjectFileSystem(root: string): ProjectFileSystem {
   if (!path.isAbsolute(root)) throw new Error("the project root must be an absolute path");
   const registry = new Set<TemporaryRecord>();
+  let held: CoordinationRecord | undefined;
 
   /** Joins a project-relative path to the root. The path must be a valid logical path (or `""` when allowed). Used by every write operation. */
   const resolve = (relativePath: string, allowRoot = false): string => {
@@ -161,11 +257,74 @@ export function createProjectFileSystem(root: string): ProjectFileSystem {
     return record;
   };
 
+  const codeOf = (error: unknown): string => {
+    const code = (error as NodeJS.ErrnoException | undefined)?.code;
+    return typeof code === "string" && code !== "" ? code : "UNKNOWN";
+  };
+
+  /** Removes a temporary file of this port after checking that it is still the one created. Never throws: returns the error code, or `undefined` when removed. */
+  const dispose = async (record: TemporaryRecord): Promise<string | undefined> => {
+    try {
+      const state = await verify(record);
+      if (state === "changed") return "ESTALE";
+      if (state === "intact") await unlink(resolve(record.path));
+      registry.delete(record);
+      return undefined;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+        registry.delete(record);
+        return undefined;
+      }
+      return codeOf(error);
+    }
+  };
+
+  /** Writes a new exclusively created temporary file inside `.rdd`, registered as pending as soon as it exists. */
+  const writeNewTemporary = async (bytes: Uint8Array, mode: number | undefined): Promise<PreparedTemporary> => {
+    if (mode !== undefined && (!Number.isInteger(mode) || mode < 0 || mode > 0o777)) throw new RangeError("the requested permission bits must be an integer from 0 to 0o777");
+    const relative = `${TEMPORARY_DIRECTORY}/init-${randomBytes(8).toString("hex")}.tmp`;
+    const handle = await open(
+      resolve(relative),
+      constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW,
+      mode,
+    );
+    let record: PreparedTemporary;
+    try {
+      const stat = await handle.stat({ bigint: true });
+      record = Object.freeze({ path: relative, device: stat.dev, inode: stat.ino, mode: Number(stat.mode & 0o7777n) });
+      registry.add(record);
+      let written = 0;
+      while (written < bytes.length) {
+        const { bytesWritten } = await handle.write(bytes, written, bytes.length - written, written);
+        written += bytesWritten;
+      }
+    } finally {
+      await handle.close();
+    }
+    return record;
+  };
+
+  const lockNamesIn = async (): Promise<string[]> => {
+    const directory = resolve(TEMPORARY_DIRECTORY);
+    if (!(await lstat(directory)).isDirectory()) throw fault("ENOTDIR", "not a real directory");
+    return (await readdir(directory)).filter((name) => name.toLowerCase() === UPDATE_LOCK_NAME);
+  };
+
   return {
     async inspect(relativePath) {
       try {
         const stat = await lstat(resolveRead(relativePath, true));
         return { type: typeOf(stat), size: stat.size };
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+        throw error;
+      }
+    },
+
+    async inspectMetadata(relativePath) {
+      try {
+        const stat = await lstat(resolveRead(relativePath, true));
+        return { type: typeOf(stat), size: stat.size, mode: stat.mode & 0o7777, links: stat.nlink };
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
         throw error;
@@ -222,26 +381,8 @@ export function createProjectFileSystem(root: string): ProjectFileSystem {
       await mkdir(resolve(relativePath));
     },
 
-    async writeTemporary(bytes) {
-      const relative = `${TEMPORARY_DIRECTORY}/init-${randomBytes(8).toString("hex")}.tmp`;
-      const handle = await open(
-        resolve(relative),
-        constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW,
-      );
-      let record: TemporaryRecord;
-      try {
-        const stat = await handle.stat({ bigint: true });
-        record = Object.freeze({ path: relative, device: stat.dev, inode: stat.ino });
-        registry.add(record);
-        let written = 0;
-        while (written < bytes.length) {
-          const { bytesWritten } = await handle.write(bytes, written, bytes.length - written, written);
-          written += bytesWritten;
-        }
-      } finally {
-        await handle.close();
-      }
-      return record;
+    async writeTemporary(bytes, options) {
+      return writeNewTemporary(bytes, options?.mode);
     },
 
     async verifyTemporary(record) {
@@ -252,6 +393,14 @@ export function createProjectFileSystem(root: string): ProjectFileSystem {
       const known = owned(record);
       if ((await verify(known)) !== "intact") throw fault("ESTALE", "the temporary file is no longer the one this run created");
       await link(resolve(known.path), resolve(targetRelativePath));
+    },
+
+    async replace(record, targetRelativePath) {
+      const known = owned(record);
+      const target = resolve(targetRelativePath);
+      if ((await verify(known)) !== "intact") throw fault("ESTALE", "the temporary file is no longer the one this run created");
+      await rename(resolve(known.path), target);
+      registry.delete(known);
     },
 
     async removeTemporary(record) {
@@ -270,6 +419,88 @@ export function createProjectFileSystem(root: string): ProjectFileSystem {
 
     pendingTemporaries() {
       return [...registry];
+    },
+
+    async establishCoordination(options) {
+      const signal = options?.signal;
+      const aborted = (): boolean => signal?.aborted === true;
+      if (aborted()) return { status: "interrupted" };
+      // A0: a fresh listing of `.rdd/` must show no exact or case-only lock name.
+      try {
+        const found = await lockNamesIn();
+        if (found.length > 0) return { status: "present", name: `${TEMPORARY_DIRECTORY}/${found.includes(UPDATE_LOCK_NAME) ? UPDATE_LOCK_NAME : (found[0] ?? UPDATE_LOCK_NAME)}` };
+      } catch (error) {
+        return { status: "unavailable", code: codeOf(error) };
+      }
+      // A1: a complete temporary file with the fixed content, registered as pending as soon as it exists.
+      const before = new Set(registry);
+      let temporary: PreparedTemporary;
+      try {
+        temporary = await writeNewTemporary(UPDATE_LOCK_CONTENT, undefined);
+      } catch (error) {
+        for (const created of [...registry].filter((record) => !before.has(record))) await dispose(created);
+        return { status: "unavailable", code: codeOf(error) };
+      }
+      // A2: publish by a hard link that never replaces; ownership is recorded as soon as publication is known.
+      if (aborted()) {
+        await dispose(temporary);
+        return { status: "interrupted" };
+      }
+      try {
+        await link(resolve(temporary.path), resolve(UPDATE_LOCK_PATH));
+        held = Object.freeze({ path: UPDATE_LOCK_PATH, device: temporary.device, inode: temporary.inode });
+      } catch (error) {
+        const code = codeOf(error);
+        if (code === "EEXIST") {
+          await dispose(temporary);
+          return { status: "present", name: UPDATE_LOCK_PATH };
+        }
+        // The error does not say whether the link was made: the lock's identity decides.
+        let published: boolean;
+        try {
+          const stat = await lstat(resolve(UPDATE_LOCK_PATH), { bigint: true });
+          published = stat.isFile() && stat.dev === temporary.device && stat.ino === temporary.inode;
+        } catch {
+          published = false;
+        }
+        if (!published) {
+          await dispose(temporary);
+          return { status: "unavailable", code };
+        }
+        held = Object.freeze({ path: UPDATE_LOCK_PATH, device: temporary.device, inode: temporary.inode });
+      }
+      // A3: the temporary name is removed (no signal check between A2 and A3).
+      const leftover = await dispose(temporary);
+      if (leftover !== undefined) return { status: "temporary-not-removed", code: leftover };
+      // A3v: a case-only variant that appeared beside the exact name (a case-sensitive volume).
+      try {
+        const variant = (await lockNamesIn()).find((name) => name !== UPDATE_LOCK_NAME);
+        if (variant !== undefined) return { status: "variant", name: `${TEMPORARY_DIRECTORY}/${variant}` };
+      } catch (error) {
+        return { status: "unavailable", code: codeOf(error) };
+      }
+      return { status: "established" };
+    },
+
+    heldCoordination() {
+      return held;
+    },
+
+    async releaseCoordination(record) {
+      if (held === undefined || record !== held) throw new Error("not the coordination state of this run");
+      held = undefined;
+      try {
+        const stat = await lstat(resolve(record.path), { bigint: true });
+        if (!stat.isFile() || stat.dev !== record.device || stat.ino !== record.inode) return { status: "changed" };
+      } catch (error) {
+        return (error as NodeJS.ErrnoException).code === "ENOENT" ? { status: "absent" } : { status: "failed", code: codeOf(error) };
+      }
+      try {
+        await unlink(resolve(record.path));
+      } catch (error) {
+        return (error as NodeJS.ErrnoException).code === "ENOENT" ? { status: "absent" } : { status: "failed", code: codeOf(error) };
+      }
+      return { status: "released" };
     },
   };
 }

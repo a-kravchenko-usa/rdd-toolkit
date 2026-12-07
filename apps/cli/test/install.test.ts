@@ -3,6 +3,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, wr
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { binPath, cleanEnv, packageRoot, tempDir } from "./process-helpers.js";
+import { writeEarlierProject } from "./update-helpers.js";
 
 // Local installation verification (FR-014): pack the workspaces in the dependency chain, install
 // the tarballs offline into an isolated prefix, and run the installed executable. It asserts
@@ -257,6 +258,37 @@ describe("local installation (offline, isolated prefix)", () => {
     const refused = spawnSync(process.execPath, [installedScript, "--cwd", path.join(tmp, "agent-installed"), "agent", "claude-code"], { cwd: tmp, env, encoding: "utf8" });
     expect(refused.status).toBe(1);
     expect(refused.stderr).toBe("rdd: error: Claude Code is not available: not found on the search path\n");
+  });
+
+  it("previews and applies an update offline through the installed executable, identically to the repository build (Story 007)", async () => {
+    const [installedTarget, repositoryTarget, emptyBin] = [path.join(tmp, "update-installed"), path.join(tmp, "update-repository"), path.join(tmp, "empty-bin")];
+    mkdirSync(installedTarget, { recursive: true });
+    mkdirSync(repositoryTarget, { recursive: true });
+    await writeEarlierProject(installedTarget, { integrations: ["claude-code"] });
+    await writeEarlierProject(repositoryTarget, { integrations: ["claude-code"] });
+    const installedScript = path.join(prefix, "node_modules", "@rdd-toolkit", "cli", "bin", "rdd.js");
+    const env = { ...isolated, PATH: emptyBin };
+    const run = (script: string, target: string, args: string[]): ReturnType<typeof spawnSync> => spawnSync(process.execPath, [script, "--cwd", target, ...args], { cwd: tmp, env, encoding: "utf8" });
+    const same = (text: string, target: string): string => text.split(target).join("<root>");
+
+    const previewInstalled = run(installedScript, installedTarget, ["update"]);
+    const previewRepository = run(binPath, repositoryTarget, ["update"]);
+    expect(previewInstalled.status).toBe(0);
+    expect(previewInstalled.stderr).toBe("");
+    expect(same(String(previewInstalled.stdout), installedTarget)).toBe(same(String(previewRepository.stdout), repositoryTarget));
+    const identifier = /^Plan identifier: ([0-9a-f]{64})$/m.exec(String(previewInstalled.stdout))?.[1] ?? "";
+    expect(identifier).toMatch(/^[0-9a-f]{64}$/);
+
+    const installed = run(installedScript, installedTarget, ["update", "--confirm", identifier]);
+    const repository = run(binPath, repositoryTarget, ["update", "--confirm", identifier]);
+    expect(installed.status).toBe(0);
+    expect(repository.status).toBe(0);
+    expect(installed.stderr).toBe("");
+    expect(same(String(installed.stdout), installedTarget)).toBe(same(String(repository.stdout), repositoryTarget));
+    expect(readFileSync(path.join(installedTarget, ".rdd", "manifest.json")).equals(readFileSync(path.join(repositoryTarget, ".rdd", "manifest.json")))).toBe(true);
+    const again = run(installedScript, installedTarget, ["update"]);
+    expect(String(again.stdout)).toContain("Already up to date with methodology ");
+    expect(readdirSync(path.join(installedTarget, ".rdd"))).toEqual(["manifest.json"]);
   });
 
   it("cleans up and leaves the real global npm prefix untouched", () => {

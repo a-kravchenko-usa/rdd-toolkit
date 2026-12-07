@@ -96,8 +96,8 @@ describe("CLI boundary (guard)", () => {
     expect(Object.keys(pkg.dependencies ?? {})).not.toContain("@rdd-toolkit/sandbox");
   });
 
-  it("ships exactly the adopt, agent, agents, init and validate commands", () => {
-    expect(builtInCommands.map((c) => c.name).sort()).toEqual(["adopt", "agent", "agents", "init", "validate"]);
+  it("ships exactly the adopt, agent, agents, init, update and validate commands (Story 007, G-6)", () => {
+    expect(builtInCommands.map((c) => c.name).sort()).toEqual(["adopt", "agent", "agents", "init", "update", "validate"]);
   });
 
   it("reads no environment variable in the validate command files, and names no filesystem module, process or layout entry (Story 006, PD-6)", () => {
@@ -105,6 +105,18 @@ describe("CLI boundary (guard)", () => {
     expect(validate.map(({ file }) => path.basename(file)).sort()).toEqual(["validate-output.ts", "validate.ts"]);
     for (const { file, code } of validate) {
       expect(code, file).not.toMatch(/process\s*\.\s*env/);
+      expect(code, file).not.toMatch(/["'`/](knowledge|fundamental|ongoing|stories|fixes)["'`/]/i);
+      expect(code, file).not.toMatch(/\.rdd|manifest\.json/);
+    }
+  });
+
+  it("reads no environment variable in the update command files, passes no methodology location or accepted location sets, and names no filesystem module, process or layout entry (Story 007, G-6)", () => {
+    const update = sources().filter(({ file }) => /(^|[\\/])update(-output)?\.ts$/.test(file));
+    expect(update.map(({ file }) => path.basename(file)).sort()).toEqual(["update-output.ts", "update.ts"]);
+    for (const { file, code } of update) {
+      expect(code, file).not.toMatch(/process\s*\.\s*env/);
+      expect(code, file).not.toMatch(/\bacceptedLocationSets\b/);
+      expect(code, file).not.toMatch(/\bmethodology\s*:/);
       expect(code, file).not.toMatch(/["'`/](knowledge|fundamental|ongoing|stories|fixes)["'`/]/i);
       expect(code, file).not.toMatch(/\.rdd|manifest\.json/);
     }

@@ -24,7 +24,7 @@ describe("shipped executable (bin/rdd.js): built-in behavior", () => {
     expect(long.code).toBe(0);
     expect(long.stderr).toBe("");
     expect(long.stdout).toContain("Usage: rdd [options] <command> [command options]");
-    expect(long.stdout).toContain("agents    Show which supported AI agents are available\n  init      Initialize an RDD project in the working directory\n  validate  Validate the structure of the RDD project in the working directory");
+    expect(long.stdout).toContain("agents    Show which supported AI agents are available\n  init      Initialize an RDD project in the working directory\n  update    Update the project's methodology files to the bundled methodology\n  validate  Validate the structure of the RDD project in the working directory");
     expect(long.stdout).toContain("130  Interrupted (SIGINT)");
     expect(await cli(["-h"])).toEqual(long);
     expect(await cli([])).toEqual(long);

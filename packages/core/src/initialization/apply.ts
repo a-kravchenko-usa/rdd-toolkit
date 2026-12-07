@@ -21,9 +21,9 @@ export class ApplyFault extends Error {
 }
 
 /** Raised inside the apply loop when the request's signal was aborted before the commit point. */
-class Interrupted extends Error {}
+export class Interrupted extends Error {}
 
-const REASONS: Readonly<Record<string, string>> = {
+export const REASONS: Readonly<Record<string, string>> = {
   EACCES: "permission denied (EACCES)",
   ENOSPC: "no space left on device (ENOSPC)",
   EDQUOT: "disk quota exceeded (EDQUOT)",
@@ -33,7 +33,7 @@ const REASONS: Readonly<Record<string, string>> = {
 };
 
 /** The reason shown for an operating-system error, or `undefined` for something that is not one. */
-function describeError(error: unknown): string | undefined {
+export function describeError(error: unknown): string | undefined {
   const code = (error as NodeJS.ErrnoException | undefined)?.code;
   if (typeof code !== "string" || code === "") return undefined;
   return REASONS[code] ?? `cannot be created (${code})`;
@@ -44,7 +44,7 @@ function describeError(error: unknown): string | undefined {
  * is still a real directory (plan §1.5.1). This narrows, and cannot close, the window in which
  * a parent could be swapped (spec §7, situation 4). A failure is reported at `reportedPath`.
  */
-async function checkParents(fileSystem: ProjectFileSystem, relativePath: string, reportedPath = relativePath): Promise<void> {
+export async function checkParents(fileSystem: ProjectFileSystem, relativePath: string, reportedPath = relativePath): Promise<void> {
   const segments = relativePath.split("/").slice(0, -1);
   const ancestors = [""];
   for (let i = 1; i <= segments.length; i++) ancestors.push(segments.slice(0, i).join("/"));
@@ -54,14 +54,14 @@ async function checkParents(fileSystem: ProjectFileSystem, relativePath: string,
 }
 
 /** A temporary file lives directly in the manifest directory, so its parents are the root and that directory. */
-const TEMPORARY_PARENT_CHECK = `${MANIFEST_DIRECTORY}/temporary`;
+export const TEMPORARY_PARENT_CHECK = `${MANIFEST_DIRECTORY}/temporary`;
 
 /**
  * Removes the temporary files this run created, only through their ownership records and only
  * after the parent check. Anything that cannot be confirmed as this run's own is left in place
  * and reported. It never throws.
  */
-async function removePendingTemporaries(fileSystem: ProjectFileSystem): Promise<InitializationLeftover[]> {
+export async function removePendingTemporaries(fileSystem: ProjectFileSystem): Promise<InitializationLeftover[]> {
   const leftovers: InitializationLeftover[] = [];
   for (const record of fileSystem.pendingTemporaries()) {
     try {
@@ -82,7 +82,7 @@ async function removePendingTemporaries(fileSystem: ProjectFileSystem): Promise<
  * never holds a partial file and never replaces anything. The signal is checked before the
  * link; once the link has succeeded the file is published and nothing can undo it.
  */
-async function installFile(
+export async function installFile(
   fileSystem: ProjectFileSystem,
   relativePath: string,
   bytes: Uint8Array,

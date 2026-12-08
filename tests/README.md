@@ -15,6 +15,8 @@ Entry point for how this repository implements [`TEST_METHODOLOGY.md`](../TEST_M
 | `apps/<name>/test/`, `packages/<name>/test/` | Tests for that workspace |
 | `tests/reporter/` | The reporter workspace (`@rdd-toolkit/test-reporter`) and its tests. Private development infrastructure; it is not distributed and nothing depends on it. |
 | `tests/status/` | Generated execution records (see [Reporting](#automated-result-reporting)) |
+| `tests/fixtures/historical/` | Byte-exact captures of projects that the unchanged Toolkit initialized with methodology `2.0.0` (see [Migration verification](#migration-verification-story-v1009-existing-project-migration)). Test data; not distributed. |
+| `tools/migration-fixtures/` | Development tooling and synthetic fixtures for the real-agent verification of the migration (same section). Private; not distributed. |
 
 Reporter tests use isolated temporary fixtures (throwaway git repositories and workspaces under the OS temp directory). Tests must never use real project data or Clutchbook.
 
@@ -84,6 +86,22 @@ Followed in order for the final candidate; any failure, or any byte that must ch
 Acquisition (`dist/acquire.js`) is run by hand, separately, and its items are removed afterwards; it is never part of `npm test`, packing or any verification.
 
 **Limits you should know.** After SIGKILL, a power loss or a crash, `pack` cannot clean up: its staging area (`rdd-toolkit-pack-<date>-<pid>-<random>`) may remain, is never reused or removed by a later run, and is safe to delete by hand. A kill between the link and the report can leave a published file without a report, which must not be used as a candidate. `pack` detects a change to the published file only at its final check, so every later use must verify the SHA-256.
+
+## Migration verification (Story v1/009-existing-project-migration)
+
+**Historical projects.** `tests/fixtures/historical/<name>/` holds, in inert storage form, the project that `rdd init --agent claude-code` and `rdd init` produced with methodology `2.0.0` before this Story changed anything (see its `README.md`). Every use authenticates the project first (`apps/cli/test/historical-fixture.ts`): manifest, every recorded size and SHA-256, the resource-set identity against the version ledger, and the previous 11-byte pointer. They are the one source of "an earlier project" for update scenarios and the installed-package matrix.
+
+**Fixture tooling.** The private workspace `tools/migration-fixtures` (not distributed, nothing depends on it) is run as `node tools/migration-fixtures/dist/cli.js <command>`. Each command writes only to its explicit output or project argument, never inside the repository, and reads no version-control data, environment or clock:
+
+| Command | What it does |
+|---|---|
+| `materialize <fixture> --out <dir> [--variant <v>] [--historical <dir>]` | Writes a synthetic fixture (`service-a`, a TypeScript/Node service; `cli-b`, a Python command-line tool) or one variant into an empty directory outside the repository. Variants that overlay a stored historical project need `--historical tests/fixtures/historical`. |
+| `install-development-copy <project> --from <root>` | Overlays the development copy's rules and Skills onto a project (rehearsal only; the result is never evidence for a criterion that depends on the manifest or a Toolkit command). Refuses a link on the way. |
+| `snapshot <dir> --out <file>`, `compare <a> <b> [--allow <glob>…]` | Types, modes, sizes, digests and link targets; differences are added, removed or changed paths. |
+| `scan-canaries <fixture> --project <dir> [--transcript <file>…]` | Finds canary values outside their original file and, by provenance class, in transcripts (class K nowhere; class T only in the tool result that read its source). Reports identities and locations, never values. A transcript in an unrecognized format is reported as not checked. |
+| `check-records <project>` | Checks Story 000's records against the Skill's fixed templates (closed vocabularies, unique identities, inventory counts, promoted claims traced to verified or confirmed claims, closure conditions). |
+
+**Real-agent verification** (class F) is dedicated real-world validation: it runs only on the Product Owner's explicit authorization, outside the automatic suites. Transcripts and raw snapshots stay outside the repository; only sanitized excerpts (canary and personal values replaced by their identifiers, home and user paths by placeholders) enter tracked evidence. Tests of the migration Skill and of the record format read the development copy only from an explicit root named in `RDD_DEVELOPMENT_COPY_ROOT`, and read the distributed copy through Core once methodology `2.1.0` distributes the Skill.
 
 ## Automated result reporting
 

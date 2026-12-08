@@ -11,6 +11,10 @@ const ACCEPTED: Readonly<Record<string, string>> = {
   // Methodology 2.0.0: the Knowledge layout of DEVELOPMENT_METHODOLOGY.md section 1, approved with
   // the plan of Story 006 on 2026-12-06 (existence and types only; optional fix workspaces).
   "2.0.0": "ac41292ae30d88941de5d90513ba51f23e1c2e31a7c343fd2c55d5aebcb984c1",
+  // Methodology 2.1.0: the same Knowledge layout as 2.0.0 (existence and types only; Story 000 and its
+  // hidden lock need no rule), approved with the plan of Story 009 on 2026-12-07 (the identity differs
+  // from 2.0.0 only because it includes the methodology version).
+  "2.1.0": "b75e0199b194baf636b9488385baff255fb8e78a0c85ecc721f37b1a13536b95",
 };
 
 describe("the accepted structural rule sets (permanent anchor, development-time only)", () => {

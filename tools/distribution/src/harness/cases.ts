@@ -1,5 +1,6 @@
 import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { materializeHistorical } from "./historical.js";
 import { diffTrees, normalizeRoot, observe, sha256, treeOf } from "./util.js";
 import type { Observation } from "./util.js";
 
@@ -24,6 +25,8 @@ export interface CaseContext {
   writeStub(): void;
   /** Turns an initialized project into an earlier one: every recorded file gains a marker and the manifest records `1.0.0`. */
   makeEarlier(): void;
+  /** Writes an authenticated historical project (a stored capture of the Toolkit 0.0.0 with methodology 2.0.0) into the project. */
+  historical(name: "methodology-2.0.0-claude-code-project" | "methodology-2.0.0-project"): void;
   /** Removes the project's `.rdd` folder. */
   removeManifest(): void;
   /** Takes the baseline for the unchanged-project and unchanged-home checks. Called after setup. */
@@ -106,6 +109,20 @@ export const CASES: readonly CaseDef[] = [
       c.run(["update"]);
     },
   },
+  {
+    id: "update-from-2-0-0",
+    group: "update",
+    command: "update",
+    exits: [0, 0, 0],
+    run: (c) => {
+      c.historical("methodology-2.0.0-claude-code-project");
+      c.mark();
+      const preview = c.run(["update"]);
+      const identifier = /^Plan identifier: ([0-9a-f]{64})$/m.exec(preview.stdout)?.[1] ?? "no-plan-identifier";
+      c.run(["update", "--confirm", identifier]);
+      c.run(["update"]);
+    },
+  },
   { id: "agents-none", group: "agents", command: "agents", exits: [0], run: (c) => void c.run(["agents"], { path: "empty" }) },
   { id: "agents-stub", group: "agents", command: "agents", exits: [0], run: (c) => { c.writeStub(); c.run(["agents"], { path: "stub" }); } },
   { id: "agent-unavailable", group: "agent", command: "agent", exits: [0, 1], run: (c) => { c.init(CLAUDE); c.run(["agent", "claude-code"], { path: "empty" }); } },
@@ -140,6 +157,7 @@ export function runCase(definition: CaseDef, subject: Subject, workRoot: string)
       chmodSync(stub, 0o755);
     },
     makeEarlier: () => writeEarlier(project),
+    historical: (name) => materializeHistorical(name, name === "methodology-2.0.0-claude-code-project" ? ["claude-code"] : [], project),
     removeManifest: () => rmSync(path.join(project, ".rdd"), { recursive: true, force: true }),
     mark: () => {
       baseline = { project: treeOf(project), home: treeOf(home) };

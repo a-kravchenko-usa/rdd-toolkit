@@ -34,6 +34,8 @@ describe("every command and option through the installed executable equals the r
     for (const observation of mine.observations) {
       expect(observation.stdout + observation.stderr).not.toContain("\u001b[");
       expect(observation.stdout + observation.stderr).not.toContain(checkoutDir);
+      // Publishing the preparation procedure changes no output: no command mentions it, the preparation record or the migration Story (Story 009, FR-038); the migration Skill appears only as the ordinary Skill file that `init` and `update` list.
+      expect(observation.stdout + observation.stderr).not.toMatch(/preparing-an-existing-project|rdd-preparation|RECORD\.md|000-migration/);
     }
   });
 
@@ -169,10 +171,10 @@ describe("the installed methodology and Core, with no home directory and no netw
     identity: string;
   };
 
-  it("lists and reads all 16 resources, each verified, from the installed copy (a path with a space and non-ASCII characters)", () => {
+  it("lists and reads all 17 resources, each verified, from the installed copy (a path with a space and non-ASCII characters)", () => {
     expect(run.exit, run.stderr).toBe(0);
-    expect(parsed.version).toBe("2.0.0");
-    expect(parsed.resources).toHaveLength(16);
+    expect(parsed.version).toBe("2.1.0");
+    expect(parsed.resources).toHaveLength(17);
     for (const resource of parsed.resources) expect(resource.read, resource.path).toBe(resource.sha256);
     const installedRoot = realpathOf(fixtures.global.packageDirectory);
     expect(realpathOf(parsed.location.resourceRoot).startsWith(path.join(installedRoot, "lib", "methodology"))).toBe(true);
@@ -182,7 +184,7 @@ describe("the installed methodology and Core, with no home directory and no netw
   it("serves bytes equal to the repository's distributed copy, and the recorded resource-set identity", () => {
     const manifest = JSON.parse(readFileSync(path.join(checkoutDir, "packages", "methodology", "manifest.json"), "utf8")) as { resources: { path: string; sha256: string }[] };
     expect(parsed.resources.map((resource) => [resource.path, resource.sha256])).toEqual(manifest.resources.map((resource) => [resource.path, resource.sha256]));
-    expect(parsed.identity).toBe("95b0d7290ce41cc82877d054d3af2f9347ef968d2ab58751ea67c25b3f1e2d46");
+    expect(parsed.identity).toBe("6b9aa108941feb3f51e38a75a76db63262362f8d53e2875e6a5e9077a99d3598");
     for (const resource of parsed.resources) expect(sha256(Buffer.from(resource.base64, "base64"))).toBe(resource.sha256);
   });
 
@@ -246,3 +248,33 @@ function spawnRdd(args: string[], cwd: string, env: NodeJS.ProcessEnv): { proces
   const child = spawn(process.execPath, args, { cwd, env, stdio: "ignore" });
   return { process: child, exited: new Promise((resolve) => child.on("close", (code) => resolve(code))) };
 }
+
+describe("SC-005 (Story 009): the installed package updates the authenticated historical 2.0.0 project exactly as the repository build does", () => {
+  const definition = CASES.find((candidate) => candidate.id === "update-from-2-0-0") as CaseDef;
+
+  it("is a case of the matrix, run in its own directory from the authenticated stored capture", () => {
+    expect(definition).toBeDefined();
+    expect(definition.command).toBe("update");
+    expect([...definition.exits]).toEqual([0, 0, 0]);
+  });
+
+  it("previews, applies the same plan and then reports up to date; both subjects agree byte for byte, including the resulting project", () => {
+    const mine = runCase(definition, installed, path.join(work, "sc005"));
+    const reference = runCase(definition, repository, path.join(work, "sc005"));
+    expect(compareResults(mine, reference)).toEqual([]);
+    const [preview, applied, again] = mine.observations;
+    expect(preview?.stdout.split("\n")[1]).toBe("Methodology: project 2.0.0, bundled 2.1.0");
+    expect(preview?.stdout).toMatch(/^ {2}CLAUDE\.md +template \(claude-code, adapter file\) +replace +unmodified since it was recorded; the bundled file differs;/m);
+    expect(preview?.stdout).toMatch(/^ {2}\.claude\/skills\/rdd-migrate\/SKILL\.md +skill \(claude-code\) +create +nothing exists at this path$/m);
+    expect(preview?.stdout).toContain("Counts: 3 replace, 1 create, 14 current, 0 keep, 0 leave, 0 retire, 0 conflict, 1 directories to create");
+    expect(applied?.stdout).toMatch(/^Updated: methodology 2\.0\.0 to 2\.1\.0: 3 replaced, 1 created, 14 current, 0 kept, 0 not managed\.$/m);
+    expect(again?.stdout.endsWith("Already up to date with methodology 2.1.0. Nothing was changed.\n")).toBe(true);
+    expect(mine.project["CLAUDE.md"]).toContain(sha256(Buffer.from("@AGENTS.md\n@DEVELOPMENT_METHODOLOGY.md\n@PRODUCT_METHODOLOGY.md\n@TEST_METHODOLOGY.md\n")));
+  });
+
+  it("serves the unchanged command registry and help (the same six commands, no mention of the procedure)", () => {
+    const help = runCase(CASES.find((candidate) => candidate.id === "help") as CaseDef, installed, path.join(work, "sc005-help")).observations[0];
+    const listed = (help?.stdout ?? "").split("\n").filter((line) => /^ {2}[a-z]+ {2,}\S/.test(line)).map((line) => line.trim().split(/\s+/)[0]);
+    expect(listed).toEqual(["adopt", "agent", "agents", "init", "update", "validate"]);
+  });
+});

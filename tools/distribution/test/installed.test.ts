@@ -56,7 +56,7 @@ describe("the tarball alone installs: offline, an empty cache, an unreachable re
 
   it("needed no cache, no registry and no build: the cache folder was empty before the install", () => {
     expect(existsSync(path.join(install.root, "home", ".npm"))).toBe(true);
-    expect(readdirSync(installation.packageDirectory).sort()).toEqual(["LICENSE", "PLATFORMS.md", "bin", "dist", "lib", "package.json"]);
+    expect(readdirSync(installation.packageDirectory).sort()).toEqual(["LICENSE", "PLATFORMS.md", "bin", "dist", "docs", "lib", "package.json"]);
   });
 });
 
@@ -180,6 +180,26 @@ describe("the real environment is untouched, and a failed check still cleans up 
     expect(readdirSync(environment.root).sort()).toEqual(["home", "plain project", "rdd-toolkit-0.0.0.tgz"]);
     expect(installation.mode).toBe("project-local");
   });
+});
+
+describe("the packaged preparation procedure (Story 009, FR-038, AC-048)", () => {
+  const canonical = readFileSync(path.join(checkoutDir, "docs", "preparing-an-existing-project.md"));
+  const modes: Array<[string, () => { installation: { packageDirectory: string } }]> = [
+    ["a global-style installation", () => privateGlobal()],
+    ["a project-local installation", () => privateLocal()],
+  ];
+
+  for (const [label, install] of modes) {
+    it(`is present in ${label}, byte-identical to the canonical repository source, and readable with no project and no Skill installed`, () => {
+      const { installation } = install();
+      const packed = path.join(installation.packageDirectory, "docs", "preparing-an-existing-project.md");
+      expect(existsSync(packed)).toBe(true);
+      expect(readFileSync(packed).equals(canonical)).toBe(true);
+      // Nothing but the file itself is needed to read it: no project, no manifest, no methodology folder around it.
+      expect(readdirSync(path.join(installation.packageDirectory, "docs"))).toEqual(["preparing-an-existing-project.md"]);
+      expect(readFileSync(packed, "utf8")).toMatch(/^# Preparing an existing project for RDD/);
+    });
+  }
 });
 
 beforeAll(() => {

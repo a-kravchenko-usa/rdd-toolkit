@@ -13,6 +13,7 @@
     "packages/*",
     "tests/reporter",
     "tools/methodology",
+    "tools/migration-fixtures",
     "tools/distribution"
   ],
   "scripts": {

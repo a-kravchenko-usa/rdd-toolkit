@@ -175,7 +175,7 @@ describe("the development copy is never read by runtime code or tests (AC-005)",
       // things to install, the skills folder and the pointer's content. Exactly these two declarations are
       // allowed, in this one file; every other mention anywhere stays forbidden.
       if (path.relative(repositoryRoot, file) === path.join("packages", "agents", "src", "claude-code.ts")) {
-        for (const declaration of ['const SKILLS_ROOT = ".claude/skills";', 'const POINTER = "@AGENTS.md\\n";']) {
+        for (const declaration of ['const SKILLS_ROOT = ".claude/skills";', 'const POINTER = "@AGENTS.md\\n@DEVELOPMENT_METHODOLOGY.md\\n@PRODUCT_METHODOLOGY.md\\n@TEST_METHODOLOGY.md\\n";']) {
           expect(code, `${declaration} is declared once`).toContain(declaration);
           expect(code.split(declaration).length, declaration).toBe(2);
           code = code.replace(declaration, "");

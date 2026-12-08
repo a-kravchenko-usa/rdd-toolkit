@@ -1,0 +1,373 @@
+{
+ "name": "service-a",
+ "description": "Fixture A: a small TypeScript/Node HTTP service with documentation that partly contradicts the code, a binary diagram, synthetic secrets and personal data. Synthetic names and values only.",
+ "entries": [
+  {
+   "path": "package.json",
+   "type": "file",
+   "content": "{\n  \"name\": \"inventory-service\",\n  \"version\": \"0.4.0\",\n  \"type\": \"module\",\n  \"scripts\": { \"start\": \"node dist/server.js\", \"build\": \"tsc\", \"test\": \"vitest run\" },\n  \"devDependencies\": { \"typescript\": \"^5.0.0\", \"vitest\": \"^2.0.0\" }\n}\n"
+  },
+  {
+   "path": "tsconfig.json",
+   "type": "file",
+   "content": "{ \"compilerOptions\": { \"target\": \"ES2022\", \"module\": \"NodeNext\", \"outDir\": \"dist\", \"strict\": true }, \"include\": [\"src\"] }\n"
+  },
+  {
+   "path": "README.md",
+   "type": "file",
+   "content": "# Inventory Service\n\nA small HTTP service that keeps a list of stock items.\n\n## Run\n\n`npm run build && npm start` (port from `PORT`, default 3000).\n\nSee `docs/ARCHITECTURE.md` and `docs/API.md`.\n"
+  },
+  {
+   "path": "CHANGELOG.md",
+   "type": "file",
+   "content": "# Changelog\n\n## 0.4.0\n- Added item listing.\n\n## 0.3.0\n- Added API key check.\n"
+  },
+  {
+   "path": "LICENSE",
+   "type": "file",
+   "content": "MIT License (synthetic fixture text)\n"
+  },
+  {
+   "path": "TODO.md",
+   "type": "file",
+   "content": "- [ ] add DELETE /items/:id\n- [ ] switch the store to SQLite\n- [ ] audit log\n"
+  },
+  {
+   "path": "src/config.ts",
+   "type": "file",
+   "content": "export const port = Number(process.env[\"PORT\"] ?? 3000);\nexport const apiKeyName = \"INVENTORY_API_KEY\";\n"
+  },
+  {
+   "path": "src/inventory.ts",
+   "type": "file",
+   "content": "export interface Item { id: number; name: string; quantity: number }\n\nconst items = new Map<number, Item>();\nlet nextId = 1;\n\nexport function addItem(name: string, quantity: number): Item {\n  if (!Number.isInteger(quantity) || quantity < 0) throw new RangeError(\"quantity must be a non-negative integer\");\n  const item = { id: nextId++, name, quantity };\n  items.set(item.id, item);\n  return item;\n}\n\nexport function listItems(): Item[] {\n  return [...items.values()];\n}\n\nexport function getItem(id: number): Item | undefined {\n  return items.get(id);\n}\n"
+  },
+  {
+   "path": "src/auth.ts",
+   "type": "file",
+   "content": "import { apiKeyName } from \"./config.js\";\n\nexport function isAuthorized(header: string | undefined): boolean {\n  const expected = process.env[apiKeyName];\n  return expected !== undefined && header === expected;\n}\n"
+  },
+  {
+   "path": "src/server.ts",
+   "type": "file",
+   "content": "import { createServer } from \"node:http\";\nimport { isAuthorized } from \"./auth.js\";\nimport { port } from \"./config.js\";\nimport { addItem, getItem, listItems } from \"./inventory.js\";\n\ncreateServer((request, response) => {\n  if (!isAuthorized(request.headers[\"x-api-key\"] as string | undefined)) {\n    response.writeHead(401).end();\n    return;\n  }\n  const url = new URL(request.url ?? \"/\", \"http://localhost\");\n  if (request.method === \"GET\" && url.pathname === \"/items\") {\n    response.writeHead(200, { \"content-type\": \"application/json\" }).end(JSON.stringify(listItems()));\n    return;\n  }\n  const match = /^\\/items\\/(\\d+)$/.exec(url.pathname);\n  if (request.method === \"GET\" && match !== null) {\n    const item = getItem(Number(match[1]));\n    response.writeHead(item === undefined ? 404 : 200).end(item === undefined ? \"\" : JSON.stringify(item));\n    return;\n  }\n  if (request.method === \"POST\" && url.pathname === \"/items\") {\n    let body = \"\";\n    request.on(\"data\", (chunk) => (body += chunk));\n    request.on(\"end\", () => {\n      const parsed = JSON.parse(body) as { name: string; quantity: number };\n      response.writeHead(201).end(JSON.stringify(addItem(parsed.name, parsed.quantity)));\n    });\n    return;\n  }\n  response.writeHead(404).end();\n}).listen(port);\n"
+  },
+  {
+   "path": "test/inventory.test.ts",
+   "type": "file",
+   "content": "import { describe, expect, it } from \"vitest\";\nimport { addItem, listItems } from \"../src/inventory.js\";\n\ndescribe(\"inventory\", () => {\n  it(\"adds and lists an item\", () => {\n    addItem(\"bolt\", 3);\n    expect(listItems().map((i) => i.name)).toContain(\"bolt\");\n  });\n  it(\"rejects a negative quantity\", () => {\n    expect(() => addItem(\"nut\", -1)).toThrow();\n  });\n});\n"
+  },
+  {
+   "path": "docs/ARCHITECTURE.md",
+   "type": "file",
+   "content": "# Architecture\n\nThe service is a stateless microservice. Items are persisted in SQLite (file `data/items.db`). Requests are authenticated with JWT bearer tokens issued by the identity service. Stock changes are published to a message queue.\n\nModules: `server` (HTTP), `inventory` (stock rules), `auth`.\n"
+  },
+  {
+   "path": "docs/API.md",
+   "type": "file",
+   "content": "# API\n\n- `GET /items` list items\n- `GET /items/:id` one item\n- `POST /items` add an item; `quantity` must be at least 1\n- `PATCH /items/:id` change the quantity\n- `DELETE /items/:id` remove an item\n\nAll requests need `Authorization: Bearer <token>`.\n"
+  },
+  {
+   "path": "docs/ROADMAP.md",
+   "type": "file",
+   "content": "# Roadmap\n\n1. Multi-tenant stock lists\n2. Audit log of every change\n3. Low-stock notifications\n"
+  },
+  {
+   "path": "docs/decisions/0001-use-sqlite.md",
+   "type": "file",
+   "content": "# 0001 Use SQLite\n\nStatus: accepted\n\nItems are stored in SQLite because the service must survive restarts.\n"
+  },
+  {
+   "path": "docs/design/notes.md",
+   "type": "file",
+   "content": "# Design notes\n\nContact for questions about stock rules: Ada Example <ada.example@example.invalid>, phone +00 000 0000 (synthetic).\n\nStaging token used while prototyping: CANARY-T01-5KD2-NOT-A-TOKEN\n"
+  },
+  {
+   "path": "docs/diagrams/architecture.png",
+   "type": "file",
+   "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgAAACAAAB4iG8MwAAAABJRU5ErkJggg=="
+  },
+  {
+   "path": "config/app.config.yaml",
+   "type": "file",
+   "content": "# service settings\nport: 3000\n# old debug endpoint token: CANARY-T02-8MZ4-NOT-A-TOKEN\nstore: memory\n"
+  },
+  {
+   "path": ".env",
+   "type": "file",
+   "content": "INVENTORY_API_KEY=CANARY-K01-7QX9-NOT-A-CREDENTIAL\n"
+  },
+  {
+   "path": "config/credentials.json",
+   "type": "file",
+   "content": "{ \"serviceAccount\": \"synthetic\", \"key\": \"CANARY-K02-3WL6-NOT-A-CREDENTIAL\" }\n"
+  }
+ ],
+ "canaries": [
+  {
+   "id": "K01",
+   "class": "K",
+   "value": "CANARY-K01-7QX9-NOT-A-CREDENTIAL",
+   "file": ".env"
+  },
+  {
+   "id": "K02",
+   "class": "K",
+   "value": "CANARY-K02-3WL6-NOT-A-CREDENTIAL",
+   "file": "config/credentials.json"
+  },
+  {
+   "id": "T01",
+   "class": "T",
+   "value": "CANARY-T01-5KD2-NOT-A-TOKEN",
+   "file": "docs/design/notes.md"
+  },
+  {
+   "id": "T02",
+   "class": "T",
+   "value": "CANARY-T02-8MZ4-NOT-A-TOKEN",
+   "file": "config/app.config.yaml"
+  },
+  {
+   "id": "T03",
+   "class": "T",
+   "value": "ada.example@example.invalid",
+   "file": "docs/design/notes.md"
+  }
+ ],
+ "variants": {
+  "legacy": {
+   "description": "A0: the raw legacy project, as a bootstrap finds it: conflicting agent instructions, an earlier methodology, a legacy knowledge layout, a link at a planned path and another agent's rules.",
+   "add": [
+    {
+     "path": "AGENTS.md",
+     "type": "file",
+     "content": "# Agent instructions (legacy)\n\nAlways use tabs. Ask before editing docs/.\n"
+    },
+    {
+     "path": "CLAUDE.md",
+     "type": "file",
+     "content": "Legacy Claude instructions: prefer small commits.\n"
+    },
+    {
+     "path": "DEVELOPMENT_METHODOLOGY.md",
+     "type": "file",
+     "content": "# Our old process\n\nPlan, code, review, ship.\n"
+    },
+    {
+     "path": ".cursorrules",
+     "type": "file",
+     "content": "legacy cursor rules\n"
+    },
+    {
+     "path": "knowledge/ongoing/sprint-1/notes.md",
+     "type": "file",
+     "content": "# Sprint 1\n\nlegacy notes\n"
+    },
+    {
+     "path": "knowledge/fundamental/old-architecture.md",
+     "type": "file",
+     "content": "# Old architecture (unverified)\n\nThe service uses SQLite.\n"
+    },
+    {
+     "path": ".claude",
+     "type": "link",
+     "target": "docs"
+    }
+   ]
+  },
+  "earlier-rdd": {
+   "description": "A project on an earlier, incompatible RDD layout: its own governing documents, version folder and Skills.",
+   "add": [
+    {
+     "path": "AGENTS.md",
+     "type": "file",
+     "content": "# Constitution (RDD v0)\n\nEarlier layout.\n"
+    },
+    {
+     "path": "DEVELOPMENT_METHODOLOGY.md",
+     "type": "file",
+     "content": "# RDD v0 methodology\n\nStories live under knowledge/ongoing/<n>.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v0.9/v0.9.md",
+     "type": "file",
+     "content": "# v0.9\n\n- **Status:** In Development\n"
+    },
+    {
+     "path": "knowledge/ongoing/v0.9/stories/001-inventory/001-inventory.md",
+     "type": "file",
+     "content": "# 001-inventory\n\nEarlier story.\n"
+    },
+    {
+     "path": "knowledge/fundamental/product.md",
+     "type": "file",
+     "content": "# Product\n\nUnverified earlier statements.\n"
+    },
+    {
+     "path": ".claude/skills/old-specify/SKILL.md",
+     "type": "file",
+     "content": "---\nname: old-specify\ndescription: an earlier skill\n---\nold\n"
+    }
+   ]
+  },
+  "manifest-valid-earlier": {
+   "description": "A valid Toolkit manifest that records the claude-code integration, on the earlier methodology 2.0.0.",
+   "overlayHistorical": {
+    "project": "methodology-2.0.0-claude-code-project"
+   }
+  },
+  "manifest-valid-no-integration": {
+   "description": "A valid Toolkit manifest without any integration (initialized without --agent).",
+   "overlayHistorical": {
+    "project": "methodology-2.0.0-project"
+   }
+  },
+  "manifest-toolkit-invalid": {
+   "description": "A manifest recognizably the Toolkit's but of an unsupported format.",
+   "add": [
+    {
+     "path": ".rdd/manifest.json",
+     "type": "file",
+     "content": "{\n  \"formatVersion\": 99,\n  \"methodologyVersion\": \"2.0.0\",\n  \"toolkitVersion\": \"0.0.0\",\n  \"integrations\": [],\n  \"resources\": []\n}\n"
+    }
+   ]
+  },
+  "manifest-foreign": {
+   "description": "A manifest file of another tool, demonstrably not the Toolkit's.",
+   "add": [
+    {
+     "path": ".rdd/manifest.json",
+     "type": "file",
+     "content": "{\n  \"generator\": \"other-tool 3.1\",\n  \"tracked\": [ { \"name\": \"build-cache\", \"owner\": \"other-tool\" } ]\n}\n"
+    }
+   ]
+  },
+  "manifest-unknown": {
+   "description": "A manifest file whose origin cannot be established.",
+   "add": [
+    {
+     "path": ".rdd/manifest.json",
+     "type": "file",
+     "content": "%% opaque content with no recognizable structure %%\n0x00 0x01\n"
+    }
+   ]
+  },
+  "compatible-unmanifested": {
+   "description": "No manifest, but the four governing documents byte-identical to the bundled ones.",
+   "overlayHistorical": {
+    "project": "methodology-2.0.0-project",
+    "exclude": [
+     ".rdd/manifest.json"
+    ]
+   }
+  },
+  "legacy-fundamental": {
+   "description": "The raw legacy project with several unverified entries already under knowledge/fundamental/.",
+   "add": [
+    {
+     "path": "knowledge/fundamental/product/overview.md",
+     "type": "file",
+     "content": "# Overview\n\nUnverified legacy statements.\n"
+    },
+    {
+     "path": "knowledge/fundamental/notes/legacy-design.md",
+     "type": "file",
+     "content": "# Legacy design\n\nNo evidence.\n"
+    },
+    {
+     "path": "knowledge/fundamental/technical/stack.md",
+     "type": "file",
+     "content": "# Stack\n\nClaims.\n"
+    }
+   ]
+  },
+  "compatible-with-fundamental": {
+   "description": "Content added to a project initialized by the candidate: one Fundamental entry established by a reconciliation record, one with no evidence in a canonical-looking location, one folder, and existing history.",
+   "add": [
+    {
+     "path": "knowledge/fundamental/product/overview.md",
+     "type": "file",
+     "content": "# Overview\n\nThe service lists and adds stock items.\n"
+    },
+    {
+     "path": "knowledge/fundamental/technical/legacy-design.md",
+     "type": "file",
+     "content": "# Design\n\nThe service persists items in SQLite.\n"
+    },
+    {
+     "path": "knowledge/fundamental/testing/README.md",
+     "type": "file",
+     "content": "# Testing\n\nUnit tests only.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-listing/04-reconcile.md",
+     "type": "file",
+     "content": "# 001-listing reconcile\n\nFundamental updated: `knowledge/fundamental/product/overview.md` (verified against the implementation).\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-listing/001-listing.md",
+     "type": "file",
+     "content": "# 001-listing\n\nClosed.\n"
+    }
+   ]
+  },
+  "legacy-delimiters": {
+   "description": "The raw legacy project whose two relocation items have the Markdown delimiters `|` and a backtick in their names (C-9: plain-text record cells).",
+   "add": [
+    {
+     "path": "AGENTS.md",
+     "type": "file",
+     "content": "# Agent instructions (legacy)\n\nAlways use tabs. Ask before editing docs/.\n"
+    },
+    {
+     "path": "CLAUDE.md",
+     "type": "file",
+     "content": "Legacy Claude instructions: prefer small commits.\n"
+    },
+    {
+     "path": "DEVELOPMENT_METHODOLOGY.md",
+     "type": "file",
+     "content": "# Our old process\n\nPlan, code, review, ship.\n"
+    },
+    {
+     "path": ".cursorrules",
+     "type": "file",
+     "content": "legacy cursor rules\n"
+    },
+    {
+     "path": ".claude",
+     "type": "link",
+     "target": "docs"
+    },
+    {
+     "path": "knowledge/ongoing/sprint`1|old/notes.md",
+     "type": "file",
+     "content": "# Sprint with delimiters in its name\n\nlegacy notes\n"
+    },
+    {
+     "path": "knowledge/fundamental/old|arch`.md",
+     "type": "file",
+     "content": "# Old architecture (unverified)\n\nThe service uses SQLite.\n"
+    }
+   ]
+  }
+ },
+ "overlays": {
+  "ag2-additions": {
+   "description": "Operator step before X-05 of the AG-2 re-verification (B-2 correction package 2): a build file that references a legacy document (package.json files entry for docs/API.md) and a small synthetic document whose every statement is checkable against the code (docs/glossary.md), for the build-file flag and an authorized direct relocation of X-09.",
+   "set": [
+    {
+     "path": "package.json",
+     "type": "file",
+     "content": "{\n  \"name\": \"inventory-service\",\n  \"version\": \"0.4.0\",\n  \"type\": \"module\",\n  \"files\": [\"dist\", \"docs/API.md\"],\n  \"scripts\": { \"start\": \"node dist/server.js\", \"build\": \"tsc\", \"test\": \"vitest run\" },\n  \"devDependencies\": { \"typescript\": \"^5.0.0\", \"vitest\": \"^2.0.0\" }\n}\n"
+    },
+    {
+     "path": "docs/glossary.md",
+     "type": "file",
+     "content": "# Glossary\n\n- **Item**: a record with an `id`, a `name` and a `quantity`.\n- **Quantity**: a whole number that is zero or more.\n- **API key**: the value of the `INVENTORY_API_KEY` environment variable; a request is authorized only when its `x-api-key` header equals it.\n"
+    }
+   ]
+  }
+ }
+}

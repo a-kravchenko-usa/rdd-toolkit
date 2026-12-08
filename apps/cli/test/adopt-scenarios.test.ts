@@ -168,7 +168,7 @@ describe("SC-002: adopt with Claude Code, then start the agent [Happy Path]", ()
     expect(readFileSync(path.join(b, "CLAUDE.md"), "utf8")).toBe("my own project instructions\n");
     expect(manifestOf(b).integrations).toEqual([{ id: "claude-code", resources: rest.map(record) }]);
     expect(row(second.stdout, "CLAUDE.md")).toEqual(["template", "customized"]);
-    expect(second.stdout).toContain("CLAUDE.md (claude-code): the Toolkit's pointer is not in place, so whether Claude Code loads the project's AGENTS.md is your responsibility.\n");
+    expect(second.stdout).toContain("CLAUDE.md (claude-code): Your CLAUDE.md was preserved without changes. Ensure it includes the four required imports: @AGENTS.md, @DEVELOPMENT_METHODOLOGY.md, @PRODUCT_METHODOLOGY.md and @TEST_METHODOLOGY.md. You are responsible for ensuring Claude Code loads these files.\n");
     expect(existsSync(tripwireRecord)).toBe(false);
 
     // Step 3: the agent starts: only the registration prerequisite is shown

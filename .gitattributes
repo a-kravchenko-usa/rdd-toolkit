@@ -3,3 +3,6 @@
 packages/methodology/resources/** -text
 packages/methodology/manifest.json -text
 packages/methodology/version-ledger.json -text
+
+# The historical test fixtures are byte-exact captures of what an earlier Toolkit installed (Story 009, slice 1).
+tests/fixtures/historical/** -text

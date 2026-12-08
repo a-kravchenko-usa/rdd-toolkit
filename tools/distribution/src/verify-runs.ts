@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CASES, compareResults, runCase } from "./harness/cases.js";
 import type { CaseResult, Subject } from "./harness/cases.js";
+import { historicalRoot } from "./harness/historical.js";
 import { installGlobalStyle, npmEnvironment } from "./harness/install.js";
 import { platformEvidence } from "./harness/platform.js";
 import { classifyChecks, freezeTree, thawTree, treeOf } from "./harness/util.js";
@@ -139,6 +140,8 @@ export function verifyLinuxRuns(input: LinuxRunInput): RunRecord[] {
     mkdirSync(stage);
     try {
       cpSync(path.join(here, "harness"), path.join(stage, "harness"), { recursive: true });
+      // The stored historical projects (test data, never packaged) travel next to the harness; the harness authenticates them inside the container.
+      cpSync(historicalRoot(), path.join(stage, "historical"), { recursive: true });
       cpSync(path.join(here, "..", "linux", "entry.mjs"), path.join(stage, "entry.mjs"));
       cpSync(input.tarballPath, path.join(stage, "rdd-toolkit-0.0.0.tgz"));
       writeFileSync(path.join(stage, "package.json"), '{ "type": "module" }\n');

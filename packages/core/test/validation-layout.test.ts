@@ -370,7 +370,7 @@ describe("rules are data, selected by the exact version (AC-008, FR-008, FR-009)
     expect(result.notVerified.filter((n) => n.code === "layout-rules-unsupported")).toEqual([{ code: "layout-rules-unsupported", check: "knowledge-layout", projectVersion: "9.9.9" }]);
     expect(noticeKeys(result)).toContain("layout-rules-unsupported:knowledge-layout");
     // An exact match only: a neighbouring version is never used.
-    for (const near of ["2.0.1", "2.1.0", "1.0.0"]) {
+    for (const near of ["2.0.1", "2.1.1", "1.0.0"]) {
       writeFileSync(manifestPath, text.replace("9.9.9", near));
       expect((await validated(root)).notVerified.some((n) => n.code === "layout-rules-unsupported" && n.projectVersion === near)).toBe(true);
     }

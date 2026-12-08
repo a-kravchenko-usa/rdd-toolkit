@@ -1,0 +1,16 @@
+{
+  "name": "@rdd-toolkit/migration-fixtures",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Development tooling for the real-agent verification of Story 009: synthetic project fixtures, snapshots, canary scans and checks of Story 000 records. Development infrastructure; never distributed, and nothing depends on it.",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}

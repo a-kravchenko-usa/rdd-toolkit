@@ -6,10 +6,11 @@ import type { AgentAdapter, AgentContribution } from "./contract.js";
  * The only two declarations in the product that name a development-copy file or folder (a
  * guard in tools/methodology allows exactly these two lines): where Claude Code discovers
  * project skills, and the content of the pointer that makes it load the project's constitution
- * (plan §1.4, decisions D-1 and D-3). They describe what to install; nothing here reads them.
+ * and methodology documents: four imports, each ended by one line feed (plan §1.4, decisions D-1
+ * and D-3; Story 009, decision D-14). They describe what to install; nothing here reads them.
  */
 const SKILLS_ROOT = ".claude/skills";
-const POINTER = "@AGENTS.md\n";
+const POINTER = "@AGENTS.md\n@DEVELOPMENT_METHODOLOGY.md\n@PRODUCT_METHODOLOGY.md\n@TEST_METHODOLOGY.md\n";
 
 const POINTER_PATH = "CLAUDE.md";
 const SKILL_PATH = new RegExp(`^${SKILLS_ROOT.replace(/[.]/g, "\\.")}/([^/]+)/SKILL\\.md$`);
@@ -42,14 +43,18 @@ function contribute(resources: readonly InstallableResource[]): AgentContributio
 }
 
 /**
- * FR-017: when the pointer file is not the Toolkit's, whether Claude Code loads the project's
- * constitution is the user's responsibility. The name of the imported file comes from the
- * pointer's own content, so no further file name is declared here.
+ * Story 005 FR-017 and Story 009 FR-037 (decision PD-3): when the pointer file is not the
+ * Toolkit's, it was preserved without changes, the four imports it needs are named, and whether
+ * Claude Code loads them is the user's responsibility. The imports come from the pointer's own
+ * lines, so no further file name is declared here. The note has no final period: the renderer
+ * of the `adopt` report appends it.
  */
 function unmanagedNote(path: string): string | undefined {
   if (path !== POINTER_PATH) return undefined;
-  const imported = POINTER.trim().replace(/^@/, "");
-  return `the Toolkit's pointer is not in place, so whether Claude Code loads the project's ${imported} is your responsibility`;
+  const imports = POINTER.trim().split("\n");
+  const last = imports[imports.length - 1] ?? "";
+  const list = `${imports.slice(0, -1).join(", ")} and ${last}`;
+  return `Your ${POINTER_PATH} was preserved without changes. Ensure it includes the four required imports: ${list}. You are responsible for ensuring Claude Code loads these files`;
 }
 
 /** An update may write only the pointer, as a template: the skills it contributes are bundled resources and need no rule of the adapter's. */

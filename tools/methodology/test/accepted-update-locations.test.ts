@@ -12,6 +12,9 @@ const ACCEPTED: readonly string[] = [
   // The location set of methodology 2.0.0 (16 locations: twelve skills, two governing documents,
   // two templates), approved with the plan of Story 007 on 2026-12-06.
   "13582c6c70682572ad0f20834a86bc3dd8f5c6f2acf5446b3b44c6b7327f2257",
+  // The location set of methodology 2.1.0 (17 locations: the 16 of 2.0.0 and the skill
+  // `.claude/skills/rdd-migrate/SKILL.md`), approved by the Product Owner as PA-2 of Story 009 on 2026-12-07.
+  "b01c5dbe14bb2130804a362f2001c2b9ae0ed27623a2a1837e8502bc2099f496",
 ];
 
 describe("the accepted update location sets (permanent anchor, development-time only)", () => {

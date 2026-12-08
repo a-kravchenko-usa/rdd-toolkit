@@ -118,7 +118,7 @@ describe("the report (FR-002, FR-009, FR-018, AC-002, AC-016)", () => {
     );
     expect(out.stdout).toContain(
       `Notes:
-  CLAUDE.md (claude-code): the Toolkit's pointer is not in place, so whether Claude Code loads the project's AGENTS.md is your responsibility.
+  CLAUDE.md (claude-code): Your CLAUDE.md was preserved without changes. Ensure it includes the four required imports: @AGENTS.md, @DEVELOPMENT_METHODOLOGY.md, @PRODUCT_METHODOLOGY.md and @TEST_METHODOLOGY.md. You are responsible for ensuring Claude Code loads these files.
   Integration claude-code: no file is identical, so it would be recorded with no resources; that does not make the integration ready to use.
 `,
     );

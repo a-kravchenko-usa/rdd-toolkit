@@ -1,0 +1,12 @@
+export { formatFindings, scanProject, scanTranscript } from "./canaries.js";
+export type { CanaryFinding, TranscriptScan } from "./canaries.js";
+export { Rejection, ToolFailure } from "./errors.js";
+export { installDevelopmentCopy } from "./install.js";
+export { checkRecords } from "./records.js";
+export { checkPreparationRecord, decodeCell, encodeCell, entryDigest } from "./prepare.js";
+export type { PreparationFinding } from "./prepare.js";
+export type { RecordFinding } from "./records.js";
+export { run } from "./run.js";
+export type { Io } from "./run.js";
+export { applyOverlay, checkOutput, compareSnapshots, historicalSourceAt, parseFixture, resolveEntries, snapshotTree, writeEntries } from "./spec.js";
+export type { Canary, EntrySpec, FixtureSpec, Overlay, Snapshot, Variant } from "./spec.js";

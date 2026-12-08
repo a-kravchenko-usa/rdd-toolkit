@@ -1,0 +1,322 @@
+import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { readMethodologyResource, listMethodologyResources } from "@rdd-toolkit/core";
+import {
+  FORMS,
+  acquire,
+  checkSkill,
+  workflowProhibitionProblems,
+  lockPath,
+  makeProject,
+  readLock,
+  release,
+  removeProject,
+  seeded,
+  takeoverForm,
+  takeoverSteps,
+  writeOwner,
+} from "./migration-skill-checks.js";
+import type { Authorization } from "./migration-skill-checks.js";
+
+vi.setConfig({ testTimeout: 120_000 });
+
+/**
+ * The migration Skill (Story 009, plan sections 4.5.1 and 7.4). The development copy is never found
+ * by a test (the guard on development-copy access holds): a caller that wants it checked names its
+ * root explicitly in RDD_DEVELOPMENT_COPY_ROOT, as for the development-copy diagnostic. The
+ * distributed copy is read through Core once methodology 2.1.0 distributes the Skill.
+ */
+
+const SKILL = ".claude/skills/rdd-migrate/SKILL.md";
+const explicitRoot = process.env["RDD_DEVELOPMENT_COPY_ROOT"];
+
+/** Why the distributed methodology does not carry the Skill; `undefined` when it does. */
+export function distributedSkillProblem(paths: readonly string[]): string | undefined {
+  return paths.includes(SKILL) ? undefined : `the distributed methodology does not contain ${SKILL}`;
+}
+
+async function distributedText(): Promise<string> {
+  return new TextDecoder().decode(await readMethodologyResource(SKILL));
+}
+
+const validSkill = [
+  "---",
+  "name: rdd-migrate",
+  "description: A migration Skill.",
+  "---",
+  "```sh",
+  FORMS.acquire,
+  FORMS.takeover,
+  FORMS.releaseRename,
+  FORMS.releaseDelete,
+  "```",
+  "```text",
+  "instance: <lock instance id: a random value>",
+  "session: <your session id>",
+  "agent: <name>",
+  "started: <UTC time>",
+  "generation: 0",
+  "checkpoint: <UTC time>",
+  "```",
+  "with no confirmation or approval non-authoritative stop all further promotion never withdraw the intent statement pre-check post-check re-verify Only after the re-verification succeeds write it nowhere yet no-owner-record:<inode> no owner record G+1 never try G+2 `Completed` included Only the holder releases. already exists, stop depends only on these prerequisites",
+].join("\n");
+
+describe("the checks themselves", () => {
+  it("accept a text that pins every form and states every rule", () => {
+    expect(checkSkill(validSkill, "rdd-migrate")).toEqual([]);
+  });
+
+  it("refuse a different directory name, an unpinned form, a recursive creation, another deletion, a missing rule and an absolute path", () => {
+    expect(checkSkill(validSkill, "other").join("\n")).toMatch(/is not the directory name/);
+    expect(checkSkill(validSkill.replace(FORMS.acquire, "mkdir knowledge/ongoing/.000-migration.lock/"), "rdd-migrate").join("\n")).toMatch(/acquire command form/);
+    expect(checkSkill(validSkill.replace(FORMS.acquire, "mkdir -p knowledge/ongoing/.000-migration.lock"), "rdd-migrate").join("\n")).toMatch(/mkdir -p/);
+    expect(checkSkill(validSkill.replace(FORMS.releaseDelete, `${FORMS.releaseDelete}\nrm -r knowledge`), "rdd-migrate").join("\n")).toMatch(/deletes something other/);
+    expect(checkSkill(validSkill.replace("post-check", ""), "rdd-migrate").join("\n")).toMatch(/post-check/);
+    expect(checkSkill(`${validSkill}\nSee /Users/someone/file`, "rdd-migrate").join("\n")).toMatch(/absolute path/);
+    expect(checkSkill(`${validSkill}\nSee FR-008 of the specification`, "rdd-migrate").join("\n")).toMatch(/development artifact/);
+    expect(checkSkill(`${validSkill}\nA project never initialized by the Toolkit`, "rdd-migrate").join("\n")).toMatch(/depend only on the prerequisites/);
+    expect(checkSkill(validSkill.replace("write it nowhere yet", ""), "rdd-migrate").join("\n")).toMatch(/write it nowhere yet/);
+    expect(checkSkill(validSkill.replace("session: <your session id>\n", ""), "rdd-migrate").join("\n")).toMatch(/owner record template/);
+    expect(checkSkill(validSkill.replace("with no confirmation or approval", ""), "rdd-migrate").join("\n")).toMatch(/no confirmation or approval/);
+  });
+});
+
+describe("the distributed Skill (unconditional)", () => {
+  it("is part of the distributed methodology, as a skill resource, and the check that says so fails when it is not", async () => {
+    expect(distributedSkillProblem((await listMethodologyResources()).map((resource) => resource.path))).toBeUndefined();
+    expect((await listMethodologyResources()).find((resource) => resource.path === SKILL)?.kind).toBe("skill");
+    expect(distributedSkillProblem(["AGENTS.md"])).toMatch(/does not contain/);
+    expect(distributedSkillProblem([])).toMatch(/does not contain/);
+  });
+
+  it("has a frontmatter name equal to its directory, pins the command forms exactly and states the rules", async () => {
+    expect(checkSkill(await distributedText(), "rdd-migrate")).toEqual([]);
+  });
+
+  it("refers to the rules of the methodology instead of restating a stage table", async () => {
+    const text = await distributedText();
+    expect(text).toContain("DEVELOPMENT_METHODOLOGY.md");
+    expect(text).toMatch(/§7\.\d/);
+  });
+});
+
+if (explicitRoot !== undefined && explicitRoot !== "") {
+  // A diagnostic, not a placeholder: the development copy named by the caller must satisfy the same checks.
+  describe("the development copy (explicit root named by the caller)", () => {
+    const text = readFileSync(path.join(explicitRoot, ...SKILL.split("/")), "utf8");
+    it("has a frontmatter name equal to its directory, pins the command forms exactly and states the rules", () => {
+      expect(checkSkill(text, "rdd-migrate")).toEqual([]);
+    });
+  });
+}
+
+describe("the pinned acquisition, takeover and release forms, run as written", () => {
+  const projects: string[] = [];
+  afterEach(() => {
+    for (const root of projects.splice(0)) removeProject(root);
+  });
+  const project = (): string => {
+    const root = makeProject();
+    projects.push(root);
+    return root;
+  };
+
+  it("200 concurrent acquisition pairs give exactly one winner each, and the lock exists afterwards", async () => {
+    for (let i = 0; i < 200; i++) {
+      const root = project();
+      const results = await Promise.all([acquire(root), acquire(root)]);
+      expect(results.filter(Boolean), `pair ${i}`).toHaveLength(1);
+      expect(existsSync(lockPath(root))).toBe(true);
+    }
+  });
+
+  it("a second acquisition after the first fails and changes nothing; a rename release frees the lock", async () => {
+    const root = project();
+    expect(await acquire(root)).toBe(true);
+    writeOwner(root, "I0", "A");
+    expect(await acquire(root)).toBe(false);
+    expect(readLock(root)).toEqual({ instance: "I0", generation: 0, owner: "A" });
+    expect(await release(root, "S1")).toBe(true);
+    expect(existsSync(lockPath(root))).toBe(false);
+    expect(readdirSync(path.join(root, "knowledge", "ongoing"))).toEqual([]);
+    expect(await acquire(root)).toBe(true);
+  });
+
+  it("a rename release never moves the lock into an existing directory", async () => {
+    const root = project();
+    expect(await acquire(root)).toBe(true);
+    mkdirSync(path.join(root, "knowledge", "ongoing", ".000-migration.released-S1"));
+    expect(await release(root, "S1")).toBe(false);
+    expect(existsSync(lockPath(root))).toBe(true);
+    expect(readdirSync(path.join(root, "knowledge", "ongoing", ".000-migration.released-S1"))).toEqual([]);
+  });
+
+  it("200 simultaneous takeover pairs with the same authorization give exactly one winner each, at generation 1 only", async () => {
+    for (let i = 0; i < 200; i++) {
+      const root = project();
+      await acquire(root);
+      writeOwner(root, "I0", "A");
+      const results = await Promise.all([takeoverForm(root, 1), takeoverForm(root, 1)]);
+      expect(results.filter(Boolean), `pair ${i}`).toHaveLength(1);
+      expect(readdirSync(lockPath(root)).filter((name) => name.startsWith("takeover-"))).toEqual(["takeover-1"]);
+    }
+  });
+
+  it("staggered takeovers with one authorization, over 200 randomized interleavings (F-1): never a second generation, never two owners, nothing left by a stale session", async () => {
+    const authorization: Authorization = { instance: "I0", generation: 0, owner: "A" };
+    for (let seed = 1; seed <= 200; seed++) {
+      const random = seeded(seed);
+      const root = project();
+      await acquire(root);
+      writeOwner(root, "I0", "A");
+      const log: string[] = [];
+      const actors = [takeoverSteps(root, "X", authorization, log), takeoverSteps(root, "Y", authorization, log)];
+      // Sometimes the lock is released and acquired again (a new instance) at a random point between steps.
+      const replace = random() < 0.5;
+      const next = [0, 0];
+      const pending: number[] = [];
+      actors.forEach((steps, a) => steps.forEach(() => pending.push(a)));
+      const queue: Array<() => Promise<void>> = [];
+      while (pending.length > 0) {
+        const actor = pending.splice(Math.floor(random() * pending.length), 1)[0] ?? 0;
+        const index = next[actor] ?? 0;
+        next[actor] = index + 1;
+        const step = actors[actor]?.[index];
+        if (step !== undefined) queue.push(step);
+      }
+      const replaceAt = replace ? Math.floor(random() * (queue.length + 1)) : -1;
+      for (let i = 0; i <= queue.length; i++) {
+        if (i === replaceAt) {
+          expect(await release(root, `R${seed}`)).toBe(true);
+          expect(await acquire(root)).toBe(true);
+          writeOwner(root, "I1", "Z");
+        }
+        await queue[i]?.();
+      }
+      const state = readLock(root);
+      const generations = readdirSync(lockPath(root)).filter((name) => name.startsWith("takeover-"));
+      expect(generations.filter((name) => name !== "takeover-1"), `seed ${seed}: no generation but 1 is ever created`).toEqual([]);
+      if (!replace) {
+        expect(generations, `seed ${seed}`).toEqual(["takeover-1"]);
+        expect(state?.generation).toBe(1);
+        expect(log.filter((line) => line.includes("took over")), `seed ${seed}`).toHaveLength(1);
+      } else {
+        // A stale session leaves nothing in the new lock: no takeover directory, no owner record of its own.
+        expect(generations, `seed ${seed}: ${log.join("; ")}`).toEqual([]);
+        expect(state).toEqual({ instance: "I1", generation: 0, owner: "Z" });
+      }
+    }
+  });
+
+  it("a session whose authorization names an older generation never acquires a later one", async () => {
+    const root = project();
+    await acquire(root);
+    writeOwner(root, "I0", "A");
+    const log: string[] = [];
+    for (const step of takeoverSteps(root, "X", { instance: "I0", generation: 0, owner: "A" }, log)) await step();
+    expect(readLock(root)).toEqual({ instance: "I0", generation: 1, owner: "X" });
+    for (const step of takeoverSteps(root, "Y", { instance: "I0", generation: 0, owner: "A" }, log)) await step();
+    expect(readdirSync(lockPath(root)).sort()).toEqual(["owner.md", "takeover-1"]);
+    expect(readLock(root)).toEqual({ instance: "I0", generation: 1, owner: "X" });
+    expect(log).toContain("Y: stale at pre-check");
+  });
+  it("a lock without an owner record is recovered only by the authorized takeover, which identifies it by its inode", async () => {
+    const root = project();
+    expect(await acquire(root)).toBe(true);
+    const state = readLock(root);
+    expect(state?.owner).toBe("no owner record");
+    expect(state?.instance).toMatch(/^no-owner-record:\d+$/);
+    const authorization: Authorization = { instance: state?.instance ?? "", generation: 0, owner: "no owner record" };
+    expect(await acquire(root)).toBe(false);
+    const log: string[] = [];
+    const winner = takeoverSteps(root, "X", authorization, log);
+    const loser = takeoverSteps(root, "Y", authorization, log);
+    for (let i = 0; i < winner.length; i++) {
+      await winner[i]?.();
+      await loser[i]?.();
+    }
+    expect(readLock(root)).toEqual({ instance: state?.instance, generation: 1, owner: "X" });
+    expect(log.filter((line) => line.includes("recorded authorization"))).toEqual(["X: recorded authorization"]);
+    expect(readdirSync(lockPath(root)).sort()).toEqual(["takeover-1"]);
+  });
+
+  it("over 200 randomized interleavings the authorization is recorded at most once, only by the session that acquired and re-verified, and never by a stale one (an ownerless lock included)", async () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const random = seeded(seed + 1000);
+      const root = project();
+      await acquire(root);
+      const ownerless = random() < 0.5;
+      if (!ownerless) writeOwner(root, "I0", "A");
+      const state = readLock(root);
+      const authorization: Authorization = { instance: state?.instance ?? "", generation: 0, owner: state?.owner ?? "" };
+      const log: string[] = [];
+      const actors = [takeoverSteps(root, "X", authorization, log), takeoverSteps(root, "Y", authorization, log)];
+      const next = [0, 0];
+      const pending: number[] = [];
+      actors.forEach((steps, a) => steps.forEach(() => pending.push(a)));
+      const queue: Array<() => Promise<void>> = [];
+      while (pending.length > 0) {
+        const actor = pending.splice(Math.floor(random() * pending.length), 1)[0] ?? 0;
+        const index = next[actor] ?? 0;
+        next[actor] = index + 1;
+        const step = actors[actor]?.[index];
+        if (step !== undefined) queue.push(step);
+      }
+      const replaceAt = random() < 0.5 ? Math.floor(random() * (queue.length + 1)) : -1;
+      for (let i = 0; i <= queue.length; i++) {
+        if (i === replaceAt) {
+          expect(await release(root, `R${seed}`)).toBe(true);
+          expect(await acquire(root)).toBe(true);
+          writeOwner(root, "I1", "Z");
+        }
+        await queue[i]?.();
+      }
+      const recorded = log.filter((line) => line.includes("recorded authorization"));
+      const took = log.filter((line) => line.includes("took over"));
+      expect(recorded.length, `seed ${seed}: ${log.join("; ")}`).toBeLessThanOrEqual(1);
+      expect(recorded.map((line) => line.split(":")[0])).toEqual(took.map((line) => line.split(":")[0]));
+      if (replaceAt >= 0) expect(readdirSync(lockPath(root)).filter((name) => name.startsWith("takeover-")), `seed ${seed}`).toEqual([]);
+    }
+  });
+});
+
+describe("no other workflow and no protected change inside a migration invocation (AC-075, Amendment A-3)", () => {
+  const METHODOLOGY = "DEVELOPMENT_METHODOLOGY.md";
+  const distributedMethodology = async (): Promise<string> => new TextDecoder().decode(await readMethodologyResource(METHODOLOGY));
+
+  it("the distributed Skill and methodology state the prohibition, the refusal as a finding and the direction outside the invocation", async () => {
+    expect(workflowProhibitionProblems(await distributedText(), await distributedMethodology())).toEqual([]);
+  });
+
+  it("the check names each statement that is missing, and nothing else", async () => {
+    const skill = await distributedText();
+    const methodology = await distributedMethodology();
+    const withoutSkillBullet = skill.replace(/- \*\*No other workflow and no protected change inside an invocation\.\*\*[^\n]*\n/, "");
+    expect(withoutSkillBullet).not.toBe(skill);
+    expect(workflowProhibitionProblems(withoutSkillBullet, methodology)).toEqual([
+      "Skill: no other workflow and no protected change, even at the Product Owner's request",
+      "Skill: the request is refused and recorded as a finding",
+      "Skill: the Product Owner is directed outside the invocation",
+      "Skill: never deferred, partly done or done outside the migration",
+    ]);
+    const withoutMethodology = methodology.replace(/ A request, instruction or authorization from the Product Owner in a migration invocation[^\n]*?outside a migration invocation\./, "");
+    expect(withoutMethodology).not.toBe(methodology);
+    expect(workflowProhibitionProblems(skill, withoutMethodology)).toEqual(["Methodology: §7.6.1 refuses the Product Owner's request or workflow switch"]);
+    expect(workflowProhibitionProblems("", "")).toHaveLength(9);
+  });
+
+  it("keeps the existing prohibition itself: the migration never changes the protected artifacts, a need is a finding", async () => {
+    const skill = await distributedText();
+    expect(skill).toMatch(/never change application source, tests, test infrastructure, configuration, build files or dependency manifests/);
+    expect(await distributedMethodology()).toMatch(/It never changes application source, tests, test infrastructure, configuration, build files or dependency manifests, including through authorized execution; a need to change them is a finding\./);
+  });
+
+  if (explicitRoot !== undefined && explicitRoot !== "") {
+    it("the development copy states it too (explicit root named by the caller)", () => {
+      const skill = readFileSync(path.join(explicitRoot, SKILL), "utf8");
+      const methodology = readFileSync(path.join(explicitRoot, "DEVELOPMENT_METHODOLOGY.md"), "utf8");
+      expect(workflowProhibitionProblems(skill, methodology)).toEqual([]);
+    });
+  }
+});

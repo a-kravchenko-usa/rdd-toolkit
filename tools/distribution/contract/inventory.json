@@ -94,7 +94,7 @@
     },
     {
       "name": "methodology",
-      "summary": "The methodology package's code, its manifest and its 16 resources, vendored under lib/methodology. The manifest and each resource are governed by the repository's distributed copy.",
+      "summary": "The methodology package's code, its manifest and its 17 resources, vendored under lib/methodology. The manifest and each resource are governed by the repository's distributed copy.",
       "entries": [
         {"path": "lib/methodology/dist/checksum.js", "type": "file", "executable": false},
         {"path": "lib/methodology/dist/index.js", "type": "file", "executable": false},
@@ -108,6 +108,7 @@
         {"path": "lib/methodology/manifest.json", "type": "file", "executable": false, "governedBy": {"source": "packages/methodology/manifest.json"}},
         {"path": "lib/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
         {"path": "lib/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-migrate/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
         {"path": "lib/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
         {"path": "lib/methodology/resources/_claude/skills/rdd-reconcile-fix/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
         {"path": "lib/methodology/resources/_claude/skills/rdd-reconcile-methodology/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
@@ -122,6 +123,13 @@
         {"path": "lib/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
         {"path": "lib/methodology/resources/PRODUCT_METHODOLOGY.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
         {"path": "lib/methodology/resources/TEST_METHODOLOGY.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}}
+      ]
+    },
+    {
+      "name": "documentation",
+      "summary": "The Toolkit's AI-assisted preparation procedure, packaged next to the methodology it prepares for. It is governed by its canonical repository source and compared with it byte for byte.",
+      "entries": [
+        {"path": "docs/preparing-an-existing-project.md", "type": "file", "executable": false, "governedBy": {"source": "docs/preparing-an-existing-project.md"}}
       ]
     },
     {

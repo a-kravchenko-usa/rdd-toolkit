@@ -30,7 +30,7 @@ RDD Toolkit makes the completed Reconciliation-Driven Development methodology di
 
 Human owns approvals, repository commits, credentials and publication. AI performs scoped implementation and verification. For each story, submit the supplied English prompt to the installed `/rdd-specify` command (or its authoritative equivalent). Run subsequent stages exactly as prescribed by the installed RDD methodology. Plan slices, acceptance criteria and test scenarios before implementation; implement and pass tests; obtain acceptance; reconcile fundamental knowledge with actual changes while preserving ongoing history. Do not advance with unresolved blocking failures. Each story below is a scope and acceptance brief, not a replacement for the methodology’s own artifacts. Standalone product defects found outside Story work follow the installed Bug Fix Lifecycle (`/rdd-fix`, plus `/rdd-reconcile-fix` for a Documented Fix) rather than a Story.
 
-Story numbers 001–018 are roadmap identifiers only. Register actual IDs and versions using the completed methodology. Steps 01–18 are operational milestones separate from story IDs. Total: five phases, eighteen stories and eighteen operational steps.
+Story numbers 001–019 are roadmap identifiers only. Register actual IDs and versions using the completed methodology. Steps 01–18 are operational milestones separate from story IDs. Total: five phases, nineteen stories and eighteen operational steps.
 
 For all AI prompts: report changed files, verification commands/results, unresolved blockers and assumptions. Never claim a test passed without evidence. Do not perform publication or destructive operations without human authorization.
 
@@ -196,6 +196,7 @@ Verify workspace resolution, build, lint, typecheck and test; inspect installed 
 | Story 006 | Project Validation              | AI + Human | 005           |
 | Story 007 | Methodology Updates             | AI + Human | 006           |
 | Story 008 | CLI Distribution & Verification | AI + Human | 007           |
+| Story 009 | Existing Project Migration      | AI + Human | 008           |
 
 ### Story 001 — CLI Foundation
 
@@ -272,7 +273,7 @@ Specify explicit adoption of existing local RDD projects. Inspect structure and 
 
 **Expected outcome and acceptance gate:** Fixture projects can be adopted without loss; ambiguous or conflicting cases are reported; repeat adoption is safe.
 
-**Unresolved product decision (recorded 2026-12-06, from the Story 005 specification, open question OQ-3):** Story 005 adopts a project only when at least one governing document is byte-identical to the bundled methodology, and refuses it when none matches, which can happen with a heavily customized project or one on an earlier methodology version (such a project is not refused as such; one with a matching governing document is adopted partially, with nothing migrated). The Toolkit carries a single methodology version, so it has no baseline for an older one. How such a project reaches the bundled methodology (for example Story 007 covering projects without a manifest, or a separate Story) is not decided and is outside Story 005. It must be decided before the first real-world adoption (Step 08).
+**Product decision (raised 2026-12-06 from the Story 005 specification, open question OQ-3; resolved 2026-12-07 by Story 009, decision D-02):** Story 005 adopts a project only when at least one governing document is byte-identical to the bundled methodology, and refuses it when none matches, which can happen with a heavily customized project or one on an earlier methodology version (such a project is not refused as such; one with a matching governing document is adopted partially, with nothing migrated). The Toolkit carries a single methodology version, so it has no baseline for an older one. Such a project, and any project without RDD, reaches the bundled methodology through migration and not through the CLI: it is prepared with the documented AI-assisted preparation procedure, initialized with `rdd init --agent claude-code` and migrated with the migration Skill (Story 009), which treats its legacy governing documents as evidence and not as the methodology. Compatible RDD projects continue to use `rdd adopt` (without a Toolkit manifest) or `rdd update` (already initialized), and may also invoke the migration Skill when every prerequisite of the Skill is satisfied and the project's migration Story has never been closed.
 
 ### Story 006 — Project Validation
 
@@ -319,25 +320,40 @@ Specify CLI distribution readiness: npm executable mapping, local tarball packag
 
 **Expected outcome and acceptance gate:** CLI installs from a local tarball and all supported operations pass isolated checks; platform limitations documented.
 
+### Story 009 — Existing Project Migration
+
+**Actor:** AI + Human  
+**Prerequisites:** 008
+
+**Action:** Migrate existing software projects into RDD.
+
+**Specification prompt:**
+
+``` text
+Specify existing project migration: the migration Skill and the dedicated migration Story 000, an AI-assisted preparation procedure usable before installation, the migration protocol in the governing methodology with a new methodology version, and the Claude Code integration's four-import CLAUDE.md with a safe transition for existing projects. Support projects without RDD and projects on earlier or incompatible RDD methodologies; compatible RDD projects continue to use adoption and update, and may also invoke the migration Skill when every prerequisite of the Skill is satisfied and the project's migration Story has never been closed. Establish the implemented state from code, configuration and tests; stage knowledge for review before promoting it into Fundamental; preserve legacy documents until the Product Owner approves their disposition; support interruption recovery, exclusive session ownership and permanent closure; protect sensitive information and application artifacts. Add no CLI command and weaken no initialization protection.
+```
+
+**Expected outcome and acceptance gate:** A project without trustworthy RDD knowledge reaches a reviewed initial Fundamental through a resumable migration; compatible RDD projects continue with adoption or update and may also migrate; verified with deterministic checks and explicitly authorized real-agent runs on synthetic projects of unrelated technologies.
+
 ## Phase 2 — RDD Studio Development
 
 | ID        | Milestone                         | Actor      | Prerequisites |
 |-----------|-----------------------------------|------------|---------------|
-| Story 009 | Studio Foundation                 | AI + Human | 008           |
-| Story 010 | Project State & File System       | AI + Human | 009           |
-| Story 011 | Terminal Integration              | AI + Human | 010           |
-| Story 012 | Document Viewer & Editor          | AI + Human | 010, 011      |
-| Story 013 | Visual World Foundation           | AI + Human | 012           |
-| Story 014 | Fundamental Visualization         | AI + Human | 013           |
-| Story 015 | Ongoing Visualization             | AI + Human | 014           |
-| Story 016 | Visual Command Execution          | AI + Human | 015, 011      |
-| Story 017 | Version Release & Archive         | AI + Human | 016           |
-| Story 018 | Studio Integration & Verification | AI + Human | 017           |
+| Story 010 | Studio Foundation                 | AI + Human | 009           |
+| Story 011 | Project State & File System       | AI + Human | 010           |
+| Story 012 | Terminal Integration              | AI + Human | 011           |
+| Story 013 | Document Viewer & Editor          | AI + Human | 011, 012      |
+| Story 014 | Visual World Foundation           | AI + Human | 013           |
+| Story 015 | Fundamental Visualization         | AI + Human | 014           |
+| Story 016 | Ongoing Visualization             | AI + Human | 015           |
+| Story 017 | Visual Command Execution          | AI + Human | 016, 012      |
+| Story 018 | Version Release & Archive         | AI + Human | 017           |
+| Story 019 | Studio Integration & Verification | AI + Human | 018           |
 
-### Story 009 — Studio Foundation
+### Story 010 — Studio Foundation
 
 **Actor:** AI + Human  
-**Prerequisites:** 008
+**Prerequisites:** 009
 
 **Action:** Launch local Studio through CLI.
 
@@ -349,10 +365,10 @@ Specify rdd studio launching a local Node server and browser for the current pro
 
 **Expected outcome and acceptance gate:** Browser opens correct project; multiple instances use independent ports; security and shutdown tested.
 
-### Story 010 — Project State & File System
+### Story 011 — Project State & File System
 
 **Actor:** AI + Human  
-**Prerequisites:** 009
+**Prerequisites:** 010
 
 **Action:** Build a truthful live filesystem model.
 
@@ -364,10 +380,10 @@ Specify initial project scanning and real-time filesystem observation, including
 
 **Expected outcome and acceptance gate:** Fixtures reflect changes without restart; missing resources remain missing; containment and watcher recovery verified.
 
-### Story 011 — Terminal Integration
+### Story 012 — Terminal Integration
 
 **Actor:** AI + Human  
-**Prerequisites:** 010
+**Prerequisites:** 011
 
 **Action:** Provide ordinary multi-tab terminal.
 
@@ -379,10 +395,10 @@ Specify full local terminal tabs using xterm.js, node-pty and WebSocket or justi
 
 **Expected outcome and acceptance gate:** Multiple terminals work independently; interactive agents and shell input function; sessions clean up correctly.
 
-### Story 012 — Document Viewer & Editor
+### Story 013 — Document Viewer & Editor
 
 **Actor:** AI + Human  
-**Prerequisites:** 010, 011
+**Prerequisites:** 011, 012
 
 **Action:** Create focused Markdown workspace.
 
@@ -394,10 +410,10 @@ Specify Markdown Preview and Source modes, autosave, internal links and safe con
 
 **Expected outcome and acceptance gate:** Markdown edits persist; conflicts do not silently overwrite external changes; links and containment tested.
 
-### Story 013 — Visual World Foundation
+### Story 014 — Visual World Foundation
 
 **Actor:** AI + Human  
-**Prerequisites:** 012
+**Prerequisites:** 013
 
 **Action:** Experiment in Sandbox and establish visual primitives.
 
@@ -409,10 +425,10 @@ Specify a lightweight symbolic 2D world with curved Earth horizon, sky, horizont
 
 **Expected outcome and acceptance gate:** Human accepts visual prototype; rendering approach justified; performance and accessibility checked; reusable primitives integrated.
 
-### Story 014 — Fundamental Visualization
+### Story 015 — Fundamental Visualization
 
 **Actor:** AI + Human  
-**Prerequisites:** 013
+**Prerequisites:** 014
 
 **Action:** Render recursive fundamental knowledge.
 
@@ -424,10 +440,10 @@ Specify skyscrapers representing actual folders at the current fundamental level
 
 **Expected outcome and acceptance gate:** Nested fixture structures render and navigate correctly; documents open; no phantom buildings; visual acceptance by human.
 
-### Story 015 — Ongoing Visualization
+### Story 016 — Ongoing Visualization
 
 **Actor:** AI + Human  
-**Prerequisites:** 014
+**Prerequisites:** 015
 
 **Action:** Render current version and stories.
 
@@ -439,10 +455,10 @@ Specify a factory representing ongoing knowledge. Entering shows one rocket for 
 
 **Expected outcome and acceptance gate:** Current version and stories match actual files; stage progress is grounded; missing/deleted stories disappear.
 
-### Story 016 — Visual Command Execution
+### Story 017 — Visual Command Execution
 
 **Actor:** AI + Human  
-**Prerequisites:** 015, 011
+**Prerequisites:** 016, 012
 
 **Action:** Connect visual controls to agent terminals.
 
@@ -454,10 +470,10 @@ Specify visual controls for available methodology commands. Factory plus opens a
 
 **Expected outcome and acceptance gate:** Successful and failed scenarios verified with fixtures and agent checks; external changes reflected; no fake completion or duplicate story.
 
-### Story 017 — Version Release & Archive
+### Story 018 — Version Release & Archive
 
 **Actor:** AI + Human  
-**Prerequisites:** 016
+**Prerequisites:** 017
 
 **Action:** Visualize release and historical versions.
 
@@ -469,10 +485,10 @@ Specify release control when the authoritative methodology indicates all require
 
 **Expected outcome and acceptance gate:** Release success/failure behavior verified; satellites correspond to released versions; archive read-only and history unchanged.
 
-### Story 018 — Studio Integration & Verification
+### Story 019 — Studio Integration & Verification
 
 **Actor:** AI + Human  
-**Prerequisites:** 017
+**Prerequisites:** 018
 
 **Action:** Complete and verify the full product.
 
@@ -488,7 +504,7 @@ Specify integrated verification of CLI launch, local server security, filesystem
 
 | ID      | Milestone                       | Actor      | Prerequisites |
 |---------|---------------------------------|------------|---------------|
-| Step 06 | Production Package Build        | AI         | 018           |
+| Step 06 | Production Package Build        | AI         | 019           |
 | Step 07 | Clean Installation Verification | AI + Human | 06            |
 | Step 08 | Clutchbook Integration          | Human + AI | 07            |
 | Step 09 | Real-World Usage                | Human      | 08            |
@@ -498,7 +514,7 @@ Specify integrated verification of CLI launch, local server security, filesystem
 ### Step 06 — Production Package Build
 
 **Actor:** AI  
-**Prerequisites:** 018
+**Prerequisites:** 019
 
 **Action:** Build and inspect local distribution.
 
@@ -530,15 +546,15 @@ Install the tarball in a clean environment and test CLI help/version, initializa
 **Actor:** Human + AI  
 **Prerequisites:** 07
 
-**Action:** First real-world adoption only after full Toolkit readiness.
+**Action:** First real-world integration only after full Toolkit readiness. Classify the project first. A compatible RDD project without a Toolkit manifest (at least one governing document byte-identical to the bundled methodology) is adopted with `rdd adopt`; a compatible RDD project that is already initialized (a valid manifest) is moved to the bundled methodology with `rdd update` when its methodology is earlier. A project without RDD, or on an earlier or incompatible methodology, follows the documented preparation procedure, initialization with the Claude Code integration, explicit version registration and the migration Skill. A compatible project may also invoke the migration Skill when every prerequisite of the Skill is satisfied and the project's migration Story has never been closed.
 
 **Execution prompt:**
 
 ``` text
-Inspect the existing Clutchbook RDD structure without mutation. Prepare an adoption preview using the verified Toolkit. Identify conflicts and confirm preservation of existing documentation, customizations and historical snapshots. Apply adoption only after human approval; verify resulting state and launch Studio. Do not redesign Clutchbook or its methodology.
+Inspect the existing Clutchbook structure without mutation and classify it as a compatible RDD project without a Toolkit manifest, a compatible RDD project that is already initialized, or a project that requires migration. For a compatible project without a Toolkit manifest, prepare an adoption preview using the verified Toolkit, identify conflicts and confirm preservation of existing documentation, customizations and historical snapshots, and apply adoption only after human approval. For a compatible project that is already initialized, review the update preview, confirm that customized files and historical snapshots are preserved, and apply the update only after human approval of the reviewed plan. For a project that requires migration, follow the documented preparation procedure and the migration Skill, preserve the original documentation until the Product Owner approves each disposition, and apply every relocation and disposition only after human approval. A compatible project may additionally run the migration Skill under the conditions stated in the action. In every case verify the resulting state and launch Studio. Do not redesign Clutchbook or its methodology.
 ```
 
-**Expected outcome and acceptance gate:** Human confirms safe adoption and existing history preserved.
+**Expected outcome and acceptance gate:** Human confirms safe adoption, update or migration and existing history preserved.
 
 ### Step 09 — Real-World Usage
 
@@ -710,4 +726,4 @@ This roadmap does not include or reproduce the authoritative RDD files, which th
 
 ## 4. Definition of done
 
-All five phase gates accepted; eighteen planned stories completed or explicitly revised through RDD; actual fundamental knowledge reconciled; historical snapshots preserved; one publicly installable MIT-licensed Toolkit package with CLI and Studio; public documentation and announcement verified. Any new stabilization stories follow the same methodology.
+All five phase gates accepted; nineteen planned stories completed or explicitly revised through RDD; actual fundamental knowledge reconciled; historical snapshots preserved; one publicly installable MIT-licensed Toolkit package with CLI and Studio; public documentation and announcement verified. Any new stabilization stories follow the same methodology.

@@ -1,0 +1,15 @@
+{
+  "directories": [
+    ".rdd",
+    "knowledge",
+    "knowledge/fundamental",
+    "knowledge/ongoing"
+  ],
+  "files": [
+    ".rdd/manifest.json",
+    "AGENTS.md",
+    "DEVELOPMENT_METHODOLOGY.md",
+    "PRODUCT_METHODOLOGY.md",
+    "TEST_METHODOLOGY.md"
+  ]
+}

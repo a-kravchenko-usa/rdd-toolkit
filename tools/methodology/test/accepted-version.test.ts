@@ -16,6 +16,12 @@ const ACCEPTED_1_0_0 = "a2a0dbc78a5a67b428156478bc2ebeb85a233aab3770394b9c20391a
 // Like the 1.0.0 anchor, it stays true for every later version.
 const ACCEPTED_2_0_0 = "95b0d7290ce41cc82877d054d3af2f9347ef968d2ab58751ea67c25b3f1e2d46";
 
+// Version 2.1.0 denotes the distribution that adds the migration protocol (DEVELOPMENT_METHODOLOGY.md section 7),
+// the Skill rdd-migrate and the four-import Claude Code pointer transition, frozen for Story 009 after the
+// rehearsal groups and approved by the Product Owner (final PA-1, PA-2, 2026-12-07). Like the earlier anchors,
+// it stays true for every later version. It is pinned here only once it has been recorded; it is not yet committed.
+const ACCEPTED_2_1_0 = "6b9aa108941feb3f51e38a75a76db63262362f8d53e2875e6a5e9077a99d3598";
+
 async function readLedgerEntries() {
   const ledgerPath = path.join(path.dirname(methodologyLocation.manifestPath), "version-ledger.json");
   return parseLedger(await readFile(ledgerPath, "utf8")).versions;
@@ -32,5 +38,12 @@ describe("the accepted 2.0.0 distribution (permanent anchor)", () => {
   it("is still the resource set that version 2.0.0 denotes", async () => {
     const versions = await readLedgerEntries();
     expect(versions.find((entry) => entry.version === "2.0.0")).toEqual({ version: "2.0.0", identity: ACCEPTED_2_0_0 });
+  });
+});
+
+describe("the accepted 2.1.0 distribution (permanent anchor)", () => {
+  it("is still the resource set that version 2.1.0 denotes", async () => {
+    const versions = await readLedgerEntries();
+    expect(versions.find((entry) => entry.version === "2.1.0")).toEqual({ version: "2.1.0", identity: ACCEPTED_2_1_0 });
   });
 });

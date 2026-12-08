@@ -13,8 +13,9 @@ vi.setConfig({ testTimeout: 120_000 });
 
 const sha = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
 
-/** The pointer bytes decided by the Product Owner (D-1): the text `@AGENTS.md` followed by one LF. */
-const POINTER_HEX = "404147454e54532e6d640a";
+/** The pointer bytes decided by the Product Owner (Story 009, D-14): four imports, each followed by one LF (84 bytes). */
+const POINTER_HEX =
+  "404147454e54532e6d640a40444556454c4f504d454e545f4d4554484f444f4c4f47592e6d640a4050524f445543545f4d4554484f444f4c4f47592e6d640a40544553545f4d4554484f444f4c4f47592e6d640a";
 
 interface Distributed {
   path: string;

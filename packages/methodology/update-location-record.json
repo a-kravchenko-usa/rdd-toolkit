@@ -20,6 +20,28 @@
         { "path": "PRODUCT_METHODOLOGY.md", "kind": "template" },
         { "path": "TEST_METHODOLOGY.md", "kind": "governing" }
       ]
+    },
+    {
+      "identity": "b01c5dbe14bb2130804a362f2001c2b9ae0ed27623a2a1837e8502bc2099f496",
+      "locations": [
+        { "path": ".claude/skills/rdd-fix/SKILL.md", "kind": "skill" },
+        { "path": ".claude/skills/rdd-implement/SKILL.md", "kind": "skill" },
+        { "path": ".claude/skills/rdd-migrate/SKILL.md", "kind": "skill" },
+        { "path": ".claude/skills/rdd-plan/SKILL.md", "kind": "skill" },
+        { "path": ".claude/skills/rdd-reconcile-fix/SKILL.md", "kind": "skill" },
+        { "path": ".claude/skills/rdd-reconcile-methodology/SKILL.md", "kind": "skill" },
+        { "path": ".claude/skills/rdd-reconcile/SKILL.md", "kind": "skill" },
+        { "path": ".claude/skills/rdd-register-story/SKILL.md", "kind": "skill" },
+        { "path": ".claude/skills/rdd-register-version/SKILL.md", "kind": "skill" },
+        { "path": ".claude/skills/rdd-release-version/SKILL.md", "kind": "skill" },
+        { "path": ".claude/skills/rdd-sandbox/SKILL.md", "kind": "skill" },
+        { "path": ".claude/skills/rdd-specify/SKILL.md", "kind": "skill" },
+        { "path": ".claude/skills/rdd-tasks/SKILL.md", "kind": "skill" },
+        { "path": "AGENTS.md", "kind": "template" },
+        { "path": "DEVELOPMENT_METHODOLOGY.md", "kind": "governing" },
+        { "path": "PRODUCT_METHODOLOGY.md", "kind": "template" },
+        { "path": "TEST_METHODOLOGY.md", "kind": "governing" }
+      ]
     }
   ]
 }

@@ -21,10 +21,10 @@ const found = (specs: readonly EntrySpec[], code: string) => compare(specs).filt
 describe("the inventory contract as authored (FR-007, plan §4.2 and F-9)", () => {
   const entries = inventoryEntries(contract.inventory);
 
-  it("declares the 96 entries the plan derives, by component", () => {
-    expect(entries).toHaveLength(96);
+  it("declares the 98 entries the plan derives, by component", () => {
+    expect(entries).toHaveLength(98);
     const sizes = Object.fromEntries(contract.inventory.components.map((component) => [component.name, component.entries.length]));
-    expect(sizes).toEqual({ cli: 21, core: 37, agents: 7, schemas: 2, methodology: 26, "package-metadata-and-legal": 3 });
+    expect(sizes).toEqual({ cli: 21, core: 37, agents: 7, schemas: 2, methodology: 27, documentation: 1, "package-metadata-and-legal": 3 });
   });
 
   it("has one executable root, which is the descriptor's one bin target, and one admitted verification root with its reason", () => {
@@ -95,7 +95,7 @@ describe("the comparison fails on every difference and names the path (AC-007)",
   it("reports resources that have no record when the bundled manifest is invalid", () => {
     const manifestPath = contract.descriptor.methodology.packedManifest;
     const findings = compare(replaceSpec(specs, manifestPath, { content: "{ not json" }));
-    expect(findings.filter((f) => f.code === "manifest-record-missing")).toHaveLength(16);
+    expect(findings.filter((f) => f.code === "manifest-record-missing")).toHaveLength(17);
   });
 });
 

@@ -117,6 +117,14 @@ function assembleFromSources(options: StageOptions): { files: Map<string, Buffer
 
   files.set("LICENSE", readFileSync(path.join(repository, "LICENSE")));
   files.set("PLATFORMS.md", readFileSync(path.join(options.contractDirectory, "PLATFORMS.md")));
+  // The packaged documentation: each entry of the `documentation` component is a copy of its canonical repository source (Story 009, FR-038).
+  for (const component of contract.inventory.components.filter((candidate) => candidate.name === "documentation")) {
+    for (const entry of component.entries) {
+      const governed = entry.governedBy;
+      if (governed === undefined || !("source" in governed)) throw new AssemblyFailure(`the documentation entry ${entry.path} names no canonical source`);
+      files.set(entry.path, readFileSync(path.join(repository, governed.source)));
+    }
+  }
   const methodology = descriptor.methodology;
   files.set(methodology.packedManifest, readFileSync(path.join(repository, methodology.manifest)));
   for (const relative of listFiles(path.join(repository, methodology.resources))) {

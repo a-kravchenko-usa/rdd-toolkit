@@ -7,7 +7,7 @@
     "private": true,
     "type": "module",
     "bin": { "rdd": "bin/rdd.js" },
-    "files": ["LICENSE", "PLATFORMS.md", "bin", "dist", "lib"]
+    "files": ["LICENSE", "PLATFORMS.md", "bin", "dist", "docs", "lib"]
   },
   "versionSource": "apps/cli/package.json",
   "enginesSource": "package.json",

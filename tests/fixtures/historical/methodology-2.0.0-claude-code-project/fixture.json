@@ -1,0 +1,42 @@
+{
+  "directories": [
+    ".claude",
+    ".claude/skills",
+    ".claude/skills/rdd-fix",
+    ".claude/skills/rdd-implement",
+    ".claude/skills/rdd-plan",
+    ".claude/skills/rdd-reconcile",
+    ".claude/skills/rdd-reconcile-fix",
+    ".claude/skills/rdd-reconcile-methodology",
+    ".claude/skills/rdd-register-story",
+    ".claude/skills/rdd-register-version",
+    ".claude/skills/rdd-release-version",
+    ".claude/skills/rdd-sandbox",
+    ".claude/skills/rdd-specify",
+    ".claude/skills/rdd-tasks",
+    ".rdd",
+    "knowledge",
+    "knowledge/fundamental",
+    "knowledge/ongoing"
+  ],
+  "files": [
+    ".claude/skills/rdd-fix/SKILL.md",
+    ".claude/skills/rdd-implement/SKILL.md",
+    ".claude/skills/rdd-plan/SKILL.md",
+    ".claude/skills/rdd-reconcile-fix/SKILL.md",
+    ".claude/skills/rdd-reconcile-methodology/SKILL.md",
+    ".claude/skills/rdd-reconcile/SKILL.md",
+    ".claude/skills/rdd-register-story/SKILL.md",
+    ".claude/skills/rdd-register-version/SKILL.md",
+    ".claude/skills/rdd-release-version/SKILL.md",
+    ".claude/skills/rdd-sandbox/SKILL.md",
+    ".claude/skills/rdd-specify/SKILL.md",
+    ".claude/skills/rdd-tasks/SKILL.md",
+    ".rdd/manifest.json",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "DEVELOPMENT_METHODOLOGY.md",
+    "PRODUCT_METHODOLOGY.md",
+    "TEST_METHODOLOGY.md"
+  ]
+}

@@ -37,12 +37,12 @@ describe("the Claude Code contribution (FR-012, FR-013, AC-008, AC-009)", () => 
     expect(contribution.directories.length).toBeGreaterThanOrEqual(3);
   });
 
-  it("adds the pointer: CLAUDE.md with exactly the 11 approved bytes, kind template", async () => {
+  it("adds the pointer: CLAUDE.md with exactly the 84 approved bytes (four LF-terminated imports), kind template", async () => {
     const contribution = adapter.contribute(await distributed());
     const pointer = contribution.files.find((f) => f.path === "CLAUDE.md");
     expect(pointer?.kind).toBe("template");
-    expect(Buffer.from(pointer?.content ?? new Uint8Array()).toString("hex")).toBe("404147454e54532e6d640a");
-    expect(pointer?.content.length).toBe(11);
+    expect(Buffer.from(pointer?.content ?? new Uint8Array()).toString("hex")).toBe("404147454e54532e6d640a40444556454c4f504d454e545f4d4554484f444f4c4f47592e6d640a4050524f445543545f4d4554484f444f4c4f47592e6d640a40544553545f4d4554484f444f4c4f47592e6d640a");
+    expect(pointer?.content.length).toBe(84);
     expect(contribution.files.filter((f) => f.path === "CLAUDE.md")).toHaveLength(1);
   });
 
@@ -154,9 +154,9 @@ describe("the prompt refusal rule (FR-020, AC-016, D-4)", () => {
 });
 
 describe("the unmanaged-file note (Story 005, FR-017, PD-3)", () => {
-  it("answers only for the pointer path, with the sentence that names the imported file", () => {
+  it("answers only for the pointer path, with the approved text (PD-3), which has no final period because the report renderer adds it", () => {
     expect(adapter.unmanagedNote?.("CLAUDE.md")).toBe(
-      "the Toolkit's pointer is not in place, so whether Claude Code loads the project's AGENTS.md is your responsibility",
+      "Your CLAUDE.md was preserved without changes. Ensure it includes the four required imports: @AGENTS.md, @DEVELOPMENT_METHODOLOGY.md, @PRODUCT_METHODOLOGY.md and @TEST_METHODOLOGY.md. You are responsible for ensuring Claude Code loads these files",
     );
   });
 

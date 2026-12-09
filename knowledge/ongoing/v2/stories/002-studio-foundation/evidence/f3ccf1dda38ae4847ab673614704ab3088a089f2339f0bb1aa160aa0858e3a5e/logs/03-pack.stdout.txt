@@ -1,0 +1,7 @@
+path <HOME>/rdd-toolkit-evidence/002-studio-foundation/artifact/rdd-toolkit-0.0.0.tgz
+name rdd-toolkit
+version 0.0.0
+size 283917
+files 133
+sha256 f3ccf1dda38ae4847ab673614704ab3088a089f2339f0bb1aa160aa0858e3a5e
+published and verified

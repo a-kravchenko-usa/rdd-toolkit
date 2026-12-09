@@ -1,0 +1,213 @@
+import crypto from "node:crypto";
+import path from "node:path";
+import { loadAssets } from "./assets.js";
+import type { AssetTable } from "./assets.js";
+import { HEARTBEAT_MS, createChannel } from "./channel.js";
+import { claimProject } from "./claim.js";
+import { createDocuments } from "./documents/index.js";
+import { createSystemOpener } from "./opener.js";
+import { ActivityRegistry, createObservation, prepareObservation } from "./observation/index.js";
+import { TerminalCapability } from "./terminal/capability.js";
+import { TerminalConnection } from "./terminal/connection.js";
+import { createTerminals, terminalRootIdentity } from "./terminal/index.js";
+import { OwnedResources } from "./registry.js";
+import { FIRST_PAINT_TOKEN, LIMITS, LOOPBACK_HOST, closeServer, createStudioServer, listen, refuseSocket } from "./server.js";
+import type { InstanceState } from "./server.js";
+import { Credentials } from "./session.js";
+import type { OpenResult, StudioPausePoint, StudioRequest, StudioResult, StudioSignal } from "./types.js";
+
+/** From the signal that starts a graceful shutdown to the end of the process: the bound of NFR-4. */
+export const SHUTDOWN_LIMIT_MS = 5_000;
+/** The same bound once the instance owns terminals: Story 002's 5 seconds plus the terminals' own budget, which overlap (Story v2/004, PD-11). */
+export const SHUTDOWN_LIMIT_WITH_TERMINALS_MS = 7_000;
+/** How long a connection may keep an ending instance waiting before it is closed forcibly. */
+export const GRACE_MS = 2_000;
+
+/** The signal that aborted the run; an abort without a name is taken as SIGINT. */
+export function signalName(signal: AbortSignal): StudioSignal {
+  const reason: unknown = signal.reason;
+  return reason === "SIGTERM" || reason === "SIGHUP" ? reason : "SIGINT";
+}
+
+const whenAborted = (signal: AbortSignal): Promise<void> =>
+  new Promise((resolve) => {
+    if (signal.aborted) resolve();
+    else signal.addEventListener("abort", () => resolve(), { once: true });
+  });
+
+const codeOf = (error: unknown): string => {
+  const code = (error as NodeJS.ErrnoException | undefined)?.code;
+  if (typeof code === "string") return code;
+  return error instanceof Error ? error.name : "UNKNOWN";
+};
+
+/**
+ * Runs Studio for one project until it is stopped (plan §4.2). Phase A (the usage checks, the project
+ * and its manifest) is complete when this is called. Phase B is a transaction: claim exclusivity, bind
+ * the port, become ready; each step registers its undo with the owned resources before the next step
+ * starts, and a failure or an interruption at any step runs them in reverse, so that a failed attempt
+ * leaves no listener and no state of its own and never disturbs an instance that already serves the project.
+ */
+export async function runStudio(request: StudioRequest): Promise<StudioResult> {
+  const resources = new OwnedResources();
+  const forced: Array<() => void> = [];
+  const pause = async (point: StudioPausePoint): Promise<void> => {
+    await request.hooks?.pause?.(point, request.signal);
+  };
+  const interrupted = async (): Promise<StudioResult> => {
+    await resources.disposeAll(SHUTDOWN_LIMIT_MS);
+    return { status: "interrupted", signal: signalName(request.signal) };
+  };
+
+  await pause("before-claim");
+  if (request.signal.aborted) return interrupted();
+
+  // The root's identity at the start of Phase B (PD-7): the launch-time root that observation compares with. No effect on the project.
+  const launchObservation = await prepareObservation(request.root, request.hooks?.observation);
+  // The terminals' view of the same fact (Story v2/004, PD-7): the launch directory's identity, so that a session is never started in a replacement.
+  const terminalRoot = terminalRootIdentity(request.root, request.hooks?.terminal);
+  if (request.signal.aborted) return interrupted();
+
+  // The page is Studio's own installed files: read once, before anything is acquired.
+  let assets: AssetTable;
+  try {
+    assets = loadAssets(request.hooks?.assetsDirectory);
+  } catch (error) {
+    return { status: "not-installed", reason: error instanceof Error ? ((error as NodeJS.ErrnoException).code ?? error.message) : "no page" };
+  }
+
+  // The page carries its theme as one literal that the server replaces (Story v2/005, E-8): without it the first paint cannot follow the setting, so the server does not start.
+  if (assets.get("/")?.body.toString("utf8").split(FIRST_PAINT_TOKEN).length !== 2) return { status: "not-installed", reason: "the page has no first-paint theme token" };
+
+  // B1: claim exclusivity for the project (the only project-local state of an instance).
+  const claimed = claimProject(request.root);
+  if (claimed.status === "held") return { status: "already-running", pid: claimed.holder.pid, address: claimed.holder.address };
+  if (claimed.status === "unavailable") return { status: "exclusivity-unavailable", reason: claimed.reason };
+  const claim = claimed.claim;
+  const removeForcedEnding = request.onForcedEnding(() => {
+    for (const end of forced) end();
+  });
+  forced.push(() => claim.end());
+  resources.own("claim", () => {
+    removeForcedEnding();
+    claim.end();
+  });
+  await pause("claimed");
+  if (request.signal.aborted) return interrupted();
+
+  // B2: bind the loopback listener. Availability is established by binding, never by a probe.
+  const tuning = request.hooks?.tuning;
+  const graceMs = tuning?.graceMs ?? GRACE_MS;
+  const id = crypto.randomBytes(8).toString("hex");
+  const state: InstanceState = {
+    port: 0,
+    root: request.root,
+    name: path.basename(request.root) || request.root,
+    id,
+    credentials: new Credentials(),
+    capability: new TerminalCapability(request.hooks?.terminal?.clock?.now),
+    theme: () => "system",
+    assets,
+    channel: createChannel({ instance: id, heartbeatMs: tuning?.heartbeatMs ?? HEARTBEAT_MS, onRefusal: (socket) => refuseSocket(socket, 400, state), ...(tuning?.backlog === undefined ? {} : { backlog: tuning.backlog }), ...(tuning?.authenticatedPayload === undefined ? {} : { authenticatedPayload: tuning.authenticatedPayload }) }),
+  };
+  const server = createStudioServer(state, { ...LIMITS, ...tuning?.limits });
+  let port: number;
+  try {
+    port = await listen(server, request.port ?? 0);
+  } catch (error) {
+    await resources.disposeAll(SHUTDOWN_LIMIT_MS);
+    const code = codeOf(error);
+    return request.port === undefined ? { status: "no-port", code } : { status: "port-unavailable", port: request.port, code };
+  }
+  state.port = port;
+  // Registered in this order, disposed in the reverse one: the heartbeat, the channel's clients, the listener, then the claim.
+  resources.own("http-server", () => closeServer(server, graceMs));
+  resources.own("channel", () => state.channel.close(graceMs));
+  resources.own("heartbeat", state.channel.startHeartbeat());
+  await pause("bound");
+  if (request.signal.aborted) return interrupted();
+
+  // How the instance learns that it must stop because of a failure of its own: the server, and document access (Story v2/005, SG-1).
+  let fail: (error: Error) => void = () => undefined;
+  const failed = new Promise<Error>((resolve) => {
+    fail = resolve;
+  });
+
+  // Documents (Story v2/005): content access through Core's port. The working directory comes to rest at the launch-time root as the resource starts (SG-1); a failure of
+  // the port to return there stops Studio through the controlled shutdown below (`failed`), with a class and no path or content. The settings are read ONCE here, before the
+  // instance reports ready, so that the first paint is served in the stored theme. Registered before observation and the terminals, so it is disposed after them.
+  const documents = createDocuments({
+    root: request.root,
+    hooks: request.hooks?.documents,
+    onFault: () => fail(Object.assign(new Error("document access failed"), { code: "DOCUMENT_ACCESS_FAULT" })),
+  });
+  await documents.settings.load();
+  state.theme = () => documents.settings.theme;
+  resources.own("documents", () => documents.dispose());
+  forced.unshift(() => documents.abandonSync());
+  request.hooks?.documents?.control?.(documents);
+
+  // B3: ready. The address is recorded for a second launch; the instance serves once it is reported.
+  const address = `http://${LOOPBACK_HOST}:${port}/`;
+  try {
+    claim.recordAddress(address);
+  } catch (error) {
+    await resources.disposeAll(SHUTDOWN_LIMIT_MS);
+    return { status: "exclusivity-unavailable", reason: `the instance's record cannot be written (${codeOf(error)})` };
+  }
+  await pause("ready-before-open");
+  if (request.signal.aborted) return interrupted();
+  claim.commit();
+  const launchAddress = state.credentials.launchAddress(port);
+  request.report({ kind: "ready", address, launchAddress: request.open ? undefined : launchAddress });
+
+  // Observation (Story v2/003) starts once the instance has reported ready; its scan never delays anything. It is registered after
+  // the heartbeat, so it is disposed first, and a scan in progress is abandoned, not awaited.
+  const observation = createObservation(launchObservation, (text) => state.channel.broadcast(text), request.hooks?.observation);
+  // Transient activity is a state of its own, delivered after the project state; no shipped code begins any (FR-025).
+  const activity = new ActivityRegistry((text) => state.channel.broadcast(text));
+  state.channel.onConnection((send) => {
+    send(observation.stateMessage());
+    send(activity.message());
+  });
+  resources.own("activity", () => activity.dispose());
+  resources.own("observation", () => observation.dispose());
+  request.hooks?.observation?.control?.({ activity });
+  observation.start();
+
+  // Terminals (Story v2/004): a session exists only after a request; the registry ends every session on every ending path. It is
+  // registered last, so it is disposed first, and a second signal ends the sessions synchronously before anything else is released.
+  const terminals = createTerminals({ root: request.root, expectedRoot: terminalRoot, hooks: request.hooks?.terminal });
+  resources.own("terminals", () => terminals.disposeAll());
+  forced.unshift(() => terminals.forceEndSync());
+  const now = request.hooks?.terminal?.clock?.now ?? (() => Date.now());
+  state.channel.setTerminals((transport) => new TerminalConnection({ registry: terminals, capability: state.capability, limits: terminals.limits, transport, now, documents }));
+  request.hooks?.terminal?.control?.(terminals);
+
+  // B4: ask the system to open the browser, never waiting for it, and say what happened.
+  let ending = false;
+  resources.own("opener", () => {
+    ending = true;
+  });
+  if (request.open) {
+    const opener = request.opener ?? createSystemOpener();
+    // What the opener started is owned: it is ended with the instance, and at once on a forced ending.
+    const { end, kill } = opener;
+    if (end !== undefined) resources.own("opener-process", () => end.call(opener));
+    if (kill !== undefined) forced.push(() => kill.call(opener));
+    const settle = (result: OpenResult): void => {
+      if (ending) return;
+      request.report(result.ok ? { kind: "opened" } : { kind: "open-failed", reason: result.reason, launchAddress });
+    };
+    void opener(launchAddress).then(settle, () => settle({ ok: false, reason: "the opener failed" }));
+  }
+
+  // Serving: until a signal asks for a stop or the server fails.
+  server.on("error", (error) => fail(error));
+  request.hooks?.serving?.({ own: (name, dispose) => resources.own(name, dispose), fail: (error) => fail(error) });
+  const outcome = await Promise.race([whenAborted(request.signal).then(() => undefined), failed]);
+
+  // Graceful shutdown, or the shutdown after a failure: the same cleanup, claim last.
+  await resources.disposeAll(SHUTDOWN_LIMIT_WITH_TERMINALS_MS);
+  return outcome === undefined ? { status: "stopped" } : { status: "failed", code: codeOf(outcome) };
+}

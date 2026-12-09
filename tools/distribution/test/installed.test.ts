@@ -56,7 +56,7 @@ describe("the tarball alone installs: offline, an empty cache, an unreachable re
 
   it("needed no cache, no registry and no build: the cache folder was empty before the install", () => {
     expect(existsSync(path.join(install.root, "home", ".npm"))).toBe(true);
-    expect(readdirSync(installation.packageDirectory).sort()).toEqual(["LICENSE", "PLATFORMS.md", "bin", "dist", "docs", "lib", "package.json"]);
+    expect(readdirSync(installation.packageDirectory).sort()).toEqual(["LICENSE", "PLATFORMS.md", "THIRD-PARTY-NOTICES.md", "bin", "dist", "docs", "lib", "package.json"]);
   });
 });
 

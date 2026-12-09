@@ -45,7 +45,17 @@ export interface CommandContext {
    * command the listener never fires.
    */
   onSignal(listener: (signal: "SIGINT" | "SIGTERM") => void): void;
+  /**
+   * Registers a listener that runs synchronously when a second interruption signal ends the
+   * process at once, just before it ends (the process then runs no asynchronous work and no
+   * `exit` handler of its own). It fires only for a command that declares `foregroundService`;
+   * for every other command the listener never fires. Returns a function that removes it.
+   */
+  onForcedEnding(listener: () => void): () => void;
 }
+
+/** The signals a command that handles interruption can name. */
+export type InterruptionSignal = "SIGINT" | "SIGTERM" | "SIGHUP";
 
 export interface CommandDefinition {
   name: string;
@@ -69,6 +79,14 @@ export interface CommandDefinition {
    * Cannot be combined with `handlesInterruption`.
    */
   relaysSignals?: boolean;
+  /**
+   * True for a command whose process is a long-running foreground service (Studio). Valid only
+   * together with `handlesInterruption`. Such a command also receives SIGHUP (the terminal
+   * closing) through its abort signal, with the signal name as the abort reason, keeps running
+   * when standard output or standard error closes (the stream is no longer written to), and may
+   * register `onForcedEnding` listeners for the second-signal ending. No other command changes.
+   */
+  foregroundService?: boolean;
   handler(context: CommandContext): void | Promise<void>;
 }
 
@@ -78,9 +96,9 @@ export interface CommandDefinition {
  */
 export class CommandInterrupted extends Error {
   /** The signal that caused the interruption. Without it the interruption is treated as SIGINT (exit 130). */
-  readonly signal: "SIGINT" | "SIGTERM" | undefined;
+  readonly signal: InterruptionSignal | undefined;
 
-  constructor(message: string, signal?: "SIGINT" | "SIGTERM") {
+  constructor(message: string, signal?: InterruptionSignal) {
     super(message);
     this.name = "CommandInterrupted";
     this.signal = signal;
@@ -115,6 +133,9 @@ export class CommandRegistry {
     if (typeof definition.handler !== "function") fail("handler must be a function");
     if (definition.relaysSignals === true && definition.handlesInterruption === true) {
       fail("a command cannot both relay signals and handle interruption");
+    }
+    if (definition.foregroundService === true && definition.handlesInterruption !== true) {
+      fail("a foreground service command must handle interruption");
     }
 
     const optionNames = new Set<string>();

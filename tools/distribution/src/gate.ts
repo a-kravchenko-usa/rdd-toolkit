@@ -8,7 +8,7 @@ import { platformEvidence } from "./harness/platform.js";
 import { sha256OfBytes } from "./inventory.js";
 
 /** The mandatory gates, each its own command with its own record (plan §4.9). */
-export const GATES = ["build", "lint", "typecheck", "statement-fingerprint", "pack", "npm-test", "multi-node", "linux", "safeguard", "consistency"] as const;
+export const GATES = ["build", "lint", "typecheck", "statement-fingerprint", "pack", "npm-test", "multi-node", "linux", "studio", "safeguard", "consistency"] as const;
 
 function information(command: string, args: string[], cwd: string): string | undefined {
   const result = spawnSync(command, args, { cwd, encoding: "utf8", timeout: 20_000 });

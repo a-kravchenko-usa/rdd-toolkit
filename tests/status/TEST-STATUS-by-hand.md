@@ -261,3 +261,24 @@ Recorded manual and gate verification of the distribution tarball `rdd-toolkit-0
 | consistency | `cli.js consistency` | 0 | the statement is supported by the evidence bound to this digest; also passes against the tracked bundle |
 
 One `npm test` was also attempted inside the `sandbox-exec` network block (not a gate): 2,324 of 2,328 passed and 4 existing Core tests about set-user-ID and set-group-ID bits failed, which is an effect of the sandbox profile on file modes and not a network matter; the same four tests passed when rerun outside it (70 of 70). No claim of the statement rests on that run.
+
+
+## Story v2/002-studio-foundation: manual Safari verification of the Studio candidate (2026-12-08), partial
+
+Performed by the Product Owner, by hand, on the installed candidate `rdd-toolkit-0.0.0.tgz` (SHA-256 `f3ccf1dda38ae4847ab673614704ab3088a089f2339f0bb1aa160aa0858e3a5e`, 283,917 bytes, 133 entries; installed offline with Node 24.22.2) in a temporary initialized project, macOS 27.2.1 (26B131) arm64, Safari 27.2 (the version of the installed application; the Product Owner did not state it). The agent prepared the installation and the steps and recorded what the Product Owner reported; it drove no browser. Steps are those of the Story's `pa-3-instructions.md`.
+
+| Step | Check | Outcome |
+|---|---|---|
+| A1 | The browser opens on the Studio page | **Passed** (reported) |
+| A2 | The address bar shows `http://127.0.0.1:<port>/` without the launch credential | **Passed** (reported) |
+| A3 | The page shows the project's identity and "Connected" | **Passed for what is displayed** (reported); the VoiceOver announcement is **deferred** |
+| A3 (VoiceOver) | Identity and "Connected" announced by VoiceOver | **Deferred, not passed** |
+| A4 | Light and dark follow the system appearance | **Deferred, not passed** |
+| A5 | A reload stays connected | **Deferred, not passed** (not reported) |
+| A6 | A second `rdd studio` for the project is refused; two instances for two projects in one profile | **Deferred, not passed** (not reported) |
+| A7 | DevTools: no service worker, no request to another origin, session cookie flags | **Deferred, not passed** |
+| A8 | Ctrl-C: the page shows "Studio has stopped" | **Deferred, not passed** (not reported) |
+| B | The single-use launch address works once and is refused the second time | **Deferred, not passed** (not reported) |
+| Chrome | Every step, in Google Chrome | **Deferred, not passed**: not performed |
+
+Product Owner decision (2026-12-08): every check not reported above, including Chrome, VoiceOver and theme verification, is deferred to the pre-release stabilization phase and registered as Issue `Q-007` of version v2. **No browser record was entered into the candidate's evidence** (`record-browser` accepts only `passed` or `failed`, and a partial check is neither), so the candidate's `studio-browsers` claim is unsupported and the consistency gate refuses it (see the Story's implementation log). No credential, cookie value or personal path is recorded here.

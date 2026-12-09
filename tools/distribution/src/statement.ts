@@ -53,6 +53,15 @@ export function canonicalSentence(claim: Pick<Claim, "type" | "fields">, disclos
       if (f["outcome"] === "partial") return `Linux: partial Linux verification: ${f["passed"] ?? "?"} passed, ${f["failed"] ?? "?"} failed, ${f["excluded"] ?? "?"} excluded.`;
       if (f["outcome"] === "not-verified") return `Linux: not verified (${(f["reason"] ?? "?").replace(/_/g, " ")}).`;
       return undefined;
+    case "studio":
+      return `Studio: verified on ${f["os"] ?? "?"} ${f["os-version"] ?? "?"} (${f["arch"] ?? "?"}) with Node.js ${f["node"] ?? "?"}, started from the installed package; the checks of Studio's page, channel, observation and documents ran with every non-loopback connection blocked, and its terminal checks ran without that block.`;
+    case "not-rerun": {
+      const target = f["target"] ?? "";
+      const what = target === "linux" ? "the Linux run" : /^node-\d+\.\d+\.\d+$/.test(target) ? `the macOS run under Node.js ${target.slice(5)}` : "?";
+      return `Not re-run for this candidate: ${what} (${(f["reason"] ?? "?").replace(/_/g, " ")}).`;
+    }
+    case "studio-browsers":
+      return `Studio's page was checked by hand in ${f["browser"] ?? "?"} ${f["version"] ?? "?"} on macOS ${f["os-version"] ?? "?"}.`;
     case "windows":
       return "Windows: not supported and not verified.";
     case "isolation":

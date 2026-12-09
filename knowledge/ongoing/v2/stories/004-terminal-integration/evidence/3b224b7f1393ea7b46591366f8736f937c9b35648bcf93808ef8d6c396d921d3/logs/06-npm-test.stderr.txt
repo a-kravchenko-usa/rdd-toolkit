@@ -1,0 +1,43 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/terminal-flow.test.ts > memory (PD-6, estimates and not guarantees): one check > grows the process by under 32 MiB for one session at the largest size, filled past its scrollback (its own process, after a full collection before and after)
+AssertionError: file://<REPOSITORY>/apps/studio/test/fixtures/terminal/memory-probe.mjs:42
+  if (!text.includes(needle)) throw new Error(`timed out waiting for ${needle}`);
+                                    ^
+
+Error: timed out waiting for [?2004h
+    at waitFor (file://<REPOSITORY>/apps/studio/test/fixtures/terminal/memory-probe.mjs:42:37)
+    at async file://<REPOSITORY>/apps/studio/test/fixtures/terminal/m: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ waitFor test/fixtures/terminal/memory-probe.mjs:42:37
+ ❯ test/terminal-flow.test.ts:138:50
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR

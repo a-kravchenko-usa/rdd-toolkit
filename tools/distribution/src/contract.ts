@@ -51,6 +51,47 @@ export interface PackageFields {
   readonly files: readonly string[];
 }
 
+/** Third-party files carried in the package as they are (Story v2/002, PD-3): copied byte for byte from the locked installation. */
+export interface VendoredComponent {
+  readonly name: string;
+  readonly version: string;
+  readonly license: string;
+  /** The repository-relative directory of the locked installation, for example `node_modules/ws`. */
+  readonly source: string;
+  /** The package-relative directory the files are packed under, for example `lib/ws`. */
+  readonly packedAt: string;
+  /** The bare specifier that Studio's modules import it by. */
+  readonly specifier: string;
+  /** The package-relative module that the specifier is rewritten to. */
+  readonly entry: string;
+  /**
+   * Opt-in closure check of a vendored file subset (Story v2/004, PD-2): the package-relative modules that perform the one dynamic
+   * native load (a non-literal `require`); each is allowed exactly one, and the inventory must declare a native file under `packedAt`.
+   */
+  readonly nativeLoads?: readonly string[];
+  /** Package-relative modules a literal `require` reaches only under a platform guard that does not hold on the shipped platform; they are not shipped. */
+  readonly platformGuarded?: readonly string[];
+  /**
+   * Where the license text of a component that publishes none is read from (repository-relative), for a component of a larger project whose
+   * single license file lives elsewhere in the same project (Story v2/004, gate PA-1, F-1). Default: `<source>/LICENSE`.
+   */
+  readonly licenseSource?: string;
+}
+
+/** Third-party code compiled into one of the package's own files. */
+export interface BundledComponent {
+  readonly name: string;
+  readonly version: string;
+  readonly license: string;
+  /** The package-relative file the component is bundled into. */
+  readonly into: string;
+  /**
+   * Where the installed package lives (repository-relative) when it is not the hoisted `node_modules/<name>`: a package that npm installed
+   * nested beneath another package because the hoisted copy is another version (Story v2/005, slice 11). Default: `node_modules/<name>`.
+   */
+  readonly installedAt?: string;
+}
+
 export interface Descriptor {
   readonly package: PackageFields;
   /** Repository-relative file declaring the Toolkit version (its single declaration). */
@@ -68,6 +109,9 @@ export interface Descriptor {
     readonly packedResources: string;
     readonly packedManifest: string;
   };
+  /** Third-party code vendored as files; the policy `vendored-third-party-code` lists exactly these and the bundled ones. */
+  readonly vendored: readonly VendoredComponent[];
+  readonly bundled: readonly BundledComponent[];
   /** Packed-path of type-only modules that are intentionally not staged (plan F-9). */
   readonly omittedTypeOnlyModules: readonly string[];
 }
@@ -150,6 +194,7 @@ export const REQUIRED_POLICIES = [
   "no-runtime-dependencies",
   "no-native-modules",
   "no-platform-specific-artifacts",
+  "vendored-third-party-code",
   "no-install-scripts",
 ] as const;
 
@@ -270,7 +315,7 @@ export function parseInventory(source: string, file = "inventory.json"): Invento
 
 export function parseDescriptor(source: string, file = "descriptor.json"): Descriptor {
   const root = object(JSON.parse(source), file, "the file");
-  keys(root, ["format", "package", "versionSource", "enginesSource", "components", "methodology", "omittedTypeOnlyModules"], [], file, "the file");
+  keys(root, ["format", "package", "versionSource", "enginesSource", "components", "methodology", "vendored", "bundled", "omittedTypeOnlyModules"], [], file, "the file");
   format(root, file);
   const pkg = object(root["package"], file, "package");
   keys(pkg, ["name", "description", "license", "private", "type", "bin", "files"], [], file, "package");
@@ -300,6 +345,35 @@ export function parseDescriptor(source: string, file = "descriptor.json"): Descr
       packedResources: repositoryPath(methodology["packedResources"], file, "methodology.packedResources"),
       packedManifest: repositoryPath(methodology["packedManifest"], file, "methodology.packedManifest"),
     },
+    vendored: list(root["vendored"], file, "vendored").map((raw, i): VendoredComponent => {
+      const where = `vendored[${String(i)}]`;
+      const item = object(raw, file, where);
+      keys(item, ["name", "version", "license", "source", "packedAt", "specifier", "entry"], ["nativeLoads", "platformGuarded", "licenseSource"], file, where);
+      return {
+        name: text(item["name"], file, `${where}.name`),
+        version: text(item["version"], file, `${where}.version`),
+        license: text(item["license"], file, `${where}.license`),
+        source: repositoryPath(item["source"], file, `${where}.source`),
+        packedAt: repositoryPath(item["packedAt"], file, `${where}.packedAt`),
+        specifier: text(item["specifier"], file, `${where}.specifier`),
+        entry: repositoryPath(item["entry"], file, `${where}.entry`),
+        ...("nativeLoads" in item ? { nativeLoads: textList(item["nativeLoads"], file, `${where}.nativeLoads`) } : {}),
+        ...("platformGuarded" in item ? { platformGuarded: textList(item["platformGuarded"], file, `${where}.platformGuarded`) } : {}),
+        ...("licenseSource" in item ? { licenseSource: repositoryPath(item["licenseSource"], file, `${where}.licenseSource`) } : {}),
+      };
+    }),
+    bundled: list(root["bundled"], file, "bundled").map((raw, i): BundledComponent => {
+      const where = `bundled[${String(i)}]`;
+      const item = object(raw, file, where);
+      keys(item, ["name", "version", "license", "into"], ["installedAt"], file, where);
+      return {
+        name: text(item["name"], file, `${where}.name`),
+        version: text(item["version"], file, `${where}.version`),
+        license: text(item["license"], file, `${where}.license`),
+        into: repositoryPath(item["into"], file, `${where}.into`),
+        ...("installedAt" in item ? { installedAt: repositoryPath(item["installedAt"], file, `${where}.installedAt`) } : {}),
+      };
+    }),
     omittedTypeOnlyModules: textList(root["omittedTypeOnlyModules"], file, "omittedTypeOnlyModules").map((p) => {
       if (!isPackagePath(p)) throw new ContractError(file, `omittedTypeOnlyModules lists the unsafe path "${p}"`);
       return p;

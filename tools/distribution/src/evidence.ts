@@ -31,7 +31,8 @@ export interface GateRecord {
 
 /** The outcome of one multi-Node or Linux run, bound to the artifact it ran on. */
 export interface RunRecord {
-  readonly kind: "node" | "linux";
+  /** `studio`: the installed Studio checks (Story v2/002); `browser`: a by-hand check of Studio's page in one browser. */
+  readonly kind: "node" | "linux" | "studio" | "browser";
   readonly artifactSha256: string;
   readonly os: string;
   readonly osVersion: string;
@@ -43,6 +44,9 @@ export interface RunRecord {
   readonly counts?: { readonly passed: number; readonly failed: number; readonly excluded: number };
   readonly isolation?: { readonly evidence: "E1" | "E2" | "E3" | "E4"; readonly positiveControl: boolean; readonly observation: string };
   readonly reason?: string;
+  /** For a `browser` record: the browser and its version. */
+  readonly browser?: string;
+  readonly browserVersion?: string;
 }
 
 export interface EvidenceSet {
@@ -54,7 +58,7 @@ export interface EvidenceSet {
   readonly runs: readonly RunRecord[];
 }
 
-const GATES_AFTER_PACK = ["lint", "typecheck", "npm-test", "multi-node", "linux", "safeguard", "consistency"];
+const GATES_AFTER_PACK = ["lint", "typecheck", "npm-test", "multi-node", "linux", "studio", "safeguard", "consistency"];
 
 /** True for a command that stands for several: a shell with `-c`, a chain or pipeline, or the convenience script. */
 export function isCombinedCommand(argv: readonly string[]): boolean {
@@ -85,6 +89,16 @@ function supportsVerified(claim: Record<string, string>, runs: readonly RunRecor
       run.npm === claim["npm"],
   );
 }
+
+/**
+ * A run that was deliberately not made for a candidate is stated by a `not-rerun` claim whose target is `linux` or `node-<version>`
+ * (Story v2/002, PD-8). The multi-Node and Linux gates may be absent from a candidate's records only together with such claims.
+ */
+const notRerunKind = (target: string): { kind: RunRecord["kind"]; node?: string } | undefined => {
+  if (target === "linux") return { kind: "linux" };
+  const node = /^node-(\d+\.\d+\.\d+)$/.exec(target)?.[1];
+  return node === undefined ? undefined : { kind: "node", node };
+};
 
 /**
  * The consistency gate (FR-020, plan §4.10): the statement inside the verified tarball against the
@@ -128,6 +142,15 @@ export function checkConsistency(input: { statementText: string; tarballSha256: 
 
   const parsed = parseStatement(input.statementText);
   findings.push(...checkStatementForm(parsed, input.disclosures));
+  // A multi-Node or Linux gate that has no record may be absent only together with the statement's claim that its run was not made for this
+  // candidate. The rule applies to the evidence of a finalized candidate (the full test gate was run after the pack); a partial set of
+  // records, as the unit tests of the gate order use, is not judged on gates it never reached.
+  if (pack !== undefined && sequenceOf("npm-test") !== undefined) {
+    const said = (gate: string): boolean => parsed.claims.some((claim) => claim.type === "not-rerun" && (gate === "linux" ? claim.fields["target"] === "linux" : (claim.fields["target"] ?? "").startsWith("node-")));
+    for (const gate of ["multi-node", "linux"]) {
+      if (sequenceOf(gate) === undefined && !said(gate)) findings.push({ code: "required-gate-missing", path: gate, message: `the ${gate} gate has no record and the statement does not say that its run was not made for this candidate` });
+    }
+  }
   for (const claim of parsed.claims) {
     const fields = claim.fields as Record<string, string>;
     if (claim.type === "verified" && !supportsVerified(fields, boundRuns)) {
@@ -148,12 +171,31 @@ export function checkConsistency(input: { statementText: string; tarballSha256: 
             );
       if (!matching) findings.push({ code: "unsupported-claim", path: `PLATFORMS.md:${String(claim.line)}`, message: `no Linux run supports the outcome ${outcome ?? "?"}` });
     }
+    if (claim.type === "not-rerun") {
+      const target = notRerunKind(fields["target"] ?? "");
+      const reason = (fields["reason"] ?? "").replace(/_/g, " ").toLowerCase();
+      const ofTarget = target === undefined ? [] : boundRuns.filter((run) => run.kind === target.kind && (target.node === undefined || run.node === target.node));
+      const recorded = ofTarget.some((run) => run.result === "not-run" && (run.reason ?? "").trim() !== "" && (run.reason ?? "").toLowerCase() === reason);
+      if (!recorded || ofTarget.some((run) => run.result !== "not-run")) {
+        findings.push({ code: "unsupported-claim", path: `PLATFORMS.md:${String(claim.line)}`, message: `no record of a run that was not made, with that reason, supports "not re-run" for ${fields["target"] ?? "?"}, or a run was made after all` });
+      }
+    }
+    if (claim.type === "studio") {
+      const matching = boundRuns.some(
+        (run) => run.kind === "studio" && run.result === "passed" && run.os === fields["os"] && run.osVersion === fields["os-version"] && run.arch === fields["arch"] && run.node === fields["node"] && run.isolation?.evidence === "E4" && run.isolation.positiveControl,
+      );
+      if (!matching) findings.push({ code: "unsupported-claim", path: `PLATFORMS.md:${String(claim.line)}`, message: `no passed Studio run with an effective network block supports node=${fields["node"] ?? "?"} on ${fields["os"] ?? "?"} ${fields["os-version"] ?? "?"} (${fields["arch"] ?? "?"})` });
+    }
+    if (claim.type === "studio-browsers") {
+      const matching = boundRuns.some((run) => run.kind === "browser" && run.result === "passed" && run.browser === fields["browser"] && run.browserVersion === fields["version"] && run.osVersion === fields["os-version"]);
+      if (!matching) findings.push({ code: "unsupported-claim", path: `PLATFORMS.md:${String(claim.line)}`, message: `no by-hand record bound to this tarball's SHA-256 supports ${fields["browser"] ?? "?"} ${fields["version"] ?? "?"}` });
+    }
     if (claim.type === "isolation") {
       const wanted = fields["evidence"];
       const said = (fields["claim"] ?? "").replace(/_/g, " ");
       const strongest = boundRuns.some((run) => run.isolation?.evidence === "E4" && run.isolation.positiveControl);
       const supported = wanted === "E4" ? strongest : boundRuns.some((run) => run.isolation?.evidence === wanted);
-      if (!supported || (/no network connection was made/i.test(said) && wanted !== "E4")) {
+      if (!supported || (/no (network )?connection\b.*\bwas made/i.test(said) && wanted !== "E4")) {
         findings.push({ code: "unsupported-claim", path: `PLATFORMS.md:${String(claim.line)}`, message: `the isolation claim is not backed by ${wanted ?? "any"} evidence${wanted === "E4" ? " with its positive control" : ""}` });
       }
     }

@@ -1,13 +1,15 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { analyzeClosure, checkProbeImports } from "../src/closure.js";
 import { stageCandidate } from "../src/assemble.js";
 import { emitWorkspace } from "../src/emit.js";
+import { buildPage } from "../src/page.js";
 import { generatePackageJson } from "../src/package-json.js";
 import { RewriteRefusal, rewriteSpecifiers } from "../src/rewrite.js";
 import { readArchive } from "../src/tar.js";
+import { inventoryEntries } from "../src/contract.js";
 import type { Contract, Descriptor, Inventory } from "../src/contract.js";
 import { verifyTarball } from "../src/verify.js";
 import { checkoutDir } from "./support/checkout.js";
@@ -45,6 +47,8 @@ describe("emission equals the shared build output byte for byte, without reading
     const built = readdirSync(dist, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile() && entry.name.endsWith(".js"))
       .map((entry) => path.relative(dist, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"))
+      // Studio's built page (Vite's output) sits in the same dist/ but is not TypeScript emission: it is built separately and compared below.
+      .filter((relative) => !relative.startsWith("page/"))
       .sort();
     expect(emitted.map((module) => module.path)).toEqual(built);
     for (const module of emitted) expect(module.text, module.path).toBe(readFileSync(path.join(dist, module.path), "utf8"));
@@ -212,26 +216,66 @@ describe("staging a real candidate (the demo of slice 2)", () => {
   const verify = (bytes: Buffer, sha256: string, overrides: Partial<Contract> = {}) =>
     verifyTarball({ tarball: bytes, expectedSha256: sha256, contract: { ...contract, ...overrides }, source, scanContext: SYNTHETIC_SCAN_CONTEXT });
 
-  it("assembles the 98 declared entries from the current sources and verifies them", async () => {
+  it("assembles the 185 declared entries from the current sources and verifies them", async () => {
     const { candidate, bytes } = await stage();
     expect(candidate.tarballName).toBe("rdd-toolkit-0.0.0.tgz");
-    expect(candidate.files.size).toBe(98);
+    expect(candidate.files.size).toBe(185);
     const report = verify(bytes, candidate.sha256);
     expect(report.steps.filter((step) => step.status === "failed").map((step) => step.findings)).toEqual([]);
     expect(report.ok).toBe(true);
-    expect(report.entryCount).toBe(98);
-    expect(candidate.closure?.runtime).toHaveLength(75);
+    expect(report.entryCount).toBe(185);
+    expect(candidate.closure?.runtime).toHaveLength(125);
     expect(candidate.closure?.verificationAdmitted).toEqual(["dist/index.js"]);
-    expect(candidate.closure?.typeOnlyOmitted).toHaveLength(3);
+    expect(candidate.closure?.typeOnlyOmitted).toHaveLength(4);
   });
 
-  it("packs the executable at 0755, the rest at 0644, with the generated package.json and the governed copies", async () => {
+  it("stages Studio's page byte for byte as the shared build makes it, whatever NODE_ENV the process has, and writes nothing into the repository (plan R-4, Story v2/002)", async () => {
+    const { candidate } = await stage();
+    const shared = path.join(checkoutDir, "apps", "studio", "dist", "page");
+    for (const relative of ["index.html", "assets/studio.js", "assets/studio.css"]) {
+      expect(candidate.files.get(`lib/studio/dist/page/${relative}`)?.equals(readFileSync(path.join(shared, relative))), relative).toBe(true);
+    }
+    expect([...candidate.files.keys()].filter((file) => file.startsWith("lib/studio/dist/page/")).sort()).toEqual(["lib/studio/dist/page/assets/studio.css", "lib/studio/dist/page/assets/studio.js", "lib/studio/dist/page/index.html"]);
+    const before = process.env["NODE_ENV"];
+    const built = await buildPage(path.join(checkoutDir, "apps", "studio"), "lib/studio/dist/page");
+    expect(process.env["NODE_ENV"]).toBe(before);
+    // Story v2/005, gate PA-1: the seven of the earlier gates plus the 64 packages of the editor and the renderer; the page build and the descriptor name the same set.
+    expect(built.bundledPackages).toEqual(expect.arrayContaining(["@xterm/addon-fit", "@xterm/addon-unicode11", "@xterm/addon-web-links", "@xterm/xterm", "react", "react-dom", "scheduler"]));
+    expect(built.bundledPackages).toEqual(contract.descriptor.bundled.map((component) => component.name).sort());
+    expect(built.bundledPackages).toHaveLength(71);
+    expect(built.files.get("lib/studio/dist/page/assets/studio.js")?.toString("utf8")).not.toContain(checkoutDir);
+    const temp = path.join(checkoutDir, "apps", "studio", "node_modules", ".vite-temp");
+    expect(existsSync(temp) ? readdirSync(temp).filter((name) => name.includes("vite.config")) : []).toEqual([]);
+  });
+
+  it("vendors node-pty's darwin-arm64 subset as byte-identical copies of the locked installation, with the helper executable and the native module not (Story v2/004, PD-2)", async () => {
+    const { candidate } = await stage();
+    const entries = inventoryEntries(contract.inventory).filter((candidateEntry) => candidateEntry.path.startsWith("lib/node-pty/"));
+    expect(entries).toHaveLength(9);
+    for (const entry of entries) {
+      expect(candidate.files.get(entry.path)?.equals(readFileSync(path.join(checkoutDir, "node_modules", "node-pty", entry.path.slice("lib/node-pty/".length)))), entry.path).toBe(true);
+    }
+    expect(entries.filter((entry) => entry.executable).map((entry) => entry.path)).toEqual(["lib/node-pty/prebuilds/darwin-arm64/spawn-helper"]);
+    expect(contract.descriptor.vendored.find((vendored) => vendored.name === "node-pty")?.entry).toBe("lib/node-pty/lib/index.js");
+  });
+
+  it("vendors the ws files as byte-identical copies of the locked installation, with the rewritten import reaching them", async () => {
+    const { candidate } = await stage();
+    for (const entry of inventoryEntries(contract.inventory).filter((candidateEntry) => candidateEntry.path.startsWith("lib/ws/"))) {
+      expect(candidate.files.get(entry.path)?.equals(readFileSync(path.join(checkoutDir, "node_modules", "ws", entry.path.slice("lib/ws/".length))))).toBe(true);
+    }
+    expect(candidate.files.get("lib/studio/dist/server/channel.js")?.toString("utf8")).toContain('import("../../../ws/wrapper.mjs")');
+    expect(candidate.files.get("lib/studio/dist/server/channel.js")?.toString("utf8")).not.toMatch(/from "ws"|import\("ws"\)/);
+    expect(candidate.files.get("THIRD-PARTY-NOTICES.md")?.equals(readFileSync(path.join(checkoutDir, "THIRD-PARTY-NOTICES.md")))).toBe(true);
+  });
+
+  it("packs the executable and the vendored spawn helper at 0755, the rest at 0644, with the generated package.json and the governed copies", async () => {
     const { candidate, bytes } = await stage();
     const entries = readArchive(bytes);
     const modes = new Map(entries.map((entry) => [entry.path, entry.mode]));
     expect(modes.get("package/bin/rdd.js")).toBe(0o755);
     expect([...modes].filter(([, mode]) => mode !== 0o644 && mode !== 0o755)).toEqual([]);
-    expect(entries.filter((entry) => (entry.mode & 0o111) !== 0).map((entry) => entry.path)).toEqual(["package/bin/rdd.js"]);
+    expect(entries.filter((entry) => (entry.mode & 0o111) !== 0).map((entry) => entry.path).sort()).toEqual(["package/bin/rdd.js", "package/lib/node-pty/prebuilds/darwin-arm64/spawn-helper"]);
     const packed = entries.find((entry) => entry.path === "package/package.json")?.content.toString("utf8");
     expect(packed).toBe(generatePackageJson(contract.descriptor, "0.0.0", "^20.19.0 || >=22.12.0"));
     expect(candidate.files.get("LICENSE")?.equals(source("LICENSE") as Buffer)).toBe(true);

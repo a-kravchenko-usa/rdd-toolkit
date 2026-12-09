@@ -1,0 +1,39 @@
+{
+  "sequence": 8,
+  "gate": "consistency",
+  "argv": [
+    "node",
+    "tools/distribution/dist/cli.js",
+    "consistency",
+    "--tarball",
+    "<HOME>/rdd-toolkit-evidence/002-studio-foundation/artifact/rdd-toolkit-0.0.0.tgz",
+    "--sha256",
+    "f3ccf1dda38ae4847ab673614704ab3088a089f2339f0bb1aa160aa0858e3a5e",
+    "--evidence",
+    "<HOME>/rdd-toolkit-evidence/002-studio-foundation/final"
+  ],
+  "exitStatus": 1,
+  "signal": null,
+  "observed": true,
+  "passed": false,
+  "startedAt": "2026-12-08T18:58:44.786Z",
+  "endedAt": "2026-12-08T18:58:44.983Z",
+  "artifactSha256": "f3ccf1dda38ae4847ab673614704ab3088a089f2339f0bb1aa160aa0858e3a5e",
+  "platform": {
+    "os": "darwin",
+    "osRelease": "macOS 27.2.1 26B131",
+    "kernel": "27.2.0",
+    "architecture": "arm64",
+    "node": {
+      "version": "v24.22.2",
+      "arch": "arm64",
+      "v8": "13.6.233.17-node.63",
+      "executable": "/opt/homebrew/Cellar/node@24/24.22.2_2/bin/node"
+    },
+    "npm": "11.19.1"
+  },
+  "stdoutFile": "logs/08-consistency.stdout.txt",
+  "stderrFile": "logs/08-consistency.stderr.txt",
+  "head": "7ecd63b7ef2ee67547a4228114ce817fe33d9890",
+  "treeState": "96 changed paths"
+}

@@ -3,8 +3,9 @@
   "categories": [
     { "id": "sandbox", "description": "Sandbox files. The Sandbox is never distributed.", "rules": [
       { "kind": "segment", "value": "sandbox" } ] },
-    { "id": "studio", "description": "Any Studio file or placeholder. No Studio content ships until the Product Owner approves a policy change.", "rules": [
-      { "kind": "segment", "value": "studio" } ] },
+    { "id": "studio", "description": "Studio's sources, tests, configuration and build tooling. Only the built server, the built page and their required modules ship, as declared in the inventory.", "rules": [
+      { "kind": "path-prefix", "value": "apps/studio/" }, { "kind": "path-prefix", "value": "lib/studio/src/" }, { "kind": "path-prefix", "value": "lib/studio/test/" },
+      { "kind": "basename-prefix", "value": "vite.config" }, { "kind": "basename-prefix", "value": "vitest.config" }, { "kind": "basename", "value": "tsconfig.page.json" } ] },
     { "id": "repository-knowledge", "description": "The repository's knowledge folders.", "rules": [
       { "kind": "segment", "value": "knowledge" } ] },
     { "id": "repository-methodology-files", "description": "The repository's own governing documents and agent folders (the distributed copies are stored inert under lib/methodology/resources).", "rules": [

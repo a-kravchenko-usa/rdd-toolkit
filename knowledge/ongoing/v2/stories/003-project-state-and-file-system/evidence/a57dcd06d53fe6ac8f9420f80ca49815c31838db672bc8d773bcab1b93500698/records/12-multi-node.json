@@ -1,0 +1,41 @@
+{
+  "sequence": 12,
+  "gate": "multi-node",
+  "argv": [
+    "node",
+    "tools/distribution/dist/cli.js",
+    "verify-node",
+    "--tarball",
+    "<HOME>/rdd-toolkit-evidence/003-project-state-and-file-system/artifact/rdd-toolkit-0.0.0.tgz",
+    "--sha256",
+    "a57dcd06d53fe6ac8f9420f80ca49815c31838db672bc8d773bcab1b93500698",
+    "--evidence",
+    "<HOME>/rdd-toolkit-evidence/003-project-state-and-file-system/final",
+    "--node",
+    "24.22.2=/opt/homebrew/bin/node"
+  ],
+  "exitStatus": 0,
+  "signal": null,
+  "observed": true,
+  "passed": true,
+  "startedAt": "2026-12-08T23:05:44.327Z",
+  "endedAt": "2026-12-08T23:05:56.525Z",
+  "artifactSha256": "a57dcd06d53fe6ac8f9420f80ca49815c31838db672bc8d773bcab1b93500698",
+  "platform": {
+    "os": "darwin",
+    "osRelease": "macOS 27.2.1 26B131",
+    "kernel": "27.2.0",
+    "architecture": "arm64",
+    "node": {
+      "version": "v24.22.2",
+      "arch": "arm64",
+      "v8": "13.6.233.17-node.63",
+      "executable": "/opt/homebrew/Cellar/node@24/24.22.2_2/bin/node"
+    },
+    "npm": "11.19.1"
+  },
+  "stdoutFile": "logs/12-multi-node.stdout.txt",
+  "stderrFile": "logs/12-multi-node.stderr.txt",
+  "head": "7ecd63b7ef2ee67547a4228114ce817fe33d9890",
+  "treeState": "124 changed paths"
+}

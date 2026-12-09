@@ -1,0 +1,33 @@
+{
+  "sequence": 6,
+  "gate": "lint",
+  "argv": [
+    "npm",
+    "run",
+    "lint"
+  ],
+  "exitStatus": 0,
+  "signal": null,
+  "observed": true,
+  "passed": true,
+  "startedAt": "2026-12-09T15:39:18.909Z",
+  "endedAt": "2026-12-09T15:39:20.473Z",
+  "artifactSha256": "059a81316b075cd2b23b5af7076340087201545ba5716563ea77f52f27a31595",
+  "platform": {
+    "os": "darwin",
+    "osRelease": "macOS 27.2.1 26B131",
+    "kernel": "27.2.0",
+    "architecture": "arm64",
+    "node": {
+      "version": "v24.22.2",
+      "arch": "arm64",
+      "v8": "13.6.233.17-node.63",
+      "executable": "/opt/homebrew/Cellar/node@24/24.22.2_2/bin/node"
+    },
+    "npm": "11.19.1"
+  },
+  "stdoutFile": "logs/06-lint.stdout.txt",
+  "stderrFile": "logs/06-lint.stderr.txt",
+  "head": "7ecd63b7ef2ee67547a4228114ce817fe33d9890",
+  "treeState": "182 changed paths"
+}

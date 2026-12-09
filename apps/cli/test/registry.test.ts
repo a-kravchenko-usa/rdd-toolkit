@@ -101,3 +101,21 @@ describe("CommandRegistry: relaying signals", () => {
     expect(registry.list().map((c) => c.name)).toEqual(["a", "b"]);
   });
 });
+
+describe("CommandRegistry: foreground services (Story v2/002, PD-6)", () => {
+  it("accepts foregroundService only together with handlesInterruption", () => {
+    const registry = new CommandRegistry();
+    registry.register({ ...simple("service"), handlesInterruption: true, foregroundService: true });
+    expect(registry.get("service")?.foregroundService).toBe(true);
+    rejects({ ...simple("alone"), foregroundService: true }, /a foreground service command must handle interruption/);
+    rejects({ ...simple("false-flag"), foregroundService: true, handlesInterruption: false }, /a foreground service command must handle interruption/);
+  });
+
+  it("rejects a foreground service that also relays signals, and accepts the flag set to false anywhere", () => {
+    rejects({ ...simple("relaying"), foregroundService: true, handlesInterruption: true, relaysSignals: true }, /cannot both relay signals and handle interruption/);
+    const registry = new CommandRegistry();
+    registry.register({ ...simple("plain"), foregroundService: false });
+    registry.register({ ...simple("coop"), handlesInterruption: true, foregroundService: false });
+    expect(registry.list().map((c) => c.name)).toEqual(["coop", "plain"]);
+  });
+});

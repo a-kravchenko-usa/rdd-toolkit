@@ -1,0 +1,59 @@
+{
+  "artifactSha256": "059a81316b075cd2b23b5af7076340087201545ba5716563ea77f52f27a31595",
+  "static": {
+    "ok": true,
+    "detail": "package.json declares \"private\": true"
+  },
+  "inspection": {
+    "ok": true,
+    "detail": "the exported function's first statement refuses a private package with EPRIVATE"
+  },
+  "npm": {
+    "version": "11.19.1",
+    "libnpmpublishVersion": "11.2.0",
+    "publishFileSha256": "9dda86510ab37e983839fcff81e72f4c1d789b67bafb086f41d18dbda81b95ec"
+  },
+  "isolation": {
+    "mechanism": "sandbox-exec",
+    "effective": true,
+    "steps": [
+      {
+        "name": "listener",
+        "passed": true,
+        "detail": "a TCP listener runs on loopback outside the sandbox"
+      },
+      {
+        "name": "outside-connects",
+        "passed": true,
+        "detail": "a connection from outside the sandbox: connected"
+      },
+      {
+        "name": "inside-denied",
+        "passed": true,
+        "detail": "a connection from inside the sandbox: error EPERM"
+      },
+      {
+        "name": "lookup-fails",
+        "passed": true,
+        "detail": "a name lookup from inside the sandbox: failed ENOTFOUND"
+      }
+    ]
+  },
+  "probe": {
+    "passed": true,
+    "reason": "the routine refused with EPRIVATE and nothing was attempted",
+    "childExit": 0,
+    "outcome": {
+      "threw": true,
+      "code": "EPRIVATE",
+      "message": "This package has been marked as private",
+      "loaded": true
+    },
+    "attempts": []
+  },
+  "evidence": "executed",
+  "passed": true,
+  "statements": [
+    "a dry-run publication is not a refusal under the toolchain npm (it does not refuse a private package and reads the registry); no publish command is ever run."
+  ]
+}

@@ -51,7 +51,7 @@ export type {
 } from "./validation/index.js";
 export { updateProject } from "./update/index.js";
 /** Where a confirmed update keeps its coordination state (a stable contract, spec FR-015): reported to the user, never written by callers. */
-export { UPDATE_LOCK_PATH as COORDINATION_STATE_PATH } from "./initialization/project-file-system.js";
+export { UPDATE_LOCK_PATH as COORDINATION_STATE_PATH, STUDIO_LOCK_PATH } from "./initialization/project-file-system.js";
 export type {
   AdmittedTargets,
   ChangedList,
@@ -69,3 +69,40 @@ export type {
   UpdateRequest,
   UpdateResult,
 } from "./update/index.js";
+export { openProjectObservation } from "./observation/index.js";
+export type {
+  AreaExamination,
+  AreaPresence,
+  DirectoryIdentity,
+  DirectoryReexamination,
+  ExaminationOptions,
+  IncompleteMarker,
+  ObservationLimits,
+  ObservedNode,
+  ObservedType,
+  ProjectObservation,
+  ReexaminationOptions,
+  RootCheck,
+  RootWatchHandlers,
+} from "./observation/index.js";
+export { DEFAULT_OBSERVATION_LIMITS } from "./observation/index.js";
+export { createProjectDocuments, isDocumentTemporaryName, DOCUMENT_TEMPORARY_NAME } from "./documents/access.js";
+export { LOCAL_SETTINGS_PATH, TOOLKIT_STATE_DIRECTORY } from "./initialization/project-file-system.js";
+export type {
+  CreateResult,
+  DocumentSeams,
+  ExactProbeResult,
+  ExactRead,
+  ExactReadResult,
+  HoldPoint,
+  HoldResult,
+  ListingCache,
+  ObjectFingerprint,
+  ObjectIdentity,
+  PendingDocumentTemporary,
+  ProjectDocuments,
+  ProjectDocumentsOptions,
+  ReadOnlyReason,
+  ReplaceResult,
+  WriteStep,
+} from "./documents/access.js";

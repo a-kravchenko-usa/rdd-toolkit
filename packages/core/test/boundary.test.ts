@@ -85,18 +85,19 @@ describe("Core boundary (guard)", () => {
   });
 
   const PORT = path.join("src", "initialization", "project-file-system.ts");
+  const DOCUMENTS = path.join("src", "documents", "access.ts");
   const MUTATING =
     /\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdir|mkdirSync|mkdtemp|mkdtempSync|rm|rmSync|rmdir|rmdirSync|unlink|unlinkSync|rename|renameSync|copyFile|copyFileSync|cp|cpSync|symlink|symlinkSync|link|linkSync|truncate|truncateSync|ftruncate|chmod|chown|utimes|futimes|createWriteStream|O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND)\b/;
 
-  it("never writes, deletes, renames or links anything in the filesystem, outside the single project port module", () => {
+  it("never writes, deletes, renames or links anything in the filesystem, outside the project port module and the document access module (Story v2/005)", () => {
     for (const { file, code } of sources()) {
-      if (file === PORT) continue;
+      if (file === PORT || file === DOCUMENTS) continue;
       expect(code, file).not.toMatch(MUTATING);
     }
   });
 
   it("allows only the project port module (and the two read modules) to import the filesystem", () => {
-    const allowed = new Set([path.join("src", "methodology.ts"), path.join("src", "working-directory.ts"), PORT]);
+    const allowed = new Set([path.join("src", "methodology.ts"), path.join("src", "working-directory.ts"), PORT, DOCUMENTS]);
     for (const { file, code } of sources()) {
       if (allowed.has(file)) continue;
       for (const module of importedModules(code)) expect(module, `${file} imports ${module}`).not.toMatch(/^(node:)?fs(\/|$)/);
@@ -109,9 +110,12 @@ describe("Core boundary (guard)", () => {
     const code = port?.code ?? "";
     // The narrowed rule (approved 2026-12-06): nothing but non-recursive mkdir, exclusive open, link and unlink of run
     // temporaries and of the run's own coordination state, and, since Story 007 (G-2), one `rename` inside `replace`.
+    // Story v2/003: the one allowed use of `recursive` is the root watch below; it stays forbidden everywhere else (a recursive mkdir or rm).
+    const RECURSIVE_WATCH = "watch(root, { recursive: true, persistent: false }";
+    expect(code.split(RECURSIVE_WATCH), "the recursive watch is called once, by watchRoot").toHaveLength(2);
     const FORBIDDEN_IN_PORT =
       /\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdirSync|mkdtemp|mkdtempSync|rm|rmSync|rmdir|rmdirSync|unlinkSync|renameSync|copyFile|copyFileSync|cp|cpSync|symlink|symlinkSync|linkSync|truncate|truncateSync|ftruncate|chmod|fchmod|chown|utimes|futimes|createWriteStream|O_RDWR|O_TRUNC|O_APPEND|recursive)\b/;
-    expect(code).not.toMatch(FORBIDDEN_IN_PORT);
+    expect(code.replace(RECURSIVE_WATCH, "")).not.toMatch(FORBIDDEN_IN_PORT);
     // Every creation is exclusive.
     for (const line of code.split("\n").filter((l) => /\bO_CREAT\b/.test(l))) expect(line).toMatch(/\bO_EXCL\b/);
     // Only these filesystem functions are imported, and the write-capable ones are exactly the allowed five.
@@ -129,10 +133,60 @@ describe("Core boundary (guard)", () => {
     const REPLACE_CALL = /\b(fileSystem|port|fs)\s*\.\s*replace\s*\(/;
     const COORDINATION_CALL = /\b(establishCoordination|heldCoordination|releaseCoordination)\b/;
     for (const { file, code } of sources()) {
-      if (file === PORT) continue;
+      if (file === PORT || file === DOCUMENTS) continue;
       if (file !== path.join("src", "update", "apply.ts")) expect(code, `${file} calls replace`).not.toMatch(REPLACE_CALL);
       if (file !== path.join("src", "update", "coordination.ts")) expect(code, `${file} uses the coordination operations`).not.toMatch(COORDINATION_CALL);
     }
+  });
+
+
+  describe("document access (Story v2/005, plan §2.1, SG-1 to SG-4)", () => {
+    const access = (): string => sources().find(({ file }) => file === DOCUMENTS)?.code ?? "";
+
+    it("exists, and is the ONLY source in Core that changes the working directory", () => {
+      expect(access().length).toBeGreaterThan(1000);
+      for (const { file, code } of sources()) {
+        if (file === DOCUMENTS) continue;
+        expect(code, `${file} changes the working directory`).not.toMatch(/process\s*\.\s*(chdir|fchdir)/);
+      }
+      // Entry, the two forms of the return, the hold and the release: five call sites, and no other.
+      expect([...access().matchAll(/process\s*\.\s*chdir\s*\(/g)]).toHaveLength(5);
+    });
+
+    it("keeps every anchored section synchronous: no `await`, `async` or promise inside the helper, and no callback of an anchored call is async", () => {
+      const code = access();
+      const start = code.indexOf("const anchored = <T>(");
+      const end = code.indexOf("const closeQuietly");
+      expect(start).toBeGreaterThan(-1);
+      expect(end).toBeGreaterThan(start);
+      expect(code.slice(start, end)).not.toMatch(/\b(await|async|Promise|setTimeout|setImmediate|queueMicrotask)\b/);
+      expect(code, "an anchored callback is async").not.toMatch(/\banchored\s*(<[^>]*>)?\(\s*[^,()]+,\s*async\b/);
+      // The section's bodies call out only to filesystem functions of this module's own imports, never to the port or the seams' async paths.
+      expect(code.slice(start, end)).not.toMatch(/\bimport\s*\(/);
+    });
+
+    it("mutates only through exclusive creation, one `fchmod` on its own temporary, one `rename` of two single names, and the removal of its own temporary; never `link`, `symlink`, `truncate`, `writeFile` or a recursive operation", () => {
+      const code = access();
+      expect(code).not.toMatch(/\b(linkSync|link|symlink|symlinkSync|truncate|truncateSync|ftruncate|ftruncateSync|writeFile|writeFileSync|appendFile|appendFileSync|mkdir|mkdirSync|mkdtemp|rm|rmSync|rmdir|rmdirSync|copyFile|copyFileSync|cp|cpSync|chmod|chmodSync|chown|utimes|futimes|createWriteStream|recursive|O_RDWR|O_TRUNC|O_APPEND)\b/);
+      expect([...code.matchAll(/\brenameSync\s*\(/g)], "one rename").toHaveLength(1);
+      expect([...code.matchAll(/\bfchmodSync\s*\(/g)], "one fchmod").toHaveLength(1);
+      expect([...code.matchAll(/\bunlinkSync\s*\(/g)], "unlink: the removal of an own temporary, and the removal of one just created").toHaveLength(2);
+      for (const line of code.split("\n").filter((l) => /\bO_CREAT\b/.test(l))) expect(line).toMatch(/\bO_EXCL\b/);
+      expect(code, "the rename is single-named: both arguments are plain identifiers").toMatch(/renameSync\(prepared\.name, documentName\)/);
+    });
+
+    it("declares the save temporary's name once, and the write operations are called by no other source of Core", () => {
+      expect(access().split("DOCUMENT_TEMPORARY_NAME = ")).toHaveLength(2);
+      for (const { file, code } of sources()) {
+        if (file === DOCUMENTS || file === path.join("src", "index.ts")) continue;
+        expect(code, `${file} calls the document write operations`).not.toMatch(/\.(replaceIfUnchanged|createIfAbsent)\s*\(/);
+      }
+    });
+
+    it("reads no environment variable, standard input, clock or terminal, and imports no network or child-process module", () => {
+      for (const pattern of [/process\s*\.\s*env/, /process\s*\.\s*stdin/, /\bDate\b/, /\bconsole\./, /process\s*\.\s*exit/]) expect(access()).not.toMatch(pattern);
+      for (const module of importedModules(access())) for (const forbidden of FORBIDDEN_MODULES) expect(module).not.toMatch(forbidden);
+    });
   });
 
   it("has no environment, standard input or clock access in the initialization sources", () => {
@@ -234,6 +288,52 @@ describe("Core boundary (guard)", () => {
         expect(code, file).not.toMatch(/\b(fileSystem|port|fs)\s*\.\s*replace\s*\(/);
       }
     });
+  });
+
+  describe("observation sources (Story v2/003, plan §4.2)", () => {
+    const observation = (): Array<{ file: string; code: string }> => sources().filter(({ file }) => file.startsWith(path.join("src", "observation") + path.sep));
+
+    it("exist", () => {
+      expect(observation().length).toBeGreaterThan(0);
+    });
+
+    it("import no filesystem module, use no mutating or watching port operation outside the entry point, and never open a file", () => {
+      for (const { file, code } of observation()) {
+        for (const module of importedModules(code)) expect(module, `${file} imports ${module}`).not.toMatch(/^(node:)?(fs|os|child_process)(\/|$)/);
+        expect(code, file).not.toMatch(/\b(makeDirectory|writeTemporary|verifyTemporary|publish|removeTemporary|pendingTemporaries|establishCoordination|heldCoordination|releaseCoordination|replace|readPrefix|digest|inspect|inspectMetadata|listNames)\b/);
+        if (file !== path.join("src", "observation", "index.ts") && file !== path.join("src", "observation", "types.ts")) expect(code, file).not.toMatch(/\bwatchRoot\b/);
+      }
+    });
+
+    it("read no environment variable, standard input, clock or platform", () => {
+      for (const { file, code } of observation()) {
+        for (const pattern of [/process\s*\.\s*env/, /process\s*\.\s*stdin/, /process\s*\.\s*platform/, /\bDate\b/, /\bperformance\b/]) expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
+      }
+    });
+
+    it("name no Knowledge layout entry and no methodology document (the areas are the caller's input, BR-3)", () => {
+      for (const { file, code } of observation()) {
+        for (const pattern of [/["'`/](knowledge|fundamental|ongoing|stories|fixes)["'`/]/i, /\bISSUES\b/, /RELEASE-BLOCKERS/, /\.md\b/, /SKILL/, /AGENTS/, /manifest/i]) {
+          expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
+        }
+      }
+    });
+
+    it("exports exactly one observation entry point", async () => {
+      const index = await import("../src/index.js");
+      expect(Object.keys(index).filter((name) => /observation/i.test(name)).sort()).toEqual(["DEFAULT_OBSERVATION_LIMITS", "openProjectObservation"]);
+      const entry = observation().find(({ file }) => file === path.join("src", "observation", "index.ts"));
+      expect([...(entry?.code.matchAll(/export\s+(?:async\s+)?(?:function|const|class)\s+(\w+)/g) ?? [])].map((m) => m[1])).toEqual(["openProjectObservation"]);
+    });
+  });
+
+  it("lets the filesystem port import `watch` from the plain filesystem module only for the root watch (Story v2/003)", () => {
+    const port = sources().find(({ file }) => file === PORT);
+    expect([...(port?.code.matchAll(/\bwatch\(root,/g) ?? [])]).toHaveLength(1);
+    expect(port?.code).toMatch(/import\s*\{\s*constants,\s*watch\s*\}\s*from\s*["']node:fs["']/);
+    for (const { file, code } of sources()) {
+      if (file !== PORT) expect(code, file).not.toMatch(/\bwatch\(\s*\w+,/);
+    }
   });
 
   describe("structural validation sources (Story 006, plan PD-6)", () => {

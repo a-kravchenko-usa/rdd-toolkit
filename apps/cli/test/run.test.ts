@@ -373,3 +373,79 @@ describe("relaying signals (contract)", () => {
     expect(registered).toBe(true);
   });
 });
+
+describe("foreground service (contract, Story v2/002 PD-6)", () => {
+  const service = (foreground: boolean, afterwards?: (context: CommandContext) => void): CommandDefinition => ({
+    name: "service",
+    summary: "Service",
+    description: "Service.",
+    handlesInterruption: true,
+    ...(foreground ? { foregroundService: true } : {}),
+    handler(context) {
+      afterwards?.(context);
+    },
+  });
+
+  async function runService(command: CommandDefinition, options: Partial<RunDependencies> = {}) {
+    const io = capture();
+    const code = await run(["service"], { commands: [command], ...io, getVersion: () => "0.0.0", base: root, ...options });
+    return { code, stdout: io.stdout.text, stderr: io.stderr.text };
+  }
+
+  it("tells the host whether the interruptible command is a foreground service", async () => {
+    const modes: Array<{ foregroundService: boolean }> = [];
+    await runService(service(true), { onInterruptible: (mode) => void modes.push(mode) });
+    await runService(service(false), { onInterruptible: (mode) => void modes.push(mode) });
+    expect(modes).toEqual([{ foregroundService: true }, { foregroundService: false }]);
+  });
+
+  it("registers a forced-ending listener with the host for a foreground service, and returns the host's remover", async () => {
+    const registered: Array<() => void> = [];
+    const removed: Array<() => void> = [];
+    let remover: (() => void) | undefined;
+    const listener = (): void => undefined;
+    await runService(
+      service(true, (context) => {
+        remover = context.onForcedEnding(listener);
+      }),
+      {
+        onForcedEnding: (candidate) => {
+          registered.push(candidate);
+          return () => void removed.push(candidate);
+        },
+      },
+    );
+    expect(registered).toEqual([listener]);
+    remover?.();
+    expect(removed).toEqual([listener]);
+  });
+
+  it("never registers a forced-ending listener for a command that is not a foreground service, and gives it a remover that does nothing", async () => {
+    let registered = 0;
+    let remover: (() => void) | undefined;
+    const result = await runService(
+      service(false, (context) => {
+        remover = context.onForcedEnding(() => undefined);
+      }),
+      { onForcedEnding: () => { registered++; return () => undefined; } },
+    );
+    expect(result.code).toBe(0);
+    expect(registered).toBe(0);
+    expect(() => remover?.()).not.toThrow();
+  });
+
+  it("gives a foreground service a working onForcedEnding even when the host registers none", async () => {
+    let remover: (() => void) | undefined;
+    const result = await runService(service(true, (context) => { remover = context.onForcedEnding(() => undefined); }));
+    expect(result.code).toBe(0);
+    expect(() => remover?.()).not.toThrow();
+  });
+
+  it("ends an interruption by SIGHUP with exit 130 and tells the host nothing (no termination by SIGHUP exists)", async () => {
+    const named: string[] = [];
+    const command: CommandDefinition = { ...service(true), handler: () => { throw new CommandInterrupted("hung up", "SIGHUP"); } };
+    const result = await runService(command, { onInterruptedBy: (signal) => void named.push(signal) });
+    expect(result).toEqual({ code: 130, stdout: "", stderr: "rdd: error: hung up\n" });
+    expect(named).toEqual([]);
+  });
+});

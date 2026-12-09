@@ -20,6 +20,9 @@
     "@rdd-toolkit/core": "*",
     "@rdd-toolkit/methodology-tools": "*",
     "@rdd-toolkit/schemas": "*",
-    "typescript": "~6.0.3"
+    "@rdd-toolkit/studio": "*",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "~6.0.3",
+    "vite": "8.4.1"
   }
 }

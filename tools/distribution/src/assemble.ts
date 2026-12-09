@@ -1,14 +1,16 @@
 import type { ChildProcess } from "node:child_process";
 import { chmodSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { analyzeClosure } from "./closure.js";
+import { analyzeClosure, checkVendoredClosure } from "./closure.js";
 import type { ClosureReport } from "./closure.js";
 import type { Contract } from "./contract.js";
+import { inventoryEntries } from "./contract.js";
 import { ToolFailure } from "./errors.js";
 import { emitWorkspace } from "./emit.js";
 import type { Finding } from "./finding.js";
 import { sha256OfBytes } from "./inventory.js";
 import { npmPack } from "./npm.js";
+import { buildPage } from "./page.js";
 import { generatePackageJson } from "./package-json.js";
 import { RewriteRefusal, rewriteSpecifiers } from "./rewrite.js";
 
@@ -83,18 +85,19 @@ function entryModules(components: Readonly<Record<string, string>>): Record<stri
   return Object.fromEntries(Object.keys(components).map((component) => [component, packedPath(component, "index.js")]));
 }
 
-function assembleFromSources(options: StageOptions): { files: Map<string, Buffer>; closure: ClosureReport } {
+async function assembleFromSources(options: StageOptions): Promise<{ files: Map<string, Buffer>; closure: ClosureReport }> {
   const { repository, contract } = options;
   const { descriptor } = contract;
   const files = new Map<string, Buffer>();
   const modules = new Map<string, string>();
 
   const entries = entryModules(descriptor.components);
+  const vendoredSpecifiers = Object.fromEntries(descriptor.vendored.map((vendored) => [vendored.specifier, vendored.entry]));
   for (const [component, directory] of Object.entries(descriptor.components)) {
     for (const emitted of emitWorkspace(path.join(repository, directory))) {
       const target = packedPath(component, emitted.path);
       try {
-        modules.set(target, rewriteSpecifiers({ file: target, text: emitted.text, entries, scope: SCOPE }));
+        modules.set(target, rewriteSpecifiers({ file: target, text: emitted.text, entries, scope: SCOPE, vendored: vendoredSpecifiers }));
       } catch (error) {
         if (error instanceof RewriteRefusal) throw new AssemblyFailure(`a module cannot be staged: ${error.message}`, [{ code: error.code, path: error.module, message: error.message }]);
         throw error;
@@ -115,7 +118,28 @@ function assembleFromSources(options: StageOptions): { files: Map<string, Buffer
     files.set(file, Buffer.from(text));
   }
 
+  // Studio's page is built into memory with Vite's own configuration; what went into the bundle must be what the contract allows.
+  const studioDirectory = descriptor.components["studio"];
+  if (studioDirectory !== undefined) {
+    const page = await buildPage(path.join(repository, studioDirectory), `lib/studio/dist/page`);
+    const allowedBundled = descriptor.bundled.map((bundled) => bundled.name).sort();
+    if (JSON.stringify(page.bundledPackages) !== JSON.stringify(allowedBundled)) {
+      throw new AssemblyFailure(`the page bundles ${page.bundledPackages.join(", ") || "no third-party package"}, but the contract declares ${allowedBundled.join(", ")}`, [{ code: "policy-vendored-third-party-code", message: "the bundled packages differ from the declared ones" }]);
+    }
+    for (const [relative, bytes] of page.files) files.set(relative, bytes);
+  }
+  // Vendored third-party files are copies of the locked installation, entry by entry (each names its source in the inventory).
+  for (const component of contract.inventory.components) {
+    for (const entry of component.entries) {
+      const governed = entry.governedBy;
+      if (governed === undefined || !("source" in governed) || !descriptor.vendored.some((vendored) => entry.path.startsWith(`${vendored.packedAt}/`))) continue;
+      files.set(entry.path, readFileSync(path.join(repository, governed.source)));
+    }
+  }
+  const vendoredFindings = checkVendoredClosure(descriptor, contract.inventory, (packed) => files.get(packed)?.toString("utf8"));
+  if (vendoredFindings.length > 0) throw new AssemblyFailure("a vendored file subset does not satisfy the contract", vendoredFindings);
   files.set("LICENSE", readFileSync(path.join(repository, "LICENSE")));
+  files.set("THIRD-PARTY-NOTICES.md", readFileSync(path.join(repository, "THIRD-PARTY-NOTICES.md")));
   files.set("PLATFORMS.md", readFileSync(path.join(options.contractDirectory, "PLATFORMS.md")));
   // The packaged documentation: each entry of the `documentation` component is a copy of its canonical repository source (Story 009, FR-038).
   for (const component of contract.inventory.components.filter((candidate) => candidate.name === "documentation")) {
@@ -152,12 +176,13 @@ export async function stageCandidate(options: StageOptions): Promise<StagedCandi
   if (hooks?.prebuilt !== undefined) {
     files = new Map(hooks.prebuilt());
   } else {
-    ({ files, closure } = assembleFromSources(options));
+    ({ files, closure } = await assembleFromSources(options));
   }
   hooks?.modifyPackage?.(files);
 
   const packageDirectory = path.join(options.stagingDirectory, "package");
-  const bin = new Set(Object.values(options.contract.descriptor.package.bin));
+  // The executable bit is the inventory's: the one `bin` target and the files it declares executable (Story v2/004: a vendored helper).
+  const bin = new Set([...Object.values(options.contract.descriptor.package.bin), ...inventoryEntries(options.contract.inventory).filter((entry) => entry.executable).map((entry) => entry.path)]);
   for (const [relative, bytes] of [...files].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const target = path.join(packageDirectory, ...relative.split("/"));
     mkdirSync(path.dirname(target), { recursive: true });

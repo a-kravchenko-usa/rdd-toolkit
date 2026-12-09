@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
-import { constants } from "node:fs";
+import { constants, watch } from "node:fs";
 import { link, lstat, mkdir, open, readdir, rename, unlink } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { isValidLogicalPath } from "@rdd-toolkit/methodology";
 
@@ -49,10 +50,97 @@ export interface PreparedTemporary extends TemporaryRecord {
   readonly mode: number;
 }
 
+
+/** The identity of a directory as the filesystem knows it: device and inode (Story v2/003, observation). */
+export interface DirectoryIdentity {
+  readonly device: bigint;
+  readonly inode: bigint;
+}
+
+/** What {@link ProjectFileSystem.rootIdentity} reports. `unsupported` means observation is refused on this platform (nothing was accessed). */
+export type RootIdentityResult =
+  | { readonly status: "present"; readonly identity: DirectoryIdentity }
+  | { readonly status: "absent" }
+  /** A link is in the root's path (any component). */
+  | { readonly status: "symbolic" }
+  | { readonly status: "not-directory" }
+  | { readonly status: "unreadable"; readonly code: string }
+  | { readonly status: "unsupported" };
+
+/** One entry found by a directory examination. `size` and `indicator` are present for files only, `identity` for directories only. */
+export interface ExaminedChild {
+  /** The name exactly as the filesystem lists it (strict UTF-8, never altered). */
+  readonly name: string;
+  readonly type: EntryType;
+  readonly size?: number;
+  /** An opaque equality token (16 hexadecimal characters) derived from size, modification time and inode; it reveals none of them. */
+  readonly indicator?: string;
+  readonly identity?: DirectoryIdentity;
+}
+
+/** The end of {@link ProjectFileSystem.examineDirectory}. */
+export type DirectoryExamination =
+  | {
+      readonly status: "examined";
+      readonly identity: DirectoryIdentity;
+      readonly children: readonly ExaminedChild[];
+      /** The number of listed names that cannot be shown faithfully (not strict UTF-8, or unsafe as a path segment). */
+      readonly hidden: number;
+    }
+  | { readonly status: "absent" }
+  /** A link was met in the path: the directory is not examined, listed or followed. */
+  | { readonly status: "symbolic" }
+  | { readonly status: "not-directory" }
+  /** The contents cannot be read; `code` is the operating-system error code. */
+  | { readonly status: "unreadable"; readonly code: string }
+  /** The examination was discarded: the directory was not the same at the second check, or was not the expected one. */
+  | { readonly status: "changed" }
+  | { readonly status: "unsupported" };
+
+/** What {@link ProjectFileSystem.watchRoot} reports. */
+export type RootWatchStart =
+  | { readonly status: "started"; readonly close: () => void }
+  /** The watch did not start; `code` is the operating-system error code or `root-changed`. */
+  | { readonly status: "unavailable"; readonly code: string }
+  | { readonly status: "unsupported" };
+
+export interface RootWatchHandlers {
+  /** A project-relative path the system reported (separators `/`), or `undefined` when it named none. The path is never accessed. */
+  onNotification(relativePath: string | undefined): void;
+  /** The watch failed or ended after it started; `code` is the operating-system error code (`ENDED` when it ended without one). */
+  onError(code: string): void;
+}
+
+/** Overrides for the platform condition of observation (a test seam; the default reads the running system). */
+export interface ObservationPlatform {
+  readonly platform: string;
+  /** The `os.release()` value (the Darwin kernel version on macOS). */
+  readonly release: string;
+}
+
+/**
+ * macOS `O_NOFOLLOW_ANY` (`<sys/fcntl.h>`, macOS 11+): the open fails with `ELOOP` if **any** component of the
+ * path is a link. It is not in `fs.constants`.
+ */
+const O_NOFOLLOW_ANY = 0x20000000;
+/** The first Darwin kernel major version (macOS 11) that honors {@link O_NOFOLLOW_ANY}. */
+const MINIMUM_DARWIN = 20;
+/** At most this many children's metadata are read at once during one directory examination. */
+export const EXAMINATION_CONCURRENCY = 16;
+
+/** True when directory observation is supported: macOS 11 or later, decided without any filesystem access. */
+export function isObservationSupported(platform: ObservationPlatform = { platform: process.platform, release: os.release() }): boolean {
+  if (platform.platform !== "darwin") return false;
+  const major = Number.parseInt(platform.release.split(".")[0] ?? "", 10);
+  return Number.isInteger(major) && major >= MINIMUM_DARWIN;
+}
+
 /** The directory that holds the manifest, the temporary files and the coordination state. */
 export const UPDATE_LOCK_NAME = "update.lock";
 /** The project-relative path of the coordination state of a confirmed update. */
 export const UPDATE_LOCK_PATH = ".rdd/update.lock";
+/** Where a running Studio instance keeps its project-local exclusivity state (Story v2/002, a stable contract). Core only names the path; Studio owns every operation on it. */
+export const STUDIO_LOCK_PATH = ".rdd/studio.lock";
 
 /** The fixed content of the coordination state: its purpose and where to read more, with no time, process, user or host data. */
 const UPDATE_LOCK_CONTENT = new TextEncoder().encode(
@@ -120,6 +208,27 @@ export interface ProjectFileSystem {
    * byte beyond `limit` exists; that byte is never hashed or kept. Throws with a `code` on failure.
    */
   digest(relativePath: string, limit: number): Promise<FileDigest>;
+  /**
+   * Read-only observation (Story v2/003). The identity of the root, taken through an open that fails if any
+   * component of its path is a link; the descriptor is closed again. Never follows a link.
+   */
+  rootIdentity(): Promise<RootIdentityResult>;
+  /**
+   * Read-only examination of one directory under the containment guarantee (PD-1): the directory is opened with
+   * no link in any component of its path and held open; its names are listed (strict UTF-8, as bytes) and each
+   * showable child's metadata read by path (`lstat`, never followed, files never opened); a second such open
+   * must find the same directory, otherwise the whole examination is discarded (`changed`). A directory replaced
+   * by a link and **left so** is never listed. The residual that a replace-and-restore completed inside one
+   * examination can pass the second check is accepted and stated (it is not prevented). `expectedIdentity`, when
+   * given, must equal the first open's identity, otherwise the result is `changed`. `""` names the root.
+   */
+  examineDirectory(relativePath: string, options?: { readonly expectedIdentity?: DirectoryIdentity }): Promise<DirectoryExamination>;
+  /**
+   * Starts the recursive change-notification watch of the project root (FSEvents). The root's identity is checked
+   * before and after the start; every notification is delivered as a project-relative path and **nothing is
+   * accessed for it**. Notifications are hints only. The returned `close` is idempotent and silent.
+   */
+  watchRoot(handlers: RootWatchHandlers): Promise<RootWatchStart>;
   /** A non-recursive directory creation. Throws with code `EEXIST` when anything exists at the path. */
   makeDirectory(relativePath: string): Promise<void>;
   /**
@@ -188,7 +297,11 @@ function typeOf(stat: { isFile(): boolean; isDirectory(): boolean; isSymbolicLin
   return "other";
 }
 
-const TEMPORARY_DIRECTORY = ".rdd";
+/** The Toolkit's own directory in a project (state, manifest, temporary files, settings). Declared once; Studio names no `.rdd` literal (Story v2/005). */
+export const TOOLKIT_STATE_DIRECTORY = ".rdd";
+/** The project-relative path of Studio's local settings file (Story v2/005: the theme). Core only names the path; Studio owns every operation on it. */
+export const LOCAL_SETTINGS_PATH = ".rdd/local.json";
+const TEMPORARY_DIRECTORY = TOOLKIT_STATE_DIRECTORY;
 /** The file name (no directory) of every temporary file this port creates. Shared so that nothing can drift from it. */
 export const TEMPORARY_FILE_NAME = /^init-[0-9a-f]{16}\.tmp$/;
 
@@ -210,8 +323,9 @@ export function isSafeReadSegment(segment: string): boolean {
 }
 
 /** Creates the port for `root`, an absolute path. Each port has its own registry of temporary files. */
-export function createProjectFileSystem(root: string): ProjectFileSystem {
+export function createProjectFileSystem(root: string, options?: { readonly observationPlatform?: ObservationPlatform }): ProjectFileSystem {
   if (!path.isAbsolute(root)) throw new Error("the project root must be an absolute path");
+  const observable = isObservationSupported(options?.observationPlatform);
   const registry = new Set<TemporaryRecord>();
   let held: CoordinationRecord | undefined;
 
@@ -310,6 +424,47 @@ export function createProjectFileSystem(root: string): ProjectFileSystem {
     return (await readdir(directory)).filter((name) => name.toLowerCase() === UPDATE_LOCK_NAME);
   };
 
+
+  const DIRECTORY_OPEN = constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NONBLOCK | O_NOFOLLOW_ANY;
+  const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+
+  /** What opening a directory under {@link O_NOFOLLOW_ANY} gave: its identity, or the reason it could not be opened. */
+  type RaceSafeOpen =
+    | { readonly status: "opened"; readonly identity: DirectoryIdentity; readonly close: () => Promise<void> }
+    | { readonly status: "absent" | "symbolic" | "not-directory" }
+    | { readonly status: "unreadable"; readonly code: string };
+
+  /** Opens a directory so that the open fails if any component of the path is a link, and reads its identity. */
+  const openDirectory = async (target: string): Promise<RaceSafeOpen> => {
+    let handle;
+    try {
+      handle = await open(target, DIRECTORY_OPEN);
+    } catch (error) {
+      const code = codeOf(error);
+      if (code === "ENOENT") return { status: "absent" };
+      if (code === "ELOOP") return { status: "symbolic" };
+      if (code === "ENOTDIR") return { status: "not-directory" };
+      return { status: "unreadable", code };
+    }
+    try {
+      const stat = await handle.stat({ bigint: true });
+      if (!stat.isDirectory()) {
+        await handle.close();
+        return { status: "not-directory" };
+      }
+      return { status: "opened", identity: { device: stat.dev, inode: stat.ino }, close: () => handle.close() };
+    } catch (error) {
+      await handle.close().catch(() => undefined);
+      return { status: "unreadable", code: codeOf(error) };
+    }
+  };
+
+  const sameIdentity = (a: DirectoryIdentity, b: DirectoryIdentity): boolean => a.device === b.device && a.inode === b.inode;
+
+  /** The opaque modification indicator: a digest of the size, the modification time in nanoseconds and the inode. */
+  const indicatorOf = (stat: { size: bigint; mtimeNs: bigint; ino: bigint }): string =>
+    createHash("sha256").update(`${stat.size}:${stat.mtimeNs}:${stat.ino}`).digest("hex").slice(0, 16);
+
   return {
     async inspect(relativePath) {
       try {
@@ -335,6 +490,118 @@ export function createProjectFileSystem(root: string): ProjectFileSystem {
       const target = resolveRead(relativePath, true);
       if (!(await lstat(target)).isDirectory()) throw fault("ENOTDIR", "not a real directory");
       return readdir(target);
+    },
+
+    async rootIdentity() {
+      if (!observable) return { status: "unsupported" };
+      const opened = await openDirectory(root);
+      if (opened.status !== "opened") return opened;
+      const { identity } = opened;
+      await opened.close().catch(() => undefined);
+      return { status: "present", identity };
+    },
+
+    async examineDirectory(relativePath, options) {
+      if (!observable) return { status: "unsupported" };
+      const target = resolveRead(relativePath, true);
+      const first = await openDirectory(target);
+      if (first.status !== "opened") return first;
+      try {
+        const expected = options?.expectedIdentity;
+        if (expected !== undefined && !sameIdentity(expected, first.identity)) return { status: "changed" };
+        let names: Buffer[];
+        try {
+          names = await readdir(target, { encoding: "buffer" });
+        } catch (error) {
+          const code = codeOf(error);
+          return code === "ENOENT" || code === "ENOTDIR" ? { status: "changed" } : { status: "unreadable", code };
+        }
+        const showable: string[] = [];
+        let hidden = 0;
+        for (const raw of names) {
+          let name: string;
+          try {
+            name = UTF8.decode(raw);
+          } catch {
+            hidden++;
+            continue;
+          }
+          if (isSafeReadSegment(name)) showable.push(name);
+          else hidden++;
+        }
+        const children: ExaminedChild[] = [];
+        let failure: string | undefined;
+        let next = 0;
+        const worker = async (): Promise<void> => {
+          for (;;) {
+            const index = next++;
+            const name = showable[index];
+            if (name === undefined || failure !== undefined) return;
+            try {
+              const stat = await lstat(resolveRead(relativePath === "" ? name : `${relativePath}/${name}`), { bigint: true });
+              const type = typeOf(stat);
+              if (type === "file") children.push({ name, type, size: Number(stat.size), indicator: indicatorOf({ size: stat.size, mtimeNs: stat.mtimeNs, ino: stat.ino }) });
+              else if (type === "directory") children.push({ name, type, identity: { device: stat.dev, inode: stat.ino } });
+              else children.push({ name, type });
+            } catch (error) {
+              const code = codeOf(error);
+              // A child that vanished since the listing is simply not there; any other failure makes the contents unreadable.
+              if (code !== "ENOENT") failure = code;
+            }
+          }
+        };
+        await Promise.all(Array.from({ length: Math.min(EXAMINATION_CONCURRENCY, showable.length) }, worker));
+        if (failure !== undefined) return { status: "unreadable", code: failure };
+        // The bracket: a second open under the same rule must find the same directory.
+        const second = await openDirectory(target);
+        if (second.status !== "opened") return { status: "changed" };
+        await second.close().catch(() => undefined);
+        if (!sameIdentity(first.identity, second.identity)) return { status: "changed" };
+        return { status: "examined", identity: first.identity, children, hidden };
+      } finally {
+        await first.close().catch(() => undefined);
+      }
+    },
+
+    async watchRoot(handlers) {
+      if (!observable) return { status: "unsupported" };
+      const before = await openDirectory(root);
+      if (before.status !== "opened") return { status: "unavailable", code: before.status === "unreadable" ? before.code : before.status };
+      const startIdentity = before.identity;
+      await before.close().catch(() => undefined);
+      let closed = false;
+      let watcher: ReturnType<typeof watch>;
+      try {
+        watcher = watch(root, { recursive: true, persistent: false }, (_event, filename) => {
+          if (closed) return;
+          handlers.onNotification(typeof filename === "string" && filename !== "" ? filename.split(path.sep).join("/") : undefined);
+        });
+      } catch (error) {
+        return { status: "unavailable", code: codeOf(error) };
+      }
+      watcher.on("error", (error) => {
+        if (!closed) handlers.onError(codeOf(error));
+      });
+      watcher.on("close", () => {
+        if (!closed) handlers.onError("ENDED");
+      });
+      const close = (): void => {
+        if (closed) return;
+        closed = true;
+        try {
+          watcher.close();
+        } catch {
+          // Closing is silent and idempotent.
+        }
+      };
+      const after = await openDirectory(root);
+      if (after.status !== "opened" || !sameIdentity(after.identity, startIdentity)) {
+        if (after.status === "opened") await after.close().catch(() => undefined);
+        close();
+        return { status: "unavailable", code: "root-changed" };
+      }
+      await after.close().catch(() => undefined);
+      return { status: "started", close };
     },
 
     async readPrefix(relativePath, maxBytes) {

@@ -1,0 +1,84 @@
+
+> lint
+> turbo run lint
+
+
+   • turbo 2.11.13
+   • Packages in scope: @rdd-toolkit/agents, @rdd-toolkit/cli, @rdd-toolkit/core, @rdd-toolkit/distribution-tools, @rdd-toolkit/methodology, @rdd-toolkit/methodology-tools, @rdd-toolkit/migration-fixtures, @rdd-toolkit/sandbox, @rdd-toolkit/schemas, @rdd-toolkit/studio, @rdd-toolkit/test-reporter
+   • Running lint in 11 packages
+   • Remote caching disabled
+
+@rdd-toolkit/cli:lint: cache miss, executing 1cb9a7441b77fd7e
+@rdd-toolkit/distribution-tools:lint: cache miss, executing c9d6ef3b0d44b28b
+@rdd-toolkit/schemas:lint: cache hit, replaying logs 2c3ea7fe0a3a7561
+@rdd-toolkit/studio:lint: cache miss, executing 950f731ff9fccea5
+@rdd-toolkit/migration-fixtures:lint: cache hit, replaying logs c45ef947e6d2ed8d
+@rdd-toolkit/agents:lint: cache hit, replaying logs 0e225b7f7892ce5d
+@rdd-toolkit/test-reporter:lint: cache hit, replaying logs 50c75dd600676d77
+@rdd-toolkit/schemas:lint: 
+@rdd-toolkit/schemas:lint: > @rdd-toolkit/schemas@0.0.0 lint
+@rdd-toolkit/schemas:lint: > eslint .
+@rdd-toolkit/schemas:lint: 
+@rdd-toolkit/methodology-tools:lint: cache hit, replaying logs a3c4825b1bd00aef
+@rdd-toolkit/test-reporter:lint: 
+@rdd-toolkit/test-reporter:lint: > @rdd-toolkit/test-reporter@0.0.0 lint
+@rdd-toolkit/test-reporter:lint: > eslint .
+@rdd-toolkit/test-reporter:lint: 
+@rdd-toolkit/sandbox:lint: cache hit, replaying logs 64d615235789f9a4
+@rdd-toolkit/agents:lint: 
+@rdd-toolkit/agents:lint: > @rdd-toolkit/agents@0.0.0 lint
+@rdd-toolkit/agents:lint: > eslint .
+@rdd-toolkit/agents:lint: 
+@rdd-toolkit/sandbox:lint: 
+@rdd-toolkit/sandbox:lint: > @rdd-toolkit/sandbox@0.0.0 lint
+@rdd-toolkit/sandbox:lint: > eslint .
+@rdd-toolkit/sandbox:lint: 
+@rdd-toolkit/core:lint: cache hit, replaying logs d016c041fa208df4
+@rdd-toolkit/methodology-tools:lint: 
+@rdd-toolkit/methodology-tools:lint: > @rdd-toolkit/methodology-tools@0.0.0 lint
+@rdd-toolkit/methodology-tools:lint: > eslint .
+@rdd-toolkit/methodology-tools:lint: 
+@rdd-toolkit/migration-fixtures:lint: 
+@rdd-toolkit/migration-fixtures:lint: > @rdd-toolkit/migration-fixtures@0.0.0 lint
+@rdd-toolkit/migration-fixtures:lint: > eslint .
+@rdd-toolkit/migration-fixtures:lint: 
+@rdd-toolkit/core:lint: 
+@rdd-toolkit/core:lint: > @rdd-toolkit/core@0.0.0 lint
+@rdd-toolkit/core:lint: > eslint .
+@rdd-toolkit/core:lint: 
+@rdd-toolkit/methodology:lint: cache hit, replaying logs 792979bdc0ba36ed
+@rdd-toolkit/methodology:lint: 
+@rdd-toolkit/methodology:lint: > @rdd-toolkit/methodology@0.0.0 lint
+@rdd-toolkit/methodology:lint: > eslint .
+@rdd-toolkit/methodology:lint: 
+@rdd-toolkit/studio:lint: 
+@rdd-toolkit/studio:lint: > @rdd-toolkit/studio@0.0.0 lint
+@rdd-toolkit/studio:lint: > eslint .
+@rdd-toolkit/studio:lint: 
+@rdd-toolkit/distribution-tools:lint: 
+@rdd-toolkit/distribution-tools:lint: > @rdd-toolkit/distribution-tools@0.0.0 lint
+@rdd-toolkit/distribution-tools:lint: > eslint .
+@rdd-toolkit/distribution-tools:lint: 
+@rdd-toolkit/cli:lint: 
+@rdd-toolkit/cli:lint: > @rdd-toolkit/cli@0.0.0 lint
+@rdd-toolkit/cli:lint: > eslint .
+@rdd-toolkit/cli:lint: 
+@rdd-toolkit/cli:lint: 
+@rdd-toolkit/cli:lint: <REPOSITORY>/apps/cli/test/documents-performance.test.ts
+@rdd-toolkit/cli:lint:   79:5  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+@rdd-toolkit/cli:lint: 
+@rdd-toolkit/cli:lint: ✖ 1 problem (1 error, 0 warnings)
+@rdd-toolkit/cli:lint: 
+@rdd-toolkit/cli:lint: npm error Lifecycle script `lint` failed with error:
+@rdd-toolkit/cli:lint: npm error code 1
+@rdd-toolkit/cli:lint: npm error path <REPOSITORY>/apps/cli
+@rdd-toolkit/cli:lint: npm error workspace @rdd-toolkit/cli@0.0.0
+@rdd-toolkit/cli:lint: npm error location <REPOSITORY>/apps/cli
+@rdd-toolkit/cli:lint: npm error command failed
+@rdd-toolkit/cli:lint: npm error command sh -c eslint .
+
+ Tasks:    9 successful, 11 total
+Cached:    8 cached, 11 total
+  Time:    1.586s 
+Failed:    @rdd-toolkit/cli#lint
+

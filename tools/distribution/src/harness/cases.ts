@@ -53,7 +53,7 @@ export interface CaseResult {
 }
 
 const CLAUDE = ["--agent", "claude-code"] as const;
-const COMMANDS = ["adopt", "agent", "agents", "init", "update", "validate"] as const;
+const COMMANDS = ["adopt", "agent", "agents", "init", "studio", "update", "validate"] as const;
 const STUB = '#!/bin/sh\necho "claude stub $*"\nexit 0\n';
 
 function writeEarlier(project: string): void {

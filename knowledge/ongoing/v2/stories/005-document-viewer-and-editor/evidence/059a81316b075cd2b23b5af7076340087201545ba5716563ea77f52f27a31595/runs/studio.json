@@ -1,0 +1,270 @@
+{
+  "kind": "studio",
+  "artifactSha256": "059a81316b075cd2b23b5af7076340087201545ba5716563ea77f52f27a31595",
+  "os": "macOS",
+  "osVersion": "27.2.1",
+  "arch": "arm64",
+  "node": "24.22.2",
+  "npm": "11.19.1",
+  "result": "passed",
+  "isolation": {
+    "evidence": "E4",
+    "positiveControl": true,
+    "observation": "sandbox-exec block that permits loopback only; a TCP listener runs on loopback outside the block; a connection from outside the block: connected; a loopback connection from inside the block: connected; a loopback listener and its client from inside the block: connected; a connection to a non-loopback address from inside the block: error EPERM; a name lookup from inside the block: failed ENOTFOUND"
+  },
+  "platform": {
+    "os": "darwin",
+    "osRelease": "macOS 27.2.1 26B131",
+    "kernel": "27.2.0",
+    "architecture": "arm64",
+    "node": {
+      "version": "v24.22.2",
+      "arch": "arm64",
+      "v8": "13.6.233.17-node.63",
+      "executable": "/opt/homebrew/Cellar/node@24/24.22.2_2/bin/node"
+    },
+    "npm": "11.19.1"
+  },
+  "checks": [
+    {
+      "id": "network-block",
+      "passed": true,
+      "detail": "every non-loopback connection is blocked and loopback is permitted (positive control passed)"
+    },
+    {
+      "id": "starts-and-reports",
+      "passed": true,
+      "detail": "reported http://127.0.0.1:62215/ for /private/var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd studio run ü é 日本 2KdUqD/project, from /private/var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd studio run ü é 日本 2KdUqD/elsewhere"
+    },
+    {
+      "id": "session-established",
+      "passed": true,
+      "detail": "launch address: 303"
+    },
+    {
+      "id": "page-assets-and-identity",
+      "passed": true,
+      "detail": "page 200, script 200, style 200, identity \"project\""
+    },
+    {
+      "id": "refuses-without-credential",
+      "passed": true,
+      "detail": "without the session: 403"
+    },
+    {
+      "id": "channel-hello",
+      "passed": true,
+      "detail": "channel 101, first frame {\"type\":\"hello\",\"instance\":\"3aa47ca1ca1cd541\"}"
+    },
+    {
+      "id": "second-launch-refused",
+      "passed": true,
+      "detail": "exit 1: rdd: error: Studio is already running for this project at http://127.0.0.1:62215/ (process 57888)"
+    },
+    {
+      "id": "first-keeps-serving",
+      "passed": true,
+      "detail": "the first instance still answers"
+    },
+    {
+      "id": "stops-on-sigterm",
+      "passed": true,
+      "detail": "exit 0 in 2016 ms"
+    },
+    {
+      "id": "channel-closed-normally",
+      "passed": true,
+      "detail": "close 4001 stopped"
+    },
+    {
+      "id": "state-removed",
+      "passed": true,
+      "detail": "the lock file is gone, the port is free and the project is as it was"
+    },
+    {
+      "id": "no-native-add-on-loaded",
+      "passed": true,
+      "detail": "ws did not load bufferutil or utf-8-validate from the surrounding environment"
+    },
+    {
+      "id": "nothing-outside-the-project",
+      "passed": true,
+      "detail": "the home directory is as it was"
+    },
+    {
+      "id": "observation-starts",
+      "passed": true,
+      "detail": "the channel opened and its first messages were hello, state, activity"
+    },
+    {
+      "id": "observation-current",
+      "passed": true,
+      "detail": "the status was current after 222 ms"
+    },
+    {
+      "id": "observation-first-state",
+      "passed": true,
+      "detail": "a new client's first state named [\"knowledge\"], status current, equal to the disk beneath knowledge/: true"
+    },
+    {
+      "id": "observation-metadata-only",
+      "passed": true,
+      "detail": "link symbolic, pipe other, unreadable file file of 20 bytes; nothing behind the link appears"
+    },
+    {
+      "id": "observation-changes-equal-fresh-scan",
+      "passed": true,
+      "detail": "a new file: 383 ms; an edit: 379 ms; a renamed folder: 375 ms; a deleted subtree: 376 ms; 4 changes messages applied in order; the view equals the complete state of a new connection (indicators included): true"
+    },
+    {
+      "id": "observation-no-seam-reachable",
+      "passed": true,
+      "detail": "the environment named the held first scan, silent notifications, long intervals and a 1 ms heartbeat; the first scan finished, changes arrived in time and 0 heartbeats were seen; no installed file names a test seam"
+    },
+    {
+      "id": "observation-prints-nothing-and-stops",
+      "passed": true,
+      "detail": "exit 0 in 2017 ms; standard output after the report was only \"Studio stopped.\"; standard error was empty; the channel closed with 4001 stopped"
+    },
+    {
+      "id": "observation-fsevents-denial-effective",
+      "passed": true,
+      "detail": "a TCP listener runs on loopback outside the block; a connection from outside the block: connected; a loopback connection from inside the block: connected; a loopback listener and its client from inside the block: connected; a connection to a non-loopback address from inside the block: error EPERM; a name lookup from inside the block: failed ENOTFOUND; a recursive watch outside any profile: event; a recursive watch under the plain loopback block: event; a recursive watch under the profile that denies the change notifications: error EMFILE"
+    },
+    {
+      "id": "observation-watch-failure-reported",
+      "passed": true,
+      "detail": "the status became not-current (resources) after 241 ms; no error text and no path in any message"
+    },
+    {
+      "id": "observation-converges-without-notifications",
+      "passed": true,
+      "detail": "an external change reached the page after 1011 ms although no notification could be delivered (Studio examines completely after each restart of the failed watch and every 20 s), and the status then read not-current (resources)"
+    },
+    {
+      "id": "observation-failure-prints-nothing-and-stops",
+      "passed": true,
+      "detail": "exit 0 in 2020 ms; standard output after the report was only \"Studio stopped.\"; standard error was empty"
+    },
+    {
+      "id": "documents-network-block",
+      "passed": true,
+      "detail": "these checks ran inside the block: every non-loopback connection blocked, loopback permitted (positive control passed)"
+    },
+    {
+      "id": "documents-open",
+      "passed": true,
+      "detail": "a content frame carrying the file's exact bytes (74), their SHA-256 as the version, editable"
+    },
+    {
+      "id": "documents-save",
+      "passed": true,
+      "detail": "doc-saved, the disk holds the edited text, the version is its SHA-256"
+    },
+    {
+      "id": "documents-save-keeps-the-mode-and-leaves-no-temporary",
+      "passed": true,
+      "detail": "mode 640 kept (0640 set before), temporary files left: 0"
+    },
+    {
+      "id": "documents-conflict-never-overwrites",
+      "passed": true,
+      "detail": "a conflict frame, and the disk still holds the other program's text"
+    },
+    {
+      "id": "documents-protected-name-refused",
+      "passed": true,
+      "detail": "doc-refused, and the file's content appears in nothing the server sent"
+    },
+    {
+      "id": "documents-symbolic-link-refused",
+      "passed": true,
+      "detail": "doc-refused for a link to a file outside the project, which is unchanged and was not shown"
+    },
+    {
+      "id": "documents-link-check",
+      "passed": true,
+      "detail": "the existing document opens and the missing one is not found (opens, not-found)"
+    },
+    {
+      "id": "documents-theme-remembered",
+      "passed": true,
+      "detail": "remembered, and .rdd/local.json holds the theme in two-space JSON with a final line feed"
+    },
+    {
+      "id": "documents-need-the-capability",
+      "passed": true,
+      "detail": "a session cookie alone received no document content (the connection was closed)"
+    },
+    {
+      "id": "documents-project-changed-only-where-expected",
+      "passed": true,
+      "detail": "changed: .rdd/local.json, knowledge/doc.md (expected: the settings file, created, and doc.md, replaced by the other program's text after the saved edit)"
+    },
+    {
+      "id": "documents-nothing-printed",
+      "passed": true,
+      "detail": "nothing was written to standard output after the start text, and nothing to standard error"
+    },
+    {
+      "id": "documents-stop-is-clean",
+      "passed": true,
+      "detail": "exit 0, no temporary file left, the document holds the other program's text"
+    },
+    {
+      "id": "documents-lost-capability-refused",
+      "passed": true,
+      "detail": "the previous Studio's capability read nothing and wrote nothing at the next Studio"
+    },
+    {
+      "id": "terminals-outside-the-network-block",
+      "passed": true,
+      "detail": "these checks run without the network block, in a second run beside the blocked one: a terminal lists its processes with /bin/ps, which macOS refuses to run inside a sandbox-exec block; no isolation claim is made for them"
+    },
+    {
+      "id": "launch-redirect-carries-a-ticket",
+      "passed": true,
+      "detail": "303 with a single-use claim ticket in the fragment: true"
+    },
+    {
+      "id": "capability-claimed",
+      "passed": true,
+      "detail": "the ticket was redeemed over the channel and terminals are available"
+    },
+    {
+      "id": "login-shell-in-the-canonical-root",
+      "passed": true,
+      "detail": "a terminal device ttys105, a login shell, /private/var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd studio run ü é 日本 2KdUqD/terminal-project, 30 100"
+    },
+    {
+      "id": "input-and-interrupt",
+      "passed": true,
+      "detail": "a command was interrupted with Ctrl-C (true) and the shell went on"
+    },
+    {
+      "id": "resize",
+      "passed": true,
+      "detail": "the program saw 40 rows and 120 columns after the resize"
+    },
+    {
+      "id": "close-and-confirmation",
+      "passed": true,
+      "detail": "an idle shell: closed; a running command: needs-confirmation, then closed; nothing runs on either terminal"
+    },
+    {
+      "id": "native-helper-executable",
+      "passed": true,
+      "detail": "spawn-helper is a regular file with mode 755"
+    },
+    {
+      "id": "no-test-seam-in-the-package",
+      "passed": true,
+      "detail": "no name of a test seam appears in any file of the installed package"
+    },
+    {
+      "id": "stops-ending-every-terminal-and-leaves-nothing",
+      "passed": true,
+      "detail": "exit 0 in 160 ms, the lock is gone and the project is as it was"
+    }
+  ]
+}

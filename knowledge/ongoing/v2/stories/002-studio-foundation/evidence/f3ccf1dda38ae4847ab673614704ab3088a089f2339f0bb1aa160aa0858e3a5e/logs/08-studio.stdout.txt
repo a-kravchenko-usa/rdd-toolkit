@@ -1,0 +1,14 @@
+passed network-block: every non-loopback connection is blocked and loopback is permitted (positive control passed)
+passed starts-and-reports: reported http://127.0.0.1:49435/ for /private/var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd studio run ü é 日本 sgUXeo/project, from /private/var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd studio run ü é 日本 sgUXeo/elsewhere
+passed session-established: launch address: 303
+passed page-assets-and-identity: page 200, script 200, style 200, identity "project"
+passed refuses-without-credential: without the session: 403
+passed channel-hello: channel 101, first frame {"type":"hello","instance":"0980f4ffdce10e7c"}
+passed second-launch-refused: exit 1: rdd: error: Studio is already running for this project at http://127.0.0.1:49435/ (process 25777)
+passed first-keeps-serving: the first instance still answers
+passed stops-on-sigterm: exit 0 in 2023 ms
+passed channel-closed-normally: close 4001 stopped
+passed state-removed: the lock file is gone, the port is free and the project is as it was
+passed no-native-add-on-loaded: ws did not load bufferutil or utf-8-validate from the surrounding environment
+passed nothing-outside-the-project: the home directory is as it was
+studio 24.22.2: passed

@@ -1,0 +1,10 @@
+static check (a): passed: package.json declares "private": true
+inspection (c): passed: the exported function's first statement refuses a private package with EPRIVATE (npm 11.19.1, libnpmpublish 11.2.0)
+isolation: sandbox-exec effective (E4 with its positive control)
+  ok  listener: a TCP listener runs on loopback outside the sandbox
+  ok  outside-connects: a connection from outside the sandbox: connected
+  ok  inside-denied: a connection from inside the sandbox: error EPERM
+  ok  lookup-fails: a name lookup from inside the sandbox: failed ENOTFOUND
+probe: passed: the routine refused with EPRIVATE and nothing was attempted
+a dry-run publication is not a refusal under the toolchain npm (it does not refuse a private package and reads the registry); no publish command is ever run.
+safeguard: passed (executed evidence)

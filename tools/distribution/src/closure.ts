@@ -30,9 +30,14 @@ export interface ClosureInput {
 
 const TYPE_ONLY_TEXT = "export {};\n";
 
-/** True for a path that is a module of the distribution: JavaScript under `bin/`, `dist/` or `lib/<component>/dist/`. */
+/**
+ * True for a path that is a module of the distribution: JavaScript under `bin/`, `dist/` or `lib/<component>/dist/`.
+ * The built page's script (`lib/<component>/dist/page/`) runs in a browser, not in the module graph, and vendored
+ * third-party code (`lib/<name>/`, outside any `dist/`) is an opaque component the graph only points at.
+ */
 export function isModulePath(relative: string): boolean {
   if (!relative.endsWith(".js")) return false;
+  if (/^lib\/[^/]+\/dist\/page\//.test(relative)) return false;
   return relative.startsWith("bin/") || relative.startsWith("dist/") || /^lib\/[^/]+\/dist\//.test(relative);
 }
 
@@ -41,7 +46,7 @@ interface Graph {
   readonly findings: Finding[];
 }
 
-function buildGraph(modules: ReadonlyMap<string, string>): Graph {
+function buildGraph(modules: ReadonlyMap<string, string>, opaque: ReadonlySet<string>): Graph {
   const edges = new Map<string, string[]>();
   const findings: Finding[] = [];
   for (const [file, text] of modules) {
@@ -55,6 +60,8 @@ function buildGraph(modules: ReadonlyMap<string, string>): Graph {
         continue;
       }
       const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(file), use.specifier));
+      // Vendored third-party code is verified as a whole (digest-pinned files); the graph only checks that a declared entry is what is imported.
+      if (opaque.has(resolved)) continue;
       if (resolved.startsWith("../") || !modules.has(resolved)) {
         findings.push({ code: "unresolved-import", path: file, message: `${JSON.stringify(use.specifier)} does not resolve to a module of the package` });
         continue;
@@ -93,7 +100,7 @@ export function analyzeClosure(input: ClosureInput): ClosureReport {
   const executableRoots = entries.filter((entry) => entry.role === "executable-root").map((entry) => entry.path);
   const verificationRoots = entries.filter((entry) => entry.role === "verification-root").map((entry) => entry.path);
   const omitted = new Set(input.descriptor.omittedTypeOnlyModules);
-  const { edges, findings } = buildGraph(input.modules);
+  const { edges, findings } = buildGraph(input.modules, new Set(input.descriptor.vendored.map((vendored) => vendored.entry)));
 
   const runtime = reach(executableRoots, edges);
   const fromVerification = reach(verificationRoots, edges);
@@ -153,4 +160,56 @@ export function checkProbeImports(imports: readonly string[], report: ClosureRep
       .filter((file) => !roots.has(file) && report.classes.get(file) !== "runtime")
       .map((file): Finding => ({ code: "probe-import-outside-roots", path: file, message: "a verification probe imports a module that is neither a declared verification root nor a runtime module" })),
   );
+}
+
+/**
+ * The closure of a vendored file subset (Story v2/004, plan §4.3), for each vendored component that declares `nativeLoads`:
+ * walking the literal relative `require` calls from its entry, every target must be a file the inventory declares (or be declared
+ * platform-guarded and absent), no module may contain a non-literal `require` unless it is a declared native load, and every
+ * declared JavaScript file must be reached. A declared native load needs a native file in the subset. `read` returns the text of
+ * a package-relative vendored file, or undefined.
+ */
+export function checkVendoredClosure(descriptor: Descriptor, inventory: Inventory, read: (packed: string) => string | undefined): Finding[] {
+  const findings: Finding[] = [];
+  const declared = new Set(inventoryEntries(inventory).map((entry) => entry.path));
+  const add = (code: string, file: string, message: string): void => void findings.push({ code, path: file, message });
+  for (const vendored of descriptor.vendored) {
+    if (vendored.nativeLoads === undefined) continue;
+    const guarded = new Set(vendored.platformGuarded ?? []);
+    const loads = new Set(vendored.nativeLoads);
+    const inSubset = [...declared].filter((file) => file.startsWith(`${vendored.packedAt}/`));
+    if (!inSubset.some((file) => file.endsWith(".node"))) add("vendored-native-missing", vendored.packedAt, "the component declares a native load, but its subset holds no native module");
+    const seen = new Set<string>();
+    const stack = [vendored.entry];
+    while (stack.length > 0) {
+      const file = stack.pop() as string;
+      if (seen.has(file)) continue;
+      seen.add(file);
+      const text = read(file);
+      if (text === undefined) {
+        add("vendored-file-unreadable", file, "a reached vendored module cannot be read");
+        continue;
+      }
+      const literal = [...text.matchAll(/\brequire\(\s*(["'])([^"']+)\1\s*\)/g)];
+      const total = [...text.matchAll(/\brequire\(/g)].length;
+      if (total > literal.length && !loads.has(file)) add("vendored-dynamic-require", file, "a vendored module loads a module through a non-literal require outside the declared native loads");
+      if (loads.has(file) && total - literal.length !== 1) add("vendored-native-load-count", file, `a declared native-load module must hold exactly one non-literal require, found ${String(total - literal.length)}`);
+      for (const match of literal) {
+        const specifier = match[2] as string;
+        if (!specifier.startsWith(".")) {
+          if (!isNodeBuiltin(specifier.startsWith("node:") ? specifier : `node:${specifier}`)) add("vendored-bare-require", file, `${JSON.stringify(specifier)} is neither relative nor a Node built-in`);
+          continue;
+        }
+        const base = path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier));
+        const target = [base, `${base}.js`, `${base}/index.js`].find((candidate) => declared.has(candidate) || guarded.has(candidate));
+        if (target === undefined) add("vendored-require-outside-subset", file, `${JSON.stringify(specifier)} resolves to a file the inventory does not declare`);
+        else if (!guarded.has(target)) stack.push(target);
+      }
+    }
+    for (const file of inSubset.filter((candidate) => candidate.endsWith(".js"))) {
+      if (!seen.has(file)) add("vendored-unreached-file", file, "a declared JavaScript file of the subset is reached from no entry");
+    }
+    for (const file of guarded) if (declared.has(file)) add("vendored-guarded-file-shipped", file, "a platform-guarded module is declared in the inventory");
+  }
+  return sortFindings(findings);
 }

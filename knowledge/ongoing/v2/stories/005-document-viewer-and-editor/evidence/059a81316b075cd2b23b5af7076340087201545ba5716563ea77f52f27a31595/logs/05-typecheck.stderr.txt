@@ -1,0 +1,2 @@
+@rdd-toolkit/cli#typecheck:  ERROR  command (<REPOSITORY>/apps/cli) /opt/homebrew/bin/npm run typecheck exited (2)
+ ERROR  run failed: command  exited (2)

@@ -1,0 +1,283 @@
+import { DOCUMENT_MESSAGE_PREFIX } from "../documents/protocol.js";
+import type { DocumentConnection } from "../documents/connection.js";
+import type { Documents } from "../documents/index.js";
+import { Attachment } from "./attachment.js";
+import type { TerminalCapability } from "./capability.js";
+import type { TerminalLimits } from "./limits.js";
+import { TokenBucket, encode, isInput, parseClientMessage } from "./protocol.js";
+import type { ClientMessage, ServerMessage } from "./protocol.js";
+import type { CreateOutcome, TerminalRegistry } from "./registry.js";
+
+// Story v2/004, plan PD-4, PD-10 (FR-017, FR-018, BR-10): what one channel connection may do with terminals. A connection that passed
+// Story 002's gate can do nothing here until it presents the terminal capability: its FIRST terminal message must be `claim` (the single-use
+// ticket of the launch exchange) or `auth` (the capability). Every message is validated; one that is not valid, in the order the protocol allows,
+// or over its rate, is answered with the generic `refused` and closes THAT connection (1008) without touching any session. A refusal reveals nothing
+// about sessions: no count, label, identifier or state.
+
+/** What a connection needs from its transport (the channel provides it). */
+export interface Transport {
+  send(text: string): void;
+  sendBinary(data: Buffer): void;
+  close(code: number, reason: string): void;
+  /**
+   * Called ONCE, when the connection has just proved the capability. The channel then raises that connection's message limit to what the
+   * document surface needs; until then a connection is held to the channel's small limit (Story v2/005: the larger limit never precedes authorization).
+   */
+  authenticated?(): void;
+}
+
+/** Terminal messages keep their own small bound, whatever the channel allows an authenticated connection to send for documents (Story v2/005, PD-3). */
+export const TERMINAL_MESSAGE_BYTES = 64 * 1024;
+
+export interface ConnectionDeps {
+  readonly registry: TerminalRegistry;
+  readonly capability: TerminalCapability;
+  readonly limits: TerminalLimits;
+  readonly transport: Transport;
+  readonly now: () => number;
+  /** The instance's document surface (Story v2/005); absent in a test that exercises terminals alone. */
+  readonly documents?: Documents;
+}
+
+export class TerminalConnection {
+  /** An opaque identity of this connection (the active page of a session is kept by it). */
+  readonly key: object = {};
+  #authenticated = false;
+  #closed = false;
+  #documents: DocumentConnection | undefined;
+  #unsubscribe: (() => void) | undefined;
+  readonly #attachments = new Map<string, Attachment>();
+  readonly #holding = new Set<Attachment>();
+  readonly #inputBucket: TokenBucket;
+  readonly #otherBucket: TokenBucket;
+  /** One request at a time per connection keeps the answers in the order of the requests. */
+  #chain: Promise<void> = Promise.resolve();
+
+  constructor(private readonly deps: ConnectionDeps) {
+    this.#inputBucket = new TokenBucket(deps.limits.inputBurst, deps.limits.inputPerSecond, deps.now);
+    this.#otherBucket = new TokenBucket(deps.limits.otherBurst, deps.limits.otherPerSecond, deps.now);
+  }
+
+  get authenticated(): boolean {
+    return this.#authenticated;
+  }
+
+  #send(message: ServerMessage): void {
+    if (!this.#closed) this.deps.transport.send(encode(message));
+  }
+
+  /** The generic refusal: the same bytes whatever failed. */
+  #refuse(): void {
+    if (this.#closed) return;
+    this.#send({ type: "refused" });
+    this.#closed = true;
+    this.#cleanup();
+    this.deps.transport.close(1008, "refused");
+  }
+
+  #cleanup(): void {
+    this.#documents?.close();
+    this.#unsubscribe?.();
+    this.#unsubscribe = undefined;
+    for (const attachment of this.#attachments.values()) attachment.dispose();
+    this.#attachments.clear();
+    this.#holding.clear();
+    this.deps.registry.release(this.key);
+  }
+
+  /**
+   * Flow control (PD-6): while an attachment has more than 512 KiB unacknowledged, or the connection more than 2 MiB across all its
+   * attachments, the session holds its program back; it is released once the page has caught up.
+   */
+  #reconcile(): void {
+    let total = 0;
+    for (const attachment of this.#attachments.values()) total += attachment.unacked;
+    const overall = total > this.deps.limits.connectionUnackedBytes;
+    for (const attachment of this.#attachments.values()) {
+      const hold = attachment.behind(this.#holding.has(attachment)) || (overall && attachment.unacked > 0 && !attachment.lagging);
+      attachment.watch(hold);
+      if (hold && !this.#holding.has(attachment)) {
+        this.#holding.add(attachment);
+        attachment.session.holdOutput(attachment.holdReason);
+      } else if (!hold && this.#holding.has(attachment)) {
+        this.#holding.delete(attachment);
+        attachment.session.releaseOutput(attachment.holdReason);
+      }
+    }
+  }
+
+  #attach(id: string): void {
+    const session = this.deps.registry.get(id);
+    if (session === undefined) {
+      if (this.deps.registry.wasClosed(id)) return;
+      return this.#refuse();
+    }
+    // Attaching again gives a fresh screen: the old attachment is replaced.
+    this.#attachments.get(id)?.dispose();
+    this.#holding.forEach((held) => held.session.id === id && this.#holding.delete(held));
+    const attachment = new Attachment(session, { send: (text) => this.deps.transport.send(text), sendBinary: (data) => this.deps.transport.sendBinary(data) }, this.deps.limits, () => this.#reconcile(), `${this.#tag()}:${id}`);
+    this.#attachments.set(id, attachment);
+    void attachment.start((work) => this.deps.registry.withSnapshotSlot(work));
+  }
+
+  #serial = 0;
+  #tag(): string {
+    this.#serial += 1;
+    return `attach-${String(this.#serial)}`;
+  }
+
+  /** The transport closed. */
+  closed(): void {
+    this.#closed = true;
+    this.#cleanup();
+  }
+
+  /**
+   * One message from the page. A binary frame, or a text message of the document surface, belongs to the documents and is accepted ONLY on a connection
+   * that has proved the capability (checked in order, after every earlier message, so that a `claim` just before it has taken effect). Every other
+   * text message is a terminal message, held to the terminal's own bound.
+   */
+  receive(data: Buffer, isBinary: boolean): void {
+    if (this.#closed) return;
+    if (isBinary || DOCUMENT_MESSAGE_PREFIX.test(data.subarray(0, 40).toString("latin1"))) {
+      this.#chain = this.#chain.then(() => this.#document(data, isBinary)).catch(() => this.#refuse());
+      return;
+    }
+    if (data.length > TERMINAL_MESSAGE_BYTES) return this.#refuse();
+    const message = parseClientMessage(data.toString("utf8"), this.deps.limits);
+    if (message === undefined) return this.#refuse();
+    if (!(isInput(message) ? this.#inputBucket : this.#otherBucket).take()) return this.#refuse();
+    // Every message is handled in the order it arrived, one at a time, so that an `activate` takes effect before the input that follows it
+    // and every answer keeps the order of its request.
+    this.#chain = this.#chain.then(() => this.#handle(message)).catch(() => this.#refuse());
+  }
+
+  /** A document message: refused unless this connection is authenticated and the instance has documents; handed over without waiting for its answer. */
+  #document(data: Buffer, isBinary: boolean): void {
+    if (this.#closed) return;
+    const documents = this.deps.documents;
+    if (!this.#authenticated || documents === undefined) return this.#refuse();
+    this.#documents ??= documents.forConnection(
+      {
+        send: (text) => this.deps.transport.send(text),
+        sendBinary: (frame) => this.deps.transport.sendBinary(frame),
+        refuse: () => this.#refuse(),
+      },
+      this.deps.now,
+    );
+    if (isBinary) void this.#documents.receiveBinary(data);
+    else void this.#documents.receiveText(data.toString("utf8"));
+  }
+
+  async #handle(message: ClientMessage): Promise<void> {
+    if (this.#closed) return;
+    if (!this.#authenticated) {
+      if (message.type === "claim") {
+        const value = this.deps.capability.claim(message.ticket);
+        if (value === undefined) return this.#refuse();
+        this.#authenticated = true;
+        this.deps.transport.authenticated?.();
+        this.#send({ type: "capability", value });
+        return this.#begin();
+      }
+      if (message.type === "auth") {
+        if (!this.deps.capability.verify(message.capability)) return this.#refuse();
+        this.#authenticated = true;
+        this.deps.transport.authenticated?.();
+        return this.#begin();
+      }
+      return this.#refuse();
+    }
+    const { registry } = this.deps;
+    switch (message.type) {
+      case "input":
+        return this.#input(message);
+      case "claim":
+      case "auth":
+        return this.#refuse();
+      case "attach":
+        return this.#attach(message.session);
+      case "ack":
+        // A late acknowledgment for a session this page is no longer attached to is ignored.
+        return this.#attachments.get(message.session)?.ack(message.bytes);
+      case "create": {
+        const outcome = await registry.create(message.cols, message.rows);
+        this.#send(this.#created(outcome));
+        if (outcome.outcome === "created") registry.activate(outcome.session.id, this.key);
+        return;
+      }
+      case "close": {
+        if (registry.get(message.session) === undefined) {
+          // A session another page closed is gone, not foreign; an identifier never issued is refused.
+          if (registry.wasClosed(message.session)) return this.#send({ type: "close-result", session: message.session, outcome: "closed" });
+          return this.#refuse();
+        }
+        const result = await registry.close(message.session, message.confirmed);
+        if (result.outcome === "unknown-session") return this.#send({ type: "close-result", session: message.session, outcome: "closed" });
+        return this.#send({ type: "close-result", session: message.session, outcome: result.outcome });
+      }
+      case "resize": {
+        const session = registry.get(message.session);
+        if (session === undefined) return registry.wasClosed(message.session) ? undefined : this.#refuse();
+        if (registry.isActive(message.session, this.key)) session.resize(message.cols, message.rows);
+        return;
+      }
+      case "activate":
+        if (!registry.activate(message.session, this.key) && !registry.wasClosed(message.session)) return this.#refuse();
+        return;
+      default:
+        return this.#refuse();
+    }
+  }
+
+  #created(outcome: CreateOutcome): ServerMessage {
+    switch (outcome.outcome) {
+      case "created":
+        return { type: "create-result", outcome: "created", id: outcome.session.id };
+      case "unavailable":
+        return { type: "create-result", outcome: "unavailable", reason: outcome.reason };
+      case "failed":
+        return { type: "create-result", outcome: "failed", reason: outcome.reason };
+      default:
+        return { type: "create-result", outcome: outcome.outcome };
+    }
+  }
+
+  #input(message: Extract<ClientMessage, { type: "input" }>): void {
+    if (!this.#authenticated) return this.#refuse();
+    const { registry } = this.deps;
+    const session = registry.get(message.session);
+    if (session === undefined) {
+      if (registry.wasClosed(message.session)) return this.#send({ type: "input-refused", session: message.session, reason: "ended" });
+      return this.#refuse();
+    }
+    // Only the active page's data reaches the program; another page's is dropped silently by design (PD-9).
+    if (!registry.isActive(message.session, this.key)) return;
+    const result = session.write(message.data);
+    if (!result.ok) this.#send({ type: "input-refused", session: message.session, reason: result.reason });
+  }
+
+  /** The list of sessions with the availability of terminals, sent after authentication and on every change. */
+  async #begin(): Promise<void> {
+    await this.deps.registry.ready;
+    if (this.#closed) return;
+    const send = (): void => {
+      for (const [id, attachment] of this.#attachments) {
+        if (this.deps.registry.get(id) !== undefined) continue;
+        attachment.dispose();
+        this.#attachments.delete(id);
+        this.#holding.delete(attachment);
+      }
+      this.#send(this.#list());
+    };
+    send();
+    this.#unsubscribe = this.deps.registry.subscribe(send);
+  }
+
+  #list(): ServerMessage {
+    const { registry } = this.deps;
+    const items = registry.list();
+    const availability = registry.availability;
+    return availability?.available === false ? { type: "terminals", status: "unavailable", reason: availability.reason, items } : { type: "terminals", status: "available", items };
+  }
+}

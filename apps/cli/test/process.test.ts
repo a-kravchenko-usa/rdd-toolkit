@@ -1,4 +1,4 @@
-import { accessSync, constants, mkdirSync, openSync, closeSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { accessSync, constants, existsSync, mkdirSync, openSync, closeSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bash, binPath, cleanEnv, exec, finish, fixturePath, packageRoot, start, tempDir, type Finished } from "./process-helpers.js";
@@ -24,7 +24,7 @@ describe("shipped executable (bin/rdd.js): built-in behavior", () => {
     expect(long.code).toBe(0);
     expect(long.stderr).toBe("");
     expect(long.stdout).toContain("Usage: rdd [options] <command> [command options]");
-    expect(long.stdout).toContain("agents    Show which supported AI agents are available\n  init      Initialize an RDD project in the working directory\n  update    Update the project's methodology files to the bundled methodology\n  validate  Validate the structure of the RDD project in the working directory");
+    expect(long.stdout).toContain("agents    Show which supported AI agents are available\n  init      Initialize an RDD project in the working directory\n  studio    Start Studio, the local browser environment for this project\n  update    Update the project's methodology files to the bundled methodology\n  validate  Validate the structure of the RDD project in the working directory");
     expect(long.stdout).toContain("130  Interrupted (SIGINT)");
     expect(await cli(["-h"])).toEqual(long);
     expect(await cli([])).toEqual(long);
@@ -293,5 +293,78 @@ describe("a command that relays signals (relaysSignals)", () => {
     for (let i = 0; i < 500 && !out.includes("ready\n"); i++) await new Promise((resolve) => setTimeout(resolve, 20));
     child.kill("SIGINT");
     expect(await finish(child)).toMatchObject({ code: 130, signal: null });
+  });
+});
+
+describe("a foreground service command (foregroundService, Story v2/002 PD-6)", () => {
+  async function launch(name: string, env: Record<string, string> = {}): Promise<{ child: ReturnType<typeof start>; done: Promise<Finished>; output: () => string; ready: () => Promise<void> }> {
+    const child = start(fixturePath, [name], { cwd: tmp, env: cleanEnv(env) });
+    const done = finish(child);
+    let seen = "";
+    child.stdout?.on("data", (d: Buffer | string) => (seen += d.toString()));
+    const ready = async (): Promise<void> => {
+      for (let i = 0; i < 500 && !seen.includes("ready\n"); i++) await new Promise((r) => setTimeout(r, 20));
+      expect(seen).toContain("ready\n");
+    };
+    return { child, done, output: () => seen, ready };
+  }
+
+  it("routes SIGINT, SIGTERM and SIGHUP to the abort signal with the signal name as the reason, and keeps the command's own exit 0", async () => {
+    for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
+      const { child, done, ready } = await launch("fg-wait");
+      await ready();
+      child.kill(signal);
+      expect(await done).toEqual({ code: 0, signal: null, stdout: `ready\nreason=${signal}\n`, stderr: "" });
+    }
+  });
+
+  it("does not route SIGHUP for any other command: a command that handles interruption keeps Node's default and is ended by SIGHUP", async () => {
+    for (const name of ["coop-stop", "wait"]) {
+      const { child, done, ready } = await launch(name);
+      await ready();
+      child.kill("SIGHUP");
+      expect(await done).toMatchObject({ code: null, signal: "SIGHUP" });
+    }
+  });
+
+  it("a second signal runs the registered listeners synchronously, then ends the process at once: 130 for SIGINT and SIGHUP, termination for SIGTERM", async () => {
+    for (const [first, second, expected] of [
+      ["SIGINT", "SIGINT", { code: 130, signal: null }],
+      ["SIGHUP", "SIGHUP", { code: 130, signal: null }],
+      ["SIGINT", "SIGHUP", { code: 130, signal: null }],
+      ["SIGTERM", "SIGTERM", { code: null, signal: "SIGTERM" }],
+    ] as const) {
+      const mark = path.join(tmp, `mark-${first}-${second}`);
+      const { child, done, output, ready } = await launch("fg-wait", { RDD_FIXTURE_SLOW: "1", RDD_FIXTURE_MARK: mark });
+      await ready();
+      child.kill(first);
+      for (let i = 0; i < 500 && !output().includes("cleaning"); i++) await new Promise((r) => setTimeout(r, 20));
+      expect(output()).toContain("cleaning");
+      child.kill(second);
+      expect(await done).toMatchObject(expected);
+      expect(readFileSync(mark, "utf8")).toBe("forced-ending");
+    }
+  });
+
+  it("does not run a listener that was removed", async () => {
+    const mark = path.join(tmp, "mark-removed");
+    const { child, done, output, ready } = await launch("fg-removed-listener", { RDD_FIXTURE_MARK: mark });
+    await ready();
+    child.kill("SIGINT");
+    for (let i = 0; i < 500 && !output().includes("cleaning"); i++) await new Promise((r) => setTimeout(r, 20));
+    child.kill("SIGINT");
+    expect(await done).toMatchObject({ code: 130 });
+    expect(existsSync(mark)).toBe(false);
+  });
+
+  it("keeps running when standard output and standard error close early, while any other command still ends quietly (EC-7)", async () => {
+    const mark = path.join(tmp, "mark-finished");
+    const release = path.join(tmp, "release-output");
+    const script = 'RDD_FIXTURE_MARK="$1" RDD_FIXTURE_RELEASE="$2" "$NODE" "$0" fg-output 2>&1 | head -c 20 >/dev/null; echo "status=${PIPESTATUS[0]}"';
+    const running = bash(`(sleep 0.5; : > "$2") & ${script}`, fixturePath, [mark, release], { cwd: tmp });
+    const result = await running;
+    expect(result.stdout).toBe("status=0\n");
+    expect(result.stderr).toBe("");
+    expect(readFileSync(mark, "utf8")).toBe("finished");
   });
 });

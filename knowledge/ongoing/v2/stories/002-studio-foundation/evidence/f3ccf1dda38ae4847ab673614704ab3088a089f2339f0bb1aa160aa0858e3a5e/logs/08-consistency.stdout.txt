@@ -1,0 +1,3 @@
+consistency: unsupported-claim PLATFORMS.md:43: no by-hand record bound to this tarball's SHA-256 supports Safari 27.2
+consistency: unsupported-claim PLATFORMS.md:44: no by-hand record bound to this tarball's SHA-256 supports Chrome 158.0.8127.108
+consistency: FAILED

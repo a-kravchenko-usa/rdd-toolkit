@@ -46,3 +46,5 @@ export { PROBE_DIRECTORY, REAL_PROBE_SCRIPT, inspectPublication, locateNpm, reco
 export type { NpmInstallation, ProbeOutcome, SafeguardResult } from "./safeguard.js";
 export { checksumResult, parseShasums, SIGNATURE_NOT_PERFORMED } from "./checksums.js";
 export { buildReference, saveReference, verifyLinuxRuns, verifyNodeRuns } from "./verify-runs.js";
+export { recordBrowserCheck, recordNotRun } from "./records.js";
+export { checkInstalledStudio, verifyStudioRun, verifyStudioTarball } from "./studio-run.js";

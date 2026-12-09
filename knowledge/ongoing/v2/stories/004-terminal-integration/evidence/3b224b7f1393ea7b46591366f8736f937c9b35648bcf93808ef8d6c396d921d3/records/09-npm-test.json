@@ -1,0 +1,36 @@
+{
+  "sequence": 9,
+  "gate": "npm-test",
+  "argv": [
+    "npm",
+    "test"
+  ],
+  "exitStatus": 1,
+  "signal": null,
+  "observed": true,
+  "passed": false,
+  "startedAt": "2026-12-09T04:34:12.503Z",
+  "endedAt": "2026-12-09T04:41:56.048Z",
+  "artifactSha256": "3b224b7f1393ea7b46591366f8736f937c9b35648bcf93808ef8d6c396d921d3",
+  "environment": {
+    "RDD_DISTRIBUTION_TARBALL": "<HOME>/rdd-toolkit-evidence/004-terminal-integration/artifact/rdd-toolkit-0.0.0.tgz",
+    "RDD_DISTRIBUTION_SHA256": "3b224b7f1393ea7b46591366f8736f937c9b35648bcf93808ef8d6c396d921d3"
+  },
+  "platform": {
+    "os": "darwin",
+    "osRelease": "macOS 27.2.1 26B131",
+    "kernel": "27.2.0",
+    "architecture": "arm64",
+    "node": {
+      "version": "v24.22.2",
+      "arch": "arm64",
+      "v8": "13.6.233.17-node.63",
+      "executable": "/opt/homebrew/Cellar/node@24/24.22.2_2/bin/node"
+    },
+    "npm": "11.19.1"
+  },
+  "stdoutFile": "logs/09-npm-test.stdout.txt",
+  "stderrFile": "logs/09-npm-test.stderr.txt",
+  "head": "7ecd63b7ef2ee67547a4228114ce817fe33d9890",
+  "treeState": "154 changed paths"
+}

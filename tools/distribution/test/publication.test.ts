@@ -57,7 +57,7 @@ describe("preserving what exists, and refusing what cannot be done (AC-002 (a), 
     expect(sha256OfBytes(published)).toBe(digest);
     expect(result.stdout).toContain(`sha256 ${digest}`);
     expect(result.stdout).toContain(`size ${String(published.length)}`);
-    expect(result.stdout).toContain("files 98");
+    expect(result.stdout).toContain("files 185");
     expect(result.stdout).toContain("version 0.0.0");
     expect(result.stdout).toContain("published and verified");
     expect(stagingAreasIn(w.stagingRoot)).toEqual([]);

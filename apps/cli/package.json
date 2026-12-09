@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@rdd-toolkit/core": "*",
-    "@rdd-toolkit/agents": "*"
+    "@rdd-toolkit/agents": "*",
+    "@rdd-toolkit/studio": "*"
   }
 }

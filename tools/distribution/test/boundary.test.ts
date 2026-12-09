@@ -24,11 +24,11 @@ const allSources = filesUnder(path.join(toolRoot, "src"), (file) => /\.(ts|mjs|j
 /** The verification and assembly sources: everything except the installed-package harness (which has its own rules below). */
 const sources = allSources.filter((file) => !file.includes(`${path.sep}harness${path.sep}`));
 /** The only modules that write files (into a run's own staging area) or run a process (npm pack). */
-const ASSEMBLY_WRITERS = new Set(["assemble.ts", "npm.ts", "pack.ts", "gate.ts", "bundle.ts", "safeguard.ts", "acquire.ts", "verify-runs.ts"]);
-const PROCESS_RUNNERS = new Set(["npm.ts", "gate.ts", "safeguard.ts", "isolation.ts", "acquire.ts", "verify-runs.ts"]);
-const FILE_READERS = new Set(["contract.ts", "run.ts", "assemble.ts", "npm.ts", "pack.ts", "source.ts", "gate.ts", "bundle.ts", "evidence.ts", "safeguard.ts", "isolation.ts", "acquire.ts", "verify-runs.ts"]);
+const ASSEMBLY_WRITERS = new Set(["assemble.ts", "npm.ts", "pack.ts", "gate.ts", "bundle.ts", "safeguard.ts", "acquire.ts", "verify-runs.ts", "studio-run.ts", "terminal-run.ts", "document-run.ts", "records.ts"]);
+const PROCESS_RUNNERS = new Set(["npm.ts", "gate.ts", "safeguard.ts", "isolation.ts", "acquire.ts", "verify-runs.ts", "studio-run.ts", "terminal-run.ts", "document-run.ts"]);
+const FILE_READERS = new Set(["contract.ts", "run.ts", "assemble.ts", "npm.ts", "pack.ts", "source.ts", "gate.ts", "bundle.ts", "evidence.ts", "safeguard.ts", "isolation.ts", "acquire.ts", "verify-runs.ts", "studio-run.ts", "terminal-run.ts", "document-run.ts", "records.ts", "page.ts"]);
 /** The modules allowed to read the clock (the staging name) or the environment (npm's PATH; the test-only pause variable). */
-const CLOCK_AND_ENVIRONMENT = new Set(["npm.ts", "pack.ts", "gate.ts", "safeguard.ts"]);
+const CLOCK_AND_ENVIRONMENT = new Set(["npm.ts", "pack.ts", "gate.ts", "safeguard.ts", "studio-run.ts", "terminal-run.ts"]);
 const tests = filesUnder(path.join(toolRoot, "test"), (file) => /\.(ts|mjs|js)$/.test(file)).filter((file) => path.resolve(file) !== thisFile);
 const read = (file: string): string => withoutComments(readFileSync(file, "utf8"));
 const label = (file: string): string => path.relative(toolRoot, file);
@@ -104,11 +104,13 @@ describe("local-first, no publication, no version-control commands (BR-2, FR-024
   it("imports no network module and uses no network API in any source", () => {
     for (const file of allSources) {
       const code = read(file);
-      // Only the positive control of the network block (isolation.ts) may use a socket, and only `node:net`, on loopback and a documentation address.
-      const allowed = path.basename(file) === "isolation.ts" ? "http|https|http2|tls|dgram|cluster|worker_threads" : "http|https|http2|net|tls|dgram|dns|dns\\/promises|cluster|worker_threads";
+      // Only the positive controls of the network blocks (isolation.ts) and the clients of the installed Studio run (studio-run.ts, loopback only) may use a socket, and only `node:net`.
+      const allowed = ["isolation.ts", "studio-run.ts", "terminal-run.ts"].includes(path.basename(file)) ? "http|https|http2|tls|dgram|cluster|worker_threads" : "http|https|http2|net|tls|dgram|dns|dns\\/promises|cluster|worker_threads";
       expect(code, label(file)).not.toMatch(new RegExp(`["']node:(${allowed})["']`));
       // `fetch` is allowed in acquire.ts only: the one entry that may use the network, never imported by anything.
-      const apis = path.basename(file) === "acquire.ts" ? /\b(XMLHttpRequest|WebSocket|EventSource)\b/ : /\b(fetch|XMLHttpRequest|WebSocket|EventSource)\b/;
+      // studio-run.ts and terminal-run.ts name the WebSocket handshake headers it writes by hand to a loopback socket; it uses no WebSocket API.
+      const name = path.basename(file);
+      const apis = name === "acquire.ts" ? /\b(XMLHttpRequest|WebSocket|EventSource)\b/ : name === "studio-run.ts" || name === "terminal-run.ts" ? /\b(fetch|XMLHttpRequest|EventSource|new WebSocket)\b/ : /\b(fetch|XMLHttpRequest|WebSocket|EventSource)\b/;
       expect(code, label(file)).not.toMatch(apis);
     }
   });
@@ -135,7 +137,8 @@ describe("local-first, no publication, no version-control commands (BR-2, FR-024
   it("reads no environment variable, clock or random value outside npm.ts and pack.ts", () => {
     for (const file of sources) {
       if (CLOCK_AND_ENVIRONMENT.has(path.basename(file))) continue;
-      expect(read(file), label(file)).not.toMatch(/process\s*\.\s*env|\bDate\b|Math\.random|randomUUID|randomBytes/);
+      const text = path.basename(file) === "page.ts" ? read(file).replace(/process\.env\["NODE_ENV"\]|"process\.env\.NODE_ENV"/g, "") : read(file);
+      expect(text, label(file)).not.toMatch(/process\s*\.\s*env|\bDate\b|Math\.random|randomUUID|randomBytes/);
     }
   });
 });

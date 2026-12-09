@@ -1,0 +1,7 @@
+path <HOME>/rdd-toolkit-evidence/004-terminal-integration/artifact/rdd-toolkit-0.0.0.tgz
+name rdd-toolkit
+version 0.0.0
+size 522486
+files 172
+sha256 3b224b7f1393ea7b46591366f8736f937c9b35648bcf93808ef8d6c396d921d3
+published and verified

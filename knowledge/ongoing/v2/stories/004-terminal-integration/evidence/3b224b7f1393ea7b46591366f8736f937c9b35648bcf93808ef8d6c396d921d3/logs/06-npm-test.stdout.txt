@@ -1,0 +1,1006 @@
+
+> test
+> turbo run build && node tests/reporter/dist/cli.js
+
+
+   • turbo 2.11.13
+   • Packages in scope: @rdd-toolkit/agents, @rdd-toolkit/cli, @rdd-toolkit/core, @rdd-toolkit/distribution-tools, @rdd-toolkit/methodology, @rdd-toolkit/methodology-tools, @rdd-toolkit/migration-fixtures, @rdd-toolkit/sandbox, @rdd-toolkit/schemas, @rdd-toolkit/studio, @rdd-toolkit/test-reporter
+   • Running build in 11 packages
+   • Remote caching disabled
+
+@rdd-toolkit/methodology:build: cache hit, replaying logs b8efd9a40ffee7ed
+@rdd-toolkit/methodology:build: 
+@rdd-toolkit/methodology:build: > @rdd-toolkit/methodology@0.0.0 build
+@rdd-toolkit/methodology:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/methodology:build: 
+@rdd-toolkit/schemas:build: cache hit, replaying logs eb1979e5024362bb
+@rdd-toolkit/schemas:build: 
+@rdd-toolkit/schemas:build: > @rdd-toolkit/schemas@0.0.0 build
+@rdd-toolkit/schemas:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/schemas:build: 
+@rdd-toolkit/core:build: cache hit, replaying logs 30787f50628d5f0a
+@rdd-toolkit/core:build: 
+@rdd-toolkit/core:build: > @rdd-toolkit/core@0.0.0 build
+@rdd-toolkit/core:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/core:build: 
+@rdd-toolkit/agents:build: cache hit, replaying logs c4c3a8c022c07dd8
+@rdd-toolkit/agents:build: 
+@rdd-toolkit/agents:build: > @rdd-toolkit/agents@0.0.0 build
+@rdd-toolkit/agents:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/agents:build: 
+@rdd-toolkit/methodology-tools:build: cache hit, replaying logs ae9c9bbd5474c6b1
+@rdd-toolkit/methodology-tools:build: 
+@rdd-toolkit/methodology-tools:build: > @rdd-toolkit/methodology-tools@0.0.0 build
+@rdd-toolkit/methodology-tools:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/methodology-tools:build: 
+@rdd-toolkit/sandbox:build: cache hit, replaying logs 7c63cae02dccdae4
+@rdd-toolkit/studio:build: cache hit, replaying logs ad45edea0c2b6937
+@rdd-toolkit/studio:build: 
+@rdd-toolkit/studio:build: > @rdd-toolkit/studio@0.0.0 build
+@rdd-toolkit/studio:build: > node --eval "require('node:fs').rmSync('dist', { recursive: true, force: true })" && tsc -p tsconfig.build.json && vite build
+@rdd-toolkit/studio:build: 
+@rdd-toolkit/studio:build: vite v8.4.1 building client environment for production...
+@rdd-toolkit/studio:build: transforming...
+@rdd-toolkit/studio:build: ✓ 35 modules transformed.
+@rdd-toolkit/studio:build: rendering chunks...
+@rdd-toolkit/studio:build: computing gzip size...
+@rdd-toolkit/studio:build: dist/page/index.html           0.43 kB │ gzip:   0.26 kB
+@rdd-toolkit/studio:build: dist/page/assets/studio.css    7.15 kB │ gzip:   1.96 kB
+@rdd-toolkit/studio:build: dist/page/assets/studio.js   607.52 kB │ gzip: 170.86 kB
+@rdd-toolkit/studio:build: 
+@rdd-toolkit/studio:build: [plugin builtin:vite-reporter] 
+@rdd-toolkit/studio:build: (!) Some chunks are larger than 500 kB after minification. Consider:
+@rdd-toolkit/studio:build: - Using dynamic import() to code-split the application
+@rdd-toolkit/studio:build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+@rdd-toolkit/studio:build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+@rdd-toolkit/studio:build: ✓ built in 125ms
+@rdd-toolkit/sandbox:build: 
+@rdd-toolkit/sandbox:build: > @rdd-toolkit/sandbox@0.0.0 build
+@rdd-toolkit/sandbox:build: > vite build
+@rdd-toolkit/sandbox:build: 
+@rdd-toolkit/sandbox:build: vite v8.4.1 building client environment for production...
+@rdd-toolkit/sandbox:build: transforming...
+@rdd-toolkit/sandbox:build: ✓ 16 modules transformed.
+@rdd-toolkit/sandbox:build: rendering chunks...
+@rdd-toolkit/sandbox:build: computing gzip size...
+@rdd-toolkit/sandbox:build: dist/index.html                  0.32 kB │ gzip:  0.23 kB
+@rdd-toolkit/sandbox:build: dist/assets/index-BE-SsZ0Z.js  219.33 kB │ gzip: 68.60 kB
+@rdd-toolkit/sandbox:build: 
+@rdd-toolkit/sandbox:build: ✓ built in 73ms
+@rdd-toolkit/migration-fixtures:build: cache hit, replaying logs 558ce3437fce5764
+@rdd-toolkit/test-reporter:build: cache hit, replaying logs ddbf457eba66e986
+@rdd-toolkit/cli:build: cache hit, replaying logs 9b0e7c776cab186d
+@rdd-toolkit/cli:build: 
+@rdd-toolkit/cli:build: > @rdd-toolkit/cli@0.0.0 build
+@rdd-toolkit/cli:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/cli:build: 
+@rdd-toolkit/migration-fixtures:build: 
+@rdd-toolkit/migration-fixtures:build: > @rdd-toolkit/migration-fixtures@0.0.0 build
+@rdd-toolkit/migration-fixtures:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/migration-fixtures:build: 
+@rdd-toolkit/test-reporter:build: 
+@rdd-toolkit/test-reporter:build: > @rdd-toolkit/test-reporter@0.0.0 build
+@rdd-toolkit/test-reporter:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/test-reporter:build: 
+@rdd-toolkit/distribution-tools:build: cache hit, replaying logs 68fb6db815c7b90c
+@rdd-toolkit/distribution-tools:build: 
+@rdd-toolkit/distribution-tools:build: > @rdd-toolkit/distribution-tools@0.0.0 build
+@rdd-toolkit/distribution-tools:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/distribution-tools:build: 
+
+ Tasks:    11 successful, 11 total
+Cached:    11 cached, 11 total
+  Time:    13ms >>> FULL TURBO
+
+
+=== apps/cli (@rdd-toolkit/cli)
+
+ RUN  v5.1.2 <REPOSITORY>/apps/cli
+
+stdout | test/studio-terminal-scenarios.test.ts > SC-002: faithful input, output and resize under load [Happy Path] > delivers input byte for byte, lets the driver act on control keys, streams 10 MiB without loss while another session stays responsive, stops a flood on Ctrl-C, and follows the size
+SC-002: echo in the other session during a 10 MiB flood: p95 33.0 ms over 20 keystrokes (limit 50 ms, helper poll 10 ms)
+
+stdout | test/studio-terminal-scenarios.test.ts > SC-002: faithful input, output and resize under load [Happy Path] > delivers input byte for byte, lets the driver act on control keys, streams 10 MiB without loss while another session stays responsive, stops a flood on Ctrl-C, and follows the size
+SC-002: the second flood stopped 40 ms after Ctrl-C (limit 1000 ms)
+
+ ✓ test/studio-process.test.ts (52 tests) 21370ms
+   ✓ a running instance (AC-004, AC-006, AC-007, AC-008) (4)
+     ✓ keeps running until signaled and names the canonical root, also through a symbolic link and with a relative --cwd (AC-004) 456ms
+   ✓ one instance per project (AC-011, AC-012, AC-013, AC-014, AC-015, AC-016) (7)
+     ✓ a second launch fails naming the running address and process, also through a link and a relative --cwd, and the first keeps serving (AC-011, AC-012) 473ms
+     ✓ 2 processes released at the same instant for the same project: exactly one serves in each of 10 rounds, the others fail per FR-008 (AC-013) 1754ms
+     ✓ 4 processes released at the same instant for the same project: exactly one serves in each of 10 rounds, the others fail per FR-008 (AC-013) 1607ms
+     ✓ 8 processes released at the same instant for the same project: exactly one serves in each of 10 rounds, the others fail per FR-008 (AC-013) 1686ms
+     ✓ starts normally after SIGKILL, whatever a leftover record names, and signals nobody (AC-015, EC-12) 436ms
+   ✓ endings (AC-034 to AC-039, EC-3, EC-7, EC-9) (22)
+     ✓ SIGINT: shuts down with exit 0 within the limit, closes idle connections, frees the port and removes the state (AC-034, AC-037) 334ms
+     ✓ SIGTERM: shuts down with exit 0 within the limit, closes idle connections, frees the port and removes the state (AC-034, AC-037) 329ms
+     ✓ SIGHUP: shuts down with exit 0 within the limit, closes idle connections, frees the port and removes the state (AC-034, AC-037) 335ms
+     ✓ closes a client that does not cooperate after the grace period, still within the limit (AC-034) 2229ms
+     ✓ a second signal during shutdown ends the process at once and still releases the claim (AC-035) 658ms
+     ✓ ends a test-registered resource on every graceful ending, for each signal (AC-038) 345ms
+   ✓ the project is read-only toward Studio (AC-039) (2)
+     ✓ leaves the tree byte-identical after a clean stop, adds only the runtime state while running, and never changes `rdd validate` 466ms
+   ✓ output and the credential (AC-019, AC-025) (4)
+     ✓ prints the root, the credential-free address and how to stop; the launch address only with --no-open or after a failed open; no escape sequence 359ms
+     ✓ reads no standard input: a closed, an open and a non-terminal input behave the same 458ms
+     ✓ runs under a terminal: prints how to stop, and Ctrl-C ends it with status 0 and 'Studio stopped.' 565ms
+   ✓ the browser opener (AC-018, AC-020, AC-025) (7)
+     ✓ asks for the browser exactly once, after the port accepts connections, with the launch address, and never with --no-open (AC-018) 721ms
+     ✓ does not wait for the browser: an opener that never returns leaves the instance serving at once, and stopping still works (AC-020) 328ms
+     ✓ an opener that is never returning leaves the instance serving, prints the launch address, and does not change the exit status (AC-020) 439ms
+     ✓ passes the launch address to the system's opener as its only argument, and the credential is in no other process argument (AC-025) 374ms
+   ✓ no connection to a non-loopback address (AC-040, NFR-1) (1)
+     ✓ starts, answers a request and a channel exchange, and shuts down unchanged inside the loopback-permitting block 2432ms
+ ✓ test/validate-process.test.ts (11 tests) 4291ms
+   ✓ never changes anything: a runtime filesystem trace for every outcome (AC-002, NFR-5) (2)
+     ✓ writes nothing, creates no file or temporary file, opens nothing for writing and touches neither .git nor the home directory 1444ms
+     ✓ help and a usage error name no path of the project at all 408ms
+   ✓ determinism (AC-016, NFR-1) (1)
+     ✓ is byte-identical across runs, and across directories except the header, for a damaged project 502ms
+   ✓ environment independence (AC-018, NFR-5) (2)
+     ✓ gives identical results with and without .git, with an empty and a populated search path, with canary variables, and without HOME 584ms
+     ✓ is identical with and without a terminal, and prints no ANSI sequence 304ms
+ ✓ test/studio-terminal-scenarios.test.ts (15 tests) 28032ms
+   ✓ SC-003: closing and ending: confirmation, hang-up, forced termination, detached processes [Edge Case] (2)
+     ✓ asks before closing a running command, hangs up and force-kills as FR-016 says, leaves what detached itself, and asks when idleness is unknown 1903ms
+     ✓ asks for confirmation when idleness cannot be determined, and then closes 339ms
+   ✓ SC-006: nothing but the user's own page can reach a terminal [Guard] (3)
+     ✓ closes the cross-port exposure: a program that only holds the cookie claims nothing, the ticket is single-use and launch-bound, invalid messages end only their connection, the limit holds, and an unavailable facility is told 972ms
+   ✓ SC-001: open terminals, answer a fixture agent's prompt, work in independent tabs [Happy Path] (1)
+     ✓ starts nothing until asked, gives a login shell in the canonical root at the page's size, lets the user answer a prompt, keeps tabs independent, and ends what ended 910ms
+   ✓ SC-002: faithful input, output and resize under load [Happy Path] (1)
+     ✓ delivers input byte for byte, lets the driver act on control keys, streams 10 MiB without loss while another session stays responsive, stops a flood on Ctrl-C, and follows the size 4506ms
+   ✓ SC-004: reload, a lost channel and two pages: restoration and the active page [Edge Case] (2)
+     ✓ keeps every session running when a page drops, restores the screen on the contract, shows two pages the same sessions, follows the most recent active page, and survives a longer absence 4023ms
+   ✓ SC-005: every ending of Studio with live sessions, leaving nothing [Offline / Cross-Cutting] (6)
+     ✓ ends every session on SIGINT within the extended bound, frees the port and the lock, refuses a creation while ending, and leaves the project as it was (with a .git directory) 1940ms
+     ✓ ends every session on SIGTERM within the extended bound, frees the port and the lock, refuses a creation while ending, and leaves the project as it was (without a .git directory) 1945ms
+     ✓ ends every session on SIGHUP within the extended bound, frees the port and the lock, refuses a creation while ending, and leaves the project as it was (without a .git directory) 1965ms
+     ✓ leaves `rdd validate` with the same result before, while sessions run, and after they ended (the terminal is not Studio's business with the project) 2242ms
+     ✓ ends the sessions synchronously on a second signal, and reports an injected failure in the existing form after ending every session 3002ms
+     ✓ leaves a SIGKILLed Studio's sessions to the operating system (the shell sees the hang-up), and a later launch starts normally, signals nothing and remembers nothing 3727ms
+ ✓ test/studio-observation-scenarios.test.ts (8 tests) 30804ms
+   ✓ SC-001: open a project and follow external changes live [Happy Path] (1)
+     ✓ shows exactly what is beneath knowledge/, follows every external change within the bound, and leaves the project as it was 5548ms
+   ✓ SC-002: missing, unreadable, linked and invalid content is shown as it is [Edge Case] (1)
+     ✓ shows the disk, never a placeholder, and does not let an invalid project change what is shown 4301ms
+   ✓ SC-005: only the authenticated channel learns names [Guard] (1)
+     ✓ refuses every other attempt with the fixed refusal and shows the names nowhere but on the authenticated channel 2381ms
+   ✓ AC-035: observation works offline, with and without a Git directory, and runs no process (2)
+     ✓ with non-loopback connections blocked and loopback permitted, without a .git directory: the state follows the disk and no git process is run 2742ms
+     ✓ with non-loopback connections blocked and loopback permitted, with a .git directory: the state follows the disk and no git process is run 2754ms
+   ✓ SC-003: the notification mechanism fails and recovers [Offline / Cross-Cutting] (1)
+     ✓ shows not-current with a reason class, keeps converging, restarts with back-off, recovers to the disk, and ends cleanly 5273ms
+   ✓ SC-004: the root moves away, is replaced, and comes back [Edge Case] (1)
+     ✓ is unavailable with no entries, examines nothing of the replacement, keeps answering, and resumes when the launch directory is back 3592ms
+   ✓ SC-006: a burst, and notifications that lie or stay silent [Edge Case] (1)
+     ✓ delivers a burst in bounded messages without starving the heartbeat, and converges whatever the notifications claim 4211ms
+ ✓ test/init-scenarios.test.ts (5 tests) 31470ms
+   ✓ SC-001: preview, initialize, rerun on an empty folder [Happy Path] (1)
+     ✓ previews without writing, initializes exactly the planned tree, then reports already initialized 407ms
+   ✓ SC-005: conflict refusal, user resolution, rerun [Guard] (1)
+     ✓ refuses identically for a preview and a real run, changes nothing, and completes after the user moves the conflicts away 348ms
+   ✓ SC-004: interrupted run, then recovery [Offline / Cross-Cutting] (2)
+     ✓ SIGINT after a resource's temporary file was written, before it is linked 30300ms
+ ✓ test/process.test.ts (35 tests) 6292ms
+   ✓ a command that relays signals (relaysSignals) (5)
+     ✓ hands every SIGINT and SIGTERM to the command and never ends on one by itself, not even on a second signal 850ms
+     ✓ ends terminated by SIGTERM, after stderr has drained, when the command reports SIGTERM 360ms
+     ✓ exits with the command's own outcome when it finishes although a signal arrived 364ms
+   ✓ a foreground service command (foregroundService, Story v2/002 PD-6) (5)
+     ✓ a second signal runs the registered listeners synchronously, then ends the process at once: 130 for SIGINT and SIGHUP, termination for SIGTERM 447ms
+     ✓ keeps running when standard output and standard error close early, while any other command still ends quietly (EC-7) 569ms
+ ✓ test/studio-scenarios.test.ts (6 tests) 6289ms
+   ✓ SC-002: two projects at once, and a second launch for the same project [Happy Path] (1)
+     ✓ keeps the instances apart, refuses a second launch with the running address, and leaves the other serving when one stops 363ms
+   ✓ SC-003: recovery after an instance is killed [Edge Case] (1)
+     ✓ starts again on the same port with no cleanup, rewrites the record, signals nobody, and refuses the old session and launch key 328ms
+   ✓ SC-001: start, open, use and stop Studio for one project [Happy Path] (1)
+     ✓ opens the browser once after the port accepts, serves the page and the channel with the session, and stops cleanly 2452ms
+   ✓ SC-005: interruption at each startup step, a forced ending, and a failure after start [Offline / Cross-Cutting] (1)
+     ✓ ends every interruption before serving as 130 (or by SIGTERM), a second signal at once, and a failure after start as exit 1, with no non-loopback connection 2374ms
+   ✓ SC-006: refused starts leave nothing behind [Guard] (1)
+     ✓ refuses a bad port, an uninitialized directory, a read-only project and a held port, with nothing started, created or disturbed 533ms
+ ✓ test/migration-update-scenarios.test.ts (7 tests) 2242ms
+   ✓ SC-001 (complete): initialize with Claude Code against the bundled 2.1.0, and a Story 000 does not disturb validation (1)
+     ✓ installs 13 Skills and the canonical pointer, records 2.1.0, equals the distributed resources, and validates with and without Story 000 434ms
+   ✓ SC-002: the authenticated historical 2.0.0 project is previewed, updated to 2.1.0 and validated (1)
+     ✓ replaces the previous pointer, the governing document and the release Skill, creates the migration Skill, keeps a customized template, then is up to date 414ms
+   ✓ SC-003: customized, absent, unrecorded and unverifiable CLAUDE.md states during the update (5)
+     ✓ (i) a customized CLAUDE.md is left untouched, byte for byte, and reported as not managed 315ms
+     ✓ (iv) a link or a directory in place of CLAUDE.md is an unverifiable conflict with the unchanged Story 007 message, and nothing changes 428ms
+ ✓ test/init.test.ts (33 tests) 157ms
+ ✓ test/validate.test.ts (23 tests) 148ms
+ ✓ test/agents-command.test.ts (13 tests) 690ms
+   ✓ the command with mock executables (AC-003) (5)
+     ✓ shows every detection state, the test-only adapter included, sorted by id 405ms
+ ✓ test/side-effects.test.ts (2 tests) 4347ms
+   ✓ side-effect freedom (2)
+     ✓ leaves the working directory and the home directory unchanged and creates no .rdd 1609ms
+     ✓ init invocations that must not write leave the project and the home directory unchanged, creating no .rdd 2738ms
+ ✓ test/adopt.test.ts (20 tests) 33ms
+ ✓ test/network-block.test.ts (4 tests) 193ms
+ ✓ test/studio.test.ts (55 tests) 32ms
+ ✓ test/run.test.ts (64 tests) 56ms
+ ✓ test/adopt-output.test.ts (15 tests) 15ms
+ ✓ test/agent-command.test.ts (20 tests) 19ms
+ ✓ test/boundary.test.ts (16 tests) 23ms
+ ✓ test/update.test.ts (23 tests) 15ms
+ ✓ test/historical-fixture.test.ts (13 tests) 21ms
+ ✓ test/version.test.ts (9 tests) 6ms
+ ✓ test/validate-output.test.ts (25 tests) 5ms
+ ✓ test/init-output.test.ts (23 tests) 3ms
+ ✓ test/smoke.test.ts (1 test) 1ms
+ ✓ test/pointer-scenarios.test.ts (11 tests) 2303ms
+   ✓ SC-001 (initialization and validation parts): a new and a prepared project, with Claude Code (2)
+     ✓ creates the canonical pointer, records it as a template of the integration, is independent of the agent, and validates 553ms
+     ✓ initializes a prepared legacy project under its unchanged protections and leaves the legacy and preparation entries untouched 317ms
+   ✓ SC-004: conflict protection, and no special treatment of the previous pointer (9)
+     ✓ validate gives a recorded pointer replaced by the previous pointer the same treatment as any edit 456ms
+ ✓ test/update-output.test.ts (16 tests) 4ms
+ ✓ test/registry.test.ts (29 tests) 5ms
+ ✓ test/help.test.ts (10 tests) 3ms
+ ✓ test/agent-selection.test.ts (6 tests) 3ms
+ ✓ test/studio-output.test.ts (6 tests) 2ms
+ ✓ test/agent-process.test.ts (11 tests) 7207ms
+   ✓ the tripwire matrix: what runs the executable and what never does (FR-009, FR-023, AC-005, AC-019) (1)
+     ✓ never runs `claude` for --help, --version, usage errors, init in any form or an init refusal, and runs it only for `agents` 1721ms
+   ✓ `rdd agents` as a process (FR-007, AC-003) (2)
+     ✓ reports every state with exit 0 and never creates anything in the project or the home directory 500ms
+   ✓ `rdd agent` as a process (FR-018, FR-020, FR-021, AC-014, AC-016, AC-017) (6)
+     ✓ starts the agent in the project root with the caller's environment and the Toolkit's streams, adding no output of its own 485ms
+     ✓ maps the agent's ending: exit 3 gives exit 1 stating the status; an ending by signal gives exit 1 stating the signal 510ms
+     ✓ delivers every hostile prompt as exactly one argument after `--` with unchanged bytes, and creates no file 1905ms
+     ✓ refuses a prompt that is a single lowercase word as a usage error, starting nothing, without repeating it 467ms
+     ✓ refuses with exit 1 and starts nothing for an uninitialized directory, an invalid manifest, a missing integration and an agent that is not available 695ms
+     ✓ opens no canary file of the home directory (fs-trace), prints and stores no canary value, writes nothing outside the project 410ms
+ ✓ test/validate-scenarios.test.ts (5 tests) 38155ms
+   ✓ SC-001: a valid project, then a repeated run [Happy Path] (1)
+     ✓ is clean, byte-identical on repetition and from another directory, and changes nothing 1156ms
+   ✓ SC-002: damage and drift reported together, then fixed by hand [Happy Path] (1)
+     ✓ reports every problem at once and ends clean of errors after the hand restorations 406ms
+   ✓ SC-003: a partially adopted project, then another methodology version [Edge Case] (1)
+     ✓ reports what is missing, never guesses a baseline, and examines no recorded path outside the Toolkit's own resources 845ms
+   ✓ SC-005: not initialized, unusable manifests and invalid input change nothing [Guard] (1)
+     ✓ reports each form as specified and leaves every directory, a sentinel and the home untouched 1194ms
+   ✓ SC-004: interruption during a long traversal [Offline / Cross-Cutting] (1)
+     ✓ ends on SIGINT and on SIGTERM without a report and without changing anything, and a complete run still succeeds 34553ms
+ ✓ test/agent-scenarios.test.ts (12 tests) 38989ms
+   ✓ SC-001: initialize with Claude Code on a machine without Claude Code, then rerun [Happy Path] (1)
+     ✓ previews, initializes exactly the preview, and never runs a claude on the search path 1061ms
+   ✓ SC-003: existing user .claude content is preserved [Edge Case] (1)
+     ✓ keeps every user entry untouched and unread, leaves identical files alone and records them 2151ms
+   ✓ SC-004: interrupted initialization with an integration, then recovery [Offline / Cross-Cutting] (2)
+     ✓ SIGINT after the first integration skill file is published: the interruption outcome, nothing partial, and a rerun converges 30361ms
+     ✓ SIGTERM after the first integration skill file is published: the interruption outcome, nothing partial, and a rerun converges 348ms
+   ✓ SC-002: check availability and start Claude Code with a methodology command [Happy Path] (1)
+     ✓ lists the agent, starts it in the project root with the prompt and stdin, and maps its exit status 770ms
+   ✓ SC-005: conflicts, invalid selections and blocked starts [Guard] (1)
+     ✓ refuses conflicts and bad input before anything runs, then initializes, and only ever runs the version query 875ms
+   ✓ SC-006: interrupting a running agent [Edge Case] (6)
+     ✓ step 1: a typed interrupt reaches the agent exactly once, the Toolkit exits 130 after it ended, and the agent saw terminals 485ms
+     ✓ step 2: an agent that handles the interrupt and keeps running gets it once; the Toolkit keeps waiting and exits 0 only after the agent ended 1008ms
+     ✓ step 3: without a terminal, SIGINT sent to the Toolkit alone reaches the agent exactly once; exit 130 402ms
+     ✓ step 4: without a terminal, SIGTERM sent to the Toolkit alone reaches the agent exactly once; the Toolkit ends terminated by SIGTERM after stderr drained 339ms
+     ✓ step 5: with a terminal, SIGTERM sent to the Toolkit alone reaches the agent exactly once; the Toolkit ends terminated by SIGTERM 484ms
+     ✓ step 6: an interrupt while the version query runs starts nothing, ends the query and ends the run as interrupted 703ms
+ ✓ test/adopt-scenarios.test.ts (5 tests) 64791ms
+   ✓ SC-001: report, then confirm, on a customized existing project [Happy Path] (1)
+     ✓ reports without writing, adopts writing only the manifest, and is idempotent 638ms
+   ✓ SC-002: adopt with Claude Code, then start the agent [Happy Path] (1)
+     ✓ converges with init, preserves a user CLAUDE.md and skills, runs no process, and the agent starts 778ms
+   ✓ SC-005: refusals and invalid input change nothing [Guard] (1)
+     ✓ refuses unrecognized and blocked projects, and rejects invalid input, without writing 2281ms
+   ✓ SC-004: interrupted and failed confirmation, then recovery [Offline / Cross-Cutting] (1)
+     ✓ ends an interrupted run without a manifest, converges on rerun, keeps a success past the commit point, and fails read-only with the reason 60848ms
+ ✓ test/update-scenarios.test.ts (8 tests) 67480ms
+   ✓ SC-001: an earlier project is previewed, updated and validated (AC-001, AC-009, AC-010, AC-031) (1)
+     ✓ reports exactly, applies what the printed command says from another directory, validates, and is then up to date 810ms
+   ✓ SC-002: a conflict, a stale confirmation and their resolution (1)
+     ✓ refuses with the conflict, refuses a never-printed identifier the same way, then applies once the conflict is resolved and the plan is stable 715ms
+   ✓ SC-005: refusals, opt-in and invalid input change nothing (4)
+     ✓ not initialized, an invalid manifest, equal and later versions and an unregistered integration 1749ms
+     ✓ no other command changes an earlier project, and usage errors exit 2 before anything is read 1679ms
+   ✓ SC-003: interrupted, killed, recovered (1)
+     ✓ an interruption is reported and converges; a kill leaves the documented state, which the Toolkit reports and never removes on its own 31601ms
+   ✓ SC-004: concurrent confirmed updates, and init and adopt during an update (1)
+     ✓ while one confirmed run applies: a second is refused at once, a preview only notices, init and adopt write nothing; the first run alone writes 30559ms
+ ✓ test/update-process.test.ts (18 tests) 130965ms
+   ✓ a confirmed run writes only the planned paths, the manifest and its own run state (AC-009) (1)
+     ✓ every mutation is inside the project at a planned path, the manifest or `.rdd`, and Knowledge and `.git` are never named 441ms
+   ✓ no form of `rdd update` depends on anything outside the project (AC-021, FR-020) (2)
+     ✓ gives identical results with and without `.git`, with an empty PATH, canary environment values, no HOME and a tripwire executable on PATH 398ms
+   ✓ SIGINT and SIGTERM during the application (FR-014) (6)
+     ✓ SIGINT at file:2: the interruption outcome, what this run changed, the old manifest, nothing left, and a rerun converges to the uninterrupted state 30974ms
+     ✓ SIGINT at before-manifest: the interruption outcome, what this run changed, the old manifest, nothing left, and a rerun converges to the uninterrupted state 30835ms
+     ✓ SIGINT after the manifest was replaced (the commit point passed): success, exit 0, the new manifest, nothing left 30543ms
+     ✓ SIGTERM at file:2: the interruption outcome, what this run changed, the old manifest, nothing left, and a rerun converges to the uninterrupted state 1206ms
+     ✓ SIGTERM at before-manifest: the interruption outcome, what this run changed, the old manifest, nothing left, and a rerun converges to the uninterrupted state 1479ms
+     ✓ SIGTERM after the manifest was replaced (the commit point passed): success, exit 0, the new manifest, nothing left 31013ms
+   ✓ SIGKILL at each point leaves the documented state and no Toolkit assessment removes it (FR-013, FR-015, AC-028) (5)
+     ✓ at lock-written: no lock, the lock's temporary file remains, the old manifest stands, the next confirmed run proceeds, and `rdd validate` lists the temporary 642ms
+     ✓ at lock-published: the lock and its temporary file remain, the next confirmed run is refused and removes nothing, and removing the lock by hand restores the ability to update 637ms
+     ✓ at file:2: every file is entirely old or entirely new, the old manifest stands, the lock and the prepared temporary files remain; recovery by hand and a rerun converge 827ms
+     ✓ at before-manifest: every file is new, the old manifest stands, the lock remains 454ms
+     ✓ at after-manifest: the new manifest stands, the lock remains, and the next run is up to date with the lock notice 520ms
+ ✓ test/adopt-process.test.ts (18 tests) 132213ms
+   ✓ determinism, output and exit codes (FR-018, NFR-1, AC-016) (6)
+     ✓ is byte-identical across two runs on identical state, for a report and a refusal 490ms
+     ✓ gives the same output for every spelling of --cwd 645ms
+     ✓ is identical between equivalent projects in two directories once the Project root line is excluded 456ms
+     ✓ has no ANSI sequence or stack trace, and no absolute path outside the Project root line, in any outcome 1154ms
+     ✓ uses exit 0 for an eligible report and a confirmed adoption, 1 for a refusal, 2 for a usage error, with each channel as specified 447ms
+   ✓ what adoption touches and what it needs (FR-005, FR-020, NFR-3, AC-012, AC-017, PD-6) (4)
+     ✓ environment independence: the same result with and without .git, with an empty PATH, with canary environment values and without HOME 584ms
+     ✓ runtime behavior: a tripwire claude is never executed and an open standard-input pipe is never waited on, in every mode 419ms
+   ✓ interruption by SIGINT and SIGTERM at each pause point (AC-013, FR-013, FR-019) (7)
+     ✓ SIGINT after .rdd/ was created: the interruption outcome, no manifest, no temporary file, and a rerun converges 30284ms
+     ✓ SIGINT the manifest's temporary file written but not linked: the interruption outcome, no manifest, no temporary file, and a rerun converges 30293ms
+     ✓ SIGINT after the manifest was linked (the commit point passed): success, exit 0, a valid manifest, and a rerun is already initialized 30350ms
+     ✓ SIGTERM after .rdd/ was created: the interruption outcome, no manifest, no temporary file, and a rerun converges 442ms
+     ✓ SIGTERM the manifest's temporary file written but not linked: the interruption outcome, no manifest, no temporary file, and a rerun converges 456ms
+     ✓ SIGTERM after the manifest was linked (the commit point passed): success, exit 0, a valid manifest, and a rerun is already initialized 30429ms
+   ✓ two processes at the same time (AC-014, NFR-4) (1)
+     ✓ 30 overlapping pairs of adoption with adoption and with rdd init: nothing partial or overwritten, at most one manifest creation, and a rerun converges 5112ms
+ ✓ test/init-process.test.ts (34 tests) 317602ms
+   ✓ no version control coupling and no global state (AC-013) (2)
+     ✓ treats a .git directory, a .git file and a .gitignore as ordinary names: same output, none changed, none created 345ms
+   ✓ containment in every outcome (AC-012) (1)
+     ✓ leaves a sentinel beside the root, the home directory and the calling directory unchanged 434ms
+   ✓ output (AC-014) (5)
+     ✓ has no ANSI sequences or stack traces, and prints no absolute path except the project root, once, in the header 818ms
+     ✓ uses the exit codes of the contract and the right channel for every outcome 770ms
+     ✓ is byte-identical across two runs on identical state 394ms
+   ✓ interruption at four points, by SIGINT and SIGTERM (AC-011, FR-014.4, FR-015) (8)
+     ✓ SIGINT after the first directory: the interruption outcome, no manifest, nothing partial, and a rerun converges 30297ms
+     ✓ SIGINT a resource's temporary file written but not linked: the interruption outcome, no manifest, nothing partial, and a rerun converges 30289ms
+     ✓ SIGINT the manifest's temporary file written but not linked: the interruption outcome, no manifest, nothing partial, and a rerun converges 30361ms
+     ✓ SIGINT after the manifest was linked (the commit point passed): success, exit 0, no interruption message, a valid manifest, and a rerun is already initialized 30281ms
+     ✓ SIGTERM after the first directory: the interruption outcome, no manifest, nothing partial, and a rerun converges 375ms
+     ✓ SIGTERM after the manifest was linked (the commit point passed): success, exit 0, no interruption message, a valid manifest, and a rerun is already initialized 30191ms
+   ✓ two processes initializing one directory at the same time (AC-020, model situation 2) (1)
+     ✓ 30 overlapping pairs: nothing partial or overwritten, at most one manifest creation, truthful reports, and a rerun converges 5034ms
+   ✓ initialization with an integration (Story 004: FR-016, AC-012, NFR-6, AC-018) (11)
+     ✓ interruption at integration steps, by SIGINT and SIGTERM (8)
+       ✓ SIGINT after an integration directory: the interruption outcome with attributed entries, no manifest, nothing partial, and a rerun converges 30324ms
+       ✓ SIGINT an integration file's temporary file written but not linked: the interruption outcome with attributed entries, no manifest, nothing partial, and a rerun converges 30341ms
+       ✓ SIGINT the manifest's temporary file written but not linked: the interruption outcome with attributed entries, no manifest, nothing partial, and a rerun converges 30300ms
+       ✓ SIGINT after the manifest was linked: success, exit 0, a valid manifest listing the integration, and a rerun is already initialized 30197ms
+       ✓ SIGTERM an integration file's temporary file written but not linked: the interruption outcome with attributed entries, no manifest, nothing partial, and a rerun converges 310ms
+       ✓ SIGTERM the manifest's temporary file written but not linked: the interruption outcome with attributed entries, no manifest, nothing partial, and a rerun converges 308ms
+       ✓ SIGTERM after the manifest was linked: success, exit 0, a valid manifest listing the integration, and a rerun is already initialized 30212ms
+     ✓ 30 overlapping pairs with the integration: nothing partial or overwritten, at most one manifest creation, and a rerun converges 3333ms
+
+ Test Files  39 passed (39)
+      Tests  687 passed (687)
+   Start at  22:24:49
+   Duration  317.78s (tests 100%)
+
+JSON report written to /var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd-test-run-5S9tkf/0.json
+
+=== apps/sandbox (@rdd-toolkit/sandbox)
+
+ RUN  v5.1.2 <REPOSITORY>/apps/sandbox
+
+ ✓ test/mockData.test.ts (1 test) 1ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  22:30:07
+   Duration  76ms (import 40%, transform 27%, worker 20%, tests 12%, environment 1%)
+
+JSON report written to /var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd-test-run-5S9tkf/1.json
+
+=== apps/studio (@rdd-toolkit/studio)
+
+ RUN  v5.1.2 <REPOSITORY>/apps/studio
+
+stdout | test/terminal-performance.test.ts > NFR-4 candidates > makes a session ready within a second: from the request to its first output
+NFR-4 readiness: first output 25 ms (limit 1000 ms)
+
+stdout | test/observation-performance.test.ts > the large fixture (AC-034, FR-008, FR-013) > scans 19,800 entries (just under the limit of 20,000) without delaying the loop, a request or the heartbeat, within the memory and message limits, and enforces the entry limit
+measured(scan): stall 11.7 ms, request 1 ms, heap +11.3 MB, state 1784685 bytes
+
+stdout | test/terminal-performance.test.ts > NFR-4 candidates > echoes a typed character within 50 ms at the 95th percentile, over 200 keystrokes, on loopback
+NFR-4 echo: p50 21.2 ms, p95 21.5 ms, max 23.2 ms over 200 keystrokes (limit p95 50 ms; the poll interval of the helper is 20 ms)
+
+stdout | test/terminal-performance.test.ts > NFR-4 candidates > ends a session whose program ignores the hang-up after about one second (900 to 1,500 ms)
+NFR-4 grace: the ending of a hang-up-ignoring program took 1052 ms (900 to 1500 ms)
+
+ ✓ test/terminal-performance.test.ts (3 tests) 5488ms
+   ✓ NFR-4 candidates (3)
+     ✓ echoes a typed character within 50 ms at the 95th percentile, over 200 keystrokes, on loopback 4227ms
+     ✓ ends a session whose program ignores the hang-up after about one second (900 to 1,500 ms) 1116ms
+ ✓ test/terminal-stream.test.ts (6 tests) 6217ms
+   ✓ attaching and the live stream (FR-006, PD-5) (3)
+     ✓ restores a screen on attach that equals a reference fed the output, and then continues live without a gap or a repeat 3059ms
+     ✓ refuses to attach to a session that was never issued by closing that connection, and ignores a late attach to one that was closed 326ms
+   ✓ terminal queries (PD-9, FR-006, FR-021) (1)
+     ✓ are answered only by the active page: the reply of another page is dropped, the active page's reaches the program 448ms
+   ✓ flow control (FR-008, PD-6, AC-009, AC-031) (2)
+     ✓ holds the program back while the page does not acknowledge, within the bound, and delivers everything in order once it does 2055ms
+ ✓ test/terminal-lifecycle.test.ts (17 tests) 6632ms
+   ✓ closing a session (FR-011, FR-016) (2)
+     ✓ closes an idle shell and an ended one without asking; asks for anything else, and an unconfirmed request changes nothing 372ms
+   ✓ every ending of the instance ends every session (FR-014, FR-016, AC-015, AC-016) (5)
+     ✓ ends an idle shell, a hang-up-ignoring program and a background job on SIGINT, within the extended bound, and creates nothing while ending 1145ms
+     ✓ ends an idle shell, a hang-up-ignoring program and a background job on SIGTERM, within the extended bound, and creates nothing while ending 1139ms
+     ✓ ends an idle shell, a hang-up-ignoring program and a background job on SIGHUP, within the extended bound, and creates nothing while ending 1175ms
+     ✓ ends every session when the server fails after it started, with the failure reported as before 1137ms
+   ✓ a crashing, flooding or stuck session leaves the others and the instance working (NFR-9, AC-034) (1)
+     ✓ keeps the event loop responsive and another session usable while one session floods output, survives the crash of a shell, and still shuts down in time 758ms
+ ✓ test/observation-real.test.ts (31 tests) 5344ms
+   ✓ what is outside the observed area is never examined or reported (AC-001) (1)
+     ✓ reports only entries beneath knowledge, and no message for a change outside it 1048ms
+   ✓ one observation per instance, independent of every other (FR-028, AC-027) (4)
+     ✓ shows a change made while no page is connected in the first state a page receives 1047ms
+ ✓ test/terminal-pages.test.ts (5 tests) 4275ms
+   ✓ a page that drops and comes back (FR-012, AC-013) (2)
+     ✓ finds the session running and its screen restored on the contract: the alternate screen with attributes, modes and a positioned cursor; output produced while it was away appears 1878ms
+   ✓ several pages of one instance (FR-013, AC-014) (2)
+     ✓ show the same sessions and output; input from either reaches the program; the size follows the most recently active page; closing a page changes no session; ending or closing is shown to both 462ms
+     ✓ shows a session that ended by itself, with how, to every page 682ms
+   ✓ a page that lags (PD-6, R-5) (1)
+     ✓ does not stall the program: after the lagging time it is sent nothing live, and when it catches up it is given a fresh screen and then the live stream 1089ms
+ ✓ test/observation-delivery.test.ts (8 tests) 5354ms
+   ✓ a client that falls behind is resynchronized, never queued for (FR-018, FR-019, AC-016, AC-017) (1)
+     ✓ sends a lagging client no more changes, and one fresh complete state once it has caught up, while the others and the heartbeat carry on 4609ms
+ ✓ test/claim.test.ts (40 tests) 3233ms
+   ✓ a lock held by another process (macOS) (5)
+     ✓ lets exactly one of several processes claim at once, whatever the interleaving 3010ms
+ ✓ test/terminal-restore.test.ts (5 tests) 3472ms
+   ✓ cutting a stream at safe boundaries never changes what the emulator shows (PD-5) (1)
+     ✓ is equivalent to feeding the whole stream, for a cut at every offset of the corpus 2193ms
+   ✓ a snapshot of a real session restores exactly the contract (3)
+     ✓ restores a screen that is being written to: a snapshot taken between chunks is the screen as of the chunk it names 884ms
+ ✓ test/terminal-channel.test.ts (17 tests) 3012ms
+   ✓ what an authenticated connection can do (FR-001, FR-010, FR-011) (5)
+     ✓ lists nothing at first, creates a session only on request, tells the list on every change, and closes it 308ms
+     ✓ asks for confirmation before closing a busy session and an unconfirmed request changes nothing; unreliable listings ask too 446ms
+   ✓ input, size and the active page (PD-9, FR-005, FR-007, FR-013) (3)
+     ✓ writes only the active page's input; a page becomes active by creating the session or by activating it 732ms
+     ✓ applies a size from the active page, ignores one from another page, and closes the connection on an invalid size without touching the session 360ms
+     ✓ refuses input visibly beyond the bound and to an ended session, and closes the connection for none of it 315ms
+ ✓ test/automatic-responses.test.ts (14 tests) 2272ms
+   ✓ upgrades (4)
+     ✓ completes a well-formed handshake only for an authenticated client with the own origin 576ms
+     ✓ treats a request without Connection: Upgrade as a plain request, which the channel path answers with 426 328ms
+   ✓ keep-alive and pipelining (2)
+     ✓ checks every request on a connection on its own: the second of two pipelined requests without a credential is refused 427ms
+     ✓ does not remember an authenticated connection: a later request on the same connection without the session is refused 426ms
+ ✓ test/lifecycle.test.ts (21 tests) 2594ms
+   ✓ serving and the graceful shutdown (AC-004, AC-034, AC-037, AC-038) (5)
+     ✓ closes idle keep-alive connections and ends a client that never finishes its request after the grace period, within 5 seconds (AC-034) 2125ms
+ ✓ test/terminal-session.test.ts (19 tests) 2185ms
+   ✓ the end of the shell by itself (FR-009, AC-010, BR-7) (2)
+     ✓ states the exit status, keeps the last output readable, disables input and does not restart 347ms
+   ✓ size (FR-007, AC-008) (1)
+     ✓ applies a new size to the program, ends a burst at its final size with few applications, and refuses invalid sizes with no effect 302ms
+   ✓ terminal queries (FR-006, FR-021) (1)
+     ✓ are not answered by the server's emulator: only what the user's page sends reaches the program 509ms
+ ✓ test/server.test.ts (21 tests) 1724ms
+   ✓ bounds (NFR-3, EC-10) (3)
+     ✓ answers headers that never finish with a timeout and the fixed refusal, then closes the connection 331ms
+   ✓ the live channel (FR-025, AC-023, AC-033, AC-034) (6)
+     ✓ ends within the limit with a client that never answers the close: the cooperating one sees a normal close, the other is ended after the grace period (AC-034) 421ms
+stdout | test/terminal-ending.test.ts > real processes on a real pseudo-terminal (AC-012, AC-018) > observes what the platform lists after a shell exits by itself with a background job (R-14): the outcome sets the wording of the guarantee
+R-14 observation: a background job after the shell exited by itself is no longer listed by terminal and survives
+
+ ✓ test/terminal-ending.test.ts (16 tests) 1997ms
+   ✓ real processes on a real pseudo-terminal (AC-012, AC-018) (5)
+     ✓ force-kills a program that ignores the hang-up after the grace period, and reports closed only when it is gone 1137ms
+     ✓ observes what the platform lists after a shell exits by itself with a background job (R-14): the outcome sets the wording of the guarantee 446ms
+ ✓ test/activity.test.ts (6 tests) 1311ms
+   ✓ activity in an instance (AC-022) (3)
+     ✓ leaves the filesystem state and the status identical with and without activity, whatever its start, end or re-examination 1141ms
+ ✓ test/opener.test.ts (8 tests) 1897ms
+   ✓ the system opener (macOS) (7)
+     ✓ ends an opener that does not return within the limit, and reports it 324ms
+     ✓ names the limit in seconds when it is a whole number of them 1003ms
+ ✓ test/open-step.test.ts (5 tests) 780ms
+ ✓ test/observation-lifecycle.test.ts (8 tests) 510ms
+ ✓ test/observation-runtime.test.ts (27 tests) 142ms
+ ✓ test/page/terminal-protocol.test.ts (9 tests) 174ms
+ ✓ test/ws-add-ons.test.ts (3 tests) 136ms
+ ✓ test/cookie-transport.test.ts (5 tests) 228ms
+ ✓ test/boundary.test.ts (30 tests) 53ms
+ ✓ test/page-bundle-csp.test.ts (7 tests) 149ms
+ ✓ test/claim-validation.test.ts (16 tests) 16ms
+ ✓ test/page/terminal-send-paths.test.ts (17 tests) 13ms
+ ✓ test/page/observation-render.test.tsx (23 tests) 12ms
+ ✓ test/page/render.test.tsx (15 tests) 7ms
+ ✓ test/gate.test.ts (67 tests) 6ms
+ ✓ test/page/terminal-render.test.tsx (10 tests) 9ms
+ ✓ test/session.test.ts (9 tests) 7ms
+ ✓ test/page/observation.test.ts (35 tests) 5ms
+ ✓ test/observation-model.test.ts (13 tests) 3ms
+ ✓ test/platform-ports.test.ts (3 tests) 7ms
+ ✓ test/page/palette.test.ts (4 tests) 2ms
+ ✓ test/terminal-shell.test.ts (7 tests) 3ms
+ ✓ test/terminal-protocol.test.ts (10 tests) 5ms
+ ✓ test/terminal-boundary.test.ts (6 tests) 4ms
+ ✓ test/page-build.test.ts (6 tests) 6ms
+ ✓ test/page/capability-store.test.ts (8 tests) 3ms
+ ✓ test/terminal-unavailable.test.ts (3 tests) 4ms
+ ✓ test/page/connection.test.ts (15 tests) 4ms
+ ✓ test/page/terminals.test.ts (12 tests) 4ms
+ ✓ test/page/terminal-connection.test.ts (4 tests) 3ms
+ ✓ test/terminal-capability.test.ts (7 tests) 3ms
+ ✓ test/page/terminal-flow.test.ts (3 tests) 2ms
+ ✓ test/smoke.test.ts (1 test) 1ms
+stdout | test/observation-performance.test.ts > the bounds of timeliness (AC-033, NFR-1) > reflects a single change within the typical bound of 2 seconds, with the shipped intervals
+measured(single change 0): 367 ms
+
+stdout | test/observation-performance.test.ts > the bounds of timeliness (AC-033, NFR-1) > reflects a single change within the typical bound of 2 seconds, with the shipped intervals
+measured(single change 1): 372 ms
+
+stdout | test/observation-performance.test.ts > the bounds of timeliness (AC-033, NFR-1) > reflects a single change within the typical bound of 2 seconds, with the shipped intervals
+measured(single change 2): 368 ms
+
+stdout | test/observation-performance.test.ts > the bounds of timeliness (AC-033, NFR-1) > reflects a change within the worst-case bound of 30 seconds when the notification mechanism delivers nothing, with the real 20 s interval
+measured(worst case, no notifications): 20000 ms
+
+stdout | test/observation-performance.test.ts > a burst (FR-018, AC-016) > is delivered in a bounded number of bounded messages, never starves the heartbeat, and ends equal to the disk
+measured(burst 7,500 operations): converged 570 ms after the writer ended, 1 project messages
+
+ ✓ test/observation-performance.test.ts (4 tests) 46949ms
+   ✓ the large fixture (AC-034, FR-008, FR-013) (1)
+     ✓ scans 19,800 entries (just under the limit of 20,000) without delaying the loop, a request or the heartbeat, within the memory and message limits, and enforces the entry limit 23489ms
+   ✓ the bounds of timeliness (AC-033, NFR-1) (2)
+     ✓ reflects a single change within the typical bound of 2 seconds, with the shipped intervals 1391ms
+     ✓ reflects a change within the worst-case bound of 30 seconds when the notification mechanism delivers nothing, with the real 20 s interval 20288ms
+   ✓ a burst (FR-018, AC-016) (1)
+     ✓ is delivered in a bounded number of bounded messages, never starves the heartbeat, and ends equal to the disk 1780ms
+ ❯ test/terminal-flow.test.ts (5 tests | 1 failed) 65002ms
+   ✓ unacknowledged output per attachment (512 KiB) (1)
+     ✓ is behind only above the limit, and, once behind, stays so until it has caught up to half of it 1ms
+   ✓ unacknowledged output per connection (2 MiB across attachments) (1)
+     ✓ holds every flooding session back when the connection as a whole is behind, even though no attachment is over its own bound 1857ms
+   ✓ the snapshot (4 MiB) and the carry-over (64 KiB) (2)
+     ✓ is cut to fewer scrollback lines, and says so, only when it would exceed its bound: at the bound it is whole, one byte under it is not 142ms
+     ✓ holds an incomplete sequence up to 64 KiB and flushes it beyond: at the bound it is held, one byte over it is not 1ms
+   ❯ memory (PD-6, estimates and not guarantees): one check (1)
+     × grows the process by under 32 MiB for one session at the largest size, filled past its scrollback (its own process, after a full collection before and after) 62970ms
+
+ Test Files  1 failed | 48 passed (49)
+      Tests  1 failed | 633 passed (634)
+   Start at  22:30:07
+   Duration  82.10s (tests 99%, import 1%)
+
+JSON report written to /var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd-test-run-5S9tkf/2.json
+
+=== packages/agents (@rdd-toolkit/agents)
+
+ RUN  v5.1.2 <REPOSITORY>/packages/agents
+
+ ✓ test/smoke.test.ts (1 test) 1ms
+ ✓ test/boundary.test.ts (13 tests) 12ms
+ ✓ test/claude-code.test.ts (17 tests) 29ms
+ ✓ test/contract-conformance.test.ts (32 tests) 94ms
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+ ✓ test/detection.test.ts (23 tests) 2122ms
+   ✓ detecting one agent (FR-004 to FR-006, AC-002) (12)
+     ✓ is not-usable, with a fixed reason, for a non-zero exit, a crash, no output, an empty first line and a process that cannot start 387ms
+     ✓ ends a query that does not answer: asked at the limit, forced after the grace period, none left running 604ms
+     ✓ ends a query that obeys the graceful request at the limit, without waiting for the grace period 303ms
+ ✓ test/session.test.ts (18 tests) 8677ms
+   ✓ starting the agent (FR-018, FR-020, FR-021, AC-014, AC-016) (5)
+     ✓ delivers every hostile prompt as exactly one argument with unchanged bytes after `--`, and never creates a file 867ms
+   ✓ signals while the agent runs (FR-019, D-5, C-7) (5)
+     ✓ relays SIGTERM exactly once whatever the terminal, and SIGINT exactly once only without a controlling terminal 2554ms
+     ✓ evaluates every signal on its own and never ends before the agent: two signals, two relays, the first is the one recorded 963ms
+     ✓ reports the agent that died of the relayed signal, with the signal that was received 606ms
+     ✓ does not forcibly end a stubborn agent: it stays until it ends itself 841ms
+     ✓ an agent that is not interrupted reports no interruptedBy 493ms
+   ✓ a signal before the agent starts is never lost (C-11, AC-015) (5)
+     ✓ while the start is in progress: applied to the agent once it exists, under the relay policy 909ms
+
+ Test Files  6 passed (6)
+      Tests  104 passed (104)
+   Start at  22:31:30
+   Duration  8.82s (tests 96%, transform 2%, import 1%)
+
+JSON report written to /var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd-test-run-5S9tkf/3.json
+
+=== packages/core (@rdd-toolkit/core)
+
+ RUN  v5.1.2 <REPOSITORY>/packages/core
+
+ ✓ test/validation-layout.test.ts (22 tests) 1242ms
+ ✓ test/update-apply.test.ts (22 tests) 1047ms
+ ✓ test/initialization-access.test.ts (6 tests) 2430ms
+   ✓ access instrumentation (AC-016, FR-008, FR-019) (6)
+     ✓ handles a root with 10,000 entries: correct result, and case-only variants are still detected 2384ms
+ ✓ test/validation.test.ts (55 tests) 3333ms
+ ✓ test/update-plan.test.ts (46 tests) 3398ms
+   ✓ determinism and the access boundary (NFR-1, NFR-2, FR-016, AC-007, AC-009, AC-022) (6)
+     ✓ never touches Knowledge, version-control data or an unplanned path, however much of it exists, and does the same work with none 2347ms
+ ✓ test/initialization.test.ts (48 tests) 1140ms
+ ✓ test/initialization-integrations.test.ts (16 tests) 3761ms
+   ✓ a source failure precedes any write and keeps its message (FR-012) (3)
+     ✓ rejects a malformed contribution as a programming error before anything is written 344ms
+   ✓ listings around integration directories (FR-014, NFR-3, AC-010) (2)
+     ✓ preserves a large existing integration directory: one names-only listing, no user entry examined, no recursion 2843ms
+ ✓ test/initialization-commit.test.ts (20 tests) 1505ms
+   ✓ with an integration source (10)
+     ✓ the manifest publication is the commit point (FR-014.4, FR-015) (6)
+       ✓ an interruption just before the manifest is linked: interrupted, no manifest, the temporary file removed, a rerun converges 336ms
+ ✓ test/adoption-access.test.ts (8 tests) 4170ms
+   ✓ adoption access (AC-002, AC-012, NFR-2) (8)
+     ✓ does the same number of inspections, listings and reads for 5,000-entry directories as for a small project 4017ms
+ ✓ test/update.test.ts (61 tests) 810ms
+ ✓ test/adoption-faults.test.ts (12 tests) 4314ms
+   ✓ a write fails at every step (AC-013, FR-019) (4)
+     ✓ reports the path and the mapped reason, lists exactly what exists, writes no manifest, leaves no temporary file, and a rerun converges 585ms
+   ✓ overlapping runs (AC-014, NFR-4) (4)
+     ✓ 100 pairs of adoption with adoption: at most one creates the manifest, neither truncates the other's 1565ms
+     ✓ 100 pairs of adoption with initialization: at most one creates the manifest, neither truncates the other's 1940ms
+ ✓ test/initialization-conflicts.test.ts (23 tests) 503ms
+ ✓ test/adoption.test.ts (42 tests) 865ms
+ ✓ test/update-permissions.test.ts (10 tests) 626ms
+ ✓ test/boundary.test.ts (33 tests) 122ms
+ ✓ test/project-file-system-update.test.ts (60 tests) 210ms
+ ✓ test/project-manifest-read.test.ts (6 tests) 121ms
+ ✓ test/observation-watch.test.ts (5 tests) 316ms
+ ✓ test/observation-walk.test.ts (19 tests) 123ms
+ ✓ test/observation-port.test.ts (27 tests) 99ms
+ ✓ test/methodology.test.ts (65 tests) 500ms
+ ✓ test/update-version.test.ts (13 tests) 3ms
+ ✓ test/project-file-system-read.test.ts (35 tests) 77ms
+ ✓ test/update-decide.test.ts (19 tests) 43ms
+ ✓ test/working-directory.test.ts (19 tests) 26ms
+ ✓ test/failure.test.ts (2 tests) 2ms
+ ✓ test/project-file-system.test.ts (20 tests) 55ms
+ ✓ test/update-plan-id.test.ts (5 tests) 2ms
+ ✓ test/smoke.test.ts (1 test) 1ms
+ ✓ test/validation-access.test.ts (6 tests) 6833ms
+   ✓ interruption (FR-017, AC-014, NFR-6) (2)
+     ✓ ends as interrupted at every n-th filesystem operation, changes nothing, and completes when the signal never fires 1254ms
+   ✓ the Knowledge traversal (AC-009, AC-010, NFR-2) (2)
+     ✓ 5,000 Story folders are valid; the work grows by a fixed number of operations per folder and never with a document's size 5099ms
+ ✓ test/update-faults.test.ts (10 tests) 6849ms
+   ✓ an interruption before every port operation of a confirmed run, up to the application seam (FR-014, AC-012) (2)
+     ✓ ends in a recognizable state at every point: the project unchanged, the state released, no temporary file, no partial outcome 717ms
+   ✓ the application, core files only (2)
+     ✓ an interruption before every port operation ends in a recognizable state, and a rerun with the same bundle converges 3087ms
+     ✓ a failure at every mutating step reports what was changed, writes no manifest, and a rerun with the same bundle converges 364ms
+   ✓ the application, with an integration, one file created i… (2)
+     ✓ an interruption before every port operation ends in a recognizable state, and a rerun with the same bundle converges 2147ms
+     ✓ a failure at every mutating step reports what was changed, writes no manifest, and a rerun with the same bundle converges 394ms
+ ✓ test/update-concurrency.test.ts (29 tests) 8855ms
+   ✓ serialization of confirmed updates, across Toolkit and methodology versions (FR-015.1, AC-015) (4)
+     ✓ in every deterministic interleaving of two runs, at most one applies at a time and the other is refused at once 1191ms
+     ✓ 100 randomized pairs never apply at once, never leave coordination state, and the oracle counts the runs that reached the application 3093ms
+   ✓ initialization and adoption never interleave writes with an update: they neither take nor honor the state (FR-015.7, AC-015) (2)
+     ✓ in 100 randomized interleavings, init and adopt report already initialized, write nothing, and leave the update's result unaffected 1316ms
+   ✓ serialization with the real application: exactly one run writes, in every deterministic interleaving and in randomized pairs (FR-015, AC-015) (3)
+     ✓ in every deterministic interleaving of two runs, exactly one applies, the other never writes, and the state ends exactly as one uninterrupted update leaves it 1222ms
+     ✓ 100 randomized pairs: exactly one run writes, the number of writes is that of one update, and nothing of the runs remains 1116ms
+ ✓ test/initialization-faults.test.ts (26 tests) 20744ms
+   ✓ core only (13)
+     ✓ a write fails at every step (AC-011) (5)
+       ✓ reports the path and the mapped reason, lists exactly what exists, writes no manifest, leaves no temporary file, and a rerun converges 1234ms
+     ✓ interruption (AC-011) (2)
+       ✓ at every step before the manifest is published: interrupted, nothing partial, no manifest, and a rerun converges 1079ms
+     ✓ in-process concurrency (AC-020, FR-014, model situation 2) (1)
+       ✓ 200 overlapping pairs of runs never corrupt or overwrite anything, and always converge 3850ms
+   ✓ with an integration source (13)
+     ✓ a write fails at every step (AC-011) (5)
+       ✓ reports the path and the mapped reason, lists exactly what exists, writes no manifest, leaves no temporary file, and a rerun converges 3950ms
+     ✓ interruption (AC-011) (2)
+       ✓ at every step before the manifest is published: interrupted, nothing partial, no manifest, and a rerun converges 2821ms
+     ✓ in-process concurrency (AC-020, FR-014, model situation 2) (1)
+       ✓ 200 overlapping pairs of runs never corrupt or overwrite anything, and always converge 7437ms
+
+ Test Files  33 passed (33)
+      Tests  791 passed (791)
+   Start at  22:31:39
+   Duration  20.90s (tests 98%, import 1%, transform 1%)
+
+JSON report written to /var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd-test-run-5S9tkf/4.json
+
+=== packages/methodology (@rdd-toolkit/methodology)
+
+ RUN  v5.1.2 <REPOSITORY>/packages/methodology
+
+ ✓ test/boundary.test.ts (10 tests) 9ms
+ ✓ test/smoke.test.ts (1 test) 1ms
+ ✓ test/update-locations.test.ts (9 tests) 3ms
+ ✓ test/structure.test.ts (35 tests) 5ms
+ ✓ test/paths.test.ts (101 tests) 6ms
+ ✓ test/manifest.test.ts (80 tests) 7ms
+
+ Test Files  6 passed (6)
+      Tests  236 passed (236)
+   Start at  22:32:00
+   Duration  102ms (transform 38%, import 36%, tests 19%, worker 7%)
+
+JSON report written to /var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd-test-run-5S9tkf/5.json
+
+=== packages/schemas (@rdd-toolkit/schemas)
+
+ RUN  v5.1.2 <REPOSITORY>/packages/schemas
+
+ ✓ test/boundary.test.ts (4 tests) 3ms
+ ✓ test/smoke.test.ts (1 test) 1ms
+ ✓ test/project.test.ts (22 tests) 7ms
+
+ Test Files  3 passed (3)
+      Tests  27 passed (27)
+   Start at  22:32:00
+   Duration  102ms (import 46%, transform 32%, tests 15%, worker 8%)
+
+JSON report written to /var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd-test-run-5S9tkf/6.json
+
+=== tests/reporter (@rdd-toolkit/test-reporter)
+
+ RUN  v5.1.2 <REPOSITORY>/tests/reporter
+
+ ✓ test/report.test.ts (12 tests) 4ms
+ ✓ test/git.test.ts (5 tests) 663ms
+ ✓ test/runner.test.ts (13 tests) 8216ms
+   ✓ recording real executions (8)
+     ✓ records successful executions with identity, timezone-aware timestamp and exact revision 634ms
+     ✓ records failures as failures, keeps passing tests, and exits non-zero 632ms
+     ✓ marks uncommitted work as a distinct working-tree state 634ms
+     ✓ records a rerun after a fix and still retains the failed attempt 1150ms
+     ✓ preserves untouched results byte-for-byte on a partial run 1330ms
+     ✓ is repeatable: re-running adds no duplicate rows 1080ms
+     ✓ never records skipped tests, and keeps the previous result 958ms
+     ✓ does not turn an unloadable test file into passes 953ms
+   ✓ reporter safety (3)
+     ✓ records nothing when the working tree changes during the run 399ms
+     ✓ rejects duplicate identities within one run 330ms
+
+ Test Files  3 passed (3)
+      Tests  30 passed (30)
+   Start at  22:32:00
+   Duration  8.30s (tests 99%)
+
+JSON report written to /var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd-test-run-5S9tkf/7.json
+
+=== tools/distribution (@rdd-toolkit/distribution-tools)
+
+ RUN  v5.1.2 <REPOSITORY>/tools/distribution
+
+ ✓ test/identity.test.ts (20 tests) 1566ms
+ ✓ test/archive-safety.test.ts (56 tests) 2811ms
+ ✓ test/policy.test.ts (27 tests) 1196ms
+ ✓ test/evidence.test.ts (21 tests) 3874ms
+   ✓ the gate runner reads each status from its own process (FR-021, AC-021) (5)
+     ✓ records an observed zero status as passed, with its complete output and the platform 383ms
+     ✓ records the real non-zero status, never a pass 371ms
+     ✓ numbers the records in order, in one evidence directory 759ms
+   ✓ the gate command line (cli.js gate) (2)
+     ✓ records a gate with and without an artifact digest, and exits with the gate's own status 1215ms
+     ✓ refuses a missing name, a missing separator and a combined command, with exit 2 831ms
+ ✓ test/safeguard.test.ts (33 tests) 877ms
+ ✓ test/inventory.test.ts (25 tests) 669ms
+ ✓ test/terminal-feasibility.test.ts (4 tests) 309ms
+ ✓ test/methodology-content.test.ts (7 tests) 547ms
+ ✓ test/third-party.test.ts (21 tests) 661ms
+ ✓ test/exclusions.test.ts (24 tests) 301ms
+ ✓ test/migration-contract.test.ts (6 tests) 276ms
+ ✓ test/tar.test.ts (11 tests) 266ms
+ ✓ test/coverage.test.ts (4 tests) 220ms
+ ✓ test/fixtures.test.ts (4 tests) 175ms
+ ✓ test/boundary.test.ts (24 tests) 49ms
+ ✓ test/scan.test.ts (45 tests) 66ms
+ ✓ test/runs.test.ts (5 tests) 8ms
+ ✓ test/bundle.test.ts (9 tests) 17ms
+ ✓ test/studio-statement.test.ts (26 tests) 14ms
+ ✓ test/migration-boundary.test.ts (7 tests) 8ms
+ ✓ test/verify.test.ts (8 tests) 6023ms
+   ✓ cli.js verify (the demo of slice 1) (8)
+     ✓ verifies a correct archive: exit 0, every step passed, and says what the scan is 386ms
+     ✓ gives the same result with the repository named explicitly 411ms
+     ✓ rejects a hostile archive, naming the entry and reason, and reports the later steps as not run 338ms
+     ✓ rejects an archive with an extra file, naming it 363ms
+     ✓ checks the statement fingerprint when given 643ms
+     ✓ treats usage and operational problems as exit 2 with the problem on stderr 2770ms
+     ✓ prints its usage for --help (exit 0) and for no command (exit 2) 812ms
+ ✓ test/acquire.test.ts (3 tests) 2ms
+ ✓ test/observation-statement.test.ts (8 tests) 34ms
+ ✓ test/vendored-closure.test.ts (5 tests) 4ms
+ ✓ test/terminal-statement.test.ts (5 tests) 3ms
+ ✓ test/pack.test.ts (4 tests) 9849ms
+   ✓ the shipped packing command on the real sources (AC-001, AC-021) (3)
+     ✓ publishes exactly one tarball whose printed identity is true, writes nothing in the repository and leaves the distributed files unchanged 4315ms
+     ✓ gives the same file list and the same bytes for every file when the same tree is packed twice 4700ms
+     ✓ refuses a missing output directory and a usage error, creating nothing 667ms
+ ✓ test/installed.test.ts (14 tests) 7543ms
+   ✓ the one executable, in both modes (FR-004, AC-004) (2)
+     ✓ global-style: rdd resolves, is executable, starts through a Node shebang, and works from anywhere 313ms
+   ✓ one Toolkit version everywhere (FR-005, AC-005) (1)
+     ✓ the package metadata, rdd --version and the manifest rdd init writes are all 0.0.0 1265ms
+   ✓ installing executes no package code (FR-009, AC-009) (1)
+     ✓ gives the same tree with and without --ignore-scripts 1382ms
+   ✓ SC-003: re-installation, replacement and removal never touch a project (FR-015, AC-015) (2)
+     ✓ the same tarball again leaves identical content; removal leaves the prefix as it was; a project is never touched 2608ms
+   ✓ the real environment is untouched, and a failed check still cleans up (FR-012, AC-012) (3)
+     ✓ installs from a project-local directory without a package.json and without touching anything outside it 338ms
+   ✓ the packaged preparation procedure (Story 009, FR-038, AC-048) (2)
+     ✓ is present in a global-style installation, byte-identical to the canonical repository source, and readable with no project and no Skill installed 365ms
+     ✓ is present in a project-local installation, byte-identical to the canonical repository source, and readable with no project and no Skill installed 316ms
+ ✓ test/assembly.test.ts (38 tests) 15997ms
+   ✓ emission equals the shared build output byte for byte, without reading or writing it (plan F-3) (7)
+     ✓ cli 503ms
+     ✓ core 401ms
+     ✓ studio 436ms
+   ✓ staging a real candidate (the demo of slice 2) (9)
+     ✓ assembles the 172 declared entries from the current sources and verifies them 2153ms
+     ✓ stages Studio's page byte for byte as the shared build makes it, whatever NODE_ENV the process has, and writes nothing into the repository (plan R-4, Story v2/002) 2100ms
+     ✓ vendors node-pty's darwin-arm64 subset as byte-identical copies of the locked installation, with the helper executable and the native module not (Story v2/004, PD-2) 1499ms
+     ✓ vendors the ws files as byte-identical copies of the locked installation, with the rewritten import reaching them 1466ms
+     ✓ packs the executable and the vendored spawn helper at 0755, the rest at 0644, with the generated package.json and the governed copies 1351ms
+     ✓ writes only inside its staging directory and never touches the shared build output 1318ms
+     ✓ is rejected by the verification when a module the contract does not declare is added (the stale-canary case) 1321ms
+     ✓ stages a prebuilt file set without emission (the test-only hook the publication tests use) 1642ms
+     ✓ refuses a module graph that breaks the contract before anything is archived 866ms
+ ✓ test/scenarios.test.ts (6 tests) 16171ms
+   ✓ SC-004: interrupted and contested packing never publishes unverified bytes or replaces anything [Offline] (1)
+     ✓ (real packing command) a SIGINT before publication, then a clean run, then a third run into the same directory 6959ms
+   ✓ SC-005: a contract violation or a hostile archive is refused with its name [Guard] (2)
+     ✓ step 1: an undeclared module added to a real staging area is named, nothing is published, the staging area is removed 609ms
+   ✓ SC-001: pack once, install globally-style, use every command, remove [Happy Path] (1)
+     ✓ packs with the shipped command, installs offline, runs the commands like the repository build, and removes cleanly 3251ms
+   ✓ SC-002: project-local, read-only, through a symbolic link: update an earlier project [Happy Path] (1)
+     ✓ previews, applies and re-checks an update through a link to the shared project-local executable, like the repository build 882ms
+   ✓ SC-006: evidence belongs to one artifact; unsupported claims and digest mismatches fail separately [Edge Case] (1)
+     ✓ steps 1 to 4: the oracle of the plan, with a distinct reason for each failure 1352ms
+ ✓ test/publication.test.ts (26 tests) 19232ms
+   ✓ preserving what exists, and refusing what cannot be done (AC-002 (a), (b); FR-002, BR-12) (3)
+     ✓ (a) refuses when the final name exists: nothing changes, nothing is left behind 1065ms
+     ✓ (b) publishes next to an unrelated file and leaves it untouched; the printed identity is true 967ms
+   ✓ contested runs (AC-002 (c)) (1)
+     ✓ exactly one publishes; the other fails naming the existing file; the published bytes are the winner's verified digest 1826ms
+   ✓ handled interruptions before the publication point (AC-002 (d)) (9)
+     ✓ SIGINT at verify: exit 130, nothing published, no staging area left 677ms
+     ✓ SIGINT at before-publication: exit 130, nothing published, no staging area left 852ms
+     ✓ SIGTERM at verify: exit 143, nothing published, no staging area left 626ms
+     ✓ SIGTERM at before-publication: exit 143, nothing published, no staging area left 703ms
+     ✓ SIGHUP at verify: exit 129, nothing published, no staging area left 598ms
+     ✓ SIGHUP at before-publication: exit 129, nothing published, no staging area left 675ms
+   ✓ a signal after the publication point, and SIGKILL (AC-002 (e), (f)) (2)
+     ✓ (e) leaves the published artifact byte-identical and reports it as published 681ms
+     ✓ (f) SIGKILL before publication leaves no artifact and a recognizable remnant, which a later run neither reuses nor removes 1296ms
+   ✓ failures publish nothing (AC-002 (g)) (3)
+     ✓ a controlled verification failure names the file and ends non-zero with nothing published 592ms
+     ✓ an undeclared stale module is named and refused 579ms
+   ✓ what the published path holds afterwards is reported honestly (AC-002 (h); C-8) (4)
+     ✓ modified after publication 674ms
+     ✓ replaced after publication by another file 667ms
+     ✓ removed after publication 650ms
+   ✓ cleanup is limited to what the run created (AC-002 (i)) (3)
+     ✓ keeps a staging area that holds a foreign entry, removes its own subtrees, and says so 651ms
+     ✓ a cleanup failure after a verified publication gives exit 0 and a warning 659ms
+     ✓ a cleanup failure before publication ends non-zero and names the remnant 579ms
+ ✓ test/matrix.test.ts (62 tests) 26926ms
+   ✓ every command and option through the installed executable equals the repository build (FR-013, AC-013) (42)
+     ✓ adopt-help 673ms
+     ✓ adopt-bogus 750ms
+     ✓ agent-help 868ms
+     ✓ agent-bogus 772ms
+     ✓ agents-help 708ms
+     ✓ agents-bogus 781ms
+     ✓ init-help 575ms
+     ✓ init-bogus 570ms
+     ✓ studio-help 477ms
+     ✓ studio-bogus 626ms
+     ✓ update-help 481ms
+     ✓ update-bogus 469ms
+     ✓ validate-help 438ms
+     ✓ validate-bogus 437ms
+     ✓ init-twice 375ms
+     ✓ adopt-report 425ms
+     ✓ adopt-confirm 463ms
+     ✓ validate-clean 459ms
+     ✓ validate-findings 389ms
+     ✓ update-preview 470ms
+     ✓ update-confirm 880ms
+     ✓ update-from-2-0-0 633ms
+     ✓ agent-unavailable 398ms
+     ✓ agent-mock 502ms
+     ✓ agent-refused-prompt 397ms
+     ✓ leaves the project and the home directory unchanged after every informational invocation of every command (the Q-004 evidence) 3829ms
+   ✓ exact oracles carried over from the earlier installation tests (I-2 to I-11), asserted on the installed executable itself (6)
+     ✓ I-8: adopting with --confirm writes the manifest bytes `rdd init` wrote, and the help lists adopt 363ms
+     ✓ I-9: validate reports no error, the recorded resources intact, and nothing unverified 374ms
+     ✓ I-10: the agents command and the agent refusal have their exact forms, and the help lists both commands 364ms
+     ✓ I-11: an update previews, applies the same plan, is then up to date, and leaves only the manifest in .rdd 405ms
+   ✓ the project-local installation answers every command (FR-004, FR-013) (1)
+     ✓ prints help and the version through node_modules/.bin/rdd, and each command's help 868ms
+   ✓ what the installed process touched, for the traced cases (E3: traced processes only) (5)
+     ✓ update-confirm names no path inside the repository 516ms
+   ✓ the installed public entry maps a Core failure and relays a signal (I-5; exit codes 1 and 130) (2)
+     ✓ relays a SIGINT to the agent once, the agent exits non-zero, and rdd exits 130 (SC: exit code 130 through the installed executable) 380ms
+   ✓ SC-005 (Story 009): the installed package updates the authenticated historical 2.0.0 project exactly as the repository build does (3)
+     ✓ previews, applies the same plan and then reports up to date; both subjects agree byte for byte, including the resulting project 600ms
+ ✓ test/installed-studio.test.ts (12 tests) 42405ms
+   ✓ the loopback-permitting network block (macOS) (3)
+     ✓ is shown effective by its positive control: loopback is permitted for connecting and listening, a non-loopback connection and a name lookup are blocked 317ms
+   ✓ Studio from the installed package (2)
+     ✓ starts, serves its page and channel with the session, refuses a second launch, stops on SIGTERM and leaves nothing, with no non-loopback connection and no native add-on of ws loaded 3073ms
+     ✓ states that no block was shown effective instead of claiming one 2645ms
+   ✓ the profile that denies the change notifications (macOS) (1)
+     ✓ adds one denial to the loopback-permitting block and is shown effective by its control: a watch works outside it and under the plain block, fails under it, and loopback and the block still hold 7910ms
+   ✓ Studio's observation from the installed package (4)
+     ✓ shows the first state of knowledge/ only, a sample of external changes equal to a fresh scan, links and special files as facts, the real loss of the change notifications, nothing printed and a normal stop, with no test seam reachable 15465ms
+     ✓ does not claim a failure it did not see: under the plain block the watch does not fail and the check fails 8577ms
+   ✓ Studio's terminals from the installed package (macOS, outside the network block) (2)
+     ✓ claims the capability, opens a login shell in the project, takes input and Ctrl-C and a resize, closes with and without confirmation, finds the helper executable and no seam, and stops leaving nothing 3657ms
+     ✓ fails (and says what it saw) when the installed package cannot produce a terminal: the native helper is not executable 442ms
+
+ Test Files  32 passed (32)
+      Tests  570 passed (570)
+   Start at  22:32:09
+   Duration  43.48s (tests 95%, import 5%)
+
+JSON report written to /var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd-test-run-5S9tkf/8.json
+
+=== tools/methodology (@rdd-toolkit/methodology-tools)
+
+ RUN  v5.1.2 <REPOSITORY>/tools/methodology
+
+ ✓ test/accepted-version.test.ts (3 tests) 3ms
+ ✓ test/ledger.test.ts (24 tests) 4ms
+ ✓ test/locations.test.ts (28 tests) 26ms
+ ✓ test/record-format.test.ts (13 tests) 8ms
+ ✓ test/accepted-structure-rules.test.ts (2 tests) 2ms
+ ✓ test/accepted-update-locations.test.ts (1 test) 2ms
+ ✓ test/distributed-copy.test.ts (6 tests) 36ms
+ ✓ test/boundary.test.ts (17 tests) 111ms
+ ✓ test/compare.test.ts (23 tests) 241ms
+ ✓ test/integrity.test.ts (47 tests) 287ms
+ ✓ test/regenerate.test.ts (47 tests) 328ms
+ ✓ test/cli.test.ts (39 tests) 2223ms
+ ✓ test/migration-skill.test.ts (16 tests) 10214ms
+   ✓ the pinned acquisition, takeover and release forms, run as written (8)
+     ✓ 200 concurrent acquisition pairs give exactly one winner each, and the lock exists afterwards 1264ms
+     ✓ 200 simultaneous takeover pairs with the same authorization give exactly one winner each, at generation 1 only 2030ms
+     ✓ staggered takeovers with one authorization, over 200 randomized interleavings (F-1): never a second generation, never two owners, nothing left by a stale session 3473ms
+     ✓ over 200 randomized interleavings the authorization is recorded at most once, only by the session that acquired and re-verified, and never by a stale one (an ownerless lock included) 3377ms
+
+ Test Files  13 passed (13)
+      Tests  266 passed (266)
+   Start at  22:32:52
+   Duration  10.40s (tests 96%, transform 2%, import 2%)
+
+JSON report written to /var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd-test-run-5S9tkf/9.json
+
+=== tools/migration-fixtures (@rdd-toolkit/migration-fixtures)
+
+ RUN  v5.1.2 <REPOSITORY>/tools/migration-fixtures
+
+ ✓ test/prepare.test.ts (18 tests) 44ms
+ ✓ test/fixture.test.ts (16 tests) 53ms
+ ✓ test/records.test.ts (10 tests) 89ms
+ ✓ test/fixtures-content.test.ts (8 tests) 170ms
+
+ Test Files  4 passed (4)
+      Tests  52 passed (52)
+   Start at  22:33:03
+   Duration  261ms (tests 79%, import 11%, transform 8%, worker 2%)
+
+JSON report written to /var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd-test-run-5S9tkf/10.json
+
+Recorded 3398 executed tests (3397 passed, 1 failed) at 7ecd63b7ef2e / dirty:e8772c404513.

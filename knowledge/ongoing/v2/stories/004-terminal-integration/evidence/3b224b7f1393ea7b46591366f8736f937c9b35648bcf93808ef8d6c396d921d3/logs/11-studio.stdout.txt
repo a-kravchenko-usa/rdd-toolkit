@@ -1,0 +1,35 @@
+passed network-block: every non-loopback connection is blocked and loopback is permitted (positive control passed)
+passed starts-and-reports: reported http://127.0.0.1:55156/ for /private/var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd studio run ü é 日本 GeIEmY/project, from /private/var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd studio run ü é 日本 GeIEmY/elsewhere
+passed session-established: launch address: 303
+passed page-assets-and-identity: page 200, script 200, style 200, identity "project"
+passed refuses-without-credential: without the session: 403
+passed channel-hello: channel 101, first frame {"type":"hello","instance":"cd4b4abca2d615ef"}
+passed second-launch-refused: exit 1: rdd: error: Studio is already running for this project at http://127.0.0.1:55156/ (process 66503)
+passed first-keeps-serving: the first instance still answers
+passed stops-on-sigterm: exit 0 in 2019 ms
+passed channel-closed-normally: close 4001 stopped
+passed state-removed: the lock file is gone, the port is free and the project is as it was
+passed no-native-add-on-loaded: ws did not load bufferutil or utf-8-validate from the surrounding environment
+passed nothing-outside-the-project: the home directory is as it was
+passed observation-starts: the channel opened and its first messages were hello, state, activity
+passed observation-current: the status was current after 242 ms
+passed observation-first-state: a new client's first state named ["knowledge"], status current, equal to the disk beneath knowledge/: true
+passed observation-metadata-only: link symbolic, pipe other, unreadable file file of 20 bytes; nothing behind the link appears
+passed observation-changes-equal-fresh-scan: a new file: 381 ms; an edit: 387 ms; a renamed folder: 369 ms; a deleted subtree: 372 ms; 4 changes messages applied in order; the view equals the complete state of a new connection (indicators included): true
+passed observation-no-seam-reachable: the environment named the held first scan, silent notifications, long intervals and a 1 ms heartbeat; the first scan finished, changes arrived in time and 0 heartbeats were seen; no installed file names a test seam
+passed observation-prints-nothing-and-stops: exit 0 in 2025 ms; standard output after the report was only "Studio stopped."; standard error was empty; the channel closed with 4001 stopped
+passed observation-fsevents-denial-effective: a TCP listener runs on loopback outside the block; a connection from outside the block: connected; a loopback connection from inside the block: connected; a loopback listener and its client from inside the block: connected; a connection to a non-loopback address from inside the block: error EPERM; a name lookup from inside the block: failed ENOTFOUND; a recursive watch outside any profile: event; a recursive watch under the plain loopback block: event; a recursive watch under the profile that denies the change notifications: error EMFILE
+passed observation-watch-failure-reported: the status became not-current (resources) after 258 ms; no error text and no path in any message
+passed observation-converges-without-notifications: an external change reached the page after 992 ms although no notification could be delivered (Studio examines completely after each restart of the failed watch and every 20 s), and the status then read not-current (resources)
+passed observation-failure-prints-nothing-and-stops: exit 0 in 2022 ms; standard output after the report was only "Studio stopped."; standard error was empty
+passed terminals-outside-the-network-block: these checks run without the network block, in a second run beside the blocked one: a terminal lists its processes with /bin/ps, which macOS refuses to run inside a sandbox-exec block; no isolation claim is made for them
+passed launch-redirect-carries-a-ticket: 303 with a single-use claim ticket in the fragment: true
+passed capability-claimed: the ticket was redeemed over the channel and terminals are available
+passed login-shell-in-the-canonical-root: a terminal device ttys099, a login shell, /private/var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd studio run ü é 日本 GeIEmY/terminal-project, 30 100
+passed input-and-interrupt: a command was interrupted with Ctrl-C (true) and the shell went on
+passed resize: the program saw 40 rows and 120 columns after the resize
+passed close-and-confirmation: an idle shell: closed; a running command: needs-confirmation, then closed; nothing runs on either terminal
+passed native-helper-executable: spawn-helper is a regular file with mode 755
+passed no-test-seam-in-the-package: no name of a test seam appears in any file of the installed package
+passed stops-ending-every-terminal-and-leaves-nothing: exit 0 in 157 ms, the lock is gone and the project is as it was
+studio 24.22.2: passed

@@ -72,7 +72,7 @@ Extra entries (files, hidden directories, further documents) are never findings.
 
 ## Temporary-file names
 
-A regular file in `.rdd/` named `init-<16 lowercase hexadecimal characters>.tmp` is a `temporary-file-present` warning. It is the name of the temporary file that `rdd init`, `rdd adopt` and `rdd update` create, so it may be left over from an earlier run **or** belong to an operation running now; validation cannot tell which. The message says exactly that, claims no interruption, recommends no deletion (the hint is to confirm that no `rdd init`, `rdd adopt` or `rdd update` is running before deciding), and the file is never opened or removed. A directory of that name, another pattern or a resembling name is no finding.
+A regular file in `.rdd/` named `init-<16 lowercase hexadecimal characters>.tmp` is a `temporary-file-present` warning. It is the name of the temporary file that `rdd init`, `rdd adopt` and `rdd update` create, so it may be left over from an earlier run **or** belong to an operation running now; validation cannot tell which. The message says exactly that, claims no interruption, recommends no deletion (the hint is to confirm that no `rdd init`, `rdd adopt` or `rdd update` is running before deciding), and the file is never opened or removed. A directory of that name, another pattern or a resembling name is no finding. In particular, the `.rdd-save-<16 hexadecimal characters>.tmp` file that a killed Studio document save can leave beside a Knowledge document, and Studio's settings file `.rdd/local.json`, are no finding and change no output of `rdd validate` (tested with the shipped commands; see [studio.md](studio.md)).
 
 ## Output and exit codes
 

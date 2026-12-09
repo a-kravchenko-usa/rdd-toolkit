@@ -96,8 +96,38 @@ describe("CLI boundary (guard)", () => {
     expect(Object.keys(pkg.dependencies ?? {})).not.toContain("@rdd-toolkit/sandbox");
   });
 
-  it("ships exactly the adopt, agent, agents, init, update and validate commands (Story 007, G-6)", () => {
-    expect(builtInCommands.map((c) => c.name).sort()).toEqual(["adopt", "agent", "agents", "init", "update", "validate"]);
+  it("ships exactly the adopt, agent, agents, init, studio, update and validate commands (Story v2/002)", () => {
+    expect(builtInCommands.map((c) => c.name).sort()).toEqual(["adopt", "agent", "agents", "init", "studio", "update", "validate"]);
+  });
+
+  it("declares foregroundService in the studio command only", () => {
+    expect(builtInCommands.filter((c) => c.foregroundService === true).map((c) => c.name)).toEqual(["studio"]);
+    const declaring = sources().filter(({ code }) => /foregroundService:\s*true/.test(code)).map(({ file }) => path.basename(file));
+    expect(declaring).toEqual(["studio.ts"]);
+  });
+
+  it("imports Studio only through its public entry point, and only in the studio command files", () => {
+    const importers = new Set<string>();
+    for (const { file, code } of sources()) {
+      for (const module of importedModules(code)) {
+        if (module.includes("rdd-toolkit/studio") || /studio\/(src|dist|test)/.test(module)) {
+          importers.add(path.basename(file));
+          expect(module, `${file} imports ${module}`).toBe("@rdd-toolkit/studio");
+        }
+      }
+    }
+    expect([...importers].sort()).toEqual(["studio-output.ts", "studio.ts"]);
+  });
+
+  it("names no filesystem layout entry and reads no environment variable in the studio command files, and has no process or network of its own (Story v2/002)", () => {
+    const studio = sources().filter(({ file }) => /(^|[\\/])studio(-output)?\.ts$/.test(file));
+    expect(studio.map(({ file }) => path.basename(file)).sort()).toEqual(["studio-output.ts", "studio.ts"]);
+    for (const { file, code } of studio) {
+      expect(code, file).not.toMatch(/process\s*\.\s*env/);
+      expect(code, file).not.toMatch(/\.rdd|manifest\.json|studio\.lock/);
+      expect(code, file).not.toMatch(/["'`/](knowledge|fundamental|ongoing|stories|fixes)["'`/]/i);
+      expect(code, file).not.toMatch(/\b(spawn|exec|execFile|fork|listen|createServer|fetch)\s*\(/);
+    }
   });
 
   it("reads no environment variable in the validate command files, and names no filesystem module, process or layout entry (Story 006, PD-6)", () => {

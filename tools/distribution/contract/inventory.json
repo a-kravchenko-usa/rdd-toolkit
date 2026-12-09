@@ -15,6 +15,8 @@
         {"path": "dist/commands/index.js", "type": "file", "executable": false},
         {"path": "dist/commands/init-output.js", "type": "file", "executable": false},
         {"path": "dist/commands/init.js", "type": "file", "executable": false},
+        {"path": "dist/commands/studio-output.js", "type": "file", "executable": false},
+        {"path": "dist/commands/studio.js", "type": "file", "executable": false},
         {"path": "dist/commands/update-output.js", "type": "file", "executable": false},
         {"path": "dist/commands/update.js", "type": "file", "executable": false},
         {"path": "dist/commands/validate-output.js", "type": "file", "executable": false},
@@ -32,6 +34,7 @@
       "name": "core",
       "summary": "Shared Core, vendored under lib/core/dist. The three type-only modules (descriptor.omittedTypeOnlyModules) are not packed.",
       "entries": [
+        {"path": "lib/core/dist/documents/access.js", "type": "file", "executable": false},
         {"path": "lib/core/dist/failure.js", "type": "file", "executable": false},
         {"path": "lib/core/dist/index.js", "type": "file", "executable": false},
         {"path": "lib/core/dist/initialization/adoption-inspection.js", "type": "file", "executable": false},
@@ -46,6 +49,9 @@
         {"path": "lib/core/dist/initialization/project-file-system.js", "type": "file", "executable": false},
         {"path": "lib/core/dist/initialization/project-manifest.js", "type": "file", "executable": false},
         {"path": "lib/core/dist/methodology.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/observation/index.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/observation/types.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/observation/walk.js", "type": "file", "executable": false},
         {"path": "lib/core/dist/update/admission.js", "type": "file", "executable": false},
         {"path": "lib/core/dist/update/apply.js", "type": "file", "executable": false},
         {"path": "lib/core/dist/update/coordination.js", "type": "file", "executable": false},
@@ -93,6 +99,122 @@
       ]
     },
     {
+      "name": "studio",
+      "summary": "Studio: the local server, its request gate and its prebuilt React page, vendored under lib/studio/dist. The one type-only module (descriptor.omittedTypeOnlyModules) is not packed.",
+      "entries": [
+        {"path": "lib/studio/dist/index.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/page/assets/studio.css", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/page/assets/studio.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/page/index.html", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/assets.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/channel.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/claim.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/documents/connection.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/documents/index.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/documents/limits.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/documents/paths.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/documents/protected.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/documents/protocol.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/documents/service.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/documents/settings.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/documents/text.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/gate.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/headers.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/observation/activity.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/observation/areas.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/observation/index.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/observation/model.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/observation/runtime.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/observation/types.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/opener.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/registry.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/run.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/server.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/session.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/terminal/attachment.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/terminal/boundary.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/terminal/capability.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/terminal/connection.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/terminal/facility.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/terminal/index.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/terminal/limits.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/terminal/processes.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/terminal/protocol.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/terminal/pty.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/terminal/registry.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/terminal/session.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/terminal/shell.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/ws-add-ons.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/shared/documents.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/shared/languages.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/shared/terminal-notice.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/shared/theme.js", "type": "file", "executable": false}
+      ]
+    },
+    {
+      "name": "ws",
+      "summary": "The ws WebSocket library (MIT), vendored byte for byte from the locked installation under lib/ws and used by Studio only as a server. Its optional native add-ons, its browser entry, its documentation and its client-side extras are not shipped.",
+      "entries": [
+        {"path": "lib/ws/LICENSE", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/LICENSE"}},
+        {"path": "lib/ws/index.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/index.js"}},
+        {"path": "lib/ws/wrapper.mjs", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/wrapper.mjs"}},
+        {"path": "lib/ws/package.json", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/package.json"}},
+        {"path": "lib/ws/lib/buffer-util.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/lib/buffer-util.js"}},
+        {"path": "lib/ws/lib/constants.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/lib/constants.js"}},
+        {"path": "lib/ws/lib/event-target.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/lib/event-target.js"}},
+        {"path": "lib/ws/lib/extension.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/lib/extension.js"}},
+        {"path": "lib/ws/lib/limiter.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/lib/limiter.js"}},
+        {"path": "lib/ws/lib/permessage-deflate.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/lib/permessage-deflate.js"}},
+        {"path": "lib/ws/lib/receiver.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/lib/receiver.js"}},
+        {"path": "lib/ws/lib/sender.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/lib/sender.js"}},
+        {"path": "lib/ws/lib/stream.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/lib/stream.js"}},
+        {"path": "lib/ws/lib/subprotocol.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/lib/subprotocol.js"}},
+        {"path": "lib/ws/lib/validation.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/lib/validation.js"}},
+        {"path": "lib/ws/lib/websocket-server.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/lib/websocket-server.js"}},
+        {"path": "lib/ws/lib/websocket.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/ws/lib/websocket.js"}}
+      ]
+    },
+    {
+      "name": "node-pty",
+      "summary": "The node-pty pseudo-terminal library (MIT, Microsoft), vendored byte for byte from the locked installation under lib/node-pty and used by Studio only on macOS arm64: the JavaScript modules reached on macOS and the one prebuilt native module and its spawn helper for darwin-arm64. The helper is packed executable (the published package does not set its executable bit). Everything else (Windows modules, other platforms' prebuilds, sources, type declarations, tests, source maps) is not shipped.",
+      "entries": [
+        {"path": "lib/node-pty/LICENSE", "type": "file", "executable": false, "governedBy": {"source": "node_modules/node-pty/LICENSE"}},
+        {"path": "lib/node-pty/package.json", "type": "file", "executable": false, "governedBy": {"source": "node_modules/node-pty/package.json"}},
+        {"path": "lib/node-pty/lib/index.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/node-pty/lib/index.js"}},
+        {"path": "lib/node-pty/lib/utils.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/node-pty/lib/utils.js"}},
+        {"path": "lib/node-pty/lib/unixTerminal.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/node-pty/lib/unixTerminal.js"}},
+        {"path": "lib/node-pty/lib/terminal.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/node-pty/lib/terminal.js"}},
+        {"path": "lib/node-pty/lib/eventEmitter2.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/node-pty/lib/eventEmitter2.js"}},
+        {"path": "lib/node-pty/prebuilds/darwin-arm64/pty.node", "type": "file", "executable": false, "governedBy": {"source": "node_modules/node-pty/prebuilds/darwin-arm64/pty.node"}},
+        {"path": "lib/node-pty/prebuilds/darwin-arm64/spawn-helper", "type": "file", "executable": true, "governedBy": {"source": "node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper"}}
+      ]
+    },
+    {
+      "name": "xterm-headless",
+      "summary": "The headless terminal emulator of xterm.js 6.0.0 (MIT), vendored byte for byte from the locked installation under lib/xterm-headless: Studio's server keeps each session's screen in it. The package publishes no license file; the project's license (see THIRD-PARTY-NOTICES.md) applies.",
+      "entries": [
+        {"path": "lib/xterm-headless/package.json", "type": "file", "executable": false, "governedBy": {"source": "node_modules/@xterm/headless/package.json"}},
+        {"path": "lib/xterm-headless/lib-headless/xterm-headless.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/@xterm/headless/lib-headless/xterm-headless.js"}}
+      ]
+    },
+    {
+      "name": "xterm-addon-serialize",
+      "summary": "The serialize addon of xterm.js 0.14.0 (MIT), vendored byte for byte under lib/xterm-addon-serialize: it writes a session's screen so that a page that comes back is given it. The package publishes no license file; the project's license applies.",
+      "entries": [
+        {"path": "lib/xterm-addon-serialize/package.json", "type": "file", "executable": false, "governedBy": {"source": "node_modules/@xterm/addon-serialize/package.json"}},
+        {"path": "lib/xterm-addon-serialize/lib/addon-serialize.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/@xterm/addon-serialize/lib/addon-serialize.js"}}
+      ]
+    },
+    {
+      "name": "xterm-addon-unicode11",
+      "summary": "The Unicode 11 widths addon of xterm.js 0.9.0 (MIT), vendored byte for byte under lib/xterm-addon-unicode11, so that the server's emulator and the page's measure characters alike.",
+      "entries": [
+        {"path": "lib/xterm-addon-unicode11/LICENSE", "type": "file", "executable": false, "governedBy": {"source": "node_modules/@xterm/addon-unicode11/LICENSE"}},
+        {"path": "lib/xterm-addon-unicode11/package.json", "type": "file", "executable": false, "governedBy": {"source": "node_modules/@xterm/addon-unicode11/package.json"}},
+        {"path": "lib/xterm-addon-unicode11/lib/addon-unicode11.js", "type": "file", "executable": false, "governedBy": {"source": "node_modules/@xterm/addon-unicode11/lib/addon-unicode11.js"}}
+      ]
+    },
+    {
       "name": "methodology",
       "summary": "The methodology package's code, its manifest and its 17 resources, vendored under lib/methodology. The manifest and each resource are governed by the repository's distributed copy.",
       "entries": [
@@ -134,11 +256,12 @@
     },
     {
       "name": "package-metadata-and-legal",
-      "summary": "The generated package.json, the MIT license and the platform statement.",
+      "summary": "The generated package.json, the MIT license, the platform statement and the third-party notices.",
       "entries": [
         {"path": "package.json", "type": "file", "executable": false},
         {"path": "LICENSE", "type": "file", "executable": false, "governedBy": {"source": "LICENSE"}},
-        {"path": "PLATFORMS.md", "type": "file", "executable": false, "governedBy": {"source": "tools/distribution/contract/PLATFORMS.md"}}
+        {"path": "PLATFORMS.md", "type": "file", "executable": false, "governedBy": {"source": "tools/distribution/contract/PLATFORMS.md"}},
+        {"path": "THIRD-PARTY-NOTICES.md", "type": "file", "executable": false, "governedBy": {"source": "THIRD-PARTY-NOTICES.md"}}
       ]
     }
   ]

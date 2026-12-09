@@ -12,6 +12,8 @@ import { sha256OfBytes, packageRelative } from "./inventory.js";
 import { readArchive } from "./tar.js";
 import { runPack } from "./pack.js";
 import { recordSafeguard, safeguardProbe } from "./safeguard.js";
+import { recordBrowserCheck, recordNotRun } from "./records.js";
+import { verifyStudioTarball } from "./studio-run.js";
 import { buildReference, saveReference, verifyLinuxRuns, verifyNodeRuns } from "./verify-runs.js";
 import { repositorySource } from "./source.js";
 import { verifyTarball } from "./verify.js";
@@ -46,6 +48,12 @@ Commands:
                                     Run the whole installed-package matrix under each Node (a sandbox-exec block when its control holds).
   verify-linux --tarball <file> --sha256 <hex> --evidence <dir> --reference <file> --image <version>=<tag> ...
                                     Run it in isolated containers with no network, as a non-root user.
+  verify-studio --tarball <file> --sha256 <hex> --evidence <dir>
+                                    Install the tarball offline and run Studio from it, inside a network block that permits loopback only.
+  record-not-run --sha256 <hex> --evidence <dir> --kind <node|linux> [--node <version>] --reason <text>
+                                    Record that a run was not made for this candidate (a Node run names its version), with its reason.
+  record-browser --sha256 <hex> --evidence <dir> --browser <name> --version <v> --os-version <v> --arch <a> --result <passed|failed>
+                                    Record one by-hand check of Studio's page in one browser (never an automated one).
   save-bundle --raw <dir> --out <dir>
                                     Write the sanitized, tracked evidence bundle (evidence/<sha256>/).
 
@@ -322,6 +330,33 @@ async function verifyLinuxCommand(argv: string[], io: Io): Promise<number> {
   return summarize(records, io);
 }
 
+async function verifyStudioCommand(argv: string[], io: Io): Promise<number> {
+  const sha = single(argv, "--sha256");
+  const record = await verifyStudioTarball({ tarballPath: path.resolve(single(argv, "--tarball")), sha256: sha, evidenceDirectory: path.resolve(single(argv, "--evidence")) });
+  const checks = (record["checks"] ?? []) as Array<{ id: string; passed: boolean; detail: string }>;
+  for (const check of checks) io.stdout(`${check.passed ? "passed" : "FAILED"} ${check.id}: ${check.detail}\n`);
+  io.stdout(`studio ${record.node}: ${record.result}\n`);
+  return record.result === "passed" ? 0 : 1;
+}
+
+function recordNotRunCommand(argv: string[], io: Io): number {
+  const kind = single(argv, "--kind");
+  if (kind !== "node" && kind !== "linux") throw new UsageFailure('--kind must be "node" or "linux"');
+  const node = argv.includes("--node") ? single(argv, "--node") : undefined;
+  if (kind === "node" && node === undefined) throw new UsageFailure("--node <version> is required with --kind node");
+  const record = recordNotRun({ evidenceDirectory: path.resolve(single(argv, "--evidence")), artifactSha256: single(argv, "--sha256"), kind, reason: single(argv, "--reason"), ...(node === undefined ? {} : { node }) });
+  io.stdout(`${record.kind}${node === undefined ? "" : ` ${node}`}: not run (${record.reason ?? ""})\n`);
+  return 0;
+}
+
+function recordBrowserCommand(argv: string[], io: Io): number {
+  const result = single(argv, "--result");
+  if (result !== "passed" && result !== "failed") throw new UsageFailure('--result must be "passed" or "failed"');
+  const record = recordBrowserCheck({ evidenceDirectory: path.resolve(single(argv, "--evidence")), artifactSha256: single(argv, "--sha256"), browser: single(argv, "--browser"), browserVersion: single(argv, "--version"), osVersion: single(argv, "--os-version"), arch: single(argv, "--arch"), result });
+  io.stdout(`browser ${record.browser ?? ""} ${record.browserVersion ?? ""}: ${record.result}\n`);
+  return 0;
+}
+
 /** Runs the command line. Returns the exit code; never throws for a usage or operational problem. */
 export async function run(argv: string[], io: Io): Promise<number> {
   const [command, ...rest] = argv;
@@ -336,6 +371,9 @@ export async function run(argv: string[], io: Io): Promise<number> {
     if (command === "reference") return await referenceCommand(rest, io);
     if (command === "verify-node") return await verifyNodeCommand(rest, io);
     if (command === "verify-linux") return await verifyLinuxCommand(rest, io);
+    if (command === "verify-studio") return await verifyStudioCommand(rest, io);
+    if (command === "record-not-run") return recordNotRunCommand(rest, io);
+    if (command === "record-browser") return recordBrowserCommand(rest, io);
     if (command === "safeguard-probe") return await safeguardCommand(rest, io);
     if (command === "fingerprint-statement") return fingerprintCommand(rest, io);
     if (command === "consistency") return consistencyCommand(rest, io);

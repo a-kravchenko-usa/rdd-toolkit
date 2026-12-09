@@ -46,7 +46,7 @@ describe("every command and option through the installed executable equals the r
 
   it("leaves the project and the home directory unchanged after every informational invocation of every command (the Q-004 evidence)", () => {
     const informational = CASES.filter((definition) => definition.group === "informational" || ["adopt-empty-directory", "init-conflict", "validate-not-initialized", "adopt-report", "validate-clean", "validate-findings", "update-preview", "init-dry-run"].includes(definition.id));
-    expect(informational.filter((definition) => definition.group === "informational").map((definition) => definition.command).sort()).toEqual(["adopt", "adopt", "agent", "agent", "agents", "agents", "init", "init", "update", "update", "validate", "validate"]);
+    expect(informational.filter((definition) => definition.group === "informational").map((definition) => definition.command).sort()).toEqual(["adopt", "adopt", "agent", "agent", "agents", "agents", "init", "init", "studio", "studio", "update", "update", "validate", "validate"]);
     for (const definition of informational) {
       const result = runCase(definition, installed, path.join(work, "informational"));
       expect(result.projectChanged, `${definition.id}: the project changed`).toBe(false);
@@ -120,7 +120,7 @@ describe("the project-local installation answers every command (FR-004, FR-013)"
     const run = (args: string[]) => observe(fixtures.local.executable, args, { cwd: work, env });
     expect(run(["--version"])).toMatchObject({ exit: 0, stdout: "0.0.0\n", stderr: "" });
     expect(run(["--help"]).exit).toBe(0);
-    for (const command of ["adopt", "agent", "agents", "init", "update", "validate"]) {
+    for (const command of ["adopt", "agent", "agents", "init", "studio", "update", "validate"]) {
       const result = run([command, "--help"]);
       expect(result.exit, command).toBe(0);
       expect(result.stdout, command).toContain(`rdd ${command}`);
@@ -272,9 +272,9 @@ describe("SC-005 (Story 009): the installed package updates the authenticated hi
     expect(mine.project["CLAUDE.md"]).toContain(sha256(Buffer.from("@AGENTS.md\n@DEVELOPMENT_METHODOLOGY.md\n@PRODUCT_METHODOLOGY.md\n@TEST_METHODOLOGY.md\n")));
   });
 
-  it("serves the unchanged command registry and help (the same six commands, no mention of the procedure)", () => {
+  it("serves the command registry and help (the six commands of earlier Stories and studio, no mention of the procedure)", () => {
     const help = runCase(CASES.find((candidate) => candidate.id === "help") as CaseDef, installed, path.join(work, "sc005-help")).observations[0];
     const listed = (help?.stdout ?? "").split("\n").filter((line) => /^ {2}[a-z]+ {2,}\S/.test(line)).map((line) => line.trim().split(/\s+/)[0]);
-    expect(listed).toEqual(["adopt", "agent", "agents", "init", "update", "validate"]);
+    expect(listed).toEqual(["adopt", "agent", "agents", "init", "studio", "update", "validate"]);
   });
 });

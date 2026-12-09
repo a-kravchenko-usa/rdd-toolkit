@@ -40,6 +40,6 @@ describe("no Toolkit source knows the migration protocol or the preparation proc
     const paths = inventoryEntries(contract.inventory).map((entry) => entry.path);
     expect(paths.filter((candidate) => /^(tools|tests|knowledge|apps|packages)\//.test(candidate))).toEqual([]);
     expect(paths.filter((candidate) => candidate.startsWith("docs/"))).toEqual(["docs/preparing-an-existing-project.md"]);
-    expect(contract.descriptor.package.files).toEqual(["LICENSE", "PLATFORMS.md", "bin", "dist", "docs", "lib"]);
+    expect(contract.descriptor.package.files).toEqual(["LICENSE", "PLATFORMS.md", "THIRD-PARTY-NOTICES.md", "bin", "dist", "docs", "lib"]);
   });
 });

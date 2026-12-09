@@ -7,6 +7,7 @@ import { compareDescriptorWithInventory, compareInventory, packageRelative, sha2
 import { analyzeClosure, isModulePath } from "./closure.js";
 import { checkMethodology, manifestRecords, readBundledManifest } from "./methodology.js";
 import { checkPolicies } from "./policy.js";
+import { checkThirdParty } from "./third-party.js";
 import { checkArchiveSafety } from "./safety.js";
 import { scanArchive } from "./scan.js";
 import type { ScanContext } from "./scan.js";
@@ -132,7 +133,7 @@ export function verifyTarball(input: VerifyInput): VerifyReport {
   const packageJson = parseJson(packageEntry?.content);
   if (!stopped) {
     const relatives = entries.map((entry) => packageRelative(entry.path));
-    const findings = [...checkExclusions(relatives, contract.exclusions), ...checkPolicies(entries, packageJson, contract.policy)];
+    const findings = [...checkExclusions(relatives, contract.exclusions), ...checkPolicies(entries, packageJson, contract.policy), ...checkThirdParty(entries, contract, input.source)];
     record("exclusions-and-policy", findings);
   }
   if (!stopped) {

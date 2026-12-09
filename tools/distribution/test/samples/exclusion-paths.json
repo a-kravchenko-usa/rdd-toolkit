@@ -6,8 +6,12 @@
   ],
   "studio": [
     "apps/studio/dist/index.js",
-    "lib/studio/dist/index.js",
-    "studio/app.js"
+    "apps/studio/src/page/App.js",
+    "lib/studio/src/index.js",
+    "lib/studio/test/x.js",
+    "lib/studio/vite.config.js",
+    "lib/studio/dist/vitest.config.js",
+    "lib/studio/tsconfig.page.json"
   ],
   "repository-knowledge": [
     "knowledge/fundamental/README.md",
@@ -115,6 +119,13 @@
     "LICENSE",
     "PLATFORMS.md",
     "lib/agents/dist/claude-code.js",
+    "lib/studio/dist/index.js",
+    "lib/studio/dist/server/run.js",
+    "lib/studio/dist/page/index.html",
+    "lib/studio/dist/page/assets/studio.js",
+    "lib/ws/lib/websocket.js",
+    "lib/ws/wrapper.mjs",
+    "THIRD-PARTY-NOTICES.md",
     "dist/studio.js",
     "dist/sandbox.js",
     "dist/scripts/run.js",

@@ -1,0 +1,25 @@
+passed network-block: every non-loopback connection is blocked and loopback is permitted (positive control passed)
+passed starts-and-reports: reported http://127.0.0.1:53706/ for /private/var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd studio run ü é 日本 IvurBt/project, from /private/var/folders/4q/rl_vszhx3wjdyfl5htnxx7y00000gn/T/rdd studio run ü é 日本 IvurBt/elsewhere
+passed session-established: launch address: 303
+passed page-assets-and-identity: page 200, script 200, style 200, identity "project"
+passed refuses-without-credential: without the session: 403
+passed channel-hello: channel 101, first frame {"type":"hello","instance":"085f2f8e32c4f1aa"}
+passed second-launch-refused: exit 1: rdd: error: Studio is already running for this project at http://127.0.0.1:53706/ (process 70323)
+passed first-keeps-serving: the first instance still answers
+passed stops-on-sigterm: exit 0 in 2025 ms
+passed channel-closed-normally: close 4001 stopped
+passed state-removed: the lock file is gone, the port is free and the project is as it was
+passed no-native-add-on-loaded: ws did not load bufferutil or utf-8-validate from the surrounding environment
+passed nothing-outside-the-project: the home directory is as it was
+passed observation-starts: the channel opened and its first messages were hello, state, activity
+passed observation-current: the status was current after 225 ms
+passed observation-first-state: a new client's first state named ["knowledge"], status current, equal to the disk beneath knowledge/: true
+passed observation-metadata-only: link symbolic, pipe other, unreadable file file of 20 bytes; nothing behind the link appears
+passed observation-changes-equal-fresh-scan: a new file: 372 ms; an edit: 387 ms; a renamed folder: 368 ms; a deleted subtree: 380 ms; 4 changes messages applied in order; the view equals the complete state of a new connection (indicators included): true
+passed observation-no-seam-reachable: the environment named the held first scan, silent notifications, long intervals and a 1 ms heartbeat; the first scan finished, changes arrived in time and 0 heartbeats were seen; no installed file names a test seam
+passed observation-prints-nothing-and-stops: exit 0 in 2025 ms; standard output after the report was only "Studio stopped."; standard error was empty; the channel closed with 4001 stopped
+passed observation-fsevents-denial-effective: a TCP listener runs on loopback outside the block; a connection from outside the block: connected; a loopback connection from inside the block: connected; a loopback listener and its client from inside the block: connected; a connection to a non-loopback address from inside the block: error EPERM; a name lookup from inside the block: failed ENOTFOUND; a recursive watch outside any profile: event; a recursive watch under the plain loopback block: event; a recursive watch under the profile that denies the change notifications: error EMFILE
+passed observation-watch-failure-reported: the status became not-current (resources) after 239 ms; no error text and no path in any message
+passed observation-converges-without-notifications: an external change reached the page after 1010 ms although no notification could be delivered (Studio examines completely after each restart of the failed watch and every 20 s), and the status then read not-current (resources)
+passed observation-failure-prints-nothing-and-stops: exit 0 in 2023 ms; standard output after the report was only "Studio stopped."; standard error was empty
+studio 24.22.2: passed

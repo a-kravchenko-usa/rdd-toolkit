@@ -1,0 +1,44 @@
+# 004-terminal-integration — Research notes (raw, 2026-12-08)
+
+Discovery input for `01-spec.md`. Not authoritative; nothing here is a requirement until it appears in the specification. Queries contained no project data.
+
+## 1. Registry facts (npm registry metadata, read-only, 2026-12-08; nothing downloaded or installed)
+
+| Package | Version | License | Runtime dependencies | Unpacked size | Notes |
+|---|---|---|---|---|---|
+| `node-pty` | 1.1.0 | MIT | `node-addon-api` ^7.1.0 | 64.4 MB, 286 files | Native module. Its `install` script is `node scripts/prebuild.js \|\| node-gyp rebuild` and it also has a `postinstall` script. Registry metadata does not list the platforms of its prebuilt binaries (not verified here). |
+| `@lydell/node-pty` | 1.2.0-beta.18 (a later beta, 19, exists) | MIT | none; optional per-platform packages (`darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`, `win32-x64`, `win32-arm64`) | main package 14.7 KB; the `darwin-arm64` package 168 KB, 12 files | A fork of `node-pty` described as a smaller distribution with prebuilt binaries and no build at install time. A beta line. |
+| `@xterm/xterm` | 6.0.0 | MIT | none | 5.9 MB | The terminal emulator for the page. |
+| `@xterm/addon-fit` | 0.11.0 | MIT | none | 20.7 KB | Fits the terminal to its container. |
+| `@xterm/addon-attach` | 0.12.0 | MIT | none | 19.7 KB | WebSocket attachment (not necessarily wanted: it carries raw data without flow control or message framing). |
+| `@xterm/addon-webgl` | 0.19.0 | MIT | none | 2.4 MB | Optional renderer (not necessarily wanted). |
+
+Facts bearing on Plan (not decided here):
+
+- The shipped package today has **no dependency**, runs **no script when installed** and needs no compiler, no network and no build (`product/distribution.md`). `node-pty` is a native addon with an install-time build fallback, so either its prebuilt binaries must be carried inside the one tarball and loaded without any install script, or the package contract changes. This is a distribution consequence the Product Owner already accepted once for Studio's `ws` (Story v2/002, PD-3) and that needs the inventory review again.
+- `node-pty` spawns children through a helper executable on macOS (`spawn-helper`). Public reports say a packaging route that loses the executable bit makes spawning fail (`posix_spawnp failed`) and that projects work around it with a post-install `chmod`. Source: the fix scripts in [PilotDeck](https://gitcode.com/OpenBMB/PilotDeck/blob/main/ui/scripts/fix-node-pty.ts) and [opencode](https://upd.dev/anomalyco/opencode/raw/branch/dev/packages/core/script/fix-node-pty.ts) (secondary sources; the upstream issue is cited there as microsoft/node-pty #850, not read). Relevant because a package installed by npm from a tarball must keep the helper executable and the Toolkit runs no install script.
+- Reports about an application bundling only a `darwin-x64` build (Rosetta on Apple Silicon): [claudeissues 76416](https://claudeissues.com/issue/76416-bug-claude-desktop-macos-bundles-darwin-x64-only-node-pty-prebuild-no-arm64-forc) and [92303](https://claudeissues.com/issue/92303-bug-claude-desktop-macos-still-bundles-darwin-x64-only-node-pty-triggers-rosetta). Lesson for verification: the architecture of the shipped native binary must match the machine's (this repository's verified machine is macOS arm64).
+- A web search found **no source** stating the Node.js versions supported by `node-pty` 1.1.0 or whether it uses a stable ABI (N-API); Plan must verify against Node `^20.19.0 || >=22.12.0` and the verified Node 24.22.2.
+- Fork options with prebuilt binaries exist (`@lydell/node-pty`, [oznu / homebridge multiarch forks](https://github.com/oznu/node-pty-prebuilt-multiarch)); their maintenance and provenance are Plan's evaluation (the Product Owner allows "justified equivalents").
+
+## 2. xterm.js under a strict content security policy
+
+Story v2/002 fixes `style-src 'self'` with no inline style or script (FR-021). A search found a mirror of an xterm.js issue, [xtermjs/xterm.js #4445](https://www.goodfirstissue.org/xtermjs/xterm.js/issues/4445), reported as open since March 2023: recent versions need `'unsafe-inline'` in `style-src` because the DOM renderer applies inline styles; resizing the container raised CSP errors. **Unverified against the upstream issue and against version 6.0.0.** If true, the terminal cannot meet FR-021 as is; Plan must test it before choosing a renderer or proposing any change, and any weakening of the policy is a Product Owner decision (spec NFR-2).
+
+## 3. Domain facts used for the requirements (general knowledge, to be verified in Plan where marked)
+
+- A pseudo-terminal gives the child a controlling terminal: Ctrl-C, Ctrl-Z and Ctrl-D are produced by the terminal driver (bytes 0x03, 0x1A, 0x04) as SIGINT, SIGTSTP and end-of-file for the foreground job; a size change is applied to the pseudo-terminal and the foreground job receives SIGWINCH.
+- Closing a terminal window hangs up the session: the shell receives SIGHUP when the master side closes and interactive shells forward it to their jobs. Processes that ignore SIGHUP, or that deliberately start a new session (daemons, terminal multiplexer servers, `setsid`, `nohup` plus `disown`), are not ended by it. An interactive shell gives each job its own process group, so signalling only the shell's group does not reach the foreground job.
+- macOS terminal emulators start an interactive **login** shell (Terminal, iTerm2, and the VS Code default profile on macOS), which is why `.zprofile` settings such as the Homebrew `PATH` are present in them. Whether agents installed by the user are found depends on that `PATH`.
+- Privacy permissions on macOS (files in protected folders, for example) are generally attributed to the application from which the process tree was started. A terminal opened by Studio is not a separate application and holds no grants of its own. (Assumption; Plan verifies.)
+- An application that is not started from a graphical session may have no `LANG` value, which makes shells treat text as the `C` locale; this affects multi-byte input and display.
+- xterm.js flow control: the emulator parses at a finite speed, so a sender must pause when too much unprocessed data is outstanding (the xterm.js flow-control guide describes watermarks and acknowledgments). Without it a fast producer (`yes`) makes the page or the server buffer without bound.
+- Terminal output is untrusted data: escape sequences can set the window title (OSC 0/2), write the clipboard (OSC 52, only if a clipboard handler is installed), declare hyperlinks (OSC 8), and query the terminal, whose answers return as input. A page must treat all of it as data.
+- Cookie transport: cookies are scoped by host, not port (RFC 6265 §8.5). Web storage (`localStorage`, `sessionStorage`) is scoped by origin **including the port**. A cookie `Path` scoped to an unguessable prefix is sent only to requests under that path. Both are candidate ways to give the terminal a credential that the browser never sends to another loopback port (input of Story v2/002, plan §4.4.1 and risk R-12).
+
+## 4. Repository facts used
+
+- Story v2/002 is in Implement and not reconciled. Its approved specification and plan fix: the loopback server (`node:http` plus `ws`), the request gate, the launch credential and session cookie `rdd-studio-<port>`, the authenticated channel `/api/channel` (today: `hello` and `heartbeat` to the page, any page message closes the socket with 1008, client messages limited to 4 KiB, at most 16 clients), the owned-resources registry `instance.own(name, dispose)` with reverse-order disposal and a 5 s shutdown bound, `onForcedEnding` for a second signal, the content security policy, and the stated non-guarantee that a loopback program receiving a browser request can obtain a session (plan §4.4.1, risk R-12), which the plan records as input to this Story.
+- Story v2/003's hub says its specification is `Awaiting Approval` and links `01-spec.md`, but that file does not exist on disk (observed 2026-12-08). This Story does not depend on file observation and does not use 003's content.
+- `knowledge/fundamental/product/cli.md` states that only `rdd agents` and `rdd agent` execute a process and that a guard confines execution to one module of `@rdd-toolkit/agents`; `product/agent-integrations.md` says the Toolkit never answers or pre-answers an agent's permission or trust prompt. `AGENTS.md` §6 already states: "File access through Studio must remain within the project boundary. The integrated terminal retains normal local shell permissions."
+- `RDD-TOOLKIT-ROADMAP.md`, Story 012: expected outcome and acceptance gate: "Multiple terminals work independently; interactive agents and shell input function; sessions clean up correctly." Prerequisite listed: roadmap Story 011 (v2/003). The roadmap is planning input, not system state.

@@ -21,6 +21,8 @@ export interface RewriteInput {
   readonly entries: Readonly<Record<string, string>>;
   /** The scope of the internal packages, for example `@rdd-toolkit/`. */
   readonly scope: string;
+  /** Vendored third-party code: bare specifier to the package-relative path of the module it is rewritten to (the descriptor's `vendored`). */
+  readonly vendored?: Readonly<Record<string, string>>;
 }
 
 function relativeSpecifier(from: string, target: string): string {
@@ -29,7 +31,7 @@ function relativeSpecifier(from: string, target: string): string {
 }
 
 /**
- * Rewrites only the `@rdd-toolkit/<component>` specifiers of static `import`/`export … from`
+ * Rewrites only the `@rdd-toolkit/<component>` specifiers and the declared vendored specifiers of static `import`/`export … from`
  * declarations and literal `import()` calls to relative paths inside the package (plan §4.3
  * step 2). Every other byte is preserved. Refused: any other bare specifier, a `node:` specifier
  * that is not a built-in, a non-literal `import()`, `require`, and a relative specifier that
@@ -59,6 +61,11 @@ export function rewriteSpecifiers(input: RewriteInput): string {
         edits.push({ start: use.start, end: use.end, value: relativeSpecifier(file, target) });
         continue;
       }
+    }
+    const vendored = input.vendored?.[specifier];
+    if (vendored !== undefined) {
+      edits.push({ start: use.start, end: use.end, value: relativeSpecifier(file, vendored) });
+      continue;
     }
     throw new RewriteRefusal("bare-specifier", file, `${JSON.stringify(specifier)} is a bare specifier the distribution cannot resolve (no runtime dependency is allowed)`);
   }

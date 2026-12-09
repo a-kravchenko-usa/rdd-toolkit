@@ -1,0 +1,2 @@
+@rdd-toolkit/cli#lint:  ERROR  command (<REPOSITORY>/apps/cli) /opt/homebrew/bin/npm run lint exited (1)
+ ERROR  run failed: command  exited (1)

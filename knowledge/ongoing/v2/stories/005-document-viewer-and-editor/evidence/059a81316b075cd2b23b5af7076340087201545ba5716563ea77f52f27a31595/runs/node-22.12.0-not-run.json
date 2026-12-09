@@ -1,0 +1,11 @@
+{
+  "kind": "node",
+  "artifactSha256": "059a81316b075cd2b23b5af7076340087201545ba5716563ea77f52f27a31595",
+  "os": "none",
+  "osVersion": "none",
+  "arch": "none",
+  "node": "22.12.0",
+  "npm": "none",
+  "result": "not-run",
+  "reason": "the complete platform matrix is deferred to the Studio integration and verification Story"
+}

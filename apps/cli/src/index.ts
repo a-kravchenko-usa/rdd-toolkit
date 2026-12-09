@@ -5,6 +5,7 @@ export type {
   ArgumentDefinition,
   CommandContext,
   CommandDefinition,
+  InterruptionSignal,
   OptionDefinition,
   OutputChannel,
 } from "./command.js";
@@ -23,5 +24,7 @@ export { createAgentCommand } from "./commands/agent.js";
 export type { AgentDependencies } from "./commands/agent.js";
 export { createValidateCommand } from "./commands/validate.js";
 export type { ValidateDependencies } from "./commands/validate.js";
+export { createStudioCommand } from "./commands/studio.js";
+export type { StudioDependencies } from "./commands/studio.js";
 export { createUpdateCommand } from "./commands/update.js";
 export type { UpdateDependencies } from "./commands/update.js";

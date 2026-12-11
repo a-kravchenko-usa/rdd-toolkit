@@ -1,5 +1,4 @@
-import { longitudes } from "../../geometry.js";
-import type { SceneContext } from "../../skin.js";
+import { longitudes, type SceneContext } from "../../../../world.js";
 import { paletteOf } from "./palette.js";
 
 // Scenery for Architectural realism: sky, terrain, and the props between buildings.

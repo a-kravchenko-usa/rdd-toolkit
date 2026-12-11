@@ -1,8 +1,7 @@
-import type { WorldSkin } from "../skin.js";
+import { pastelIsometric, type WorldSkin } from "../../../world.js";
 import { architecturalRealism } from "./architectural-realism/index.js";
 import { artDecoGilt } from "./art-deco-gilt/index.js";
 import { frostedGlass } from "./frosted-glass/index.js";
-import { pastelIsometric } from "./pastel-isometric/index.js";
 import { wireframe } from "./wireframe.js";
 
 // The registry of skins the world page can render. Adding a skin = implement WorldSkin and list it here.

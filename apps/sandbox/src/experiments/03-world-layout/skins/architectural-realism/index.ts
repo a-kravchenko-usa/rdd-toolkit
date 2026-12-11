@@ -1,5 +1,4 @@
-import type { WorldSkin } from "../../skin.js";
-import { sortItems } from "../shared/box.js";
+import { sortItems, type WorldSkin } from "../../../../world.js";
 import { label } from "./label.js";
 import { chrome } from "./palette.js";
 import { background, environment, terrain } from "./scenery.js";

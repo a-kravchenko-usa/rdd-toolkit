@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { ChromeStyle } from "./skin.js";
+import type { ChromeStyle } from "../../world.js";
 
 // The switch between the two areas of the planet: a small pill on the planet's visible surface, in the same place in both areas. In
 // Fundamental it reads "Ongoing" (with a little rocket), in Ongoing it reads "Fundamental" (with a little building). Structure owns

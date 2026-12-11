@@ -1,5 +1,4 @@
-import type { Theme } from "../skin.js";
-import { makePaletteOf } from "../skins/shared/mix.js";
+import { makePaletteOf, type Theme } from "../../../world.js";
 
 // What the control room needs beyond the Pastel Isometric palette (which supplies the sky, ground, building tones, plates and the chrome of
 // the document and terminal): the console wall, the bezel, the rack the ribbon sits in, the stage indicator lights. Light and dark, so the

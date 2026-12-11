@@ -1,9 +1,5 @@
 import { Fragment, useEffect, useRef, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { hashId } from "../geometry.js";
-import { paletteOf, type Palette } from "../skins/pastel-isometric/palette.js";
-import { readable } from "../skins/shared/mix.js";
-import type { ChromeStyle, Theme } from "../skin.js";
-import type { SkyState } from "../sky.js";
+import { hashId, paletteOf, readable, type ChromeStyle, type Palette, type SkyState, type Theme } from "../../../world.js";
 import { CRUMB_ROW, RIBBON_PAD, moduleHeightIn, type MissionLayout } from "./layout.js";
 import { stageSummary, type DirModule, type DocModule, type RibbonModule, type StageState } from "./modules.js";
 import { missionPaletteOf, type MissionExtras } from "./palette.js";

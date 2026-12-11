@@ -1,9 +1,7 @@
-import { hashId } from "../geometry.js";
-import { fitLabel } from "../labelFit.js";
-import type { Palette } from "../skins/pastel-isometric/palette.js";
-import { readable } from "../skins/shared/mix.js";
-import { measureText } from "../skins/shared/text.js";
-import type { LaunchExtras } from "./palette.js";
+import { Rocket, fitLabel, hashId, measureText, readable, type LaunchExtras, type Palette } from "../../../world.js";
+
+// The rocket itself lives in the visual foundation (one drawing, used by the version craft of the two cities and by this historical launch site).
+export { Rocket };
 
 // The launch-site objects in the Pastel Isometric manner: flat-shaded, no outlines, one fixed extrusion (up and to the right, 30
 // degrees) giving a lighter top and a darker end, rounded type on soft pill plates. Every shape is drawn in its OWN frame, with the
@@ -112,34 +110,6 @@ export function Tank({ w, h, id, look, open }: { w: number; h: number; id: strin
       <ellipse cx="0" cy={-h} rx={r} ry={ry} fill={sign.top} />
       <rect x="-5" y={-h - ry - 7} width="10" height="9" rx="2" fill={sign.pole} />
       <ellipse cx="0" cy={-h * 0.5} rx={r * 1.9} ry={size * 0.9} fill={P.screen.halo} style={{ opacity: on ? 0.22 : 0, transition: `opacity ${fade}` }} pointerEvents="none" />
-    </g>
-  );
-}
-
-/** The rocket on its pad: the current version. `unit` scales it from its 220 px design height. */
-export function Rocket({ X, P, unit, name, glow }: { X: LaunchExtras; P: Palette; unit: number; name: string; glow: number }) {
-  const R = X.rocket;
-  const r = 24;
-  return (
-    <g transform={`scale(${unit})`}>
-      {/* fins behind and beside the body */}
-      <path d={`M${-r} -72L${-r - 28} -6L${-r} -32Z`} fill={R.accent} />
-      <path d={`M${r} -72L${r + 28} -6L${r} -32Z`} fill={R.accentDark} />
-      <path d="M-15 -22L-20 -3L20 -3L15 -22Z" fill={R.engine} />
-      {/* body: two tones, with the curved foot of a cylinder */}
-      <path d={`M${-r} -150L${-r} -24A${r} 6 0 0 0 0 -18L0 -150Z`} fill={R.body} />
-      <path d={`M0 -150L0 -18A${r} 6 0 0 0 ${r} -24L${r} -150Z`} fill={R.shade} />
-      {/* the version band */}
-      <rect x={-r} y="-114" width={r} height="17" fill={R.accent} />
-      <rect x="0" y="-114" width={r} height="17" fill={R.accentDark} />
-      <text x="0" y="-105" textAnchor="middle" dominantBaseline="central" fontFamily={font} fontWeight="800" fontSize="12" fill="#fff">{name}</text>
-      {/* nose */}
-      <path d={`M${-r} -150C${-r} -185 -8 -205 0 -218L0 -150Z`} fill={R.accent} />
-      <path d={`M0 -218C8 -205 ${r} -185 ${r} -150L0 -150Z`} fill={R.accentDark} />
-      {/* porthole */}
-      <circle cx="0" cy="-130" r="10.5" fill={R.rim} />
-      <circle cx="0" cy="-130" r="7.5" fill={R.glass} />
-      <circle cx="0" cy="-130" r="14" fill={P.lit.halo} opacity={0.35 * glow} />
     </g>
   );
 }

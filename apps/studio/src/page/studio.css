@@ -61,13 +61,13 @@ html {
 
 body {
   margin: 0;
-  padding: 2rem;
+  padding: 0;
   line-height: 1.5;
+  overflow: hidden;
 }
 
 main {
-  max-width: 48rem;
-  margin: 0 auto;
+  margin: 0;
 }
 
 h1 {
@@ -321,7 +321,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .tok-deleted { color: var(--tok-deleted); }
 .tok-strong { font-weight: 700; }
 .tok-emphasis { font-style: italic; }
-@media (max-width: 56.25em) { body { padding: 1rem; } }
 
 .compare ul.diff { list-style: none; margin: 0.5rem 0; padding: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; }
 .compare .diff-mark { font-weight: 700; }
@@ -333,3 +332,40 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .theme-control { border: 0; padding: 0; margin: 0 0 1rem; display: flex; gap: 1rem; align-items: center; }
 .theme-control legend { float: left; margin-right: 1rem; font-weight: 600; }
 .theme-note { color: var(--muted); font-style: italic; }
+
+/* Story v2/007: the world page. PROVISIONAL until the real-data Stories (plan C-4): the visual foundation's world behind everything and Studio's existing capabilities in its windows.
+   The chips and the windows take their colors from the pastel skin's tokens (`--chip-*` here, the document tokens through `documentVars` inline on a window's body). */
+.world-page { position: fixed; inset: 0; overflow: hidden; }
+.world-layer { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.world-chips { position: fixed; top: 0.625rem; left: 0.75rem; z-index: 1050; display: flex; flex-wrap: wrap; gap: 0.4rem; max-width: calc(100vw - 21rem); pointer-events: none; }
+.world-controls { position: fixed; top: 0.625rem; right: 0.75rem; z-index: 1050; display: flex; align-items: center; gap: 0.4rem; }
+.world-chip { background: var(--chip-bg); color: var(--chip-text); border: 0.0625rem solid var(--chip-border); box-shadow: var(--chip-shadow); border-radius: 1rem; padding: 0.15rem 0.75rem; font-family: var(--chip-font); font-size: 0.8125rem; pointer-events: auto; }
+.world-identity section { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.6rem; }
+.world-identity h1 { margin: 0; font-size: 0.9375rem; line-height: 1.6; }
+.world-identity .root { margin: 0; color: inherit; font-size: 0.75rem; }
+.world-connection .status { padding: 0 0 0 0.5rem; border-left-width: 0.2rem; font-size: 0.8125rem; }
+.world-theme .theme-control { margin: 0; gap: 0.5rem; font-size: 0.8125rem; }
+.world-theme .theme-control legend { float: none; margin: 0; padding: 0; }
+.world-theme .theme-note { color: inherit; }
+.world-window-body { flex: 1; min-height: 0; overflow: auto; padding: 0.75rem 1rem 1rem; background: var(--background); color: var(--foreground); font-size: 0.9375rem; overscroll-behavior: contain; }
+.world-window-body .workspace, .world-window-body .observation { margin-top: 0; }
+.world-window-body .workspace-empty { margin: 0 0 0.75rem; color: var(--muted); }
+@media (max-width: 56.25em) {
+  .world-chips { max-width: calc(100vw - 1.5rem); }
+  .world-controls { top: auto; bottom: 0.5rem; left: 0.5rem; right: 0.5rem; justify-content: flex-end; z-index: 1200; }
+}
+.cloud-caption { position: fixed; z-index: 1041; margin: 0; padding: 0.35rem 0.6rem; box-sizing: border-box; border: 0.0625rem solid var(--chip-border); border-radius: 0.6rem; background: var(--chip-bg); color: var(--chip-text); font-family: var(--chip-font); font-size: 0.75rem; line-height: 1.35; pointer-events: none; }
+
+/* The terminal area inside the cloud: the notice and the tab bar stay clear above the emulator, which alone dissolves at its edges. */
+.ct-aside .ct-body { display: flex; flex-direction: column; color: var(--ct-fg); }
+.ct-body .terminals { display: flex; flex-direction: column; flex: 1; min-height: 0; margin: 0; }
+.ct-body .terminals h2 { position: absolute; width: 0.0625rem; height: 0.0625rem; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.ct-body .terminal-notice { margin: 0 0 0.25rem; padding: 0.25rem 0.5rem; background: transparent; border-left-color: var(--ct-fg); font-size: 0.7rem; line-height: 1.3; }
+.ct-body .terminal-help, .ct-body .terminal-empty, .ct-body .terminal-dropped, .ct-body .terminal-status { margin: 0 0 0.25rem; color: var(--ct-fg); font-size: 0.75rem; }
+.ct-body .terminal-status { min-height: 1.1rem; }
+.ct-body .terminal-bar { margin: 0.25rem 0; }
+.ct-body .terminal-tab, .ct-body .terminal-new { border-color: var(--ct-fg); }
+.ct-body .terminal-panel { display: flex; flex: 1; flex-direction: column; min-height: 8rem; }
+.ct-body .terminal-panel[hidden] { display: none; }
+.ct-body .terminal-screen { flex: 1; height: auto; min-height: 8rem; padding: 0; border: 0; background: transparent; -webkit-mask-image: var(--ct-mask); mask-image: var(--ct-mask); }
+.ct-body .terminal-confirm { background: var(--ct-bg); color: var(--ct-fg); }

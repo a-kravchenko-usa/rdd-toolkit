@@ -1,5 +1,4 @@
-import type { ChromeStyle, DocumentStyle, Theme } from "../../skin.js";
-import { makePaletteOf } from "../shared/mix.js";
+import { makePaletteOf, type ChromeStyle, type DocumentStyle, type Theme } from "../../../../world.js";
 
 // Art Deco gilt palettes (art direction #8): emerald lacquer, brushed gold, strict symmetry. Dark is the sample's own night: a black-green
 // sky with a gold glow. Light is a champagne day: the same emerald towers and gold on warm ivory. The brushed-gold gradient is the same in

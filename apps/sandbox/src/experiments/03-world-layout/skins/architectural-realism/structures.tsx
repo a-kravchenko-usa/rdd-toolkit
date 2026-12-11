@@ -1,10 +1,4 @@
-import type { Placed } from "../../geometry.js";
-import { fitLabel } from "../../labelFit.js";
-import type { SceneContext } from "../../skin.js";
-import { clamp, frameOf, sidesOf } from "../shared/box.js";
-import { readable } from "../shared/mix.js";
-import { measureText } from "../shared/text.js";
-import { doorOf, fadeStyle, windowSet } from "../shared/windows.js";
+import { clamp, doorOf, fadeStyle, fitLabel, frameOf, measureText, readable, sidesOf, windowSet, type Placed, type SceneContext } from "../../../../world.js";
 import { fonts, paletteOf } from "./palette.js";
 
 // Buildings and billboards for Architectural realism.

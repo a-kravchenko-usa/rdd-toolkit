@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import type { Viewport } from "../geometry.js";
+import type { Viewport } from "../../../world.js";
 import { ongoingEntries, ongoingNodeAt, ongoingRoot } from "./data.js";
 import { defaultOngoingParams, isScrollable, layoutLevel, radialOf, restingGeo, trackAt, visibleReach, type Geo, type OngoingParams, type OrbitItem } from "./orbit.js";
 

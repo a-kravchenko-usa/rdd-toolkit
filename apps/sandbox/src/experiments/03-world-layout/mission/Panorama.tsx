@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { extrasOf } from "../ongoing/palette.js";
+import { celestial, extrasOf, mixValue, paletteOf, type SkyState, type Theme } from "../../../world.js";
 import { Hangar, Lamp, Plate, Rocket, Tank, Tower, Tree, extrusionOf, type ObjectLook } from "../ongoing/shapes.js";
-import { paletteOf } from "../skins/pastel-isometric/palette.js";
-import { celestial } from "../skins/shared/celestial.js";
-import { mixValue } from "../skins/shared/mix.js";
-import type { Theme } from "../skin.js";
-import type { SkyState } from "../sky.js";
 import { missionPaletteOf } from "./palette.js";
 import { panoramaSky } from "./panoramaSky.js";
 

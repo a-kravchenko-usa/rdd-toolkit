@@ -20,6 +20,7 @@ import { TerminalArea, tabKeyAction } from "./terminal/TerminalArea";
 import { initialTerminals } from "./terminal/terminals";
 import type { TerminalsModel } from "./terminal/terminals";
 import { TerminalView } from "./terminal/xterm-view";
+import { WorldLayout, type TerminalPart } from "./WorldLayout.js";
 
 interface Identity {
   name: string;
@@ -171,56 +172,73 @@ export function App(props: { ticket?: string | undefined }) {
     documents?.setTheme(next);
   };
 
+  const terminalPart: TerminalPart | undefined = controller === undefined ? undefined : {
+    model: terminals,
+    onNew: () => controller.newTerminal(),
+    onCloseSelected: () => {
+      if (terminals.selected === undefined) return false;
+      controller.requestClose(terminals.selected);
+      return true;
+    },
+    area: (
+      <TerminalArea
+        model={terminals}
+        actions={{
+          onNew: () => controller.newTerminal(),
+          onSelect: (id) => controller.select(id),
+          onClose: (id) => controller.requestClose(id),
+          onConfirm: () => controller.confirmClose(),
+          onCancel: () => controller.cancelClose(),
+          onTabKey: (event) => {
+            const action = tabKeyAction(event.key);
+            if (action === undefined) return;
+            event.preventDefault();
+            if (action === "next") controller.selectRelative(1);
+            else if (action === "previous") controller.selectRelative(-1);
+            else {
+              const ids = terminals.sessions.map((session) => session.id);
+              const target = action === "first" ? ids[0] : ids[ids.length - 1];
+              if (target !== undefined) controller.select(target);
+            }
+          },
+        }}
+        renderPane={(id, visible) => <TerminalView id={id} visible={visible} controller={controller} onFocusEscape={() => globalThis.document.getElementById(`tab-${id}`)?.focus()} />}
+      />
+    ),
+  };
+  const documentPart = documents === undefined || workspace === undefined || workspace.phase === "none" ? undefined : (
+    <DocumentWorkspace
+      model={workspace}
+      actions={{
+        onMode: (mode, position) => documents.setMode(mode, position),
+        onEdit: (text) => documents.edit(text),
+        onSaveNow: () => documents.saveNow(),
+        onComposition: (composing) => documents.setComposing(composing),
+        onKeepMine: () => documents.keepMine(),
+        onUseDisk: () => documents.useDisk(),
+        onRecreate: () => documents.recreate(),
+        onCheck: () => documents.checkDisk(),
+        onDismissStay: () => documents.dismissStay(),
+        onClearDiscarded: () => documents.clearDiscarded(),
+        linkView: (target) => documents.linkView(target),
+        compare: (pageText, diskText) => <Compare pageText={pageText} diskText={diskText} />,
+      }}
+    />
+  );
+
   return (
     <main>
-      <ThemeControl theme={theme} onChange={chooseTheme} remembered={themeRemembered} />
-      {identity === undefined ? <h1>{PRODUCT_NAME}</h1> : <ProjectIdentity name={identity.name} root={identity.root} />}
-      <ConnectionStatus state={state} />
-      <ProjectState view={viewOf(observation, state)} onOpen={documents === undefined ? undefined : (path) => void documents.open({ path }, { push: true })} />
-      {documents === undefined || workspace === undefined ? null : (
-        <DocumentWorkspace
-          model={workspace}
-          actions={{
-            onMode: (mode, position) => documents.setMode(mode, position),
-            onEdit: (text) => documents.edit(text),
-            onSaveNow: () => documents.saveNow(),
-            onComposition: (composing) => documents.setComposing(composing),
-            onKeepMine: () => documents.keepMine(),
-            onUseDisk: () => documents.useDisk(),
-            onRecreate: () => documents.recreate(),
-            onCheck: () => documents.checkDisk(),
-            onDismissStay: () => documents.dismissStay(),
-            onClearDiscarded: () => documents.clearDiscarded(),
-            linkView: (target) => documents.linkView(target),
-            compare: (pageText, diskText) => <Compare pageText={pageText} diskText={diskText} />,
-          }}
-        />
-      )}
-      {controller === undefined ? null : (
-        <TerminalArea
-          model={terminals}
-          actions={{
-            onNew: () => controller.newTerminal(),
-            onSelect: (id) => controller.select(id),
-            onClose: (id) => controller.requestClose(id),
-            onConfirm: () => controller.confirmClose(),
-            onCancel: () => controller.cancelClose(),
-            onTabKey: (event) => {
-              const action = tabKeyAction(event.key);
-              if (action === undefined) return;
-              event.preventDefault();
-              if (action === "next") controller.selectRelative(1);
-              else if (action === "previous") controller.selectRelative(-1);
-              else {
-                const ids = terminals.sessions.map((session) => session.id);
-                const target = action === "first" ? ids[0] : ids[ids.length - 1];
-                if (target !== undefined) controller.select(target);
-              }
-            },
-          }}
-          renderPane={(id, visible) => <TerminalView id={id} visible={visible} controller={controller} onFocusEscape={() => globalThis.document.getElementById(`tab-${id}`)?.focus()} />}
-        />
-      )}
+      <WorldLayout
+        theme={theme}
+        identity={identity === undefined ? <h1>{PRODUCT_NAME}</h1> : <ProjectIdentity name={identity.name} root={identity.root} />}
+        connection={<ConnectionStatus state={state} />}
+        themeControl={<ThemeControl theme={theme} onChange={chooseTheme} remembered={themeRemembered} />}
+        knowledge={<ProjectState view={viewOf(observation, state)} onOpen={documents === undefined ? undefined : (path) => void documents.open({ path }, { push: true })} />}
+        document={documentPart}
+        documentPath={workspace?.path}
+        onCloseDocument={() => void documents?.requestClose()}
+        terminal={terminalPart}
+      />
     </main>
   );
 }

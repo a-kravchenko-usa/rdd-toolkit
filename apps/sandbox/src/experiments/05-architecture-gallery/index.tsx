@@ -1,8 +1,6 @@
 import { useState } from "react";
 import type { ExperimentMeta } from "../../shell/types.js";
-import { defaultParams, planetOf, type Placed } from "../03-world-layout/geometry.js";
-import type { SceneContext } from "../03-world-layout/skin.js";
-import { pastelIsometric } from "../03-world-layout/skins/pastel-isometric/index.js";
+import { defaultParams, pastelIsometric, planetOf, type Placed, type SceneContext } from "../../world.js";
 import { renderSymbol } from "../04-two-cities/symbolShapes.js";
 import { classifyWorldEntry } from "../04-two-cities/symbols.js";
 

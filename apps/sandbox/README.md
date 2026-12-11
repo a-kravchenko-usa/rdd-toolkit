@@ -3,7 +3,7 @@
 An independent playground for visual experiments on RDD Studio, using **mock data only**. It is a creative
 exploration space: it is **not** a Story implementation and **not** a formal RDD Sandbox stage. It is never part of the
 distribution, imports nothing from Core or any other workspace, and reads no real project data. Its only, read-only use of
-Studio is the Markdown viewer and the terminal emulator in the World layout (see Rules).
+Studio is the Markdown viewer and the terminal emulator in the World layout and, since Story v2/007, **the visual foundation of the Studio page** (`apps/studio/src/page/world/`), which every experiment draws with (see Rules).
 
 Nothing about the visual direction is decided here: composition, orientation, typography, rendering technology, object
 geometry and interaction model are all open. The playground only provides a place to try things.
@@ -217,10 +217,10 @@ lists every experiment, Mock data included.
   - **City-to-city travel** (`track.ts`, `index.tsx`). There is one scroll axis along the arc: Ongoing's root level, then open country, then Fundamental's. The country between them is
     longer than TWO halves of the visible arc, so the two cities are never on screen together, not even mid-journey (unit-tested for many viewports and geometries; measured per frame in
     the browser). At the end of a city, a deliberate push carries the carousel the whole way in one long, heavy movement (slow to leave, fast through the open country with trees going
-    by, a long glide in; default 1.9 s, adjustable), arriving at Fundamental's sign, or back at Ongoing's last item. Same 2D scrolling direction as everywhere; no horizon flip, no
+    by, a long glide in; default 200 ms, adjustable), arriving at Fundamental's sign, or back at Ongoing's last item. Same 2D scrolling direction as everywhere; no horizon flip, no
     second planet, no crossfade. It happens only at a city's **root level**, never in nested directories. The guard against accidents: a push beyond an edge counts only if it belongs to a gesture that
     began after the carousel had settled there (the inertia tail of the swipe that carried it to the end is ignored, as is the tail of the swipe that started a journey); it must add up to
-    a threshold (default 300 px of wheel or drag, adjustable); the edge stretches like rubber while pushed and springs back if it does not cross; after a journey the same swipe cannot scroll
+    a threshold (default 50 px of wheel or drag, adjustable); the edge stretches like rubber while pushed and springs back if it does not cross; after a journey the same swipe cannot scroll
     the new city; a held key never counts, a second press does; there is nothing beyond the first and last city (only a short stretch).
   - **Nested directories** use the existing flip, unchanged, in both cities; the breadcrumb's first chip is the city.
   - **The terminal is a cloud** (`cloud/`). The dashed placeholder cloud in the sky swells, point by point, into a large organic cloud and closes back into the placeholder. There is
@@ -257,6 +257,7 @@ Inside an experiment the window belongs entirely to it (no frame or toolbar). Go
 - **All experimental code stays inside `apps/sandbox`.** Production Studio, Core, the methodology, Story artifacts and
   Fundamental knowledge are not touched by experiments.
 - **Mock data only.** Never read a real project from here.
+- **The visual foundation is Studio's, not the Sandbox's (Story v2/007).** The reusable drawing and behavior (the planet and sky, the palettes and seasons, every object and its states, navigation, the windows, the cloud, the scheduler) live in `apps/studio/src/page/world/` and are imported through ONE bridge, `src/world.ts`; no experiment imports it any other way, and nothing in production ever imports the Sandbox (a guard). The Sandbox keeps what is experiment-only: the mock tree and lifecycle data (`cities.ts`, `stages.ts`), the mock classification and its adapter (`symbols.ts`, `symbolMap.ts`, `symbolShapes.tsx`, which turn an entry and its mock state into a `WorldObject`), the tuning panels, the time-of-day slider, the mock document and shell, the "simulate a scene failure" control, and the historical concepts and skins. Change how a shared object, window or movement looks or behaves in the foundation (that is a visual decision, the Product Owner's), not here.
 - **Two read-only exceptions: the Markdown viewer and the terminal emulator.** To judge production components inside the visual
   world, the World layout imports server-independent pieces of Studio, each through ONE bridge file:
   `src/experiments/03-world-layout/documents/studioViewer.ts` (Story v2/005: `renderModel`, `Preview`, `SourceEditor`, and the viewer's

@@ -55,6 +55,9 @@ type Pending =
 
 const EMPTY: WorkspaceModel = { phase: "none", path: undefined, refusal: undefined, session: undefined, mode: "preview", anchor: undefined, anchorMissing: false, position: undefined, stayed: undefined, linkNote: undefined };
 
+/** What the page says when it stays on a document because the unsaved text could not be saved (opening another one, or closing the window). */
+export const STAY_UNSAVED = "Your unsaved text could not be saved, so this document stays open. Resolve its status first, or copy your text.";
+
 export class DocumentController {
   #model: WorkspaceModel = EMPTY;
   #session: DocumentSession | undefined;
@@ -111,7 +114,7 @@ export class DocumentController {
     if (current !== undefined && current.path !== location.path) {
       const free = await current.flush();
       if (!free) {
-        return this.#set({ stayed: "Your unsaved text could not be saved, so this document stays open. Resolve its status first, or copy your text." });
+        return this.#set({ stayed: STAY_UNSAVED });
       }
     }
     this.#discard();
@@ -128,6 +131,22 @@ export class DocumentController {
     this.#session?.dispose();
     this.#session = undefined;
     for (const [id, pending] of this.#pending) if (pending.kind !== "open") this.#pending.delete(id);
+  }
+
+  /**
+   * The close control of the document window (Story v2/007, FR-013): the pending edits are saved first, exactly as when another document is opened. If that cannot be done
+   * (a failure, a conflict, Studio stopped) the window stays open and says why; nothing typed is lost. Returns whether the window closed. `close()` stays for the
+   * history case it serves (a back or forward step that holds no document).
+   */
+  async requestClose(): Promise<boolean> {
+    const current = this.#session;
+    if (current !== undefined && !(await current.flush())) {
+      this.#set({ stayed: STAY_UNSAVED });
+      return false;
+    }
+    this.close();
+    this.deps.navigation.leave();
+    return true;
   }
 
   close(): void {

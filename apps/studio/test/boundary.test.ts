@@ -59,7 +59,8 @@ describe("Studio server boundary (guard)", () => {
   it("keeps the page free of service workers, dynamic code, absolute URLs, browser storage and Sandbox, and has it contact only its own instance", () => {
     const page = sourcesIn(path.join("src", "page"));
     // Story v2/005 added the document workspace's modules (`documents/`); Story v2/004 had sixteen files.
-    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "Preview.tsx", "TerminalArea.tsx", "ThemeControl.tsx", "browser-address.ts", "capability-store.ts", "components.tsx", "connection.ts", "controller.ts", "controller.ts", "diff.ts", "editor-config.ts", "flow.ts", "highlight.ts", "links.ts", "links.ts", "main.tsx", "markdown.ts", "navigation.ts", "observation.ts", "palette.ts", "paths.ts", "position.ts", "protocol.ts", "protocol.ts", "session.ts", "slug.ts", "source-editor.tsx", "style-sheets.ts", "terminals.ts", "theme.ts", "tree.tsx", "xterm-view.tsx"]);
+    // Story v2/007 added the visual foundation (`world/`): its file names join this list (assertion change register: an added list of names, nothing removed or relaxed).
+    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "BackRoad.tsx", "Breadcrumbs.tsx", "Cloud.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "FloatingWindow.tsx", "Preview.tsx", "Scene.tsx", "SeasonSwitch.tsx", "TerminalArea.tsx", "ThemeControl.tsx", "TitleBar.tsx", "WorldBoundary.tsx", "WorldLayout.tsx", "actions.tsx", "animator.ts", "billboard.tsx", "box.ts", "browser-address.ts", "building.tsx", "capability-store.ts", "cargo.tsx", "catalog.tsx", "celestial.tsx", "chromeTokens.ts", "cloudShape.ts", "components.tsx", "connection.ts", "controller.ts", "controller.ts", "defaults.ts", "diff.ts", "documents.tsx", "editor-config.ts", "env.tsx", "environment.tsx", "extras.ts", "factory.tsx", "flow.ts", "geometry.ts", "headquarters.tsx", "highlight.ts", "index.ts", "index.ts", "kit.tsx", "label.tsx", "labels.ts", "lights.ts", "links.ts", "links.ts", "main.tsx", "markdown.ts", "materials.ts", "mix.ts", "navigation.ts", "observation.ts", "palette.ts", "palette.ts", "paths.ts", "position.ts", "protocol.ts", "protocol.ts", "records.tsx", "rocket.tsx", "satellite.tsx", "season.ts", "session.ts", "sign.tsx", "site.tsx", "skin.ts", "sky.ts", "sky.tsx", "slug.ts", "source-editor.tsx", "states.ts", "style-sheets.ts", "terminals.ts", "terrain.tsx", "text.ts", "theme.ts", "tokens.ts", "tower.tsx", "track.ts", "transition.ts", "tree.tsx", "useCloud.ts", "useNavigation.ts", "useResolvedTheme.ts", "useSeason.ts", "window.ts", "workshop.tsx", "xterm-view.tsx"]);
     for (const { file, code, name } of page) {
       expect(code, file).not.toMatch(/serviceWorker/);
       expect(code, file).not.toMatch(/\beval\s*\(|\bnew\s+Function\b/);
@@ -454,5 +455,121 @@ describe("Studio page documents boundary (guard, Story v2/005, plan §2.3, E-1, 
     for (const { file, code } of documents()) {
       expect(code, file).not.toMatch(/doc-list|doc-search|doc-tree|doc-browse|<input[^>]*type="(text|search|file)"/);
     }
+  });
+});
+
+// ---- Story v2/007 (plan §7.3 VC-01, VC-02, VC-05): the visual foundation's boundaries ---------------------------------------------------------------------------
+
+/** What the foundation may import: React and its own files, nothing else. */
+const foundationImportViolations = (code: string): string[] => importsOf(code).filter((module) => !(module === "react" || module.startsWith("./") || module.startsWith("../")));
+/** The reserved RDD names and path patterns the foundation must not contain (it draws what it is given and recognizes nothing). */
+const RESERVED_NAMES = /ISSUES\.md|RELEASE-BLOCKERS\.md|\b0\d[a-z]?-[a-z-]+\.md|implementation-log|sandbox-notes|"stories"|"fixes"|show-runners|@ongoing|@action|@sign|\^v\\d/;
+/** What the foundation must not use: files, processes, network, storage, location, timers outside the animator, an HTML string, an inline style. */
+const FOUNDATION_FORBIDDEN = /\bfetch\s*\(|\bWebSocket\b|XMLHttpRequest|\blocalStorage\b|\bsessionStorage\b|\bindexedDB\b|document\.cookie|(?:globalThis|window|document)\s*\.\s*location|\blocation\s*\.\s*(?:href|hash|assign|replace|reload)|innerHTML|outerHTML|insertAdjacentHTML|dangerouslySetInnerHTML|document\.write|\beval\s*\(|new\s+Function\b|<style|setAttribute\(\s*["']style|cssText|insertRule/;
+const SCHEDULING = /\b(requestAnimationFrame|setTimeout|setInterval)\b/;
+/** True when a relative import, resolved against the importing file's directory, lands outside `src/page/world/` (the foundation imports only its own files). */
+const escapesFoundation = (fileDir: string, module: string): boolean => {
+  if (!module.startsWith(".")) return false;
+  return path.relative(path.join(packageRoot, "src", "page", "world"), path.resolve(fileDir, module)).startsWith("..");
+};
+/** The Sandbox as production code must never name it: a dependency, a path or an import specifier. */
+const namesSandbox = (text: string): boolean => /@rdd-toolkit\/sandbox|apps\/sandbox|["'`][^"'`\n]*\/sandbox(\/|["'`])/i.test(text);
+
+describe("Studio page world boundary (guard, Story v2/007)", () => {
+  const world = (): Source[] => sourcesIn(path.join("src", "page", "world"));
+
+  it("finds the foundation's sources", () => {
+    expect(world().map(({ name }) => name)).toEqual(expect.arrayContaining(["index.ts", "catalog.tsx", "useNavigation.ts", "animator.ts", "Scene.tsx", "Cloud.tsx", "geometry.ts"]));
+  });
+
+  it("imports only React and its own files, and reads no project, server, storage, network or location (VC-01, FR-003)", () => {
+    for (const { file, code } of world()) {
+      expect(foundationImportViolations(code), file).toEqual([]);
+      for (const module of importsOf(code)) {
+        expect(module, `${file} imports ${module}`).not.toMatch(/sandbox|\/server\/|documents\/|terminal\//i);
+        expect(escapesFoundation(path.dirname(path.join(packageRoot, file)), module), `${file} imports ${module}, which resolves outside the foundation`).toBe(false);
+      }
+      expect(code, file).not.toMatch(FOUNDATION_FORBIDDEN);
+      expect(code, file).not.toMatch(/node:|process\.|import\.meta/);
+    }
+  });
+
+  it("contains no reserved RDD name or path pattern: the consumer recognizes entries, the foundation draws what it is given (VC-01, BR-4)", () => {
+    for (const { file, code } of world()) expect(code, file).not.toMatch(RESERVED_NAMES);
+  });
+
+  it("calls requestAnimationFrame, setTimeout and setInterval only in the one scheduler (VC-07, plan PI-1)", () => {
+    for (const { file, code, name } of world()) {
+      if (name === "animator.ts") continue;
+      expect(code, file).not.toMatch(SCHEDULING);
+    }
+    const animator = world().find(({ name }) => name === "animator.ts")?.code ?? "";
+    expect(animator).toMatch(SCHEDULING);
+  });
+
+  it("writes no inline style element or markup-text style anywhere in the page's sources (VC-05, FR-022)", () => {
+    for (const { file, code, name } of sourcesIn(path.join("src", "page"))) {
+      if (name === "style-sheets.ts") continue; // the one adapter that the build's asserted transforms point to (Stories v2/004 and v2/005)
+      expect(code, file).not.toMatch(/<style|setAttribute\(\s*["']style|cssText|insertRule/);
+    }
+  });
+
+  it("is not imported by anything but the page and the Sandbox's one bridge, and no production source, manifest or configuration names the Sandbox (VC-02, FR-004)", () => {
+    const root = path.resolve(packageRoot, "..", "..");
+    const production: string[] = [];
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (entry.name === "node_modules" || entry.name === "dist" || entry.name.startsWith(".")) continue;
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) { if (!["test", "tests", "fixtures"].includes(entry.name)) walk(full); } else if (/\.(tsx?|mjs|cjs|json)$/.test(entry.name)) production.push(full);
+      }
+    };
+    for (const dir of ["apps/studio", "apps/cli", ...readdirSync(path.join(root, "packages")).map((name) => `packages/${name}`), ...readdirSync(path.join(root, "tools")).map((name) => `tools/${name}`)]) {
+      try { walk(path.join(root, dir)); } catch { /* a workspace that is not there */ }
+    }
+    for (const file of ["package.json", "tsconfig.base.json", "turbo.json"]) production.push(path.join(root, file));
+    expect(production.length).toBeGreaterThan(50);
+    for (const file of production) {
+      // The distribution's exclusion rule (a segment that is never packed) is the opposite of a dependency and is the one legitimate name.
+      if (file.endsWith(path.join("tools", "distribution", "contract", "exclusions.json"))) continue;
+      const text = readFileSync(file, "utf8");
+      if (/\.json$/.test(file) && !/package\.json$|tsconfig/.test(file)) continue; // data files (inventories, evidence) are not manifests
+      expect(namesSandbox(text), path.relative(root, file)).toBe(false);
+    }
+    // the Sandbox reaches the foundation through its one bridge only
+    const sandbox = path.join(root, "apps", "sandbox", "src");
+    const bridge = path.join(sandbox, "world.ts");
+    expect(readFileSync(bridge, "utf8")).toMatch(/export \* from "\.\.\/\.\.\/studio\/src\/page\/world\/index\.js"/);
+    const direct: string[] = [];
+    const scan = (dir: string): void => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) scan(full);
+        else if (/\.tsx?$/.test(entry.name) && full !== bridge && importsOf(readFileSync(full, "utf8")).some((module) => /page\/world\//.test(module))) direct.push(path.relative(root, full));
+      }
+    };
+    scan(sandbox);
+    expect(direct).toEqual([]);
+  });
+
+  it("applies each rule to a planted sample, so a forbidden construct would be caught (plan PI-3)", () => {
+    expect(foundationImportViolations('import { x } from "../server/channel.js"; import fs from "node:fs";')).toEqual(["node:fs"]);
+    expect(foundationImportViolations('import { createElement } from "react"; import { a } from "./kit.js";')).toEqual([]);
+    const cloudDir = path.join(packageRoot, "src", "page", "world", "chrome", "cloud");
+    expect(escapesFoundation(cloudDir, "../../look/skin.js")).toBe(false); // between the foundation's own folders
+    expect(escapesFoundation(cloudDir, "./cloudShape.js")).toBe(false);
+    expect(escapesFoundation(cloudDir, "../../../terminal/xterm-view.js")).toBe(true); // out of the foundation, into the page
+    expect(escapesFoundation(cloudDir, "../../../../server/run.js")).toBe(true);
+    expect(escapesFoundation(cloudDir, "react")).toBe(false);
+    expect(RESERVED_NAMES.test('const name = "ISSUES.md";')).toBe(true);
+    expect(RESERVED_NAMES.test('const doc = "01-spec.md";')).toBe(true);
+    expect(RESERVED_NAMES.test('const kind = "construction-site";')).toBe(false);
+    for (const sample of ["fetch('/x')", "new WebSocket(a)", "localStorage.x", "el.innerHTML = a", "<style>{css}</style>", "el.setAttribute('style', a)", "sheet.insertRule(a)", "location.hash", "globalThis.location"]) expect(FOUNDATION_FORBIDDEN.test(sample), sample).toBe(true);
+    expect(FOUNDATION_FORBIDDEN.test('aria-current={current ? "location" : undefined}')).toBe(false); // the word as a label is not the browser's location
+    expect(SCHEDULING.test("window.setTimeout(f, 1)")).toBe(true);
+    expect(namesSandbox('import { x } from "../../sandbox/src/a.js"')).toBe(true);
+    expect(namesSandbox('"dependencies": { "@rdd-toolkit/sandbox": "*" }')).toBe(true);
+    expect(namesSandbox("include: apps/sandbox/src")).toBe(true);
+    expect(namesSandbox('import { x } from "./page/world/index.js"')).toBe(false);
   });
 });

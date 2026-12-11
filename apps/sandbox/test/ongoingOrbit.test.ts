@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ongoingNodeAt, ongoingRoot } from "../src/experiments/03-world-layout/ongoing/data.js";
 import { RHO_NEAR, carousel, isScrollable, defaultOngoingParams, layoutLevel, radialOf, reach, restingGeo, restingPlanetFor, scaleAt, surfacePoint, trackAt, railPoint, visibleReach, aboveHorizon, behindHorizon } from "../src/experiments/03-world-layout/ongoing/orbit.js";
-import { MIN_BUILDING, buildingLength, defaultParams, place } from "../src/experiments/03-world-layout/geometry.js";
+import { MIN_BUILDING, buildingLength, defaultParams, place } from "../src/world.js";
 import { rootFolder } from "../src/experiments/03-world-layout/folders.js";
 import { rollState } from "../src/experiments/03-world-layout/ongoing/roll.js";
 import { entriesOfRoot } from "./ongoingHelpers.js";

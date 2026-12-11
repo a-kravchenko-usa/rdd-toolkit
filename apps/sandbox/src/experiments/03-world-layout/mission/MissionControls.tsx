@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { phaseOf } from "../sky.js";
+import { phaseOf } from "../../../world.js";
 import { defaultLayout, moduleRoom, type MissionLayout, type Regions } from "./layout.js";
 
 // The experimentation controls: the proportions of the three regions and the size and spacing of the ribbon's modules, plus the theme and

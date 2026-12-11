@@ -3,14 +3,15 @@
 // centre by angle. Because both ends are the same kind of curve, the cloud really turns into the window's outline: the scallops flatten
 // into the edges and the corners round out, while the shape travels and grows from the cloud's box to the window's.
 
-export interface Box { x: number; y: number; w: number; h: number }
+import { clamp01, easeInOut, stages, type Box } from "../../../world.js";
+
+// The box and the stages of the transformation are the visual foundation's (one copy); this historical file keeps only the old cloud-to-window morph.
+export { clamp01, easeInOut, stages, type Box };
 
 const POINTS = 160;
 const BUMPS = 7;
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
-export const clamp01 = (t: number): number => Math.min(1, Math.max(0, t));
-export const easeInOut = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 /** Radius of the cloud at angle `theta`: an ellipse of half-sizes (a, b), scalloped by a ring of rounded bumps. */
 function cloudRadius(theta: number, a: number, b: number): number {
@@ -37,13 +38,4 @@ export function morphPath(from: Box, to: Box, e: number): string {
     d += `${i === 0 ? "M" : "L"}${(cx + r * Math.cos(theta)).toFixed(1)} ${(cy + r * Math.sin(theta)).toFixed(1)}`;
   }
   return `${d}Z`;
-}
-
-/**
- * How far along the transformation is, from the single progress `p` (0 = placeholder cloud, 1 = window): the fill comes in first, and the
- * shape starts moving a little after it has begun. Played backwards it is the window collapsing into the cloud, then emptying.
- */
-export function stages(p: number): { fill: number; e: number } {
-  const smooth = (t: number): number => t * t * (3 - 2 * t);
-  return { fill: smooth(clamp01(p / 0.3)), e: easeInOut(clamp01((p - 0.15) / 0.85)) };
 }

@@ -1,8 +1,4 @@
-import type { Placed } from "../../geometry.js";
-import { fitLabel, MIN_LABEL_ROOM } from "../../labelFit.js";
-import type { SceneContext } from "../../skin.js";
-import { readable } from "../shared/mix.js";
-import { measureText } from "../shared/text.js";
+import { MIN_LABEL_ROOM, fitLabel, measureText, readable, type Placed, type SceneContext } from "../../../../world.js";
 import { fonts, paletteOf } from "./palette.js";
 import { doorStart } from "./structures.js";
 

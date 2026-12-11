@@ -143,3 +143,54 @@ describe("the end of the instance (FR-019, FR-043)", () => {
 });
 
 void (undefined as unknown as DocLocation);
+
+describe("closing the document window (Story v2/007, VC-17; FR-013)", () => {
+  it("closes at once when nothing is unsaved, and leaves no document in the address", async () => {
+    const c = make();
+    await c.controller.open({ path: "knowledge/a.md" }, { push: true });
+    c.controller.receiveFrame(content(c.idOf(), "one"));
+    expect(await c.controller.requestClose()).toBe(true);
+    expect(c.binaries).toHaveLength(0);
+    expect(c.controller.model.phase).toBe("none");
+    expect(c.history.at(-1)).toMatchObject({ kind: "replace", state: null, hash: "" });
+  });
+
+  it("saves the pending edits first and closes only after the save was answered", async () => {
+    const c = make();
+    await c.controller.open({ path: "knowledge/a.md" }, { push: true });
+    c.controller.receiveFrame(content(c.idOf(), "one"));
+    c.controller.edit("one!");
+    const closing = c.controller.requestClose();
+    expect(c.binaries).toHaveLength(1);
+    expect(c.controller.model.phase).toBe("open");
+    c.controller.receiveReply({ type: "doc-saved", id: c.savedId(), version: V(2) });
+    expect(await closing).toBe(true);
+    expect(c.controller.model.phase).toBe("none");
+  });
+
+  it("when the save is impossible (a conflict) the window STAYS, keeps the text, says why, and the address still holds the document", async () => {
+    const c = make();
+    await c.controller.open({ path: "knowledge/a.md" }, { push: true });
+    c.controller.receiveFrame(content(c.idOf(), "one"));
+    c.controller.edit("one!");
+    const closing = c.controller.requestClose();
+    c.controller.receiveFrame(serverFrame(3, { id: c.savedId(), version: V(9) }, new TextEncoder().encode("agent")));
+    expect(await closing).toBe(false);
+    expect(c.controller.model.phase).toBe("open");
+    expect(c.controller.model.stayed).toMatch(/could not be saved/);
+    expect(c.controller.model.session?.text).toBe("one!");
+    expect(c.controller.model.session?.status).toEqual({ kind: "conflict" });
+    expect(c.controller.blocksLeaving).toBe(true);
+    expect(c.history.at(-1)).toMatchObject({ kind: "push", hash: "#doc=knowledge%2Fa.md" });
+  });
+
+  it("leaves close() as it was for the history case: it discards without saving", async () => {
+    const c = make();
+    await c.controller.open({ path: "knowledge/a.md" }, { push: true });
+    c.controller.receiveFrame(content(c.idOf(), "one"));
+    c.controller.edit("one!");
+    c.controller.close();
+    expect(c.controller.model.phase).toBe("none");
+    expect(c.binaries).toHaveLength(0);
+  });
+});

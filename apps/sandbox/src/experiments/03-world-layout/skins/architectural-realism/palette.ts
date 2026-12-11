@@ -1,5 +1,4 @@
-import type { ChromeStyle, DocumentStyle, Theme } from "../../skin.js";
-import { makePaletteOf } from "../shared/mix.js";
+import { makePaletteOf, type ChromeStyle, type DocumentStyle, type Theme } from "../../../../world.js";
 
 // Architectural realism palettes (art direction #5): a believable glass-and-concrete world. Day: bright sky, sunlit reflective glass,
 // pale concrete. Night: a deep blue sky with a warm dusk glow at the horizon, dark glass, and warm interiors that light up on selection.

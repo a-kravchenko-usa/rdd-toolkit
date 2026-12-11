@@ -1,8 +1,6 @@
-import { useMemo, type CSSProperties } from "react";
+import { useMemo } from "react";
 import { Preview, SourceEditor, renderModel, studioViewerCss, type LinkView } from "./documents/studioViewer.js";
-import type { DocumentStyle } from "./skin.js";
-import { FloatingWindow } from "./windows/FloatingWindow.js";
-import type { Limits, Rect, View } from "./windows/rect.js";
+import { FloatingWindow, TitleBar, documentVars, type DocumentStyle, type Limits, type Rect, type View } from "../../world.js";
 
 // The floating document window. Structure owns what it does; the skin's DocumentStyle owns how its frame looks.
 //
@@ -52,26 +50,10 @@ export const documentCss = (): string => `
 .dw-doc .cm-editor { max-height: none; background: var(--code-background); }
 .dw-doc .source-editor { border-radius: 0.5rem; overflow: hidden; }
 @keyframes dw-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
-.dw-control { transition: background 0.15s ease; }
-.dw-control:hover { background: var(--dw-control-hover) !important; }
 `;
 
-/** The CSS variables the production viewer's styles read, taken from a skin's document tokens. */
-export const documentVars = (style: DocumentStyle): CSSProperties => ({
-    "--muted": style.muted,
-    "--accent": style.accent,
-    "--code-background": style.codeBackground,
-    "--tok-keyword": style.token.keyword,
-    "--tok-string": style.token.string,
-    "--tok-number": style.token.number,
-    "--tok-comment": style.token.comment,
-    "--tok-meta": style.token.meta,
-    "--tok-heading": style.token.heading,
-    "--tok-link": style.token.link,
-    "--tok-inserted": style.token.inserted,
-    "--tok-deleted": style.token.deleted,
-    "--dw-control-hover": style.controlHover,
-  } as CSSProperties);
+// The CSS variables the production viewer's styles read, taken from a skin's document tokens, are the foundation's (`documentVars`).
+export { documentVars };
 
 export function DocumentWindow({ style, fileId, name, text, edited, mode, rect, onRect, view, limits, scheme, z, onRaise, onMode, onText, onClose }: Props) {
   const model = useMemo(() => renderModel(text), [text]);
@@ -84,7 +66,7 @@ export function DocumentWindow({ style, fileId, name, text, edited, mode, rect, 
     return (
       <button
         type="button"
-        className="dw-control"
+        className="w-control"
         aria-pressed={active}
         onClick={() => onMode(value)}
         style={{ font: "inherit", fontWeight: 600, fontSize: 12, height: 24, padding: "0 10px", border: `1px solid ${style.frameBorder}`, borderRadius: 12, cursor: "pointer", background: active ? style.activeControlBackground : style.controlBackground, color: active ? style.activeControlText : style.controlText }}
@@ -98,22 +80,14 @@ export function DocumentWindow({ style, fileId, name, text, edited, mode, rect, 
     <FloatingWindow rect={rect} onRect={onRect} view={view} limits={limits} z={z} onRaise={onRaise} frame={style} scheme={scheme} className="dw-window" label={`Document: ${name}`}>
       <div style={{ ...vars, display: "flex", flexDirection: "column", flex: 1, minHeight: 0, animation: "dw-in 220ms ease-out" }}>
       <style>{documentCss()}</style>
-      <header style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px 8px 14px", background: style.titleBackground, color: style.titleText, font: `600 14px/1.2 ${style.titleFont}`, flex: "none" }}>
-        <span aria-hidden style={{ opacity: 0.6 }}>▤</span>
-        <span title={name} style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}{edited ? " ·  edited" : ""}</span>
-        {toggle("preview", "Preview")}
-        {toggle("source", "Source")}
-        <button
-          type="button"
-          className="dw-control"
-          aria-label="Close document"
-          title="Close"
-          onClick={onClose}
-          style={{ font: "inherit", fontSize: 16, lineHeight: 1, width: 26, height: 26, border: `1px solid ${style.frameBorder}`, borderRadius: 13, cursor: "pointer", background: style.controlBackground, color: style.controlText }}
-        >
-          ×
-        </button>
-      </header>
+      <TitleBar
+        style={style}
+        title={name}
+        suffix={edited ? " ·  edited" : undefined}
+        closeLabel="Close document"
+        onClose={onClose}
+        controls={<>{toggle("preview", "Preview")}{toggle("source", "Source")}</>}
+      />
       {/* key = file: opening another document replaces the content and starts again at the top */}
       <div key={fileId} className="dw-doc" style={{ flex: 1, minHeight: 0, overflow: "auto", padding: "14px 20px 22px", background: style.bodyBackground, color: style.bodyText, font: `15px/1.5 ${style.bodyFont}`, overscrollBehavior: "contain" }}>
         {mode === "preview" ? (

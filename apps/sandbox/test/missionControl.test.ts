@@ -4,8 +4,8 @@ import { MIN_CENTER, MIN_RIBBON, MIN_WINDOW, defaultLayout, moduleHeightIn, modu
 import { isStoryDirectory, modulesOf, stageSummary, storyStages } from "../src/experiments/03-world-layout/mission/modules.js";
 import { panoramaSky } from "../src/experiments/03-world-layout/mission/panoramaSky.js";
 import { closeDoc, closeTerminal, emptyWorkspace, isEmptyWorkspace, isSplit, openDoc, openTerminal, setMode, setRatio, swapSides, toggleTerminal } from "../src/experiments/03-world-layout/mission/workspaceState.js";
-import { planetOf, defaultParams } from "../src/experiments/03-world-layout/geometry.js";
-import { skyAt } from "../src/experiments/03-world-layout/sky.js";
+import { planetOf, defaultParams } from "../src/world.js";
+import { skyAt } from "../src/world.js";
 
 const view = { width: 1440, height: 900 };
 const stories = ongoingNodeAt(["stories"])!;

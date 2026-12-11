@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
-import type { Placed } from "./geometry.js";
-import type { SceneContext, WorldSkin } from "./skin.js";
-import { celestial } from "./skins/shared/celestial.js";
+import { celestial, type Placed, type SceneContext, type WorldSkin } from "../../world.js";
 
 // The structural renderer: owns the LAYER ORDER and the hit areas, and delegates every drawing to the skin.
 //

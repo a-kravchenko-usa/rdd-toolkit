@@ -1,7 +1,5 @@
 import { useRef, type CSSProperties } from "react";
-import type { DocumentStyle, TerminalStyle } from "../skin.js";
-import { FloatingWindow } from "../windows/FloatingWindow.js";
-import type { Limits, Rect, View } from "../windows/rect.js";
+import { FloatingWindow, type DocumentStyle, type Limits, type Rect, type TerminalStyle, type View } from "../../../world.js";
 import type { ShellEnv } from "./mockShell.js";
 import { MockTerminal } from "./MockTerminal.js";
 import { FOCUS_ESCAPE_HELP } from "./studioTerminal.js";

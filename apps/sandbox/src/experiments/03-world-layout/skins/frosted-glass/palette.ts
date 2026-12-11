@@ -1,5 +1,4 @@
-import type { ChromeStyle, DocumentStyle, Theme } from "../../skin.js";
-import { makePaletteOf } from "../shared/mix.js";
+import { makePaletteOf, type ChromeStyle, type DocumentStyle, type Theme } from "../../../../world.js";
 
 // Frosted glass palettes (art direction #9): panes of frosted glass over a soft aurora. Light is the sample's pastel day. Dark keeps the
 // same translucent panes and rounded shapes over a deep violet aurora, where the pane edges catch light and the windows glow.

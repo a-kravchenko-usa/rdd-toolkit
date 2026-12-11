@@ -2,15 +2,14 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 import { NEW_VERSION_ID, actionNotice, cities, isActionId, levelEntries, nodeIn, roleOf, type CityId } from "../src/experiments/04-two-cities/cities.js";
-import { planOf, siteDims } from "../src/experiments/04-two-cities/architecture/site.js";
-import { foreshortening, kitOf } from "../src/experiments/04-two-cities/architecture/kit.js";
-import { lampsOf } from "../src/experiments/04-two-cities/architecture/documents.js";
+import { planOf, siteDims } from "../src/world.js";
+import { lampsOf } from "../src/world.js";
 import { STAGES, STAGE_STATUSES, acceptanceOf, blockerStateOf, completedFloors, isFinished, openIssuesOf, storyStagesOf, taskSlicesOf, versionOfHub, versionStateOf } from "../src/experiments/04-two-cities/stages.js";
 import { renderSymbol } from "../src/experiments/04-two-cities/symbolShapes.js";
 import { classifyWorldEntry } from "../src/experiments/04-two-cities/symbols.js";
-import { defaultParams, planetOf, type Placed } from "../src/experiments/03-world-layout/geometry.js";
-import type { SceneContext } from "../src/experiments/03-world-layout/skin.js";
-import { pastelIsometric } from "../src/experiments/03-world-layout/skins/pastel-isometric/index.js";
+import { defaultParams, planetOf, type Placed } from "../src/world.js";
+import type { SceneContext } from "../src/world.js";
+import { pastelIsometric } from "../src/world.js";
 
 // The architectural collection: the mock lifecycle data, the floors a Story's building is built from, and the geometry kit under it all.
 
@@ -175,33 +174,6 @@ describe("the control console", () => {
     const out = html(renderSymbol({ kind: "story-hub", reserved: true }, b, ctx(), pastelIsometric, 0.85));
     expect((out.match(/data-lamp="/g) ?? []).length).toBe(6);
     expect(out).toContain('data-lamp="2" data-state="unused"');
-  });
-});
-
-describe("the geometry kit", () => {
-  it("reveals the faces the world's fixed extrusion points at, like the generic building", () => {
-    const k = kitOf(placed({ angle: 0 }), 1);
-    expect(k.dx).toBeGreaterThan(0); // the roof shows
-    expect(k.dy).toBeLessThan(0); // the lit flank shows
-    const tilted = kitOf(placed({ angle: -1.2 }), 1);
-    expect(tilted.dy).toBeGreaterThan(0); // turned far enough, the far flank shows instead
-  });
-
-  it("foreshortens an object's height with the planet's turn, and never below a sliver", () => {
-    const p = placed({ base: { x: planet.cx + planet.r, y: planet.cy } });
-    expect(foreshortening(p, ctx())).toBeCloseTo(1);
-    const turned = placed({ base: { x: planet.cx + planet.r * 0.3, y: planet.cy } });
-    expect(foreshortening(turned, ctx())).toBeCloseTo(0.3);
-    expect(foreshortening(placed({ base: { x: planet.cx, y: planet.cy } }), ctx())).toBeGreaterThan(0);
-  });
-
-  it("draws a box with only the faces it reveals, and a prism with one quad per revealed edge", () => {
-    const k = kitOf(placed({ angle: 0 }), 1);
-    const box = html(k.box({ x0: 0, x1: 10, y0: -5, y1: 5, z1: 8, tone: { front: "#111111", top: "#222222", side: "#333333" } }));
-    expect((box.match(/<polygon/g) ?? []).length).toBe(2); // the roof and the lit flank
-    expect(box).toContain("<rect");
-    const tri = html(k.prism([[0, -5], [10, 0], [0, 5]], { z1: 8, tone: { front: "#111111", top: "#222222", side: "#333333" } }));
-    expect((tri.match(/<polygon/g) ?? []).length).toBeGreaterThanOrEqual(2);
   });
 });
 

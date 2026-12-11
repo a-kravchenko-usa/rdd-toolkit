@@ -1,5 +1,5 @@
 import { useEffect, useState, type RefObject } from "react";
-import type { CloudStyle } from "../skin.js";
+import type { CloudStyle } from "../../../world.js";
 import { morphPath, stages, type Box } from "./cloudShape.js";
 
 // The terminal cloud: how a terminal is reached. With no terminal open it is an outlined, dashed placeholder cloud with a subtle plus,

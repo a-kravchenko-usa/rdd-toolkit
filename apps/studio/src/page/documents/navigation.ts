@@ -70,6 +70,11 @@ export class Navigation {
     return { path: state.path, anchor: typeof state.anchor === "string" ? state.anchor : undefined, mode: state.mode === "source" || state.mode === "preview" ? state.mode : undefined, position: typeof state.position === "number" ? state.position : undefined };
   }
 
+  /** The window was closed: the address holds no document any more (a reload must not bring it back). Nothing is pushed: the history entry is replaced. */
+  leave(): void {
+    this.env.replace(null, "");
+  }
+
   /** Reports every back, forward and reload restoration: the location to show, or `undefined` for an entry that holds no document. */
   onPop(callback: (location: DocLocation | undefined) => void): () => void {
     return this.env.onPop(() => callback(this.current()));

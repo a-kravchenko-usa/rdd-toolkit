@@ -1,4 +1,4 @@
-import type { Planet } from "../geometry.js";
+import type { Planet } from "../../../world.js";
 
 // The sphere behind both areas. Fundamental and Ongoing are two REGIONS of one planet, so Ongoing's launch site is placed with real
 // sphere maths: every object is a unit vector from the planet's centre (x right, y down, z toward the viewer) and the camera is a plain

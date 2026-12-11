@@ -282,3 +282,32 @@ Performed by the Product Owner, by hand, on the installed candidate `rdd-toolkit
 | Chrome | Every step, in Google Chrome | **Deferred, not passed**: not performed |
 
 Product Owner decision (2026-12-08): every check not reported above, including Chrome, VoiceOver and theme verification, is deferred to the pre-release stabilization phase and registered as Issue `Q-007` of version v2. **No browser record was entered into the candidate's evidence** (`record-browser` accepts only `passed` or `failed`, and a partial check is neither), so the candidate's `studio-browsers` claim is unsupported and the consistency gate refuses it (see the Story's implementation log). No credential, cookie value or personal path is recorded here.
+
+## Story v2/007, Visual World Foundation: slice 1, scenario SC-003 (the Sandbox draws and behaves as the approved baseline)
+
+Executed **by the Product Owner**, in a browser, on 2026-12-10, against the refactored Sandbox (`apps/sandbox`, running from the repository's working tree on top of baseline commit `c461a4139785352cd799dd37efcf8dd02c27255d`, uncommitted refactor) beside a copy of the baseline (the Sandbox and Studio sources exactly as committed at `c461a41`). The steps and oracle are plan SC-003 (the carousel, hover and lit windows, the planetary turn, the journey between the cities and its guard, a document and the cloud terminal, the four seasons in light and dark, the architecture gallery, and `#/03-world-layout` with its skins).
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-003 | The refactored Sandbox draws and behaves as the approved baseline in every compared view | **Passed** (reported by the Product Owner). The browser and its version were not stated in the report and are not recorded here; no claim is made about any other browser. |
+
+## Story v2/007, Visual World Foundation: slice 2, scenarios SC-001, SC-002, SC-004 and SC-005 (Studio adopts the world)
+
+Executed **by the Product Owner**, in a browser, on 2026-12-10, against the built Studio (`rdd studio` from the repository's build, on a fixture project outside the repository, with the Sandbox for the Sandbox steps of SC-005), on top of baseline commit `c461a4139785352cd799dd37efcf8dd02c27255d` with the uncommitted Story work. The steps and oracles are plan SC-001, SC-002, SC-004 and SC-005; the contrast adjustments of option A (DEP-5) were applied before the run. The Product Owner reported the four scenarios as passed; **the browser and its version were not stated in the report and are not recorded here**, and no claim is made about any other browser.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-001 | Studio opens in the world; read and edit a document; theme and season | **Passed** (reported) |
+| SC-002 | Terminals in the cloud (the notice, opening, tabs, closing a running terminal, collapse and focus) | **Passed** (reported) |
+| SC-004 | Studio stops and reconnects with open windows (unsaved text kept, "Studio has stopped", terminals disabled in words, nothing extra stored) | **Passed** (reported) |
+| SC-005 | Reduced motion, a narrow window and the Sandbox's simulated scene failure | **Passed** (reported) |
+
+## Story v2/007, Visual World Foundation: slice 3, scenario SC-006 (policy, nothing lost, nothing stored)
+
+Executed **by the Product Owner**, in a browser (not stated), on 2026-12-10, against the built Studio on the fixture project (an already running instance, with the browser's console open). The Product Owner reported that **all checked behaviors worked as expected** (the guarded close in a conflict, the console, storage) **except that the document window could not be moved**. The window had never been movable (the baseline's floating window could only be resized; only the terminal cloud could be moved), so the finding was a missing capability, corrected on request by moving a window through its title bar. The Product Owner then **confirmed the corrected movement** (targeted check, 2026-12-10, on a restarted Studio with the correction, browser not stated) and **accepted SC-006, including the movement correction (Dev-h)**.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-006 | No content-security-policy violation in the console; closing a document in a conflict keeps the window open and says why, then closes after resolving; nothing but the terminal capability in browser storage | **Passed** (reported, "all other SC-006 checks passed") |
+| SC-006 (follow-up) | The document window can be moved by its title bar (resizing, limits and editing unchanged) | **Passed** (reported by the Product Owner, who accepted SC-006 including Dev-h) |
+

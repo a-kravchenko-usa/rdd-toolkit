@@ -6,9 +6,9 @@ import { storyStagesOf } from "../src/experiments/04-two-cities/stages.js";
 import { renderSymbol } from "../src/experiments/04-two-cities/symbolShapes.js";
 import { SYMBOL_MAP, symbolOf } from "../src/experiments/04-two-cities/symbolMap.js";
 import { classifyWorldEntry, extensionOf, type SymbolKind } from "../src/experiments/04-two-cities/symbols.js";
-import { defaultParams, planetOf, type Placed } from "../src/experiments/03-world-layout/geometry.js";
-import type { SceneContext, WorldSkin } from "../src/experiments/03-world-layout/skin.js";
-import { pastelIsometric } from "../src/experiments/03-world-layout/skins/pastel-isometric/index.js";
+import { defaultParams, planetOf, type Placed } from "../src/world.js";
+import type { SceneContext, WorldSkin } from "../src/world.js";
+import { pastelIsometric } from "../src/world.js";
 
 // The symbolic layer of the two-cities world: deterministic, total, and additive. Mock data only.
 

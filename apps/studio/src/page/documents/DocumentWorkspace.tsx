@@ -46,6 +46,9 @@ export function statusWords(status: Status): string {
   }
 }
 
+/** What the workspace says when no document is open. */
+export const EMPTY_WORKSPACE_TEXT = "Documents open from the project view: choose a file entry in Knowledge.";
+
 export interface WorkspaceActions {
   readonly onMode: (mode: Mode, position?: number) => void;
   readonly onEdit: (text: string) => void;
@@ -72,7 +75,7 @@ export function DocumentWorkspace(props: { model: WorkspaceModel; actions: Works
   if (model.phase === "none") {
     return (
       <section aria-label="Document" className="workspace">
-        <p className="workspace-empty">Documents open from the project view: choose a file entry in Knowledge.</p>
+        <p className="workspace-empty">{EMPTY_WORKSPACE_TEXT}</p>
       </section>
     );
   }

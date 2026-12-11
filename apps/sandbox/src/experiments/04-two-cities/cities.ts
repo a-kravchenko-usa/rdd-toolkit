@@ -15,7 +15,8 @@ import { versionStateOf } from "./stages.js";
 // a headquarters. The Ongoing tree below is fictional but follows that layout (and a Story's `<NNN-name>.md` hub with its numbered documents). The
 // Stories' stage states and the versions' states are explicit mock data in `stages.ts`; nothing about progress is derived from this tree.
 
-export type CityId = "ongoing" | "fundamental";
+import { levelKey, type CityId } from "../../world.js";
+export type { CityId };
 
 export interface City {
   id: CityId;
@@ -187,4 +188,5 @@ export function levelEntries(city: CityId, path: readonly string[]): readonly Wo
   return hub === undefined ? rest : [hub, ...node.children, ...node.files.filter((file) => file !== hub)];
 }
 
-export const levelKey = (city: CityId, path: readonly string[]): string => `${city}:${path.join("/")}`;
+// The key of a level is the visual foundation's (one copy): `${city}:${path}`.
+export { levelKey };

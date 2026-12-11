@@ -1,4 +1,4 @@
-import type { Body, SkyState } from "../sky.js";
+import type { Body, SkyState } from "../../../world.js";
 
 // The sun and moon for the panoramic window. The world's own time-of-day model (`skyAt`) answers every question about the LIGHT (daylight,
 // twilight, stars, glowing windows) and those answers are used unchanged; only WHERE the sun and moon are is remapped, because the world

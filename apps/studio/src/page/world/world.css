@@ -1,0 +1,44 @@
+/* The visual foundation's static rules (Story v2/007, DEP-1). Every rule that the Sandbox wrote as an inline <style> element lives here, because Studio's
+   content security policy (style-src 'self') forbids inline style elements. Values that depend on the theme or the season arrive as custom properties. */
+
+/* Breadcrumb chips */
+.wl-chip { transition: background .15s ease, transform .15s ease; }
+.wl-chip[data-link="true"]:hover { background: var(--chip-hover) !important; transform: translateY(-1px); }
+.wl-chip[data-link="true"]:active { transform: translateY(0); }
+
+/* The season switch */
+.sw-button { transition: background .15s ease, transform .15s ease; }
+.sw-button:not([aria-pressed="true"]):hover { background: var(--sw-hover) !important; transform: translateY(-1px); }
+.sw-button:focus-visible { outline: 2px solid var(--sw-focus); outline-offset: 2px; }
+
+/* The terminal cloud */
+.ct-body .xterm, .ct-body .xterm-scrollable-element, .ct-body .xterm-screen, .ct-body .xterm-viewport { background-color: transparent !important; }
+.ct-body .xterm .scrollbar .slider { background: var(--ct-bar) !important; opacity: 0.4; border-radius: 3px; }
+.ct-body .xterm { height: 100%; padding: 8px 6px 14px; box-sizing: border-box; }
+.ct-body .xterm .xterm-viewport { background-color: transparent !important; scrollbar-width: thin; scrollbar-color: var(--ct-bar) transparent; }
+.ct-body .xterm .xterm-viewport::-webkit-scrollbar { width: 6px; }
+.ct-body .xterm .xterm-viewport::-webkit-scrollbar-thumb { background: var(--ct-bar); border-radius: 3px; }
+.ct-body .xterm .xterm-rows { color: var(--ct-fg); }
+.ct-body .xterm .xterm-cursor-block { background-color: var(--ct-cursor) !important; color: var(--ct-bg) !important; }
+.ct-body .xterm .xterm-cursor-bar, .ct-body .xterm .xterm-cursor-underline { border-color: var(--ct-cursor) !important; }
+.ct-body .xterm .xterm-selection div { background-color: var(--ct-selection) !important; }
+.ct-close { transition: background .15s ease, transform .15s ease; }
+.ct-close:hover { background: var(--ct-puff-hover) !important; transform: scale(1.08); }
+.ct-close:focus-visible { outline: 2px solid var(--ct-fg); outline-offset: 2px; }
+@keyframes ct-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ct-body { animation: none !important; } }
+
+/* Window controls (the title bar's close and a window's own toggles) */
+.w-control { transition: background 0.15s ease; }
+.w-control:hover { background: var(--w-control-hover) !important; }
+
+/* A window moves by its title bar (the controls in it keep their own meaning) */
+.w-titlebar { cursor: grab; touch-action: none; user-select: none; }
+
+.tc-button:focus-visible { outline: 3px solid var(--tc-plus); outline-offset: 3px; }
+
+/* Reduced motion (FR-010, DEP-2): the lit-window fades, the halo fades and the entrances do not animate. Scripted motion is stilled by the animator, and the
+   declarative ambient animations are not drawn (the objects' calm state). */
+@media (prefers-reduced-motion: reduce) {
+  .w-scene *, .fw, .fw *, .ct-aside, .ct-aside *, .wl-chip, .sw-button, .w-control { transition: none !important; animation: none !important; }
+}

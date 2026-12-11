@@ -1,24 +1,17 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { capitalise } from "./capitalise.js";
 import type { ExperimentMeta } from "../../shell/types.js";
 import { AreaPortal } from "./AreaPortal.js";
-import { Breadcrumbs } from "./Breadcrumbs.js";
+import { Breadcrumbs, clampRect, cloudStyleOf, defaultParams, defaultTransition, easingNames, easings, maxOffset, mixValue, offsetOf, phaseOf, place, placeGaps, planetOf, skyAt, startOffset, terminalStyleOf, useWindowStack, type CloudStyle, type EasingName, type LayoutParams, type Limits, type Rect, type Rotation, type Theme, type TransitionParams, type Turn } from "../../world.js";
 import { DocumentWindow, type DocumentMode } from "./DocumentWindow.js";
 import { sampleText } from "./documents/samples.js";
 import { entriesOf, fileById, nodeAt, pathOf, rootFolder } from "./folders.js";
-import { defaultParams, maxOffset, offsetOf, place, placeGaps, planetOf, startOffset, type LayoutParams, type Rotation } from "./geometry.js";
-import type { CloudStyle, Theme } from "./skin.js";
 import { defaultSkin, skins } from "./skins/index.js";
-import { cloudStyleOf, terminalStyleOf } from "./skins/shared/chromeTokens.js";
-import { mixValue } from "./skins/shared/mix.js";
 import type { Box } from "./terminal/cloudShape.js";
 import type { ShellEnv } from "./terminal/mockShell.js";
-import { phaseOf, skyAt } from "./sky.js";
 import { applyTheme, browserThemeHost } from "./terminal/studioTerminal.js";
 import { TerminalCloud, type CloudPhase } from "./terminal/TerminalCloud.js";
 import { TerminalWindow } from "./terminal/TerminalWindow.js";
-import { clampRect, type Limits, type Rect } from "./windows/rect.js";
-import { useWindowStack } from "./windows/useWindowStack.js";
-import { defaultTransition, easingNames, easings, type EasingName, type Turn, type TransitionParams } from "./transition.js";
 import { WorldScene } from "./WorldScene.js";
 import { ongoingRoot } from "./ongoing/data.js";
 import { launchSite } from "./ongoing/LaunchSite.js";
@@ -499,7 +492,7 @@ export default function WorldLayout() {
 
       <Breadcrumbs
         chrome={skin.chrome[theme]}
-        names={areaShown === "ongoing" ? ["Ongoing 1 — Launch Site", ongoingRoot.name, ...ongoing.shownPath] : [rootFolder.name, ...(turn === null ? path : turn.to)]}
+        names={(areaShown === "ongoing" ? ["Ongoing 1 — Launch Site", ongoingRoot.name, ...ongoing.shownPath] : [rootFolder.name, ...(turn === null ? path : turn.to)]).map(capitalise)}
         disabled={turning || ongoing.turning || rolling}
         onNavigate={(depth) => (areaShown === "ongoing" ? ongoing.go(ongoing.path.slice(0, Math.max(0, depth - 1))) : go(path.slice(0, depth)))}
       />

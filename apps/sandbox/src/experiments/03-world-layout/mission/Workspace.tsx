@@ -1,9 +1,7 @@
 import { useMemo, useRef, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from "react";
 import { documentCss, documentVars } from "../DocumentWindow.js";
 import { Preview, SourceEditor, renderModel, type LinkView } from "../documents/studioViewer.js";
-import type { ChromeStyle, DocumentStyle, Theme } from "../skin.js";
-import type { SkyState } from "../sky.js";
-import { terminalStyleOf } from "../skins/shared/chromeTokens.js";
+import { terminalStyleOf, type ChromeStyle, type DocumentStyle, type SkyState, type Theme } from "../../../world.js";
 import type { ShellEnv } from "../terminal/mockShell.js";
 import { MockTerminal } from "../terminal/MockTerminal.js";
 import { terminalCss } from "../terminal/TerminalWindow.js";

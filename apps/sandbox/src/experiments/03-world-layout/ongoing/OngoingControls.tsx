@@ -1,4 +1,4 @@
-import { easingNames, type EasingName } from "../transition.js";
+import { easingNames, type EasingName } from "../../../world.js";
 import type { OngoingParams } from "./orbit.js";
 
 // The Ongoing sections of the control panel: lightweight sliders for the camera, the orbit, the objects and the radial transition.

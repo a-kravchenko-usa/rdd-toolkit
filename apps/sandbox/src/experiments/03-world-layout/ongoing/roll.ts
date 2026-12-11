@@ -1,4 +1,4 @@
-import type { Planet } from "../geometry.js";
+import type { Planet } from "../../../world.js";
 import { smooth, type OngoingParams } from "./orbit.js";
 import { morphPlanet } from "./planet.js";
 

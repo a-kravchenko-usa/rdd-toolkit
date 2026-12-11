@@ -138,8 +138,5 @@ export function classifyWorldEntry(entry: EntryLike | null | undefined): Classif
   }
 }
 
-/** The text on a generic file marker: its extension, short, or nothing when it has none. */
-export function extensionOf(name: string): string {
-  const dot = name.lastIndexOf(".");
-  return dot <= 0 || dot === name.length - 1 ? "" : name.slice(dot + 1, dot + 5).toLowerCase();
-}
+// The text on a generic file marker (its extension) is drawn by the visual foundation, which owns it.
+export { extensionOf } from "../../world.js";

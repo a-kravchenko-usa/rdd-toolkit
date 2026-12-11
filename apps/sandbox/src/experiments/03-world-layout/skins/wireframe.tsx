@@ -1,7 +1,4 @@
-import { longitudes } from "../geometry.js";
-import { fitLabel, MIN_LABEL_ROOM } from "../labelFit.js";
-import type { ChromeStyle, DocumentStyle, Theme, WorldSkin } from "../skin.js";
-import { makePaletteOf } from "./shared/mix.js";
+import { MIN_LABEL_ROOM, fitLabel, longitudes, makePaletteOf, type ChromeStyle, type DocumentStyle, type Theme, type WorldSkin } from "../../../world.js";
 
 // The neutral structural baseline: grey fills, 1px lines, monospace. Kept as a second implementation of the contract so a real
 // skin can be compared against the bare structure. Selection = a heavier outline (the baseline has no windows). The dark theme is the

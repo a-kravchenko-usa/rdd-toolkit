@@ -1,6 +1,5 @@
 import type { WorldEntry } from "../folders.js";
-import type { Planet, Viewport } from "../geometry.js";
-import { easings, type EasingName } from "../transition.js";
+import { easings, type EasingName, type Planet, type Viewport } from "../../../world.js";
 import { pointAt, regionOf, restingPlanet, rotateY, screenOf, type Region } from "./planet.js";
 
 // Pure maths of the Ongoing launch site. No React, no drawing.

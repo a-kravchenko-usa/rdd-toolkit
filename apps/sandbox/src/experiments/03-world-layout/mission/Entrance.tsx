@@ -1,10 +1,6 @@
 import { useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import type { Planet, Viewport } from "../geometry.js";
-import { extrasOf } from "../ongoing/palette.js";
+import { extrasOf, paletteOf, type Planet, type SkyState, type Theme, type Viewport } from "../../../world.js";
 import { Plate, extrusionOf } from "../ongoing/shapes.js";
-import { paletteOf } from "../skins/pastel-isometric/palette.js";
-import type { Theme } from "../skin.js";
-import type { SkyState } from "../sky.js";
 
 // The entrance to Ongoing 2 — Mission Control: a small hangar standing on Fundamental's visible planetary surface, just below the Ongoing 1
 // pill, with a plate that names it. It is NOT one of the folder buildings: it does not scroll, does not belong to the carousel, and is drawn

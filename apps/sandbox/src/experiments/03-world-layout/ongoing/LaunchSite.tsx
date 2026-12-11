@@ -1,8 +1,5 @@
 import type { ReactNode } from "react";
-import type { Theme } from "../skin.js";
-import { paletteOf } from "../skins/pastel-isometric/palette.js";
-import type { SkyState } from "../sky.js";
-import { extrasOf } from "./palette.js";
+import { extrasOf, paletteOf, type SkyState, type Theme } from "../../../world.js";
 import { padPoint, reach, scaleAt, trackAt, type Geo, type OngoingParams, type OrbitItem, type TrackPoint } from "./orbit.js";
 import { Hangar, Lamp, Plate, Rocket, Tank, Tower, Tree, extrusionOf, hangarPlate, tankPlate, type ObjectLook } from "./shapes.js";
 

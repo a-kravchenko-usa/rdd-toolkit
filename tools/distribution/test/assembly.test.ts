@@ -216,15 +216,15 @@ describe("staging a real candidate (the demo of slice 2)", () => {
   const verify = (bytes: Buffer, sha256: string, overrides: Partial<Contract> = {}) =>
     verifyTarball({ tarball: bytes, expectedSha256: sha256, contract: { ...contract, ...overrides }, source, scanContext: SYNTHETIC_SCAN_CONTEXT });
 
-  it("assembles the 185 declared entries from the current sources and verifies them", async () => {
+  it("assembles the 191 declared entries from the current sources and verifies them", async () => {
     const { candidate, bytes } = await stage();
     expect(candidate.tarballName).toBe("rdd-toolkit-0.0.0.tgz");
-    expect(candidate.files.size).toBe(185);
+    expect(candidate.files.size).toBe(191);
     const report = verify(bytes, candidate.sha256);
     expect(report.steps.filter((step) => step.status === "failed").map((step) => step.findings)).toEqual([]);
     expect(report.ok).toBe(true);
-    expect(report.entryCount).toBe(185);
-    expect(candidate.closure?.runtime).toHaveLength(125);
+    expect(report.entryCount).toBe(191);
+    expect(candidate.closure?.runtime).toHaveLength(131);
     expect(candidate.closure?.verificationAdmitted).toEqual(["dist/index.js"]);
     expect(candidate.closure?.typeOnlyOmitted).toHaveLength(4);
   });

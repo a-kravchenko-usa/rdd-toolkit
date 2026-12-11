@@ -22,7 +22,10 @@ const DESCRIPTION = [
   "or deletes anything.",
   "A modified methodology document or skill is a warning; an edited template is not",
   "reported. Checks that could not be performed are listed as not verified.",
-  "It does not read documents or judge Story status or workflow progress, and a result",
+  "It reads no document, except that for a project whose methodology version defines",
+  "record contracts it also reads the contracted records, for their form only: a",
+  "nonconformance is an informational warning, never an error.",
+  "It does not judge Story status or workflow progress, and a result",
   "without errors does not certify that the project is complete, consistent, current",
   "or ready for development.",
 ].join("\n");

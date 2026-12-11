@@ -106,6 +106,29 @@ describe("methodology package boundary (guard)", () => {
     expect([...code.matchAll(/\bexport\s+(\w+)\s+(\w+)/g)].map((m) => `${m[1]} ${m[2]}`)).toEqual(["const STRUCTURE_RULE_SETS"]);
   });
 
+  it("keeps the record contract sets as pure literal data (no import, function, arrow, template literal or computed value)", () => {
+    const contracts = sources().find((s) => s.file === path.join("src", "records", "contracts.ts"));
+    expect(contracts, "src/records/contracts.ts exists").toBeDefined();
+    const code = contracts?.code ?? "";
+    for (const pattern of [
+      /\bimport\b/,
+      /\brequire\b/,
+      /\bfunction\b/,
+      /=>/,
+      /`/,
+      /\bnew\b/,
+      /\bclass\b/,
+      /\[\s*["'`A-Za-z_$][^\]]*\]\s*:/,
+      /\.\.\./,
+      /\bprocess\b/,
+      /\(/,
+    ]) {
+      expect(code, `contracts.ts matches ${pattern}`).not.toMatch(pattern);
+    }
+    // Everything that is exported is the one catalog.
+    expect([...code.matchAll(/\bexport\s+(\w+)\s+(\w+)/g)].map((m) => `${m[1]} ${m[2]}`)).toEqual(["const RECORD_CONTRACT_SETS"]);
+  });
+
   it("keeps the accepted update location sets as pure literal data: one list of digests and nothing else (G-5)", () => {
     const accepted = sources().find((s) => s.file === path.join("src", "update", "accepted-locations.ts"));
     expect(accepted, "src/update/accepted-locations.ts exists").toBeDefined();

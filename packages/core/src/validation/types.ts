@@ -1,6 +1,7 @@
 import type { MethodologyLocation, ResourceKind } from "@rdd-toolkit/methodology";
 import type { UnverifiableReason } from "../initialization/adoption-types.js";
 import type { IntegrationSource } from "../initialization/types.js";
+import type { ContractId } from "../records/documents.js";
 
 // The public types of structural validation (Story 006). Core returns structured findings; it
 // words nothing and prints nothing. The CLI words messages and hints from these results.
@@ -17,7 +18,12 @@ export type ValidationFindingCode =
   | "layout-unusable"
   | "case-variant"
   | "resource-modified"
-  | "temporary-file-present";
+  | "temporary-file-present"
+  /** Story v2/006: informational record-contract warnings, always `warning`, never an error. */
+  | "record-missing"
+  | "record-unreadable"
+  | "record-invalid"
+  | "record-ambiguous";
 
 /** A check that was not performed, or not performed in full. It has no severity: it is a limitation of the check, not a property of the project. */
 export type NotVerifiedCode =
@@ -58,6 +64,13 @@ export interface ValidationFinding {
   /** The identifier of the integration whose record or contribution this concerns. */
   readonly integration?: string;
   readonly reason?: ValidationReason;
+  /** For a `record-*` warning: the contract concerned (`C1` to `C9`). */
+  readonly contract?: ContractId;
+  /**
+   * For a `record-*` warning: a contracted constant (a stage or field label), a registry identifier that matched
+   * the grammar, or a row position. Never document text.
+   */
+  readonly label?: string;
 }
 
 export interface NotVerifiedNotice {
@@ -97,6 +110,11 @@ export interface ValidationRequest {
   methodology?: MethodologyLocation;
   /** Test seam: the structural rule catalog. Default: the shipped one. Always validated before use. */
   structureRules?: unknown;
+  /**
+   * Test seam: the record contract catalog. Default: the shipped one. An empty catalog disables the layer; a
+   * malformed one makes the record step fail inside its containment (Story v2/006, FR-025).
+   */
+  recordContracts?: unknown;
 }
 
 export type ValidationResult =
@@ -111,5 +129,7 @@ export type ValidationResult =
       findings: readonly ValidationFinding[];
       notVerified: readonly NotVerifiedNotice[];
       counts: ValidationCounts;
+      /** `true` only when a contract set applied to the project's methodology version and the record step completed. */
+      recordsExamined: boolean;
     }
   | { status: "interrupted"; root: string };

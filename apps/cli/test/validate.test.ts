@@ -31,7 +31,10 @@ Reports every problem it finds and changes nothing: it never repairs, creates
 or deletes anything.
 A modified methodology document or skill is a warning; an edited template is not
 reported. Checks that could not be performed are listed as not verified.
-It does not read documents or judge Story status or workflow progress, and a result
+It reads no document, except that for a project whose methodology version defines
+record contracts it also reads the contracted records, for their form only: a
+nonconformance is an informational warning, never an error.
+It does not judge Story status or workflow progress, and a result
 without errors does not certify that the project is complete, consistent, current
 or ready for development.
 
@@ -146,6 +149,7 @@ describe("every outcome maps to output and exit code (FR-016, AC-013)", () => {
     findings: [],
     notVerified: [],
     counts: { errors: 0, warnings: 0, notVerified: 0, intact: 3, templatesEdited: 0, presentNotManaged: 0 },
+    recordsExamined: false,
   };
   const withFindings = (findings: Extract<ValidationResult, { status: "validated" }>["findings"], notVerified: Extract<ValidationResult, { status: "validated" }>["notVerified"] = []): ValidationResult => ({
     ...clean,

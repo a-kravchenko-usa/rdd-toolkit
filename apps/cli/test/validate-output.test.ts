@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NotVerifiedNotice, ValidationFinding, ValidationResult } from "@rdd-toolkit/core";
-import { VALIDATION_STATEMENT, display, errorsMessage, findingWords, noticeWords, renderValidation } from "../src/commands/validate-output.js";
+import { VALIDATION_STATEMENT, VALIDATION_STATEMENT_WITH_RECORDS, display, errorsMessage, findingWords, noticeWords, renderValidation } from "../src/commands/validate-output.js";
 
 // Story 006, slice 5: the wording of `rdd validate` (FR-014, FR-015, BR-3, BR-5, BR-6, NFR-4,
 // AC-012). Core's structured result is turned into text by pure functions, so every case here is
@@ -8,7 +8,7 @@ import { VALIDATION_STATEMENT, display, errorsMessage, findingWords, noticeWords
 
 type Validated = Extract<ValidationResult, { status: "validated" }>;
 
-function result(parts: { findings?: ValidationFinding[]; notVerified?: NotVerifiedNotice[]; root?: string; projectVersion?: string; intact?: number; templatesEdited?: number; presentNotManaged?: number }): Validated {
+function result(parts: { findings?: ValidationFinding[]; notVerified?: NotVerifiedNotice[]; root?: string; projectVersion?: string; intact?: number; templatesEdited?: number; presentNotManaged?: number; recordsExamined?: boolean }): Validated {
   const findings = parts.findings ?? [];
   const notVerified = parts.notVerified ?? [];
   return {
@@ -26,6 +26,7 @@ function result(parts: { findings?: ValidationFinding[]; notVerified?: NotVerifi
       templatesEdited: parts.templatesEdited ?? 0,
       presentNotManaged: parts.presentNotManaged ?? 0,
     },
+    recordsExamined: parts.recordsExamined ?? false,
   };
 }
 
@@ -272,5 +273,66 @@ describe("only the header holds an absolute path (NFR-4)", () => {
     expect(text).not.toMatch(/[0-9a-f]{64}/);
     expect(text.endsWith("\n")).toBe(true);
     expect(text).not.toContain("\r");
+  });
+});
+
+// Story v2/006, slice 3: VC-09 (FR-024; AC-024). The wording of the informational record warnings.
+describe("record-contract warnings (Story v2/006, FR-024, AC-024)", () => {
+  const record = (code: ValidationFinding["code"], path: string, contract: NonNullable<ValidationFinding["contract"]>, label?: string): ValidationFinding => ({
+    severity: "warning",
+    code,
+    path,
+    type: "file",
+    contract,
+    ...(label === undefined ? {} : { label }),
+  });
+  const context = { projectVersion: "2.2.0", bundledVersion: "2.1.0" };
+
+  it("words each code with the contract name and the constant label, and the informational hint", () => {
+    expect(findingWords(record("record-invalid", "knowledge/ongoing/v2/stories/007-x/007-x.md", "C1", "2. Plan"), context)).toEqual({
+      message: 'Story stages (C1), "2. Plan": the value does not follow the record contract',
+      hint: "informational only; see the methodology's record contracts; nothing was changed",
+    });
+    expect(findingWords(record("record-missing", "p", "C5"), context).message).toBe("task progress (C5): the anchor, row or field was not found in the document");
+    expect(findingWords(record("record-unreadable", "p", "C4"), context).message).toBe("Release Blocker registry (C4): the document could not be read as a record");
+    expect(findingWords(record("record-ambiguous", "p", "C3", "Q-003"), context).message).toBe('Issue registry (C3), "Q-003": more than one candidate was found, so no value was taken');
+  });
+
+  it("escapes a hostile path or label so that each warning stays one line with no raw control character", () => {
+    const hostile = record("record-invalid", "knowledge/ongoing/v\u001b[31m2\n/v2.md", "C2", "row\r\u202e3");
+    const text = renderValidation(result({ findings: [hostile], recordsExamined: true }));
+    // eslint-disable-next-line no-control-regex
+    expect(text).not.toMatch(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u2028\u2029]/);
+    const lines = text.split("\n").filter((line) => line.includes("record-invalid"));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain("\\u001b");
+  });
+
+  it("contains no cell text and says nothing is valid, complete or correct about a record", () => {
+    for (const code of ["record-missing", "record-unreadable", "record-invalid", "record-ambiguous"] as const) {
+      const words = findingWords(record(code, "p", "C1", "row 3"), context);
+      expect(`${words.message} ${words.hint ?? ""}`).not.toMatch(/\b(valid|complete|correct|complete)\b/i);
+    }
+    expect(VALIDATION_STATEMENT_WITH_RECORDS).not.toMatch(/records? (is|are) (valid|complete|correct)/i);
+    expect(VALIDATION_STATEMENT_WITH_RECORDS).toMatch(/checked for their form, not their meaning/);
+  });
+
+  it("counts a record warning as a warning only, prints it under Warnings, and keeps the verdict lines", () => {
+    const text = renderValidation(result({ findings: [record("record-missing", "knowledge/ongoing/v2/v2.md", "C2", "Status")], recordsExamined: true }));
+    expect(text).toContain("Warnings:\n  knowledge/ongoing/v2/v2.md  record-missing  version status (C2), \"Status\": the anchor, row or field was not found in the document\n      informational only;");
+    expect(text).toContain("  Errors: 0\n  Warnings: 1\n");
+    expect(text).toContain("No errors found.");
+  });
+
+  it("prints the record statement only when the records were examined, and the original statement byte for byte otherwise", () => {
+    const examined = renderValidation(result({ recordsExamined: true }));
+    expect(examined.endsWith(`${VALIDATION_STATEMENT_WITH_RECORDS}\n`)).toBe(true);
+    expect(examined).not.toContain(VALIDATION_STATEMENT);
+    const plain = renderValidation(result({}));
+    expect(plain.endsWith(`${VALIDATION_STATEMENT}\n`)).toBe(true);
+    expect(plain).not.toContain("record-contract conformance");
+    expect(VALIDATION_STATEMENT).toBe(
+      "Structural validation only: document content, Story status and workflow progress were not examined. Validation does not certify that the project is complete, consistent, current or ready for development.",
+    );
   });
 });

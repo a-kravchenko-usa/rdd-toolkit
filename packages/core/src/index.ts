@@ -49,6 +49,23 @@ export type {
   ValidationResult,
   ValidationSeverity,
 } from "./validation/index.js";
+export { readProjectRecords } from "./records/project.js";
+export type { ProjectRecords, ProjectRecordsRequest, RecordIssue, RecordsRead, StoryRecords, VersionRecords } from "./records/project.js";
+export type {
+  ContractId,
+  DocumentIssue,
+  MigrationHubReading,
+  RegistryCounts,
+  RegistryReading,
+  RegistryRow,
+  StageReading,
+  StoryHubReading,
+  TaskProgress,
+  TasksReading,
+  VersionHubReading,
+  VersionStoryRow,
+} from "./records/documents.js";
+export type { MigrationClosure, NonValueKind, Value } from "./records/values.js";
 export { updateProject } from "./update/index.js";
 /** Where a confirmed update keeps its coordination state (a stable contract, spec FR-015): reported to the user, never written by callers. */
 export { UPDATE_LOCK_PATH as COORDINATION_STATE_PATH, STUDIO_LOCK_PATH } from "./initialization/project-file-system.js";

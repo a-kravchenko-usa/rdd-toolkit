@@ -297,3 +297,50 @@ describe("damaged and hostile trees (NFR-3, NFR-4, C-12)", () => {
 });
 
 import { rmSync } from "node:fs";
+
+// Story v2/006, slice 3: VC-10 (FR-022; AC-022). The shipped command on a project that declares methodology 2.2.0, whose
+// record warnings are informational: they never change the exit code or the verdict lines.
+describe("record-contract warnings through the shipped command (Story v2/006, AC-022)", () => {
+  async function recordsProject(h: string): Promise<string> {
+    const root = await project(h, { tree: false });
+    edit(root, (m) => (m.methodologyVersion = "2.2.0"));
+    write(root, "knowledge/ongoing/v2/v2.md", "garbage, not a version hub");
+    write(root, "knowledge/ongoing/v2/ISSUES.md", "| ID | Summary | Status | Evidence |\n|---|---|---|---|\n| Q-001 | a | Open | e |\n");
+    return root;
+  }
+
+  it("exits 0 and prints `No errors found.` when the only findings are record warnings, and ends with the record statement", async () => {
+    const h = home();
+    const root = await recordsProject(h);
+    const result = await rdd(["--cwd", root, "validate"], h);
+    expect(result.code).toBe(0);
+    expect(result.stdout).toMatch(/record-(missing|invalid)/);
+    expect(result.stdout).toContain("No errors found.");
+    expect(result.stdout).toMatch(/Warnings: [1-9]/);
+    expect(result.stdout.trimEnd().endsWith("were checked for their form, not their meaning; other document content, and whether Story status and workflow progress are right, were not examined. Validation does not certify that the project is complete, consistent, current or ready for development.")).toBe(true);
+    expect(result.stderr).toBe("");
+  });
+
+  it("exits 1 with the same stderr as before for the same project plus an existing error, and still prints the record warnings", async () => {
+    const h = home();
+    const root = await recordsProject(h);
+    rmSync(at(root, firstGoverning.path));
+    const result = await rdd(["--cwd", root, "validate"], h);
+    const plain = await project(h, { tree: false });
+    edit(plain, (m) => (m.methodologyVersion = "2.2.0"));
+    rmSync(at(plain, firstGoverning.path));
+    const baseline = await rdd(["--cwd", plain, "validate"], h);
+    expect(result.code).toBe(baseline.code);
+    expect(result.stderr).toBe(baseline.stderr);
+    expect(result.stdout).toMatch(/record-(missing|invalid)/);
+  });
+
+  it("prints the original statement and no record line for a project on the bundled methodology, whatever its documents hold", async () => {
+    const h = home();
+    const root = await project(h, { tree: false });
+    write(root, "knowledge/ongoing/v2/v2.md", "garbage, not a version hub");
+    const result = await rdd(["--cwd", root, "validate"], h);
+    expect(result.stdout).not.toMatch(/record-/);
+    expect(result.stdout).not.toContain("record-contract conformance");
+  });
+});

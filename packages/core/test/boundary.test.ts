@@ -220,7 +220,7 @@ describe("Core boundary (guard)", () => {
 
   it("exports exactly three initialization entry points: the adoption, the initialization and the read-only manifest reading (Stories 004 and 005)", async () => {
     const index = await import("../src/index.js");
-    expect(Object.keys(index).filter((name) => /^(adopt|initializ|readProject)/i.test(name)).sort()).toEqual(["adoptProject", "initializeProject", "readProjectManifest"]);
+    expect(Object.keys(index).filter((name) => /^(adopt|initializ|readProject)/i.test(name)).sort()).toEqual(["adoptProject", "initializeProject", "readProjectManifest", "readProjectRecords"]);
   });
 
   it("exports exactly one validation entry point (Story 006)", async () => {
@@ -362,6 +362,77 @@ describe("Core boundary (guard)", () => {
         for (const pattern of [/["'`/](knowledge|fundamental|ongoing|stories|fixes)["'`/]/i, /\bISSUES\b/, /RELEASE-BLOCKERS/, /\.md\b/, /PROJECT_DIRECTORIES/]) {
           expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
         }
+      }
+    });
+  });
+
+  describe("record reader sources (Story v2/006, plan §5.2)", () => {
+    const records = (): Array<{ file: string; code: string }> => sources().filter(({ file }) => file.startsWith(path.join("src", "records") + path.sep));
+
+    it("exist", () => {
+      expect(records().map(({ file }) => path.basename(file)).sort()).toEqual(expect.arrayContaining(["documents.ts", "markdown.ts", "values.ts"]));
+    });
+
+    const PROJECT_READER = path.join("src", "records", "project.ts");
+    // The pure modules import only the methodology package and each other; only the file-level reader reaches the existing port.
+    const PORT_IMPORTS = new Set(["../initialization/entry-examination.js", "../initialization/project-file-system.js", "../validation/manifest.js"]);
+
+    it("import no filesystem module and nothing but the methodology package and their own modules; only project.ts adds the project port and the manifest reading", () => {
+      for (const { file, code } of records()) {
+        for (const module of importedModules(code)) {
+          const own = /^(\.\/[a-z-]+\.js|@rdd-toolkit\/methodology)$/.test(module);
+          expect(own || (file === PROJECT_READER && PORT_IMPORTS.has(module)), `${file} imports ${module}`).toBe(true);
+        }
+      }
+    });
+
+    it("keep the pure modules independent of the file-level reader (nothing imports project.ts inside src/records)", () => {
+      for (const { file, code } of records()) {
+        if (file === PROJECT_READER) continue;
+        for (const module of importedModules(code)) expect(module, `${file} imports ${module}`).not.toMatch(/(^|\/)project\.js$/);
+      }
+    });
+
+    it("lets only the validation engine and the public entry import the file-level reader (single caller, AC-029)", () => {
+      const ALLOWED = new Set([path.join("src", "validation", "engine.ts"), path.join("src", "index.ts")]);
+      const reaches = (file: string, module: string): boolean => {
+        if (!module.startsWith(".")) return false;
+        return path.normalize(path.join(path.dirname(file), module)) === path.join("src", "records", "project.js");
+      };
+      const importers = sources()
+        .filter(({ file, code }) => importedModules(code).some((module) => reaches(file, module)))
+        .map(({ file }) => file)
+        .sort();
+      expect(importers.every((file) => ALLOWED.has(file)), `importers: ${importers.join(", ")}`).toBe(true);
+      expect(importers).toContain(path.join("src", "index.ts"));
+    });
+
+    it("read no environment, standard input, clock, locale or random value (the same bytes always give the same result)", () => {
+      for (const { file, code } of records()) {
+        for (const pattern of [/process\s*\.\s*(env|stdin|cwd)/, /\bDate\b/, /\bIntl\b/, /toLocale\w*/, /localeCompare/, /Math\s*\.\s*random/, /\bperformance\b/, /\bcrypto\b/]) {
+          expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
+        }
+      }
+    });
+
+    it("use no mutating port operation", () => {
+      for (const { file, code } of records()) {
+        expect(code, file).not.toMatch(MUTATING);
+        expect(code, file).not.toMatch(/\b(makeDirectory|writeTemporary|verifyTemporary|publish|removeTemporary|pendingTemporaries)\b/);
+      }
+    });
+
+    it("name no Knowledge layout entry and no methodology document (every name comes from the contract data)", () => {
+      for (const { file, code } of records()) {
+        for (const pattern of [/["'`/](knowledge|fundamental|ongoing|stories|fixes)["'`/]/i, /\bISSUES\b/, /RELEASE-BLOCKERS/, /\.md\b/, /SKILL/, /AGENTS/]) {
+          expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
+        }
+      }
+    });
+
+    it("carry no approving, closing, resolving, withdrawing, releasing, hiding or blocking field in a public result type", () => {
+      for (const { file, code } of records()) {
+        expect(code, file).not.toMatch(/\b(approve|approved|resolve|resolved|withdraw|withdrawn|release|hide|hidden|block|blocked|decision)\b\s*[?]?:/i);
       }
     });
   });

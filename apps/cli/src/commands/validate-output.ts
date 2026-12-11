@@ -1,4 +1,4 @@
-import type { NotVerifiedNotice, UnverifiableReason, ValidationCheck, ValidationFinding, ValidationReason, ValidationResult } from "@rdd-toolkit/core";
+import type { ContractId, NotVerifiedNotice, UnverifiableReason, ValidationCheck, ValidationFinding, ValidationReason, ValidationResult } from "@rdd-toolkit/core";
 
 // The wording of `rdd validate`: pure functions from Core's structured result to text (plan §4,
 // PD-4, PD-11). Core words nothing; every message and hint is derived from the code and the
@@ -27,6 +27,13 @@ export function display(text: string): string {
 /** The fixed closing statement (FR-015, C-7). */
 export const VALIDATION_STATEMENT =
   "Structural validation only: document content, Story status and workflow progress were not examined. Validation does not certify that the project is complete, consistent, current or ready for development.";
+
+/**
+ * The closing statement for a project whose record contracts were read (Story v2/006, FR-024). It says that only the
+ * form of the contracted records was examined, never their meaning, and it never calls a record valid, complete or correct.
+ */
+export const VALIDATION_STATEMENT_WITH_RECORDS =
+  "Structural validation and record-contract conformance only: the contracted records were checked for their form, not their meaning; other document content, and whether Story status and workflow progress are right, were not examined. Validation does not certify that the project is complete, consistent, current or ready for development.";
 
 const quoted = (value: string): string => `"${display(value)}"`;
 
@@ -71,6 +78,27 @@ interface Words {
 export interface WordingContext {
   readonly projectVersion?: string;
   readonly bundledVersion?: string;
+}
+
+const CONTRACT_NAMES: Record<ContractId, string> = {
+  C1: "Story stages (C1)",
+  C2: "version status (C2)",
+  C3: "Issue registry (C3)",
+  C4: "Release Blocker registry (C4)",
+  C5: "task progress (C5)",
+  C6: "version metadata (C6)",
+  C7: "Story name (C7)",
+  C8: "Story 000 (C8)",
+  C9: "version Stories summary (C9)",
+};
+
+const RECORD_HINT = "informational only; see the methodology's record contracts; nothing was changed";
+
+/** A record warning names the contract and, when there is one, a contracted constant, a matched identifier or a row position; never document text. */
+function recordWords(finding: ValidationFinding, what: string): Words {
+  const contract = finding.contract === undefined ? "record contract" : CONTRACT_NAMES[finding.contract];
+  const label = finding.label === undefined ? "" : `, ${quoted(finding.label)}`;
+  return { message: `${contract}${label}: ${what}`, hint: RECORD_HINT };
 }
 
 const typeOf = (finding: ValidationFinding): "file" | "directory" => finding.type ?? "file";
@@ -122,6 +150,14 @@ export function findingWords(finding: ValidationFinding, context: WordingContext
         hint: "rename it to the exact expected name",
       };
     }
+    case "record-missing":
+      return recordWords(finding, "the anchor, row or field was not found in the document");
+    case "record-unreadable":
+      return recordWords(finding, "the document could not be read as a record");
+    case "record-invalid":
+      return recordWords(finding, "the value does not follow the record contract");
+    case "record-ambiguous":
+      return recordWords(finding, "more than one candidate was found, so no value was taken");
     case "temporary-file-present":
       return {
         message: "the name of a temporary file of rdd init, rdd adopt or rdd update; it may be left over from an earlier run or belong to an operation running now",
@@ -199,7 +235,7 @@ export function renderValidation(result: Validated): string {
     c.errors === 0 ? "No errors found." : `${c.errors} error(s) found.`,
   );
   if (c.notVerified > 0) lines.push(`${c.notVerified} check(s) could not be performed.`);
-  lines.push(VALIDATION_STATEMENT);
+  lines.push(result.recordsExamined ? VALIDATION_STATEMENT_WITH_RECORDS : VALIDATION_STATEMENT);
   return `${lines.join("\n")}\n`;
 }
 

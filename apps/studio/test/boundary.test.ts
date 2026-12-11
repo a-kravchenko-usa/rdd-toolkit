@@ -223,6 +223,13 @@ describe("Studio server boundary (guard)", () => {
     }
   });
 
+  it("does not use the record reader: no Studio source references readProjectRecords or the records modules (Story v2/006, AC-029)", () => {
+    for (const { file, code } of sourcesIn("src")) {
+      expect(code, file).not.toMatch(/\breadProjectRecords\b|\bProjectRecords\b/);
+      for (const module of importsOf(code)) expect(module, `${file} imports ${module}`).not.toMatch(/(^|\/)records(\/|$)/);
+    }
+  });
+
   it("reads no standard input and writes no standard stream of its own", () => {
     for (const { file, code } of server()) expect(code, file).not.toMatch(/process\s*\.\s*(stdin|stdout|stderr)|console\s*\./);
   });

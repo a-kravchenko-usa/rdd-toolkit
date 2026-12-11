@@ -32,6 +32,7 @@ export function validatedResult(
   findings: readonly ValidationFinding[],
   notices: readonly NotVerifiedNotice[],
   tally: Tally,
+  recordsExamined = false,
 ): ValidationResult {
   const counts: ValidationCounts = {
     errors: findings.filter((f) => f.severity === "error").length,
@@ -49,5 +50,6 @@ export function validatedResult(
     findings: orderFindings(findings),
     notVerified: orderNotices(notices),
     counts,
+    recordsExamined,
   };
 }

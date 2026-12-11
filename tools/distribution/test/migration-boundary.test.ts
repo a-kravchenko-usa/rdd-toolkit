@@ -23,10 +23,33 @@ function sources(directory: string): string[] {
 describe("no Toolkit source knows the migration protocol or the preparation procedure", () => {
   const roots = ["apps/cli/src", "packages/core/src", "packages/schemas/src", "packages/agents/src", "packages/methodology/src"];
 
+  // Story v2/006 (Product Owner decision D-4, 2026-12-10; FR-016, plan §1.3): the one exception. The record contract data names the
+  // Story 000 folder so that the reader can select the Story 000 reading. Exactly this literal, in exactly this file, is allowed; the
+  // file is still checked against every pattern with that one assignment removed, and no other file or root is excepted.
+  const CONTRACT_DATA = path.join("packages", "methodology", "src", "records", "contracts.ts");
+  const STORY_000_LITERAL = 'migrationStory: "000-migration"';
+
   it.each(roots)("%s names none of the procedure, the preparation area or Story 000's files", (root) => {
     const files = sources(path.join(checkoutDir, root));
     expect(files.length).toBeGreaterThan(0);
-    for (const file of files) expect(readFileSync(file, "utf8"), path.relative(checkoutDir, file)).not.toMatch(NAMES);
+    for (const file of files) {
+      const relative = path.relative(checkoutDir, file);
+      let text = readFileSync(file, "utf8");
+      if (relative === CONTRACT_DATA) {
+        expect(text.split(STORY_000_LITERAL), `${relative} holds the one allowed literal exactly once`).toHaveLength(2);
+        text = text.replace(STORY_000_LITERAL, 'migrationStory: ""');
+      }
+      expect(text, relative).not.toMatch(NAMES);
+    }
+  });
+
+  it("allows the Story 000 folder literal in no file other than the record contract data (Story v2/006, D-4)", () => {
+    for (const root of roots) {
+      for (const file of sources(path.join(checkoutDir, root))) {
+        const relative = path.relative(checkoutDir, file);
+        if (relative !== CONTRACT_DATA) expect(readFileSync(file, "utf8"), relative).not.toMatch(/000-migration/);
+      }
+    }
   });
 
   it("the command registry is exactly the six commands, adopt, agent, agents, init, update and validate", () => {

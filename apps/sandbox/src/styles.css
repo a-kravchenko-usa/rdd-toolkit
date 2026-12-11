@@ -1,0 +1,7 @@
+/* The only global rule: an experiment may use the whole window. No colors, fonts or sizes are chosen here. */
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}

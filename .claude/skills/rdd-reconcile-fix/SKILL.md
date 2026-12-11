@@ -49,3 +49,4 @@ Report the problem identity, the reconciliation outcome, Fundamental files updat
 - Retain the workspace and report the reason whenever reconciliation cannot be completed safely.
 - Do not modify application code or tests, invent evidence or approvals, or silently downgrade problem records.
 - Follow constitutional Git, deployment, privacy and resource boundaries. Do not infer permission to commit, push or deploy.
+- **Record contracts:** write a registry row you add or update as [Machine-Readable Record Contracts](../../../DEVELOPMENT_METHODOLOGY.md#machine-readable-record-contracts) defines. At the end of the stage (or invocation), after the records are updated and before handing control back, apply its agent self-validation rule once.

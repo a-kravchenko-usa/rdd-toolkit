@@ -50,9 +50,9 @@ The Stories table is a summary; each Story Control Hub remains authoritative for
 
 ## 3. Inherit Version Registry References
 
-For initial version registration, initialize empty `ISSUES.md` and `RELEASE-BLOCKERS.md` registries using the RDD Core conventions. Skip all inheritance operations below and proceed to Section 4. The following instructions apply only when an existing Base Version is designated.
+For initial version registration, initialize empty `ISSUES.md` and `RELEASE-BLOCKERS.md` registries using the registry table defined in [Machine-Readable Record Contracts](../../../DEVELOPMENT_METHODOLOGY.md#machine-readable-record-contracts). Skip all inheritance operations below and proceed to Section 4. The following instructions apply only when an existing Base Version is designated.
 
-- Initialize both registries using the base version's conventions and follow the [RDD Core inheritance rules](../../../DEVELOPMENT_METHODOLOGY.md#problem-inheritance-and-synchronization). Use the explicit base's recorded status and scope. Preserve stable identities and link original finding and decision evidence. Rebase relative links. Keep released base records intact.
+- Initialize both registries using the registry table defined in [Machine-Readable Record Contracts](../../../DEVELOPMENT_METHODOLOGY.md#machine-readable-record-contracts) and follow the [RDD Core inheritance rules](../../../DEVELOPMENT_METHODOLOGY.md#problem-inheritance-and-synchronization). Use the explicit base's recorded status and scope. Preserve stable identities and link original finding and decision evidence. Rebase relative links. Keep released base records intact.
 - Carry unresolved references and applicable Known Behavior under the Core rules. Record uncertain applicability or decision conflicts in the version hub and complete registration. Leave an uncertain acceptance unassigned. Existing escalation still applies to identity collisions and unrelated ambiguities.
 - Do not migrate or copy Stories or Sandbox cases, even if the base contains unfinished Stories. The new Stories directory starts empty.
 - Do not copy, move or inherit fix workspaces from the base. Problem registry inheritance is independent of workspaces: carry problem references under the Core rules even when the base holds a workspace for them.
@@ -64,3 +64,4 @@ For initial version registration, initialize empty `ISSUES.md` and `RELEASE-BLOC
 - Do not inspect or modify production code, run tests, perform deployment, or modify Fundamental.
 - Report the new version, its base, created paths, inherited Issue and Release Blocker counts, carried acceptances, and any pending applicability or decision conflicts.
 - If initialization is interrupted, report the partial state; do not overwrite an existing version on retry. Resume only after the intended registration is unambiguously established.
+- **Record contracts:** write the Version Control Hub fields and Stories table and both registries as [Machine-Readable Record Contracts](../../../DEVELOPMENT_METHODOLOGY.md#machine-readable-record-contracts) defines. At the end of the stage (or invocation), after the records are updated and before handing control back, apply its agent self-validation rule once.

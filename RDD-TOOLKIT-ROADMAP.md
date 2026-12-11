@@ -30,7 +30,7 @@ RDD Toolkit makes the completed Reconciliation-Driven Development methodology di
 
 Human owns approvals, repository commits, credentials and publication. AI performs scoped implementation and verification. For each story, submit the supplied English prompt to the installed `/rdd-specify` command (or its authoritative equivalent). Run subsequent stages exactly as prescribed by the installed RDD methodology. Plan slices, acceptance criteria and test scenarios before implementation; implement and pass tests; obtain acceptance; reconcile fundamental knowledge with actual changes while preserving ongoing history. Do not advance with unresolved blocking failures. Each story below is a scope and acceptance brief, not a replacement for the methodology’s own artifacts. Standalone product defects found outside Story work follow the installed Bug Fix Lifecycle (`/rdd-fix`, plus `/rdd-reconcile-fix` for a Documented Fix) rather than a Story.
 
-Story numbers 001–019 are roadmap identifiers only. Register actual IDs and versions using the completed methodology. Steps 01–18 are operational milestones separate from story IDs. Total: five phases, nineteen stories and eighteen operational steps.
+Story numbers 001–019 and 013a are roadmap identifiers only. Register actual IDs and versions using the completed methodology. Steps 01–18 are operational milestones separate from story IDs. Total: five phases, twenty stories and eighteen operational steps.
 
 For all AI prompts: report changed files, verification commands/results, unresolved blockers and assumptions. Never claim a test passed without evidence. Do not perform publication or destructive operations without human authorization.
 
@@ -343,7 +343,8 @@ Specify existing project migration: the migration Skill and the dedicated migrat
 | Story 011 | Project State & File System       | AI + Human | 010           |
 | Story 012 | Terminal Integration              | AI + Human | 011           |
 | Story 013 | Document Viewer & Editor          | AI + Human | 011, 012      |
-| Story 014 | Visual World Foundation           | AI + Human | 013           |
+| Story 013a | Machine-Readable Record Contracts | AI + Human | 013           |
+| Story 014 | Visual World Foundation           | AI + Human | 013a          |
 | Story 015 | Fundamental Visualization         | AI + Human | 014           |
 | Story 016 | Ongoing Visualization             | AI + Human | 015           |
 | Story 017 | Visual Command Execution          | AI + Human | 016, 012      |
@@ -410,10 +411,25 @@ Specify Markdown Preview and Source modes, autosave, internal links and safe con
 
 **Expected outcome and acceptance gate:** Markdown edits persist; conflicts do not silently overwrite external changes; links and containment tested.
 
-### Story 014 — Visual World Foundation
+### Story 013a — Machine-Readable Record Contracts
 
 **Actor:** AI + Human  
 **Prerequisites:** 013
+
+**Action:** Define methodology-owned contracts for authoritative recorded state.
+
+**Specification prompt:**
+
+``` text
+Specify machine-readable contracts, owned by the methodology, for the authoritative state recorded in existing Markdown: Story stage states, version status and metadata, Issue and Release Blocker registries, parent-slice task progress, and the existing Story 000 record. Use existing headings and table headers as anchors, without HTML markers. Use a state-first cell rule with an explicit separator grammar, and closed sets of terms, including the Release Blocker statuses Open, Resolved and Withdrawn. Every value reads as a value or as Missing, Unreadable, Invalid, Ambiguous or Unsupported, never a default; multiple matching sections or tables are Ambiguous. Markdown remains the single source of truth. The Version Stories table remains a non-authoritative summary. Stop generating the redundant Story closure status line. Support one current contract, in methodology 2.2.0 only: no legacy parsing, historical format recognition or automatic conversion, and no rewriting of historical documents. Provide a deterministic Core reader and limited contract-conformance reporting in rdd validate. Lifecycle semantics and Product Owner authority are unchanged; deterministic consumers read and never decide. Future Studio visualization enhances progressively: navigation never depends on recognition or state extraction. Implement no visual representation. Freeze 2.2.0 under the existing versioning rules, coordinated with Story 009's unfinished 2.1.0 finalization.
+```
+
+**Expected outcome and acceptance gate:** Contracts are defined once in the methodology and referenced by the Skills. The reader returns values or explicit diagnostics for valid and invalid fixtures. `rdd validate` reports conformance. Existing documents are untouched. Methodology 2.2.0 is delivered through the explicit update path.
+
+### Story 014 — Visual World Foundation
+
+**Actor:** AI + Human  
+**Prerequisites:** 013a
 
 **Action:** Experiment in Sandbox and establish visual primitives.
 
@@ -726,4 +742,4 @@ This roadmap does not include or reproduce the authoritative RDD files, which th
 
 ## 4. Definition of done
 
-All five phase gates accepted; nineteen planned stories completed or explicitly revised through RDD; actual fundamental knowledge reconciled; historical snapshots preserved; one publicly installable MIT-licensed Toolkit package with CLI and Studio; public documentation and announcement verified. Any new stabilization stories follow the same methodology.
+All five phase gates accepted; twenty planned stories completed or explicitly revised through RDD; actual fundamental knowledge reconciled; historical snapshots preserved; one publicly installable MIT-licensed Toolkit package with CLI and Studio; public documentation and announcement verified. Any new stabilization stories follow the same methodology.

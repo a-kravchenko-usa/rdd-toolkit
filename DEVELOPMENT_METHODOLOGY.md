@@ -51,6 +51,8 @@ Story stage states are `Not Started`, `In Progress`, `Awaiting Approval`, and `C
 * **`knowledge/ongoing/<version>/ISSUES.md`:** Track non-blocking Issues and questions with stable IDs (`Q-042`). Agents may register new Issues as `Open`. Only the PO may defer an Issue to another version. Keep the original evidence in one location and link it from the registry. Status is version-specific. Story closure leaves Issue status unchanged unless its own evidence and authority support a transition. Released registries retain their historical statuses, with necessary reference repairs permitted.
 * **Problem identity:** An Issue or Release Blocker ID identifies one problem; an inherited row keeps the same identity across versions. Resolve an identity in the working version's registries. If it matches more than one record or registry, or an existing identifier is ambiguous, ask rather than guess.
 
+The registry table form, the identifier forms and the status vocabularies of both registries are defined in [Machine-Readable Record Contracts](#machine-readable-record-contracts).
+
 #### Issue status and Known Behavior
 
 | Status | Meaning |
@@ -68,6 +70,63 @@ Present materially new evidence, consequences, requirements or applicability cha
 #### Release Blocker withdrawal
 
 Record `Withdrawn` only when the PO explicitly withdraws the classification. Keep the original blocker identity and evidence, decision rationale, date and scope. Withdrawal removes that classification within the stated scope and does not establish a technical resolution. If the PO also explicitly accepts the underlying behavior, register or update the corresponding Issue as `Known Behavior`, reuse any existing Issue identity, and cross-reference both records and their supporting evidence. Withdrawal alone does not assign an Issue status or establish acceptance.
+
+### Machine-Readable Record Contracts
+
+A few places in the records hold authoritative structured state that deterministic software, such as the Toolkit's validator and Studio, may read: the Story stage states, the version status and metadata, the two registries, the parent-slice progress and the Story 000 record. This subsection defines, once, how those places are written and read. It is the only definition of these contracts: Skills and other documents refer to it and do not restate it.
+
+**Status of the layer.** The record layer is optional, best-effort and informational. It is not a dependency of any workflow, a workflow engine or a correctness mechanism. No command, approval, navigation or access to a file depends on a record being recognized, readable or valid, and a reader never approves, closes, resolves, withdraws or releases anything. Markdown stays the single source of truth: there are no sidecar files, caches or generated status files. A record that cannot be read leaves its file an ordinary file, and software shows no state for it, never an invented or defaulted one. The contracts are selected by the project's methodology version, exactly; a version without a contract set has none. No earlier format is recognized and no document is converted, repaired or rewritten to meet a contract.
+
+**Reading rules.** Readers recognize only the following forms.
+
+1. A contracted **section** is an unindented ATX heading (`#` to `######`) whose text equals the contracted text exactly, case-sensitive, at the contracted level. It runs to the next heading of the same or a higher level.
+2. A contracted **table** is a pipe table, its header and delimiter rows beginning with `|`, inside that section, whose header row contains every required column name exactly once (exact text after trimming). Extra columns, any column order, whitespace and alignment are free; `\|` in a cell is a literal pipe. A registry has no heading anchor: its document must hold exactly one table with the required columns.
+3. A contracted **field** is a top-level list item `- **<Label>:** <value>` with the exact label, before the first heading of level two or deeper. An indented item is never a field. The value is the rest of the line, trimmed.
+4. Nothing inside a fenced code block (three or more backticks or tildes, closed by a line of the same character at least as long) or an HTML block is read: a line beginning with `<` starts one, which ends at `-->` for a comment, at the closing tag for `script`, `pre`, `style` and `textarea`, and otherwise at the next blank line. An unclosed fence or comment hides the rest of the document.
+5. LF and CRLF are equivalent. A document is read only if it is a regular file inside the project, valid UTF-8 and no larger than 1 MiB.
+6. More than one matching section, table, field, required column or row label is ambiguous. The first match is never chosen.
+
+A heading indented by spaces, a heading underlined in the setext form and a table without a leading pipe are not anchors.
+
+**State cells.** A state value is the text of a cell or field, trimmed. It reads as a term of its closed set only if it begins with exactly one term of that set, written plainly (no emphasis, code formatting, link or HTML before or around it; case-sensitive), and the term is followed by the end of the text, by `;`, or by one space and `(`. Whatever follows is human annotation: readers ignore it and never interpret it. Every other form is invalid, including an unknown term, another case, an emphasized or code-formatted term, a term followed by a letter or other punctuation, and an empty cell. No term of a set begins another term of the same set. The Story 000 cells keep their stricter existing rule of one word and no annotation ([§7](#7-existing-project-migration-story-000)).
+
+**Contracts.**
+
+| Contract | Document | Anchor, columns and fields | Closed terms |
+|---|---|---|---|
+| C1 Story stages | Story Control Hub `<NNN>-<story-name>.md` | section `## Stages`; table columns `Stage` and `Status`; rows labeled exactly `1. Specify`, `2. Plan`, `3. Sandbox`, `4. Tasks`, `5. Implement`, `6. Reconcile` (other rows are ignored) | `Not Started`, `In Progress`, `Awaiting Approval`, `Completed`; `Skipped` for `3. Sandbox` only |
+| C2 Version status | Version Control Hub `<version>.md` | field `Status` | `In Development`, `Released` |
+| C3 Issues | `ISSUES.md` | the table with columns `ID` and `Status`; identifiers `Q-` and three or more digits | `Open`, `Resolved`, `Known Behavior` |
+| C4 Release Blockers | `RELEASE-BLOCKERS.md` | the table with columns `ID` and `Status`; identifiers `RB-` and three or more digits | `Open`, `Resolved`, `Withdrawn` |
+| C5 Task progress | `03-tasks.md` | section `## Slice List`; the parent slices are its unindented items `- [ ] **N. Title**` and `- [x] **N. Title**` with `N` an integer; indented sub-slices are not counted | checked or unchecked |
+| C6 Version metadata | Version Control Hub | fields `Base Version` (`—` or a Markdown link whose text is the version name), `Created` (`YYYY-MM-DD`) and `Released` (`—` or a date, with an optional annotation) | none |
+| C7 Story name | Story Control Hub | field `Name`: free, non-empty text | none |
+| C8 Story 000 | `000-migration/000-migration.md` | field `Closure` (`Not Closed`, or `Closed <date> (D-NNNN)`); section `## Stages`, table columns `Stage` and `Status`, rows `M0 Preflight and registration`, `M1 Charter`, `M2 Discovery`, `M3 Knowledge architecture`, `M4 to M6 Units`, `M7 Completion` | `Not Started`, `In Progress`, `Awaiting Approval`, `Completed` |
+| C9 Version Stories summary | Version Control Hub | section `## Stories`; table columns `Story` and `Status`; a non-authoritative summary | `Completed`, `Not Completed` |
+
+A Story is identified by its path, never by its `Name` or its title heading. The Story whose folder is `000-migration` is read as C8 and never as C1.
+
+**Registry table.** `ISSUES.md` and `RELEASE-BLOCKERS.md` each hold one table with this header, one row per problem:
+
+```text
+| ID | Summary | Status | Evidence |
+```
+
+The `ID` cell holds the plain identifier. The `Status` cell holds a term of the registry's closed set, then any annotation after the separator. Identifiers are preserved and never renumbered. A repeated identifier in one registry makes its rows ambiguous. The Release Blocker statuses are `Open`, `Resolved` and `Withdrawn`, and the Issue statuses are `Open`, `Resolved` and `Known Behavior`; the rules for designation, withdrawal, settlement and acceptance, and the Product Owner's authority over them, are those of [Version-Level Registries](#version-level-registries) and are unchanged.
+
+**Results and derived facts.** A contracted value reads as a value or as exactly one of: *missing* (the document is readable but the section, table, row, label or field is absent, or the document is absent), *unreadable* (the document cannot be read under rule 5), *invalid* (the form is broken: a wrong header, an unknown or malformed term, identifier or date), *ambiguous* (rule 6, or a repeated identifier) or *unsupported* (the methodology version has no contract set). A result is never replaced by a default, a guess or a most likely value, and a problem in one cell or row affects only the values that depend on it. Derived facts follow:
+
+* An ordinary Story is closed only if its `6. Reconcile` row reads `Completed`. The existence of `04-reconcile.md`, a `Status:` line and the Version Stories table never establish it. Story 000 is not closed that way: it has no `6. Reconcile` row and is closed only as its existing `Closure` field records, under its dedicated rules in [§7](#7-existing-project-migration-story-000).
+* A version is released only if its `Status` reads `Released`.
+* Open Release Blockers are the known open ones plus the undetermined ones. A registry that is absent, unreadable, ambiguous or invalid is never counted as zero. Issues and Release Blockers are version-specific and never merged across versions, and a closed Story never implies a resolved Issue.
+* A checked parent slice means recorded complete, never verified. During an implementation iteration several stages may read `In Progress`, and no current or paused stage is inferred.
+* A derived fact is information, never a decision.
+
+**Outside the contracts.** Markdown content outside the contracted elements is not restricted by these contracts. It may be written freely within the existing methodology rules, and readers ignore it.
+
+**Rules for writers.** Keep every contracted heading, table header, field label, row label and identifier exactly as defined. Change only the cells within your authority, never duplicate a contracted section or registry table, and write any human annotation after the state term and the separator. Never write a Story-level closure line such as `Status: Reconciled / Closed`: closure is recorded only by the `6. Reconcile` cell. Do not rewrite a historical record to meet a contract. A record that does not conform produces at most an informational warning from `rdd validate`, never an error and never a blocked command.
+
+**Agent self-validation.** Keeping these records in form is the agent's routine work, not the Product Owner's. At the end of each lifecycle stage that wrote or changed a contracted record, after the records are updated and before control returns to the Product Owner or passes to another stage, run `rdd validate` once, when it is available and its report says that record-contract conformance was examined. Read only the record warnings that concern documents created or modified in the current scope. Correct each unambiguous formatting violation yourself, preserving meaning, recorded states, evidence, decisions, approvals and authority boundaries; if you corrected anything, run `rdd validate` once more. Do not validate after every edit, repair unrelated or historical documents, invent missing state or make a semantic change. If validation is unavailable or a violation cannot be corrected safely, continue without blocking the workflow and say so briefly in the stage report; escalate only when a genuine Product Owner decision is needed. A clean validation is a check of form, never an approval.
 
 ---
 

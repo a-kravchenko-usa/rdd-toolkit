@@ -32,6 +32,17 @@ npm run test
 
 Tasks run through [Turborepo](https://turborepo.dev). Use `npx turbo run <task> --filter=<workspace>` for one package.
 
+## Visual playground
+
+`apps/sandbox` is an independent playground for visual experiments on Studio, with mock data only (not a Story and not a
+formal Sandbox stage). To launch it locally, from the repository root:
+
+```bash
+npm run dev -w @rdd-toolkit/sandbox
+```
+
+Then open <http://127.0.0.1:5173/>. How it is organized and how to add an experiment: [apps/sandbox/README.md](apps/sandbox/README.md).
+
 ## RDD Methodology
 
 RDD is a structured, knowledge-driven methodology for AI-assisted software development. It establishes a consistent framework for collaboration between human decision-makers and AI agents throughout the software development lifecycle.

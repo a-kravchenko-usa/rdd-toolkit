@@ -54,6 +54,7 @@ export function Scene({ skin, ctx, interactive, rocketUnit, objectOf, roleOf, gr
         onPointerMove={() => onHover(item)}
       >
         {body}
+        <title>{item.name}</title>
       </g>
     );
   };
@@ -67,10 +68,12 @@ export function Scene({ skin, ctx, interactive, rocketUnit, objectOf, roleOf, gr
       {ctx.sky === undefined ? null : <g data-layer="celestial" style={{ pointerEvents: "none" }}>{celestial(ctx)}</g>}
       <g data-layer="environment-far" style={{ pointerEvents: "none" }}>{skin.environment?.({ ...ctx, gaps: farGaps })}</g>
       {layer(far)}
+      <g data-layer="foreground-far" style={{ pointerEvents: "none" }}>{skin.foreground?.({ ...ctx, gaps: farGaps })}</g>
       <g data-layer="terrain" style={{ pointerEvents: "none" }}>{skin.terrain(ctx)}</g>
       <g data-layer="environment" style={{ pointerEvents: "none" }}>{skin.environment?.({ ...ctx, gaps: nearGaps })}</g>
       {ground}
       {layer(near)}
+      <g data-layer="foreground" style={{ pointerEvents: "none" }}>{skin.foreground?.({ ...ctx, gaps: nearGaps })}</g>
       <g data-layer="labels" style={{ pointerEvents: "none" }}>
         {ctx.buildings.filter((b) => b.kind === "folder" && roleOf(b) === "folder" && b.opacity > 0.02).map((building) => (
           <g key={building.id}>

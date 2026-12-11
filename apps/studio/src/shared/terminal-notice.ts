@@ -4,5 +4,5 @@
 export const TERMINAL_NOTICE =
   "Terminals run with your normal user permissions on this computer. Anything you or a program run here can read, change or delete anything your account can. Studio does not sandbox, restrict, monitor or approve what runs in a terminal, and shows no approval of its own for an agent's actions. Stopping Studio ends its terminals and the programs running in them; programs that detach themselves from a terminal, or that a command starts outside it (for example background servers or applications it opens), can keep running.";
 
-/** How to leave a terminal with the keyboard, shown next to the notice (xterm.js passes the Tab key to the program). */
-export const FOCUS_ESCAPE_HELP = "In a terminal, Tab goes to the program. Press Control+Shift+Escape to move focus back to the tabs.";
+/** How to leave a terminal with the keyboard, given as the cloud's tooltip and description (xterm.js passes the Tab key to the program). */
+export const FOCUS_ESCAPE_HELP = "In a terminal, Tab goes to the program. Press Control+Shift+Escape to move focus to the close button of its cloud.";

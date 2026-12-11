@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ConnectionStatus, PRODUCT_NAME, ProjectIdentity, titleOf } from "./components";
 import { createConnection } from "./connection";
 import type { ConnectionState, Scheduler } from "./connection";
@@ -8,19 +8,19 @@ import { ProjectState } from "./tree";
 import { DocumentController } from "./documents/controller.js";
 import type { WorkspaceModel } from "./documents/controller.js";
 import { Compare } from "./documents/Compare.js";
-import { ThemeControl } from "./documents/ThemeControl.js";
-import { applyTheme, browserThemeHost, currentTheme } from "./documents/theme.js";
+import { applyTheme, browserThemeHost } from "./documents/theme.js";
 import type { Theme } from "./documents/theme.js";
 import { DocumentWorkspace } from "./documents/DocumentWorkspace.js";
 import { browserHistory } from "./documents/browser-address.js";
 import { Navigation } from "./documents/navigation.js";
 import { browserEnvironment } from "./terminal/capability-store";
 import { TerminalController } from "./terminal/controller";
-import { TerminalArea, tabKeyAction } from "./terminal/TerminalArea";
+import { TerminalWindow } from "./terminal/TerminalWindow";
 import { initialTerminals } from "./terminal/terminals";
 import type { TerminalsModel } from "./terminal/terminals";
 import { TerminalView } from "./terminal/xterm-view";
 import { WorldLayout, type TerminalPart } from "./WorldLayout.js";
+import { daylightAt, useClock } from "./world/index.js";
 
 interface Identity {
   name: string;
@@ -46,8 +46,11 @@ export function App(props: { ticket?: string | undefined }) {
   const [documents, setDocuments] = useState<DocumentController | undefined>();
   const [workspace, setWorkspace] = useState<WorkspaceModel | undefined>();
   const themeHost = useRef(browserThemeHost());
-  const [theme, setTheme] = useState<Theme>(() => currentTheme(themeHost.current));
-  const [themeRemembered, setThemeRemembered] = useState(true);
+  // The page is light by day and dark by night, by the user's own clock: there is no theme control and no stored theme (the server's setting is no longer read by the page). The same clock
+  // is handed to the layout, which derives the world's sky from it.
+  const now = useClock();
+  const theme: Theme = daylightAt(now) >= 0.5 ? "light" : "dark";
+  useLayoutEffect(() => applyTheme(themeHost.current, theme), [theme]);
   const [state, setState] = useState<ConnectionState>("connecting");
   const [observation, setObservation] = useState<ObservationModel>(initialObservation);
   // The model is reduced outside React's updater so that a resynchronization can be requested from the same step.
@@ -85,7 +88,6 @@ export function App(props: { ticket?: string | undefined }) {
           now: () => Date.now(),
           changed: () => setWorkspace(docs.model),
           navigation,
-          themeRemembered: (remembered) => setThemeRemembered(remembered),
         });
         setDocuments(docs);
         setWorkspace(docs.model);
@@ -165,47 +167,24 @@ export function App(props: { ticket?: string | undefined }) {
     if (terminals.access === "needs-restart") documents?.capabilityLost();
   }, [terminals.access, documents]);
 
-  const chooseTheme = (next: Theme): void => {
-    // At once, to the whole page, without a reload; then the server is told so that it is remembered for this project.
-    applyTheme(themeHost.current, next);
-    setTheme(next);
-    documents?.setTheme(next);
-  };
-
   const terminalPart: TerminalPart | undefined = controller === undefined ? undefined : {
     model: terminals,
     onNew: () => controller.newTerminal(),
-    onCloseSelected: () => {
-      if (terminals.selected === undefined) return false;
-      controller.requestClose(terminals.selected);
-      return true;
-    },
-    area: (
-      <TerminalArea
+    onClose: (id) => controller.requestClose(id),
+    onSelect: (id) => controller.select(id),
+    bodyOf: (id, options) => (
+      <TerminalWindow
         model={terminals}
-        actions={{
-          onNew: () => controller.newTerminal(),
-          onSelect: (id) => controller.select(id),
-          onClose: (id) => controller.requestClose(id),
-          onConfirm: () => controller.confirmClose(),
-          onCancel: () => controller.cancelClose(),
-          onTabKey: (event) => {
-            const action = tabKeyAction(event.key);
-            if (action === undefined) return;
-            event.preventDefault();
-            if (action === "next") controller.selectRelative(1);
-            else if (action === "previous") controller.selectRelative(-1);
-            else {
-              const ids = terminals.sessions.map((session) => session.id);
-              const target = action === "first" ? ids[0] : ids[ids.length - 1];
-              if (target !== undefined) controller.select(target);
-            }
-          },
-        }}
-        renderPane={(id, visible) => <TerminalView id={id} visible={visible} controller={controller} onFocusEscape={() => globalThis.document.getElementById(`tab-${id}`)?.focus()} />}
+        id={id}
+        actions={{ onConfirm: () => controller.confirmClose(), onCancel: () => controller.cancelClose() }}
+        pane={<TerminalView id={id} visible={options.visible} controller={controller} onFocusEscape={options.onFocusEscape} />}
       />
     ),
   };
+  // the observed view is computed once per change and shared by the Knowledge window and the city
+  const observed = useMemo(() => viewOf(observation, state), [observation, state]);
+  const openDocument = useCallback((path: string) => void documents?.open({ path }, { push: true }), [documents]);
+  const cityPart = useMemo(() => (documents === undefined ? undefined : { view: observed, onOpen: openDocument }), [documents, observed, openDocument]);
   const documentPart = documents === undefined || workspace === undefined || workspace.phase === "none" ? undefined : (
     <DocumentWorkspace
       model={workspace}
@@ -229,15 +208,15 @@ export function App(props: { ticket?: string | undefined }) {
   return (
     <main>
       <WorldLayout
-        theme={theme}
+        now={now}
         identity={identity === undefined ? <h1>{PRODUCT_NAME}</h1> : <ProjectIdentity name={identity.name} root={identity.root} />}
         connection={<ConnectionStatus state={state} />}
-        themeControl={<ThemeControl theme={theme} onChange={chooseTheme} remembered={themeRemembered} />}
-        knowledge={<ProjectState view={viewOf(observation, state)} onOpen={documents === undefined ? undefined : (path) => void documents.open({ path }, { push: true })} />}
+        knowledge={<ProjectState view={observed} onOpen={documents === undefined ? undefined : openDocument} />}
         document={documentPart}
         documentPath={workspace?.path}
         onCloseDocument={() => void documents?.requestClose()}
         terminal={terminalPart}
+        city={cityPart}
       />
     </main>
   );

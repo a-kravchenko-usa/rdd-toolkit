@@ -147,123 +147,20 @@ h1 {
   }
 }
 
-/* The terminal area (Story v2/004): provisional, minimal and functional (FR-026). The notice and the tab bar sit outside the emulator's own element,
-   so nothing a program prints can reach them. Colors follow the system preference through the variables above. */
-.terminals {
-  margin-top: 2rem;
-}
-
-.terminals h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1.25rem;
-}
-
-.terminal-notice {
-  margin: 0 0 0.5rem;
-  padding: 0.75rem 1rem;
-  border-left: 0.25rem solid var(--warn);
-  background: color-mix(in srgb, var(--warn) 10%, var(--background));
-}
-
-.terminal-help,
-.terminal-empty,
-.terminal-dropped {
-  margin: 0 0 0.5rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.terminal-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  margin: 0.75rem 0 0.25rem;
-}
-
-.terminal-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-.terminal-tab {
-  display: inline-flex;
-  border: 0.0625rem solid var(--muted);
-  border-radius: 0.25rem;
-  overflow: hidden;
-}
-
-.terminal-tab[data-selected="true"] {
-  border-color: var(--accent);
-}
-
-.terminal-tab[data-state="ended"] {
-  opacity: 0.85;
-}
-
-.terminals button {
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  padding: 0.25rem 0.6rem;
-  cursor: pointer;
-}
-
-.terminal-new,
-.terminal-confirm button {
-  border: 0.0625rem solid var(--accent) !important;
-  border-radius: 0.25rem;
-}
-
-.terminals button:focus-visible,
-.xterm:focus-within {
-  outline: 0.1875rem solid var(--accent);
-  outline-offset: 0.125rem;
-}
-
-.terminals button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.terminal-status {
-  min-height: 1.5rem;
-  margin: 0 0 0.5rem;
-  color: var(--muted);
-}
-
-.terminal-screen {
-  min-height: 12rem;
-  height: 24rem;
-  padding: 0.25rem;
-  background: var(--background);
-  border: 0.0625rem solid var(--muted);
-}
-
-.terminal-emulator {
-  width: 100%;
-  height: 100%;
-}
-
-.terminal-confirm {
-  margin-top: 1rem;
-  padding: 1rem;
-  border: 0.125rem solid var(--stopped);
-  border-radius: 0.25rem;
-  background: var(--background);
-}
-
-.terminal-confirm button {
-  margin-right: 0.5rem;
-}
+/* A terminal's body (Story v2/004, reshaped by the terminal polish of 2026-12-11): the emulator, and below it only what is true and needed. Nothing a program prints can reach what is
+   said below the emulator, which sits outside the emulator's own element. */
+.terminal-window { display: flex; flex-direction: column; height: 100%; min-height: 0; margin: 0; }
+.terminal-screen { flex: 1; min-height: 6rem; padding: 0; border: 0; background: transparent; }
+.terminal-emulator { width: 100%; height: 100%; }
+.xterm:focus-within { outline: 0.1875rem solid var(--accent); outline-offset: 0.125rem; }
+.terminal-state, .terminal-dropped { margin: 0.25rem 0 0; font-size: 0.75rem; line-height: 1.3; }
+.terminal-confirm { margin-top: 0.5rem; padding: 0.6rem 0.8rem; border: 0.125rem solid var(--stopped); border-radius: 0.25rem; background: var(--background); color: var(--foreground); }
+.terminal-confirm p { margin: 0 0 0.35rem; font-size: 0.8125rem; }
+.terminal-confirm button { margin-right: 0.5rem; font: inherit; color: inherit; background: transparent; border: 0.0625rem solid var(--accent); border-radius: 0.25rem; padding: 0.25rem 0.6rem; cursor: pointer; }
+.terminal-confirm button:focus-visible { outline: 0.1875rem solid var(--accent); outline-offset: 0.125rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  .terminals * {
-    animation: none !important;
-    transition: none !important;
-  }
+  .terminal-window * { animation: none !important; transition: none !important; }
 }
 
 /* The document workspace (Story v2/005): provisional, minimal and functional. Highlighting colors are custom properties so that they switch with the theme. */
@@ -329,43 +226,48 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .compare .diff-skip { color: var(--muted); font-style: italic; }
 .compare textarea { width: 100%; box-sizing: border-box; }
 
-.theme-control { border: 0; padding: 0; margin: 0 0 1rem; display: flex; gap: 1rem; align-items: center; }
-.theme-control legend { float: left; margin-right: 1rem; font-weight: 600; }
-.theme-note { color: var(--muted); font-style: italic; }
 
 /* Story v2/007: the world page. PROVISIONAL until the real-data Stories (plan C-4): the visual foundation's world behind everything and Studio's existing capabilities in its windows.
    The chips and the windows take their colors from the pastel skin's tokens (`--chip-*` here, the document tokens through `documentVars` inline on a window's body). */
 .world-page { position: fixed; inset: 0; overflow: hidden; }
 .world-layer { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .world-chips { position: fixed; top: 0.625rem; left: 0.75rem; z-index: 1050; display: flex; flex-wrap: wrap; gap: 0.4rem; max-width: calc(100vw - 21rem); pointer-events: none; }
-.world-controls { position: fixed; top: 0.625rem; right: 0.75rem; z-index: 1050; display: flex; align-items: center; gap: 0.4rem; }
 .world-chip { background: var(--chip-bg); color: var(--chip-text); border: 0.0625rem solid var(--chip-border); box-shadow: var(--chip-shadow); border-radius: 1rem; padding: 0.15rem 0.75rem; font-family: var(--chip-font); font-size: 0.8125rem; pointer-events: auto; }
 .world-identity section { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.6rem; }
 .world-identity h1 { margin: 0; font-size: 0.9375rem; line-height: 1.6; }
 .world-identity .root { margin: 0; color: inherit; font-size: 0.75rem; }
 .world-connection .status { padding: 0 0 0 0.5rem; border-left-width: 0.2rem; font-size: 0.8125rem; }
-.world-theme .theme-control { margin: 0; gap: 0.5rem; font-size: 0.8125rem; }
-.world-theme .theme-control legend { float: none; margin: 0; padding: 0; }
-.world-theme .theme-note { color: inherit; }
 .world-window-body { flex: 1; min-height: 0; overflow: auto; padding: 0.75rem 1rem 1rem; background: var(--background); color: var(--foreground); font-size: 0.9375rem; overscroll-behavior: contain; }
 .world-window-body .workspace, .world-window-body .observation { margin-top: 0; }
 .world-window-body .workspace-empty { margin: 0 0 0.75rem; color: var(--muted); }
 @media (max-width: 56.25em) {
   .world-chips { max-width: calc(100vw - 1.5rem); }
-  .world-controls { top: auto; bottom: 0.5rem; left: 0.5rem; right: 0.5rem; justify-content: flex-end; z-index: 1200; }
 }
+/* Story v2/008: the city. The world layer takes the pointer and the wheel while a city is drawn (the windows and the chips stay above it); the breadcrumbs sit under the identity chips;
+   the caption is the baseline's notice chip, shown only while the level has something to say (it never carries meaning by colour alone). */
+.world-layer-live { pointer-events: auto; }
+.world-trail { position: fixed; top: 3rem; left: 0.75rem; z-index: 1050; max-width: calc(100vw - 21rem); pointer-events: none; }
+.world-notes { position: fixed; left: 50%; bottom: 0.9rem; transform: translateX(-50%); z-index: 1040; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; max-width: min(36rem, calc(100vw - 1rem)); pointer-events: none; }
+.world-levels { margin: 0; padding: 0; list-style: none; }
+.world-levels li { margin: 0; padding: 0; }
+/* the list is for the keyboard and for assistive technology: every entry is hidden but for the focused one, which shows as a chip with its complete name and state (DEP-2) */
+.world-level { position: absolute; width: 0.0625rem; height: 0.0625rem; margin: -0.0625rem; padding: 0; overflow: hidden; border: 0; clip-path: inset(50%); white-space: nowrap; }
+.world-level:focus { position: static; width: auto; height: auto; max-width: min(36rem, calc(100vw - 1rem)); margin: 0; padding: 0.3rem 0.9rem; overflow: hidden; text-overflow: ellipsis; clip-path: none; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-bg); color: var(--chip-text); box-shadow: var(--chip-shadow); font: 600 0.8125rem/1.35 var(--chip-font); outline: 0.125rem solid var(--chip-text); outline-offset: 0.125rem; pointer-events: auto; }
+.world-caption { box-sizing: border-box; width: max-content; max-width: 100%; padding: 0.4rem 0.9rem; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-bg); color: var(--chip-text); box-shadow: var(--chip-shadow); font-family: var(--chip-font); font-size: 0.8125rem; line-height: 1.35; pointer-events: none; }
+.world-caption p { margin: 0; }
+.world-caption p + p { margin-top: 0.25rem; }
+.world-window-body[hidden] { display: none; }
+@media (max-width: 56.25em) {
+  .world-trail { max-width: calc(100vw - 1.5rem); }
+  .world-notes { bottom: 3.6rem; }
+}
+.cloud-caption p { margin: 0; }
+.cloud-caption .cloud-status { margin-top: 0.3rem; }
 .cloud-caption { position: fixed; z-index: 1041; margin: 0; padding: 0.35rem 0.6rem; box-sizing: border-box; border: 0.0625rem solid var(--chip-border); border-radius: 0.6rem; background: var(--chip-bg); color: var(--chip-text); font-family: var(--chip-font); font-size: 0.75rem; line-height: 1.35; pointer-events: none; }
 
-/* The terminal area inside the cloud: the notice and the tab bar stay clear above the emulator, which alone dissolves at its edges. */
+/* The terminal inside its cloud: the emulator alone dissolves at its edges; what is said below it stays clear. */
 .ct-aside .ct-body { display: flex; flex-direction: column; color: var(--ct-fg); }
-.ct-body .terminals { display: flex; flex-direction: column; flex: 1; min-height: 0; margin: 0; }
-.ct-body .terminals h2 { position: absolute; width: 0.0625rem; height: 0.0625rem; margin: 0; overflow: hidden; clip-path: inset(50%); }
-.ct-body .terminal-notice { margin: 0 0 0.25rem; padding: 0.25rem 0.5rem; background: transparent; border-left-color: var(--ct-fg); font-size: 0.7rem; line-height: 1.3; }
-.ct-body .terminal-help, .ct-body .terminal-empty, .ct-body .terminal-dropped, .ct-body .terminal-status { margin: 0 0 0.25rem; color: var(--ct-fg); font-size: 0.75rem; }
-.ct-body .terminal-status { min-height: 1.1rem; }
-.ct-body .terminal-bar { margin: 0.25rem 0; }
-.ct-body .terminal-tab, .ct-body .terminal-new { border-color: var(--ct-fg); }
-.ct-body .terminal-panel { display: flex; flex: 1; flex-direction: column; min-height: 8rem; }
-.ct-body .terminal-panel[hidden] { display: none; }
-.ct-body .terminal-screen { flex: 1; height: auto; min-height: 8rem; padding: 0; border: 0; background: transparent; -webkit-mask-image: var(--ct-mask); mask-image: var(--ct-mask); }
+.ct-body .terminal-window { flex: 1; }
+.ct-body .terminal-dropped, .ct-body .terminal-state { color: var(--ct-fg); }
+.ct-body .terminal-screen { -webkit-mask-image: var(--ct-mask); mask-image: var(--ct-mask); }
 .ct-body .terminal-confirm { background: var(--ct-bg); color: var(--ct-fg); }

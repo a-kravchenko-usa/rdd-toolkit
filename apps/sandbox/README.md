@@ -80,7 +80,7 @@ lists every experiment, Mock data included.
     billboards) and a label. What several skins need is shared in `skins/shared/` (the extruded-box geometry, the window grid and
     door that implement "lights come on when selected, empty folders stay dark", and text measuring); a skin keeps its own look.
     To add a skin, implement `WorldSkin` and list it in `skins/index.ts`. The "Skin (dev)" selector exists only to compare them.
-  - **Time of day (prototype)**: the panel's "Time of day" slider (0 to 24, whole hours, no minutes) turns on a simple 12-hour-day /
+  - **Time of day (prototype; the World layout concept only: the two-cities concept now follows the real clock, below)**: the panel's "Time of day" slider (0 to 24, whole hours, no minutes) turns on a simple 12-hour-day /
     12-hour-night sky; moving it switches Theme to "time of day", and choosing light or dark again returns to the plain look. The sun
     and moon ride one loop around the planet, half a turn apart (rise low behind the planet, climb outward into the sky, set high
     behind the planet; hidden by it the rest of the time); the structure draws them, with stars and a warm sunrise and sunset glow
@@ -223,17 +223,24 @@ lists every experiment, Mock data included.
     a threshold (default 50 px of wheel or drag, adjustable); the edge stretches like rubber while pushed and springs back if it does not cross; after a journey the same swipe cannot scroll
     the new city; a held key never counts, a second press does; there is nothing beyond the first and last city (only a short stretch).
   - **Nested directories** use the existing flip, unchanged, in both cities; the breadcrumb's first chip is the city.
-  - **The terminal is a cloud** (`cloud/`). The dashed placeholder cloud in the sky swells, point by point, into a large organic cloud and closes back into the placeholder. There is
-    no window: the cloud's silhouette is the frame and background. `cloudShape.ts` makes the outline: a soft core shape cut into uneven lobes that stand shallowly proud of it (fuller on top,
-    nearly flat underneath, different each, seeded), so it reads as cloud and not scalloped plate; every outline has the same number of points so any two can be blended. The production emulator on the
-    mock shell sits in the cloud's middle with a transparent background, so no rectangle shows; its top and bottom edges dissolve under a shallow gradient mask (sliders for both), with
-    room kept under the last row so the line being typed and the cursor stay clear. The only control is a small close puff on the cloud's upper right; the cloud is moved by its body and resized
-    from its rim, as the old window was.
-  - **Seasons** (`SeasonSwitch.tsx`, `03-world-layout/season.ts`, `skins/pastel-isometric/palette.ts`). Four buttons at the top right (winter, spring, summer, autumn; summer is the
-    world as it has always looked) recolour the whole world, and a change is a one-second crossfade, not a cut. A season changes what a season would: the sky's tint, the ground (snow-white in winter,
-    fresh green in spring, golden in autumn), the trees (a third of them are a second kind: blossom, gold, or frosted), and in winter the snow lying on roofs, sign tops and trees. Buildings keep
-    their own colours so the world stays itself. Every season has a light and a dark palette, so the time of day blends inside any of them. The season is
-    `SceneContext.season`; only Pastel Isometric honours it, and with none given the skin is exactly as before, so the other concepts are unchanged.
+  - **The terminal is a cloud, one cloud per terminal** (the same `TerminalCloud` component Studio draws every terminal with, reached through the `studioTerminal.ts` bridge; the polish of 2026-12-11).
+    The dashed placeholder cloud with a plus in the sky is **always there**, and every press of it **spawns a new mock terminal in a cloud of its own**, which swells out of the placeholder, point by
+    point, into a large organic cloud, starts below the placeholder and a little down and to the right of the clouds before it, and comes to the front. There is no window: the cloud's silhouette is the
+    frame and background, and **nothing stands above the terminal**. `cloudShape.ts` makes the outline: a soft core shape cut into uneven lobes that stand shallowly proud of it (fuller on top, nearly
+    flat underneath, different each, seeded), so it reads as cloud and not scalloped plate; every outline has the same number of points so any two can be blended. The production emulator on its own mock
+    shell (`exit` closes just that terminal) sits in the cloud's middle with a transparent background, so no rectangle shows; its top and bottom edges dissolve under a shallow gradient mask (sliders for
+    both), with room kept under the last row so the line being typed and the cursor stay clear. The only control is a small close puff on the cloud's upper right; a cloud is moved by its body and resized
+    from its rim, and a closed one disappears at once. The panel's sliders for the transformation, the placeholder's place and width and the text fade apply to every cloud.
+  - **Time, season and light follow the real clock and calendar** (the polish of 2026-12-11; `look/sky.ts`, `look/season.ts` and `motion/useClock.ts` of the foundation, the same as Studio's). There is no theme
+    selector, no time-of-day slider and no season switch: the sun and the moon stand where the user's clock puts them (renewed every minute), the **day is as long as the date makes it** (about 15.4 hours at
+    the summer solstice, 8.6 at the winter solstice, centred on noon, at a fixed latitude of 45 degrees north, no location asked), the **season is the calendar's** (northern hemisphere, crossfading over the
+    three days either side of the first of March, June, September and December) and the page is **light by day and dark by night**. A season changes what a season would: the sky's tint, the ground
+    (snow-white in winter, fresh green in spring, golden in autumn), the trees (a third of them are a second kind: blossom, gold, or frosted), and in winter the snow lying on roofs, sign tops and trees.
+    Buildings keep their own colours so the world stays itself. Every season has a light and a dark palette, so the time of day blends inside any of them. The one Sandbox-only tool is the panel's **"Clock"**,
+    a date and time that overrides the real clock so that another season or hour can be looked at (Studio has no such control). The earlier concepts in World layout keep their own controls.
+  - **Ground and trees** (the same polish, in the foundation, so every concept that draws the Pastel Isometric skin shares it): the planet's grass runs back, up and to the right, up to 44 px beyond its rim,
+    so buildings stand on the ground and not beside its edge; and trees are planted by seeded chance in six kinds of nearly one height (none, or two to four at a spot, some in front of the buildings and some
+    behind them) instead of one per gap.
 - **Blank canvas** (`#/00-blank-canvas`): an empty full-window surface.
 - **Mock data** (`#/01-mock-data`): the fictional project as plain text.
 - **Art directions** (`#/02-art-directions`): eleven unrelated visual styles shown as one skyscraper each, for comparison only

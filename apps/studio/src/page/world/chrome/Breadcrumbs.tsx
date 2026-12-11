@@ -5,10 +5,10 @@ import type { ChromeStyle } from "../look/skin.js";
 // goes where, what a click does); the look comes from the skin's ChromeStyle tokens. The last chip is the current folder and is
 // not clickable; every ancestor chip navigates straight back to that directory.
 
-export function Breadcrumbs({ chrome, names, onNavigate, disabled }: { chrome: ChromeStyle; /** The chips, as they are shown, first to last (the consumer decides how a name reads). */ names: readonly string[]; onNavigate: (depth: number) => void; disabled: boolean }) {
+export function Breadcrumbs({ chrome, names, onNavigate, disabled, inline }: { chrome: ChromeStyle; /** The chips, as they are shown, first to last (the consumer decides how a name reads). */ names: readonly string[]; onNavigate: (depth: number) => void; disabled: boolean; /** The container places the chips (as `SeasonSwitch` has it); left out, they sit where the baseline puts them. */ inline?: boolean }) {
   const vars = { "--chip-hover": chrome.chipHover } as CSSProperties;
   return (
-    <nav aria-label="Folder path" style={{ ...vars, position: "fixed", top: 10, left: 78, right: 274, zIndex: 1050, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, pointerEvents: "none", font: `600 0.8125rem/1 ${chrome.font}` }}>
+    <nav aria-label="Folder path" style={{ ...vars, ...(inline === true ? {} : { position: "fixed", top: 10, left: 78, right: 274, zIndex: 1050 }), display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, pointerEvents: "none", font: `600 0.8125rem/1 ${chrome.font}` }}>
       {names.map((name, depth) => {
         const current = depth === names.length - 1;
         const label = name;

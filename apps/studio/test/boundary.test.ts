@@ -60,7 +60,7 @@ describe("Studio server boundary (guard)", () => {
     const page = sourcesIn(path.join("src", "page"));
     // Story v2/005 added the document workspace's modules (`documents/`); Story v2/004 had sixteen files.
     // Story v2/007 added the visual foundation (`world/`): its file names join this list (assertion change register: an added list of names, nothing removed or relaxed).
-    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "BackRoad.tsx", "Breadcrumbs.tsx", "Cloud.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "FloatingWindow.tsx", "Preview.tsx", "Scene.tsx", "SeasonSwitch.tsx", "TerminalArea.tsx", "ThemeControl.tsx", "TitleBar.tsx", "WorldBoundary.tsx", "WorldLayout.tsx", "actions.tsx", "animator.ts", "billboard.tsx", "box.ts", "browser-address.ts", "building.tsx", "capability-store.ts", "cargo.tsx", "catalog.tsx", "celestial.tsx", "chromeTokens.ts", "cloudShape.ts", "components.tsx", "connection.ts", "controller.ts", "controller.ts", "defaults.ts", "diff.ts", "documents.tsx", "editor-config.ts", "env.tsx", "environment.tsx", "extras.ts", "factory.tsx", "flow.ts", "geometry.ts", "headquarters.tsx", "highlight.ts", "index.ts", "index.ts", "kit.tsx", "label.tsx", "labels.ts", "lights.ts", "links.ts", "links.ts", "main.tsx", "markdown.ts", "materials.ts", "mix.ts", "navigation.ts", "observation.ts", "palette.ts", "palette.ts", "paths.ts", "position.ts", "protocol.ts", "protocol.ts", "records.tsx", "rocket.tsx", "satellite.tsx", "season.ts", "session.ts", "sign.tsx", "site.tsx", "skin.ts", "sky.ts", "sky.tsx", "slug.ts", "source-editor.tsx", "states.ts", "style-sheets.ts", "terminals.ts", "terrain.tsx", "text.ts", "theme.ts", "tokens.ts", "tower.tsx", "track.ts", "transition.ts", "tree.tsx", "useCloud.ts", "useNavigation.ts", "useResolvedTheme.ts", "useSeason.ts", "window.ts", "workshop.tsx", "xterm-view.tsx"]);
+    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "BackRoad.tsx", "Breadcrumbs.tsx", "CityWorld.tsx", "Cloud.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "FloatingWindow.tsx", "Preview.tsx", "Scene.tsx", "SeasonSwitch.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "TitleBar.tsx", "WorldBoundary.tsx", "WorldLayout.tsx", "actions.tsx", "animator.ts", "billboard.tsx", "box.ts", "browser-address.ts", "building.tsx", "capability-store.ts", "cargo.tsx", "catalog.tsx", "celestial.tsx", "chromeTokens.ts", "city.ts", "cloudShape.ts", "components.tsx", "connection.ts", "controller.ts", "controller.ts", "defaults.ts", "diff.ts", "documents.tsx", "editor-config.ts", "env.tsx", "environment.tsx", "extras.ts", "factory.tsx", "flow.ts", "geometry.ts", "headquarters.tsx", "highlight.ts", "index.ts", "index.ts", "kit.tsx", "label.tsx", "labels.ts", "lights.ts", "links.ts", "links.ts", "main.tsx", "markdown.ts", "materials.ts", "mix.ts", "navigation.ts", "observation.ts", "palette.ts", "palette.ts", "paths.ts", "position.ts", "protocol.ts", "protocol.ts", "records.tsx", "rocket.tsx", "satellite.tsx", "season.ts", "session.ts", "sign.tsx", "site.tsx", "skin.ts", "sky.ts", "sky.tsx", "slug.ts", "source-editor.tsx", "states.ts", "style-sheets.ts", "terminals.ts", "terrain.tsx", "text.ts", "theme.ts", "tokens.ts", "tower.tsx", "track.ts", "transition.ts", "tree.tsx", "useClock.ts", "useCloud.ts", "useNavigation.ts", "useResolvedTheme.ts", "useSeason.ts", "window.ts", "workshop.tsx", "xterm-view.tsx"]);
     for (const { file, code, name } of page) {
       expect(code, file).not.toMatch(/serviceWorker/);
       expect(code, file).not.toMatch(/\beval\s*\(|\bnew\s+Function\b/);
@@ -578,5 +578,53 @@ describe("Studio page world boundary (guard, Story v2/007)", () => {
     expect(namesSandbox('"dependencies": { "@rdd-toolkit/sandbox": "*" }')).toBe(true);
     expect(namesSandbox("include: apps/sandbox/src")).toBe(true);
     expect(namesSandbox('import { x } from "./page/world/index.js"')).toBe(false);
+  });
+});
+
+// ---- Story v2/008 (plan §7.3 VC-08 and VC-09): the city's boundaries ----------------------------------------------------------------------------------------------------
+
+describe("Studio page city boundary (guard, Story v2/008, BR-3, FR-017, NFR-1, NFR-7)", () => {
+  const page = (): Source[] => sourcesIn(path.join("src", "page"));
+  const outsideFoundation = (): Source[] => page().filter(({ file }) => !file.includes(`${path.sep}world${path.sep}`));
+  const city = (): Source[] => page().filter(({ name }) => name === "city.ts" || name === "CityWorld.tsx");
+  /** The one directory the city is drawn from, and the one reserved folder: as the page writes them. */
+  const NAMES_THE_CITY = /show-runners|\[\s*["']knowledge["']\s*,\s*["']fundamental["']\s*\]|knowledge\/fundamental/;
+  /** What the city modules may import: React, the page's observed model and tree vocabulary, each other and the foundation's one entry. */
+  const cityImportViolations = (code: string): string[] =>
+    importsOf(code).filter((module) => !(module === "react" || module === "./observation" || module === "./tree" || module === "./city.js" || module === "./CityWorld.js" || module === "./world/index.js"));
+
+  it("finds the city's two modules", () => {
+    expect(city().map(({ name }) => name).sort()).toEqual(["CityWorld.tsx", "city.ts"]);
+  });
+
+  it("names the Fundamental directory and the reserved folder in exactly one page source, and in no file of the foundation (BR-3)", () => {
+    expect(outsideFoundation().filter(({ code }) => NAMES_THE_CITY.test(code)).map(({ name }) => name)).toEqual(["city.ts"]);
+    for (const { file, code } of page().filter(({ file: f }) => f.includes(`${path.sep}world${path.sep}`))) expect(code, file).not.toMatch(/knowledge\/fundamental|\bTOWER\b|["']knowledge["']\s*,\s*["']fundamental["']/);
+  });
+
+  it("imports only React, the observed model, the tree's words, each other and the foundation's one entry: no connection, controller, protocol, document, terminal or server module (VC-08)", () => {
+    for (const { file, code } of city()) {
+      expect(cityImportViolations(code), file).toEqual([]);
+      expect(code, file).not.toMatch(/["']node:|\bprocess\s*\.|import\.meta/);
+    }
+  });
+
+  it("uses no storage, network, location, HTML string or inline style, sends nothing and writes nothing: its one outward call is the `onOpen` it is given (FR-017, NFR-1, VC-09)", () => {
+    for (const { file, code } of city()) {
+      expect(code, file).not.toMatch(FOUNDATION_FORBIDDEN);
+      expect(code, file).not.toMatch(/\.send\s*\(|\.sendBinary\s*\(|\bFormData\b|\bBlob\b|\bnavigator\b|\bhistory\b|\bsetTimeout\b|\bsetInterval\b|requestAnimationFrame/);
+      expect(namesSandbox(code), file).toBe(false);
+    }
+    expect(city().find(({ name }) => name === "CityWorld.tsx")?.code ?? "").toMatch(/onOpen\(action\.path\)/);
+  });
+
+  it("applies each rule to a planted sample, so a forbidden construct would be caught", () => {
+    expect(cityImportViolations('import { a } from "./connection"; import { b } from "react"; import { c } from "./documents/controller.js";')).toEqual(["./connection", "./documents/controller.js"]);
+    expect(cityImportViolations('import { a } from "./observation"; import { b } from "./world/index.js"; import { c } from "./tree";')).toEqual([]);
+    expect(NAMES_THE_CITY.test('const TOWER = "show-runners";')).toBe(true);
+    expect(NAMES_THE_CITY.test('const FUNDAMENTAL = ["knowledge", "fundamental"] as const;')).toBe(true);
+    expect(NAMES_THE_CITY.test('const path = "knowledge/fundamental/x";')).toBe(true);
+    expect(NAMES_THE_CITY.test('only: "fundamental"')).toBe(false);
+    expect(FOUNDATION_FORBIDDEN.test("localStorage.setItem(a, b)")).toBe(true);
   });
 });

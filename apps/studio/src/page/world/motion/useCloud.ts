@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CloudPhase } from "../chrome/cloud/Cloud.js";
 import { useAnimator, type Animator } from "./animator.js";
 
@@ -8,11 +8,12 @@ export interface CloudState { phase: CloudPhase; p: number }
  * The terminal cloud's timing: idle (the placeholder), opening, open, closing. `p` runs 0 (placeholder) to 1 (open terminal). `open` only starts from idle and `close` only
  * from open. Under reduced motion each ends at once. `durationMs` is read when a run starts, so a change applies to the next run.
  */
-export function useCloud(durationMs: number, animator?: Animator, initial: "idle" | "open" = "idle"): { state: CloudState; phase: () => CloudPhase; open: () => boolean; close: () => boolean; jump: (to: "idle" | "open") => void } {
+export function useCloud(durationMs: number, animator?: Animator, initial: "idle" | "open" | "opening" = "idle"): { state: CloudState; phase: () => CloudPhase; open: () => boolean; close: () => boolean; jump: (to: "idle" | "open") => void } {
   const own = useAnimator();
   const motion = animator ?? own;
   const [state, setState] = useState<CloudState>({ phase: initial, p: initial === "open" ? 1 : 0 });
   const phaseRef = useRef<CloudPhase>(initial);
+  const born = useRef(initial);
   const durationRef = useRef(durationMs);
   durationRef.current = durationMs;
 
@@ -32,6 +33,11 @@ export function useCloud(durationMs: number, animator?: Animator, initial: "idle
     });
   }, [motion]);
 
+  // A cloud born "opening" (a terminal that has just been spawned) starts growing at once, from the placeholder.
+  // (Run again, not guarded: under React's development double-mount the animator is cancelled between the two mounts, and the second must start the growth again.)
+  useEffect(() => {
+    if (born.current === "opening") run(1);
+  }, [run]);
   const open = useCallback((): boolean => {
     if (phaseRef.current !== "idle") return false;
     run(1);

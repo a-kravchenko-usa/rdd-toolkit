@@ -68,9 +68,9 @@ export const fadeStyle = (alive: boolean, wave: number, ambient = 0): { opacity:
   transition: `opacity ${alive ? 560 : 240}ms ease-out ${alive ? wave * 130 : 0}ms`,
 });
 
-/** A folder's door: a small mark at the base showing it can be entered. Empty folders have none. */
+/** A folder's door: a small mark at the base showing it can be entered. Empty folders have none, and neither do folders whose contents are unknown. */
 export function doorOf(b: Placed): { width: number; height: number; x: number; end: number } | null {
-  if (b.empty) return null;
+  if (b.empty || b.unknown === true) return null;
   const width = clamp(b.thickness * 0.26, 6, 12);
   return { width, height: clamp(b.thickness * 0.52, 12, 28), x: 4, end: 4 + width };
 }

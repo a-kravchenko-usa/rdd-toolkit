@@ -19,9 +19,9 @@ export { doorOf, fadeStyle, windowSet } from "./look/lights.js";
 export { makePaletteOf, mixValue, readable } from "./look/mix.js";
 export { pastelIsometric } from "./look/pastel/index.js";
 export { paletteOf, palettes, type Palette } from "./look/pastel/palette.js";
-export { dominantSeason, seasons, type Season, type SeasonState } from "./look/season.js";
+export { dominantSeason, seasonAt, seasons, type Season, type SeasonState } from "./look/season.js";
 export { type ChromeStyle, type CloudStyle, type DocumentStyle, type SceneContext, type TerminalStyle, type Theme, type WorldSkin } from "./look/skin.js";
-export { phaseOf, skyAt, type Body, type SkyState } from "./look/sky.js";
+export { SUNRISE, SUNSET, daylightAt, daylightWindow, hourOf, phaseOf, skyAt, type Body, type DaylightWindow, type SkyState } from "./look/sky.js";
 export { ghostBuilding, launchpad } from "./objects/actions.js";
 export { extensionOf, genericObject, renderObject, type WorldObject, type WorldObjectKind } from "./objects/catalog.js";
 export { labelSpot, withLabelSpot } from "./objects/labels.js";
@@ -47,5 +47,6 @@ export { useNavigation, type Frame, type Navigation, type NavigationOptions } fr
 export { approved, TWO_CITIES_PARAMS, type CloudDefaults } from "./defaults.js";
 export { browserScheduler, createAnimator, useAnimator, type Animator, type Scheduler } from "./motion/animator.js";
 export { useCloud, type CloudState } from "./motion/useCloud.js";
+export { useClock } from "./motion/useClock.js";
 export { useSeason } from "./motion/useSeason.js";
 export { useResolvedTheme } from "./look/useResolvedTheme.js";

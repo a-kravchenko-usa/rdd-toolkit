@@ -60,10 +60,12 @@ interface Props {
   scheme?: "light" | "dark";
   className?: string;
   label: string;
+  /** Only the title bar is shown, at its own height, with no resize handles; the rectangle is kept for the restore. The body stays in the page (hidden). Left out: as before. */
+  collapsed?: boolean;
   children: ReactNode;
 }
 
-export function FloatingWindow({ rect, onRect, view, limits, z, onRaise, frame, scheme, className, label, children }: Props) {
+export function FloatingWindow({ rect, onRect, view, limits, z, onRaise, frame, scheme, className, label, collapsed, children }: Props) {
   const drag = useRef<{ edge: Edge; x: number; y: number; start: Rect } | null>(null);
   const moving = useRef<{ x: number; y: number; start: Rect } | null>(null);
 
@@ -104,6 +106,7 @@ export function FloatingWindow({ rect, onRect, view, limits, z, onRaise, frame, 
   return (
     <aside
       className={`fw ${className ?? ""}`}
+      data-collapsed={collapsed === true ? "true" : undefined}
       role="complementary"
       aria-label={label}
       onPointerDownCapture={onRaise}
@@ -111,12 +114,12 @@ export function FloatingWindow({ rect, onRect, view, limits, z, onRaise, frame, 
       onPointerMove={moveTitle}
       onPointerUp={upTitle}
       onPointerCancel={upTitle}
-      style={{ position: "fixed", left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: z }}
+      style={{ position: "fixed", left: rect.x, top: rect.y, width: rect.w, ...(collapsed === true ? {} : { height: rect.h }), zIndex: z }}
     >
       <div
         className="fw-frame"
         style={{
-          width: "100%", height: "100%", display: "flex", flexDirection: "column", overflow: "hidden", boxSizing: "border-box",
+          width: "100%", ...(collapsed === true ? {} : { height: "100%" }), display: "flex", flexDirection: "column", overflow: "hidden", boxSizing: "border-box",
           background: frame.frameBackground, border: `1px solid ${frame.frameBorder}`, borderRadius: frame.frameRadius, boxShadow: frame.frameShadow,
           ...(frame.frameBackdrop === undefined ? {} : { backdropFilter: frame.frameBackdrop }),
           ...(scheme === undefined ? {} : { colorScheme: scheme }),
@@ -124,7 +127,7 @@ export function FloatingWindow({ rect, onRect, view, limits, z, onRaise, frame, 
       >
         {children}
       </div>
-      {edges.map((edge) => (
+      {collapsed === true ? null : edges.map((edge) => (
         <div key={edge} data-edge={edge} aria-hidden onPointerDown={down(edge)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} style={handleStyle(edge)} />
       ))}
     </aside>

@@ -1,11 +1,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { DocumentController } from "../../src/page/documents/controller";
 import { Navigation } from "../../src/page/documents/navigation";
-import { ThemeControl } from "../../src/page/documents/ThemeControl";
 import { applyTheme, currentTheme, isDark, onThemeChange } from "../../src/page/documents/theme";
 import type { Theme, ThemeHost } from "../../src/page/documents/theme";
 import { contrast } from "../../src/page/terminal/palette";
@@ -54,21 +52,8 @@ describe("the theme applies at once and follows the system for System (FR-036, A
   });
 });
 
-describe("the control (FR-037, AC-047, NFR-6)", () => {
-  it("is a native radio group of exactly Light, Dark and System with the current one checked, and no other setting exists on the page", () => {
-    const html = renderToStaticMarkup(<ThemeControl theme="dark" onChange={() => undefined} remembered />);
-    const radios = html.match(/<input[^>]*type="radio"[^>]*>/g) ?? [];
-    expect(radios).toHaveLength(3);
-    expect(radios.map((radio) => /value="(\w+)"/.exec(radio)?.[1])).toEqual(["light", "dark", "system"]);
-    expect(radios.find((radio) => radio.includes('value="dark"'))).toContain("checked");
-    expect(html).toContain('role="radiogroup"');
-    expect(html).not.toContain("role=\"note\"");
-  });
-
-  it("says so when the choice could not be remembered", () => {
-    expect(renderToStaticMarkup(<ThemeControl theme="dark" onChange={() => undefined} remembered={false} />)).toContain("could not be remembered");
-  });
-
+// Since the polish of 2026-12-11 the page offers no theme control (it is light by day and dark by night, by the user's clock); the controller's protocol with the server's setting is unchanged and stays tested.
+describe("the setting's protocol (FR-037, NFR-6)", () => {
   it("tells the server the choice and passes its answer on: remembered or not", () => {
     const sent: Array<Record<string, unknown>> = [];
     const told: boolean[] = [];

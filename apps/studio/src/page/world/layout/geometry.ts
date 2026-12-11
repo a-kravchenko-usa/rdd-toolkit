@@ -2,7 +2,17 @@
  * What stands on the planet: a folder (a building) or a Markdown file (a billboard). Only what the layout reads is named here, so a
  * consumer's richer nodes (the Sandbox's mock tree, later the observed project) fit without conversion.
  */
-export interface WorldFolder { kind: "folder"; id: string; name: string; /** Document volume: drives the building's length within its level. */ docs: number; children: readonly unknown[]; files: readonly unknown[] }
+export interface WorldFolder {
+  kind: "folder";
+  id: string;
+  name: string;
+  /** Document volume: drives the building's length within its level. */
+  docs: number;
+  children: readonly unknown[];
+  files: readonly unknown[];
+  /** The consumer does not know what is inside (it could not be read, or was not read): the folder is neither empty nor enterable, and is drawn as such (Story v2/008, F-6). */
+  unknown?: boolean;
+}
 export interface WorldFile { kind: "file"; id: string; name: string }
 export type WorldEntry = WorldFolder | WorldFile;
 
@@ -85,8 +95,10 @@ export interface Placed {
   index: number;
   name: string;
   docs: number;
-  /** True for a folder with neither subfolders nor Markdown files: it cannot be entered and its windows never light. Always false for a file. */
+  /** True for a folder with neither subfolders nor Markdown files: it cannot be entered and its windows never light. Always false for a file, and for a folder whose contents are unknown. */
   empty: boolean;
+  /** Present and true only for a folder whose contents are unknown (F-6): it is drawn apart from an empty folder, has no door and its windows never light. */
+  unknown?: true;
   /** Billboards only: the projected lengths (px) of the pole and of the panel, which together make up `length`. */
   parts?: { pole: number; panel: number };
   /** Azimuth of its meridian (rad): 0 on the limb, > 0 toward the viewer, < 0 behind the horizon. */
@@ -187,7 +199,7 @@ export function place(entries: readonly WorldEntry[], p: LayoutParams, view: Vie
       index,
       name: entry.name,
       docs: entry.kind === "folder" ? entry.docs : 0,
-      empty: entry.kind === "folder" && entry.children.length === 0 && entry.files.length === 0,
+      empty: entry.kind === "folder" && entry.unknown !== true && entry.children.length === 0 && entry.files.length === 0,
       alpha: rot.alpha,
       behind: uz < 0,
       angle: Math.atan2(uy, ux),
@@ -199,6 +211,7 @@ export function place(entries: readonly WorldEntry[], p: LayoutParams, view: Vie
       tip,
     };
     if (entry.kind === "file") item.parts = { pole: p.poleLength * foreshortening, panel: p.panelLength * foreshortening };
+    if (entry.kind === "folder" && entry.unknown === true) item.unknown = true;
     placed.push(item);
   });
   return placed;

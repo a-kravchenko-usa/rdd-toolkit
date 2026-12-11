@@ -311,3 +311,30 @@ Executed **by the Product Owner**, in a browser (not stated), on 2026-12-10, aga
 | SC-006 | No content-security-policy violation in the console; closing a document in a conflict keeps the window open and says why, then closes after resolving; nothing but the terminal capability in browser storage | **Passed** (reported, "all other SC-006 checks passed") |
 | SC-006 (follow-up) | The document window can be moved by its title bar (resizing, limits and editing unchanged) | **Passed** (reported by the Product Owner, who accepted SC-006 including Dev-h) |
 
+
+## Story v2/008, Fundamental Visualization: slice 1, scenarios SC-001 and SC-002 (the city is drawn, navigable and opens documents)
+
+Executed by the Product Owner on 2026-12-11 on macOS, against the slice 1 build of the working tree on base commit `ae03e18` (uncommitted changes), on the synthetic project built by `apps/studio/test/fixtures/city-fixture.mjs`. The Product Owner reported the result in conversation: the browser was not stated and no per-step detail was given beyond the acceptance, so none is claimed here. As in earlier Stories, Studio's real-browser verification stays partial under Release Blocker `RB-002` and Issue `Q-007`; this record settles neither.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-001 | Fundamental as a city: the first scene, navigating and entering folders, opening and editing a document, collapsing and restoring the Knowledge window, a reload | **Accepted** (reported by the Product Owner, 2026-12-11) |
+| SC-002 | The rules of the drawing: heights, facades, the observation tower, empty and unknown folders, markers, theme and seasons; this scenario also confirms the departure DEP-1 | **Accepted** (reported by the Product Owner, 2026-12-11), with DEP-1 |
+
+## Story v2/008, Fundamental Visualization: slice 2, scenarios SC-003 and SC-004 (the city follows the disk; honest when not current)
+
+Executed by the Product Owner on 2026-12-11 on macOS, against the slice 2 build of the working tree on base commit `ae03e18` (uncommitted changes), on the synthetic project built by `apps/studio/test/fixtures/city-fixture.mjs`, with Studio started from the built repository. The Product Owner reported the result in conversation ("accepted, everything works as expected"): the browser was not stated and no per-step detail was given, so none is claimed here. The timings of SC-003 are those of a world at rest (plan C-1: no latency is claimed while the user keeps interacting). Studio's real-browser verification stays partial under Release Blocker `RB-002` and Issue `Q-007`; this record settles neither.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-003 | The city follows the disk without losing the user: changes elsewhere, a growing folder, a change arriving during a turn, the user's folder renamed, the open document's file deleted and restored, a bulk copy | **Accepted** (reported by the Product Owner, 2026-12-11) |
+| SC-004 | Honest when Studio, the connection or the project is not current: Studio stopped and restarted, `knowledge/fundamental` renamed, made a link, emptied | **Accepted** (reported by the Product Owner, 2026-12-11) |
+
+## Story v2/008, Fundamental Visualization: slice 3, scenarios SC-005 and SC-006 (every way to operate; refusals, inert things, scale and the page's guarantees)
+
+Executed by the Product Owner on 2026-12-11 on macOS, against the slice 3 build of the working tree on base commit `ae03e18` (uncommitted changes), on the synthetic project built by `apps/studio/test/fixtures/city-fixture.mjs`. The Product Owner reported the result in conversation ("SC-005 and SC-006 passed"): the browser was not stated and no per-step detail was given, so none is claimed here. Studio's real-browser verification stays partial under Release Blocker `RB-002` and Issue `Q-007`, and the assistive-technology and hostile-output checks under `Q-013`; this record settles none of them.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-005 | Keyboard, assistive names and reduced motion: the level list and its roving focus, the focused-entry chip (DEP-2), the breadcrumbs, the hostile names, reduced motion, a narrow window | **Accepted** (reported by the Product Owner, 2026-12-11), with DEP-2 |
+| SC-006 | Refusals of the document window, inert entries, a 1,000-entry level, the console and storage checks | **Accepted** (reported by the Product Owner, 2026-12-11) |

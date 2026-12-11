@@ -14,6 +14,9 @@ import { paletteOf } from "./palette.js";
 // "nothing here", with no badge or icon. A folder with something inside has a small door at its base (it can be entered); the
 // door glows with the windows.
 
+// A folder whose contents are UNKNOWN (Story v2/008, F-6, DEP-1) is the same box with its colours softened, a dashed outline, no door and windows that stay dark even
+// when selected: the baseline's own way of saying "no information" (the beacon's dashed ring, the certificate's dashed place), visibly unlike an empty folder, which is solid.
+
 /** Where (px from the base) a folder's door ends: labels start past it. */
 export const doorStart = (thickness: number): number => 4 + clamp(thickness * 0.26, 6, 12);
 
@@ -22,7 +25,8 @@ export function building(b: Placed, { selectedId, theme, sky, season }: SceneCon
   const T = b.thickness;
   const h = hashId(b.id);
   const tone = P.tones[h % P.tones.length]!;
-  const alive = selectedId === b.id && !b.empty; // an empty folder stays dark even when selected
+  const unknown = b.unknown === true;
+  const alive = selectedId === b.id && !b.empty && !unknown; // an empty folder, and one whose contents are unknown, stay dark even when selected
   const f = frameOf(b, clamp(T * 0.55, 10, 44));
   const door = doorOf(b);
   const win = clamp(T * 0.17, 4, 9);
@@ -34,12 +38,15 @@ export function building(b: Placed, { selectedId, theme, sky, season }: SceneCon
 
   return (
     <>
-      {sidesOf(f, 0, b.length, T / 2).map((s, i) => <polygon key={i} points={s.points} fill={faceFill[s.role]} />)}
+      <g opacity={unknown ? 0.5 : undefined}>
+        {sidesOf(f, 0, b.length, T / 2).map((s, i) => <polygon key={i} points={s.points} fill={faceFill[s.role]} />)}
+      </g>
       <g transform={f.transform}>
-        <rect x="0" y={-T / 2} width={b.length} height={T} fill={tone.front} />
+        <rect x="0" y={-T / 2} width={b.length} height={T} fill={tone.front} opacity={unknown ? 0.5 : undefined} />
+        {unknown ? <rect x="1" y={-T / 2 + 1} width={Math.max(0, b.length - 2)} height={Math.max(0, T - 2)} fill="none" stroke={tone.dim} strokeWidth="2" strokeDasharray="6 4" /> : null}
         <path d={set.dim} fill={tone.dim} />
         {set.lit.map((d, wave) => (
-          <g key={wave} style={fadeStyle(alive, wave, b.empty ? 0 : (sky?.ambientWindows ?? 0))}>
+          <g key={wave} style={fadeStyle(alive, wave, b.empty || unknown ? 0 : (sky?.ambientWindows ?? 0))}>
             <path d={set.halo[wave]} fill={P.lit.halo} fillOpacity="0.3" />
             <path d={d} fill={P.lit.window} />
           </g>

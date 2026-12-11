@@ -50,8 +50,43 @@ function limbX(planet: Planet, y: number): number {
 export const SUNRISE = 6;
 export const SUNSET = 18;
 
-export function skyAt(hour: number, view: Viewport, planet: Planet): SkyState {
-  const theta = (Math.PI * (hour - SUNRISE)) / 12; // 0 at sunrise, pi at sunset, 2 pi at the next sunrise
+/** When the sun rises and sets, in hours of the day (0..24). Left out, the world has twelve hours of day and twelve of night. */
+export interface DaylightWindow {
+  sunrise: number;
+  sunset: number;
+}
+
+// THE USER'S OWN CLOCK (Story polish, 2026-12-11). The world's sun and moon follow the real time of day on the user's computer, and the length of the day follows the real date: long in
+// summer, short in winter. Nothing is looked up and no location is asked for: the day length is that of a fixed middle latitude (45 degrees north, from 8.6 hours at the winter solstice
+// to 15.4 at the summer one), the sun is highest at noon by the wall clock, and the seasons are the northern hemisphere's. It is a picture of the time of year, not an almanac.
+const LATITUDE = (45 * Math.PI) / 180;
+const DAY_MS = 86_400_000;
+
+/** The hour of the day on the user's clock, 0..24, with minutes and seconds as a fraction. */
+export const hourOf = (date: Date): number => date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600;
+
+/** The sunrise and the sunset of a date: the day is as long as the sun's declination makes it at the fixed latitude, centred on noon. */
+export function daylightWindow(date: Date): DaylightWindow {
+  const dayOfYear = Math.floor((date.getTime() - new Date(date.getFullYear(), 0, 0).getTime()) / DAY_MS);
+  const declination = ((23.44 * Math.PI) / 180) * Math.sin((2 * Math.PI * (dayOfYear - 81)) / 365);
+  const half = (Math.acos(Math.min(1, Math.max(-1, -Math.tan(LATITUDE) * Math.tan(declination)))) * 12) / Math.PI;
+  return { sunrise: 12 - half, sunset: 12 + half };
+}
+
+/** The sun's angle on its loop: 0 at sunrise, pi at sunset, 2 pi at the next sunrise. The day takes the first half of the loop and the night the second, however long each is. */
+function sunAngle(hour: number, window: DaylightWindow): number {
+  const day = Math.max(0.5, Math.min(23.5, window.sunset - window.sunrise));
+  const since = (((hour - window.sunrise) % 24) + 24) % 24;
+  return since < day ? (Math.PI * since) / day : Math.PI + (Math.PI * (since - day)) / (24 - day);
+}
+
+const daylightOfHeight = (height: number): number => smooth((height + 0.45) / 1.0);
+
+/** How much of the day palette applies at a date and time (0 = night, 1 = day): what decides whether the page is light or dark. */
+export const daylightAt = (date: Date): number => daylightOfHeight(Math.sin(sunAngle(hourOf(date), daylightWindow(date))));
+
+export function skyAt(hour: number, view: Viewport, planet: Planet, window: DaylightWindow = { sunrise: SUNRISE, sunset: SUNSET }): SkyState {
+  const theta = sunAngle(hour, window);
   const height = Math.sin(theta); // the sun's height: positive by day, negative by night
   const body = (angle: number): Body => {
     const h = Math.sin(angle);
@@ -61,7 +96,7 @@ export function skyAt(hour: number, view: Viewport, planet: Planet): SkyState {
   };
   const sun = body(theta);
   const moon = body(theta + Math.PI);
-  const daylight = smooth((height + 0.45) / 1.0);
+  const daylight = daylightOfHeight(height);
   const night = 1 - daylight;
   return {
     hour,

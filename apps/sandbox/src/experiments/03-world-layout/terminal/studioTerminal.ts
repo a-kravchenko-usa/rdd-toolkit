@@ -9,3 +9,5 @@ export { createXtermPort } from "../../../../../studio/src/page/terminal/xterm-v
 export type { XtermPort } from "../../../../../studio/src/page/terminal/xterm-view.js";
 export { applyTheme, browserThemeHost } from "../../../../../studio/src/page/documents/theme.js";
 export { FOCUS_ESCAPE_HELP } from "../../../../../studio/src/shared/terminal-notice.js";
+// One terminal in a cloud of its own (the terminal polish of 2026-12-11): the same component Studio draws every terminal with, whose body here is the mock shell.
+export { TerminalCloud } from "../../../../../studio/src/page/terminal/TerminalCloud.js";

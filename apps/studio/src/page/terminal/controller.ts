@@ -4,7 +4,7 @@ import type { BrowserEnvironment } from "./capability-store";
 import { AckCounter } from "./flow";
 import { chunkInput, encodeClient, parseOutputFrame, parseServerMessage, pasteAllowed } from "./protocol";
 import type { ClientMessage } from "./protocol";
-import { RESTART_TEXT, applyServer, cancelConfirm, channelLost, closeConfirmed, closeRequest, initialTerminals, needsRestart, select, selectRelative } from "./terminals";
+import { RESTART_TEXT, applyServer, cancelConfirm, channelLost, closeConfirmed, closeRequest, initialTerminals, needsRestart, select } from "./terminals";
 import type { TerminalsModel } from "./terminals";
 
 // Story v2/004, plan PD-9, PD-12 (FR-005 to FR-013, FR-018, FR-021): the page's terminal controller. Framework-free and emulator-free: it owns the
@@ -171,10 +171,6 @@ export class TerminalController {
 
   select(id: string): void {
     this.#set(select(this.#model, id));
-  }
-
-  selectRelative(step: 1 | -1): void {
-    this.#set(selectRelative(this.#model, step));
   }
 
   /** The user closes a tab: the server says whether the command running in it needs a confirmation. */

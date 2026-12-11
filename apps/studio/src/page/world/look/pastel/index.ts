@@ -2,7 +2,7 @@ import type { WorldSkin } from "../skin.js";
 import { billboard } from "./billboard.js";
 import { sortItems } from "../../primitives/box.js";
 import { building } from "./building.js";
-import { environment } from "./environment.js";
+import { environment, foreground } from "./environment.js";
 import { label } from "./label.js";
 import { chrome } from "./palette.js";
 import { background } from "./sky.js";
@@ -17,6 +17,7 @@ export const pastelIsometric: WorldSkin = {
   background,
   terrain,
   environment,
+  foreground,
   building,
   billboard,
   label,

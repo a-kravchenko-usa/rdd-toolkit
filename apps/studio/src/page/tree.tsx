@@ -42,7 +42,7 @@ function Entries(props: { entries: readonly Entry[]; base: string; onOpen: ((pat
   );
 }
 
-const PRESENCE_WORDS: Readonly<Record<AreaView["presence"], string>> = {
+export const PRESENCE_WORDS: Readonly<Record<AreaView["presence"], string>> = {
   present: "",
   absent: "absent",
   symbolic: "not observable: it is a link",

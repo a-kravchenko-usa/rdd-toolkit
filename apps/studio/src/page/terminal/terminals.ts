@@ -52,11 +52,7 @@ const labelOf = (model: TerminalsModel, id: string): string => model.sessions.fi
 export function applyServer(model: TerminalsModel, message: ServerMessage): TerminalsModel {
   switch (message.type) {
     case "terminals": {
-      const announcements: string[] = [];
-      for (const next of message.items) {
-        const before = model.sessions.find((session) => session.id === next.id);
-        if (next.state === "ended" && before?.state !== "ended") announcements.push(`${next.label} ${exitText(next.exit)}.`);
-      }
+      // (A session that ended is announced by its own window, below its terminal: not by the one status line.)
       const sessions = message.items;
       const selected = model.selected !== undefined && sessions.some((session) => session.id === model.selected) ? model.selected : sessions[0]?.id;
       const confirm = model.confirm !== undefined && sessions.some((session) => session.id === model.confirm) ? model.confirm : undefined;
@@ -72,7 +68,7 @@ export function applyServer(model: TerminalsModel, message: ServerMessage): Term
         ...(selected === undefined ? {} : { selected }),
         ...(confirm === undefined ? {} : { confirm }),
         dropped,
-        status: announcements.length > 0 ? announcements.join(" ") : unavailable ? unavailableText(message.reason) : model.status,
+        status: unavailable ? unavailableText(message.reason) : model.status,
         live: true,
       };
     }
@@ -116,14 +112,6 @@ export const channelLost = (model: TerminalsModel): TerminalsModel => ({ ...mode
 export const needsRestart = (model: TerminalsModel): TerminalsModel => ({ ...model, access: "needs-restart", sessions: [], live: false, status: RESTART_TEXT });
 
 export const select = (model: TerminalsModel, id: string): TerminalsModel => (model.sessions.some((session) => session.id === id) ? { ...model, selected: id } : model);
-
-/** Moves the selection through the tabs by one, wrapping (the arrow keys of the ARIA tabs pattern). */
-export function selectRelative(model: TerminalsModel, step: 1 | -1): TerminalsModel {
-  if (model.sessions.length === 0) return model;
-  const index = Math.max(0, model.sessions.findIndex((session) => session.id === model.selected));
-  const next = model.sessions[(index + step + model.sessions.length) % model.sessions.length];
-  return next === undefined ? model : { ...model, selected: next.id };
-}
 
 /** The user asks to close a tab: the server decides whether that needs a confirmation. */
 export const closeRequest = (id: string): ClientMessage => ({ type: "close", session: id, confirmed: false });

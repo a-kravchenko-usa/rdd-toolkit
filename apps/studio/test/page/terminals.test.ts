@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tabKeyAction } from "../../src/page/terminal/TerminalArea";
-import { RESTART_TEXT, applyServer, cancelConfirm, channelLost, closeConfirmed, closeRequest, exitText, initialTerminals, needsRestart, select, selectRelative, unavailableText } from "../../src/page/terminal/terminals";
+import { RESTART_TEXT, applyServer, cancelConfirm, channelLost, closeConfirmed, closeRequest, exitText, initialTerminals, needsRestart, select, unavailableText } from "../../src/page/terminal/terminals";
 import type { TerminalsModel } from "../../src/page/terminal/terminals";
 
 // Story v2/004, slice 7 (FR-001, FR-009 to FR-012, FR-023, AC-001, AC-010, AC-028): the page's model of its terminals, as a pure reducer.
@@ -27,28 +26,17 @@ describe("the empty state and the list (FR-001)", () => {
     expect(model.selected).toBe(id(1));
     expect(select(model, id(9)).selected).toBe(id(1));
   });
-
-  it("moves the selection by one, wrapping, for the arrow keys", () => {
-    const model = listed(initialTerminals(), item(1), item(2), item(3));
-    expect(selectRelative(model, 1).selected).toBe(id(2));
-    expect(selectRelative(selectRelative(selectRelative(model, 1), 1), 1).selected).toBe(id(1));
-    expect(selectRelative(model, -1).selected).toBe(id(3));
-    expect(selectRelative(initialTerminals(), 1).selected).toBeUndefined();
-  });
-
-  it("maps keys of the tab bar to the actions of the ARIA tabs pattern", () => {
-    expect([tabKeyAction("ArrowRight"), tabKeyAction("ArrowLeft"), tabKeyAction("Home"), tabKeyAction("End"), tabKeyAction("Enter"), tabKeyAction("a")]).toEqual(["next", "previous", "first", "last", undefined, undefined]);
-  });
 });
 
 describe("states and the one polite status line (FR-009, BR-7, AC-010)", () => {
-  it("announces a session that ended, with how, once, and not again on the next list", () => {
+  it("keeps an ended session in the list with how it ended, and leaves the one status line alone: the ended terminal's own cloud says it, below its emulator", () => {
     let model = listed(initialTerminals(), item(1), item(2));
     model = listed(model, item(1, "ended", { code: 3 }), item(2));
-    expect(model.status).toBe("Terminal 1 ended with status 3.");
-    expect(model.sessions[0]?.state).toBe("ended");
+    expect(model.status).toBeUndefined();
+    expect(model.sessions[0]).toMatchObject({ state: "ended", exit: { code: 3 } });
     model = listed(model, item(1, "ended", { code: 3 }), item(2, "ended", { signal: "SIGKILL" }));
-    expect(model.status).toBe("Terminal 2 ended by the signal SIGKILL.");
+    expect(model.status).toBeUndefined();
+    expect(model.sessions[1]).toMatchObject({ state: "ended", exit: { signal: "SIGKILL" } });
     expect(exitText({ code: 0 })).toBe("ended with status 0");
     expect(exitText(undefined)).toBe("ended");
   });

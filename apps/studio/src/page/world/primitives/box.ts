@@ -11,7 +11,8 @@ export const pts = (...p: Pt[]): string => p.map(({ x, y }) => `${x.toFixed(1)},
 /** An axis-aligned rectangle as a path fragment (several can be concatenated into one path to keep the DOM small). */
 export const rectPath = (x: number, y: number, w: number, h: number): string => `M${x.toFixed(1)} ${y.toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}h${(-w).toFixed(1)}z`;
 
-const EXTRUDE = { x: Math.cos(Math.PI / 6), y: -Math.sin(Math.PI / 6) };
+/** The one extrusion direction of the fixed camera (depth into the picture is up and to the right, 30 degrees). */
+export const EXTRUDE = { x: Math.cos(Math.PI / 6), y: -Math.sin(Math.PI / 6) };
 
 export interface Frame {
   /** `transform` for a group drawn in the building's own frame: x along the building from its base, y across it. */

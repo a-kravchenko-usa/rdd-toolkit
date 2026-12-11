@@ -131,6 +131,8 @@ export interface WorldSkin {
   terrain(ctx: SceneContext): ReactNode;
   /** Props standing on the surface (trees, rocks...), at `ctx.gaps`. Optional. */
   environment?(ctx: SceneContext): ReactNode;
+  /** Props that stand IN FRONT of the buildings (drawn after them, never reacting to the pointer): the trees nearest the viewer. `ctx.gaps` holds the same spots as for `environment`. */
+  foreground?(ctx: SceneContext): ReactNode;
   /** One building (a folder), drawn in screen space from its placement. No label. */
   building(building: Placed, ctx: SceneContext): ReactNode;
   /**

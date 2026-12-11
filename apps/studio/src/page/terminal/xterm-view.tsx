@@ -81,22 +81,25 @@ export function createXtermPort(container: HTMLElement, onFocusEscape: () => voi
   };
 }
 
-/** One tab's terminal: mounts an emulator in its own element and registers it with the controller; shown or hidden by the tab bar. */
+/** One terminal: mounts an emulator in its own element and registers it with the controller; `visible` gives it the focus (the newest, or the one the user took). */
 export function TerminalView(props: { id: string; visible: boolean; controller: TerminalController; onFocusEscape: () => void }) {
   const container = useRef<HTMLDivElement | null>(null);
   const port = useRef<XtermPort | undefined>(undefined);
-  const { id, controller, onFocusEscape } = props;
+  const { id, controller } = props;
+  // the latest hand-off of focus, read when the escape key is pressed: a new function on every render must not rebuild the emulator
+  const escape = useRef(props.onFocusEscape);
+  escape.current = props.onFocusEscape;
   useEffect(() => {
     const element = container.current;
     if (element === null) return undefined;
-    const created = createXtermPort(element, onFocusEscape);
+    const created = createXtermPort(element, () => escape.current());
     port.current = created;
     controller.registerPane(id, created);
     return () => {
       controller.unregisterPane(id);
       port.current = undefined;
     };
-  }, [id, controller, onFocusEscape]);
+  }, [id, controller]);
   useEffect(() => {
     if (!props.visible) return;
     port.current?.fit();

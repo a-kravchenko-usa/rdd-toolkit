@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { ExperimentMeta } from "../../shell/types.js";
 import {
-  Breadcrumbs, BackRoads, BackSigns, Cloud, Scene, SeasonSwitch, WorldBoundary, approved, clampRect, cloudStyleOf, defaultTransition, easingNames,
-  mixValue, phaseOf, planetOf, skyAt, terminalStyleOf, useCloud, useNavigation, useResolvedTheme, useSeason, useWindowStack,
+  Breadcrumbs, BackRoads, BackSigns, Cloud, Scene, WorldBoundary, approved, clampRect, cloudStyleOf, defaultTransition, easingNames,
+  daylightWindow, hourOf, mixValue, planetOf, seasonAt, skyAt, terminalStyleOf, useClock, useNavigation, useWindowStack,
   type BackLevel, type Box, type CloudStyle, type EasingName, type ItemRole, type LayoutParams, type Limits, type Placed, type Rect, type Theme, type TransitionParams, type WorldObject,
 } from "../../world.js";
 import { capitalise } from "../03-world-layout/capitalise.js";
@@ -12,14 +12,14 @@ import { fileById } from "../03-world-layout/folders.js";
 import { defaultSkin } from "../03-world-layout/skins/index.js";
 import { MockTerminal } from "../03-world-layout/terminal/MockTerminal.js";
 import type { ShellEnv } from "../03-world-layout/terminal/mockShell.js";
-import { FOCUS_ESCAPE_HELP, applyTheme, browserThemeHost } from "../03-world-layout/terminal/studioTerminal.js";
+import { TerminalCloud, applyTheme, browserThemeHost } from "../03-world-layout/terminal/studioTerminal.js";
 import { actionNotice, cities, levelEntries, levelKey, nodeIn, pathWithin, roleOf } from "./cities.js";
 import { worldObjectOf } from "./symbolShapes.js";
 import { classifyWorldEntry } from "./symbols.js";
 
 export const meta: ExperimentMeta = {
   title: "Two cities, one planet",
-  description: "Fundamental and Ongoing as two cities on ONE planet (each begins with an entrance sign; Studio opens in Ongoing); scrolling past the end of a city travels a long way along the surface to the other, never showing both; versions are headquarters whose hub document is a rocket or a satellite; Stories are skyscrapers built floor by floor as their stages complete; the terminal is a cloud you type inside",
+  description: "Fundamental and Ongoing as two cities on ONE planet (each begins with an entrance sign; Studio opens in Ongoing); scrolling past the end of a city travels a long way along the surface to the other, never showing both; versions are headquarters whose hub document is a rocket or a satellite; Stories are skyscrapers built floor by floor as their stages complete; each terminal is a cloud you type inside, spawned from an always-present placeholder; the sun, moon, day length, season and light follow the real clock and calendar",
 };
 
 // The Sandbox's COMPOSITION of the two-cities concept (Story v2/007): it feeds the visual foundation (`apps/studio/src/page/world/`, through `../../world.ts`) with the mock tree
@@ -55,8 +55,6 @@ const panelStyle: CSSProperties = {
   border: `1px solid ${faint}`, font: "12px/1.35 system-ui, sans-serif", color: ink, maxHeight: "calc(100vh - 60px)", overflow: "auto",
 };
 
-type ThemeChoice = Theme | "system" | "time";
-
 /** What a level holds in the mock tree, or `undefined` when there is no such folder. */
 const levelOf = (city: Parameters<typeof levelEntries>[0], path: readonly string[]) => (nodeIn(city, path) === undefined ? undefined : levelEntries(city, path));
 
@@ -71,37 +69,21 @@ export default function TwoCities() {
   const [snap, setSnap] = useState(true);
   const [guides, setGuides] = useState(false);
   const [showRoad, setShowRoad] = useState(false);
-  const [themeChoice, setThemeChoice] = useState<ThemeChoice>("light");
-  const baseTheme = useResolvedTheme(themeChoice === "time" ? "light" : themeChoice);
   const [view, setView] = useState({ width: globalThis.innerWidth, height: globalThis.innerHeight });
   const [travelMs, setTravelMs] = useState<number>(approved.travelMs);
   const [threshold, setThreshold] = useState<number>(approved.threshold);
   const [rocketUnit, setRocketUnit] = useState<number>(approved.rocketUnit);
   const [simulateFailure, setSimulateFailure] = useState(false);
-  const { season, choose: chooseSeason } = useSeason();
 
-  // Time of day: the slider, and the hour shown, which eases toward it (Sandbox tuning: the production page has no such control).
-  const [hour, setHour] = useState(12);
-  const [hourShown, setHourShown] = useState(12);
-  const hourShownRef = useRef(12);
-  const hourRaf = useRef(0);
-  useEffect(() => {
-    cancelAnimationFrame(hourRaf.current);
-    let last = performance.now();
-    const tick = (now: number): void => {
-      const dt = Math.min(100, now - last);
-      last = now;
-      const delta = hour - hourShownRef.current;
-      hourShownRef.current = Math.abs(delta) < 0.004 ? hour : hourShownRef.current + delta * (1 - Math.exp(-dt / 170));
-      setHourShown(hourShownRef.current);
-      if (hourShownRef.current !== hour) hourRaf.current = requestAnimationFrame(tick);
-    };
-    hourRaf.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(hourRaf.current);
-  }, [hour]);
+  // The world follows the user's computer, as Studio's does (the polish of 2026-12-11): the sun, the moon, the day's length, the season and light or dark all come from the real clock
+  // and calendar. The one Sandbox-only tool is an override of the date and time (the panel's "Clock"), so that another season or hour can be looked at; left empty, it is the real clock.
+  const clock = useClock();
+  const [clockOverride, setClockOverride] = useState("");
+  const now = useMemo(() => (clockOverride === "" || Number.isNaN(new Date(clockOverride).getTime()) ? clock : new Date(clockOverride)), [clock, clockOverride]);
   const planet = planetOf(params, view);
-  const sky = themeChoice === "time" ? skyAt(hourShown, view, planet) : undefined;
-  const theme: Theme = sky === undefined ? baseTheme : sky.daylight >= 0.5 ? "light" : "dark";
+  const sky = useMemo(() => skyAt(hourOf(now), view, planet, daylightWindow(now)), [now, view.width, view.height, planet.cx, planet.cy, planet.r]);
+  const season = useMemo(() => seasonAt(now), [now]);
+  const theme: Theme = sky.daylight >= 0.5 ? "light" : "dark";
   useEffect(() => applyTheme(browserThemeHost(), theme), [theme]);
 
   const nav = useNavigation({ levelOf, params, turnParams, view, snap, travelMs, threshold });
@@ -123,8 +105,7 @@ export default function TwoCities() {
   const [docMode, setDocMode] = useState<DocumentMode>("preview");
   const [docWidth, setDocWidth] = useState<number>(approved.windows.documentWidthPercent);
   const [docRect, setDocRect] = useState<Rect | null>(null);
-  const [termRect, setTermRect] = useState<Rect | null>(null);
-  const stack = useWindowStack(["document", "terminal"]);
+  const stack = useWindowStack(["document"]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   // The terminal cloud.
@@ -134,10 +115,11 @@ export default function TwoCities() {
   const [cloudDuration, setCloudDuration] = useState<number>(approved.cloud.durationMs);
   const [fadeTop, setFadeTop] = useState<number>(approved.cloud.fadeTop);
   const [fadeBottom, setFadeBottom] = useState<number>(approved.cloud.fadeBottom);
-  const cloudMotion = useCloud(cloudDuration);
-  const cloudState = cloudMotion.state;
   const cloudButton = useRef<HTMLButtonElement | null>(null);
-  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const placeholderClose = useRef<HTMLButtonElement | null>(null);
+  // Every press of the placeholder spawns a mock terminal in a cloud of its own (as in Studio); each has its own mock shell, whose `exit` closes just that terminal.
+  const [terminals, setTerminals] = useState<{ id: number; env: ShellEnv }[]>([]);
+  const nextTerminal = useRef(1);
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -154,35 +136,28 @@ export default function TwoCities() {
     setParams(next);
   };
 
-  const openTerminal = (): void => {
-    if (cloudMotion.phase() !== "idle") return;
-    stack.raise("terminal");
-    cloudMotion.open();
+  const closeTerminal = (id: number): void => setTerminals((all) => all.filter((terminal) => terminal.id !== id));
+  const spawnTerminal = (): void => {
+    const id = nextTerminal.current++;
+    const env: ShellEnv = {
+      cwd: () => `/knowledge/${navRef.current.city}${navRef.current.path.map((name) => `/${name}`).join("")}`,
+      list: () => {
+        const folder = nodeIn(navRef.current.city, navRef.current.path);
+        return { dirs: folder?.children.map((child) => child.name) ?? [], files: folder?.files.map((file) => file.name) ?? [] };
+      },
+      exit: () => closeTerminal(id),
+    };
+    stack.raise(`terminal:${id}`);
+    setTerminals((all) => [...all, { id, env }]);
   };
-  const closeTerminal = (): void => { cloudMotion.close(); };
-  const closeTerminalRef = useRef(closeTerminal);
-  closeTerminalRef.current = closeTerminal;
-  const shellEnv = useRef<ShellEnv>({
-    cwd: () => `/knowledge/${navRef.current.city}${navRef.current.path.map((name) => `/${name}`).join("")}`,
-    list: () => {
-      const folder = nodeIn(navRef.current.city, navRef.current.path);
-      return { dirs: folder?.children.map((child) => child.name) ?? [], files: folder?.files.map((file) => file.name) ?? [] };
-    },
-    exit: () => closeTerminalRef.current(),
-  }).current;
-  const previousPhase = useRef(cloudState.phase);
-  useEffect(() => {
-    if (previousPhase.current === "closing" && cloudState.phase === "idle") cloudButton.current?.focus();
-    previousPhase.current = cloudState.phase;
-  }, [cloudState.phase]);
 
   // ---- what to draw -------------------------------------------------------------------------------------------------------------
   const skin = defaultSkin; // Pastel Isometric only, for now
   const chrome = skin.chrome[theme];
   const { buildings, spin, parallax } = nav.frame;
   const gaps = nav.frame.gaps;
-  const cloud: CloudStyle = sky === undefined ? cloudStyleOf(chrome) : (mixValue(cloudStyleOf(skin.chrome.dark), cloudStyleOf(skin.chrome.light), sky.daylight) as CloudStyle);
-  const term = sky === undefined ? terminalStyleOf(chrome) : (mixValue(terminalStyleOf(skin.chrome.dark), terminalStyleOf(skin.chrome.light), sky.daylight) as ReturnType<typeof terminalStyleOf>);
+  const cloud: CloudStyle = mixValue(cloudStyleOf(skin.chrome.dark), cloudStyleOf(skin.chrome.light), sky.daylight) as CloudStyle;
+  const term = mixValue(terminalStyleOf(skin.chrome.dark), terminalStyleOf(skin.chrome.light), sky.daylight) as ReturnType<typeof terminalStyleOf>;
   const openFile = openFileId === null ? undefined : fileById(openFileId);
 
   const limits: Limits = approved.windows.documentLimits;
@@ -193,10 +168,6 @@ export default function TwoCities() {
   cloudBox.x = Math.min(Math.max(8, (view.width * cloudX) / 100 - cloudBox.w / 2), Math.max(8, view.width - 8 - cloudBox.w));
   cloudBox.y = Math.min(Math.max(44, (view.height * cloudY) / 100 - cloudBox.h / 2), Math.max(44, view.height - 8 - cloudBox.h));
   const cloudLimits: Limits = approved.windows.cloudLimits;
-  const cw = Math.min(660, view.width - 16);
-  const ch = Math.min(420, view.height - 24);
-  const termDefault: Rect = { w: cw, h: ch, x: cloudBox.x + cloudBox.w / 2 - cw / 2, y: cloudBox.y - 8 };
-  const termRectNow = clampRect(termRect ?? termDefault, view, cloudLimits);
   const docText = openFile === undefined ? "" : (drafts[openFile.id] ?? sampleText[openFile.sample]);
   const selected = buildings.find((b) => b.id === selectedId);
   const deg = (rad: number): number => (rad * 180) / Math.PI;
@@ -213,7 +184,7 @@ export default function TwoCities() {
     if (turn.from.length > 0) backLevels.push({ key: levelKey(city, turn.from), az: turn.dir * u, name: parentOf(turn.from), active: false });
     if (turn.to.length > 0) backLevels.push({ key: levelKey(city, turn.to), az: turn.dir * (u - turn.phi), name: parentOf(turn.to), active: false });
   }
-  const backCtx = { theme, ...(sky === undefined ? {} : { sky }), season };
+  const backCtx = { theme, sky, season };
   const objectOf = (item: Placed): WorldObject | undefined => {
     try {
       return worldObjectOf(classifyWorldEntry(item), item);
@@ -237,7 +208,7 @@ export default function TwoCities() {
           {simulateFailure ? <SimulatedSceneFailure /> : null}
           <Scene
             skin={skin}
-            ctx={{ theme, ...(sky === undefined ? {} : { sky }), season, view, planet, params, offset: parallax * 2.2, spin, longitudeStep: (turnParams.longitudeStep * Math.PI) / 180, buildings, gaps, selectedId, openFileId }}
+            ctx={{ theme, sky, season, view, planet, params, offset: parallax * 2.2, spin, longitudeStep: (turnParams.longitudeStep * Math.PI) / 180, buildings, gaps, selectedId, openFileId }}
             interactive={!turning && !travelling}
             rocketUnit={rocketUnit}
             objectOf={objectOf}
@@ -279,33 +250,54 @@ export default function TwoCities() {
         <div role="status" style={{ position: "fixed", left: "50%", bottom: 22, transform: "translateX(-50%)", zIndex: 1200, maxWidth: "min(560px, 90vw)", padding: "10px 16px", borderRadius: 14, background: chrome.chipBackground, color: chrome.chipText, border: `1px solid ${chrome.chipBorder}`, boxShadow: chrome.shadow, font: `600 13px/1.35 ${chrome.font}` }}>{notice}</div>
       )}
 
-      <SeasonSwitch chrome={chrome} value={typeof season === "string" ? season : season.to} onChange={chooseSeason} />
       <Breadcrumbs chrome={chrome} names={names} disabled={turning || travelling} onNavigate={(depth) => nav.go(path.slice(0, depth))} />
 
+      {terminals.map(({ id, env }, index) => (
+        <TerminalCloud
+          key={id}
+          label={`Terminal ${id} (mock)`}
+          index={index}
+          initial="opening"
+          box={cloudBox}
+          top={cloudBox.y + cloudBox.h + 12}
+          view={view}
+          scheme={theme}
+          cloud={cloud}
+          term={term}
+          z={stack.z(`terminal:${id}`)}
+          durationMs={cloudDuration}
+          fadeTop={fadeTop}
+          fadeBottom={fadeBottom}
+          masked
+          watermark="MOCK"
+          onRaise={() => stack.raise(`terminal:${id}`)}
+          onClose={() => closeTerminal(id)}
+        >
+          {(closeRef) => <MockTerminal env={env} onFocusEscape={() => closeRef.current?.focus()} />}
+        </TerminalCloud>
+      ))}
       <Cloud
         cloud={cloud}
         term={term}
         box={cloudBox}
-        rect={termRectNow}
-        onRect={setTermRect}
-        phase={cloudState.phase}
-        p={cloudState.p}
+        rect={cloudBox}
+        onRect={() => undefined}
+        phase="idle"
+        p={0}
         view={view}
         limits={cloudLimits}
         scheme={theme}
-        z={stack.z("terminal")}
+        z={1040}
         fadeTop={fadeTop}
         fadeBottom={fadeBottom}
-        label="Terminal (mock)"
-        bodyTitle={FOCUS_ESCAPE_HELP}
-        watermark="MOCK"
-        closeRef={closeRef}
-        onOpen={openTerminal}
-        onClose={closeTerminal}
-        onRaise={() => stack.raise("terminal")}
+        label="Terminals (mock)"
+        closeRef={placeholderClose}
+        onOpen={spawnTerminal}
+        onClose={() => undefined}
+        onRaise={() => undefined}
         buttonRef={cloudButton}
       >
-        <MockTerminal env={shellEnv} onFocusEscape={() => closeRef.current?.focus()} />
+        {null}
       </Cloud>
 
       {openFile === undefined ? null : (
@@ -365,7 +357,7 @@ export default function TwoCities() {
           Width (% of the viewport): <b>{docWidth}</b>
           <input type="range" min={25} max={70} step={1} value={docWidth} onChange={(event) => { setDocWidth(Number(event.target.value)); setDocRect(null); }} style={{ width: "100%" }} />
         </label>
-        <button type="button" onClick={() => { setDocRect(null); setTermRect(null); }} style={{ marginBottom: 4 }}>reset window and cloud sizes</button>
+        <button type="button" onClick={() => setDocRect(null)} style={{ marginBottom: 4 }}>reset the document window's size</button>
         <div style={{ fontWeight: 600, margin: "8px 0 2px" }}>Terminal cloud</div>
         {([
           ["Transformation duration (ms)", cloudDuration, setCloudDuration, 150, 2500, 25],
@@ -388,18 +380,10 @@ export default function TwoCities() {
           </label>
         ))}
         <label style={{ display: "block", marginBottom: 6 }}>
-          Theme{" "}
-          <select value={themeChoice} onChange={(event) => setThemeChoice(event.target.value as ThemeChoice)}>
-            <option value="light">light</option>
-            <option value="dark">dark</option>
-            <option value="system">system ({baseTheme})</option>
-            <option value="time">time of day (slider)</option>
-          </select>
-        </label>
-        <label style={{ display: "block", marginBottom: 6 }}>
-          Time of day: <b>{String(hour % 24).padStart(2, "0")}:00</b> · {phaseOf(hour)}
-          <input type="range" min={0} max={24} step={1} value={hour} onChange={(event) => { setHour(Number(event.target.value)); setThemeChoice("time"); }} style={{ width: "100%" }} />
-          <span style={{ color: "#888" }}>moving it switches the theme to "time of day"</span>
+          Clock (Sandbox tool): <b>{clockOverride === "" ? "the real clock" : "overridden"}</b>
+          <input type="datetime-local" value={clockOverride} onChange={(event) => setClockOverride(event.target.value)} style={{ width: "100%" }} />
+          <span style={{ color: "#888" }}>the sun, moon, day length, season and light or dark follow it, as in Studio, which has no such control</span>
+          {clockOverride === "" ? null : <button type="button" onClick={() => setClockOverride("")} style={{ marginLeft: 6 }}>use the real clock</button>}
         </label>
         <label style={{ display: "block" }}><input type="checkbox" checked={snap} onChange={(event) => setSnap(event.target.checked)} /> snap the nearest item to the middle</label>
         <label style={{ display: "block" }}><input type="checkbox" checked={simulateFailure} onChange={(event) => setSimulateFailure(event.target.checked)} /> simulate a scene failure (the world disappears, the windows stay)</label>

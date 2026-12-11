@@ -17,7 +17,7 @@ export function label(b: Placed, { params, theme, sky, season }: SceneContext, n
   const weight = 600;
   const h = size + 9;
   const pad = 18;
-  const start = b.empty ? 8 : doorStart(b.thickness) + 6;
+  const start = b.empty || b.unknown === true ? 8 : doorStart(b.thickness) + 6;
   const room = Math.max(MIN_LABEL_ROOM, b.length - start - 8);
   const text = fitLabel(name, Number.POSITIVE_INFINITY, room - pad, (t) => measureText(t, size, weight, font));
   const w = measureText(text, size, weight, font) + pad;

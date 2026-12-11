@@ -26,9 +26,16 @@ export interface NavigationOptions {
   animator?: Animator;
   /** Key presses whose target matches this selector are left alone (windows, the terminal, form fields). */
   ignoreKeysIn?: string;
+  /**
+   * Show a single city (Story v2/008, F-1): start in it and never travel. With no neighbour at either edge a push, a drag or a key only stretches the edge, which
+   * springs back. Left out, both cities exist exactly as before.
+   */
+  only?: CityId;
 }
 
 const IGNORE_KEYS = ".fw, .ct-aside, input, select, textarea, [contenteditable]";
+/** How long (ms) after the last movement the world counts as at rest (F-2). */
+const REST_MS = 80;
 
 /** What to draw at this moment: the items and the gaps between them, the spin of the planet, and the parallax offset. */
 export interface Frame {
@@ -61,6 +68,17 @@ export interface Navigation {
   canActivate: () => boolean;
   /** Keep the scroll position proportional after the spacing changes (a tuning control of the Sandbox). */
   rescale: (next: LayoutParams) => void;
+  /**
+   * True when nothing moves: no turn, journey, carousel tween, settling, spring-back or drag, and none for a moment (Story v2/008, F-2). It turns false when a movement starts and true
+   * once, a moment after the last one ends; nothing is scheduled at rest.
+   */
+  atRest: boolean;
+  /** Back to the root level of the current city at once, without a turn: the scroll position at its start, every remembered position and the selection forgotten (F-2). */
+  reset: () => void;
+  /** Bring the entry at this index of the current level to the middle, by the approved settling (at once under reduced motion; `animate: false` at once always): how a key or a list puts an entry in view (F-2). */
+  center: (index: number, animate?: boolean) => void;
+  /** Move the scroll position by this many slots at once, without animation, keeping it inside the current level (F-2): how a level that changed keeps what the user looks at in place. */
+  shiftBy: (slots: number) => void;
   /** The pointer and wheel handlers for the element the world is drawn in. */
   handlers: {
     onWheel: (event: { deltaY: number; deltaMode: number }) => void;
@@ -77,7 +95,9 @@ export function useNavigation(options: NavigationOptions): Navigation {
   const motion = options.animator ?? own;
   const entriesAt = (city: CityId, path: readonly string[]): readonly WorldEntry[] => levelOf(city, path) ?? [];
 
-  const [city, setCity] = useState<CityId>("ongoing");
+  const [city, setCity] = useState<CityId>(options.only ?? "ongoing");
+  const onlyRef = useRef(options.only);
+  onlyRef.current = options.only;
   const [path, setPath] = useState<string[]>([]);
   const [offset, setOffsetState] = useState(0);
   const [turn, setTurn] = useState<Turn | null>(null);
@@ -85,6 +105,7 @@ export function useNavigation(options: NavigationOptions): Navigation {
   const [stretch, setStretch] = useState(0);
   const [spinBase, setSpinBase] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [atRest, setAtRest] = useState(true);
 
   const levelOfRef = useRef(levelOf);
   const cityRef = useRef(city);
@@ -127,12 +148,23 @@ export function useNavigation(options: NavigationOptions): Navigation {
   const travelling = travel !== null;
   const busy = useCallback((): boolean => turnRef.current !== null || travelRef.current !== null, []);
 
+  /** At rest again, a moment after the last movement, when nothing is pending, no drag is on and neither a turn nor a journey runs; until then the check repeats (F-2). */
+  const checkRest = useCallback((): void => {
+    if (motion.pending() > 0 || drag.current !== null || turnRef.current !== null || travelRef.current !== null) { motion.after("rest", REST_MS, checkRest); return; }
+    setAtRest(true);
+  }, [motion]);
+  const moving = useCallback((): void => {
+    setAtRest(false);
+    motion.after("rest", REST_MS, checkRest);
+  }, [motion, checkRest]);
+
   const setOffset = useCallback((value: number) => {
     offsetRef.current = value;
     hoverArmed.current = false;
     setOffsetState(value);
-  }, []);
-  const showStretch = useCallback((px: number) => { stretchRef.current = px; setStretch(px); }, []);
+    moving();
+  }, [moving]);
+  const showStretch = useCallback((px: number) => { stretchRef.current = px; setStretch(px); if (px !== 0) moving(); }, [moving]);
   const springBack = useCallback(() => {
     motion.cancel("spring");
     const from = stretchRef.current;
@@ -157,7 +189,7 @@ export function useNavigation(options: NavigationOptions): Navigation {
 
   // ---- the journey between the two cities --------------------------------------------------------------------------------------
   const startTravel = useCallback((dir: 1 | -1) => {
-    if (busy()) return;
+    if (busy() || onlyRef.current !== undefined) return;
     const prm = paramsRef.current;
     const rootCount = levelNow("ongoing", []).length;
     const track = trackOf(rootCount, viewRef.current, prm);
@@ -209,7 +241,7 @@ export function useNavigation(options: NavigationOptions): Navigation {
     let pass = delta;
     if (atRoot) {
       const here = offsetRef.current;
-      const result = step(gestureRef.current, now, delta, { atStart: here <= 0.5, atEnd: here >= max - 0.5, hasPrev: cityRef.current === "fundamental", hasNext: cityRef.current === "ongoing" }, tuningRef.current, momentum);
+      const result = step(gestureRef.current, now, delta, { atStart: here <= 0.5, atEnd: here >= max - 0.5, hasPrev: onlyRef.current === undefined && cityRef.current === "fundamental", hasNext: onlyRef.current === undefined && cityRef.current === "ongoing" }, tuningRef.current, momentum);
       gestureRef.current = result.gesture;
       pass = result.pass;
       motion.cancel("spring");
@@ -245,6 +277,7 @@ export function useNavigation(options: NavigationOptions): Navigation {
     const dir: 1 | -1 = to.length > from.length ? 1 : -1;
     const base = { from, to, dir, fromOffset: offsetRef.current, toOffset, phi: (tp.rotation * Math.PI) / 180 };
     const ease = easings[tp.easing];
+    moving();
     motion.tween("raf", tp.duration, (raw) => {
       const next: Turn = { ...base, p: ease(raw) };
       turnRef.current = next;
@@ -273,14 +306,15 @@ export function useNavigation(options: NavigationOptions): Navigation {
       const backward = event.key === "ArrowUp" || event.key === "PageUp";
       if (pathRef.current.length === 0 && (forward || backward)) {
         const dir = forward ? 1 : -1;
-        const beyond = dir > 0 ? current >= n - 1 && cityRef.current === "ongoing" : current <= 0 && cityRef.current === "fundamental";
+        const alone = onlyRef.current !== undefined;
+        const beyond = alone ? (dir > 0 ? current >= n - 1 : current <= 0) : dir > 0 ? current >= n - 1 && cityRef.current === "ongoing" : current <= 0 && cityRef.current === "fundamental";
         if (beyond) {
           // At the edge of a city a key is a question, not an order: the first press only stretches the ground, a second, within a
           // moment, goes. A held key (auto-repeat) never counts.
           event.preventDefault();
           if (event.repeat) return;
           const now = motion.now();
-          if (keyBump.current.dir === dir && now - keyBump.current.at < approved.keyBumpWindowMs && now >= lockUntil.current) { keyBump.current = { dir: 0, at: 0 }; startTravel(dir as 1 | -1); return; }
+          if (!alone && keyBump.current.dir === dir && now - keyBump.current.at < approved.keyBumpWindowMs && now >= lockUntil.current) { keyBump.current = { dir: 0, at: 0 }; startTravel(dir as 1 | -1); return; }
           keyBump.current = { dir, at: now };
           motion.cancel("spring");
           showStretch(dir * approved.keyBumpStretch);
@@ -304,6 +338,7 @@ export function useNavigation(options: NavigationOptions): Navigation {
     landing.current = false;
     gestureRef.current = { last: motion.now() - 10_000, quiet: true, pull: 0 }; // a drag is a fresh, deliberate gesture
     drag.current = { y: _event.clientY, moved: 0, captured: false };
+    moving();
   };
   const onPointerMoveCapture = (event: ReactPointerEvent): void => {
     if (Math.hypot(event.clientX - lastPointer.current.x, event.clientY - lastPointer.current.y) >= 1) hoverArmed.current = true;
@@ -327,6 +362,36 @@ export function useNavigation(options: NavigationOptions): Navigation {
   };
   const onWheel = (event: { deltaY: number; deltaMode: number }): void => scrollBy(event.deltaY * (event.deltaMode === 1 ? 16 : 1), true);
 
+  const reset = (): void => {
+    for (const slot of ["raf", "idle", "release", "spring", "travel", "drag"]) motion.cancel(slot);
+    turnRef.current = null;
+    travelRef.current = null;
+    drag.current = null;
+    pathRef.current = [];
+    memory.current.clear();
+    gestureRef.current = initialGesture;
+    landing.current = false;
+    setTurn(null);
+    setTravel(null);
+    showStretch(0);
+    setPath([]);
+    setSpinBase(0);
+    setSelectedId(null);
+    setOffset(0);
+  };
+  const center = (index: number, animate = true): void => {
+    if (busy()) return;
+    const n = levelNow(cityRef.current, pathRef.current).length;
+    const target = offsetOf(Math.min(Math.max(0, n - 1), Math.max(0, index)), paramsRef.current);
+    motion.cancel("idle");
+    if (animate) animateTo(target);
+    else setOffset(target);
+  };
+  const shiftBy = (slots: number): void => {
+    if (slots === 0) return;
+    const max = maxOffset(levelNow(cityRef.current, pathRef.current).length, paramsRef.current);
+    setOffset(Math.min(max, Math.max(0, offsetRef.current + slots * paramsRef.current.spacing)));
+  };
   const rescale = (next: LayoutParams): void => setOffset(Math.min(maxOffset(count, next), (offsetRef.current / params.spacing) * next.spacing));
   const hover = (id: string): void => { if (!busy() && drag.current === null && hoverArmed.current) setSelectedId(id); };
   const canActivate = (): boolean => !((drag.current?.moved ?? 0) >= 5 || busy());
@@ -376,7 +441,7 @@ export function useNavigation(options: NavigationOptions): Navigation {
   return {
     city, path, offset, turn, travel, stretch, selectedId, setSelectedId, turning, travelling, busy,
     frame: { buildings, gaps, spin, parallax, track, planet },
-    go, hover, canActivate, rescale,
+    go, hover, canActivate, rescale, atRest, reset, center, shiftBy,
     handlers: { onWheel, onPointerDown, onPointerMoveCapture, onPointerMove, onPointerUp },
   };
 }

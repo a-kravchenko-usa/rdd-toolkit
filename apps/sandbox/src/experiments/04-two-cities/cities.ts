@@ -10,7 +10,7 @@ import { versionStateOf } from "./stages.js";
 // looks.
 //
 // The special document of a version is not invented: RDD's Version Control Hub is the same-named `<version>.md` inside each version
-// directory (knowledge/ongoing/<version>/<version>.md; DEVELOPMENT_METHODOLOGY.md, "Version Control Hub"), next to `ISSUES.md`,
+// directory (knowledge/ongoing/<version>/<version>.md; the RDD Core methodology's "Version Control Hub"), next to `ISSUES.md`,
 // `RELEASE-BLOCKERS.md`, `stories/` and an optional, temporary `fixes/`. THAT file stands as a rocket. The version directory itself stays
 // a headquarters. The Ongoing tree below is fictional but follows that layout (and a Story's `<NNN-name>.md` hub with its numbered documents). The
 // Stories' stage states and the versions' states are explicit mock data in `stages.ts`; nothing about progress is derived from this tree.

@@ -218,12 +218,13 @@ describe("the registries", () => {
 });
 
 describe("the checklist, the journal and the certificate", () => {
-  it("ticks only the slices the mock data says are done, and nothing without data", () => {
+  it("ticks only the slices the mock data says are done, and draws no row without data", () => {
     expect(taskSlicesOf(`${S}006-agent-sessions`)).toEqual([true, true, false, false, false]);
     expect(taskSlicesOf(`${S}007-world-navigation`)).toBeUndefined();
     const rows = (id: string): string[] => [...draw(file(id)).matchAll(/data-row="\d" data-done="([01])"/g)].map((m) => m[1]!);
     expect(rows(`${S}006-agent-sessions/03-tasks.md`)).toEqual(["1", "1", "0", "0", "0"]);
-    expect(rows(`${S}007-world-navigation/03-tasks.md`)).toEqual(["0", "0", "0", "0", "0"]);
+    // Story v2/009 (D-8): a Story with no slice data draws the board with NO rows (it was five blank rows), so that it cannot be taken for a recorded list of open slices
+    expect(rows(`${S}007-world-navigation/03-tasks.md`)).toEqual([]);
   });
 
   it("draws the journal as its own object", () => {

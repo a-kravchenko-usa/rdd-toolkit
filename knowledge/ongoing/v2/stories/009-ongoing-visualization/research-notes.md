@@ -32,3 +32,20 @@ Raw discovery notes for `01-spec.md`, taken 2026-12-11 by targeted reading (no s
 ## 4. Registries consulted
 
 `ISSUES.md` and `RELEASE-BLOCKERS.md` of v2 were read. No `Known Behavior` acceptance applies to this scope. `Q-007`, `Q-013` and `RB-002` (browser and assistive-technology verification) are relevant to the verification statement and are only cited, as is `Q-017` (a `tools/methodology` guard failing on the Sandbox's `cities.ts`, which this Story does not touch). `Q-016` (a Core gap about deferred Issues) is unrelated. No new Issue or Release Blocker is registered by this Story's specification.
+
+## 5. Correction of 2026-12-11 (after the Product Owner rejected revision 1)
+
+Sections 2 and 3 above contain statements that led revision 1 astray and are **corrected here, not rewritten**:
+
+- Section 2 says "A hose does not exist anywhere ... it is the one new object" and that the Sandbox's construction site "is superseded for Studio" by the roadmap prompt. **Wrong.** The hose belongs to a visual concept abandoned long before Story `v2/007`; the approved design is the Sandbox case `two-cities`, transferred into the foundation, whose objects already include the construction site for a Story. The roadmap's Story 016 prompt is obsolete in its visual wording and has no authority over the approved baseline.
+- Section 3 says "Without a hose design in the baseline, the look of the hose ... is new visual design". **Withdrawn.** There is no new visual design in this Story.
+- Section 3's choice of a factory per in-development version is **withdrawn**: in the baseline the factory is the `stories/` folder, the rocket is a version's hub and the version folder is a headquarters.
+- Section 2's observation that the foundation draws the objects remains true and is the basis of revision 2: the `WorldObject` union already holds headquarters, version craft, factory, construction site, cargo terminal, console, the six document objects, notice board, warning beacon, repair workshop and bay.
+- Facts verified for revision 2: the Sandbox's `symbols.ts` and `symbolMap.ts` (the recognition table by position and exact name), `cities.ts` (hub first inside a version folder; the two mocked actions), `stages.ts` (the states each object takes), and Core's reader (`packages/core/src/records/`: it reads C1, C2, C3, C4, C5 and C8; C5 gives only checked and total, which is why D-3 exists). The foundation's tasks station draws rows by position (`records.tsx`).
+
+## 6. Revision 3 (2026-12-11), facts checked
+
+- The foundation's `version-craft` takes `VersionState | undefined` and draws the satellite for `released` and the rocket for `in-development` and for `undefined`; the page therefore never passes `undefined` and draws a billboard for an unreadable status (spec FR-011).
+- The foundation's checklist station (`objects/records.tsx`) takes `readonly boolean[] | undefined` and draws `min(6, length)` rows by position; Core's C5 reading (`records/documents.ts`, `readTasks`) keeps only `{ checked, total }` after collecting each parent slice's number and checked flag, so the per-slice states exist at the point of reading and the extension is additive (FR-028). The station's six-row limit is OQ-1.
+- The `2.2.0` contract set is in `packages/methodology/src/records/contracts.ts`; `selectRecordContractSet` chooses by the declared version exactly, `readProjectRecordsWith` takes the version from a valid manifest, and `version-ledger.json` lists only the frozen versions (1.0.0, 2.0.0, 2.1.0). How a development project is read under `2.2.0` without freezing it is for Plan (FR-029).
+- Decision D-8 (2026-12-11): the station's `rows = slices === undefined ? 5 : Math.min(6, slices.length)` and its pitch `(top - x0 - 8) / rows` with fixed 8-unit boxes are what the dynamic rows (maximum 15) generalize; at 15 rows the existing box size would overlap, so rows and ticks must scale with the pitch at Plan. The former neutral (`undefined`, five blank rows) is indistinguishable from a recorded list of five unchecked slices, hence the neutral state with no rows.

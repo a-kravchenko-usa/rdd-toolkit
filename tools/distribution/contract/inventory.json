@@ -131,6 +131,7 @@
         {"path": "lib/studio/dist/server/observation/runtime.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/observation/types.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/opener.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/records.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/registry.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/run.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/server.js", "type": "file", "executable": false},

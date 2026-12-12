@@ -37,3 +37,15 @@ export function acceptanceOf(stages: StoryStages | undefined): Acceptance {
   const last = stages?.floors[4];
   return last === "completed" ? "accepted" : last === "awaiting-approval" ? "pending" : "none";
 }
+
+/** The most rows a checklist station draws (Story v2/009, D-8). */
+export const MAX_CHECKLIST_ROWS = 15;
+
+/**
+ * The rows of a checklist station from a Story's parent slices, in order (true = done): one row per slice up to `MAX_CHECKLIST_ROWS`; above it the first 14 individually and a last row
+ * for slices 15 to N, done only when every slice it stands for is done. Pure; it knows nothing about where the slices came from.
+ */
+export function checklistRows(slices: readonly boolean[]): boolean[] {
+  if (slices.length <= MAX_CHECKLIST_ROWS) return [...slices];
+  return [...slices.slice(0, MAX_CHECKLIST_ROWS - 1), slices.slice(MAX_CHECKLIST_ROWS - 1).every(Boolean)];
+}

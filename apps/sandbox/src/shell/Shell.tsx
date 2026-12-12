@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { experiments } from "./registry.js";
 
-// The shell decides nothing visual. An empty address opens World layout (the landing page). `#/index` lists the experiments
+// The shell decides nothing visual. An empty address opens "Two cities, one planet" (the main workspace of the experiments, since 2026-12-11; World layout stays at `#/03-world-layout`). `#/index` lists the experiments
 // in the browser's own default style; `#/<id>` mounts one experiment with the whole window to itself. The only chrome is one
 // faint corner link back to the index, so every experiment stays reachable (Mock data included).
 
-const DEFAULT_ID = "03-world-layout";
+const DEFAULT_ID = "04-two-cities";
 const INDEX_ID = "index";
 
 const read = (): string => globalThis.location.hash.replace(/^#\/?/, "");

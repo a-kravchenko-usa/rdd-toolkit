@@ -1,10 +1,15 @@
+import { PRESENCE_WORDS } from "./observation";
 import type { AreaView, Entry, ObservationView } from "./observation";
-import { PRESENCE_WORDS } from "./tree";
-import type { WorldFile, WorldFolder, WorldObject } from "./world/index.js";
+import { initialFacts } from "./facts";
+import type { Facts } from "./facts";
+import { ONGOING, ONGOING_NAME, ONGOING_PATH, ONGOING_SIGN_ID, ongoingCaptions, ongoingRecognizer } from "./ongoing";
+import type { Recognized, Recognizer } from "./ongoing";
+import type { CityId, WorldFile, WorldFolder, WorldObject } from "./world/index.js";
 
-// THE CITY'S MAPPING (Story v2/008, plan §2.2): what the observed project's `knowledge/fundamental/` is to the visual world. Pure and total: it holds no state, reads nothing but
-// the observed view the page already has, and draws nothing. It is THE ONE PLACE in the page that names `knowledge/fundamental` and the one reserved folder (BR-3); the visual
-// foundation recognizes nothing and receives these answers as the entries it draws, the object it is told to draw and the selection it may light.
+// THE CITY'S MAPPING (Story v2/008, plan §2.2; one implementation for both cities since Story v2/009, plan §2.6): what the observed project's `knowledge/fundamental/` and `knowledge/ongoing/` are to the visual world. Pure and total: it holds no state, reads nothing but
+// the observed view the page already has, and draws nothing. With `ongoing.ts` it is the page's place that names `knowledge/fundamental`, the one reserved folder (BR-3) and
+// `knowledge/ongoing`; the visual foundation recognizes nothing and receives these answers as the entries it draws, the object it is told to draw and the selection it may light.
+// Both cities are built, navigated, followed and worded by the same functions; only the directory, the sign, the first breadcrumb chip and the recognizer differ (NFR-1).
 //
 // Rules held here, each with its requirement:
 //  - folders are buildings and Markdown documents are billboards; every other entry is an inert neutral marker, so nothing on disk is hidden (FR-002, FR-003, D-2);
@@ -23,6 +28,24 @@ export const TOWER = "show-runners";
 export const SIGN_ID = "@sign/fundamental";
 /** The first chip of the breadcrumbs. */
 export const CITY_NAME = "Fundamental";
+
+/** What differs between the two cities: the directory they are drawn from, their sign and first chip, and the recognizer of their special entries (Fundamental's is the one tower rule below). */
+export interface CityConfig {
+  readonly id: CityId;
+  readonly directory: readonly string[];
+  readonly path: string;
+  readonly signId: string;
+  readonly name: string;
+  readonly recognizer?: Recognizer;
+  /** The sentences that depend on what the city knows of its entries (Ongoing's records), given that knowledge by id; the city holds the answer as its own. */
+  readonly captions?: (known: ReadonlyMap<string, { readonly name: string; readonly rec?: Recognized | undefined }>) => (path: readonly string[], selectedId: string | null) => string[];
+}
+
+export const FUNDAMENTAL_CITY: CityConfig = { id: "fundamental", directory: FUNDAMENTAL, path: FUNDAMENTAL_PATH, signId: SIGN_ID, name: CITY_NAME };
+/** Ongoing as the page draws it from the recorded facts it holds; with none (the default) every state-carrying object is in its neutral state. */
+export const ongoingCity = (facts: Facts = initialFacts()): CityConfig => ({ id: "ongoing", directory: ONGOING, path: ONGOING_PATH, signId: ONGOING_SIGN_ID, name: ONGOING_NAME, recognizer: ongoingRecognizer(facts), captions: (known) => ongoingCaptions(facts, known) });
+export const ONGOING_CITY: CityConfig = ongoingCity();
+export const cityConfigOf = (id: CityId): CityConfig => (id === "ongoing" ? ONGOING_CITY : FUNDAMENTAL_CITY);
 
 /** A name as the page draws it: each control and direction-formatting character becomes U+FFFD, so a name cannot reorder, hide or overlap other text (FR-006, BR-7). Ids and paths are never altered. */
 export function displayName(name: string): string {
@@ -50,11 +73,16 @@ interface Info {
   /** Why the contents are unknown, in the observed view's own words (empty when they are known). */
   words: readonly string[];
   marker?: Marker;
+  /** What the city's recognizer says this entry is (Ongoing), when it is a special object. */
+  rec?: Recognized;
   /** Folders: something beneath this folder (or the folder itself) is not known, so its volume counts only what was read. */
   partial?: boolean;
 }
 
 export interface City {
+  readonly config: CityConfig;
+  /** The sentences about the level in view that the city's own rules add (Ongoing's records). */
+  readonly captions?: (path: readonly string[], selectedId: string | null) => string[];
   /** Every level that can be entered, keyed by its path below the city's directory ("" is the root). The root begins with the sign. */
   readonly levels: ReadonlyMap<string, readonly (WorldFolder | WorldFile)[]>;
   readonly info: ReadonlyMap<string, Info>;
@@ -79,49 +107,76 @@ export function unknownWords(node: Entry): string[] {
 const isMarkdown = (entry: Entry): boolean => entry.type === "file" && entry.name.endsWith(".md");
 const markerOf = (entry: Entry): Marker => (entry.type === "file" ? "file" : entry.type === "symbolic" ? "link" : "other");
 
+/** What the city's recognizer says an entry is; total, so a failure makes it generic. */
+function recognize(config: CityConfig, names: readonly string[], entry: Entry, chain: readonly Entry[]): Recognized | undefined {
+  try {
+    return config.recognizer?.(names, entry, chain);
+  } catch {
+    return undefined;
+  }
+}
+
 /** The whole subtree in one pass: fills `levels` and `info`, answers the folder entry, its volume and whether anything beneath it is unknown. */
-function visit(node: Entry, names: readonly string[], id: string, levels: Map<string, readonly (WorldFolder | WorldFile)[]>, info: Map<string, Info>): { entry: WorldFolder; docs: number; partial: boolean } {
+function visit(
+  config: CityConfig,
+  node: Entry,
+  names: readonly string[],
+  id: string,
+  chain: readonly Entry[],
+  levels: Map<string, readonly (WorldFolder | WorldFile)[]>,
+  info: Map<string, Info>,
+): { entry: WorldFolder; docs: number; partial: boolean } {
   const folders: WorldFolder[] = [];
   const files: WorldFile[] = [];
   let docs = 0;
   let partial = isUnknown(node);
+  // The entries above a child that the recognizer may look at: none for the city's own children; the chain down to this node otherwise.
+  const childChain = names.length === 0 ? [] : [...chain, node];
   for (const child of node.children ?? []) {
     const childNames = [...names, child.name];
     const childId = `${id}/${child.name}`;
     if (child.type === "directory") {
-      const result = visit(child, childNames, childId, levels, info);
+      const result = visit(config, child, childNames, childId, childChain, levels, info);
       docs += result.docs;
       partial ||= result.partial;
       folders.push(result.entry);
     } else if (isMarkdown(child)) {
       docs += 1;
-      info.set(childId, { kind: "markdown", name: child.name, path: childNames, tower: false, enterable: false, unknown: false, words: [] });
+      const rec = recognize(config, childNames, child, childChain);
+      info.set(childId, { kind: "markdown", name: child.name, path: childNames, tower: false, enterable: false, unknown: false, words: [], ...(rec === undefined ? {} : { rec }) });
       files.push({ kind: "file", id: childId, name: displayName(child.name) });
     } else {
-      info.set(childId, { kind: "marker", name: child.name, path: childNames, tower: false, enterable: false, unknown: false, words: [], marker: markerOf(child) });
+      const rec = recognize(config, childNames, child, childChain);
+      info.set(childId, { kind: "marker", name: child.name, path: childNames, tower: false, enterable: false, unknown: false, words: [], marker: markerOf(child), ...(rec === undefined ? {} : { rec }) });
       files.push({ kind: "file", id: childId, name: displayName(child.name) });
     }
   }
   const unknown = isUnknown(node);
   const enterable = !unknown && folders.length + files.length > 0;
   const entry: WorldFolder = { kind: "folder", id, name: displayName(node.name), docs, children: folders, files, ...(unknown ? { unknown: true } : {}) };
-  info.set(id, { kind: "folder", name: node.name, path: names, tower: names.length === 1 && names[0] === TOWER && id === `${FUNDAMENTAL_PATH}/${TOWER}`, enterable, unknown, words: unknown ? unknownWords(node) : [], partial });
-  if (enterable) levels.set(names.join("/"), [...folders, ...files]);
+  const rec = names.length === 0 ? undefined : recognize(config, names, node, chain);
+  info.set(id, { kind: "folder", name: node.name, path: names, tower: config.id === "fundamental" && names.length === 1 && names[0] === TOWER && id === `${FUNDAMENTAL_PATH}/${TOWER}`, enterable, unknown, words: unknown ? unknownWords(node) : [], partial, ...(rec === undefined ? {} : { rec }) });
+  if (enterable) {
+    // Inside a version folder the hub stands first, then the folders, then the other files (FR-009, SD-8); every other level keeps the baseline's order.
+    const hub = rec?.kind === "version" ? files.find((file) => info.get(file.id)?.rec?.kind === "hub") : undefined;
+    levels.set(names.join("/"), hub === undefined ? [...folders, ...files] : [hub, ...folders, ...files.filter((file) => file !== hub)]);
+  }
   return { entry, docs, partial };
 }
 
-/** The city built from the observed `fundamental` directory (its children must be known). */
-export function buildCity(node: Entry): City {
+/** The city built from the observed directory of the city (its children must be known). */
+export function buildCity(node: Entry, config: CityConfig = FUNDAMENTAL_CITY): City {
   const levels = new Map<string, readonly (WorldFolder | WorldFile)[]>();
   const info = new Map<string, Info>();
-  const sign: WorldFile = { kind: "file", id: SIGN_ID, name: CITY_NAME };
-  info.set(SIGN_ID, { kind: "sign", name: CITY_NAME, path: [], tower: false, enterable: false, unknown: false, words: [] });
-  const rootId = FUNDAMENTAL_PATH;
-  const { entry } = visit(node, [], rootId, levels, info);
+  const sign: WorldFile = { kind: "file", id: config.signId, name: config.name };
+  info.set(config.signId, { kind: "sign", name: config.name, path: [], tower: false, enterable: false, unknown: false, words: [] });
+  const rootId = config.path;
+  const { entry } = visit(config, node, [], rootId, [], levels, info);
   info.delete(rootId); // the root is the city itself, not an object in it
   const rest = [...(entry.children as readonly WorldFolder[]), ...(entry.files as readonly WorldFile[])];
   levels.set("", [sign, ...rest]);
-  return { levels, info, rootHidden: node.hidden ?? 0, empty: rest.length === 0 };
+  const captions = config.captions?.(info);
+  return { config, levels, info, rootHidden: node.hidden ?? 0, empty: rest.length === 0, ...(captions === undefined ? {} : { captions }) };
 }
 
 export type CityState =
@@ -132,26 +187,40 @@ export type CityState =
  * Whether the observed view can be drawn as the city. It can when the page shows a tree at all (not before any state, not while scanning, not while unavailable), the
  * `knowledge` area is present, and `fundamental` is an observed directory whose contents are known. Otherwise nothing of the project is drawn (FR-004, FR-021, FR-022).
  */
-export function cityOf(view: ObservationView): CityState {
+export function cityOf(view: ObservationView, config: CityConfig = FUNDAMENTAL_CITY): CityState {
   try {
-    return cityOfArea(view.showTree, view.areas.find((a) => a.name === FUNDAMENTAL[0])?.view);
+    return cityOfArea(view.showTree, view.areas.find((a) => a.name === config.directory[0])?.view, config);
   } catch {
     return { kind: "none" };
   }
 }
 
 /** The same decision from what it reads: whether the page shows a tree at all, and the `knowledge` area. The page memoizes on these two, so a change of status or activity does not rebuild the city. */
-export function cityOfArea(showTree: boolean, area: AreaView | undefined): CityState {
+export function cityOfArea(showTree: boolean, area: AreaView | undefined, config: CityConfig = FUNDAMENTAL_CITY): CityState {
   try {
     if (!showTree) return { kind: "none" };
     if (area === undefined || area.presence !== "present" || area.node === undefined) return { kind: "none" };
-    const fundamental = area.node.children?.find((child) => child.name === FUNDAMENTAL[1] && child.type === "directory");
-    if (fundamental === undefined || fundamental.unreadable === true || fundamental.children === undefined) return { kind: "none" };
-    return { kind: "city", city: buildCity(fundamental), incomplete: area.incomplete !== undefined };
+    const directory = area.node.children?.find((child) => child.name === config.directory[1] && child.type === "directory");
+    if (directory === undefined || directory.unreadable === true || directory.children === undefined) return { kind: "none" };
+    return { kind: "city", city: buildCity(directory, config), incomplete: area.incomplete !== undefined };
   } catch {
     return { kind: "none" };
   }
 }
+
+/** Both cities as the page can draw them now (Story v2/009): each is decided from the same `knowledge` area, independently. */
+export interface WorldState {
+  readonly ongoing: CityState;
+  readonly fundamental: CityState;
+}
+
+/** The two cities from what they read: whether the page shows a tree at all, and the `knowledge` area. The page memoizes on these two. */
+export function worldOfArea(showTree: boolean, area: AreaView | undefined, facts: Facts = initialFacts()): WorldState {
+  return { ongoing: cityOfArea(showTree, area, ongoingCity(facts)), fundamental: cityOfArea(showTree, area, FUNDAMENTAL_CITY) };
+}
+
+/** The city an object id belongs to: Ongoing's sign and paths, else Fundamental's (the ids of the two cities cannot collide). */
+export const cityOfId = (id: string): CityId => (id === ONGOING_SIGN_ID || id.startsWith(`${ONGOING_PATH}/`) ? "ongoing" : "fundamental");
 
 /** What stands at a level (the path is the names below the city's directory), or `undefined` when there is no such enterable folder. */
 export const levelOf = (state: CityState, path: readonly string[]): readonly (WorldFolder | WorldFile)[] | undefined =>
@@ -163,7 +232,11 @@ const infoOf = (state: CityState, id: string): Info | undefined => (state.kind =
 export function objectOf(state: CityState, id: string): WorldObject | undefined {
   const info = infoOf(state, id);
   if (info === undefined) return undefined;
-  if (info.kind === "sign") return { kind: "city-sign", sign: { city: "fundamental", name: "FUNDAMENTAL", directory: FUNDAMENTAL_PATH } };
+  if (info.kind === "sign") {
+    const { config } = state.kind === "city" ? state.city : { config: FUNDAMENTAL_CITY };
+    return { kind: "city-sign", sign: { city: config.id, name: config.name.toUpperCase(), directory: config.path } };
+  }
+  if (info.rec !== undefined) return info.rec.object;
   if (info.kind === "folder" && info.tower) return { kind: "observation-tower" };
   if (info.kind === "marker") return { kind: "file-marker" };
   return undefined;
@@ -195,7 +268,7 @@ export function lightable(state: CityState, id: string): boolean {
 }
 
 /** The chips of the breadcrumbs, first to last: the city, then the exact (display) names of the path. */
-export const crumbsOf = (path: readonly string[]): string[] => [CITY_NAME, ...path.map(displayName)];
+export const crumbsOf = (path: readonly string[], cityName: string = CITY_NAME): string[] => [cityName, ...path.map(displayName)];
 
 /**
  * The sentences about what the level in view holds (plan §5.3, the content-state rows): nothing is stated that is not so, nothing by colour alone. `selectedId` is the
@@ -208,9 +281,10 @@ export function captionOf(state: CityState, path: readonly string[], selectedId:
     if (!lines.includes(line)) lines.push(line);
   };
   const atRoot = path.length === 0;
-  if (atRoot && state.city.empty) add(`${FUNDAMENTAL_PATH} has no entries.`);
+  const home = state.city.config.path;
+  if (atRoot && state.city.empty) add(`${home} has no entries.`);
   if (atRoot && state.city.rootHidden > 0) add(state.city.rootHidden === 1 ? "1 entry cannot be shown." : `${state.city.rootHidden} entries cannot be shown.`);
-  if (atRoot) {
+  if (atRoot && state.city.config.id === "fundamental") {
     const tower = state.city.info.get(`${FUNDAMENTAL_PATH}/${TOWER}`);
     if (tower?.kind === "folder" && tower.unknown) add(`${TOWER}: ${tower.words.join(", ")}.`);
   }
@@ -218,36 +292,36 @@ export function captionOf(state: CityState, path: readonly string[], selectedId:
     const selected = state.city.info.get(selectedId);
     if (selected?.kind === "folder" && selected.unknown) add(`${displayName(selected.name)}: ${selected.words.join(", ")}.`);
   }
+  for (const line of state.city.captions?.(path, selectedId) ?? []) add(line);
   if (state.incomplete) add("Not everything was read (the observation's limit was reached): folders marked not read cannot be entered, and heights count only what was read.");
   return lines;
 }
 
 // ---- the words about the project's state (plan §5.3) ------------------------------------------------------------------------------------
 
-const NO_CITY = "No Fundamental city: ";
-
-/** Why there is no city, in the observed view's own vocabulary (never "empty"): the area, then `fundamental`. */
-function noCityWords(view: ObservationView): string {
-  const area = view.areas.find((a) => a.name === FUNDAMENTAL[0])?.view;
-  if (area === undefined) return `${NO_CITY}${FUNDAMENTAL[0]} is absent.`;
-  if (area.presence !== "present" || area.node === undefined) return `${NO_CITY}${FUNDAMENTAL[0]} is ${PRESENCE_WORDS[area.presence] || "not observable"}.`;
-  const fundamental = area.node.children?.find((child) => child.name === FUNDAMENTAL[1]);
-  if (fundamental === undefined) return `${NO_CITY}${FUNDAMENTAL_PATH} is absent.`;
-  if (fundamental.type === "symbolic") return `${NO_CITY}${FUNDAMENTAL_PATH} is ${PRESENCE_WORDS.symbolic}.`;
-  if (fundamental.type !== "directory") return `${NO_CITY}${FUNDAMENTAL_PATH} is ${PRESENCE_WORDS["not-directory"]}.`;
-  return `${NO_CITY}${FUNDAMENTAL_PATH}: ${unknownWords(fundamental).join(", ") || "its contents are not known"}.`;
+/** Why there is no city, in the observed view's own vocabulary (never "empty"): the area, then the city's directory. */
+function noCityWords(view: ObservationView, config: CityConfig): string {
+  const noCity = `No ${config.name} city: `;
+  const area = view.areas.find((a) => a.name === config.directory[0])?.view;
+  if (area === undefined) return `${noCity}${config.directory[0]} is absent.`;
+  if (area.presence !== "present" || area.node === undefined) return `${noCity}${config.directory[0]} is ${PRESENCE_WORDS[area.presence] || "not observable"}.`;
+  const directory = area.node.children?.find((child) => child.name === config.directory[1]);
+  if (directory === undefined) return `${noCity}${config.path} is absent.`;
+  if (directory.type === "symbolic") return `${noCity}${config.path} is ${PRESENCE_WORDS.symbolic}.`;
+  if (directory.type !== "directory") return `${noCity}${config.path} is ${PRESENCE_WORDS["not-directory"]}.`;
+  return `${noCity}${config.path}: ${unknownWords(directory).join(", ") || "its contents are not known"}.`;
 }
 
 /**
  * What the world says about the project and the connection, in words (FR-021, FR-022): before any state or while scanning, and when the observation is unavailable, the page's own status
  * sentence and no project object; with the state possibly out of date, that it is, while the last state stays; and, when no city can be drawn, why. `state` is the city decided from `view`.
  */
-export function statusLines(view: ObservationView, state: CityState): string[] {
+export function statusLines(view: ObservationView, state: CityState, config: CityConfig = FUNDAMENTAL_CITY): string[] {
   try {
     if (!view.showTree) return [view.status];
     const lines: string[] = [];
     if (view.possiblyOutOfDate !== undefined) lines.push(`Possibly out of date. ${view.possiblyOutOfDate}`);
-    if (state.kind === "none") lines.push(noCityWords(view));
+    if (state.kind === "none") lines.push(noCityWords(view, config));
     return lines;
   } catch {
     return [];
@@ -272,7 +346,7 @@ export type Followed =
   | { kind: "move"; to: string[]; notice: string };
 
 /** A new state is adopted only at rest, and only when it is another state than the one drawn (a state delivered while moving is held, and only the latest is adopted). */
-export const shouldAdopt = (atRest: boolean, drawn: CityState, latest: CityState): boolean => atRest && drawn !== latest;
+export const shouldAdopt = <T,>(atRest: boolean, drawn: T, latest: T): boolean => atRest && drawn !== latest;
 
 /**
  * The continuity rule. The user stays in their level whatever changed elsewhere. The ANCHOR is the selected entry when it is in the level, otherwise the one in the middle; it keeps its
@@ -289,7 +363,7 @@ export function follow(drawn: CityState, next: CityState, place: Place): Followe
       let missing = 1;
       while (missing < path.length && levelOf(next, path.slice(0, missing)) !== undefined) missing++;
       const segment = path[missing - 1] ?? "";
-      const info = next.city.info.get([FUNDAMENTAL_PATH, ...path.slice(0, missing)].join("/"));
+      const info = next.city.info.get([next.city.config.path, ...path.slice(0, missing)].join("/"));
       const name = displayName(segment);
       const notice =
         info === undefined ? `${name} is no longer there.`
@@ -327,12 +401,14 @@ export interface ListItem {
 
 /** The kind and the state of an entry in words (PD-7): "folder", "folder, empty", "folder, contents not readable", "folder, some contents unknown", "document", "document, open", "file", "link", "other". */
 function kindWords(info: Info, open: boolean): string {
+  const state = info.rec !== undefined && info.rec.state !== "" ? `, ${info.rec.state}` : "";
   if (info.kind === "folder") {
-    if (info.unknown) return `folder, ${info.words.join(", ")}`;
-    if (!info.enterable) return "folder, empty";
-    return info.partial === true ? "folder, some contents unknown" : "folder";
+    const what = info.rec?.words ?? "folder";
+    if (info.unknown) return `${what}, ${info.words.join(", ")}${state}`;
+    if (!info.enterable) return `${what}, empty${state}`;
+    return `${what}${info.partial === true ? ", some contents unknown" : ""}${state}`;
   }
-  if (info.kind === "markdown") return open ? "document, open" : "document";
+  if (info.kind === "markdown") return `${info.rec?.words ?? "document"}${open ? ", open" : ""}${state}`;
   return info.marker ?? "file";
 }
 

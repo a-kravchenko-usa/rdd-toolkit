@@ -225,6 +225,37 @@ describe("C5 task progress (AC-015)", () => {
     expect(readTasks([tasks([parent(1, true)]), tasks([parent(2, true)])].join("\n"), SET).progress).toEqual({ kind: "ambiguous" });
   });
 
+  it("lists each parent slice with its number and checked state in the order of the list (Story v2/009 FR-028, AC-036)", () => {
+    const reading = readTasks(tasks([parent(1, true), parent(2, true), parent(3, false), parent(4, true), parent(5, false)]), SET);
+    expect(reading.slices).toEqual(
+      value([
+        { number: 1, checked: true },
+        { number: 2, checked: true },
+        { number: 3, checked: false },
+        { number: 4, checked: true },
+        { number: 5, checked: false },
+      ]),
+    );
+    expect(reading.progress).toEqual(value({ checked: 3, total: 5 }));
+  });
+
+  it("keeps the order of the list and never the numeric order, and lists no sub-slice", () => {
+    const items = [parent(3, false), "  - [x] **3.1 Sub**", parent(1, true), "  - [ ] **1.1 Sub**", parent(2, true)];
+    const reading = readTasks(tasks(items), SET);
+    expect(reading.slices).toEqual(value([{ number: 3, checked: false }, { number: 1, checked: true }, { number: 2, checked: true }]));
+    expect(readTasks(tasks([parent(1, true), parent(2, false)]), SET).slices).toEqual(
+      readTasks(tasks([parent(1, true), "  - [x] **1.1 Sub**", parent(2, false), "  - [ ] **2.1 Sub**"]), SET).slices,
+    );
+  });
+
+  it("gives no slice states, never a partial list, whenever the list does not read as a whole", () => {
+    expect(readTasks(tasks([parent(1, true), parent(1, false)]), SET).slices).toEqual({ kind: "ambiguous" });
+    expect(readTasks(tasks([parent(1, true), "- [ ] Plain task"]), SET).slices).toEqual({ kind: "invalid" });
+    expect(readTasks(tasks([]), SET).slices).toEqual({ kind: "missing" });
+    expect(readTasks("# Tasks\n", SET).slices).toEqual({ kind: "missing" });
+    expect(readTasks([tasks([parent(1, true)]), tasks([parent(2, true)])].join("\n"), SET).slices).toEqual({ kind: "ambiguous" });
+  });
+
   it("does not read task items outside the section, and gives one issue per tasks document", () => {
     const reading = readTasks(tasks(["- [ ] Plain"]), SET);
     expect(reading.issues).toEqual([{ contract: "C5", result: "invalid" }]);

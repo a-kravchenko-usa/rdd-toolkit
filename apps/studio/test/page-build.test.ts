@@ -22,6 +22,11 @@ describe("the built page", () => {
     for (const file of all()) expect(lstatSync(path.join(page, file)).isFile()).toBe(true);
   });
 
+  it("holds no remnant of the provisional Knowledge window: no window, control, list or sentence of it (Story v2/009, FR-022, AC-022)", () => {
+    const text = `${read("assets/studio.js")}${read("assets/studio.css")}${read("index.html")}`;
+    for (const remnant of ["world-knowledge", "Expand Knowledge", "Collapse Knowledge", "Documents open from the project view", "open-entry", "ProjectState", "Project state"]) expect(text, remnant).not.toContain(remnant);
+  });
+
   it("links only its two assets and has no inline script, no inline style, no remote URL and no event handler attribute", () => {
     const html = read("index.html");
     expect([...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].map((match) => [match[1]?.includes('src="/assets/studio.js"'), (match[2] ?? "").trim()])).toEqual([[true, ""]]);

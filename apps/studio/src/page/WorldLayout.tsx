@@ -1,26 +1,29 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { TERMINAL_NOTICE } from "../shared/terminal-notice.js";
 import { CityWorld, OpenCountry } from "./CityWorld.js";
-import { EMPTY_WORKSPACE_TEXT } from "./documents/DocumentWorkspace.js";
+import type { Facts } from "./facts";
 import type { Theme } from "./documents/theme.js";
 import type { ObservationView } from "./observation";
+import { ActivityNotes, ObservationStatusChip } from "./status.js";
 import { TerminalCloud } from "./terminal/TerminalCloud.js";
 import { RESTART_TEXT, unavailableText, type TerminalsModel } from "./terminal/terminals.js";
 import {
   Cloud, FloatingWindow, TitleBar, WorldBoundary, approved, clampRect, cloudStyleOf, documentVars, pastelIsometric, terminalStyleOf, useWindowStack, daylightWindow, hourOf, planetOf, seasonAt, skyAt,
-  type Limits, type Rect,
+  type Rect,
 } from "./world/index.js";
 
-// The presentation of the Studio page (Story v2/007, plan §5.2): the visual foundation's world behind everything, and Studio's EXISTING capabilities in its windows. This
-// arrangement is PROVISIONAL until the Ongoing Story (roadmap 016). Since Story v2/008 the world draws the project's Fundamental as a city when the page gives it the observed
-// view (`city`, see City.tsx); without it, or while no city can be drawn, it is the baseline's open country at rest. Every capability region is a SIBLING of the world's
-// boundary, so nothing depends on the world drawing (FR-019). The Knowledge window starts collapsed so that it does not cover the city (D-4).
+// The presentation of the Studio page (Story v2/007, plan §5.2): the visual foundation's world behind everything, and Studio's EXISTING capabilities in its windows. Since Story v2/009
+// the arrangement is settled: the world is the way to the project's knowledge (the provisional Knowledge window is gone), the observation's status stands beside the identity and
+// the connection in words, the document window is at the right and the terminal clouds are as before. The world draws the project's two cities (Ongoing and Fundamental) when the
+// page gives it the observed view (`city`, see CityWorld.tsx); without it, or while no city can be drawn, it is the baseline's open country at rest. Every capability region is a
+// SIBLING of the world's boundary, so nothing depends on the world drawing (FR-019).
 
 /** What the page gives the world to draw the city from (Story v2/008). */
 export interface CityPart {
   /** The observed view of the project. */
   readonly view: ObservationView;
-  /** Open a Markdown document by its project-relative path (the call the Knowledge window's entries make). */
+  /** The project's recorded facts (Story v2/009); their states reach the objects only through the page's mapping. */
+  readonly facts?: Facts | undefined;
+  /** Open a Markdown document by its project-relative path (the call a billboard or a document object makes). */
   readonly onOpen: (path: string) => void;
 }
 
@@ -41,8 +44,8 @@ export interface WorldLayoutProps {
   readonly now: Date;
   readonly identity: ReactNode;
   readonly connection: ReactNode;
-  /** The observed view of the project. */
-  readonly knowledge: ReactNode;
+  /** The observed view of the project: its status stands in words beside the connection, and the activity it reports, when it reports any, is shown (FR-024). */
+  readonly observed?: ObservationView | undefined;
   /** The document workspace, or `undefined` when no document is open. */
   readonly document: ReactNode | undefined;
   /** The open document's project-relative path (the title of its window). */
@@ -71,8 +74,6 @@ function useViewport(given: WorldLayoutProps["viewport"]): { width: number; heig
   return given ?? view;
 }
 
-const KNOWLEDGE_LIMITS: Limits = approved.windows.documentLimits;
-
 export function WorldLayout(props: WorldLayoutProps) {
   const view = useViewport(props.viewport);
   // The time of day and the time of year come from the user's clock and calendar (no switch): the day is as long as the date makes it, the sun and the moon stand where the hour puts
@@ -83,7 +84,7 @@ export function WorldLayout(props: WorldLayoutProps) {
   const resolved: Theme = sky.daylight >= 0.5 ? "light" : "dark";
   const chrome = pastelIsometric.chrome[resolved];
   const document_ = chrome.document;
-  const stack = useWindowStack(["knowledge", "document", "terminal"]);
+  const stack = useWindowStack(["document", "terminal"]);
   const narrow = view.width < NARROW;
 
   // ---- the world without a city: the baseline's open country, at rest ----------------------------------------------------------------
@@ -96,19 +97,12 @@ export function WorldLayout(props: WorldLayoutProps) {
   ), [resolved, season, sky, view]);
 
   // ---- the windows: the approved defaults, held in the page's memory only --------------------------------------------------------
-  const [knowledgeRect, setKnowledgeRect] = useState<Rect | null>(null);
-  // D-4: the Knowledge window starts collapsed to its title bar, so it does not cover the city; the control restores it and collapses it again (page memory only)
-  const [knowledgeCollapsed, setKnowledgeCollapsed] = useState(true);
   const [documentRect, setDocumentRect] = useState<Rect | null>(null);
   const top = 52;
-  // below the breadcrumbs' row (the city's trail sits under the identity chips)
-  const knowledgeTop = 84;
-  const knowledgeDefault: Rect = narrow ? { x: 8, y: knowledgeTop, w: view.width - 16, h: Math.max(180, view.height - knowledgeTop - 56) } : { x: 16, y: knowledgeTop, w: Math.min(440, Math.max(300, view.width * 0.3)), h: view.height - knowledgeTop - 16 };
   const documentDefault: Rect = narrow
     ? { x: 8, y: top, w: view.width - 16, h: Math.max(180, view.height - top - 56) }
-    : { w: Math.min(900, Math.max(KNOWLEDGE_LIMITS.minW, (view.width * approved.windows.documentWidthPercent) / 100)), h: view.height - top - 16, x: 0, y: top };
+    : { w: Math.min(900, Math.max(approved.windows.documentLimits.minW, (view.width * approved.windows.documentWidthPercent) / 100)), h: view.height - top - 16, x: 0, y: top };
   if (!narrow) documentDefault.x = view.width - 16 - documentDefault.w;
-  const knowledgeNow = clampRect(knowledgeRect ?? knowledgeDefault, view, KNOWLEDGE_LIMITS);
   const documentNow = clampRect(documentRect ?? documentDefault, view, approved.windows.documentLimits);
   const documentOpen = props.document !== undefined;
   const previousPath = useRef<string | undefined>(undefined);
@@ -149,7 +143,7 @@ export function WorldLayout(props: WorldLayoutProps) {
 
   const access = terminal?.model.access;
   const canOpen = access === "ready" || access === "unknown";
-  const captionText = terminal === undefined ? undefined : access === "needs-restart" ? RESTART_TEXT : access === "unavailable" ? unavailableText(terminal.model.reason) : TERMINAL_NOTICE;
+  const captionText = terminal === undefined ? undefined : access === "needs-restart" ? RESTART_TEXT : access === "unavailable" ? unavailableText(terminal.model.reason) : undefined;
   // what the server said that is not about one terminal (the limit is reached, a terminal could not be started...), under the placeholder, in words
   const statusText = terminal?.model.status !== undefined && terminal.model.status !== captionText ? terminal.model.status : undefined;
   const captionWidth = Math.min(view.width - 16, 30 * 16);
@@ -162,49 +156,19 @@ export function WorldLayout(props: WorldLayoutProps) {
       {props.city === undefined ? (
         <div className="world-layer" aria-hidden="true">{worldLayer}</div>
       ) : (
-        <CityWorld view={props.city.view} theme={resolved} season={season} sky={sky} viewport={view} chrome={chrome} openPath={props.documentPath} onOpen={props.city.onOpen} />
+        <CityWorld view={props.city.view} facts={props.city.facts} theme={resolved} season={season} sky={sky} viewport={view} chrome={chrome} openPath={props.documentPath} onOpen={props.city.onOpen} />
       )}
 
       <div className="world-chips">
         <div className="world-chip world-identity">{props.identity}</div>
         <div className="world-chip world-connection">{props.connection}</div>
+        {props.observed === undefined ? null : (
+          <div className="world-chip world-observation">
+            <ObservationStatusChip view={props.observed} />
+          </div>
+        )}
       </div>
-
-      <FloatingWindow
-        rect={knowledgeNow}
-        onRect={setKnowledgeRect}
-        view={view}
-        limits={KNOWLEDGE_LIMITS}
-        z={stack.z("knowledge")}
-        onRaise={() => stack.raise("knowledge")}
-        frame={document_}
-        scheme={resolved}
-        className="world-window world-knowledge"
-        label="Knowledge"
-        collapsed={knowledgeCollapsed}
-      >
-        <TitleBar
-          style={document_}
-          title="Knowledge"
-          controls={
-            <button
-              type="button"
-              className="w-control"
-              aria-expanded={!knowledgeCollapsed}
-              aria-label={knowledgeCollapsed ? "Expand Knowledge" : "Collapse Knowledge"}
-              title={knowledgeCollapsed ? "Expand" : "Collapse"}
-              onClick={() => setKnowledgeCollapsed((collapsed) => !collapsed)}
-              style={{ font: "inherit", fontSize: "1rem", lineHeight: 1, width: 26, height: 26, border: `1px solid ${document_.frameBorder}`, borderRadius: 13, cursor: "pointer", background: document_.controlBackground, color: document_.controlText }}
-            >
-              {knowledgeCollapsed ? "▾" : "▴"}
-            </button>
-          }
-        />
-        <div className="world-window-body" style={vars} hidden={knowledgeCollapsed}>
-          {documentOpen ? null : <p className="workspace-empty">{EMPTY_WORKSPACE_TEXT}</p>}
-          {props.knowledge}
-        </div>
-      </FloatingWindow>
+      {props.observed === undefined ? null : <ActivityNotes items={props.observed.activity} />}
 
       {documentOpen ? (
         <FloatingWindow
@@ -272,9 +236,9 @@ export function WorldLayout(props: WorldLayoutProps) {
           >
             {null}
           </Cloud>
-          {captionText === undefined ? null : (
+          {captionText === undefined && statusText === undefined ? null : (
             <div className="cloud-caption" data-notice={canOpen ? "terminal" : "unavailable"} style={{ left: captionLeft, top: cloudBox.y + cloudBox.h + 6, width: captionWidth }}>
-              <p>{captionText}</p>
+              {captionText === undefined ? null : <p>{captionText}</p>}
               {statusText === undefined ? null : <p role="status" aria-live="polite" className="cloud-status">{statusText}</p>}
             </div>
           )}

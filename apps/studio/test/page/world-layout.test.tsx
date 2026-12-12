@@ -8,9 +8,9 @@ import { ConnectionStatus, PRODUCT_NAME, ProjectIdentity, STATUS_TEXT } from "..
 import type { ConnectionState } from "../../src/page/connection";
 import { DocumentWorkspace, EMPTY_WORKSPACE_TEXT } from "../../src/page/documents/DocumentWorkspace.js";
 import type { WorkspaceModel } from "../../src/page/documents/controller.js";
-import { initialObservation, viewOf, type Entry, type ObservationView } from "../../src/page/observation";
+import { STATUS_WORDS, initialObservation, reduce, viewOf, type Entry, type ObservationView } from "../../src/page/observation";
 import { RESTART_TEXT, initialTerminals, unavailableText, type TerminalsModel } from "../../src/page/terminal/terminals.js";
-import { ProjectState } from "../../src/page/tree";
+import { ActivityNotes } from "../../src/page/status";
 import { WorldLayout, type WorldLayoutProps } from "../../src/page/WorldLayout.js";
 import { WorldBoundary, approved, cloudStyleOf, pastelIsometric, paletteOf, type Theme } from "../../src/page/world/index.js";
 import { contrast } from "../../src/page/terminal/palette.js";
@@ -38,7 +38,7 @@ const layout = (over: Partial<WorldLayoutProps> & { state?: ConnectionState; ter
       now={NOON_IN_SUMMER}
       identity={<ProjectIdentity name="my project" root="/work/my project" />}
       connection={<ConnectionStatus state={over.state ?? "connected"} />}
-      knowledge={<ProjectState view={viewOf(initialObservation(), over.state ?? "connected")} onOpen={idle} />}
+      observed={viewOf(initialObservation(), over.state ?? "connected")}
       document={documentModel === undefined ? undefined : <DocumentWorkspace model={documentModel} actions={noActions} />}
       documentPath={documentModel?.path}
       onCloseDocument={idle}
@@ -70,15 +70,26 @@ describe("the composition (VC-10; FR-012, FR-015, FR-018, BR-7)", () => {
     expect(STATUS_TEXT.stopped).toMatch(/^Studio has stopped/);
   });
 
-  it("holds the observed view, with its status words and the way to open a document, in a window named Knowledge that has no close control", () => {
+  it("has no Knowledge window: no window, collapse control, nested list, per-file button or sentence of it, and the observation's status stands in words beside the connection (Story v2/009, FR-022, FR-024; AC-022)", () => {
     const markup = layout();
-    const knowledge = /<aside class="fw world-window world-knowledge"[\s\S]*?<\/aside>/.exec(markup)?.[0] ?? "";
-    expect(knowledge).toContain('aria-label="Knowledge"');
-    expect(knowledge).toContain('aria-label="Project state"');
-    expect(knowledge).not.toContain("Close");
-    expect(knowledge).toContain(EMPTY_WORKSPACE_TEXT);
-    const withFile: ObservationView = { status: "Current", possiblyOutOfDate: undefined, showTree: true, areas: [{ name: "knowledge", view: { presence: "present", node: { name: "knowledge", type: "directory", children: [{ name: "a.md", type: "file", size: 3 }] } } }], activity: [] };
-    expect(layout({ knowledge: <ProjectState view={withFile} onOpen={idle} /> })).toContain('class="name open-entry"');
+    for (const remnant of ["world-knowledge", 'aria-label="Knowledge"', "Expand Knowledge", "Collapse Knowledge", 'aria-label="Project state"', "open-entry", EMPTY_WORKSPACE_TEXT, "Documents open from the project view"]) expect(markup, remnant).not.toContain(remnant);
+    expect(markup).toContain('<p class="world-observation-status" role="status" aria-live="polite">');
+    // the status is one polite live region of the chips; every status of the observation is said in its words, "current" included
+    for (const [key, words] of Object.entries(STATUS_WORDS)) {
+      if (key === "scanning") continue;
+      const [kind, reason] = key.split(":");
+      const observed = viewOf(reduce(initialObservation(), { type: "state", seq: 1, status: (reason === undefined ? { kind } : { kind, reason }) as never, areas: {} }).model, "connected");
+      expect(layout({ observed }), key).toContain(`>${words.replace(/'/g, "&#x27;")}</p>`);
+    }
+  });
+
+  it("shows the activity in words only when the instance reports any, and nothing misleading when it reports none", () => {
+    const quiet = viewOf(initialObservation(), "connected");
+    expect(layout({ observed: quiet })).not.toContain("world-activity");
+    const busy = viewOf(reduce(reduce(initialObservation(), { type: "state", seq: 1, status: { kind: "current" }, areas: {} }).model, { type: "activity", items: [{ id: 1, kind: "command", label: "running a thing" }] }).model, "connected");
+    const markup = layout({ observed: busy });
+    expect(markup).toContain('<section aria-label="Activity" class="world-activity world-chip"><ul><li>command: running a thing</li></ul></section>');
+    expect(renderToStaticMarkup(<ActivityNotes items={[]} />)).toBe("");
   });
 
   it("shows no document window until a document is open, then names it and its close control and holds the document workspace", () => {
@@ -90,24 +101,25 @@ describe("the composition (VC-10; FR-012, FR-015, FR-018, BR-7)", () => {
     expect(window).toContain("Loading…");
     expect(window).toContain("knowledge/a.md");
     expect(layout({ documentModel: open })).not.toContain(EMPTY_WORKSPACE_TEXT);
+    expect(layout()).not.toContain(EMPTY_WORKSPACE_TEXT);
   });
 
-  it("puts the terminal behind the placeholder cloud, with the permission notice word for word in its caption, whenever a terminal can be opened", () => {
+  it("puts the terminal behind the placeholder cloud whenever a terminal can be opened, with no permission notice over the world (removed by the PO on 2026-12-11)", () => {
     for (const access of ["ready", "unknown"] as const) {
       const markup = layout({ terminals: { ...initialTerminals(), access, live: access === "ready" } });
       expect(markup).toContain('aria-label="Open terminal"');
       expect(markup).not.toMatch(/aria-label="Open terminal"[^>]*disabled/);
-      expect(markup).toContain(`<div class="cloud-caption" data-notice="terminal"`);
-      expect(markup.replace(/&#x27;/g, "'").replace(/&quot;/g, '"')).toContain(TERMINAL_NOTICE);
+      expect(markup).not.toContain("cloud-caption");
+      expect(markup.replace(/&#x27;/g, "'").replace(/&quot;/g, '"')).not.toContain("Terminals run with your normal user permissions");
     }
   });
 
   it("keeps the placeholder on the page whatever is running, and gives every running terminal a cloud of its own with nothing above its emulator", () => {
     const items = [{ id: "ab".repeat(16), label: "Terminal 1", state: "running" as const }, { id: "cd".repeat(16), label: "Terminal 2", state: "ended" as const, exit: { code: 1 } }];
     const markup = layout({ terminals: { ...initialTerminals(), access: "ready", live: true, sessions: items, selected: items[0]!.id } });
-    // the placeholder and its caption stay, and the disclosure is shown once, there
+    // the placeholder stays, and the page shows no permission notice anywhere
     expect(markup).toContain('aria-label="Open terminal"');
-    expect(markup.replace(/&#x27;/g, "'").split(TERMINAL_NOTICE)).toHaveLength(2);
+    expect(markup.replace(/&#x27;/g, "'")).not.toContain(TERMINAL_NOTICE);
     // one cloud per terminal, each named for its terminal and holding its body
     for (const item of items) {
       const cloud = new RegExp(`<aside class="ct-aside" role="complementary" aria-label="${item.label}"[\\s\\S]*?<\\/aside>`).exec(markup)?.[0] ?? "";
@@ -163,7 +175,7 @@ describe("the world is presentation only (VC-11; FR-019, plan PI-2: structure an
     const markup = layout({ documentModel: open });
     const world = worldLayerOf(markup);
     expect(world).not.toBe("");
-    for (const region of ['aria-label="Knowledge"', 'aria-label="Document"', 'aria-label="Open terminal"', "world-identity", "world-connection", "cloud-caption"]) {
+    for (const region of ['aria-label="Document"', 'aria-label="Open terminal"', "world-identity", "world-connection", "world-observation"]) {
       expect(markup, region).toContain(region);
       expect(world, region).not.toContain(region);
     }
@@ -174,7 +186,7 @@ describe("accessibility and contrast of Studio's presentation (VC-12; FR-024)", 
   it("names the placeholder, the windows and the close control, and uses native controls", () => {
     const markup = layout({ documentModel: open });
     expect(markup).toMatch(/<button type="button" class="tc-button" aria-label="Open terminal"/);
-    expect(markup.match(/role="complementary" aria-label="[^"]+"/g)).toEqual(expect.arrayContaining(['role="complementary" aria-label="Knowledge"', 'role="complementary" aria-label="Document"']));
+    expect(markup.match(/role="complementary" aria-label="[^"]+"/g)).toEqual(expect.arrayContaining(['role="complementary" aria-label="Document"']));
     expect(markup).toMatch(/<button type="button" class="w-control" aria-label="Close document"/);
   });
 
@@ -263,12 +275,14 @@ describe("the city in the world (Story v2/008, VC-06)", () => {
     expect(markup).toMatch(/<g aria-hidden="true"><g class="w-scene"/);
   });
 
-  it("names the path in the breadcrumbs, the first chip being the city, with no second sign and no journey", () => {
+  it("names the path in the breadcrumbs, the first chip being the city in view, with one sign in the scene and the journey as a control of the list (Story v2/009: two cities)", () => {
     const markup = cityLayout(todays());
     expect(markup).toContain('<nav aria-label="Folder path"');
     expect(markup).toMatch(/aria-current="location"[^>]*>Fundamental<|>Fundamental<\/button>/);
     expect(markup.match(/data-role="sign"/g)).toHaveLength(1);
-    expect(markup).not.toMatch(/ONGOING|Ongoing/);
+    // the other city is reached by the approved journey, and for the keyboard and assistive technology by one control of the list; it draws no second sign and no ONGOING word in the scene
+    expect(markup).toContain(">Ongoing, the other city: go there<");
+    expect(sceneOf(markup)).not.toMatch(/ONGOING|Ongoing/);
   });
 
   it("draws no project object when no city can be drawn (before any state, absent Fundamental), and the open country stays", () => {
@@ -286,34 +300,16 @@ describe("the city in the world (Story v2/008, VC-06)", () => {
     expect(cityLayout(dirEntry("fundamental"))).toContain("knowledge/fundamental has no entries.");
   });
 
-  it("starts the Knowledge window collapsed to its title bar, with its content present and hidden and a control that names itself and its state", () => {
-    const markup = cityLayout(todays());
-    const knowledge = /<aside class="fw world-window world-knowledge"[\s\S]*?<\/aside>/.exec(markup)?.[0] ?? "";
-    expect(knowledge).toContain('data-collapsed="true"');
-    expect(knowledge).toMatch(/aria-expanded="false"[^>]*aria-label="Expand Knowledge"|aria-label="Expand Knowledge"[^>]*aria-expanded="false"/);
-    expect(knowledge).toContain('class="world-window-body" style=');
-    expect(knowledge).toMatch(/class="world-window-body"[^>]*hidden/);
-    expect(knowledge).toContain('aria-label="Project state"');
-    expect(knowledge).not.toContain("data-edge");
-  });
-
-  it("leaves the planet, the sign and the first level's bases uncovered at 1280 by 800: the collapsed Knowledge bar and the document window stay clear of them", () => {
-    const knowledge = /<aside class="fw world-window world-knowledge"[^>]*style="([^"]*)"/.exec(cityLayout(todays()))?.[1] ?? "";
-    const left = Number(/left:([\d.]+)px/.exec(knowledge)?.[1]);
-    const top = Number(/top:([\d.]+)px/.exec(knowledge)?.[1]);
-    expect(top).toBeGreaterThanOrEqual(84); // under the identity chips and the breadcrumbs' row
-    // the sign stands at the vertical middle of the planet's arc, whose depth is `approved.layout.edge`; the bar's bottom edge (about 44 px tall) ends above it
-    expect(top + 48).toBeLessThan(viewport.height / 2 - 60);
-    expect(left).toBeGreaterThanOrEqual(0);
-    // the document window opens at the right, beyond the buildings' tips (a quarter of the width plus the planet's edge)
+  it("leaves the planet, the sign and the first level's bases uncovered at 1280 by 800: the document window opens at the right, beyond the buildings' tips, and nothing else stands over the cities by default", () => {
     const documentRule = /<aside class="fw world-window world-document"[^>]*style="([^"]*)"/.exec(cityLayout(todays(), { documentModel: open }))?.[1] ?? "";
     expect(Number(/left:([\d.]+)px/.exec(documentRule)?.[1])).toBeGreaterThanOrEqual(approved.layout.edge + viewport.width * 0.25);
+    expect(cityLayout(todays())).not.toContain("world-window");
   });
 
   it("keeps every capability region a sibling of the world: the identity, the connection, the theme, the season, the observed view, the cloud and the document window", () => {
     const markup = cityLayout(todays(), { documentModel: open });
     const scene = sceneOf(markup);
-    for (const region of ['aria-label="Project state"', "world-document", "cloud-caption"]) {
+    for (const region of ['class="world-observation-status"', "world-document", 'aria-label="Open terminal"']) {
       expect(markup, region).toContain(region);
       expect(scene, region).not.toContain(region);
     }
@@ -349,11 +345,12 @@ describe("the world says what it knows about the project and the connection (Sto
     expect(sceneOf(markup)).toContain('data-role="sign"');
   });
 
-  it("when there is no Fundamental: the open country and the reason, never an empty city", () => {
+  it("when no city can be drawn: the open country and the reason for the city in view (Ongoing, the opening city), never an empty city", () => {
     const markup = withStatus({}, null);
-    expect(captionOf(markup)).toBe("No Fundamental city: knowledge/fundamental is absent.");
+    expect(captionOf(markup)).toBe("No Ongoing city: knowledge/ongoing is absent.");
     expect(sceneOf(markup)).not.toMatch(/data-role="(?:sign|folder|file)"/);
-    expect(captionOf(withStatus({}, { name: "fundamental", type: "symbolic" }))).toBe("No Fundamental city: knowledge/fundamental is not observable: it is a link.");
+    // the journey still reaches Fundamental's place, which is open country with its own reason (FR-003)
+    expect(markup).toContain(">Fundamental, the other city: go there<");
   });
 
   it("when Fundamental is read and empty: the sign alone, with its words", () => {
@@ -375,9 +372,11 @@ describe("every way to operate: the level list and its focused-entry chip (Story
 
   it("lists the entries of the level as native buttons, one tab stop with a roving focus, each named by its full display name, kind and state in words", () => {
     expect(list()).toContain('aria-label="Entries in Fundamental"');
-    expect(list().match(/<button type="button" class="world-level"/g)).toHaveLength(4);
+    // the four entries and, first at Fundamental's root, the control for the journey to the other city (Story v2/009, FR-026)
+    expect(list().match(/<button type="button" class="world-level"/g)).toHaveLength(5);
     expect(list().match(/tabindex="0"/g)).toHaveLength(1);
-    expect(list().match(/tabindex="-1"/g)).toHaveLength(3);
+    expect(list().match(/tabindex="-1"/g)).toHaveLength(4);
+    expect(list()).toContain(">Ongoing, the other city: go there<");
     expect(list()).toContain(">methodology, folder<");
     expect(list()).toContain(">empty, folder, empty<");
     expect(list()).toContain(">README.md, document<");
@@ -393,9 +392,12 @@ describe("every way to operate: the level list and its focused-entry chip (Story
     expect(markup().indexOf('class="world-levels"')).toBeGreaterThan(markup().indexOf('class="world-notes"'));
   });
 
-  it("has no list when there is nothing to list: no city, or a city with no entries", () => {
-    expect(cityLayout(undefined)).not.toContain("world-levels");
-    expect(cityLayout(dirEntry("fundamental"))).not.toContain("world-levels");
+  it("lists no entry when there is nothing to list (no city, or a city with no entries): only the control for the journey to the other city (Story v2/009)", () => {
+    for (const markup of [cityLayout(undefined), cityLayout(dirEntry("fundamental"))]) {
+      const only = /<ul class="world-levels"[\s\S]*?<\/ul>/.exec(markup)?.[0] ?? "";
+      expect(only.match(/<button type="button" class="world-level"/g)).toHaveLength(1);
+      expect(only).toMatch(/the other city: go there</);
+    }
   });
 
   it("styles the caption and the focused chip with the chip tokens already checked at 4.5 to 1 in both themes, hides every other entry, and gives the chip a visible outline", () => {

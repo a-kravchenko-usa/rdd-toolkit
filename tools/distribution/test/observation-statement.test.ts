@@ -68,7 +68,7 @@ describe("the required disclosure about Studio's observation of the project", ()
 
   it("states what is seen and how: names, types, sizes and a modification indicator, from metadata only, nothing written, files never opened", () => {
     const text = observation?.description ?? "";
-    for (const part of ["names, types, sizes and a modification indicator", "`knowledge/`", "read from file metadata only", "the project view itself reads no file content and writes nothing to the project", "links are never followed and files are never opened"]) expect(text, part).toContain(part);
+    for (const part of ["names, types, sizes and a modification indicator", "`knowledge/`", "read from file metadata only", "the observation itself reads no file content and writes nothing to the project", "links are never followed and files are never opened"]) expect(text, part).toContain(part);
   });
 
   it("states the bounds and what is not detected", () => {

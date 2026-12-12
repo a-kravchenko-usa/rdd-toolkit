@@ -8,8 +8,6 @@ import { Preview } from "../../src/page/documents/Preview";
 import { renderModel } from "../../src/page/documents/markdown";
 import { REFUSAL_WORDS } from "../../src/page/documents/protocol";
 import type { Status } from "../../src/page/documents/session";
-import { ProjectState } from "../../src/page/tree";
-import { initialObservation, reduce, viewOf } from "../../src/page/observation";
 
 // Story v2/005, slices 6 and 7 (FR-001, FR-009, FR-011, FR-014, FR-018; AC-001, AC-002, AC-009, AC-010, AC-016, AC-017, AC-022, AC-060): the rendered markup of the
 // workspace and the preview, asserted statically: roles, labels, live region, focusability, and the ABSENCE of every element or attribute that could load or run
@@ -117,7 +115,7 @@ describe("the workspace (AC-001, AC-016, AC-017, AC-022, AC-060)", () => {
 
   it("offers an empty state that names the way to open a document, and a loading state", () => {
     const empty = renderToStaticMarkup(<DocumentWorkspace model={{ phase: "none", path: undefined, refusal: undefined, session: undefined, mode: "preview", anchor: undefined, anchorMissing: false, position: undefined, stayed: undefined, linkNote: undefined }} actions={actions} />);
-    expect(empty).toContain("choose a file entry");
+    expect(empty).toContain("choose a document");
     expect(empty).not.toMatch(/<input|<form|path/i);
   });
 
@@ -132,25 +130,5 @@ describe("the workspace (AC-001, AC-016, AC-017, AC-022, AC-060)", () => {
     expect(words[5]).toMatch(/written, but the system did not confirm/);
     expect(words[5]).not.toMatch(/unchanged|left alone/i);
     expect(words[8]).toMatch(/^Studio has stopped/);
-  });
-});
-
-describe("the observed view makes file entries the way to open a document (OQ-1)", () => {
-  const file = (name: string, size: number): unknown => ({ name, type: "file", size });
-  const view = (() => {
-    const areas = { knowledge: { presence: "present", node: { name: "knowledge", type: "directory", children: [file("a.md", 3), { name: "sub", type: "directory", children: [file("b.md", 1)] }, { name: "link", type: "symbolic" }] } } };
-    return viewOf(reduce(initialObservation(), { type: "state", seq: 1, status: { kind: "current" }, areas }).model, "connected");
-  })();
-
-  it("renders each file entry as a button, and folders, links and other entries as plain text", () => {
-    const html = renderToStaticMarkup(<ProjectState view={view} onOpen={() => undefined} />);
-    expect([...html.matchAll(/<button[^>]*class="name open-entry"[^>]*>([^<]*)</g)].map((match) => match[1])).toEqual(["a.md", "b.md"]);
-    expect(html).not.toMatch(/<a /);
-    expect(html).toContain('<span class="name">sub</span>');
-    expect(html).toContain('<span class="name">link</span>');
-  });
-
-  it("without a handler the view stays plain text", () => {
-    expect(renderToStaticMarkup(<ProjectState view={view} />)).not.toContain("<button");
   });
 });

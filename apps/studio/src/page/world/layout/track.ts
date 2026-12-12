@@ -58,9 +58,28 @@ export interface Tuning {
   threshold: number;
   /** A pause (ms) between wheel events that makes the next one a NEW gesture. */
   gap: number;
+  /**
+   * How much stronger than the tail of inertia an event must be to be a NEW swipe even though no pause came (a touchpad's inertia keeps arriving for a second or two, and a deliberate swipe
+   * made inside it is only seen as a rise in the size of the events): a factor over the weakest of the last few events, 0 = off, as it has always been.
+   */
+  rise: number;
 }
 
-export const defaultTuning: Tuning = { threshold: 300, gap: 140 };
+export const defaultTuning: Tuning = { threshold: 300, gap: 140, rise: 0 };
+
+/** The smallest event (px) that can tell a new swipe from the noise in the tail of an old one. */
+const RISE_FLOOR = 4;
+/** How many of the last events the tail is measured by. */
+const RECENT = 3;
+
+/** Whether an event of this size is a rise over the events before it: the beginning of a new swipe inside the tail of an old one. */
+export function risingOf(recent: readonly number[] | undefined, size: number, tuning: Tuning): boolean {
+  if (tuning.rise <= 0 || recent === undefined || recent.length < RECENT || size < RISE_FLOOR) return false;
+  return size > tuning.rise * Math.min(...recent);
+}
+
+/** The sizes of the last few events, with this one. */
+export const recentWith = (recent: readonly number[] | undefined, size: number): number[] => [...(recent ?? []), size].slice(-RECENT);
 
 export interface Gesture {
   /** Time of the previous event. */
@@ -69,6 +88,8 @@ export interface Gesture {
   quiet: boolean;
   /** Accumulated outward push (px, signed: + toward the end of the level). */
   pull: number;
+  /** The sizes (px, unsigned) of the last few events: what tells a new swipe from the tail of the last one (`Tuning.rise`). */
+  recent?: readonly number[];
 }
 
 export const initialGesture: Gesture = { last: Number.NEGATIVE_INFINITY, quiet: true, pull: 0 };
@@ -96,9 +117,12 @@ export interface StepResult {
  * which has no inertia and is always deliberate.
  */
 export function step(g: Gesture, t: number, delta: number, edge: EdgeState, tuning: Tuning, momentum: boolean): StepResult {
+  const size = Math.abs(delta);
   const fresh = t - g.last >= tuning.gap;
-  const quiet = !momentum || g.quiet || fresh;
-  const base: Gesture = { last: t, quiet, pull: fresh ? 0 : g.pull };
+  // a new swipe made inside the tail of the last one is a fresh gesture too, though no pause came: it is seen as a rise in the size of the events
+  const rising = !fresh && risingOf(g.recent, size, tuning);
+  const quiet = !momentum || g.quiet || fresh || rising;
+  const base: Gesture = { last: t, quiet, pull: fresh || (rising && !g.quiet) ? 0 : g.pull, recent: fresh ? [size] : recentWith(g.recent, size) };
   const outward = (delta > 0 && edge.atEnd) || (delta < 0 && edge.atStart);
   if (!outward) return { gesture: { ...base, pull: 0 }, pass: delta, trigger: 0 };
   if (!quiet) return { gesture: { ...base, pull: 0 }, pass: 0, trigger: 0 };
@@ -111,7 +135,7 @@ export function step(g: Gesture, t: number, delta: number, edge: EdgeState, tuni
 }
 
 /** The carousel reached an edge by scrolling at time `t`: from now a push counts only after a pause. */
-export const arrived = (g: Gesture, t: number): Gesture => ({ last: t, quiet: false, pull: 0 });
+export const arrived = (g: Gesture, t: number): Gesture => ({ last: t, quiet: false, pull: 0, recent: g.recent ?? [] });
 
 /** Trees along the open country between the two cities, as the carousel passes them. They are placed on the same slots as everything else. */
 export function wilderness(track: Track, g: number, p: LayoutParams, view: { width: number; height: number }, rot: Rotation): Anchor[] {

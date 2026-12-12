@@ -67,7 +67,7 @@ describe("the studio-documents disclosure", () => {
 
   it("corrects the observation disclosure instead of contradicting it: the project view reads metadata only, the workspace is described apart", () => {
     const observation = contract.disclosures.find((item) => item.id === "studio-observation")?.description ?? "";
-    expect(observation).toContain("the project view itself reads no file content and writes nothing to the project");
+    expect(observation).toContain("the observation itself reads no file content and writes nothing to the project");
     expect(observation).not.toContain("no file content is read and nothing is written to the project");
   });
 

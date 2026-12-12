@@ -38,7 +38,7 @@ export interface ConnectionOptions {
   createSocket(handlers: SocketHandlers): ChannelSocket;
   scheduler: Scheduler;
   onChange(state: ConnectionState): void;
-  /** Takes every message of the project's observation (`state`, `changes`, `activity`); each also proves the channel is alive. */
+  /** Takes every message of the project's observation (`state`, `changes`, `activity`) and the recorded facts (`records`); each also proves the channel is alive. */
   onMessage?(message: unknown): void;
   /**
    * The socket opened: returns the first message to send, if any (Story v2/004: the terminal capability, as `claim` or `auth`). It is sent
@@ -169,7 +169,7 @@ export function createConnection(options: ConnectionOptions): Connection {
           armSilence();
         } else if (message?.type === "heartbeat" && state === "connected") {
           armSilence();
-        } else if (state === "connected" && (message?.type === "state" || message?.type === "changes" || message?.type === "activity")) {
+        } else if (state === "connected" && (message?.type === "state" || message?.type === "changes" || message?.type === "activity" || message?.type === "records")) {
           armSilence();
           options.onMessage?.(message);
         } else if (state === "connected" && typeof message?.type === "string" && DOCUMENT_TYPES.has(message.type)) {

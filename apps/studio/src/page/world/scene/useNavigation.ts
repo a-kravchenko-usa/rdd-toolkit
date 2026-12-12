@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { approved } from "../defaults.js";
 import { maxOffset, offsetOf, place, placeGaps, planetOf, startOffset, type Anchor, type LayoutParams, type Placed, type Planet, type Rotation, type Viewport, type WorldEntry } from "../layout/geometry.js";
-import { arrived, defaultTuning, framesAt, globalOf, initialGesture, journey, levelKey, step, stretchOf, trackOf, wilderness, type CityId, type Gesture, type Track } from "../layout/track.js";
+import { arrived, defaultTuning, framesAt, globalOf, initialGesture, journey, levelKey, recentWith, risingOf, step, stretchOf, trackOf, wilderness, type CityId, type Gesture, type Track } from "../layout/track.js";
 import { easings, type TransitionParams, type Turn } from "../layout/transition.js";
 import { useAnimator, type Animator } from "../motion/animator.js";
 
@@ -11,6 +11,21 @@ import { useAnimator, type Animator } from "../motion/animator.js";
 //  - the JOURNEY carries the carousel the whole distance between the two cities. It only happens at a city's root level, only from an edge, and only after a deliberate
 //    push (layout/track.ts, `step`).
 // It knows nothing about what the entries are: the consumer says what a level holds (`levelOf`). All scripted motion goes through the animator.
+
+/**
+ * How a touchpad's scrolling is read where the carousel meets the other city. Every field is optional and its absence is the behavior the world has always had; the Sandbox tunes them
+ * (a touchpad's inertia keeps arriving for a second or two after the fingers lift, which a mouse wheel never does).
+ */
+export interface NavigationFeel {
+  /** A pause (ms) between events that makes the next a new gesture. */
+  gap?: number;
+  /** A new swipe inside the tail of the last is told by events this many times larger than the weakest of the last few; 0 or left out = only a pause tells. */
+  rise?: number;
+  /** After a journey lands, how long (ms) the scroll is ignored. */
+  lockMs?: number;
+  /** After a journey lands: `swallow` ignores the rest of the swipe that started it until a pause (or, with `rise`, a new swipe); `pass` lets it go on scrolling the city it arrived in. */
+  tail?: "swallow" | "pass";
+}
 
 export interface NavigationOptions {
   /** What stands at a level of a city, in order (its root level for an empty path), or `undefined` when there is no such level. */
@@ -31,6 +46,10 @@ export interface NavigationOptions {
    * springs back. Left out, both cities exist exactly as before.
    */
   only?: CityId;
+  /** The city it starts in when both exist (Story v2/009, F-1): `ongoing` when left out, the baseline's. Data-agnostic; it only picks one of the two places. */
+  start?: CityId;
+  /** How the scroll is read where the cities meet (see `NavigationFeel`); left out, as it has always been. */
+  feel?: NavigationFeel;
 }
 
 const IGNORE_KEYS = ".fw, .ct-aside, input, select, textarea, [contenteditable]";
@@ -73,8 +92,16 @@ export interface Navigation {
    * once, a moment after the last one ends; nothing is scheduled at rest.
    */
   atRest: boolean;
-  /** Back to the root level of the current city at once, without a turn: the scroll position at its start, every remembered position and the selection forgotten (F-2). */
-  reset: () => void;
+  /**
+   * Back to the root level of the current city at once, without a turn: the scroll position at its start, every remembered position and the selection forgotten (F-2).
+   * With a city (Story v2/009, F-1), into the root level of that city instead, at once and without the journey: how Studio opens in Fundamental when Ongoing cannot be drawn.
+   */
+  reset: (city?: CityId) => void;
+  /**
+   * The existing journey to the other city, started by a command instead of a push (Story v2/009, F-1): only from a city's root level and only when nothing moves, with the same
+   * animation, lock and reduced-motion behavior; it does nothing when the city is the one in view or when only one city is shown.
+   */
+  travelTo: (city: CityId) => void;
   /** Bring the entry at this index of the current level to the middle, by the approved settling (at once under reduced motion; `animate: false` at once always): how a key or a list puts an entry in view (F-2). */
   center: (index: number, animate?: boolean) => void;
   /** Move the scroll position by this many slots at once, without animation, keeping it inside the current level (F-2): how a level that changed keeps what the user looks at in place. */
@@ -95,7 +122,7 @@ export function useNavigation(options: NavigationOptions): Navigation {
   const motion = options.animator ?? own;
   const entriesAt = (city: CityId, path: readonly string[]): readonly WorldEntry[] => levelOf(city, path) ?? [];
 
-  const [city, setCity] = useState<CityId>(options.only ?? "ongoing");
+  const [city, setCity] = useState<CityId>(options.only ?? options.start ?? "ongoing");
   const onlyRef = useRef(options.only);
   onlyRef.current = options.only;
   const [path, setPath] = useState<string[]>([]);
@@ -117,7 +144,10 @@ export function useNavigation(options: NavigationOptions): Navigation {
   const turnParamsRef = useRef(turnParams);
   const viewRef = useRef(view);
   const travelMsRef = useRef(travelMs);
-  const tuningRef = useRef({ ...defaultTuning, threshold });
+  const feelRef = useRef<NavigationFeel>(options.feel ?? {});
+  feelRef.current = options.feel ?? {};
+  const tuningFor = (limit: number, feel: NavigationFeel) => ({ ...defaultTuning, threshold: limit, ...(feel.gap === undefined ? {} : { gap: feel.gap }), ...(feel.rise === undefined ? {} : { rise: feel.rise }) });
+  const tuningRef = useRef(tuningFor(threshold, options.feel ?? {}));
   const gestureRef = useRef<Gesture>(initialGesture);
   const stretchRef = useRef(0);
   const lockUntil = useRef(0);
@@ -134,7 +164,7 @@ export function useNavigation(options: NavigationOptions): Navigation {
   turnParamsRef.current = turnParams;
   viewRef.current = view;
   travelMsRef.current = travelMs;
-  tuningRef.current = { ...defaultTuning, threshold };
+  tuningRef.current = tuningFor(threshold, options.feel ?? {});
   const snapRef = useRef(snap);
   snapRef.current = snap;
   const ignoreKeys = options.ignoreKeysIn ?? IGNORE_KEYS;
@@ -216,8 +246,8 @@ export function useNavigation(options: NavigationOptions): Navigation {
       setPath([]);
       setOffset(to === "ongoing" ? maxOffset(rootCount, prm) : 0);
       gestureRef.current = arrived(initialGesture, now); // the momentum of this very journey must not start another one
-      lockUntil.current = now + approved.lockMs;
-      landing.current = true;
+      lockUntil.current = now + (feelRef.current.lockMs ?? approved.lockMs);
+      landing.current = (feelRef.current.tail ?? "swallow") === "swallow";
       travelRef.current = null;
       setTravel(null);
     });
@@ -227,10 +257,11 @@ export function useNavigation(options: NavigationOptions): Navigation {
   const scrollBy = useCallback((delta: number, momentum: boolean) => {
     if (busy()) return;
     const now = motion.now();
-    if (now < lockUntil.current) { gestureRef.current = { ...gestureRef.current, last: now, quiet: false }; return; }
+    const size = Math.abs(delta);
+    if (now < lockUntil.current) { gestureRef.current = { ...gestureRef.current, last: now, quiet: false, recent: recentWith(gestureRef.current.recent, size) }; return; }
     if (landing.current) {
-      // the same swipe may still be arriving: it must neither scroll the new city nor count as a push, until there has been a pause
-      if (momentum && now - gestureRef.current.last < tuningRef.current.gap) { gestureRef.current = { ...gestureRef.current, last: now, quiet: false }; return; }
+      // the same swipe may still be arriving: it must neither scroll the new city nor count as a push, until there has been a pause (or a new swipe, seen as a rise in the events)
+      if (momentum && now - gestureRef.current.last < tuningRef.current.gap && !risingOf(gestureRef.current.recent, size, tuningRef.current)) { gestureRef.current = { ...gestureRef.current, last: now, quiet: false, recent: recentWith(gestureRef.current.recent, size) }; return; }
       landing.current = false;
     }
     motion.cancel("raf");
@@ -362,7 +393,7 @@ export function useNavigation(options: NavigationOptions): Navigation {
   };
   const onWheel = (event: { deltaY: number; deltaMode: number }): void => scrollBy(event.deltaY * (event.deltaMode === 1 ? 16 : 1), true);
 
-  const reset = (): void => {
+  const reset = (target?: CityId): void => {
     for (const slot of ["raf", "idle", "release", "spring", "travel", "drag"]) motion.cancel(slot);
     turnRef.current = null;
     travelRef.current = null;
@@ -378,6 +409,14 @@ export function useNavigation(options: NavigationOptions): Navigation {
     setSpinBase(0);
     setSelectedId(null);
     setOffset(0);
+    if (target !== undefined && onlyRef.current === undefined && target !== cityRef.current) {
+      cityRef.current = target;
+      setCity(target);
+    }
+  };
+  const travelTo = (target: CityId): void => {
+    if (busy() || onlyRef.current !== undefined || pathRef.current.length > 0 || target === cityRef.current) return;
+    startTravel(target === "fundamental" ? 1 : -1);
   };
   const center = (index: number, animate = true): void => {
     if (busy()) return;
@@ -441,7 +480,7 @@ export function useNavigation(options: NavigationOptions): Navigation {
   return {
     city, path, offset, turn, travel, stretch, selectedId, setSelectedId, turning, travelling, busy,
     frame: { buildings, gaps, spin, parallax, track, planet },
-    go, hover, canActivate, rescale, atRest, reset, center, shiftBy,
+    go, hover, canActivate, rescale, atRest, reset, travelTo, center, shiftBy,
     handlers: { onWheel, onPointerDown, onPointerMoveCapture, onPointerMove, onPointerUp },
   };
 }

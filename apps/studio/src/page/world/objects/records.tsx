@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Placed } from "../layout/geometry.js";
 import type { SceneContext } from "../look/skin.js";
-import { acceptanceOf, type BlockerState, type StoryStages } from "./states.js";
+import { acceptanceOf, checklistRows, type BlockerState, type StoryStages } from "./states.js";
 import { envOf, halo, plaque, textOn } from "./env.js";
 import { reducedMotion, type Tone, type XY } from "../primitives/kit.js";
 import { docDims } from "./documents.js";
@@ -25,39 +25,46 @@ import { docDims } from "./documents.js";
 
 // ---- the construction checklist station -------------------------------------------------------------------------------------------
 
-/** `slices`: the parent slices of the Story's task breakdown (true = done), or `undefined` when there is no slice data (blank rows, nothing ticked). */
+/**
+ * `slices`: the parent slices of the Story's task breakdown (true = done), in order. One row per slice up to 15 (`checklistRows`: above 15 the first 14 individually and the 15th row
+ * for slices 15 to N, done only when all of them are); the rows and their marks scale with the pitch so that every count stays legible, and at five rows or fewer draw exactly as before
+ * (Story v2/009, D-8). With `undefined` there is no slice data: the board has NO rows at all, so that it can never be taken for a recorded list whose slices are all open.
+ */
 export function tasksStation(b: Placed, ctx: SceneContext, slices: readonly boolean[] | undefined): ReactNode {
   const env = envOf(b, ctx);
   const { k, M } = env;
   const { half: hw } = docDims(b.thickness);
-  const rows = slices === undefined ? 5 : Math.min(6, slices.length);
+  const list = slices === undefined ? [] : checklistRows(slices);
+  const rows = list.length;
   const x0 = 24;
   const x1 = 108;
   const top = x1 - 12;
-  const pitch = (top - x0 - 8) / rows;
+  const pitch = rows === 0 ? 0 : (top - x0 - 8) / rows;
+  // the marks are those of five rows (a pitch of 12.8) or smaller, in proportion to the pitch (never larger than at five rows)
+  const sc = Math.min(1, pitch / 12.8);
   const boardY = hw - 4;
   const bz = 8; // the board stands this deep
   const decor = (
     <g>
       {Array.from({ length: rows }, (_, i) => {
-        const done = slices?.[i] === true;
+        const done = list[i] === true;
         const xc = x0 + 8 + pitch * (i + 0.5);
         return (
           <g key={i} data-row={i} data-done={done ? "1" : "0"}>
-            <rect x={xc - 4} y={-boardY + 5} width="8" height="8" rx="1.4" fill={done ? M.mint.side : M.white.side} />
-            <rect x={xc - 3} y={-boardY + 6} width="6" height="6" rx="1" fill={done ? M.mint.top : M.white.top} />
-            <rect x={xc - 1.4} y={-boardY + 16} width="2.8" height={2 * boardY - 24} rx="1.2" fill={done ? M.mint.front : M.steelGrey.top} opacity={done ? 0.9 : 0.8} />
+            <rect x={xc - 4 * sc} y={-boardY + 5} width={8 * sc} height="8" rx={1.4 * sc} fill={done ? M.mint.side : M.white.side} />
+            <rect x={xc - 3 * sc} y={-boardY + 6} width={6 * sc} height="6" rx={1 * sc} fill={done ? M.mint.top : M.white.top} />
+            <rect x={xc - 1.4 * sc} y={-boardY + 16} width={2.8 * sc} height={2 * boardY - 24} rx={1.2 * sc} fill={done ? M.mint.front : M.steelGrey.top} opacity={done ? 0.9 : 0.8} />
           </g>
         );
       })}
     </g>
   );
   const ticks = Array.from({ length: rows }, (_, i): ReactNode => {
-    if (slices?.[i] !== true) return null;
+    if (list[i] !== true) return null;
     const xc = x0 + 8 + pitch * (i + 0.5);
     const cy = -boardY + 9;
-    const tick: Array<readonly [XY, XY]> = [[[xc + 2.2, cy - 3.2], [xc - 2, cy - 0.4]], [[xc - 2, cy - 0.4], [xc + 3.8, cy + 4]]];
-    return <g key={i}>{k.rods(tick, 2.8, M.mint.side, bz - 3.6)}{k.rods(tick, 1.6, M.mint.top, bz - 4.4)}</g>;
+    const tick: Array<readonly [XY, XY]> = [[[xc + 2.2 * sc, cy - 3.2], [xc - 2 * sc, cy - 0.4]], [[xc - 2 * sc, cy - 0.4], [xc + 3.8 * sc, cy + 4]]];
+    return <g key={i}>{k.rods(tick, 2.8 * sc, M.mint.side, bz - 3.6)}{k.rods(tick, 1.6 * sc, M.mint.top, bz - 4.4)}</g>;
   });
   return (
     <g data-tasks="1">

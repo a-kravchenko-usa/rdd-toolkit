@@ -1,0 +1,405 @@
+import { describe, expect, it } from "vitest";
+import { ONGOING_PATH, ONGOING_SIGN_ID, isVersionFolder, kindOf, ongoingRecognizer } from "../../src/page/ongoing.js";
+import { FUNDAMENTAL_CITY, ONGOING_CITY, activate, buildCity, cityOf, crumbsOf, follow, levelOf, listOf, objectOf, roleOf, shouldAdopt, statusLines, worldOfArea, type CityState } from "../../src/page/city.js";
+import type { Entry, ObservationView } from "../../src/page/observation";
+
+// Story v2/009, slice 3 (plan VC-06, the recognition and the kind words; FR-004 to FR-009, FR-011, FR-016; AC-004, AC-005, AC-007, AC-009): the pure recognition of Ongoing's entries by position, exact name and
+// kind, on model fixtures, with no browser. States are not here (slice 4).
+
+const file = (name: string): Entry => ({ name, type: "file", size: 10 });
+const link = (name: string): Entry => ({ name, type: "symbolic" });
+const dir = (name: string, ...children: Entry[]): Entry => ({ name, type: "directory", children });
+const unreadable = (name: string): Entry => ({ name, type: "directory", unreadable: true });
+
+const STORY_DOCS = ["01-spec.md", "02-plan.md", "02b-sandbox-notes.md", "03-tasks.md", "03-implementation-log.md", "04-reconcile.md"];
+const story = (name: string, ...more: Entry[]): Entry => dir(name, file(`${name}.md`), ...STORY_DOCS.map(file), ...more);
+const version = (name: string, stories: Entry, ...more: Entry[]): Entry => dir(name, file(`${name}.md`), file("ISSUES.md"), file("RELEASE-BLOCKERS.md"), stories, ...more);
+
+/** A fixture holding every row of the recognition table and every near miss the acceptance criterion names. */
+const ongoing = (): Entry =>
+  dir(
+    "ongoing",
+    version(
+      "v2",
+      dir("stories", dir("000-migration", file("000-migration.md"), file("charter.md")), story("001-a", dir("evidence", file("01-spec.md"))), dir("scratch", file("idea.md")), dir("1-short"), file("01-spec.md"), link("002-link")),
+      dir("fixes", dir("P-004-resize", file("01-problem.md"), dir("deep", file("x.md"))), file("note.md")),
+      dir("scratch", file("todo.txt")),
+    ),
+    dir("v-nohub", file("README.md"), dir("stories", story("001-a"))),
+    dir("V3", file("v3.md"), dir("stories", story("001-a"))),
+    link("stories"),
+    file("v9.md"),
+    dir("v4", file("v4.md"), file("stories"), link("fixes"), dir("ISSUES.md")),
+  );
+
+const viewOf = (node: Entry): ObservationView => ({
+  status: "Current", possiblyOutOfDate: undefined, showTree: true, activity: [],
+  areas: [{ name: "knowledge", view: { presence: "present", node: dir("knowledge", node, dir("fundamental", file("README.md"), dir("product", file("a.md")))) } }],
+});
+
+const state = (): CityState => cityOf(viewOf(ongoing()), ONGOING_CITY);
+const P = (...names: string[]): string => [ONGOING_PATH, ...names].join("/");
+
+describe("the recognition table (FR-007, AC-007)", () => {
+  const s = state();
+  const rec = (id: string) => (s.kind === "city" ? s.city.info.get(id)?.rec : undefined);
+
+  it("draws each row of the table as its existing object, in its neutral state", () => {
+    expect(objectOf(s, P("v2"))).toEqual({ kind: "headquarters" });
+    expect(objectOf(s, P("v2", "ISSUES.md"))).toEqual({ kind: "notice-board", open: undefined });
+    expect(objectOf(s, P("v2", "RELEASE-BLOCKERS.md"))).toEqual({ kind: "warning-beacon", state: "unknown" });
+    expect(objectOf(s, P("v2", "stories"))).toEqual({ kind: "factory" });
+    expect(objectOf(s, P("v2", "stories", "000-migration"))).toEqual({ kind: "cargo-terminal" });
+    expect(objectOf(s, P("v2", "stories", "001-a"))).toEqual({ kind: "construction-site", stages: undefined });
+    expect(objectOf(s, P("v2", "stories", "001-a", "001-a.md"))).toEqual({ kind: "control-console", stages: undefined });
+    expect(objectOf(s, P("v2", "stories", "001-a", "01-spec.md"))).toEqual({ kind: "target-monument" });
+    expect(objectOf(s, P("v2", "stories", "001-a", "02-plan.md"))).toEqual({ kind: "drafting-station" });
+    expect(objectOf(s, P("v2", "stories", "001-a", "02b-sandbox-notes.md"))).toEqual({ kind: "glass-laboratory" });
+    expect(objectOf(s, P("v2", "stories", "001-a", "03-tasks.md"))).toEqual({ kind: "tasks-station", slices: undefined });
+    expect(objectOf(s, P("v2", "stories", "001-a", "03-implementation-log.md"))).toEqual({ kind: "implementation-journal" });
+    expect(objectOf(s, P("v2", "stories", "001-a", "04-reconcile.md"))).toEqual({ kind: "acceptance-certificate", stages: undefined });
+    expect(objectOf(s, P("v2", "fixes"))).toEqual({ kind: "repair-workshop" });
+    expect(objectOf(s, P("v2", "fixes", "P-004-resize"))).toEqual({ kind: "repair-bay" });
+  });
+
+  it("draws the hub as a generic billboard until its version's status is recorded, with the kind named", () => {
+    expect(objectOf(s, P("v2", "v2.md"))).toBeUndefined();
+    expect(rec(P("v2", "v2.md"))?.kind).toBe("hub");
+  });
+
+  it("recognizes nothing else: near misses by name, case, kind and depth are the generic entries", () => {
+    const generic = [
+      P("v2", "scratch"), P("v2", "scratch", "todo.txt"), P("v2", "stories", "scratch"), P("v2", "stories", "1-short"), P("v2", "stories", "01-spec.md"), P("v2", "stories", "002-link"),
+      P("v2", "stories", "001-a", "evidence"), P("v2", "stories", "001-a", "evidence", "01-spec.md"), P("v2", "stories", "000-migration", "000-migration.md"), P("v2", "stories", "000-migration", "charter.md"),
+      P("v2", "fixes", "note.md"), P("v2", "fixes", "P-004-resize", "01-problem.md"), P("v2", "fixes", "P-004-resize", "deep"),
+      P("v-nohub"), P("v-nohub", "README.md"), P("v-nohub", "stories"), P("V3"), P("V3", "v3.md"), P("V3", "stories"), P("stories"), P("v9.md"),
+      P("v4", "stories"), P("v4", "fixes"), P("v4", "ISSUES.md"),
+    ];
+    for (const id of generic) {
+      expect(rec(id), id).toBeUndefined();
+      // generic: the building or billboard (no object told) or, for a file that is not Markdown or a link, the neutral marker, exactly as in Fundamental's city
+      expect([undefined, "file-marker"], id).toContain(objectOf(s, id)?.kind);
+    }
+  });
+
+  it("treats a version as a folder holding its same-named hub file, whatever its name", () => {
+    expect(isVersionFolder(dir("any name", file("any name.md")))).toBe(true);
+    expect(isVersionFolder(dir("v2", dir("v2.md")))).toBe(false);
+    expect(isVersionFolder(dir("v2", file("V2.md")))).toBe(false);
+    expect(isVersionFolder(link("v2"))).toBe(false);
+    expect(isVersionFolder(unreadable("v2"))).toBe(false);
+    expect(kindOf(["any name"], dir("any name", file("any name.md")), [])).toBe("version");
+  });
+
+  it("is total: a recognizer that fails gives the generic entry, and an entry it cannot judge is generic", () => {
+    const recognizer = ongoingRecognizer();
+    expect(recognizer(["v2", "x"], null as unknown as Entry, [])).toBeUndefined();
+    expect(recognizer([], dir("x"), [])).toBeUndefined();
+    const failing = buildCity(ongoing(), { ...ONGOING_CITY, recognizer: () => { throw new Error("boom"); } });
+    expect(failing.info.get(P("v2"))?.rec).toBeUndefined();
+    expect(failing.levels.get("")?.length).toBeGreaterThan(1);
+  });
+});
+
+describe("what stands in Ongoing and in what order (FR-004, FR-009, SD-8; AC-004, AC-009)", () => {
+  const s = state();
+  const ids = (...path: string[]): string[] => (levelOf(s, path) ?? []).map((entry) => entry.id);
+
+  it("begins with the ONGOING sign and the folders, then the rest, in the observation's order", () => {
+    expect(ids()).toEqual([ONGOING_SIGN_ID, P("v2"), P("v-nohub"), P("V3"), P("v4"), P("stories"), P("v9.md")]);
+    expect(objectOf(s, ONGOING_SIGN_ID)).toEqual({ kind: "city-sign", sign: { city: "ongoing", name: "ONGOING", directory: "knowledge/ongoing" } });
+    expect(roleOf(s, ONGOING_SIGN_ID)).toBe("sign");
+    expect(crumbsOf(["v2", "stories"], "Ongoing")).toEqual(["Ongoing", "v2", "stories"]);
+  });
+
+  it("puts the hub first inside a version folder, then the folders, then the other files", () => {
+    expect(ids("v2")).toEqual([P("v2", "v2.md"), P("v2", "stories"), P("v2", "fixes"), P("v2", "scratch"), P("v2", "ISSUES.md"), P("v2", "RELEASE-BLOCKERS.md")]);
+    // every other level keeps the baseline's order
+    expect(ids("v2", "stories")[0]).toBe(P("v2", "stories", "000-migration"));
+    expect(ids("v-nohub")).toEqual([P("v-nohub", "stories"), P("v-nohub", "README.md")]);
+  });
+
+  it("enters every folder object and opens every document object by its real path", () => {
+    for (const id of [P("v2"), P("v2", "stories"), P("v2", "stories", "001-a"), P("v2", "stories", "000-migration"), P("v2", "fixes"), P("v2", "fixes", "P-004-resize")]) expect(activate(s, id).kind, id).toBe("enter");
+    for (const id of [P("v2", "v2.md"), P("v2", "ISSUES.md"), P("v2", "stories", "001-a", "001-a.md"), P("v2", "stories", "001-a", "01-spec.md"), P("v2", "stories", "001-a", "03-tasks.md")]) expect(activate(s, id), id).toEqual({ kind: "open", path: id });
+    expect(roleOf(s, P("v2", "stories", "001-a"))).toBe("folder");
+    expect(roleOf(s, P("v2", "stories", "001-a", "01-spec.md"))).toBe("file");
+  });
+
+  it("names every recognized object by its exact name and its kind in words (FR-016)", () => {
+    const labels = (path: string[]): string[] => listOf(s, path, undefined).map((item) => item.label);
+    // with no recorded facts every state-carrying object says so in words (slice 4 gives the states)
+    expect(labels(["v2"])).toEqual(["v2.md, version hub, status: no information, not read yet", "stories, Stories folder", "fixes, fix workspaces", "scratch, folder", "ISSUES.md, Issues, count not available: not read yet", "RELEASE-BLOCKERS.md, Release Blockers, unknown: not read yet"]);
+    expect(labels([])).toContain("v2, version folder");
+    expect(labels(["v2", "stories"])).toContain("000-migration, migration Story");
+    expect(labels(["v2", "stories", "001-a"])).toEqual(expect.arrayContaining(["001-a.md, Story hub, no information: not read yet", "01-spec.md, specification", "02-plan.md, plan", "02b-sandbox-notes.md, Sandbox notes", "03-tasks.md, task list, no information: not read yet", "03-implementation-log.md, implementation log", "04-reconcile.md, reconciliation, no information: not read yet", "evidence, folder"]));
+    expect(labels(["v2", "fixes"])).toContain("P-004-resize, fix workspace");
+    expect(listOf(s, ["v2"], P("v2", "v2.md"))[0]?.label).toBe("v2.md, version hub, open, status: no information, not read yet");
+  });
+});
+
+describe("generic Ongoing entries equal the same shapes in Fundamental (FR-004, AC-004)", () => {
+  it("gives a folder, a document, a marker, an empty and an unreadable folder the same kind, height and state as in Fundamental's city", () => {
+    const children = (): Entry[] => [dir("alpha", file("a.md"), file("b.md")), dir("empty"), unreadable("hidden"), file("note.md"), file("data.json"), link("shortcut")];
+    const a = buildCity(dir("ongoing", ...children()), ONGOING_CITY);
+    const f = buildCity(dir("fundamental", ...children()), FUNDAMENTAL_CITY);
+    const shape = (city: ReturnType<typeof buildCity>, base: string): unknown[] =>
+      (city.levels.get("") ?? []).slice(1).map((entry) => {
+        const info = city.info.get(entry.id);
+        return { name: entry.name, kind: entry.kind, docs: "docs" in entry ? entry.docs : undefined, unknown: "unknown" in entry ? entry.unknown : undefined, info: { ...info, rec: undefined }, id: entry.id.replace(base, "") };
+      });
+    expect(shape(a, "knowledge/ongoing")).toEqual(shape(f, "knowledge/fundamental"));
+  });
+
+  it("decides both cities from the same `knowledge` area, independently", () => {
+    const view = viewOf(ongoing());
+    const world = worldOfArea(view.showTree, view.areas[0]?.view);
+    expect(world.ongoing.kind).toBe("city");
+    expect(world.fundamental.kind).toBe("city");
+    const withoutOngoing = worldOfArea(true, { presence: "present", node: dir("knowledge", dir("fundamental", file("a.md"))) });
+    expect(withoutOngoing.ongoing.kind).toBe("none");
+    expect(withoutOngoing.fundamental.kind).toBe("city");
+    expect(worldOfArea(false, undefined)).toEqual({ ongoing: { kind: "none" }, fundamental: { kind: "none" } });
+  });
+});
+
+describe("one implementation for both cities: the continuity rule and the words (FR-018, NFR-1)", () => {
+  it("turns the user to the nearest surviving ancestor of Ongoing, with a sentence built from the city's own path", () => {
+    const before = state();
+    const without = cityOf(viewOf(dir("ongoing", version("v2", dir("stories", story("002-b"))))), ONGOING_CITY);
+    const place = { path: ["v2", "stories", "001-a"], selectedId: P("v2", "stories", "001-a", "01-spec.md"), centerIndex: 1 };
+    expect(follow(before, without, place)).toEqual({ kind: "move", to: ["v2", "stories"], notice: "001-a is no longer there." });
+    expect(follow(before, cityOf(viewOf(dir("other")), ONGOING_CITY), place)).toEqual({ kind: "gone" });
+  });
+
+  it("adopts a newer world only at rest, by one rule for the whole world", () => {
+    const a = worldOfArea(true, undefined);
+    const b = worldOfArea(true, undefined);
+    expect(shouldAdopt(true, a, b)).toBe(true);
+    expect(shouldAdopt(false, a, b)).toBe(false);
+    expect(shouldAdopt(true, a, a)).toBe(false);
+  });
+
+  it("says why Ongoing cannot be drawn in the observed view's own words, never as empty", () => {
+    const absent = (node: Entry): ObservationView => ({ status: "Current", possiblyOutOfDate: undefined, showTree: true, activity: [], areas: [{ name: "knowledge", view: { presence: "present", node } }] });
+    const words = (node: Entry): string[] => statusLines(absent(node), cityOf(absent(node), ONGOING_CITY), ONGOING_CITY);
+    expect(words(dir("knowledge", dir("fundamental")))).toEqual(["No Ongoing city: knowledge/ongoing is absent."]);
+    expect(words(dir("knowledge", link("ongoing")))).toEqual(["No Ongoing city: knowledge/ongoing is not observable: it is a link."]);
+    expect(words(dir("knowledge", file("ongoing")))[0]).toMatch(/^No Ongoing city: knowledge\/ongoing is /);
+    expect(words(dir("knowledge", unreadable("ongoing")))[0]).toMatch(/^No Ongoing city: knowledge\/ongoing: contents not readable/);
+    expect(statusLines({ ...absent(dir("knowledge")), showTree: false, status: "Scanning" }, { kind: "none" }, ONGOING_CITY)).toEqual(["Scanning"]);
+  });
+});
+
+// ---- Story v2/009, slice 4 (plan VC-06 states and words, VC-07 facts in the world; FR-010 to FR-016, FR-018, FR-020, FR-021, FR-027; AC-010 to AC-018, AC-020, AC-021, AC-027) ----------------------------------
+
+import { ongoingCity } from "../../src/page/city.js";
+import { captionOf } from "../../src/page/city.js";
+import { initialFacts } from "../../src/page/facts.js";
+import type { Facts, Recorded, StageTerm, VersionStatus } from "../../src/page/facts.js";
+
+const V2 = P("v2");
+const S1 = P("v2", "stories", "001-a");
+const rows = (...terms: Array<Recorded<StageTerm>>): Recorded<StageTerm>[] => [terms[0] ?? "Not Started", terms[1] ?? "Not Started", terms[2] ?? "Skipped", terms[3] ?? "Not Started", terms[4] ?? "Not Started", terms[5] ?? "Not Started"];
+const readFacts = (over: { status?: Recorded<VersionStatus>; stories?: Record<string, { stages: Recorded<StageTerm>[]; slices: boolean[] | { no: "missing" | "unreadable" | "invalid" | "ambiguous" } }>; development?: boolean; issuesFact?: unknown; blockersFact?: unknown } = {}): Facts => ({
+  kind: "read",
+  development: over.development ?? false,
+  versions: { [V2]: { status: over.status ?? "In Development", issues: (over.issuesFact ?? { open: 2 }) as never, blockers: (over.blockersFact ?? { open: 1 }) as never } },
+  stories: over.stories ?? { [S1]: { stages: rows("Completed", "Completed", "Skipped", "In Progress", "Not Started", "Not Started"), slices: [true] } },
+});
+const cityWith = (facts: Facts): CityState => cityOf(viewOf(ongoing()), ongoingCity(facts));
+const obj = (facts: Facts, id: string) => objectOf(cityWith(facts), id);
+const recOf = (facts: Facts, id: string) => {
+  const s = cityWith(facts);
+  return s.kind === "city" ? s.city.info.get(id)?.rec : undefined;
+};
+
+describe("the version's hub: rocket, satellite or billboard (FR-010, FR-011, D-1; AC-010, AC-011)", () => {
+  const hub = P("v2", "v2.md");
+  it("is the rocket for a version recorded in development and the satellite for one recorded released", () => {
+    expect(obj(readFacts({ status: "In Development" }), hub)).toEqual({ kind: "version-craft", state: "in-development" });
+    expect(obj(readFacts({ status: "Released" }), hub)).toEqual({ kind: "version-craft", state: "released" });
+    expect(recOf(readFacts({ status: "In Development" }), hub)?.state).toBe("in development (recorded)");
+    expect(recOf(readFacts({ status: "Released" }), hub)?.state).toBe("released (recorded)");
+  });
+
+  it("is an ordinary billboard, never a rocket, whenever the status cannot be read, with the reason in words", () => {
+    for (const reason of ["missing", "unreadable", "invalid", "ambiguous"] as const) {
+      expect(obj(readFacts({ status: { no: reason } }), hub), reason).toBeUndefined();
+      expect(recOf(readFacts({ status: { no: reason } }), hub)?.state, reason).toMatch(/^status: no information, /);
+    }
+    for (const facts of [initialFacts(), { kind: "unsupported" } as Facts, { kind: "failed" } as Facts]) {
+      expect(obj(facts, hub)).toBeUndefined();
+      expect(recOf(facts, hub)?.kind).toBe("hub");
+    }
+    expect(recOf({ kind: "unsupported" }, hub)?.state).toContain("no record contract");
+    expect(recOf({ kind: "failed" }, hub)?.state).toContain("could not be read");
+    expect(recOf(initialFacts(), hub)?.state).toContain("not read yet");
+  });
+
+  it("draws each hub by its own version's status and a version that facts do not know as a billboard", () => {
+    const facts = readFacts({ status: "Released" });
+    expect(obj(facts, P("v2", "v2.md"))).toEqual({ kind: "version-craft", state: "released" });
+    expect(obj(facts, P("V3", "v3.md"))).toBeUndefined(); // not a version at all (no same-named hub)
+  });
+});
+
+describe("a Story's floors, console and certificate (FR-012, FR-013, SD-5, PD-5; AC-012, AC-013)", () => {
+  const hubId = P("v2", "stories", "001-a", "001-a.md");
+  const reconcileId = P("v2", "stories", "001-a", "04-reconcile.md");
+  const stories = (stages: Recorded<StageTerm>[]) => ({ [S1]: { stages, slices: [true] } });
+
+  it("shows each of the five stages in its own recorded state, the Sandbox as no floor, and a non-monotonic record as recorded", () => {
+    const facts = readFacts({ stories: stories(rows("Completed", "In Progress", "Skipped", "Completed", "Not Started", "Awaiting Approval")) });
+    expect(obj(facts, S1)).toEqual({ kind: "construction-site", stages: { floors: ["completed", "in-progress", "completed", "not-started", "awaiting-approval"] } });
+    expect(obj(facts, hubId)).toEqual({ kind: "control-console", stages: { floors: ["completed", "in-progress", "completed", "not-started", "awaiting-approval"] } });
+    expect(obj(facts, reconcileId)).toEqual({ kind: "acceptance-certificate", stages: { floors: ["completed", "in-progress", "completed", "not-started", "awaiting-approval"] } });
+    expect(obj(readFacts({ stories: stories(rows("Completed", "Completed", "Skipped", "Completed", "Completed", "Completed")) }), S1)).toEqual({ kind: "construction-site", stages: { floors: ["completed", "completed", "completed", "completed", "completed"] } });
+  });
+
+  it("gives the console the Sandbox's recorded state, and `Skipped` as the unused socket", () => {
+    expect(obj(readFacts({ stories: stories(rows("Completed", "Completed", "In Progress", "Not Started", "Not Started", "Not Started")) }), hubId)).toMatchObject({ stages: { sandbox: "in-progress" } });
+    expect((obj(readFacts({ stories: stories(rows("Completed", "Completed", "Skipped")) }), hubId) as { stages: object }).stages).not.toHaveProperty("sandbox");
+  });
+
+  it("shows no information (never a default) when any mandatory row is not a value, and for the console also when the Sandbox row is not", () => {
+    for (const index of [0, 1, 3, 4, 5]) {
+      const broken = rows("Completed", "Completed", "Skipped", "Completed", "Completed", "Completed");
+      broken[index] = { no: "invalid" };
+      const facts = readFacts({ stories: stories(broken) });
+      expect(obj(facts, S1), String(index)).toEqual({ kind: "construction-site", stages: undefined });
+      expect(obj(facts, hubId), String(index)).toEqual({ kind: "control-console", stages: undefined });
+      expect(obj(facts, reconcileId), String(index)).toEqual({ kind: "acceptance-certificate", stages: undefined });
+    }
+    const sandboxBroken = rows("Completed", "Completed", { no: "ambiguous" }, "Completed", "Completed", "Completed");
+    const facts = readFacts({ stories: stories(sandboxBroken) });
+    expect(obj(facts, S1)).toMatchObject({ stages: { floors: expect.any(Array) } }); // the site depends only on the five mandatory rows
+    expect(obj(facts, hubId)).toEqual({ kind: "control-console", stages: undefined });
+  });
+
+  it("is neutral for a Story the facts do not know, and for every reading that gives no state", () => {
+    for (const facts of [readFacts({ stories: {} }), initialFacts(), { kind: "unsupported" } as Facts, { kind: "failed" } as Facts]) {
+      expect(obj(facts, S1)).toEqual({ kind: "construction-site", stages: undefined });
+      expect(obj(facts, hubId)).toEqual({ kind: "control-console", stages: undefined });
+    }
+  });
+
+  it("says each stage in words as recorded, or with its reason, and never as verified or approved", () => {
+    const text = recOf(readFacts({ stories: stories(rows("Completed", { no: "missing" }, "Skipped", "In Progress", "Not Started", "Awaiting Approval")) }), S1)?.state ?? "";
+    expect(text).toBe("Specify completed, Plan: no information, not recorded, Sandbox skipped, Tasks in progress, Implement not started, Reconcile awaiting approval (recorded)");
+    expect(text).not.toMatch(/verified|approved by|released/);
+    expect(recOf({ kind: "unsupported" }, S1)?.state).toBe("no information: this project's methodology version has no record contract");
+  });
+});
+
+describe("the registries' objects (FR-014, D-2, SD-6; AC-014)", () => {
+  const issues = P("v2", "ISSUES.md");
+  const blockers = P("v2", "RELEASE-BLOCKERS.md");
+  it("shows the open Issue count, and a dash (never zero) when it is not available or may be too low", () => {
+    expect(obj(readFacts({ issuesFact: { open: 2 } }), issues)).toEqual({ kind: "notice-board", open: 2 });
+    expect(obj(readFacts({ issuesFact: { open: 0 } }), issues)).toEqual({ kind: "notice-board", open: 0 });
+    for (const bad of [{ open: 3, unknownRows: "invalid" }, { no: "ambiguous" }, undefined]) expect(obj(readFacts({ issuesFact: bad === undefined ? { no: "missing" } : bad }), issues)).toEqual({ kind: "notice-board", open: undefined });
+    for (const facts of [initialFacts(), { kind: "unsupported" } as Facts, { kind: "failed" } as Facts]) expect(obj(facts, issues)).toEqual({ kind: "notice-board", open: undefined });
+    expect(recOf(readFacts({ issuesFact: { open: 2 } }), issues)?.state).toBe("2 open (recorded)");
+    expect(recOf(readFacts({ issuesFact: { no: "unreadable" } }), issues)?.state).toBe("count not available: cannot be read");
+  });
+
+  it("shows the beacon open with one open blocker (even beside unreadable rows), clear only for a fully readable registry with none open, unknown otherwise", () => {
+    expect(obj(readFacts({ blockersFact: { open: 1 } }), blockers)).toEqual({ kind: "warning-beacon", state: "open" });
+    expect(obj(readFacts({ blockersFact: { open: 1, unknownRows: "invalid" } }), blockers)).toEqual({ kind: "warning-beacon", state: "open" });
+    expect(obj(readFacts({ blockersFact: { open: 0 } }), blockers)).toEqual({ kind: "warning-beacon", state: "clear" });
+    for (const bad of [{ open: 0, unknownRows: "invalid" }, { no: "missing" }]) expect(obj(readFacts({ blockersFact: bad }), blockers)).toEqual({ kind: "warning-beacon", state: "unknown" });
+    for (const facts of [initialFacts(), { kind: "unsupported" } as Facts, { kind: "failed" } as Facts]) expect(obj(facts, blockers)).toEqual({ kind: "warning-beacon", state: "unknown" });
+    expect(recOf(readFacts({ blockersFact: { open: 0 } }), blockers)?.state).toBe("none open (recorded)");
+    expect(recOf(readFacts({ blockersFact: { open: 2 } }), blockers)?.state).toBe("open: 2 (recorded)");
+  });
+});
+
+describe("facts in the world: a failed reading is neutral, nothing earlier is kept (FR-021, D-6; AC-021)", () => {
+  const hub = P("v2", "v2.md");
+  it("turns every state-carrying object neutral when a later message is `failed` or `unsupported`, and gives the values back when a reading succeeds", () => {
+    const good = readFacts({ status: "Released" });
+    expect(obj(good, hub)).toEqual({ kind: "version-craft", state: "released" });
+    for (const bad of [{ kind: "failed" } as Facts, { kind: "unsupported" } as Facts]) {
+      expect(obj(bad, hub)).toBeUndefined();
+      expect(obj(bad, S1)).toEqual({ kind: "construction-site", stages: undefined });
+      expect(obj(bad, P("v2", "ISSUES.md"))).toEqual({ kind: "notice-board", open: undefined });
+      expect(obj(bad, P("v2", "RELEASE-BLOCKERS.md"))).toEqual({ kind: "warning-beacon", state: "unknown" });
+    }
+    expect(obj(good, hub)).toEqual({ kind: "version-craft", state: "released" });
+  });
+
+  it("changes nothing structural: the same levels, order and ids with every kind of fact", () => {
+    const shape = (facts: Facts): string[][] => ["", "v2", "v2/stories", "v2/stories/001-a"].map((p) => (levelOf(cityWith(facts), p === "" ? [] : p.split("/")) ?? []).map((e) => e.id));
+    expect(shape(readFacts())).toEqual(shape(initialFacts()));
+    expect(shape({ kind: "failed" })).toEqual(shape({ kind: "unsupported" }));
+    expect(shape(readFacts())).toEqual(shape({ kind: "failed" }));
+  });
+});
+
+describe("the words of Ongoing's records (FR-027; AC-027)", () => {
+  const lines = (facts: Facts, path: string[] = [], selected: string | null = null): string[] => captionOf(cityWith(facts), path, selected);
+  const IN_DEV = "In development: v2.";
+
+  it("names the version in development, several, or none, at the root, and only when facts were read", () => {
+    expect(lines(readFacts())).toContain(IN_DEV);
+    expect(lines(readFacts({ status: "Released" }))).toContain("No version is recorded in development.");
+    expect(lines(readFacts(), ["v2"])).not.toContain(IN_DEV);
+    for (const facts of [initialFacts(), { kind: "unsupported" } as Facts, { kind: "failed" } as Facts]) expect(lines(facts).join(" ")).not.toMatch(/In development|No version is recorded/);
+    const running = { status: "In Development", issues: { open: 0 }, blockers: { open: 0 } } as const;
+    const two: Facts = { kind: "read", development: false, versions: { [V2]: running, [P("v5")]: running }, stories: {} };
+    const twoVersions = cityOf(viewOf(dir("ongoing", version("v2", dir("stories")), version("v5", dir("stories")))), ongoingCity(two));
+    expect(captionOf(twoVersions, [], null)).toContain("Several versions are in development: v2, v5.");
+  });
+
+  it("says that no state can be shown when the project has no record contract or the records could not be read, at every level", () => {
+    for (const path of [[], ["v2"], ["v2", "stories"]]) {
+      expect(lines({ kind: "unsupported" }, path)).toContain("Status and progress cannot be shown: this project's methodology version has no record contract.");
+      expect(lines({ kind: "failed" }, path)).toContain("The records could not be read: status and progress are not shown.");
+    }
+    expect(lines(readFacts()).join(" ")).not.toMatch(/cannot be shown|could not be read/);
+  });
+
+  it("says that the records are read under an unfrozen development contract, only when they are", () => {
+    expect(lines(readFacts({ development: true }))).toContain("Status and progress are read under an unfrozen development record contract.");
+    expect(lines(readFacts({ development: false })).join(" ")).not.toContain("unfrozen");
+    expect(lines(initialFacts()).join(" ")).not.toContain("unfrozen");
+  });
+
+  it("says why a selected entry has no information, and nothing for one that has it", () => {
+    expect(lines(readFacts({ status: { no: "invalid" } }), ["v2"], P("v2", "v2.md"))).toContain("v2.md: status cannot be shown, not in the contracted form.");
+    expect(lines(readFacts({ issuesFact: { no: "missing" } }), ["v2"], P("v2", "ISSUES.md"))).toContain("ISSUES.md: the count of open Issues is not available, not recorded.");
+    expect(lines(readFacts(), ["v2"], P("v2", "v2.md")).join(" ")).not.toMatch(/cannot be shown/);
+    expect(lines(readFacts({ stories: {} }), ["v2", "stories"], S1)[0]).toBe("001-a: no information about its stages, not recorded.");
+  });
+});
+
+describe("the checklist station's slices (FR-013, D-8; AC-013)", () => {
+  const tasksId = P("v2", "stories", "001-a", "03-tasks.md");
+  const withSlices = (slices: boolean[] | { no: "missing" | "unreadable" | "invalid" | "ambiguous" }): Facts => ({
+    kind: "read", development: false, versions: {}, stories: { [S1]: { stages: ["Completed", "Completed", "Skipped", "Completed", "Completed", "Completed"], slices } },
+  });
+  it("gives the station each parent slice's recorded state in order, and says the count in words", () => {
+    const slices = [true, true, false, true, false];
+    expect(obj(withSlices(slices), tasksId)).toEqual({ kind: "tasks-station", slices });
+    expect(recOf(withSlices(slices), tasksId)?.state).toBe("3 of 5 parent slices checked (recorded)");
+    expect(recOf(withSlices([true]), tasksId)?.state).toBe("1 of 1 parent slice checked (recorded)");
+  });
+
+  it("gives the full list above 15 (the foundation aggregates) and says which slices the 15th row stands for", () => {
+    const twenty = Array.from({ length: 20 }, (_, i) => i < 19);
+    expect(obj(withSlices(twenty), tasksId)).toEqual({ kind: "tasks-station", slices: twenty });
+    expect(recOf(withSlices(twenty), tasksId)?.state).toBe("19 of 20 parent slices checked (recorded), row 15 stands for slices 15 to 20");
+    expect(recOf(withSlices(Array(15).fill(true)), tasksId)?.state).not.toContain("row 15");
+  });
+
+  it("gives no slice data, never unchecked rows, when the task record cannot be read, there is none, or nothing was read", () => {
+    for (const reason of ["missing", "unreadable", "invalid", "ambiguous"] as const) {
+      expect(obj(withSlices({ no: reason }), tasksId), reason).toEqual({ kind: "tasks-station", slices: undefined });
+      expect(recOf(withSlices({ no: reason }), tasksId)?.state, reason).toMatch(/^no information: /);
+    }
+    expect(obj(withSlices([]), tasksId)).toEqual({ kind: "tasks-station", slices: undefined });
+    for (const facts of [initialFacts(), { kind: "unsupported" } as Facts, { kind: "failed" } as Facts, readFacts({ stories: {} })]) expect(obj(facts, tasksId)).toEqual({ kind: "tasks-station", slices: undefined });
+    expect(recOf(withSlices({ no: "invalid" }), tasksId)?.note).toBe("the task list cannot be shown, not in the contracted form");
+  });
+});

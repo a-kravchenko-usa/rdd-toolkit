@@ -6,7 +6,7 @@ import { environment, foreground } from "./environment.js";
 import { label } from "./label.js";
 import { chrome } from "./palette.js";
 import { background } from "./sky.js";
-import { terrain } from "./terrain.js";
+import { cover, terrain } from "./terrain.js";
 
 // Pastel Isometric = one file per concern, composed here. Replacing the look means replacing this object, nothing else.
 export const pastelIsometric: WorldSkin = {
@@ -16,6 +16,7 @@ export const pastelIsometric: WorldSkin = {
   chrome,
   background,
   terrain,
+  cover,
   environment,
   foreground,
   building,

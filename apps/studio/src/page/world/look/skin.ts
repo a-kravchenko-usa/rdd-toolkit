@@ -129,6 +129,12 @@ export interface WorldSkin {
   background(ctx: SceneContext): ReactNode;
   /** The planet's body and surface treatment (including longitude lines from `ctx.spin`). Painted over buildings on the far side. */
   terrain(ctx: SceneContext): ReactNode;
+  /**
+   * Optional. The shapes of the terrain that hide what is behind the planet: the planet's body and the ground that reaches back from it, with that reach scaled by `reach` (0..1).
+   * With it, the scene draws the far side's items over the terrain, each cut by this shape with its own reach, which falls to 0 as the item comes round to the limb, so that an item
+   * rises into view WHOLE and in one layer, never jumping from under the ground to over it. Without it, the far side's items are drawn under the terrain.
+   */
+  cover?(ctx: SceneContext, reach: number): ReactNode;
   /** Props standing on the surface (trees, rocks...), at `ctx.gaps`. Optional. */
   environment?(ctx: SceneContext): ReactNode;
   /** Props that stand IN FRONT of the buildings (drawn after them, never reacting to the pointer): the trees nearest the viewer. `ctx.gaps` holds the same spots as for `environment`. */

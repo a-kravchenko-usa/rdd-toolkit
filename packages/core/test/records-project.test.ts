@@ -55,6 +55,7 @@ describe("the file-level reader over a project of the selected version (AC-018, 
     const story = version.stories[1];
     expect(story?.kind === "story" && story.hub.closed).toEqual({ kind: "value", value: true });
     expect(story?.kind === "story" && story.tasks.progress).toEqual({ kind: "value", value: { checked: 1, total: 2 } });
+    expect(story?.kind === "story" && story.tasks.slices).toEqual({ kind: "value", value: [{ number: 1, checked: true }, { number: 2, checked: false }] });
     const migration = version.stories[0];
     expect(migration?.kind === "migration" && migration.hub.closure).toEqual({ kind: "value", value: { closed: false } });
     expect(result.issues).toEqual([]);
@@ -69,6 +70,7 @@ describe("the file-level reader over a project of the selected version (AC-018, 
     expect(version.releaseBlockerRegistry.counts).toEqual({ kind: "undetermined", result: "missing" });
     const story = version.stories[1];
     expect(story?.kind === "story" && story.tasks.progress).toEqual({ kind: "missing" });
+    expect(story?.kind === "story" && story.tasks.slices).toEqual({ kind: "missing" });
     expect(result.issues).toEqual([]);
   });
 
@@ -170,6 +172,7 @@ describe("access boundaries: links, bounds, encoding, scope (AC-020, AC-031)", (
     expect(version.releaseBlockerRegistry.counts).toEqual({ kind: "undetermined", result: "unreadable" });
     const story = version.stories[1];
     expect(story?.kind === "story" && story.tasks.progress).toEqual({ kind: "unreadable" });
+    expect(story?.kind === "story" && story.tasks.slices).toEqual({ kind: "unreadable" });
     expect(story?.kind === "story" && story.hub.closed).toEqual({ kind: "value", value: true });
     expect(read.issues.map((i) => `${i.path}:${i.contract}:${i.result}`)).toEqual([
       "knowledge/ongoing/v2/ISSUES.md:C3:unreadable",

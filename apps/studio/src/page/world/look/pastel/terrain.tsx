@@ -10,6 +10,27 @@ import { paletteOf } from "./palette.js";
  */
 export const GROUND_DEPTH = 44;
 
+/** The grass-ground's circles, as offsets (0..1 of `reach`) along the camera's depth direction. */
+const SWEEP = Array.from({ length: 9 }, (_, i) => (i + 1) / 9);
+
+/** How far the hiding body shrinks into the planet (px) as `reach` falls to 0: far enough that nothing of a building that has come round to the limb is hidden any more. */
+const SINK = 100;
+
+/**
+ * What hides a thing behind the planet: its body and the ground that reaches back from it (none with `surface`). With `reach` 1 it is exactly the terrain's silhouette; as `reach` falls to 0
+ * the ground's reach and the body itself shrink away, so a building that comes round to the limb is uncovered a little at a time, all of it, and is whole when it crosses over. Black, for a mask.
+ */
+export function cover({ planet, surface = 0 }: SceneContext, reach: number) {
+  const back = GROUND_DEPTH * (1 - surface) * reach;
+  const r = planet.r - SINK * (1 - reach);
+  return (
+    <>
+      {back < 1 ? null : SWEEP.map((f) => <circle key={f} cx={planet.cx + EXTRUDE.x * back * f} cy={planet.cy + EXTRUDE.y * back * f} r={r} fill="#000" />)}
+      <circle cx={planet.cx} cy={planet.cy} r={r} fill="#000" />
+    </>
+  );
+}
+
 // Terrain: the planet as a cut-away island, like the sample's slab. Concentric flat bands (grass, soil, deep, core) read as the
 // faces of the slab seen side-on. Pale longitude lines on the near hemisphere are the only thing that moves when the planet
 // turns: they sweep left (entering a folder) or right (going back), which is what makes the rotation readable on a plain sphere.

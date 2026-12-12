@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import type { Placed } from "../layout/geometry.js";
+import { useId, type ReactNode } from "react";
+import { depthOf, type Anchor, type Placed } from "../layout/geometry.js";
 import { celestial } from "../look/celestial.js";
 import type { SceneContext, WorldSkin } from "../look/skin.js";
 import { renderObject, type WorldObject } from "../objects/catalog.js";
@@ -9,6 +9,20 @@ import { labelSpot, withLabelSpot } from "../objects/labels.js";
 // the hit areas, and the reporting of hover and clicks. The skin still draws the generic buildings and billboards; for each placed item the CONSUMER says which object
 // it is (`objectOf`, undefined for "not recognized": generic) and `renderObject` draws it. The scene recognizes nothing itself. A sign is only scenery (nothing reacts to
 // it); everything else reports hover and clicks.
+
+/**
+ * How far round (as the depth component of its direction, 0 = on the limb) an item must come before the ground no longer hides any of it. While it is further behind the ground hides it
+ * up to its full reach; from there to the limb that reach falls to nothing. The reach is also quantised, so that items share masks.
+ */
+const SURFACE_FADE = 0.25;
+const REACH_STEPS = 24;
+
+/** The transform that draws an item grown from its base by `grow`: its height scaled about its base, along the radial direction it stands in, and nothing else. */
+export function growTransform(item: Pick<Placed, "base" | "angle" | "grow">): string {
+  const deg = ((item.angle * 180) / Math.PI).toFixed(3);
+  const { x, y } = item.base;
+  return `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg}) scale(${Math.max(0, item.grow ?? 1).toFixed(4)} 1) rotate(${(-Number(deg)).toFixed(3)}) translate(${(-x).toFixed(2)} ${(-y).toFixed(2)})`;
+}
 
 /** What an item is to the scene's behavior: scenery, a mocked or real action, a folder or a file. */
 export type ItemRole = "sign" | "rocket" | "folder" | "file" | "action";
@@ -30,6 +44,7 @@ interface Props {
 }
 
 export function Scene({ skin, ctx, interactive, rocketUnit, objectOf, roleOf, ground, onOpen, onHover }: Props) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const far = ctx.buildings.filter((b) => b.behind);
   const near = ctx.buildings.filter((b) => !b.behind);
   const farGaps = ctx.gaps.filter((g) => g.behind);
@@ -39,7 +54,9 @@ export function Scene({ skin, ctx, interactive, rocketUnit, objectOf, roleOf, gr
   const draw = (item: Placed) => {
     const role = roleOf(item);
     const object = objectOf(item);
-    const body = renderObject(object, item, ctx, skin, rocketUnit);
+    const drawn = renderObject(object, item, ctx, skin, rocketUnit);
+    // a building that is being built or taken down (live changes) stands only so far: its drawing grown from its base along the way it rises, by `grow`
+    const body = item.grow === undefined || item.grow === 1 ? drawn : <g transform={growTransform(item)}>{drawn}</g>;
     const kind = object?.kind ?? "generic";
     if (role === "sign") return <g key={item.id} data-role="sign" data-object={kind} style={{ pointerEvents: "none" }}>{body}</g>;
     return (
@@ -58,18 +75,48 @@ export function Scene({ skin, ctx, interactive, rocketUnit, objectOf, roleOf, gr
       </g>
     );
   };
-  const layer = (list: readonly Placed[]) => (
-    <g data-layer="buildings" style={interactive ? undefined : { pointerEvents: "none" }}>{ordered(list).map(draw)}</g>
+  const layer = (list: readonly Placed[], hidden?: (item: Placed) => string | undefined) => (
+    <g data-layer="buildings" style={interactive ? undefined : { pointerEvents: "none" }}>
+      {ordered(list).map((item) => {
+        const mask = hidden?.(item);
+        return mask === undefined ? draw(item) : <g key={item.id} mask={`url(#${mask})`}>{draw(item)}</g>;
+      })}
+    </g>
   );
+
+  // The far side, when the skin can say what hides it: drawn OVER the terrain in one layer, each item cut by the planet and by the ground's reach, which shrinks as the item rises to the
+  // limb. So a building comes round whole, and what the grass covered of it is uncovered gradually, never in one frame at the moment it crosses the limb.
+  const covered = skin.cover !== undefined;
+  const levelOf = (item: Placed | Anchor): number => Math.round(Math.min(1, Math.max(0, -depthOf(item) / SURFACE_FADE)) * REACH_STEPS);
+  const maskOf = (item: Placed | Anchor): string => `${uid}-${levelOf(item)}`;
+  const used = [...new Set([...far, ...farGaps].map(levelOf))].sort((a, b) => a - b);
+  const farGroup = (drawGaps: ((c: SceneContext) => ReactNode) | undefined, gaps: readonly Anchor[]): ReactNode =>
+    drawGaps === undefined ? null : gaps.map((gap) => <g key={gap.id} mask={`url(#${maskOf(gap)})`}>{drawGaps({ ...ctx, gaps: [gap] })}</g>);
+  const view = ctx.view;
 
   return (
     <g className="w-scene">
       <g data-layer="background" style={{ pointerEvents: "none" }}>{skin.background(ctx)}</g>
       {ctx.sky === undefined ? null : <g data-layer="celestial" style={{ pointerEvents: "none" }}>{celestial(ctx)}</g>}
-      <g data-layer="environment-far" style={{ pointerEvents: "none" }}>{skin.environment?.({ ...ctx, gaps: farGaps })}</g>
-      {layer(far)}
-      <g data-layer="foreground-far" style={{ pointerEvents: "none" }}>{skin.foreground?.({ ...ctx, gaps: farGaps })}</g>
+      {covered ? null : <g data-layer="environment-far" style={{ pointerEvents: "none" }}>{skin.environment?.({ ...ctx, gaps: farGaps })}</g>}
+      {covered ? null : layer(far)}
+      {covered ? null : <g data-layer="foreground-far" style={{ pointerEvents: "none" }}>{skin.foreground?.({ ...ctx, gaps: farGaps })}</g>}
       <g data-layer="terrain" style={{ pointerEvents: "none" }}>{skin.terrain(ctx)}</g>
+      {!covered || used.length === 0 ? null : (
+        <>
+          <defs>
+            {used.map((level) => (
+              <mask key={level} id={`${uid}-${level}`} maskUnits="userSpaceOnUse" x={-view.width} y={-view.height} width={view.width * 3} height={view.height * 3}>
+                <rect x={-view.width} y={-view.height} width={view.width * 3} height={view.height * 3} fill="#fff" />
+                {skin.cover?.(ctx, level / REACH_STEPS)}
+              </mask>
+            ))}
+          </defs>
+          <g data-layer="environment-far" style={{ pointerEvents: "none" }}>{farGroup(skin.environment?.bind(skin), farGaps)}</g>
+          {layer(far, maskOf)}
+          <g data-layer="foreground-far" style={{ pointerEvents: "none" }}>{farGroup(skin.foreground?.bind(skin), farGaps)}</g>
+        </>
+      )}
       <g data-layer="environment" style={{ pointerEvents: "none" }}>{skin.environment?.({ ...ctx, gaps: nearGaps })}</g>
       {ground}
       {layer(near)}

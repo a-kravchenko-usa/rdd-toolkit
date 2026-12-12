@@ -47,7 +47,7 @@ export function statusWords(status: Status): string {
 }
 
 /** What the workspace says when no document is open. */
-export const EMPTY_WORKSPACE_TEXT = "Documents open from the project view: choose a file entry in Knowledge.";
+export const EMPTY_WORKSPACE_TEXT = "Documents open from the world: choose a document.";
 
 export interface WorkspaceActions {
   readonly onMode: (mode: Mode, position?: number) => void;

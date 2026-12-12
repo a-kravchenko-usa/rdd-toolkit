@@ -97,8 +97,16 @@ export interface TaskProgress {
   readonly total: number;
 }
 
+/** One parent slice of the task list: its number and whether it is checked (recorded complete, never verified). Sub-slices are never listed. */
+export interface ParentSlice {
+  readonly number: number;
+  readonly checked: boolean;
+}
+
 export interface TasksReading {
   readonly progress: Value<TaskProgress>;
+  /** The parent slices in the order of the list; a non-value (the same as `progress`) whenever the list does not read as a whole, never a partial list. */
+  readonly slices: Value<readonly ParentSlice[]>;
   readonly issues: readonly DocumentIssue[];
 }
 
@@ -248,7 +256,7 @@ export function readRegistry(text: string, set: RecordContractSet, kind: Registr
 export function readTasks(text: string, set: RecordContractSet): TasksReading {
   const lines = readLines(text);
   const sections: Section[] = sectionsOf(lines, set.tasks.heading);
-  const fail = (result: NonValueKind): TasksReading => ({ progress: nonValue(result), issues: [{ contract: "C5", result }] });
+  const fail = (result: NonValueKind): TasksReading => ({ progress: nonValue(result), slices: nonValue(result), issues: [{ contract: "C5", result }] });
   if (sections.length === 0) return fail("missing");
   if (sections.length > 1) return fail("ambiguous");
   const section = sections[0] as Section;
@@ -262,7 +270,11 @@ export function readTasks(text: string, set: RecordContractSet): TasksReading {
   if (new Set(parents.map((parent) => parent.number)).size !== parents.length) return fail("ambiguous");
   if (malformed) return fail("invalid");
   if (parents.length === 0) return fail("missing");
-  return { progress: valueOf({ checked: parents.filter((parent) => parent.checked).length, total: parents.length }), issues: [] };
+  return {
+    progress: valueOf({ checked: parents.filter((parent) => parent.checked).length, total: parents.length }),
+    slices: valueOf(parents.map((parent) => ({ number: parent.number, checked: parent.checked }))),
+    issues: [],
+  };
 }
 
 /**
@@ -300,5 +312,5 @@ export function noRegistry(kind: NonValueKind): RegistryReading {
 }
 
 export function noTasks(kind: NonValueKind): TasksReading {
-  return { progress: nonValue(kind), issues: [] };
+  return { progress: nonValue(kind), slices: nonValue(kind), issues: [] };
 }

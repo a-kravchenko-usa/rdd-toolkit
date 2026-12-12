@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { ExperimentMeta } from "../../shell/types.js";
 import {
-  Breadcrumbs, BackRoads, BackSigns, Cloud, Scene, WorldBoundary, approved, clampRect, cloudStyleOf, defaultTransition, easingNames,
-  daylightWindow, hourOf, mixValue, planetOf, seasonAt, skyAt, terminalStyleOf, useClock, useNavigation, useWindowStack,
+  Breadcrumbs, BackRoads, BackSigns, Cloud, Scene, WorldBoundary, approved, balancedShift, clampRect, cloudStyleOf, defaultTransition, easingNames,
+  daylightWindow, hourOf, mixValue, planetOf, seasonAt, skyAt, terminalStyleOf, useClock, useLiveChanges, useNavigation, useWindowStack,
   type BackLevel, type Box, type CloudStyle, type EasingName, type ItemRole, type LayoutParams, type Limits, type Placed, type Rect, type Theme, type TransitionParams, type WorldObject,
 } from "../../world.js";
 import { capitalise } from "../03-world-layout/capitalise.js";
@@ -14,6 +14,7 @@ import { MockTerminal } from "../03-world-layout/terminal/MockTerminal.js";
 import type { ShellEnv } from "../03-world-layout/terminal/mockShell.js";
 import { TerminalCloud, applyTheme, browserThemeHost } from "../03-world-layout/terminal/studioTerminal.js";
 import { actionNotice, cities, levelEntries, levelKey, nodeIn, pathWithin, roleOf } from "./cities.js";
+import { addFolder, removable, removeEntry } from "./liveTree.js";
 import { worldObjectOf } from "./symbolShapes.js";
 import { classifyWorldEntry } from "./symbols.js";
 
@@ -50,6 +51,9 @@ const turnSliders: readonly Slider<Exclude<keyof TransitionParams, "easing">>[] 
   { key: "longitudeStep", label: "Longitude lines every (deg, 0 off)", min: 0, max: 45, step: 1 },
 ];
 
+/** The panel starts from the approved feel of the scroll between the cities (the foundation's `approved.feel`, the same Studio uses). */
+const FEEL = { gap: approved.feel.gap, rise: approved.feel.rise, lockMs: approved.feel.lockMs, keepScrolling: approved.feel.tail === "pass" } as const;
+
 const panelStyle: CSSProperties = {
   position: "fixed", bottom: 8, left: 8, zIndex: 1100, width: 250, boxSizing: "border-box", padding: "6px 10px 10px", background: "#fff",
   border: `1px solid ${faint}`, font: "12px/1.35 system-ui, sans-serif", color: ink, maxHeight: "calc(100vh - 60px)", overflow: "auto",
@@ -72,6 +76,11 @@ export default function TwoCities() {
   const [view, setView] = useState({ width: globalThis.innerWidth, height: globalThis.innerHeight });
   const [travelMs, setTravelMs] = useState<number>(approved.travelMs);
   const [threshold, setThreshold] = useState<number>(approved.threshold);
+  // How a touchpad is read where the cities meet (the Sandbox's experiment; the foundation's `NavigationFeel`): its inertia keeps arriving for a second or two after the fingers lift.
+  const [gap, setGap] = useState<number>(FEEL.gap);
+  const [rise, setRise] = useState<number>(FEEL.rise);
+  const [lockMs, setLockMs] = useState<number>(FEEL.lockMs);
+  const [keepScrolling, setKeepScrolling] = useState<boolean>(FEEL.keepScrolling);
   const [rocketUnit, setRocketUnit] = useState<number>(approved.rocketUnit);
   const [simulateFailure, setSimulateFailure] = useState(false);
 
@@ -86,10 +95,58 @@ export default function TwoCities() {
   const theme: Theme = sky.daylight >= 0.5 ? "light" : "dark";
   useEffect(() => applyTheme(browserThemeHost(), theme), [theme]);
 
-  const nav = useNavigation({ levelOf, params, turnParams, view, snap, travelMs, threshold });
+  const nav = useNavigation({ levelOf, params, turnParams, view, snap, travelMs, threshold, feel: { gap, rise, lockMs, tail: keepScrolling ? "pass" : "swallow" } });
   const { city, path, turn, selectedId, turning, travelling } = nav;
   const navRef = useRef(nav);
   navRef.current = nav;
+
+  // A readout of the wheel, to see what a mouse or a touchpad really sends (the size of each event, the time between them, and how long a swipe's inertia lasts)
+  const wheel = useRef({ last: 0, firstOfSwipe: 0, count: 0, size: 0, dt: 0, peak: 0 });
+  const [wheelText, setWheelText] = useState("no wheel yet");
+  const onWheel = (event: { deltaY: number; deltaMode: number }): void => {
+    const now = performance.now();
+    const w = wheel.current;
+    const dt = now - w.last;
+    if (dt > 400) { w.firstOfSwipe = now; w.count = 0; w.peak = 0; }
+    w.last = now; w.dt = dt; w.size = event.deltaY * (event.deltaMode === 1 ? 16 : 1); w.count++; w.peak = Math.max(w.peak, Math.abs(w.size));
+    nav.handlers.onWheel(event);
+  };
+  useEffect(() => {
+    const id = setInterval(() => {
+      const w = wheel.current;
+      setWheelText(w.count === 0 ? "no wheel yet" : `last ${Math.round(w.size)} px after ${Math.round(Math.min(w.dt, 9999))} ms · swipe: ${w.count} events over ${Math.round(w.last - w.firstOfSwipe)} ms, biggest ${Math.round(w.peak)} px`);
+    }, 150);
+    return () => clearInterval(id);
+  }, []);
+
+  // ---- live changes: the two buttons of the sky change the mock tree, and the foundation's `useLiveChanges` (the same code Studio uses) shows what changed ----------------------
+  const [, setRevision] = useState(0); // the tree is changed in place: this redraws
+  const level = levelKey(city, path);
+  const pendingShift = useRef(0);
+  const live = useLiveChanges({
+    level,
+    entries: levelOf(city, path),
+    levelOf,
+    params,
+    turnParams,
+    view,
+    enabled: !turning && !travelling,
+    // the gap opens evenly on both sides of the place: the scroll position moves by half a slot per entry gained or lost, which is applied below in the same commit
+    shiftOf: (change) => (pendingShift.current = balancedShift(change)),
+  });
+  useLayoutEffect(() => {
+    if (pendingShift.current === 0) return;
+    navRef.current.shiftBy(pendingShift.current);
+    pendingShift.current = 0;
+  });
+  // when it is over the carousel settles on the nearest item, as it does after any scroll
+  const wasPlaying = useRef(false);
+  useEffect(() => {
+    if (wasPlaying.current && !live.playing) navRef.current.center(Math.round(navRef.current.offset / spacingRef.current));
+    wasPlaying.current = live.playing;
+  }, [live.playing]);
+  const spacingRef = useRef(params.spacing);
+  spacingRef.current = params.spacing;
 
   // a mocked action only ever shows this notice for a few seconds
   const [notice, setNotice] = useState<string | null>(null);
@@ -136,6 +193,32 @@ export default function TwoCities() {
     setParams(next);
   };
 
+  /** The entries standing in view right now, which the buttons choose among. */
+  const standing = (): readonly Placed[] => nav.frame.buildings.filter((b) => b.base.y > 50 && b.base.y < view.height - 50);
+  /** A random folder, with a few documents, into a random place among the folders in view. */
+  const addRandomFolder = (): void => {
+    if (live.playing || nav.busy()) return;
+    const folder = nodeIn(city, path);
+    if (folder === undefined) return;
+    const inView = new Set(standing().map((b) => b.id));
+    const seen = folder.children.flatMap((child, index) => (inView.has(child.id) ? [index] : []));
+    const low = seen.length === 0 ? folder.children.length : Math.min(...seen);
+    // between the folders in view (before the first, or after the last only when it is the only one in view): the new building then stands where it can be seen
+    const high = seen.length === 0 ? folder.children.length : seen.length === 1 ? Math.max(...seen) + 1 : Math.max(...seen);
+    if (addFolder(city, path, low + Math.floor(Math.random() * (high - low + 1))) !== undefined) setRevision((n) => n + 1);
+  };
+  /** A random folder or Markdown file among those in view goes. */
+  const removeRandomEntry = (): void => {
+    if (live.playing || nav.busy()) return;
+    const inView = new Set(standing().map((b) => b.id));
+    const choices = (levelOf(city, path) ?? []).filter((entry) => inView.has(entry.id) && removable(entry));
+    const chosen = choices[Math.floor(Math.random() * choices.length)];
+    if (chosen === undefined || removeEntry(city, path, chosen.id) === undefined) return;
+    nav.setSelectedId(null);
+    if (openFileId === chosen.id) setOpenFileId(null);
+    setRevision((n) => n + 1);
+  };
+
   const closeTerminal = (id: number): void => setTerminals((all) => all.filter((terminal) => terminal.id !== id));
   const spawnTerminal = (): void => {
     const id = nextTerminal.current++;
@@ -154,8 +237,9 @@ export default function TwoCities() {
   // ---- what to draw -------------------------------------------------------------------------------------------------------------
   const skin = defaultSkin; // Pastel Isometric only, for now
   const chrome = skin.chrome[theme];
-  const { buildings, spin, parallax } = nav.frame;
-  const gaps = nav.frame.gaps;
+  const { spin, parallax } = nav.frame;
+  // What is drawn: the navigation's own frame, or the poses of a live change in its place, and the trees between buildings named for the entry before them (the foundation's, as Studio's)
+  const { buildings, gaps } = live.frame({ buildings: nav.frame.buildings, gaps: nav.frame.gaps, offset: nav.offset + nav.stretch });
   const cloud: CloudStyle = mixValue(cloudStyleOf(skin.chrome.dark), cloudStyleOf(skin.chrome.light), sky.daylight) as CloudStyle;
   const term = mixValue(terminalStyleOf(skin.chrome.dark), terminalStyleOf(skin.chrome.light), sky.daylight) as ReturnType<typeof terminalStyleOf>;
   const openFile = openFileId === null ? undefined : fileById(openFileId);
@@ -197,7 +281,7 @@ export default function TwoCities() {
     <div ref={box} style={{ position: "fixed", inset: 0, background: "#f3f3f3", overflow: "hidden" }}>
       <svg
         width="100%" height="100%" style={{ display: "block", cursor: "grab", touchAction: "none", userSelect: "none" }}
-        onWheel={nav.handlers.onWheel}
+        onWheel={onWheel}
         onPointerDown={nav.handlers.onPointerDown}
         onPointerMoveCapture={nav.handlers.onPointerMoveCapture}
         onPointerMove={nav.handlers.onPointerMove}
@@ -209,7 +293,7 @@ export default function TwoCities() {
           <Scene
             skin={skin}
             ctx={{ theme, sky, season, view, planet, params, offset: parallax * 2.2, spin, longitudeStep: (turnParams.longitudeStep * Math.PI) / 180, buildings, gaps, selectedId, openFileId }}
-            interactive={!turning && !travelling}
+            interactive={!turning && !travelling && !live.playing}
             rocketUnit={rocketUnit}
             objectOf={objectOf}
             roleOf={roleOfItem}
@@ -229,7 +313,7 @@ export default function TwoCities() {
             ctx={backCtx}
             planet={planet}
             levels={backLevels}
-            disabled={turning || travelling}
+            disabled={turning || travelling || live.playing}
             onBack={() => { if (!nav.busy()) nav.go(path.slice(0, -1)); }}
           />
         </WorldBoundary>
@@ -250,7 +334,20 @@ export default function TwoCities() {
         <div role="status" style={{ position: "fixed", left: "50%", bottom: 22, transform: "translateX(-50%)", zIndex: 1200, maxWidth: "min(560px, 90vw)", padding: "10px 16px", borderRadius: 14, background: chrome.chipBackground, color: chrome.chipText, border: `1px solid ${chrome.chipBorder}`, boxShadow: chrome.shadow, font: `600 13px/1.35 ${chrome.font}` }}>{notice}</div>
       )}
 
-      <Breadcrumbs chrome={chrome} names={names} disabled={turning || travelling} onNavigate={(depth) => nav.go(path.slice(0, depth))} />
+      <div style={{ position: "fixed", top: 10, right: 14, zIndex: 1060, display: "flex", gap: 8 }}>
+        {([["+ Folder", "Add a random folder in a random place among those in view", addRandomFolder], ["− Remove", "Remove a random folder or Markdown file in view", removeRandomEntry]] as const).map(([label, title, act]) => (
+          <button
+            key={label}
+            type="button"
+            title={title}
+            onClick={act}
+            disabled={live.playing || turning || travelling}
+            style={{ padding: "7px 14px", borderRadius: 16, border: `1px solid ${chrome.chipBorder}`, background: chrome.chipBackground, color: chrome.chipText, boxShadow: chrome.shadow, font: `700 13px/1 ${chrome.font}`, cursor: live.playing || turning || travelling ? "default" : "pointer", opacity: live.playing || turning || travelling ? 0.6 : 1 }}
+          >{label}</button>
+        ))}
+      </div>
+
+      <Breadcrumbs chrome={chrome} names={names} disabled={turning || travelling || live.playing} onNavigate={(depth) => nav.go(path.slice(0, depth))} />
 
       {terminals.map(({ id, env }, index) => (
         <TerminalCloud
@@ -334,8 +431,22 @@ export default function TwoCities() {
         </label>
         <label style={{ display: "block", marginBottom: 4 }}>
           Push needed to cross (px of wheel or drag): <b>{threshold}</b>
-          <input type="range" min={50} max={800} step={10} value={threshold} onChange={(event) => setThreshold(Number(event.target.value))} style={{ width: "100%" }} />
+          <input type="range" min={10} max={800} step={5} value={threshold} onChange={(event) => setThreshold(Number(event.target.value))} style={{ width: "100%" }} />
         </label>
+        <label style={{ display: "block", marginBottom: 4 }}>
+          A pause that starts a new swipe (ms): <b>{gap}</b>
+          <input type="range" min={40} max={400} step={10} value={gap} onChange={(event) => setGap(Number(event.target.value))} style={{ width: "100%" }} />
+        </label>
+        <label style={{ display: "block", marginBottom: 4 }}>
+          New swipe inside the inertia, seen as events this many times stronger (0 = off): <b>{rise.toFixed(1)}</b>
+          <input type="range" min={0} max={4} step={0.1} value={rise} onChange={(event) => setRise(Number(event.target.value))} style={{ width: "100%" }} />
+        </label>
+        <label style={{ display: "block", marginBottom: 4 }}>
+          Scroll ignored after crossing (ms): <b>{lockMs}</b>
+          <input type="range" min={0} max={600} step={10} value={lockMs} onChange={(event) => setLockMs(Number(event.target.value))} style={{ width: "100%" }} />
+        </label>
+        <label style={{ display: "block", marginBottom: 4 }}><input type="checkbox" checked={keepScrolling} onChange={(event) => setKeepScrolling(event.target.checked)} /> the swipe that crossed goes on scrolling the new city (off: it is swallowed until a pause)</label>
+        <div style={{ fontFamily: mono, fontSize: 11, margin: "2px 0 6px", color: "#777" }}>wheel: {wheelText}</div>
         <label style={{ display: "block", marginBottom: 4 }}><input type="checkbox" checked={showRoad} onChange={(event) => setShowRoad(event.target.checked)} /> show the road (off: only the back sign)</label>
         <div style={{ color: "#777", marginBottom: 4 }}>Rocket size: <b>{rocketUnit.toFixed(2)}</b></div>
         <input type="range" min={0.4} max={1.3} step={0.05} value={rocketUnit} onChange={(event) => setRocketUnit(Number(event.target.value))} style={{ width: "100%" }} />
@@ -388,7 +499,7 @@ export default function TwoCities() {
         <label style={{ display: "block" }}><input type="checkbox" checked={snap} onChange={(event) => setSnap(event.target.checked)} /> snap the nearest item to the middle</label>
         <label style={{ display: "block" }}><input type="checkbox" checked={simulateFailure} onChange={(event) => setSimulateFailure(event.target.checked)} /> simulate a scene failure (the world disappears, the windows stay)</label>
         <label style={{ display: "block" }}><input type="checkbox" checked={guides} onChange={(event) => setGuides(event.target.checked)} /> show guides (axis, radials, angles)</label>
-        <button type="button" onClick={() => { setParams(approved.layout); setTurnParams(defaultTransition); setTravelMs(approved.travelMs); setThreshold(approved.threshold); setRocketUnit(approved.rocketUnit); }} style={{ marginTop: 6 }}>reset parameters</button>
+        <button type="button" onClick={() => { setParams(approved.layout); setTurnParams(defaultTransition); setTravelMs(approved.travelMs); setThreshold(approved.threshold); setGap(FEEL.gap); setRise(FEEL.rise); setLockMs(FEEL.lockMs); setKeepScrolling(FEEL.keepScrolling); setRocketUnit(approved.rocketUnit); }} style={{ marginTop: 6 }}>reset parameters</button>
         <div style={{ marginTop: 6, color: "#666" }}>
           Studio opens in <b>Ongoing</b>: its entrance sign, then the versions as buildings. Scroll (wheel, drag, ↑ ↓ Home End). At the end of a city, rest, then keep pushing (a second ↓ for the keys): the planet carries you a long way to the other city. A building with a door is entered by clicking it (the planet flips); a rocket (a version's hub document) or a billboard opens its document. The cloud in the sky is the terminal.
         </div>

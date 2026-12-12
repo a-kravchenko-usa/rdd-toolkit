@@ -136,7 +136,9 @@ export async function startInstance(options: { root?: string; port?: number; hoo
       if (event.kind === "ready") announce(event);
     },
     onForcedEnding: () => () => undefined,
-    hooks: { assetsDirectory: BUILT_PAGE, ...options.hooks },
+    // The records delivery (Story v2/009) is switched off by default in this harness, so that the suites that count the channel's messages keep testing the
+    // observation, the terminals and the documents exactly as before; the records suites pass their own `records` hooks.
+    hooks: { assetsDirectory: BUILT_PAGE, records: { disabled: true }, ...options.hooks },
   });
   const first = await Promise.race([ready, result.then((outcome) => outcome)]);
   if ("status" in first) throw new Error(`the instance did not start: ${JSON.stringify(first)}`);

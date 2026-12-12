@@ -2,9 +2,10 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { ConnectionStatus, PRODUCT_NAME, ProjectIdentity, titleOf } from "./components";
 import { createConnection } from "./connection";
 import type { ConnectionState, Scheduler } from "./connection";
+import { initialFacts, reduceFacts } from "./facts";
+import type { Facts } from "./facts";
 import { initialObservation, reduce, viewOf } from "./observation";
 import type { ObservationModel } from "./observation";
-import { ProjectState } from "./tree";
 import { DocumentController } from "./documents/controller.js";
 import type { WorkspaceModel } from "./documents/controller.js";
 import { Compare } from "./documents/Compare.js";
@@ -53,6 +54,8 @@ export function App(props: { ticket?: string | undefined }) {
   useLayoutEffect(() => applyTheme(themeHost.current, theme), [theme]);
   const [state, setState] = useState<ConnectionState>("connecting");
   const [observation, setObservation] = useState<ObservationModel>(initialObservation);
+  // The project's recorded facts (Story v2/009): page memory only; a later `records` message replaces them wholly, a lost connection keeps them (SD-11).
+  const [facts, setFacts] = useState<Facts>(initialFacts);
   // The model is reduced outside React's updater so that a resynchronization can be requested from the same step.
   const held = useRef<ObservationModel>(initialObservation());
 
@@ -113,6 +116,11 @@ export function App(props: { ticket?: string | undefined }) {
           onBinary: (data) => terminal.receiveFrame(data),
           onMessage: (message) => {
             // Observation serves TIMELINESS only (FR-028): a change in the project makes the page re-check the open document; correctness rests on the conditional save.
+            // The recorded facts are their own message; the observation's model never sees it.
+            if (typeof message === "object" && message !== null && (message as { type?: unknown }).type === "records") {
+              setFacts((previous) => reduceFacts(previous, message));
+              return;
+            }
             docs.checkDisk();
             const reduction = reduce(held.current, message);
             held.current = reduction.model;
@@ -184,7 +192,7 @@ export function App(props: { ticket?: string | undefined }) {
   // the observed view is computed once per change and shared by the Knowledge window and the city
   const observed = useMemo(() => viewOf(observation, state), [observation, state]);
   const openDocument = useCallback((path: string) => void documents?.open({ path }, { push: true }), [documents]);
-  const cityPart = useMemo(() => (documents === undefined ? undefined : { view: observed, onOpen: openDocument }), [documents, observed, openDocument]);
+  const cityPart = useMemo(() => (documents === undefined ? undefined : { view: observed, facts, onOpen: openDocument }), [documents, observed, facts, openDocument]);
   const documentPart = documents === undefined || workspace === undefined || workspace.phase === "none" ? undefined : (
     <DocumentWorkspace
       model={workspace}
@@ -211,7 +219,7 @@ export function App(props: { ticket?: string | undefined }) {
         now={now}
         identity={identity === undefined ? <h1>{PRODUCT_NAME}</h1> : <ProjectIdentity name={identity.name} root={identity.root} />}
         connection={<ConnectionStatus state={state} />}
-        knowledge={<ProjectState view={observed} onOpen={documents === undefined ? undefined : openDocument} />}
+        observed={observed}
         document={documentPart}
         documentPath={workspace?.path}
         onCloseDocument={() => void documents?.requestClose()}

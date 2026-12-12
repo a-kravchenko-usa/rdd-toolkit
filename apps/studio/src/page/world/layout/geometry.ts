@@ -105,6 +105,8 @@ export interface Placed {
   alpha: number;
   /** True while the building is on the far side of the planet (the planet body hides its base). */
   behind: boolean;
+  /** How far in front of (> 0) or behind (< 0) the limb it stands, -1..1 (the depth component of its direction). Absent: 0, or -1 when `behind`. */
+  depth?: number;
   /** Screen angle (rad) and length (px) of the projected building. */
   angle: number;
   length: number;
@@ -114,6 +116,8 @@ export interface Placed {
   scale: number;
   /** Label visibility 0..1: labels fade as a building turns away from the limb. */
   opacity: number;
+  /** How much of its height stands, when it is being built or taken down (live changes): the scene draws it grown from its base by this much. Absent = whole. */
+  grow?: number;
   base: { x: number; y: number };
   tip: { x: number; y: number };
 }
@@ -128,7 +132,12 @@ export interface Anchor {
   angle: number;
   scale: number;
   behind: boolean;
+  /** As on `Placed`: how far in front of (> 0) or behind (< 0) the limb, -1..1. */
+  depth?: number;
 }
+
+/** How far behind the limb (-1..1) a placed item or anchor is: what it says, else -1 when `behind` and 0 when not. */
+export const depthOf = (item: { behind: boolean; depth?: number }): number => item.depth ?? (item.behind ? -1 : 0);
 
 export interface Planet {
   cx: number;
@@ -202,6 +211,7 @@ export function place(entries: readonly WorldEntry[], p: LayoutParams, view: Vie
       empty: entry.kind === "folder" && entry.unknown !== true && entry.children.length === 0 && entry.files.length === 0,
       alpha: rot.alpha,
       behind: uz < 0,
+      depth: uz,
       angle: Math.atan2(uy, ux),
       length,
       thickness: girth * scale,
@@ -233,7 +243,7 @@ export function placeGaps(count: number, p: LayoutParams, view: Viewport, offset
     const x = planet.cx + planet.r * ux;
     const y = planet.cy + planet.r * uy;
     if (y < -20 || y > view.height + 20 || x < -40) continue;
-    anchors.push({ id: `${tag}#${i}`, index: i, x, y, angle: Math.atan2(uy, ux), scale: 1 / (1 - rot.perspective * uz), behind: uz < 0 });
+    anchors.push({ id: `${tag}#${i}`, index: i, x, y, angle: Math.atan2(uy, ux), scale: 1 / (1 - rot.perspective * uz), behind: uz < 0, depth: uz });
   }
   return anchors;
 }

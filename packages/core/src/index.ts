@@ -55,6 +55,7 @@ export type {
   ContractId,
   DocumentIssue,
   MigrationHubReading,
+  ParentSlice,
   RegistryCounts,
   RegistryReading,
   RegistryRow,

@@ -7,6 +7,7 @@ import { claimProject } from "./claim.js";
 import { createDocuments } from "./documents/index.js";
 import { createSystemOpener } from "./opener.js";
 import { ActivityRegistry, createObservation, prepareObservation } from "./observation/index.js";
+import { RecordsDelivery } from "./records.js";
 import { TerminalCapability } from "./terminal/capability.js";
 import { TerminalConnection } from "./terminal/connection.js";
 import { createTerminals, terminalRootIdentity } from "./terminal/index.js";
@@ -163,17 +164,31 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
 
   // Observation (Story v2/003) starts once the instance has reported ready; its scan never delays anything. It is registered after
   // the heartbeat, so it is disposed first, and a scan in progress is abandoned, not awaited.
-  const observation = createObservation(launchObservation, (text) => state.channel.broadcast(text), request.hooks?.observation);
+  // The records delivery (Story v2/009) is told each text the observation publishes; it reads the contracted records through Core only and
+  // sends the page the derived facts as its own message. The observation's code, messages and timing are unchanged.
+  const records = new RecordsDelivery({ root: request.root, broadcast: (text) => state.channel.broadcast(text), hooks: request.hooks?.records });
+  const observation = createObservation(
+    launchObservation,
+    (text) => {
+      state.channel.broadcast(text);
+      records.notice(text);
+    },
+    request.hooks?.observation,
+  );
   // Transient activity is a state of its own, delivered after the project state; no shipped code begins any (FR-025).
   const activity = new ActivityRegistry((text) => state.channel.broadcast(text));
   state.channel.onConnection((send) => {
     send(observation.stateMessage());
+    const current = records.message();
+    if (current !== undefined) send(current);
     send(activity.message());
   });
   resources.own("activity", () => activity.dispose());
   resources.own("observation", () => observation.dispose());
+  resources.own("records", () => records.dispose());
   request.hooks?.observation?.control?.({ activity });
   observation.start();
+  records.start();
 
   // Terminals (Story v2/004): a session exists only after a request; the registry ends every session on every ending path. It is
   // registered last, so it is disposed first, and a second signal ends the sessions synchronously before anything else is released.

@@ -1,6 +1,7 @@
 import type { Limits } from "./chrome/window.js";
 import { defaultParams, type LayoutParams } from "./layout/geometry.js";
 import { defaultTransition, type TransitionParams } from "./layout/transition.js";
+import type { NavigationFeel } from "./scene/useNavigation.js";
 
 // THE APPROVED VALUES (Story v2/007, FR-007): every number the Product Owner settled on with the Sandbox's tuning panels, in one place, read from the code of the committed
 // baseline (not from the Sandbox README, which differs in two places: the journey is 200 ms and the push 50 px, plan PD-4). Studio presents these and has no tuning control;
@@ -29,6 +30,12 @@ export const approved = {
   /** The long journey between the two cities (ms), and the push (px of wheel or drag) that starts it. */
   travelMs: 200,
   threshold: 50,
+  /**
+   * How a touchpad is read where the cities meet (approved 2026-12-11 with the Sandbox's tuning panel): a pause of 140 ms starts a new swipe, and so does one made inside the tail of
+   * inertia whose events are 1.6 times larger than the weakest of the last three; after crossing, the scroll is ignored for 120 ms and then the swipe that crossed goes on scrolling the
+   * city it arrived in. (A mouse wheel never has a tail: a notch after a pause crosses at once.)
+   */
+  feel: { gap: 140, rise: 1.6, lockMs: 120, tail: "pass" } satisfies NavigationFeel,
   /** Starting size of the version craft (rocket or satellite). */
   rocketUnit: 0.85,
   /** The carousel settling on the nearest item: its duration, and the pause (ms) after the last scroll before it starts. */

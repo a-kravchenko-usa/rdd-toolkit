@@ -258,3 +258,11 @@ export function viewOf(model: ObservationModel, connection: ConnectionState): Ob
     activity: model.activity,
   };
 }
+
+/** The words for an area that cannot be drawn from, in the observed view's own vocabulary (the world's caption says them when a city is absent, a link or not a folder). */
+export const PRESENCE_WORDS: Readonly<Record<Presence, string>> = {
+  present: "",
+  absent: "absent",
+  symbolic: "not observable: it is a link",
+  "not-directory": "not observable: it is not a folder",
+};

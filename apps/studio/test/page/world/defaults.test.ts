@@ -22,6 +22,11 @@ describe("the approved values (the committed baseline)", () => {
     expect(approved.rocketUnit).toBe(0.85);
   });
 
+  it("read a touchpad where the cities meet as approved on 2026-12-11: a new swipe after 140 ms or inside the inertia at 1.6 times, 120 ms ignored after crossing, and then the swipe goes on scrolling", () => {
+    expect(approved.feel).toEqual({ gap: 140, rise: 1.6, lockMs: 120, tail: "pass" });
+    expect(approved.threshold).toBe(50);
+  });
+
   it("settle, spring back, release and lock for the approved times", () => {
     expect([approved.carouselMs, approved.settleDelayMs, approved.springMs, approved.releaseMs, approved.lockMs]).toEqual([260, 140, 240, 220, 350]);
     expect([approved.keyBumpWindowMs, approved.keyBumpStretch]).toEqual([1500, 46]);

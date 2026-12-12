@@ -1,5 +1,6 @@
 import type { DocumentHooks } from "./documents/index.js";
 import type { ObservationHooks } from "./observation/types.js";
+import type { RecordsHooks } from "./records.js";
 import type { TerminalHooks } from "./terminal/index.js";
 
 /** The signals that end a Studio run (the CLI routes all three; SIGHUP is the terminal closing). */
@@ -51,6 +52,8 @@ export interface StudioHooks {
   serving?(instance: StudioInstanceControl): void;
   /** Test seams of the project observation (Story v2/003). */
   observation?: ObservationHooks;
+  /** Test seams of the records delivery (Story v2/009). */
+  records?: RecordsHooks;
   /** Test seams of the terminals (Story v2/004). */
   terminal?: TerminalHooks;
   /** Test seams of the documents (Story v2/005). */

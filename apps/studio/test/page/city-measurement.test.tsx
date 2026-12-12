@@ -14,7 +14,7 @@ beforeAll(() => {
 
 const file = (name: string): Entry => ({ name, type: "file", size: 1 });
 const dir = (name: string, ...children: Entry[]): Entry => ({ name, type: "directory", children });
-const areaOf = (fundamental: Entry): AreaView => ({ presence: "present", node: dir("knowledge", dir("ongoing"), fundamental) });
+const areaOf = (fundamental: Entry): AreaView => ({ presence: "present", node: dir("knowledge", fundamental) });
 const viewOf = (area: AreaView): ObservationView => ({ status: "Current", possiblyOutOfDate: undefined, showTree: true, areas: [{ name: "knowledge", view: area }], activity: [] });
 const FREEZE_MS = 1000;
 const time = <T,>(run: () => T): { ms: number; value: T } => {
@@ -46,7 +46,8 @@ describe("the city's cost on the shapes of the plan (VC-10; NFR-2, AC-029)", () 
     const scene = /<div class="world-layer world-layer-live">([\s\S]*?)<\/svg><\/div>/.exec(drawWide.value)?.[1] ?? "";
     const drawnObjects = (scene.match(/data-role="(?:folder|file)"/g) ?? []).length;
     expect(drawnObjects).toBeLessThan(40);
-    expect(drawWide.value.match(/class="world-level"/g)).toHaveLength(1000);
+    // the 1,000 entries and the one control for the journey to the other city (Story v2/009)
+    expect(drawWide.value.match(/class="world-level"/g)).toHaveLength(1001);
     // the deep tree: every level is reachable
     const state = cityOfArea(true, deep);
     expect(levelOf(state, ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10"])).toBeDefined();

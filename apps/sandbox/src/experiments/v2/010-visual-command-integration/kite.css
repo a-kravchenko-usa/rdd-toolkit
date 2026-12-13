@@ -1,0 +1,5 @@
+/* Story v2/010 Sandbox (mock): the Kite composer. */
+.kite-form { position: fixed; z-index: 41; box-sizing: border-box; overflow: auto; scrollbar-width: thin; }
+.kite-sway { animation: kite-sway 3.4s ease-in-out infinite alternate; }
+@keyframes kite-sway { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .kite-sway { animation: none; } }

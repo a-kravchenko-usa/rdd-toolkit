@@ -29,6 +29,7 @@ Other scripts (not needed to experiment): `npm run build -w @rdd-toolkit/sandbox
 | Path | Purpose |
 |---|---|
 | `src/experiments/<name>/index.tsx` | **One experiment per folder.** It appears on the index automatically; there is no registration step. A folder starting with `_` is ignored (for drafts). |
+| `src/experiments/<version>/<NNN>-<story-name>/index.tsx` | **A Story's RDD Sandbox case** (the `/rdd-sandbox` stage), version-scoped. It appears on the index as `#/<version>/<NNN>-<story-name>`, and is referenced from that Story's hub. First case: `v2/010-visual-command-integration` (Story v2/010, mock only). |
 | `src/experiments/_template.example.tsx` | The module shape as an example. Copy it to `src/experiments/<name>/index.tsx` to start one. |
 | `src/mockData.ts` | The fictional project (versions, stories with stages and statuses, documents, agents). Reshape or extend it freely; it comes from no real project. |
 | `src/shell/` | The tiny launcher: `#/` lists experiments, `#/<name>` shows one. It styles nothing. |
@@ -260,6 +261,29 @@ export default function MyExperiment() {
 ```
 
 Inside an experiment the window belongs entirely to it (no frame or toolbar). Go back with the corner link or the browser's Back button.
+
+## Atmospheric Command Composer (`#/06-command-composer`)
+
+A visual exploration, not a Story stage, and nothing in it is approved. It compares nine concepts for the composer of `/rdd-specify` around **one** mock form and
+state (`form.tsx`): the Story v2/010 composer (layout A) as the baseline, and Command Cloud, Sky Pennant, Kite, Paper Airplane, Sky Lantern, Weather Panel,
+Constellation and Mission Control. Each variant (`variants.tsx`) sets only its silhouette, drawing, arrangement and transition; every silhouette blends point by point
+into the slim terminal cloud of Two cities, which is used unchanged. Nothing is run. The panel switches variants and themes, dispatches, replays, resets, slows
+the transition and simulates reduced motion. A separate [design note](src/experiments/06-command-composer/NOTE-markdown-viewer.md) keeps the folded-paper idea for
+the Markdown viewer.
+
+## Story actions board (`#/07-story-actions-board`)
+
+An exploration, nothing approved: the Story-level command control as a small lamp-lit board in a mock Story level that says only "Story actions", and unfolds
+into the Construction Board at a readable size: six actions, their recorded states and a Run for each, offered or not by the gates the stage Skills already
+state. The board and its rules now live with the Story v2/010 case (`StoryActionsBoard.tsx`, `storyActionRules.ts`), where it stands in every Story level; this
+case draws that same component. It only selects a command: Run folds the board back, then the Paper Flight composer of the Story v2/010 case comes out of it, through
+the same code (`commandComposer.tsx`, `useCommandFlight.tsx`). A press outside the unfolded board or Escape folds it back. Nothing is run.
+
+## Planet placement (`#/08-planet-placement`)
+
+An exploration, nothing approved: one slider walks the planet's centre round all four sides of the screen, another brings it from today's distance outside
+the border up to the border (the planet keeps its size), on
+mock Ongoing and Fundamental levels. The world is laid out as for the left side and turned as a whole; the sky, sun and moon stay in screen coordinates.
 
 ## Rules
 

@@ -3,6 +3,7 @@ import type { ExperimentMeta } from "../../shell/types.js";
 import { defaultParams, pastelIsometric, planetOf, type Placed, type SceneContext } from "../../world.js";
 import { renderSymbol } from "../04-two-cities/symbolShapes.js";
 import { classifyWorldEntry } from "../04-two-cities/symbols.js";
+import { ConstructionBoards } from "./ConstructionBoards.js";
 
 export const meta: ExperimentMeta = {
   title: "Architecture gallery",
@@ -92,6 +93,7 @@ export default function ArchitectureGallery() {
         <input placeholder="filter" value={only} onChange={(event) => setOnly(event.target.value)} style={{ width: 90 }} />
         <a href="#/index">index</a>
       </div>
+      {only === "" || "construction board story control".includes(only.toLowerCase()) ? <ConstructionBoards theme={theme} lit={lit} angle={angle} zoom={zoom} fg={fg} /> : null}
       <svg width={width * zoom} height={height * zoom} viewBox={`0 0 ${width} ${height}`} style={{ display: "block" }}>
         <text x={24} y={30} fontSize="15" fontWeight="700" fill={fg}>Specialised object (left) / generic fallback (right)</text>
         {items.map((item, n) => {

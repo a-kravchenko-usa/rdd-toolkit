@@ -15,6 +15,7 @@ import type { ShellEnv } from "../03-world-layout/terminal/mockShell.js";
 import { TerminalCloud, applyTheme, browserThemeHost } from "../03-world-layout/terminal/studioTerminal.js";
 import { actionNotice, cities, levelEntries, levelKey, nodeIn, pathWithin, roleOf } from "./cities.js";
 import { addFolder, removable, removeEntry } from "./liveTree.js";
+import { SlimTerminalCloud } from "./slimCloud/SlimTerminalCloud.js";
 import { worldObjectOf } from "./symbolShapes.js";
 import { classifyWorldEntry } from "./symbols.js";
 
@@ -172,6 +173,8 @@ export default function TwoCities() {
   const [cloudDuration, setCloudDuration] = useState<number>(approved.cloud.durationMs);
   const [fadeTop, setFadeTop] = useState<number>(approved.cloud.fadeTop);
   const [fadeBottom, setFadeBottom] = useState<number>(approved.cloud.fadeBottom);
+  // The open terminal's frame: "slim" (a terminal window with a thin cloudy rim, the exploration of 2026-12-12) or the foundation's current cloud.
+  const [cloudFrame, setCloudFrame] = useState<"slim" | "current">("slim");
   const cloudButton = useRef<HTMLButtonElement | null>(null);
   const placeholderClose = useRef<HTMLButtonElement | null>(null);
   // Every press of the placeholder spawns a mock terminal in a cloud of its own (as in Studio); each has its own mock shell, whose `exit` closes just that terminal.
@@ -349,7 +352,28 @@ export default function TwoCities() {
 
       <Breadcrumbs chrome={chrome} names={names} disabled={turning || travelling || live.playing} onNavigate={(depth) => nav.go(path.slice(0, depth))} />
 
-      {terminals.map(({ id, env }, index) => (
+      {terminals.map(({ id, env }, index) => cloudFrame === "slim" ? (
+        <SlimTerminalCloud
+          key={id}
+          label={`Terminal ${id} (mock)`}
+          index={index}
+          box={cloudBox}
+          top={cloudBox.y + cloudBox.h + 12}
+          view={view}
+          scheme={theme}
+          cloud={cloud}
+          term={term}
+          z={stack.z(`terminal:${id}`)}
+          durationMs={cloudDuration}
+          fadeTop={fadeTop}
+          fadeBottom={fadeBottom}
+          watermark="MOCK"
+          onRaise={() => stack.raise(`terminal:${id}`)}
+          onClose={() => closeTerminal(id)}
+        >
+          {(closeRef) => <MockTerminal env={env} onFocusEscape={() => closeRef.current?.focus()} />}
+        </SlimTerminalCloud>
+      ) : (
         <TerminalCloud
           key={id}
           label={`Terminal ${id} (mock)`}
@@ -470,6 +494,13 @@ export default function TwoCities() {
         </label>
         <button type="button" onClick={() => setDocRect(null)} style={{ marginBottom: 4 }}>reset the document window's size</button>
         <div style={{ fontWeight: 600, margin: "8px 0 2px" }}>Terminal cloud</div>
+        <label style={{ display: "block", marginBottom: 4 }}>
+          Open terminal's frame:{" "}
+          <select value={cloudFrame} onChange={(event) => setCloudFrame(event.target.value as "slim" | "current")}>
+            <option value="slim">slim (a window with a thin cloudy rim)</option>
+            <option value="current">current (the foundation's cloud)</option>
+          </select>
+        </label>
         {([
           ["Transformation duration (ms)", cloudDuration, setCloudDuration, 150, 2500, 25],
           ["Placeholder position, from the left (%)", cloudX, setCloudX, 10, 90, 1],

@@ -40,8 +40,16 @@ Terminals: in Studio you can open terminal tabs. Each runs your own login shell 
 only when you ask for one.
 Terminals run with your normal user permissions on this computer. Anything you or a program run here can read, change or delete anything your account can. Studio does not sandbox, restrict, monitor or approve what runs in a terminal, and shows no approval of its own for an agent's actions. Stopping Studio ends its terminals and the programs running in them; programs that detach themselves from a terminal, or that a command starts outside it (for example background servers or applications it opens), can keep running.
 
-Apart from the terminals you open, Studio starts no program except your system's browser opener; it makes no
-connection to any address other than loopback, and itself changes nothing in the project except that file,
+Commands: when you send a command from Studio, it starts the project's recorded agent in a new terminal tab,
+with your text as its first prompt, after asking it for its version. The prompt, the model and effort you
+chose and the conversation's identity are arguments of that process: anyone who can list processes on this
+computer can read them. Nothing is sent without your own press of Send.
+Studio can continue a conversation it started, once its agent has ended, by starting the agent again to resume
+it. If you resume the same conversation by hand while Studio continues it, both write to one transcript.
+
+Apart from the terminals you open and the agent you send a command to, Studio starts no program except your
+system's browser opener; it makes no connection to any address other than loopback, and itself changes
+nothing in the project except that file,
 the Knowledge documents you save in it and, when you choose a theme, .rdd/local.json.
 Exit 0 after a requested stop; exit 1 when Studio cannot start or stops because of a server failure;
 exit 2 for a usage error; exit 130 (or termination by SIGTERM) when the run was interrupted before

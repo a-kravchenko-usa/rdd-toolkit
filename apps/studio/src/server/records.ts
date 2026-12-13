@@ -109,6 +109,21 @@ function storyOf(story: Extract<StoryRecords, { kind: "story" }>): StoryFact {
   };
 }
 
+/**
+ * The status a version's hub records, read from disk now (Story v2/010, FR-005): the dispatch of a New Story never relies on a
+ * delivered reading. `undefined` when it cannot be read as a value, whatever the reason.
+ */
+export async function readVersionStatus(root: string, versionPath: string, read: (root: string) => Promise<ProjectRecords> = (from) => readProjectRecords({ root: from })): Promise<string | undefined> {
+  try {
+    const records = await read(root);
+    if (records.status !== "read") return undefined;
+    const status = records.versions.find((version) => version.path === versionPath)?.hub.status;
+    return status?.kind === "value" && typeof status.value === "string" ? status.value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** `a.b.c` against `a.b.c`, numerically; `undefined` when either is not a plain version. */
 function newerThan(declared: string, bundled: string): boolean | undefined {
   const parse = (text: string): number[] | undefined => {

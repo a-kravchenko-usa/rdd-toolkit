@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { PlanetLayout } from "../layout/corner.js";
 import type { Anchor, LayoutParams, Placed, Viewport, WorldEntry } from "../layout/geometry.js";
 import type { CityId } from "../layout/track.js";
 import type { TransitionParams } from "../layout/transition.js";
@@ -29,6 +30,8 @@ export interface LiveOptions {
   shiftOf?: (change: LevelChange) => number;
   /** Share the navigation's animator, so that everything that is scheduled is counted together. */
   animator?: Animator;
+  /** Where the planet stands: the navigation's own (`NavigationOptions.layout`). */
+  layout?: PlanetLayout;
 }
 
 export interface Live {
@@ -105,7 +108,7 @@ export function useLiveChanges(options: LiveOptions): Live {
       if (playing === null) return { buildings: source.buildings, gaps: stableGaps(source.gaps, entriesOf) };
       const poses = posesAt(playing.change, playing.shift, playing.ms);
       // the open country between the cities keeps the layout's own spots; the level's are the poses'
-      return { buildings: placePoses(poses, params, view, source.offset, rotation), gaps: [...gapsOf(poses, params, view, source.offset, rotation, level), ...source.gaps.filter((gap) => gap.id.startsWith("wild#"))] };
+      return { buildings: placePoses(poses, params, view, source.offset, rotation, options.layout), gaps: [...gapsOf(poses, params, view, source.offset, rotation, level, options.layout), ...source.gaps.filter((gap) => gap.id.startsWith("wild#"))] };
     },
   };
 }

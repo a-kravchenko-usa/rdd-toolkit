@@ -8,14 +8,17 @@ import type { PanePort, TerminalController } from "./controller";
 import { isFocusEscape, openLink } from "./links";
 import { browserThemeHost, isDark, onThemeChange } from "../documents/theme.js";
 import { paletteFor } from "./palette";
+import { screenTail } from "./tail";
 
 // Story v2/004, plan PD-9, PD-12 (FR-006, FR-019, NFR-6): the ONLY module that imports xterm.js: a thin adapter that gives the controller an emulator
 // port. What a program prints cannot act on the page: window titles are ignored, no clipboard addon is loaded (an OSC 52 request has no handler), the
 // bell is ignored, links open only on a click and only as `http` or `https` with no opener and no referrer, and the emulator draws inside its own element.
 
 export interface XtermPort extends PanePort {
-  /** Fits the emulator to its container; the new size then follows through `onResize`. */
-  fit(): void;
+  /** Calls `listener` with the last rows of the screen now and after each change. */
+  watchTail(listener: (rows: string[]) => void): () => void;
+  /** Calls `listener` when the user sends what is at the prompt. */
+  onSubmit(listener: () => void): void;
 }
 
 export function createXtermPort(container: HTMLElement, onFocusEscape: () => void): XtermPort {
@@ -66,11 +69,25 @@ export function createXtermPort(container: HTMLElement, onFocusEscape: () => voi
   return {
     write: (data, done) => (done === undefined ? term.write(data) : term.write(data, done)),
     reset: () => term.reset(),
+    resize: (cols, rows) => term.resize(cols, rows),
     onData: (listener) => void term.onData(listener),
     onFocus: (listener) => void listeners.focus.push(listener),
     onResize: (listener) => void term.onResize((size) => listener(size.cols, size.rows)),
     size: () => ({ cols: term.cols, rows: term.rows }),
     focus: () => term.focus(),
+    paste: (text) => term.paste(text),
+    watchTail: (listener) => {
+      const read = (): void => {
+        const buffer = term.buffer.active;
+        const rows: string[] = [];
+        for (let i = Math.max(0, buffer.length - 60); i < buffer.length; i++) rows.push(buffer.getLine(i)?.translateToString(true) ?? "");
+        listener(screenTail(rows));
+      };
+      read();
+      const watch = term.onWriteParsed(read);
+      return () => watch.dispose();
+    },
+    onSubmit: (listener) => void term.onData((data) => { if (data === "\r") listener(); }),
     fit: () => fit.fit(),
     dispose: () => {
       removeTheme();
@@ -82,24 +99,34 @@ export function createXtermPort(container: HTMLElement, onFocusEscape: () => voi
 }
 
 /** One terminal: mounts an emulator in its own element and registers it with the controller; `visible` gives it the focus (the newest, or the one the user took). */
-export function TerminalView(props: { id: string; visible: boolean; controller: TerminalController; onFocusEscape: () => void }) {
+export function TerminalView(props: { id: string; visible: boolean; controller: TerminalController; onFocusEscape: () => void; onTail?: ((rows: string[]) => void) | undefined; onSubmit?: (() => void) | undefined }) {
   const container = useRef<HTMLDivElement | null>(null);
   const port = useRef<XtermPort | undefined>(undefined);
   const { id, controller } = props;
   // the latest hand-off of focus, read when the escape key is pressed: a new function on every render must not rebuild the emulator
   const escape = useRef(props.onFocusEscape);
   escape.current = props.onFocusEscape;
+  const submit = useRef(props.onSubmit);
+  submit.current = props.onSubmit;
   useEffect(() => {
     const element = container.current;
     if (element === null) return undefined;
     const created = createXtermPort(element, () => escape.current());
     port.current = created;
     controller.registerPane(id, created);
+    created.onSubmit(() => submit.current?.());
     return () => {
       controller.unregisterPane(id);
       port.current = undefined;
     };
   }, [id, controller]);
+  const tail = useRef(props.onTail);
+  tail.current = props.onTail;
+  const watched = props.onTail !== undefined;
+  useEffect(() => {
+    if (!watched) return undefined;
+    return port.current?.watchTail((rows) => tail.current?.(rows));
+  }, [watched, id]);
   useEffect(() => {
     if (!props.visible) return;
     port.current?.fit();

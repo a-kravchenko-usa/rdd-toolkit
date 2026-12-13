@@ -4,7 +4,7 @@ import { paletteOf } from "../look/pastel/palette.js";
 import { makePaletteOf } from "../look/mix.js";
 import type { SceneContext, Theme, WorldSkin } from "../look/skin.js";
 import { clamp, frameOf } from "../primitives/box.js";
-import { ghostBuilding, launchpad } from "./actions.js";
+import { ghostBuilding, launchpad, unbuiltWorkshop } from "./actions.js";
 import { cargoTerminal } from "./cargo.js";
 import { controlConsole, draftingStation, glassLaboratory, targetMonument } from "./documents.js";
 import { factory } from "./factory.js";
@@ -48,6 +48,7 @@ export type WorldObject =
   | { kind: "warning-beacon"; state: BlockerState | undefined }
   | { kind: "ghost-building" }
   | { kind: "launchpad" }
+  | { kind: "unbuilt-workshop" }
   | { kind: "repair-workshop" }
   | { kind: "repair-bay" }
   | { kind: "observation-tower" }
@@ -149,6 +150,7 @@ function drawObject(object: WorldObject, b: Placed, ctx: SceneContext, rocketUni
     case "warning-beacon": return warningBeacon(b, ctx, blockerOf(object.state));
     case "ghost-building": return ghostBuilding(b, ctx);
     case "launchpad": return launchpad(b, ctx);
+    case "unbuilt-workshop": return unbuiltWorkshop(b, ctx);
     case "repair-workshop": return repairWorkshop(b, ctx);
     case "repair-bay": return repairBay(b, ctx);
     case "observation-tower": return observationTower(b, ctx);

@@ -40,10 +40,12 @@ interface Props {
   /** Drawn on the ground, under the near buildings (the road back). */
   ground?: ReactNode;
   onOpen: (item: Placed) => void;
+  /** An item drawn as empty that opens all the same, and so shows the pointer. */
+  opens?: (item: Placed) => boolean;
   onHover: (item: Placed) => void;
 }
 
-export function Scene({ skin, ctx, interactive, rocketUnit, objectOf, roleOf, ground, onOpen, onHover }: Props) {
+export function Scene({ skin, ctx, interactive, rocketUnit, objectOf, roleOf, ground, onOpen, opens, onHover }: Props) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const far = ctx.buildings.filter((b) => b.behind);
   const near = ctx.buildings.filter((b) => !b.behind);
@@ -65,7 +67,7 @@ export function Scene({ skin, ctx, interactive, rocketUnit, objectOf, roleOf, gr
         data-role={role}
         data-object={kind}
         data-name={item.name}
-        style={{ cursor: item.kind === "file" || !item.empty ? "pointer" : "default" }}
+        style={{ cursor: item.kind === "file" || !item.empty || opens?.(item) === true ? "pointer" : "default" }}
         onClick={() => onOpen(item)}
         onPointerEnter={() => onHover(item)}
         onPointerMove={() => onHover(item)}
@@ -98,8 +100,8 @@ export function Scene({ skin, ctx, interactive, rocketUnit, objectOf, roleOf, gr
     <g className="w-scene">
       <g data-layer="background" style={{ pointerEvents: "none" }}>{skin.background(ctx)}</g>
       {ctx.sky === undefined ? null : <g data-layer="celestial" style={{ pointerEvents: "none" }}>{celestial(ctx)}</g>}
-      {covered ? null : <g data-layer="environment-far" style={{ pointerEvents: "none" }}>{skin.environment?.({ ...ctx, gaps: farGaps })}</g>}
       {covered ? null : layer(far)}
+      {covered ? null : <g data-layer="environment-far" style={{ pointerEvents: "none" }}>{skin.environment?.({ ...ctx, gaps: farGaps })}</g>}
       {covered ? null : <g data-layer="foreground-far" style={{ pointerEvents: "none" }}>{skin.foreground?.({ ...ctx, gaps: farGaps })}</g>}
       <g data-layer="terrain" style={{ pointerEvents: "none" }}>{skin.terrain(ctx)}</g>
       {!covered || used.length === 0 ? null : (
@@ -112,14 +114,15 @@ export function Scene({ skin, ctx, interactive, rocketUnit, objectOf, roleOf, gr
               </mask>
             ))}
           </defs>
-          <g data-layer="environment-far" style={{ pointerEvents: "none" }}>{farGroup(skin.environment?.bind(skin), farGaps)}</g>
           {layer(far, maskOf)}
+          <g data-layer="environment-far" style={{ pointerEvents: "none" }}>{farGroup(skin.environment?.bind(skin), farGaps)}</g>
           <g data-layer="foreground-far" style={{ pointerEvents: "none" }}>{farGroup(skin.foreground?.bind(skin), farGaps)}</g>
         </>
       )}
-      <g data-layer="environment" style={{ pointerEvents: "none" }}>{skin.environment?.({ ...ctx, gaps: nearGaps })}</g>
       {ground}
       {layer(near)}
+      {/* the trees stand over the buildings, all of them: the farther ones first, the nearest over them; the names stay over both, and no tree takes the pointer */}
+      <g data-layer="environment" style={{ pointerEvents: "none" }}>{skin.environment?.({ ...ctx, gaps: nearGaps })}</g>
       <g data-layer="foreground" style={{ pointerEvents: "none" }}>{skin.foreground?.({ ...ctx, gaps: nearGaps })}</g>
       <g data-layer="labels" style={{ pointerEvents: "none" }}>
         {ctx.buildings.filter((b) => b.kind === "folder" && roleOf(b) === "folder" && b.opacity > 0.02).map((building) => (

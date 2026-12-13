@@ -106,7 +106,8 @@ describe("what stands in Ongoing and in what order (FR-004, FR-009, SD-8; AC-004
   const ids = (...path: string[]): string[] => (levelOf(s, path) ?? []).map((entry) => entry.id);
 
   it("begins with the ONGOING sign and the folders, then the rest, in the observation's order", () => {
-    expect(ids()).toEqual([ONGOING_SIGN_ID, P("v2"), P("v-nohub"), P("V3"), P("v4"), P("stories"), P("v9.md")]);
+    // Story v2/010 (FR-007, FR-008): the root's two actions stand after everything observed.
+    expect(ids()).toEqual([ONGOING_SIGN_ID, P("v2"), P("v-nohub"), P("V3"), P("v4"), P("stories"), P("v9.md"), "@action/new-version", "@action/fix"]);
     expect(objectOf(s, ONGOING_SIGN_ID)).toEqual({ kind: "city-sign", sign: { city: "ongoing", name: "ONGOING", directory: "knowledge/ongoing" } });
     expect(roleOf(s, ONGOING_SIGN_ID)).toBe("sign");
     expect(crumbsOf(["v2", "stories"], "Ongoing")).toEqual(["Ongoing", "v2", "stories"]);
@@ -144,7 +145,8 @@ describe("generic Ongoing entries equal the same shapes in Fundamental (FR-004, 
     const a = buildCity(dir("ongoing", ...children()), ONGOING_CITY);
     const f = buildCity(dir("fundamental", ...children()), FUNDAMENTAL_CITY);
     const shape = (city: ReturnType<typeof buildCity>, base: string): unknown[] =>
-      (city.levels.get("") ?? []).slice(1).map((entry) => {
+      // the observed entries: Ongoing's actions (Story v2/010) are no entry of the folder and Fundamental has none
+      (city.levels.get("") ?? []).slice(1).filter((entry) => !entry.id.startsWith("@action/")).map((entry) => {
         const info = city.info.get(entry.id);
         return { name: entry.name, kind: entry.kind, docs: "docs" in entry ? entry.docs : undefined, unknown: "unknown" in entry ? entry.unknown : undefined, info: { ...info, rec: undefined }, id: entry.id.replace(base, "") };
       });
@@ -330,7 +332,8 @@ describe("facts in the world: a failed reading is neutral, nothing earlier is ke
   });
 
   it("changes nothing structural: the same levels, order and ids with every kind of fact", () => {
-    const shape = (facts: Facts): string[][] => ["", "v2", "v2/stories", "v2/stories/001-a"].map((p) => (levelOf(cityWith(facts), p === "" ? [] : p.split("/")) ?? []).map((e) => e.id));
+    // the New Story action is placed by the recorded status (Story v2/010, FR-005): it is no entry, and every entry is the same with every kind of fact
+    const shape = (facts: Facts): string[][] => ["", "v2", "v2/stories", "v2/stories/001-a"].map((p) => (levelOf(cityWith(facts), p === "" ? [] : p.split("/")) ?? []).map((e) => e.id).filter((id) => !id.startsWith("@action/new-story/")));
     expect(shape(readFacts())).toEqual(shape(initialFacts()));
     expect(shape({ kind: "failed" })).toEqual(shape({ kind: "unsupported" }));
     expect(shape(readFacts())).toEqual(shape({ kind: "failed" }));

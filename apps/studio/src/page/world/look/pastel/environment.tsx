@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { EXTRUDE } from "../../primitives/box.js";
-import { hashId } from "../../layout/geometry.js";
+import { hashId, type Anchor } from "../../layout/geometry.js";
 import { mixValue } from "../mix.js";
 import type { SceneContext } from "../skin.js";
 import { paletteOf, type Palette } from "./palette.js";
@@ -8,8 +8,12 @@ import { GROUND_DEPTH } from "./terrain.js";
 
 // Trees. They are planted by chance, not at the gaps between buildings: every gap anchor of the structure only says WHERE on the planet's surface some trees may stand, and a seeded
 // random (its id, so a given spot always grows the same trees) decides how many (none to three), exactly where along the surface and how far back into the ground, which of six
-// kinds, and how tall. They stand on the ground behind the buildings, so they come up between them and behind them, in clumps and in clearings, as in a real city's streets, and they
-// never mark out the buildings one by one. They grow along the radial direction at their spot, so they follow the curvature, and shrink with the depth cue as the planet turns.
+// kinds, and how tall. They stand on the ground around the buildings, in clumps and in clearings, as in a real city's streets, and are all drawn over them (the farther first), so no building
+// cuts a tree; they never mark out the buildings one by one. They grow along the radial direction at their spot, so they follow the curvature, and shrink with the depth cue as the planet turns.
+//
+// Rooted (Story v2/010, UD-8): a tree stands up to `GROUND_DEPTH` px "back", along the camera's depth, on the strip of ground the side view carries back beyond the rim. With the all-grass
+// ground (`surface` 1) that strip is not drawn and the same trees would hang in the air. So each spot is sunk into the grass by as far as its depth could carry a tree outward, times `surface`:
+// the same trees, in the same order, all stand on the ground, and with the side view (`surface` 0) nothing changes.
 //
 // Six kinds, in two tones like everything else in the world (the lit half and the shaded half): a spruce (stacked cones), a round broadleaf, a slender poplar, an umbrella pine on a
 // bare trunk, a birch (a pale trunk and an oval crown) and a fir (two cones). Their heights differ by a few pixels only, and a tree's own height varies by a few percent.
@@ -54,10 +58,19 @@ const KINDS: readonly Kind[] = [
 export const TREE_KINDS = KINDS.length;
 /** A fraction of a tree's height, either way: heights differ very little. */
 const HEIGHT_VARIATION = 0.09;
-/** Trees nearer the viewer than this (the fraction of the ground's depth, 0 at the rim) stand in front of the buildings; the rest stand behind and beside them. */
+/** Trees nearer the viewer than this (the fraction of the ground's depth, 0 at the rim) are drawn last, over the farther ones. */
 const FRONT = 0.4;
 /** The trees' size against the kinds' drawn size. */
 const SIZE = 1.25;
+/** Spare room (px) for the planet's curve along the stretch a spot's trees spread over. */
+const ROOT_MARGIN = 6;
+
+/** Where a spot's trees are planted: sunk toward the planet's centre by as far as their depth could carry them outward (none of it with the side view). */
+function rootOf(spot: Anchor, surface: number): { x: number; y: number } {
+  const out = { x: Math.cos(spot.angle), y: Math.sin(spot.angle) };
+  const sink = (Math.max(0, EXTRUDE.x * out.x + EXTRUDE.y * out.y) * GROUND_DEPTH * spot.scale + ROOT_MARGIN) * surface;
+  return { x: spot.x - out.x * sink, y: spot.y - out.y * sink };
+}
 
 /** A small seeded random: the same seed gives the same sequence on every drawing, in every session. */
 function seeded(seed: number): () => number {
@@ -84,7 +97,7 @@ export function treesAt(id: string, spacing: number): { along: number; back: num
   })).sort((a, b) => b.back - a.back);
 }
 
-function trees({ gaps, params, theme, sky, season }: SceneContext, front: boolean) {
+function trees({ gaps, params, theme, sky, season, surface = 0 }: SceneContext, front: boolean) {
   const { tree, treeAlt, snow } = paletteOf(theme, sky, season);
   const trunk = String(mixValue(tree.dark, "#6b4f3f", 0.6));
   return (
@@ -92,14 +105,15 @@ function trees({ gaps, params, theme, sky, season }: SceneContext, front: boolea
       {gaps.map((a) => {
         const tx = -Math.sin(a.angle);
         const ty = Math.cos(a.angle);
+        const root = rootOf(a, surface);
         return (
           <g key={a.id}>
             {treesAt(a.id, params.spacing).filter((t) => (t.back < FRONT) === front).map((t, i) => {
               const kind = KINDS[t.kind]!;
               const h = kind.height * t.height * SIZE * a.scale;
               const w = kind.width * SIZE * a.scale;
-              const x = a.x + tx * t.along * a.scale + EXTRUDE.x * GROUND_DEPTH * t.back * a.scale;
-              const y = a.y + ty * t.along * a.scale + EXTRUDE.y * GROUND_DEPTH * t.back * a.scale;
+              const x = root.x + tx * t.along * a.scale + EXTRUDE.x * GROUND_DEPTH * t.back * a.scale;
+              const y = root.y + ty * t.along * a.scale + EXTRUDE.y * GROUND_DEPTH * t.back * a.scale;
               const tone = t.alt ? treeAlt : tree;
               return (
                 <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((a.angle * 180) / Math.PI).toFixed(2)})`}>
@@ -115,7 +129,7 @@ function trees({ gaps, params, theme, sky, season }: SceneContext, front: boolea
   );
 }
 
-/** The trees behind and beside the buildings (the skin's `environment`). */
+/** The farther trees (the skin's `environment`). */
 export const environment = (ctx: SceneContext) => trees(ctx, false);
-/** The trees in front of the buildings (the skin's `foreground`). */
+/** The nearest trees (the skin's `foreground`). */
 export const foreground = (ctx: SceneContext) => trees(ctx, true);

@@ -6,6 +6,13 @@ export interface AgentContribution {
   files: readonly { path: string; kind: ResourceKind; content: Uint8Array }[];
 }
 
+/** One model or effort the adapter declares (Story v2/010, FR-014): what the user is shown, and the arguments that select it. */
+export interface Choice {
+  id: string;
+  label: string;
+  arguments: readonly string[];
+}
+
 /**
  * How an agent is started. Pure data and pure functions: nothing here executes a process,
  * reads the filesystem or touches the environment (FR-017).
@@ -19,6 +26,22 @@ export interface AgentInvocation {
   commandPrompt(command: string, text: string): string;
   /** A fixed reason when the prompt must not be passed to this agent, or `undefined`. The reason never repeats the prompt. */
   refusePrompt(prompt: string): string | undefined;
+  /**
+   * Optional (Story v2/010, FR-014): the models and reasoning efforts a new session can be asked for. An adapter without it offers
+   * only the agent's own default. No choice carries the user's text, or changes permissions, approvals, credentials,
+   * configuration or sandboxing.
+   */
+  sessionChoices?: { models: readonly Choice[]; efforts: readonly Choice[] };
+  /**
+   * Optional (Story v2/010; Product Owner direction of 2026-12-13): how the effort of a RUNNING session is changed. `prompt` is a command of the agent's own that a caller may put at its
+   * prompt for the user to send, never with a line break; `hint` says what the user then does. An adapter without it offers no such control.
+   */
+  effortChange?: { prompt: string; hint: string };
+  /**
+   * Optional and pure (Story v2/010, FR-016, FR-017): the arguments that give a new conversation an identity of the caller's, and
+   * those that resume it. `id` is a UUID the caller generates. An adapter without it offers no continuation.
+   */
+  sessionIdentity?: { start(id: string): readonly string[]; resume(id: string): readonly string[] };
 }
 
 /** The Agent Adapter Contract (FR-001). One adapter describes one agent. */
@@ -63,4 +86,37 @@ export function describeInvocation(adapter: AgentAdapter, prompt?: string): Invo
     executable: adapter.executable,
     arguments: prompt === undefined ? [...fixedArguments] : [...fixedArguments, ...promptPrefix, prompt],
   };
+}
+
+/** What a session is asked for (Story v2/010): the composed prompt, the conversation identity, and the chosen declared choices. */
+export interface SessionRequest {
+  prompt: string;
+  identity?: { mode: "start" | "resume"; id: string };
+  model?: string;
+  effort?: string;
+}
+
+/**
+ * Story v2/010 (plan §2.2): the command line of a session for `adapter`: the fixed arguments, the identity arguments, the chosen
+ * model's and effort's arguments, the prompt prefix, then the prompt as exactly one argument. `undefined` when the adapter refuses
+ * the prompt, does not declare a chosen id, or has no identity to give. `describeInvocation` is unchanged.
+ */
+export function describeSessionInvocation(adapter: AgentAdapter, request: SessionRequest): InvocationDescription | undefined {
+  const { fixedArguments, promptPrefix, sessionChoices, sessionIdentity, refusePrompt } = adapter.invocation;
+  if (refusePrompt(request.prompt) !== undefined) return undefined;
+  const selected: string[] = [];
+  if (request.identity !== undefined) {
+    if (sessionIdentity === undefined) return undefined;
+    selected.push(...sessionIdentity[request.identity.mode](request.identity.id));
+  }
+  for (const [id, declared] of [
+    [request.model, sessionChoices?.models],
+    [request.effort, sessionChoices?.efforts],
+  ] as const) {
+    if (id === undefined) continue;
+    const choice = declared?.find((candidate) => candidate.id === id);
+    if (choice === undefined) return undefined;
+    selected.push(...choice.arguments);
+  }
+  return { executable: adapter.executable, arguments: [...fixedArguments, ...selected, ...promptPrefix, request.prompt] };
 }

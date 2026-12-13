@@ -3,7 +3,7 @@ import type { Facility, UnavailableReason } from "./facility.js";
 import { resolveLimits } from "./limits.js";
 import type { TerminalLimits } from "./limits.js";
 import { TerminalSession } from "./session.js";
-import type { ExitInfo, SessionState, TerminalPorts } from "./session.js";
+import type { ExitInfo, SessionProgram, SessionState, TerminalPorts } from "./session.js";
 import type { CreateFailure } from "./shell.js";
 
 // Story v2/004, plan PD-10, PD-11 (FR-001, FR-010, FR-014, FR-015, FR-016): the instance's sessions. The registry is an owned resource of
@@ -16,6 +16,11 @@ export interface SessionSummary {
   readonly label: string;
   readonly state: SessionState;
   readonly exit?: ExitInfo;
+  /** What a program session was started with (Story v2/010). */
+  readonly started?: string;
+  readonly target?: string;
+  readonly effort?: string;
+  readonly resumed?: boolean;
 }
 
 export type Availability = { readonly available: true } | { readonly available: false; readonly reason: UnavailableReason };
@@ -89,7 +94,13 @@ export class TerminalRegistry {
 
   /** The sessions, in the order they were created. */
   list(): SessionSummary[] {
-    return [...this.#sessions.values()].map((session) => ({ id: session.id, label: session.label, state: session.state, ...(session.exit === undefined ? {} : { exit: session.exit }) }));
+    return [...this.#sessions.values()].map((session) => ({
+      id: session.id,
+      label: session.label,
+      state: session.state,
+      ...(session.exit === undefined ? {} : { exit: session.exit }),
+      ...(session.started === undefined ? {} : { started: session.started, ...session.details }),
+    }));
   }
 
   /** Makes `key` (a connection) the session's active page: the one whose input and size reach the program (PD-9). */
@@ -140,14 +151,17 @@ export class TerminalRegistry {
   /**
    * Creates a session on request. Requests are served one at a time and the limit is checked in the same step that adds the session,
    * so racing requests produce exactly the limit (AC-011, EC-9). While the instance is ending every request is answered `shutting-down`.
+   *
+   * `program` (Story v2/010) makes the session run that program in place of the shell. `created` is called in the same step that adds
+   * the session, before anyone is told of the change: what the caller records about it, or answers, comes before the new list.
    */
-  create(cols: number, rows: number): Promise<CreateOutcome> {
-    const run = this.#chain.then(() => this.#create(cols, rows));
+  create(cols: number, rows: number, program?: SessionProgram, created?: (session: TerminalSession) => void): Promise<CreateOutcome> {
+    const run = this.#chain.then(() => this.#create(cols, rows, program, created));
     this.#chain = run.catch(() => undefined);
     return run;
   }
 
-  async #create(cols: number, rows: number): Promise<CreateOutcome> {
+  async #create(cols: number, rows: number, program: SessionProgram | undefined, created: ((session: TerminalSession) => void) | undefined): Promise<CreateOutcome> {
     await this.ready;
     if (this.#shuttingDown) return { outcome: "shutting-down" };
     const facility = this.#facility;
@@ -163,11 +177,13 @@ export class TerminalRegistry {
       rows,
       ports: { ...this.options.ports, spawn: facility.spawn },
       limits: this.#limits,
+      ...(program === undefined ? {} : { program }),
     });
     if (!started.ok) return { outcome: "failed", reason: started.reason };
     const session = started.session;
     this.#sessions.set(session.id, session);
     session.onState(() => this.#changed());
+    created?.(session);
     this.#changed();
     return { outcome: "created", session };
   }

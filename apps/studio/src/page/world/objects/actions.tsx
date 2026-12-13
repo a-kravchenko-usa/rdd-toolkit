@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import type { Placed } from "../layout/geometry.js";
 import type { SceneContext } from "../look/skin.js";
+import { paletteOf } from "../look/pastel/palette.js";
+import { readable } from "../look/mix.js";
 import { envOf, halo, plaque, type Env } from "./env.js";
-import { clamp, type Kit, type XY } from "../primitives/kit.js";
+import { clamp, foreshortening, kitOf, type Kit, type XY } from "../primitives/kit.js";
 
-// THE TWO MOCKED ACTIONS. Neither is a file or a folder, and clicking either only shows a notice (no RDD command is ever run). Each is an
+// THE ACTIONS. None is a file or a folder, and this foundation runs nothing: the consumer says what activating one does. Each is an
 // unbuilt, empty thing waiting for what it would create:
 //
 //   New Story    a GHOST BUILDING: a translucent five-level volume with dashed edges and floor lines, an unbuilt foundation (outline on the
@@ -110,6 +112,77 @@ function launchPlus(env: Env, R: number, zc: number, lit: boolean, x: number): R
   return (
     <g transform={k.tf} pointerEvents="none" data-plus="1">
       <polygon points={mapped.map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(" ")} fill={M.ink} stroke={lit ? M.mint.top : M.white.front} strokeWidth="1.6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    </g>
+  );
+}
+
+type Seg = readonly [readonly [number, number, number], readonly [number, number, number]];
+
+function gear(cx: number, cy: number, r: number, teeth: number): string {
+  const pts: string[] = [];
+  const inner = r * 0.76;
+  for (let i = 0; i < teeth; i++) {
+    const a = (i / teeth) * Math.PI * 2;
+    const w = (Math.PI * 2) / teeth;
+    const at = (ang: number, rad: number): string => `${(cx + rad * Math.cos(ang)).toFixed(1)} ${(cy + rad * Math.sin(ang)).toFixed(1)}`;
+    pts.push(`${at(a - w * 0.28, inner)}L${at(a - w * 0.16, r)}L${at(a + w * 0.16, r)}L${at(a + w * 0.28, inner)}`);
+  }
+  return `M${pts.join("L")}Z`;
+}
+
+/** The unbuilt repair workshop (Story v2/010, FR-007), ported from the approved case (variant A, the ghost shed): an action, never a `fixes/` folder. */
+export function unbuiltWorkshop(b: Placed, ctx: SceneContext): ReactNode {
+  const lit = ctx.selectedId === b.id;
+  const P = paletteOf(ctx.theme, ctx.sky, ctx.season);
+  const sx = foreshortening(b, ctx);
+  const k = kitOf(b, sx);
+  const tone = P.tones[0]!;
+  const ink = lit ? P.screen.lit : P.label.text;
+  const hw = clamp(b.thickness * 0.66, 22, 32);
+  const D = clamp(b.thickness * 0.74, 24, 40);
+  const H = 48;
+  const rise = 5;
+  const dashedLines = (segments: readonly Seg[], w: number, opacity: number): ReactNode => (
+    <path
+      d={segments.map(([a, c]) => { const [ax, ay] = k.at(...a); const [cx, cy] = k.at(...c); return `M${ax.toFixed(1)} ${ay.toFixed(1)}L${cx.toFixed(1)} ${cy.toFixed(1)}`; }).join("")}
+      fill="none" stroke={ink} strokeWidth={w} strokeDasharray="4 3.2" strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity={opacity}
+    />
+  );
+  const plot: Seg[] = [
+    [[0, -hw - 4, -6], [0, hw + 4, -6]], [[0, hw + 4, -6], [0, hw + 4, D + 4]], [[0, hw + 4, D + 4], [0, -hw - 4, D + 4]], [[0, -hw - 4, D + 4], [0, -hw - 4, -6]],
+  ];
+  const doors: Seg[] = [-hw * 0.5, hw * 0.5].flatMap((c): Seg[] => {
+    const lo = c - hw * 0.4;
+    const hi = c + hw * 0.4;
+    const top = H * 0.72;
+    return [[[0, lo, 0], [top, lo, 0]], [[top, lo, 0], [top, hi, 0]], [[top, hi, 0], [0, hi, 0]]];
+  });
+  const shed: Seg[] = [
+    [[0, -hw, 0], [H, -hw, 0]], [[0, hw, 0], [H, hw, 0]], [[H, -hw, 0], [H + rise, -hw * 0.66, 0]], [[H + rise, -hw * 0.66, 0], [H + rise, hw * 0.66, 0]], [[H + rise, hw * 0.66, 0], [H, hw, 0]],
+    [[H, -hw, 0], [H, -hw, D]], [[H, hw, 0], [H, hw, D]], [[H + rise, -hw * 0.66, 0], [H + rise, -hw * 0.66, D]], [[H + rise, hw * 0.66, 0], [H + rise, hw * 0.66, D]],
+    [[H + rise, -hw * 0.66, D], [H + rise, hw * 0.66, D]],
+  ];
+  const plus = (cx: number, cy: number, arm: number, t: number): readonly (readonly [number, number])[] => [
+    [cx - t, cy - arm], [cx + t, cy - arm], [cx + t, cy - t], [cx + arm, cy - t], [cx + arm, cy + t], [cx + t, cy + t],
+    [cx + t, cy + arm], [cx - t, cy + arm], [cx - t, cy + t], [cx - arm, cy + t], [cx - arm, cy - t], [cx - t, cy - t],
+  ];
+  const cog = H + rise + 18;
+  return (
+    <g data-unbuilt-workshop="ghost-shed">
+      <g transform={k.tf}>
+        {dashedLines(plot, 1.4, 0.9)}
+        {k.box({ x0: 0, x1: H, y0: -hw, y1: hw, z1: D, tone, opacity: lit ? 0.3 : 0.16 })}
+        {dashedLines([...shed, ...doors], 1.3, lit ? 1 : 0.8)}
+        {k.rod([H + rise, 0, D * 0.5], [cog - 9, 0, D * 0.5], 1.6, ink, 0.7)}
+        {k.deep(D * 0.5, <path d={gear(cog, 0, 10, 9)} fill="none" stroke={ink} strokeWidth={1.3} strokeDasharray="3 2.4" vectorEffect="non-scaling-stroke" opacity={0.85} />)}
+        {k.flat(plus(H * 0.36, 0, hw * 0.55, 4.6), lit ? P.screen.lit : "#ffffff", 0, lit ? 0.95 : 0.8)}
+        {k.hit(0, cog + 14, -hw - 6, hw + 6, D)}
+      </g>
+      {/* the name plate, as the ghost building's and the launchpad's plaques lie along their objects: beside the drawing's group, never inside it, or it would be carried to its place twice */}
+      <g transform={k.plain} opacity={Math.max(b.opacity, 0.0001)} pointerEvents="none">
+        <rect x={(cog + 18) * sx} y={-10.5} width={112} height={21} rx={10.5} fill={lit ? P.screen.lit : P.label.plate} />
+        <text x={(cog + 18) * sx + 56} y={0.5} textAnchor="middle" dominantBaseline="central" fontFamily="ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif" fontWeight={600} fontSize={12} fill={readable(P.label.text, lit ? P.screen.lit : P.label.plate)}>Report a defect</text>
+      </g>
     </g>
   );
 }

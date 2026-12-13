@@ -1,0 +1,186 @@
+import type { Scheduler } from "../connection";
+import { DISPATCH_MESSAGE_BYTES, textProblem } from "../../shared/command-contract.js";
+import { answered, blocker, chooseDestination, chooseEffort, chooseModel, destinationOf, edit, lost, messageBytes, openDraft, previewed, sameRequest, sending, stale, startedSentence } from "./composer.js";
+import type { ComposerRequest, Draft } from "./composer.js";
+import { encodeClient, parseServerMessage } from "./protocol.js";
+import type { Commands } from "./protocol.js";
+
+// Story v2/010 (plan §2.5): the page's command controller. Framework-free: it holds what Studio said the commands are, the one draft that may
+// be open, and sends the only two messages there are. A command is sent by `send` alone, once per activation; nothing is retried, resent or
+// stored, and everything here lives in page memory only (FR-026).
+
+/** How long after the last change of the text its preview is asked for (PD-4). */
+export const PREVIEW_DEBOUNCE_MS = 150;
+
+export interface CommandsModel {
+  readonly commands?: Commands | undefined;
+  readonly draft?: Draft | undefined;
+  /** Counts the drafts opened: a new one is a new sheet. */
+  readonly serial: number;
+  readonly connected: boolean;
+  /** The sentence of the last confirmed start. */
+  readonly sentence?: string | undefined;
+  /** The terminal this page started and has not shown yet (its sheet is still leaving). */
+  readonly held?: string | undefined;
+  /** The terminals this page started, shown as they arrive: they grow from where the airplane vanished. */
+  readonly arrived: ReadonlySet<string>;
+}
+
+export interface CommandsDeps {
+  /** Sends one message on the channel; false when the channel is not open. */
+  send(text: string): boolean;
+  scheduler: Scheduler;
+  changed(): void;
+  /** A terminal this page started is being shown: the page selects it, so that the focus goes into it. */
+  arrived(session: string): void;
+  /** The size a new session starts at. */
+  size(): { cols: number; rows: number };
+  /** 32 hexadecimal characters that name one request. */
+  id?(): string;
+}
+
+const randomId = (): string => Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+
+export class CommandsController {
+  #model: CommandsModel = { serial: 0, connected: false, arrived: new Set() };
+  #timer: unknown;
+  /** The conversation a Send in flight continues, by the label it had. */
+  #continuing: string | undefined;
+
+  constructor(private readonly deps: CommandsDeps) {}
+
+  get model(): CommandsModel {
+    return this.#model;
+  }
+
+  #set(patch: Partial<CommandsModel>): void {
+    this.#model = { ...this.#model, ...patch };
+    this.deps.changed();
+  }
+
+  #draft(draft: Draft | undefined): void {
+    if (draft !== this.#model.draft) this.#set({ draft });
+  }
+
+  /** The channel can carry commands (connected and holding the terminal capability), or no longer can. */
+  setConnected(connected: boolean): void {
+    if (connected === this.#model.connected) return;
+    const draft = this.#model.draft;
+    this.#cancelTimer();
+    this.#set({ connected, ...(!connected && draft !== undefined ? { draft: lost(draft) } : {}) });
+    if (connected) this.#askPreview(0);
+  }
+
+  receive(value: unknown): void {
+    const message = parseServerMessage(value);
+    if (message === undefined) return;
+    if (message.type === "commands") {
+      // The preview is the recorded adapter's: with the first reading, and whenever another adapter (or none) is what would compose it, the
+      // open draft's preview is asked again.
+      const composer = (commands: Commands | undefined): string | undefined => (commands === undefined ? undefined : commands.status === "available" ? commands.agent.id : commands.reason);
+      const changed = composer(this.#model.commands) !== composer(message);
+      const draft = this.#model.draft;
+      this.#set({ commands: message, ...(changed && draft?.phase === "editing" ? { draft: stale(draft) } : {}) });
+      if (changed) this.#askPreview(0);
+      return;
+    }
+    const draft = this.#model.draft;
+    if (draft === undefined) return;
+    if (message.type === "preview-result") return this.#draft(previewed(draft, message));
+    const next = answered(draft, message, this.#model.commands);
+    if (next === draft) return;
+    if (message.outcome === "started") {
+      this.#set({ draft: next, held: message.session, sentence: startedSentence(message, this.#model.commands, this.#continuing) });
+      return;
+    }
+    this.#draft(next);
+    this.#askPreview(0);
+  }
+
+  /**
+   * Opens the composer. `opened`: a new sheet. `same`: the composer that is out is already this one, and keeps what was typed. `busy`:
+   * another composer is out; no second one opens.
+   */
+  open(request: ComposerRequest): "opened" | "same" | "busy" {
+    const current = this.#model.draft;
+    if (current !== undefined) return sameRequest(current, request) ? "same" : "busy";
+    this.#set({ draft: openDraft(request), serial: this.#model.serial + 1, sentence: undefined });
+    this.#askPreview(0);
+    return "opened";
+  }
+
+  /** Gives the draft up; nothing is sent. Not while a Send is in flight. */
+  cancel(): boolean {
+    const draft = this.#model.draft;
+    if (draft === undefined || draft.phase !== "editing") return false;
+    this.#cancelTimer();
+    this.#draft(undefined);
+    return true;
+  }
+
+  edit(text: string): void {
+    const draft = this.#model.draft;
+    if (draft === undefined) return;
+    const next = edit(draft, text);
+    this.#draft(next);
+    if (next !== draft) this.#askPreview(PREVIEW_DEBOUNCE_MS);
+  }
+
+  chooseModel(model: string | null): void {
+    if (this.#model.draft !== undefined) this.#draft(chooseModel(this.#model.draft, model));
+  }
+  chooseEffort(effort: string | null): void {
+    if (this.#model.draft !== undefined) this.#draft(chooseEffort(this.#model.draft, effort));
+  }
+  chooseDestination(destination: Draft["destination"]): void {
+    if (this.#model.draft !== undefined) this.#draft(chooseDestination(this.#model.draft, destination));
+  }
+
+  /** The one way a command is sent: a deliberate activation of Send, at most one in flight (FR-011). */
+  dispatch(): void {
+    const draft = this.#model.draft;
+    if (draft === undefined || draft.phase !== "editing" || blocker(draft, this.#model.commands, this.#model.connected) !== undefined) return;
+    const request = (this.deps.id ?? randomId)();
+    const commands = this.#model.commands;
+    const destination = destinationOf(draft);
+    this.#continuing = destination.kind === "continue" && commands?.status === "available" ? commands.conversations.find((item) => item.id === destination.conversation)?.label : undefined;
+    const { cols, rows } = this.deps.size();
+    if (!this.deps.send(encodeClient({ type: "dispatch", request, command: draft.command, target: draft.target, destination, text: draft.text, cols, rows }))) return;
+    this.#draft(sending(draft, request));
+  }
+
+  /** The sheet has left after a confirmed start: the composer is gone and the terminal it started is shown. */
+  sent(): void {
+    if (this.#model.draft?.phase !== "started") return;
+    const session = this.#model.held;
+    this.#set({ draft: undefined, held: undefined, ...(session === undefined ? {} : { arrived: new Set([...this.#model.arrived, session]) }) });
+    if (session !== undefined) this.deps.arrived(session);
+  }
+
+  #cancelTimer(): void {
+    if (this.#timer !== undefined) this.deps.scheduler.clear(this.#timer);
+    this.#timer = undefined;
+  }
+
+  #askPreview(after: number): void {
+    this.#cancelTimer();
+    if (this.#model.draft === undefined) return;
+    const ask = (): void => {
+      this.#timer = undefined;
+      const draft = this.#model.draft;
+      // A text over its bound is refused here and never sent, not even to be previewed.
+      if (draft === undefined || !this.#model.connected || draft.phase !== "editing" || messageTooLong(draft)) return;
+      this.deps.send(encodeClient({ type: "preview", request: (this.deps.id ?? randomId)(), revision: draft.revision, command: draft.command, text: draft.text }));
+    };
+    if (after === 0) ask();
+    else this.#timer = this.deps.scheduler.set(ask, after);
+  }
+
+  dispose(): void {
+    this.#cancelTimer();
+  }
+}
+
+function messageTooLong(draft: Draft): boolean {
+  return textProblem(draft.text) === "too-long" || messageBytes(draft) > DISPATCH_MESSAGE_BYTES;
+}

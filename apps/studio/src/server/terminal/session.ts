@@ -40,6 +40,26 @@ export interface TerminalPorts {
   readonly now: () => number;
 }
 
+/**
+ * A program that is the session's process in place of the login shell (Story v2/010, FR-016). It is given only by the server's own
+ * command dispatch, never derived from a page message, and no shell reads any of it.
+ */
+export interface SessionProgram {
+  /** An absolute path. */
+  readonly executable: string;
+  readonly arguments: readonly string[];
+  /** The name of what was started, for the page to state as Studio's own fact. */
+  readonly started: string;
+  /** What else Studio itself knows of the start and the page states: where the command applies, the effort asked for, and whether it carries on a conversation. */
+  readonly details?: ProgramDetails;
+}
+
+export interface ProgramDetails {
+  readonly target?: string;
+  readonly effort?: string;
+  readonly resumed?: boolean;
+}
+
 export interface StartRequest {
   readonly id: string;
   readonly label: string;
@@ -51,6 +71,8 @@ export interface StartRequest {
   readonly rows: number;
   readonly ports: TerminalPorts;
   readonly limits: TerminalLimits;
+  /** Absent: the session runs the account's login shell. */
+  readonly program?: SessionProgram;
 }
 
 export type StartResult = { readonly ok: true; readonly session: TerminalSession } | { readonly ok: false; readonly reason: CreateFailure | "invalid-size" };
@@ -72,6 +94,10 @@ const SIGNAL_NAMES = new Map<number, string>(Object.entries(os.constants.signals
 export class TerminalSession {
   readonly id: string;
   readonly label: string;
+  /** What a program session was started with; `undefined` for a shell. */
+  readonly started: string | undefined;
+  readonly details: ProgramDetails | undefined;
+  #endedByStudio = false;
   #state: SessionState = "running";
   #exit: ExitInfo | undefined;
   #exited = false;
@@ -107,6 +133,8 @@ export class TerminalSession {
   ) {
     this.id = request.id;
     this.label = request.label;
+    this.started = request.program?.started;
+    this.details = request.program?.details;
     this.#cols = request.cols;
     this.#rows = request.rows;
     this.#ports = request.ports;
@@ -131,19 +159,24 @@ export class TerminalSession {
   readonly #ports: TerminalPorts;
   readonly #limits: TerminalLimits;
 
-  /** Starts a session: the shell in the project root on a pseudo-terminal (FR-002). Nothing is left behind on failure. */
+  /**
+   * Starts a session: the shell, or the given program, in the project root on a pseudo-terminal (FR-002; Story v2/010, FR-016).
+   * Nothing is left behind on failure.
+   */
   static start(request: StartRequest): StartResult {
-    const { ports, limits } = request;
+    const { ports, limits, program } = request;
     if (!isValidSize(request.cols, request.rows, limits)) return { ok: false, reason: "invalid-size" };
     if (!projectRootIsLaunchDirectory(request.root, request.expectedRoot, ports.shell)) return { ok: false, reason: "project-unavailable" };
-    const shell = resolveShell(ports.shell);
+    const shell = program === undefined ? resolveShell(ports.shell) : program.executable;
     if (shell === undefined) return { ok: false, reason: "no-usable-shell" };
     const env = terminalEnvironment(ports.shell.environment());
+    const where = { cwd: request.root, env, cols: request.cols, rows: request.rows };
     let handle: PtyHandle;
     try {
-      handle = ports.spawn({ shell, args: ["-l"], cwd: request.root, env, cols: request.cols, rows: request.rows });
+      handle = ports.spawn(program === undefined ? { shell, args: ["-l"], ...where } : { shell, args: program.arguments, ...where });
     } catch (error) {
-      return { ok: false, reason: classifySpawnFailure(error) };
+      const reason = classifySpawnFailure(error);
+      return { ok: false, reason: program !== undefined && reason === "no-usable-shell" ? "program-not-started" : reason };
     }
     return { ok: true, session: new TerminalSession(request, handle) };
   }
@@ -173,6 +206,10 @@ export class TerminalSession {
   }
   get disposed(): boolean {
     return this.#disposed;
+  }
+  /** Whether Studio ended the program while it was still running (Story v2/010, FR-013): an ending it did not choose itself. */
+  get endedByStudio(): boolean {
+    return this.#endedByStudio;
   }
 
   onOutput(listener: OutputListener): () => void {
@@ -383,6 +420,8 @@ export class TerminalSession {
   /** Idle only when a successful listing holds exactly the shell's own process; a failed listing is `unknown` (D-8). */
   async idle(): Promise<IdleState> {
     if (this.#state !== "running") return "unknown";
+    // A program that is the session's own process is never idle: closing it while it runs is always confirmed (Story v2/010, AC-016).
+    if (this.started !== undefined) return "busy";
     const live = running(await this.listProcesses());
     if (live === undefined) return "unknown";
     return live.length === 1 && live[0]?.pid === this.pty.pid ? "idle" : "busy";
@@ -401,7 +440,10 @@ export class TerminalSession {
     const attempt = this.#end().then((outcome) => {
       if (outcome === "failed") {
         this.#endPromise = undefined;
-        if (!this.#exited) this.#setState("running");
+        if (!this.#exited) {
+          this.#endedByStudio = false;
+          this.#setState("running");
+        }
       }
       return outcome;
     });
@@ -411,7 +453,10 @@ export class TerminalSession {
 
   async #end(): Promise<EndOutcome> {
     if (this.#disposed) return "closed";
-    if (!this.#exited) this.#setState("ending");
+    if (!this.#exited) {
+      this.#endedByStudio = true;
+      this.#setState("ending");
+    }
     // The program must be able to finish writing and exit: nothing holds it back now.
     this.#holds.clear();
     this.#applyHolds();
@@ -484,6 +529,7 @@ export class TerminalSession {
     const live = running(this.#ports.processes.listSync(this.pty.tty));
     if (live !== undefined && live.length > 0) this.#ports.processes.killPids(live.map((entry) => entry.pid));
     if (!this.#exited) {
+      this.#endedByStudio = true;
       try {
         this.pty.destroy();
       } catch {

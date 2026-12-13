@@ -135,7 +135,7 @@ export interface WorldSkin {
    * rises into view WHOLE and in one layer, never jumping from under the ground to over it. Without it, the far side's items are drawn under the terrain.
    */
   cover?(ctx: SceneContext, reach: number): ReactNode;
-  /** Props standing on the surface (trees, rocks...), at `ctx.gaps`. Optional. */
+  /** Props standing on the surface (trees, rocks...), at `ctx.gaps`: the farther ones. Drawn over the buildings and under `foreground`, never reacting to the pointer. Optional. */
   environment?(ctx: SceneContext): ReactNode;
   /** Props that stand IN FRONT of the buildings (drawn after them, never reacting to the pointer): the trees nearest the viewer. `ctx.gaps` holds the same spots as for `environment`. */
   foreground?(ctx: SceneContext): ReactNode;

@@ -1,3 +1,4 @@
+import type { CommandService } from "../commands.js";
 import { DOCUMENT_MESSAGE_PREFIX } from "../documents/protocol.js";
 import type { DocumentConnection } from "../documents/connection.js";
 import type { Documents } from "../documents/index.js";
@@ -37,6 +38,8 @@ export interface ConnectionDeps {
   readonly now: () => number;
   /** The instance's document surface (Story v2/005); absent in a test that exercises terminals alone. */
   readonly documents?: Documents;
+  /** The instance's command dispatch (Story v2/010); absent in a test that exercises terminals alone. */
+  readonly commands?: CommandService | undefined;
 }
 
 export class TerminalConnection {
@@ -46,6 +49,7 @@ export class TerminalConnection {
   #closed = false;
   #documents: DocumentConnection | undefined;
   #unsubscribe: (() => void) | undefined;
+  #unsubscribeCommands: (() => void) | undefined;
   readonly #attachments = new Map<string, Attachment>();
   readonly #holding = new Set<Attachment>();
   readonly #inputBucket: TokenBucket;
@@ -79,6 +83,8 @@ export class TerminalConnection {
     this.#documents?.close();
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;
+    this.#unsubscribeCommands?.();
+    this.#unsubscribeCommands = undefined;
     for (const attachment of this.#attachments.values()) attachment.dispose();
     this.#attachments.clear();
     this.#holding.clear();
@@ -225,6 +231,25 @@ export class TerminalConnection {
       case "activate":
         if (!registry.activate(message.session, this.key) && !registry.wasClosed(message.session)) return this.#refuse();
         return;
+      case "preview": {
+        const { commands } = this.deps;
+        if (commands === undefined) return this.#refuse();
+        // Answered when composed; a newer revision is told apart by its number, so nothing waits behind it.
+        void commands.preview(message).then((result) => this.#send(result), () => this.#refuse());
+        return;
+      }
+      case "dispatch": {
+        const { commands } = this.deps;
+        if (commands === undefined) return this.#refuse();
+        // Not awaited: this connection's other messages (the input of its other terminals) must not wait, and the dispatch runs to
+        // its end whatever happens to this connection (Story v2/010, T-2). Its answer is sent only while the connection is open.
+        void commands.dispatch(message, (result, session) => {
+          if (this.#closed) return;
+          this.#send(result);
+          if (session !== undefined) registry.activate(session, this.key);
+        });
+        return;
+      }
       default:
         return this.#refuse();
     }
@@ -272,6 +297,12 @@ export class TerminalConnection {
     };
     send();
     this.#unsubscribe = this.deps.registry.subscribe(send);
+    // The commands follow the terminals (Story v2/010, plan §4).
+    const { commands } = this.deps;
+    if (commands === undefined) return;
+    const current = commands.message();
+    if (current !== undefined) this.#send(current);
+    this.#unsubscribeCommands = commands.subscribe((message) => this.#send(message));
   }
 
   #list(): ServerMessage {

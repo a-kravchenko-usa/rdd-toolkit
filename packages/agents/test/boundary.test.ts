@@ -134,9 +134,20 @@ describe("Agents boundary (guard, plan §1.8)", () => {
 
   it("names no agent credential, configuration location or environment variable, and no permission, model, settings or sandbox flag", () => {
     const CREDENTIALS = [/ANTHROPIC_/, /CLAUDE_CODE_/, /CLAUDE_CONFIG_DIR/, /\.credentials/, /\.claude\.json/, /Keychain/i, /\bHOME\b/, /process\s*\.\s*env\b(?!\s*\.\s*PATH)/];
-    const FLAGS = [/--dangerously/, /--permission-mode/, /--allow/, /--model/, /--settings/, /--setting-sources/, /--bare/, /--mcp-config/, /--add-dir/, /["']-p["']/, /--print/];
+    const FLAGS = [/--dangerously/, /--permission-mode/, /--allow/, /--settings/, /--setting-sources/, /--bare/, /--mcp-config/, /--add-dir/, /["']-p["']/, /--print/];
     for (const { file, code } of sources()) {
       for (const pattern of [...CREDENTIALS, ...FLAGS]) expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
+    }
+  });
+
+  it("names a flag only for the declared model, effort and conversation identity, and only in the Claude Code adapter (Story v2/010, FR-014, FR-016)", () => {
+    const DECLARED = ["--effort", "--model", "--resume", "--session-id"];
+    // Not an agent's arguments: the version query, and the Toolkit's own option named in a usage message.
+    const OWN = ["--version", "--prompt"];
+    for (const { file, code } of sources()) {
+      const flags = [...code.matchAll(/["'`](--[a-z][a-z-]*)["'`]/g)].map((match) => match[1] ?? "").filter((flag) => !OWN.includes(flag));
+      if (file !== path.join("src", "claude-code.ts")) expect(flags, file).toEqual([]);
+      else expect([...new Set(flags)].sort(), file).toEqual(DECLARED);
     }
   });
 

@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { ExperimentMeta } from "../../../shell/types.js";
 import {
-  Scene, approved, paletteOf,
+  Scene, approved, paletteOf, pastelIsometric,
   type ItemRole, type Placed, type Theme, type WorldEntry, type WorldObject,
 } from "../../../world.js";
-import { rootedSkin } from "./rootedTrees.js";
 import {
   entriesOf, placementWords, storyPath, versionOfPlace,
   type CommandId, type MockEntry, type PlaceId,
@@ -112,7 +111,7 @@ export default function VisualCommands() {
     <div style={{ position: "fixed", inset: 0, background: theme === "dark" ? "#1d1f2e" : "#f3f3f3", overflow: "hidden", fontFamily: font }}>
       <svg width="100%" height="100%" style={{ display: "block" }}>
         <Scene
-          skin={rootedSkin}
+          skin={pastelIsometric}
           ctx={ctx}
           interactive
           rocketUnit={approved.rocketUnit}

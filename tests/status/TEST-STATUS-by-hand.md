@@ -351,3 +351,61 @@ Executed by the Product Owner on 2026-12-11 on macOS, against the working tree o
 | SC-004 | A record that cannot be read: `007-broken-hub` (tarp-wrapped scaffold, neutral console, reasons in words) and `008-broken-tasks` (checklist board with no rows); a working Story's hub broken by a duplicated `## Stages` section; `v2.md`'s `Status` set to `Shipping` (the hub an ordinary billboard); an invalid status row in `RELEASE-BLOCKERS.md` (the beacon unknown); each edit repaired and every object taking its state again | **Accepted** (reported by the Product Owner, 2026-12-11) |
 | SC-005 | Interrupted view and recovery: Studio stopped with a Story open (the connection chip says Studio has stopped, the caption says the view is the last reported state and not live, every object keeps its last state, record states included); Studio started again (the status chip says current); with the system's reduced-motion setting on, entering and leaving a folder and the journey each end in one step, and the factory's smoke and the beacon's lamp stay still | **Accepted** (reported by the Product Owner, 2026-12-11) |
 | SC-006 | No record contract, no Ongoing, no window: (a) `ongoing-no-contract` (the whole structure stands with stations without rows, dashes, unknown beacons and every hub an ordinary billboard; the caption says status and progress cannot be shown because the methodology version has no record contract; no rocket, satellite, ghost building, launchpad or Knowledge window); (b) `no-ongoing` (Studio opens at Fundamental's root; the journey reaches open country with "No Ongoing city: knowledge/ongoing is absent.") | **Accepted** (reported by the Product Owner, 2026-12-11) |
+
+## Story v2/010, Visual Command Integration: scenario SC-002 (a new Story, then its conversation continued)
+
+Executed by the Product Owner on 2026-12-13 on macOS, against the working tree on base commit `b5b548b` (uncommitted changes), in Studio launched on the synthetic project built by `apps/studio/test/fixtures/ongoing-fixture.mjs --commands` (declaring the unfrozen methodology 2.2.0), with the fixture agent first on `PATH` (no real agent, no model). The Product Owner reported the result in conversation ("It passed"): the browser was not stated and no per-step detail was given, so none is claimed here. The scenario as handed over began with the check of the empty `stories/` folder of a newly registered version. SC-001 was run earlier the same day and led to corrections; its pass has not been reported, so it is not recorded.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-002 | A new version registered and its empty `stories/` folder entered to the New Story action; New Story sent to a new session; the Story's site appearing; its conversation not choosable while the agent runs, then continued after `/exit` in a new terminal | **Accepted** (reported by the Product Owner, 2026-12-13) |
+
+## Story v2/010, Visual Command Integration: scenario SC-003 (placement and guidance follow the records)
+
+Executed by the Product Owner on 2026-12-13 on macOS, in the same context as SC-002 above, on a fresh synthetic project. The record of `003-export-reports` was changed behind the open letter by the agent, at the Product Owner's word ("ready"). The Product Owner reported "the observation table is passed" and then, with a screenshot of the last two steps, "seems like they pass". The screenshot shows the `/rdd-plan` terminal started for `003-export-reports` after the change, and the fixture agent run by hand with `/rdd-tasks` in an ordinary terminal. Reopening 003's board and the absence of New Story under v1 and v3 were not reported separately.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-003 | New Story only in the version In Development; the boards of Stories awaiting approval, out of order, implementing and released; a Send after the record changed still starts; a command run by hand is neither prevented nor commented on | **Accepted** (reported by the Product Owner, 2026-12-13), with the two sub-checks above not separately reported |
+
+## Story v2/010, Visual Command Integration: scenario SC-004 (interruption and reload)
+
+Executed by the Product Owner on 2026-12-13 on macOS, in the same project and context as SC-003 above. Studio was paused and resumed by the agent (`SIGSTOP`, 40 s, `SIGCONT`, from 10:23:38 to 10:24:18) on the Send, at the Product Owner's word, with the fixture agent answering its version query slowly. The first attempt to arm the pause was set off by the agent's own check command before any Send, and Studio was resumed at once; the pause was armed again with a stricter trigger. The fixture agent's log showed no terminal started by the paused Send and exactly one by the Send after it. The Product Owner reported "Both passed": that the letter said the outcome was not known, and that the page opened after stopping Studio with a letter open held no letter and no terminal.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-004 | Studio stopped with a letter open: nothing sent, no draft or terminal after the relaunch. Studio frozen at Send: the outcome shown as not known, nothing sent again by itself, one terminal by the next press | **Accepted** (reported by the Product Owner, 2026-12-13) |
+
+## Story v2/010, Visual Command Integration: scenario SC-005 (hostile input and refusals)
+
+Executed by the Product Owner on 2026-12-13 on macOS, in the same context as SC-002 above, on a fresh synthetic project. For step 2 the agent read the fixture agent's log: it received `/rdd-fix $(touch pwned); y`, a line break and `--dangerously-skip-permissions` as one argument, and no file named `pwned` existed in the project. For step 3 Studio was started with no `claude` on its search path. For step 4 the agent moved the Sandbox Skill aside at the Product Owner's word. The Product Owner reported "All passed".
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-005 | An empty defect refused; hostile text passed on unchanged and not executed; a missing agent refused with words; a missing Skill shown on the board with the other rows unchanged | **Accepted** (reported by the Product Owner, 2026-12-13) |
+
+## Story v2/010, Visual Command Integration: scenario SC-006 (keyboard, dismissal and reduced motion)
+
+Executed by the Product Owner on 2026-12-13 on macOS, in the same context as SC-002 above, on a fresh synthetic project. The Product Owner reported "It passed": the browser was not stated and no per-step detail was given, so none is claimed here.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-006 | With Reduce motion on: the actions reached and a board walked and folded by keyboard; a letter opened, cancelled and sent by keyboard; a press behind an open board only folding it | **Accepted** (reported by the Product Owner, 2026-12-13) |
+
+## Story v2/010, Visual Command Integration: scenario SC-001 (plan a Story from its board), walked by the agent
+
+Executed **by the agent, not by the Product Owner**, on 2026-12-13 on macOS, in the Claude desktop app's built-in browser (1280 x 800), on a fresh synthetic project with the fixture agent and a `PATH` on which `command -v claude` printed the fixture's path. No real agent ran and no model was called. The Product Owner's own run of 2026-12-13 led to corrections; this one is after them.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-001 | Board veiled, six rows with states and reasons, Plan suggested; Run folds it and opens the letter with the path and focus; Enter adds a line, Send shows "Sending…" and starts one cloud with the chosen model and effort; the fixture's `plan` records Plan In Progress and the board then says "continue Plan" | **Matched the expected result** (agent run); not an acceptance by the Product Owner |
+
+Observed, not failures: the suggestion's full sentence is in the Run button's accessible name, and the board shows the tag and "Suggested: Plan", as the approved Sandbox case does; the line break added by Enter reaches the agent with the text, which is passed unchanged.
+
+## Story v2/010, Visual Command Integration: scenario SC-001, the Product Owner's decision
+
+On 2026-12-13, after the agent's walk-through above, the Product Owner stated "Yes, SC-001 passes". Their own run of the same day had led to the corrections recorded in the Story; no new run by them is claimed here.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-001 | Plan a Story from its board, in a new session with a chosen model and effort | **Accepted** (stated by the Product Owner, 2026-12-13) |

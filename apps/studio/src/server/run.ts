@@ -4,6 +4,7 @@ import { loadAssets } from "./assets.js";
 import type { AssetTable } from "./assets.js";
 import { HEARTBEAT_MS, createChannel } from "./channel.js";
 import { claimProject } from "./claim.js";
+import { CommandService } from "./commands.js";
 import { createDocuments } from "./documents/index.js";
 import { createSystemOpener } from "./opener.js";
 import { ActivityRegistry, createObservation, prepareObservation } from "./observation/index.js";
@@ -167,11 +168,14 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
   // The records delivery (Story v2/009) is told each text the observation publishes; it reads the contracted records through Core only and
   // sends the page the derived facts as its own message. The observation's code, messages and timing are unchanged.
   const records = new RecordsDelivery({ root: request.root, broadcast: (text) => state.channel.broadcast(text), hooks: request.hooks?.records });
+  // The command dispatch (Story v2/010) is made once the terminals exist; until then there is nothing to tell it.
+  let commands: CommandService | undefined;
   const observation = createObservation(
     launchObservation,
     (text) => {
       state.channel.broadcast(text);
       records.notice(text);
+      commands?.notice();
     },
     request.hooks?.observation,
   );
@@ -196,7 +200,14 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
   resources.own("terminals", () => terminals.disposeAll());
   forced.unshift(() => terminals.forceEndSync());
   const now = request.hooks?.terminal?.clock?.now ?? (() => Date.now());
-  state.channel.setTerminals((transport) => new TerminalConnection({ registry: terminals, capability: state.capability, limits: terminals.limits, transport, now, documents }));
+  // Registered after the terminals, so it is disposed before them: a detection in flight is ended and nothing further is started.
+  if (request.hooks?.commands?.disabled !== true) {
+    const service = new CommandService({ root: request.root, registry: terminals, hooks: request.hooks?.commands });
+    commands = service;
+    resources.own("commands", () => service.dispose());
+    service.start();
+  }
+  state.channel.setTerminals((transport) => new TerminalConnection({ registry: terminals, capability: state.capability, limits: terminals.limits, transport, now, documents, commands }));
   request.hooks?.terminal?.control?.(terminals);
 
   // B4: ask the system to open the browser, never waiting for it, and say what happened.

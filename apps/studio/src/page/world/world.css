@@ -23,7 +23,7 @@
 .ct-body .xterm .xterm-cursor-bar, .ct-body .xterm .xterm-cursor-underline { border-color: var(--ct-cursor) !important; }
 .ct-body .xterm .xterm-selection div { background-color: var(--ct-selection) !important; }
 .ct-close { transition: background .15s ease, transform .15s ease; }
-.ct-close:hover { background: var(--ct-puff-hover) !important; transform: scale(1.08); }
+.ct-aside:not([data-porthole]) .ct-close:hover { background: var(--ct-puff-hover) !important; transform: scale(1.08); }
 .ct-close:focus-visible { outline: 2px solid var(--ct-fg); outline-offset: 2px; }
 @keyframes ct-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ct-body { animation: none !important; } }
@@ -42,3 +42,47 @@
 @media (prefers-reduced-motion: reduce) {
   .w-scene *, .fw, .fw *, .ct-aside, .ct-aside *, .wl-chip, .sw-button, .w-control { transition: none !important; animation: none !important; }
 }
+
+/* The Story Actions Board (Story v2/010): the lamp breathes slowly, and is still under reduced motion. */
+.sab-light { animation: sab-breathe 6s ease-in-out infinite alternate; }
+@keyframes sab-breathe { from { opacity: 0.82; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sab-light { animation: none; } }
+
+/* The Porthole (Story v2/010; Product Owner direction of 2026-12-13): the slim terminal cloud. A soft cloud with a screen set into it, a header, round keys, and a small wrapped form. */
+[data-porthole][data-scheme="light"] {
+  --ct-top: #fffdfb; --ct-bottom: #f7e2d6; --ct-line: #93786f; --ct-rim: rgba(255, 255, 255, 0.95); --ct-shade: 93, 60, 60;
+  --ct-screen: #fffefd; --ct-screen-line: rgba(147, 120, 111, 0.28); --ct-surface: #ffffff; --ct-surface-2: #fbf3ee; --ct-hair: rgba(147, 120, 111, 0.22); --ct-edge: #dcbfb3;
+  --ct-ink: #2f3150; --ct-muted: #6f6370; --ct-accent: #b4472f;
+  --ct-close: #f4bcae; --ct-close-edge: #d98d7b; --ct-close-ink: #7f2a1e; --ct-wrap: #fbd999; --ct-wrap-edge: #dcab55; --ct-wrap-ink: #6f4a00;
+}
+[data-porthole][data-scheme="dark"] {
+  --ct-top: #3a3659; --ct-bottom: #27243d; --ct-line: #7b75ad; --ct-rim: rgba(255, 255, 255, 0.12); --ct-shade: 8, 6, 20;
+  --ct-screen: #1f1c34; --ct-screen-line: rgba(141, 134, 189, 0.3); --ct-surface: #34304f; --ct-surface-2: #2f2b48; --ct-hair: rgba(141, 134, 189, 0.24); --ct-edge: #1c1930;
+  --ct-ink: #ece4f0; --ct-muted: #a9a2bd; --ct-accent: #ffb08f;
+  --ct-close: #874552; --ct-close-edge: #4e222c; --ct-close-ink: #ffd5ce; --ct-wrap: #836534; --ct-wrap-edge: #4b3716; --ct-wrap-ink: #ffe6b3;
+}
+[data-porthole] .ct-fill-top { stop-color: var(--ct-top); }
+[data-porthole] .ct-fill-bottom { stop-color: var(--ct-bottom); }
+[data-porthole] .ct-puff { stroke: var(--ct-line); stroke-opacity: 0.45; stroke-width: 1; filter: drop-shadow(0 18px 24px rgba(var(--ct-shade), 0.2)) drop-shadow(0 4px 8px rgba(var(--ct-shade), 0.15)); }
+[data-porthole] .ct-rim { fill: none; stroke: var(--ct-rim); stroke-width: 6; }
+[data-porthole] .ct-body { box-sizing: border-box; padding: 6px 8px; border-radius: 18px; background: var(--ct-screen); box-shadow: inset 0 3px 10px rgba(var(--ct-shade), 0.14), inset 0 0 0 1px var(--ct-screen-line), 0 1px 0 var(--ct-rim); }
+[data-porthole] .ct-body .xterm { padding: 6px 6px 8px; }
+[data-porthole] button:focus-visible { outline: 2.5px solid var(--ct-accent); outline-offset: 2px; }
+
+.ct-head { display: flex; align-items: center; gap: 10px; height: 34px; color: var(--ct-ink); font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; cursor: grab; touch-action: none; user-select: none; }
+.ct-head:active { cursor: grabbing; }
+.ct-head-words { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; }
+.ct-mark { font: 600 0.625rem/1 ui-rounded, system-ui, sans-serif; letter-spacing: 0.08em; color: var(--ct-muted); }
+.ct-keys { display: inline-flex; flex: none; gap: 8px; cursor: default; }
+[data-porthole] .ct-keys button { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; box-shadow: 0 3px 0 var(--ct-edge), 0 6px 12px rgba(var(--ct-shade), 0.2), inset 0 1px 0 var(--ct-rim); transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease; }
+[data-porthole] .ct-keys button:hover { transform: translateY(-1px); filter: saturate(1.25) brightness(1.03); }
+[data-porthole] .ct-keys button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ct-edge), 0 2px 4px rgba(var(--ct-shade), 0.2); }
+[data-porthole] .ct-keys .ct-close { color: var(--ct-close-ink); background: var(--ct-close); --ct-edge: var(--ct-close-edge); }
+[data-porthole] .ct-keys .ct-key-wrap { color: var(--ct-wrap-ink); background: var(--ct-wrap); --ct-edge: var(--ct-wrap-edge); }
+
+[data-porthole] .ct-wrapped { display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; padding: 17px 20px 13px; border: 0; border-radius: 24px; background: transparent; color: var(--ct-ink); text-align: left; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; cursor: pointer; touch-action: none; }
+[data-porthole] .ct-unwrap { position: absolute; top: 14px; right: 18px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--ct-wrap-ink); background: var(--ct-wrap); box-shadow: 0 2px 0 var(--ct-wrap-edge); }
+@media (prefers-reduced-motion: reduce) {
+  [data-porthole] .ct-keys button { transition: none !important; }
+}
+

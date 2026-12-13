@@ -60,7 +60,7 @@ describe("Studio server boundary (guard)", () => {
     const page = sourcesIn(path.join("src", "page"));
     // Story v2/005 added the document workspace's modules (`documents/`); Story v2/004 had sixteen files.
     // Story v2/007 added the visual foundation (`world/`): its file names join this list (assertion change register: an added list of names, nothing removed or relaxed).
-    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "BackRoad.tsx", "Breadcrumbs.tsx", "CityWorld.tsx", "Cloud.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "FloatingWindow.tsx", "Preview.tsx", "Scene.tsx", "SeasonSwitch.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "TitleBar.tsx", "WorldBoundary.tsx", "WorldLayout.tsx", "actions.tsx", "animator.ts", "billboard.tsx", "box.ts", "browser-address.ts", "building.tsx", "capability-store.ts", "cargo.tsx", "catalog.tsx", "celestial.tsx", "chromeTokens.ts", "city.ts", "cloudShape.ts", "components.tsx", "connection.ts", "controller.ts", "controller.ts", "defaults.ts", "diff.ts", "documents.tsx", "editor-config.ts", "env.tsx", "environment.tsx", "extras.ts", "factory.tsx", "facts.ts", "flow.ts", "geometry.ts", "headquarters.tsx", "highlight.ts", "index.ts", "index.ts", "kit.tsx", "label.tsx", "labels.ts", "lights.ts", "links.ts", "links.ts", "main.tsx", "markdown.ts", "materials.ts", "mix.ts", "navigation.ts", "observation.ts", "ongoing.ts", "palette.ts", "palette.ts", "paths.ts", "pose.ts", "position.ts", "protocol.ts", "protocol.ts", "records.tsx", "rocket.tsx", "satellite.tsx", "season.ts", "session.ts", "sign.tsx", "site.tsx", "skin.ts", "sky.ts", "sky.tsx", "slug.ts", "source-editor.tsx", "states.ts", "status.tsx", "style-sheets.ts", "terminals.ts", "terrain.tsx", "text.ts", "theme.ts", "tokens.ts", "tower.tsx", "track.ts", "transition.ts", "useClock.ts", "useCloud.ts", "useLiveChanges.ts", "useNavigation.ts", "useResolvedTheme.ts", "useSeason.ts", "window.ts", "workshop.tsx", "xterm-view.tsx"]);
+    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "BackRoad.tsx", "Breadcrumbs.tsx", "CityWorld.tsx", "Cloud.tsx", "CommandLayer.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "FloatingWindow.tsx", "PaperComposer.tsx", "PaperFrame.tsx", "Preview.tsx", "Scene.tsx", "SeasonSwitch.tsx", "StoryBoard.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "TitleBar.tsx", "WorldBoundary.tsx", "WorldLayout.tsx", "actions.tsx", "animator.ts", "billboard.tsx", "board.ts", "box.ts", "browser-address.ts", "building.tsx", "capability-store.ts", "cargo.tsx", "catalog.tsx", "celestial.tsx", "chromeTokens.ts", "city.ts", "cloudShape.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "corner.ts", "defaults.ts", "diff.ts", "documents.tsx", "editor-config.ts", "env.tsx", "environment.tsx", "extras.ts", "factory.tsx", "facts.ts", "flight.ts", "flow.ts", "geometry.ts", "guided.ts", "headquarters.tsx", "highlight.ts", "index.ts", "index.ts", "kit.tsx", "label.tsx", "labels.ts", "lights.ts", "links.ts", "links.ts", "main.tsx", "markdown.ts", "materials.ts", "mix.ts", "navigation.ts", "observation.ts", "ongoing.ts", "palette.ts", "palette.ts", "paper.ts", "paperTiming.ts", "paths.ts", "pose.ts", "position.ts", "protocol.ts", "protocol.ts", "protocol.ts", "records.tsx", "rocket.tsx", "satellite.tsx", "season.ts", "session.ts", "sign.tsx", "site.tsx", "skin.ts", "sky.ts", "sky.tsx", "slimCloudShape.ts", "slug.ts", "source-editor.tsx", "states.ts", "status.tsx", "storyBoard.tsx", "style-sheets.ts", "tail.ts", "terminals.ts", "terrain.tsx", "text.ts", "theme.ts", "tokens.ts", "tower.tsx", "track.ts", "transition.ts", "useClock.ts", "useCloud.ts", "useLiveChanges.ts", "useNavigation.ts", "useResolvedTheme.ts", "useSeason.ts", "window.ts", "workshop.tsx", "xterm-view.tsx"]);
     for (const { file, code, name } of page) {
       expect(code, file).not.toMatch(/serviceWorker/);
       expect(code, file).not.toMatch(/\beval\s*\(|\bnew\s+Function\b/);
@@ -392,7 +392,9 @@ describe("Studio page terminal boundary (guard, Story v2/004)", () => {
   it("has no chat input, no approve or deny control, no clipboard access, no reading of terminal output for meaning, and no agent or program name", () => {
     // (the terminal modules; the document workspace has its own controls and its own guard below)
     for (const { file, code } of pageTerminal().filter(({ file }) => !file.includes(`${path.sep}documents${path.sep}`))) {
-      expect(code, file).not.toMatch(/\b(approve|deny|allow)Button|chat|<textarea|<input\b/i);
+      // Story v2/010 (FR-010, BR-9): the command composer alone holds a text field and choices, in its one module; it is no chat and approves nothing.
+      expect(code, file).not.toMatch(/\b(approve|deny|allow)Button|chat/i);
+      if (file !== path.join("src", "page", "commands", "PaperComposer.tsx")) expect(code, file).not.toMatch(/<textarea|<input\b/i);
       expect(code, file).not.toMatch(/clipboard|navigator\.clipboard|ClipboardAddon|registerOscHandler|OSC\s*52/i);
       expect(code, file).not.toMatch(/\b(claude|codex|gemini|aider|copilot|opencode)\b/i);
       expect(code, file).not.toMatch(/onTitleChange|onBell|setTitle/);
@@ -597,7 +599,7 @@ describe("Studio page city boundary (guard, Story v2/008, BR-3, FR-017, NFR-1, N
   const NAMES_THE_CITY = /show-runners|\[\s*["']knowledge["']\s*,\s*["']fundamental["']\s*\]|knowledge\/fundamental/;
   /** What the city modules may import: React, the page's observed model and tree vocabulary, each other and the foundation's one entry. */
   const cityImportViolations = (code: string): string[] =>
-    importsOf(code).filter((module) => !(module === "react" || module === "./observation" || module === "./city.js" || module === "./CityWorld.js" || module === "./ongoing" || module === "./facts" || module === "./world/index.js"));
+    importsOf(code).filter((module) => !(module === "react" || module === "./observation" || module === "../shared/targets.js" || module === "../shared/command-contract.js" || module === "./city.js" || module === "./CityWorld.js" || module === "./ongoing" || module === "./facts" || module === "./world/index.js"));
   /** Ongoing's reserved names and its directory (Story v2/009, FR-007, BR-5): as the page writes them. */
   const NAMES_ONGOING = /knowledge\/ongoing|\[\s*["']knowledge["']\s*,\s*["']ongoing["']\s*\]|ISSUES\.md|RELEASE-BLOCKERS\.md|000-migration|02b-sandbox-notes/;
   /** The concepts of the abandoned design, and the objects that are actions: never in the page or the foundation (Story v2/009, BR-5, BR-12). */
@@ -624,7 +626,8 @@ describe("Studio page city boundary (guard, Story v2/008, BR-3, FR-017, NFR-1, N
     for (const { file, code } of page().filter(({ file: f }) => !f.includes(`${path.sep}terminal${path.sep}`))) {
       expect(code.replace(/\/\/.*$/gm, ""), file).not.toMatch(FORBIDDEN_OBJECTS);
     }
-    for (const { file, code } of outsideFoundation()) expect(code.replace(/\/\/.*$/gm, ""), file).not.toMatch(ACTION_OBJECTS);
+    // Story v2/010 (FR-005, FR-008, BR-9): the page places the action objects, in Ongoing's own rules and nowhere else.
+    for (const { file, code, name } of outsideFoundation()) if (name !== "ongoing.ts") expect(code.replace(/\/\/.*$/gm, ""), file).not.toMatch(ACTION_OBJECTS);
     for (const { file, code } of page()) expect(namesSandbox(code), file).toBe(false);
   });
 
@@ -664,5 +667,53 @@ describe("Studio page city boundary (guard, Story v2/008, BR-3, FR-017, NFR-1, N
     expect(FORBIDDEN_OBJECTS.test('{ kind: "factory" }')).toBe(false);
     expect(NAMES_THE_CITY.test('only: "fundamental"')).toBe(false);
     expect(FOUNDATION_FORBIDDEN.test("localStorage.setItem(a, b)")).toBe(true);
+  });
+});
+
+
+// ---- Story v2/010 (VC-11): the command dispatch's boundaries -------------------------------------------------------------------------------------------------------------
+
+describe("Studio command dispatch boundary (guard, Story v2/010)", () => {
+  const all = (): Source[] => sourcesIn("src");
+  const commands = (): Source => server().find(({ file }) => file === path.join("src", "server", "commands.ts")) as Source;
+
+  it("imports the Agents package in `server/commands.ts` alone, and never in the page, the shared modules or the terminal code (PD-3)", () => {
+    const importers = all().filter(({ code }) => importsOf(code).some((module) => module.startsWith("@rdd-toolkit/agents")));
+    expect(importers.map(({ file }) => file)).toEqual([path.join("src", "server", "commands.ts")]);
+  });
+
+  it("never ends, closes or signals a session: the dispatch only starts one (FR-017, AC-018)", () => {
+    const book = server().find(({ file }) => file === path.join("src", "server", "conversations.ts")) as Source;
+    for (const { code, file } of [commands(), book]) expect(code, file).not.toMatch(/\.(end|endSync|close|disposeAll|forceEndSync|release|kill|write)\s*\(|signal(Pids|Groups)|killPids/);
+  });
+
+  it("names no model, effort level or agent flag anywhere in Studio: they are the adapter's declarations (FR-014, BR-5)", () => {
+    for (const { file, code } of all()) {
+      expect(code, file).not.toMatch(/\b(opus|sonnet|haiku)\b|--model|--effort|--session-id|--resume|--dangerously|--permission/i);
+    }
+  });
+
+  it("holds the board's guidance in one page module, read by the board alone: no server module has a rule of it or refuses on a stage (UD-1, BR-12)", () => {
+    const page = sourcesIn(path.join("src", "page"));
+    const importers = page.filter(({ code }) => importsOf(code).some((module) => /(^|\/)guided(\.js)?$/.test(module)));
+    expect(importers.map(({ name }) => name)).toEqual(["StoryBoard.tsx"]);
+    expect(page.filter(({ code }) => /corrections go through Plan|needs an approved plan/.test(code)).map(({ name }) => name)).toEqual(["guided.ts"]);
+    for (const { file, code } of server()) {
+      for (const module of importsOf(code)) expect(module, file).not.toMatch(/guided|page\//);
+      expect(code, file).not.toMatch(/Not Started|Awaiting Approval|\bstages\[|no-longer-offered/);
+    }
+  });
+
+  it("composes no command in the page: the exact text is the server's adapter answer, and the page stores nothing (PD-4, FR-026)", () => {
+    const page = sourcesIn(path.join("src", "page"));
+    for (const { file, code } of page) expect(code, file).not.toMatch(/commandPrompt|refusePrompt|`\/\$\{[^}]*command[^}]*\}\s+\$\{/);
+    const composer = page.filter(({ file }) => file.includes(`${path.sep}commands${path.sep}`));
+    expect(composer.length).toBeGreaterThan(0);
+    for (const { file, code } of composer) expect(code, file).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|\bfetch\s*\(|console\./);
+  });
+
+  it("reads no Skill, parses no command text from output and writes nothing: availability is the file's presence (FR-002, FR-028)", () => {
+    expect(commands().code).not.toMatch(/\b(readFile|readFileSync|open|readdir|createReadStream)\s*\(|\bonOutput\b|\bsnapshot\s*\(/);
+    expect(commands().code).toMatch(/lstat\(file\)/);
   });
 });

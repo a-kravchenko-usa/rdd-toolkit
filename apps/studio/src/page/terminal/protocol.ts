@@ -15,6 +15,12 @@ export interface SessionItem {
   label: string;
   state: SessionState;
   exit?: Exit;
+  /** What Studio started the session's program with (Story v2/010). */
+  started?: string;
+  /** Where that command applies, the effort it was asked to use, and whether it carries on a conversation. */
+  target?: string;
+  effort?: string;
+  resumed?: boolean;
 }
 
 export type ServerMessage =
@@ -41,7 +47,18 @@ function item(value: unknown): SessionItem | undefined {
     if (typeof exit["code"] === "number") parsed = { code: exit["code"] };
     else if (typeof exit["signal"] === "string") parsed = { signal: exit["signal"] };
   }
-  return { id: value["id"], label: value["label"], state, ...(parsed === undefined ? {} : { exit: parsed }) };
+  const started = value["started"];
+  const { target, effort, resumed } = value;
+  return {
+    id: value["id"],
+    label: value["label"],
+    state,
+    ...(parsed === undefined ? {} : { exit: parsed }),
+    ...(typeof started === "string" ? { started } : {}),
+    ...(typeof target === "string" ? { target } : {}),
+    ...(typeof effort === "string" ? { effort } : {}),
+    ...(resumed === true ? { resumed } : {}),
+  };
 }
 
 /** Validates one text message of the server; undefined when it is not one the page knows, in its exact shape. */

@@ -1,3 +1,4 @@
+import type { CommandHooks } from "./commands.js";
 import type { DocumentHooks } from "./documents/index.js";
 import type { ObservationHooks } from "./observation/types.js";
 import type { RecordsHooks } from "./records.js";
@@ -58,6 +59,8 @@ export interface StudioHooks {
   terminal?: TerminalHooks;
   /** Test seams of the documents (Story v2/005). */
   documents?: DocumentHooks;
+  /** Test seams of the command dispatch (Story v2/010). */
+  commands?: CommandHooks;
 }
 
 /** Facts the command words for the user while the instance runs. */

@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import type { CloudStyle, TerminalStyle } from "../../look/skin.js";
 import { clampRect, resizeRect, type Edge, type Limits, type Rect } from "../window.js";
 import type { ReactNode } from "react";
-import { blendOutlines, cloudMargin, cloudOutline, corePoint, outlinePath, stages, textBox, type Box } from "./cloudShape.js";
+import { blendOutlines, cloudMargin, cloudOutline, corePoint, easeInOut, outlinePath, stages, textBox, type Box } from "./cloudShape.js";
+import { CrossMark } from "../TitleBar.js";
+import { WRAPPED, slimCore, slimOutline, slimTextBox, wrappedBox } from "./slimCloudShape.js";
 
 // The terminal as a cloud. There is no window here: the cloud's own silhouette is the frame and the background, and the terminal's text is
 // set straight into its body.
@@ -13,8 +15,10 @@ import { blendOutlines, cloudMargin, cloudOutline, corePoint, outlinePath, stage
 //    that rectangle is never visible: its background is transparent (the cloud shows through) and its top and bottom edges DISSOLVE under
 //    a shallow gradient mask, so lines melt away into the cloud rather than being cut off. The fade is shallow, and the emulator keeps a
 //    little room under its last row, so the line being typed on and the cursor stay fully clear.
-//  - The only chrome is a small close puff on the cloud's upper right. The cloud is moved by taking hold of its body outside the text
+//  - The only chrome of the round cloud is a small close puff on its upper right. The cloud is moved by taking hold of its body outside the text
 //    and resized from its rim (any edge or corner), like the old window but without a visible frame.
+//  - The SLIM cloud is the PORTHOLE (Product Owner direction of 2026-12-13): a soft frame with a screen set into it, a header the consumer fills, round keys to wrap and to close, and,
+//    wrapped, a small cloud that repeats what the consumer gives it and unwraps when pressed. The two sizes are one outline blended into the other.
 // This component only draws and handles those gestures; the page runs the timing and owns the rectangle.
 
 export type CloudPhase = "idle" | "opening" | "open" | "closing";
@@ -46,10 +50,30 @@ interface Props {
   masked?: boolean;
   /** Let the text region scroll when its content is taller than the cloud allows (Studio's terminal area has a notice and a tab bar above the emulator). */
   scroll?: boolean;
-  /** A small word under the text (the Sandbox shows "MOCK"); nothing when absent. */
+  /** A small word under the text (the Sandbox shows "MOCK"), or in the slim cloud's header where no header is given; nothing when absent. */
   watermark?: string;
   /** The close puff's element, so the terminal can hand focus to it (the keyboard escape). Owned by the consumer. */
   closeRef: RefObject<HTMLButtonElement | null>;
+  /**
+   * The SLIM frame (Story v2/010, UD-7; slimCloudShape.ts): a window-like core with a thin cloudy rim, the close control in a header strip and the text in almost all of the inside, for the
+   * open cloud and its growth. Every gesture and control behaves as without it. Left out, the frame is the cloud's own, as before.
+   */
+  slim?: boolean;
+  /** With `slim`, a box the cloud grows out of instead of the placeholder's `box` (no dashed outline or plus is drawn there). */
+  from?: Box | undefined;
+  /** With `slim`, what stands in the header, before the keys. */
+  header?: ReactNode;
+  /** With `slim`, how far the cloud is unwrapped: 1 (or absent) is the whole cloud, 0 the small one. The consumer runs the movement. */
+  openness?: number | undefined;
+  /** With `slim`, the wrap key stands beside the close key and calls this. */
+  onWrap?: (() => void) | undefined;
+  /** The wrap key and the wrapped cloud, so that the consumer can give each the focus as the shape changes. */
+  wrapRef?: RefObject<HTMLButtonElement | null> | undefined;
+  wrappedRef?: RefObject<HTMLButtonElement | null> | undefined;
+  /** What the wrapped cloud repeats, its name for assistive technology, and what pressing it does. */
+  peek?: ReactNode;
+  peekLabel?: string | undefined;
+  onUnwrap?: (() => void) | undefined;
   /** The placeholder cannot be activated (for example terminals are unavailable here); the consumer says why in words. */
   disabled?: boolean;
   onOpen: () => void;
@@ -58,9 +82,9 @@ interface Props {
   buttonRef: RefObject<HTMLButtonElement | null>;
 }
 
-const handles: readonly { edge: Edge; style: CSSProperties }[] = (() => {
+/** The resize rim's eight handles; `C` is how far a corner reaches along the edges. */
+const handlesOf = (C: number): readonly { edge: Edge; style: CSSProperties }[] => {
   const E = 10;
-  const C = 30;
   const cursor: Record<Edge, string> = { n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize", ne: "nesw-resize", sw: "nesw-resize", nw: "nwse-resize", se: "nwse-resize" };
   const make = (edge: Edge, style: CSSProperties) => ({ edge, style: { position: "absolute", cursor: cursor[edge], touchAction: "none", ...style } as CSSProperties });
   return [
@@ -69,16 +93,47 @@ const handles: readonly { edge: Edge; style: CSSProperties }[] = (() => {
     make("nw", { left: -E / 2, top: -E / 2, width: C, height: C }), make("ne", { right: -E / 2, top: -E / 2, width: C, height: C }),
     make("sw", { left: -E / 2, bottom: -E / 2, width: C, height: C }), make("se", { right: -E / 2, bottom: -E / 2, width: C, height: C }),
   ];
-})();
+};
+const HANDLES = handlesOf(30);
+const SLIM_HANDLES = handlesOf(26);
 
-export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, scheme, z, fadeTop, fadeBottom, children, label, bodyTitle, watermark, masked = true, scroll = false, disabled = false, closeRef, onOpen, onClose, onRaise, buttonRef }: Props) {
+const WrapMark = () => (
+  <svg aria-hidden width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ display: "block" }}>
+    <polyline points="10.2 5 7 5 7 1.8" />
+    <polyline points="1.8 7 5 7 5 10.2" />
+    <line x1="7" y1="5" x2="10.6" y2="1.4" />
+    <line x1="5" y1="7" x2="1.4" y2="10.6" />
+  </svg>
+);
+const UnwrapMark = () => (
+  <svg aria-hidden width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ display: "block" }}>
+    <polyline points="7 1.8 10.2 1.8 10.2 5" />
+    <polyline points="5 10.2 1.8 10.2 1.8 7" />
+    <line x1="10" y1="2" x2="6.8" y2="5.2" />
+    <line x1="2" y1="10" x2="5.2" y2="6.8" />
+  </svg>
+);
+
+export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, scheme, z, fadeTop, fadeBottom, children, label, bodyTitle, watermark, masked = true, scroll = false, disabled = false, slim = false, from, header, openness = 1, onWrap, wrapRef, wrappedRef, peek, peekLabel, onUnwrap, closeRef, onOpen, onClose, onRaise, buttonRef }: Props) {
   const [hover, setHover] = useState(false);
-  const drag = useRef<{ kind: "move" | Edge; x: number; y: number; start: Rect } | null>(null);
+  const drag = useRef<{ kind: "move" | Edge; x: number; y: number; start: Rect; small: boolean } | null>(null);
+  // whether the last press became a drag, so that the click the browser makes of it does not unwrap
+  const dragged = useRef(false);
+  const paint = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const unwrapped = !slim || openness >= 1;
+  const wrapped = slim && openness <= 0;
 
-  const small = useMemo(() => cloudOutline(box), [box.x, box.y, box.w, box.h]);
-  const large = useMemo(() => cloudOutline(rect), [rect.x, rect.y, rect.w, rect.h]);
+  const origin = slim && from !== undefined ? from : box;
+  const small = useMemo(() => cloudOutline(origin), [origin.x, origin.y, origin.w, origin.h]);
+  const large = useMemo(() => (slim ? slimOutline(rect) : cloudOutline(rect)), [slim, rect.x, rect.y, rect.w, rect.h]);
   const { fill, e } = stages(phase === "idle" ? 0 : phase === "open" ? 1 : p);
-  const shape = phase === "idle" ? small : phase === "open" ? large : blendOutlines(small, large, e);
+  const little = wrappedBox(rect);
+  const shape =
+    phase === "idle" ? small
+    : phase !== "open" ? blendOutlines(small, large, e)
+    : unwrapped ? large
+    : wrapped ? slimOutline(little)
+    : blendOutlines(slimOutline(little), large, easeInOut(openness));
   const d = outlinePath(shape);
   const open = phase === "open";
   const moving = phase === "opening" || phase === "closing";
@@ -87,9 +142,12 @@ export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, 
   const mark = Math.min(box.w, box.h) * 0.2;
 
   // the text, and the close puff, in the open cloud
-  const text = textBox(rect);
-  const puff = corePoint(rect, -0.92, 0.9);
+  const text = slim ? slimTextBox(rect) : textBox(rect);
+  const core = slimCore(rect);
   const margin = cloudMargin(rect);
+  const puff = corePoint(rect, -0.92, 0.9);
+  const closeStyle: CSSProperties = { position: "fixed", left: puff.x - 13, top: puff.y - 13, width: 26, height: 26, padding: 0, border: `1.4px solid ${cloud.stroke}`, borderRadius: 13, background: "transparent", color: term.foreground, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", opacity: 0.8 };
+  const markStyle: CSSProperties = { position: "fixed", left: rect.x + rect.w / 2 - 40, top: rect.y + rect.h - margin - 22, width: 80, textAlign: "center", font: "600 0.625rem/1 ui-rounded, system-ui, sans-serif", letterSpacing: "0.08em", color: term.foreground, opacity: 0.38, pointerEvents: "none" };
 
   // After the terminal closes and the placeholder is back, focus returns to it (the page does that); here we only put focus on the close
   // puff's neighbour when the keyboard escape is used.
@@ -99,7 +157,9 @@ export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, 
     event.preventDefault();
     event.stopPropagation();
     onRaise();
-    drag.current = { kind, x: event.clientX, y: event.clientY, start: rect };
+    if (event.button > 0) return;
+    dragged.current = false;
+    drag.current = { kind, x: event.clientX, y: event.clientY, start: rect, small: wrapped };
     (event.currentTarget as Element).setPointerCapture(event.pointerId);
   };
   const move = (event: ReactPointerEvent): void => {
@@ -107,6 +167,14 @@ export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, 
     if (g === null) return;
     const dx = event.clientX - g.x;
     const dy = event.clientY - g.y;
+    if (g.small) {
+      // a wrapped cloud stands wherever ITS OWN shape fits; the whole cloud finds its place again when it is unwrapped
+      if (!dragged.current && Math.hypot(dx, dy) < 5) return;
+      dragged.current = true;
+      const right = Math.min(Math.max(g.start.x + g.start.w + dx, Math.min(WRAPPED.w, view.width)), view.width);
+      onRect({ ...g.start, x: right - g.start.w, y: Math.min(Math.max(g.start.y + dy, 0), Math.max(0, view.height - WRAPPED.h)) });
+      return;
+    }
     onRect(g.kind === "move" ? clampRect({ ...g.start, x: g.start.x + dx, y: g.start.y + dy }, view, limits) : resizeRect(g.start, g.kind, dx, dy, view, limits));
   };
   const end = (): void => { drag.current = null; };
@@ -119,17 +187,35 @@ export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, 
 
   return (
     <>
-      <svg width={view.width} height={view.height} aria-hidden style={{ position: "fixed", left: 0, top: 0, pointerEvents: "none", zIndex: open ? z : moving ? 1080 : 1040 }}>
-        <path d={d} transform="translate(0 6)" fill={cloud.shadow} opacity={phase === "idle" ? 0 : 0.6 * Math.max(fill, 0.4)} />
-        {/* the dashed placeholder outline gives way to a solid, soft one as the fill comes in */}
-        <path d={d} fill={phase === "idle" ? (hover ? cloud.hoverFill : "none") : cloud.fill} fillOpacity={phase === "idle" ? 1 : fill} stroke={cloud.stroke} strokeWidth={cloud.strokeWidth} strokeDasharray={cloud.dash} strokeOpacity={Math.max(0, 1 - fill * 3)} strokeLinejoin="round" style={{ transition: phase === "idle" ? "fill 200ms ease-out" : undefined }} />
-        <path d={d} fill="none" stroke={cloud.stroke} strokeWidth="1.4" strokeOpacity={Math.min(0.75, fill * 1.2)} strokeLinejoin="round" />
+      <svg width={view.width} height={view.height} aria-hidden {...(slim ? { "data-porthole": true, "data-scheme": scheme } : {})} style={{ position: "fixed", left: 0, top: 0, pointerEvents: "none", zIndex: open ? z : moving ? 1080 : 1040 }}>
+        {slim && phase !== "idle" ? (
+          <>
+            <defs>
+              <linearGradient id={`fill-${paint}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" className="ct-fill-top" />
+                <stop offset="1" className="ct-fill-bottom" />
+              </linearGradient>
+              <clipPath id={`clip-${paint}`}><path d={d} /></clipPath>
+            </defs>
+            <path d={d} className="ct-puff" fill={`url(#fill-${paint})`} fillOpacity={fill} />
+            <path d={d} className="ct-rim" clipPath={`url(#clip-${paint})`} strokeOpacity={fill} />
+          </>
+        ) : (
+          <>
+            <path d={d} transform="translate(0 6)" fill={cloud.shadow} opacity={phase === "idle" ? 0 : 0.6 * Math.max(fill, 0.4)} />
+            {/* the dashed placeholder outline gives way to a solid, soft one as the fill comes in */}
+            <path d={d} fill={phase === "idle" ? (hover ? cloud.hoverFill : "none") : cloud.fill} fillOpacity={phase === "idle" ? 1 : fill} stroke={cloud.stroke} strokeWidth={cloud.strokeWidth} strokeDasharray={cloud.dash} strokeOpacity={Math.max(0, 1 - fill * 3)} strokeLinejoin="round" style={{ transition: phase === "idle" ? "fill 200ms ease-out" : undefined }} />
+            <path d={d} fill="none" stroke={cloud.stroke} strokeWidth="1.4" strokeOpacity={Math.min(0.75, fill * 1.2)} strokeLinejoin="round" />
+          </>
+        )}
         {/* the body of the open cloud is what you take hold of to move it */}
-        {open ? <path d={d} fill="transparent" style={{ pointerEvents: "all", cursor: drag.current?.kind === "move" ? "grabbing" : "grab" }} onPointerDown={begin("move")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} /> : null}
-        <g stroke={cloud.plus} strokeWidth="2.4" strokeLinecap="round" opacity={(phase === "idle" ? (hover ? 0.95 : 0.65) : 0.65) * Math.max(0, 1 - fill * 2.4)}>
-          <line x1={cx - mark} y1={cy} x2={cx + mark} y2={cy} />
-          <line x1={cx} y1={cy - mark} x2={cx} y2={cy + mark} />
-        </g>
+        {open && unwrapped ? <path d={d} fill="transparent" style={{ pointerEvents: "all", cursor: drag.current?.kind === "move" ? "grabbing" : "grab" }} onPointerDown={begin("move")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} /> : null}
+        {slim && phase !== "idle" ? null : (
+          <g stroke={cloud.plus} strokeWidth="2.4" strokeLinecap="round" opacity={(phase === "idle" ? (hover ? 0.95 : 0.65) : 0.65) * Math.max(0, 1 - fill * 2.4)}>
+            <line x1={cx - mark} y1={cy} x2={cx + mark} y2={cy} />
+            <line x1={cx} y1={cy - mark} x2={cx} y2={cy + mark} />
+          </g>
+        )}
       </svg>
 
       {phase === "idle" ? (
@@ -152,32 +238,66 @@ export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, 
       ) : null}
 
       {open ? (
-        <aside className="ct-aside" role="complementary" aria-label={label} onPointerDownCapture={onRaise} style={{ position: "fixed", left: 0, top: 0, width: 0, height: 0, zIndex: z + 1, ...vars }}>
+        <aside className="ct-aside" role="complementary" aria-label={label} {...(slim ? { "data-porthole": true, "data-scheme": scheme } : {})} onPointerDownCapture={onRaise} style={{ position: "fixed", left: 0, top: 0, width: 0, height: 0, zIndex: z + 1, ...vars }}>
           {/* the resize rim: invisible, round the cloud's box */}
-          <div style={{ position: "fixed", left: rect.x, top: rect.y, width: rect.w, height: rect.h, pointerEvents: "none" }}>
-            {handles.map(({ edge, style }) => <div key={edge} data-edge={edge} aria-hidden onPointerDown={begin(edge)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} style={{ ...style, pointerEvents: "auto" }} />)}
-          </div>
-          {/* the terminal's text, in the middle of the cloud; the rectangle it lays itself out in is never visible */}
+          {unwrapped ? (
+            <div style={{ position: "fixed", left: rect.x, top: rect.y, width: rect.w, height: rect.h, pointerEvents: "none" }}>
+              {(slim ? SLIM_HANDLES : HANDLES).map(({ edge, style }) => <div key={edge} data-edge={edge} aria-hidden onPointerDown={begin(edge)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} style={{ ...style, pointerEvents: "auto" }} />)}
+            </div>
+          ) : null}
+          {/* the terminal's text, in the middle of the cloud. It stays where it is, unseen, while the cloud is wrapped: its terminal goes on and keeps its size */}
           <div
             className="ct-body"
             title={bodyTitle}
-            style={{ position: "fixed", left: text.x, top: text.y, width: text.w, height: text.h, overflow: scroll ? "auto" : "hidden", ...(masked ? { WebkitMaskImage: mask, maskImage: mask } : {}), animation: "ct-in 240ms ease-out" }}
+            style={{ position: "fixed", left: text.x, top: text.y, width: text.w, height: text.h, overflow: scroll ? "auto" : "hidden", ...(masked ? { WebkitMaskImage: mask, maskImage: mask } : {}), ...(unwrapped ? {} : { visibility: "hidden" }), animation: "ct-in 240ms ease-out" }}
           >
             {children}
           </div>
-          {/* the one control: a small puff on the cloud's upper right */}
-          <button
-            ref={closeRef}
-            type="button"
-            className="ct-close"
-            aria-label="Close terminal"
-            title="Close"
-            onClick={onClose}
-            style={{ position: "fixed", left: puff.x - 13, top: puff.y - 13, width: 26, height: 26, padding: 0, border: `1.4px solid ${cloud.stroke}`, borderRadius: 13, background: "transparent", color: term.foreground, font: "600 0.9375rem/1 system-ui, sans-serif", cursor: "pointer", opacity: 0.8 }}
-          >
-            ×
-          </button>
-          {watermark === undefined ? null : <span aria-hidden style={{ position: "fixed", left: rect.x + rect.w / 2 - 40, top: rect.y + rect.h - margin - 22, width: 80, textAlign: "center", font: "600 0.625rem/1 ui-rounded, system-ui, sans-serif", letterSpacing: "0.08em", color: term.foreground, opacity: 0.38, pointerEvents: "none" }}>{watermark}</span>}
+          {slim ? (
+            unwrapped ? (
+              <div className="ct-head" style={{ position: "fixed", left: core.x + 18, top: core.y + 12, width: core.w - 36 }} onPointerDown={begin("move")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
+                <span className="ct-head-words">{header ?? (watermark === undefined ? null : <span className="ct-mark">{watermark}</span>)}</span>
+                <span className="ct-keys" onPointerDown={(event) => event.stopPropagation()}>
+                  {onWrap === undefined ? null : (
+                    <button ref={wrapRef} type="button" className="ct-key-wrap" aria-label={`Wrap ${label}`} title="Wrap" onClick={onWrap}>
+                      <WrapMark />
+                    </button>
+                  )}
+                  <button ref={closeRef} type="button" className="ct-close" aria-label="Close terminal" title="Close" onClick={onClose}>
+                    <CrossMark />
+                  </button>
+                </span>
+              </div>
+            ) : null
+          ) : (
+            <>
+              {/* the one control: a small puff on the cloud's upper right */}
+              <button ref={closeRef} type="button" className="ct-close" aria-label="Close terminal" title="Close" onClick={onClose} style={closeStyle}>
+                <CrossMark />
+              </button>
+              {watermark === undefined ? null : <span aria-hidden style={markStyle}>{watermark}</span>}
+            </>
+          )}
+          {wrapped ? (
+            <button
+              ref={wrappedRef}
+              type="button"
+              className="ct-wrapped"
+              aria-label={peekLabel ?? `Unwrap ${label}`}
+              title="Unwrap"
+              style={{ position: "fixed", left: little.x, top: little.y, width: little.w, height: little.h }}
+              onPointerDown={begin("move")}
+              onPointerMove={move}
+              onPointerUp={end}
+              onPointerCancel={end}
+              onLostPointerCapture={end}
+              // a press from the keyboard (detail 0) is never the end of a drag
+              onClick={(event) => { if (event.detail === 0 || !dragged.current) onUnwrap?.(); }}
+            >
+              {peek}
+              <span className="ct-unwrap"><UnwrapMark /></span>
+            </button>
+          ) : null}
         </aside>
       ) : null}
     </>

@@ -1,6 +1,8 @@
 # 010-visual-command-integration — Technical Plan
 
-Revision 3, 2026-12-12, **awaiting the Product Owner's approval**. It is a targeted refinement after Sandbox: it aligns the approved revision 2 with the Sandbox case the Product Owner approved on 2026-12-12 as the visual and behavioral reference ([02b-sandbox-notes.md](./02b-sandbox-notes.md), "Final approval"). Section 0 lists what changed and why. Every decision of revision 2 that is not named there stands unchanged.
+Revision 4, 2026-12-12, **approved by the Product Owner on 2026-12-12** (final). It applies the Product Owner's final decisions on revision 3: all eight outstanding decisions (UD-1 to UD-8) are resolved by the Product Owner, and four technical review findings are corrected (section 0.1). Every decision of revisions 2 and 3 that section 0.1 does not name stands unchanged.
+
+Revision 3, 2026-12-12, was a targeted refinement after Sandbox: it aligns the approved revision 2 with the Sandbox case the Product Owner approved on 2026-12-12 as the visual and behavioral reference ([02b-sandbox-notes.md](./02b-sandbox-notes.md), "Final approval"). Section 0 lists what changed and why. Every decision of revision 2 that is not named there stands unchanged.
 
 Revision 2, 2026-12-12, was **approved by the Product Owner on 2026-12-12**, conditional on RA-1, which passed the same day (section 7.4).
 - **Approved:** the Product Owner approved PD-1 (alternative D, with the specification amendments, now spec revision 3) and PD-2 to PD-8.
@@ -11,7 +13,7 @@ Revision 2, 2026-12-12, was **approved by the Product Owner on 2026-12-12**, con
   - normal and forced ends are distinguished, and running agents are never terminated (2.3).
 - **RA-1:** authorized, and run before implementation (section 7.4).
 
-- **Input:** the approved [01-spec.md](./01-spec.md) (revision 3: 28 FR, 29 AC, 12 BR, 7 NFR, 27 EC; OQ-1 to OQ-8 and PD-1 decided). Revision 3 of this plan proposes a specification correction (section 2.9), which is not applied until the Product Owner approves it.
+- **Input:** the approved [01-spec.md](./01-spec.md) revision 4 (31 FR, 32 AC, 12 BR, 7 NFR, 34 EC; OQ-1 to OQ-16 decided; section 2.9).
 - **Sources read:**
   - the Story hub;
   - `DEVELOPMENT_METHODOLOGY.md` (record contracts, Story stages);
@@ -22,11 +24,39 @@ Revision 2, 2026-12-12, was **approved by the Product Owner on 2026-12-12**, con
   - the code named below. This was targeted reading, and nothing was changed.
 - **Not used:** no model was called, and the roadmap was not read (BR-10).
 
-**Mode:** revision 3 is a **refinement after Sandbox** (the Plan–Sandbox loop of the methodology's Stage 3). Revision 2 was a revision of an unapproved plan; section 2.1 keeps the FR-017 alternatives as the record of that decision.
+**Mode:** revisions 3 and 4 are a **refinement after Sandbox** (the Plan–Sandbox loop of the methodology's Stage 3). Revision 2 was a revision of an unapproved plan; section 2.1 keeps the FR-017 alternatives as the record of that decision.
 
 **Revision 3 also read:** the approved Sandbox case's code (`apps/sandbox/src/experiments/v2/010-visual-command-integration/`, with the shared `05-architecture-gallery/constructionBoard.tsx` and `04-two-cities/slimCloud/`), the Stage 1 to 6 and record-contract sections of `DEVELOPMENT_METHODOLOGY.md`, the entry gates of the installed stage Skills (`rdd-specify`, `rdd-plan`, `rdd-sandbox`, `rdd-tasks`, `rdd-implement`, `rdd-reconcile`), `AGENTS.md` §6, and Studio's entries' list (`CityWorld.tsx`, `studio.css`) and terminal restoration (`technical/studio.md`).
 
-## 0. Revision 3: what the approved Sandbox changes
+**Revision 4 also read:** the case's timing code (`paperTiming.ts`, `useCommandFlight.tsx`, `commandComposer.tsx`, `StoryActionsBoard.tsx`, `storyActionsBoard.css`), its planet and ground (`planetCorner.ts`, `rootedTrees.ts`, the case's `index.tsx`), the slim cloud (`04-two-cities/slimCloud/`), Studio's `WorldLayout.tsx`, `terminal/TerminalCloud.tsx`, `CityWorld.tsx`, the foundation's `geometry.ts`, `scene/useNavigation.ts` and `look/sky.ts`, Agents' `detection.ts`, the terminal test harness (`apps/studio/test/terminal-harness.ts`), and the Stage 5 implementation-iteration rules of `DEVELOPMENT_METHODOLOGY.md`.
+
+## 0. Revisions 3 and 4: the approved Sandbox and the Product Owner's decisions
+
+### 0.1 Revision 4: the Product Owner's final decisions and the review corrections
+
+**All eight outstanding decisions are resolved by the Product Owner (2026-12-12).** The consolidated Sandbox case remains the approved visual and behavioral reference.
+
+| # | Product Owner's decision | Effect on this plan |
+|---|---|---|
+| UD-1 | Keep `AGENTS.md`, the Development Methodology and the record contracts unchanged, **and** keep the board's disabled Run buttons. Availability is graphical interface guidance, not methodological enforcement: Studio is a graphical interface that makes the methodology easier to learn; the board's actions are contextual shortcuts that compose and send prompts through the existing terminal; disabling one never prohibits the command; Studio never executes the methodology, advances stages or approves artifacts. No server-side methodology enforcement layer and no methodology-based dispatch refusal; the approved technical validation, security checks and fresh target validation stay; manual terminal use stays unrestricted. Neither option A nor B of revision 3. | Step 5a and the `no-longer-offered` refusal class are **removed** (2.3, 2.7.6, 4). The rules live in the page only (`page/commands/guided.ts`), imported by no server module (2.7.5). Section 2.7.7 records the decision. |
+| UD-2 | Specify `Awaiting Approval`: withheld in the board. | Matrix as recommended (2.7.2). |
+| UD-3 | Tasks after implementation began, outside a recognizable round: available, with the Product Owner's direction needed. | As recommended. |
+| UD-4 | Implement after `Completed`: available where the methodology permits. | As recommended. |
+| UD-5 | A reconciled Story: all six withheld. | As recommended (rule 4). |
+| UD-6 | Sandbox after `Skipped`: available. | As recommended. |
+| UD-7 | Adopt the approved **slim terminal cloud** in production, for every terminal cloud, keeping its terminal behavior. No further visual discussion. | New 2.10.1; replaces revision 3's "frame unchanged" (2.6). |
+| UD-8 | Adopt the approved **planet placement** (bottom-left), orientation, visible arc, **grass-covered ground** and **rooted trees** from the actual Sandbox configuration; targeted amendments to the visual foundation are authorized and belong to this Story. | New 2.10.2; removed from "not carried" (sandbox notes). |
+
+**Review corrections.**
+
+| # | Finding | Correction |
+|---|---|---|
+| T-1 | **Animation timings.** Revision 3 and the notes' final table give the send movement as **910 ms**. The case's code (`paperTiming.ts`, `sendSchedule`) gives **1,260 ms**: form out 60, folds 120 + 130 + 120 + 130 with three 50 ms gaps, a 50 ms pause on the airplane, and the 500 ms flight. The 350 ms "Sending…" pause is a separate mock wait (`commandComposer.tsx`) that this total never included; 910 came from subtracting it a second time. Every other length matches the code: open 586 (`max(540, 0.4 × 540 + 370)`, the form fading in over its last 60 ms), cancel 380 (200 + 0 + 180), cloud 550, board 620 to unfold and 465 to fold (three quarters), each scaled by the share of the way left; the lamp breathes over 6 s; hover lifts the board 3 px. | 2.8, FR-030, NFR-4, VC-16 and the sandbox notes corrected to the code, which is authoritative. |
+| T-2 | **Dispatch outcome uncertainty.** Revision 3's SC-004 expected "no process exists" after a connection loss, and its send state machine treated a lost connection like a refusal. The server continues a dispatch whatever the page's connection does, so a lost connection or missing answer is an **unknown outcome**, not a failure. SC-004's "disconnect the network" also could not drop a loopback channel. | A third outcome, `unknown`, in the Send state machine (2.5, 2.8): the text and choices are kept, no movement plays, nothing is resent, and the started terminal, if any, is found through the existing terminal listing and restoration (`SessionItem.started`) and the conversation's state. No new message, request matching or execution mechanism (2.3, VC-06, VC-14, SC-004). |
+| T-3 | **Fixture-agent isolation.** The real `claude` is installed on the Product Owner's machine (`~/.local/bin`). Revision 3's SC-005 step 3 ("relaunch Studio without the fixture") would let detection find it, and SC-003 step 5 typed `claude` in a Studio terminal, whose login shell can restore the user's own path. The existing harness puts a tripwire `claude` first on the shells' `PATH`, which detection would also find. | An explicit agent search-path seam for `server/commands.ts` in tests, composed only of the test's temporary directories; guards; scenario preconditions that prove what `claude` resolves to; fixtures run by absolute path (7.2, VC-18, SC-001 to SC-005). |
+| T-4 | **Guided availability consistency.** Revision 3 judged inconsistent rows command by command, so hand-edited or contradictory rows (SC-003's Story 006: Plan `Not Started`, Tasks `Completed`) still withheld commands. | Rows **not in a recognizable order** (a combination no methodology path produces, defined in 2.7.1) withhold nothing, like unreadable rows. Checked against the Stage 3 loop and the Stage 5 iteration so that no legitimate iterative state is misread (2.7.2, 2.7.3, VC-15). |
+
+### 0.2 Revision 3: what the approved Sandbox changes
 
 **What is approved.** The Product Owner approved the consolidated Sandbox case as the visual and behavioral reference for production, kept their latest refinements, and asked for no further visual exploration. The approved experience is recorded in [02b-sandbox-notes.md](./02b-sandbox-notes.md), "Final approval". This revision changes only what that experience requires.
 
@@ -35,19 +65,19 @@ Revision 2, 2026-12-12, was **approved by the Product Owner on 2026-12-12**, con
 | # | Revision 2 planned | The approved case | Revision 3 |
 |---|---|---|---|
 | D-1 | The console's six command controls in the focused-entry chip and the entries' list, with "on the object" left to Sandbox (2.5, FR-006) | A **Story Actions Board** of its own in every Story level, which expands to the six stages and a Run each. The console has **no command panel** and opens the hub document | 2.5, 2.6; spec correction of FR-006 |
-| D-2 | Every command stays equally available; guidance only (FR-004, BR-12, "no workflow enforcement" out of scope) | **Methodology-guided availability:** some commands are withheld in the board, others need the Product Owner's direction; the terminal is unaffected | 2.7 (the matrix); spec correction of FR-004, FR-028, BR-1, BR-12 and the scope line; new FR-029; **UD-1 (constitution)** |
+| D-2 | Every command stays equally available; guidance only (FR-004, BR-12, "no workflow enforcement" out of scope) | **Methodology-guided availability:** some commands are withheld in the board, others need the Product Owner's direction; the terminal is unaffected | 2.7 (the matrix, graphical guidance only, UD-1); spec revision 4: FR-004, FR-028, BR-1, BR-12, the scope line, new FR-029 |
 | D-3 | FR-004 suggests Sandbox **and** Tasks when Sandbox is `Not Started`, and nothing while rows are out of order | Sandbox alone ("run it, or tell it to skip"), because `/rdd-tasks` stops until Sandbox is `Completed` or `Skipped`; during a return from Implement, the round under way | 2.7.3; FR-004 |
 | D-4 | The composer is "a floating window in the existing window language" | The **Paper Flight** composer: a letter on a floating sheet, not a window (no title bar, not moved or resized) | 2.5; FR-010, FR-024 |
 | D-5 | No movement planned beyond the existing cloud growing from its placeholder | Open, Cancel and Send movements with fixed lengths; the board folds before the composer opens; after Send the cloud comes out of where the airplane vanished | 2.8; new FR-030; FR-019 |
 | D-6 | The four controls' words in the chip | Paper's "To / Re / At" header, "Your text", "Where it runs", "Exact command sent" | 5 |
 | D-7 | The entries' list holds the action objects | The case shows a visible list as a mock tool; production keeps Studio's list **visually hidden except for the focused entry** (already so, Story `v2/009`), and adds the board's entry to it | 2.5; FR-023 |
 | D-8 | The unbuilt workshop's drawing to be chosen | Variant A, the **ghost shed** | 2.6 |
-| D-9 | The terminal cloud unchanged | The case's arrival uses the **slim cloud frame** | **UD-7** |
-| D-10 | — | The planet in the bottom-left corner, grass all over | Not this Story's scope (**UD-8**) |
+| D-9 | The terminal cloud unchanged | The case's arrival uses the **slim cloud frame** | Adopted for every terminal cloud (**UD-7**, 2.10.1) |
+| D-10 | — | The planet in the bottom-left corner, grass all over, trees rooted | Adopted in this Story (**UD-8**, 2.10.2) |
 
-**What stays as approved in revision 2:** Agents' declarations (2.2, PD-2), the dependency `studio → agents` (PD-3), the registry's program sessions, the conversation book, atomic reservation and the dispatch steps (2.3), the shared shape module (2.4, PD-6), the protocol except one added refusal class (4), the preview per text revision composed on the server (PD-4), the placement words (PD-5), the bounds (PD-7), RA-1 and its limitations (7.4), the disclosures, and the out-of-scope list except the line on enforcement. No backend, adapter, terminal infrastructure or protocol redesign is made, and nothing that the approved case needs requires one.
+**What stays as approved in revision 2:** Agents' declarations (2.2, PD-2), the dependency `studio → agents` (PD-3), the registry's program sessions, the conversation book, atomic reservation and the dispatch steps (2.3), the shared shape module (2.4, PD-6), the protocol unchanged (4; revision 3's added class is withdrawn under UD-1), the preview per text revision composed on the server (PD-4), the placement words (PD-5), the bounds (PD-7), RA-1 and its limitations (7.4), the disclosures, and the out-of-scope list except the line on enforcement. No backend, adapter, terminal infrastructure or protocol redesign is made, and nothing that the approved case needs requires one.
 
-**The approved experience adds no new technical risk to the dispatch:** the server, the adapter and the terminals behave exactly as revision 2 planned. What grows is the page: a board, a paper composer with its movements, one shared pure rule module, and one re-check at dispatch (section 12).
+**The approved experience adds no new technical risk to the dispatch:** the server, the adapter and the terminals behave exactly as revision 2 planned (revision 4 withdraws revision 3's one re-check). What grows is the page and the foundation: a board, a paper composer with its movements, one pure rule module in the page, the slim terminal cloud, and the planet's corner placement with its ground (section 12).
 
 ## 1. Summary and classification
 
@@ -68,13 +98,13 @@ The Story adds **one composer and one dispatch** on top of what exists. It is bu
    - The **Story Actions Board** in every Story level, with its guided availability and suggestion (FR-004, FR-006, FR-029).
    - The three creation placeholders and the real workshops' action, placed by `ongoing.ts` (FR-005, FR-007 to FR-009).
    - The terminal's arrival and focus (FR-019).
-4. **The foundation:** two new drawings, the **unbuilt repair workshop** (FR-007, the ghost shed) and the **Story Actions Board** (compact and expanding), settled in Sandbox.
-5. **One shared pure rule module** (`shared/commands/guided.ts`) holding the availability matrix and the suggestion (2.7), imported by the page and by `server/commands.ts`, which re-checks a Story command at dispatch.
+4. **The foundation:** two new drawings, the **unbuilt repair workshop** (FR-007, the ghost shed) and the **Story Actions Board** (compact and expanding), settled in Sandbox; and two targeted amendments (FR-031, 2.10): the **slim terminal cloud** with its optional `from` box (UD-7), and the **planet's bottom-left placement with the grass-covered ground and rooted trees** (UD-8).
+5. **One pure rule module in the page** (`page/commands/guided.ts`) holding the board's availability matrix and the suggestion (2.7). It is graphical guidance only: no server module imports it, and no dispatch is refused on it (UD-1).
 
 **Surface classification (Test Pyramid Gate):** a **User-Facing Feature / Multi-Step Flow**.
 - **Automated layers:**
   - typecheck;
-  - unit tests (Agents, the server's availability and validation, the page's composer and guidance logic, the city mapping);
+  - unit tests (Agents, the server's availability and validation, the page's composer, flight and guidance logic, the city mapping, the corner placement and the slim cloud's geometry);
   - component tests (the foundation's static markup and contrast);
   - integration tests (a real Studio instance and channel, with **fixture agent executables**);
   - guards;
@@ -183,7 +213,6 @@ Full findings: [research-fr-017-session-delivery.md](./research-fr-017-session-d
   3. The target is still observed (2.4).
   4. For a continuation, **reserve** the conversation atomically, which requires an ended state.
   5. For a stories-level target, **re-read the records from disk now** with Core's `readProjectRecords({ root })`, and require that this version is recorded `In Development`. The records delivery's cached reading is never used for this decision, and an unreadable status refuses.
-  5a. For a `story` target (a board's command), re-read the records from disk now in the same way, and recompute the guided matrix; a command **Withheld** now is refused as `no-longer-offered` (2.7.6; revision 3).
   6. The command is available (recomputed now).
   7. The text rules (FR-012) hold.
   8. The choices are declared.
@@ -195,6 +224,8 @@ Full findings: [research-fr-017-session-delivery.md](./research-fr-017-session-d
   - Every refusal starts nothing and releases any reservation, and is answered with a reason class.
   - Racing dispatches go through the registry's serialized creation, so the limit holds.
   - The full re-read costs one record reading per Ghost-Building dispatch, and is included in VC-13's measurement.
+  - **No guidance step (revision 4, UD-1).** No step reads the board's rules or refuses a Story command because the board would not offer it. Steps 1 to 11 are the technical validation, security checks and fresh target validation approved in revision 2, unchanged.
+  - **The connection does not decide the outcome (revision 4, T-2).** Once a dispatch has been received, `server/commands.ts` runs its steps to their end whatever happens to the dispatching connection (it does not tie them to that connection's lifetime), and sends `dispatch-result` only if that connection is still open. Aborting on a closed connection would not make the outcome knowable to the page either, because the connection can close at any moment, including after the start. A started session is then in the registry like any other: it is listed to every page in `terminals` with its `started` command, restored through the existing attach, snapshot and stream of Story `v2/004`, and, for a continuation, its conversation reads `running` in `commands`. Nothing is added to the server for this.
 
 ### 2.4 Targets: one pure shape module (PD-6)
 
@@ -218,7 +249,14 @@ The server checks the path shape, then `lstat` (a directory, not a link) inside 
     - **Display.** The composer shows only the answer for the **current** revision. Send stays disabled while the newest answer belongs to an older revision, or while none has arrived.
     - **Dispatch.** It carries the text, which the server composes again by the same function, so the text sent equals the preview shown.
     - **No copy in the page:** a guard asserts that `page/` contains no command-prompt composition.
-  - **The Send state machine (revision 3):** `editing` → `sending` (on Send: Send and Cancel disabled, the button reads "Sending…", nothing else sends) → `started` (the send movement, 2.8), or back to `editing` with the reason on `refused`, or to `editing` with "the outcome is not known" on a lost connection (EC-9; never resent).
+  - **The Send state machine (revisions 3 and 4):** `editing` → `sending` (on Send: Send and Cancel disabled, the button reads "Sending…", nothing else sends), then exactly one of:
+    - `started` (Studio's answer): the send movement (2.8);
+    - `refused` (Studio's answer, a **confirmed** outcome): back to `editing`, with the reason, the text and the choices;
+    - `unknown` (the connection closed after the message left and before an answer; revision 4, T-2): back to `editing` with the text and the choices and the words "The connection was lost after Send: whether the terminal started is not known. If it started, it is listed among the terminals once Studio reconnects. Check there before sending again." No movement plays, nothing is resent, and the outcome is never shown as a failure or a success. Send becomes possible again only through the ordinary rules (connected, and the current revision's preview answered), by the user's own deliberate press.
+
+    **Disconnected before Send** is different and confirmed: the page sends nothing, Send is disabled while the channel is down, and the reason line says "not connected: nothing was sent".
+
+    **No client timeout** turns silence into an outcome: while the channel is open, the page waits for the answer, which the server always sends within its bounded steps (detection's 5 s limit and the registry's serialized creation; VC-04, VC-13). Only the channel's own existing silence detection (Story `v2/003`'s heartbeat) can end the wait, and then the outcome is `unknown`.
 - **`PaperComposer.tsx`, `PaperFrame.tsx`, `paper.ts`, `paperTiming.ts` (D-4, PD-10):** the **Paper Flight** composer as approved ([02b-sandbox-notes.md](./02b-sandbox-notes.md), "Final approval"), ported from the case without its Sandbox tooling.
   - **The sheet:** a letter with a "To" line (the integration's display name from `commands`, never a word of the page's own), "Re" (the command) and "At" (the target path, when there is one), ruled writing lines and a turned corner.
   - **Fields, in order:** "Your text" (a labelled multi-line field; Enter inserts a line break; "Enter adds a line; only Send sends."), "Where it runs" (the destination radio group of FR-013; the model and effort selects for a new session only, each with "the agent's default"; the conversations with their state words), "Exact command sent" (the preview, hidden characters made visible, "…composing" until the current revision's answer), a refusal line, Cancel and Send.
@@ -227,7 +265,7 @@ The server checks the path shape, then `lstat` (a directory, not a link) inside 
   - **`paper.ts`** is pure geometry (the dart's four folds, the unfolding quarters, the crumple, the placement in space and the shading). **`PaperFrame.tsx`** draws the moment the flight gives it and holds no form state. **`paperTiming.ts`** holds the approved lengths as constants: no sliders, replay or "slow" mode.
   - **Memory:** text and choices live in page memory only (FR-026).
 - **`flight.ts` (`useCommandFlight`), the one flight controller (2.8):** every entry point opens the composer through it, and only it plays the board's hand-over, the paper's movements and the terminal's arrival.
-- **The guidance** moves out of the page into the shared pure module `shared/commands/guided.ts` (2.7), which the board and the server both import.
+- **The guidance** is the pure module `page/commands/guided.ts` (2.7), imported by the board only (revision 4, UD-1).
 - **Not carried:** the Kite composer and the three window layouts of iteration 1 (the Product Owner's latest choice is Paper Flight; earlier variants are not reverted to).
 
 **Objects, the board and the console (`ongoing.ts`, `city.ts`, `CityWorld.tsx`).**
@@ -244,6 +282,7 @@ The server checks the path shape, then `lstat` (a directory, not a link) inside 
 **Dispatch and focus.**
 - `connection.ts` routes `commands`, `preview-result` and `dispatch-result`.
 - On `started`, the flight controller plays the send movement. At its end the new cloud emerges and the terminal controller focuses its xterm, **only in the page whose `request` id matches** (FR-019, FR-027). Every other page shows the new terminal as any new terminal.
+- After an `unknown` outcome, a terminal the dispatch did start reaches the page through the reconnection's ordinary `terminals` listing and restoration (Story `v2/004`), appears as any new terminal (grown from the placeholder, no movement, no focus move), and carries "Started with /rdd-…" on its cloud; for a continuation, `commands` lists the conversation as `running`. The page does not try to match it to the draft (the protocol carries no such link, and none is added).
 
 ### 2.6 The foundation
 
@@ -253,19 +292,28 @@ The server checks the path shape, then `lstat` (a directory, not a link) inside 
   - the expanding geometry as a **pure function of one progress value** (rise and turn level, widen, then open downward and upward with fading creases; the words fade out by 22 %, the content fades in over the last 18 %);
   - the stage marks and their palette (`StateMark`, `lookOf`), moved from the Sandbox's `constructionBoard.tsx` into the foundation;
   - light and dark; the lamp's slow breathing is CSS and stops under reduced motion.
-- **The terminal cloud's arrival (PD-13):** the foundation's `Cloud` (and Studio's `TerminalCloud`) gain an optional **`from` box**: a cloud given one grows out of that small box instead of the placeholder. Without it, every existing caller behaves as before. The cloud's frame itself is unchanged unless the Product Owner decides otherwise (UD-7).
-- **Unchanged:** all additions are optional, and every existing caller (the Sandbox included) behaves as before.
+- **The terminal cloud's arrival (PD-13, revised by UD-7):** the slim terminal cloud (2.10.1) takes an optional **`from` box**, as the approved case's `SlimTerminalCloud` does: a cloud given one grows out of that small box instead of the placeholder. Without it, a cloud grows from the placeholder as today.
+- **The slim terminal cloud and the planet's corner placement, ground and rooted trees** are targeted amendments to the foundation (2.10).
+- **Unchanged otherwise:** the new drawings are additions, and every other existing caller (the Sandbox included) behaves as before.
 - **Guard:** the hose and unapproved-object guard is extended to the new files.
 
-### 2.7 Methodology-guided availability (new; FR-029, FR-004 revised)
+### 2.7 Methodology-guided availability (FR-029, FR-004 revised; graphical guidance only)
 
-#### 2.7.1 Sources and principle
+#### 2.7.1 Sources, principle and what it is
 
-- **Sources, and nothing else:** the methodology's Stages 1 to 6 (including Stage 3's Plan–Sandbox loop and Stage 5's implementation iteration), the record contracts C1 (Story stages) and C2 (version status), and the entry gates of the **installed stage Skills**. Every withholding below cites a precondition that the command's own Skill states it checks, and on which it stops.
-- **The principle:** a command is **withheld** only when the six rows, read validly, show **unambiguously** that its Skill's stated precondition is unmet. Where the records cannot decide (an authorization the records do not show, a row that cannot be read), the command stays offered, with words. **A completed stage is not by itself a reason to withhold**: Plan, Sandbox, Tasks and Implement may each legitimately be revisited.
+- **What it is (UD-1, decided).** The board is a visual navigation aid that makes the methodology easier to understand and use. Its Run buttons are contextual shortcuts that compose a prompt and send it to the agent through the existing terminal. Presenting a shortcut as unavailable is **graphical interface guidance, not methodological enforcement**: it never prohibits the command, which the user can always run in a terminal, by hand, at any time. Studio never executes the methodology, advances its stages, approves artifacts or replaces the installed Skills' authority. `AGENTS.md`, the Development Methodology and the record contracts are unchanged.
+- **Sources, and nothing else:** the methodology's Stages 1 to 6 (including Stage 3's Plan–Sandbox loop and Stage 5's implementation iteration), the record contracts C1 (Story stages) and C2 (version status), and the entry gates of the **installed stage Skills**. Every unavailability below cites a precondition that the command's own Skill states it checks, and on which it stops.
+- **The principle:** a shortcut is **withheld** only when the six rows, read validly and in a recognizable order, show **unambiguously** that its Skill's stated precondition is unmet. Where the records cannot decide (an authorization the records do not show, a row that cannot be read, rows that contradict every methodology path), the shortcut stays offered, with words. **A completed stage is not by itself a reason to withhold**: Plan, Sandbox, Tasks and Implement may each legitimately be revisited.
 - **Inputs:** the six C1 rows and the version's C2 status, read as Studio already reads them, and whether the command's Skill is installed (FR-002). Nothing else: not `03-tasks.md`, the notes or any approval sentence.
-- **Scope:** the guided interface only (the board, and the server's re-check of a board's dispatch, 2.7.6). The terminal, `rdd agent`, the agent's session and the methodology are never restricted. The installed Skill still decides, in the agent's session, whether it proceeds.
+- **Scope:** the board only. No server module imports the rules, and no dispatch is refused on them (2.7.6). The terminal, `rdd agent`, the agent's session and the methodology are never restricted. The installed Skill still decides, in the agent's session, whether it proceeds.
 - **Version:** the rules apply only where the record contract applies, that is, for the project's methodology version that has the C1 contract (`2.2.0`). Otherwise the rows read "unsupported", and nothing is withheld.
+- **Rows not in a recognizable order (revision 4, T-4).** The rows contradict every methodology path when any of these holds:
+  - (a) any of Plan to Reconcile is beyond `Not Started` (Sandbox `Skipped` included) while Specify is not `Completed`: every later stage begins only after the specification's approval, and corrections never reopen Specify (`rdd-plan`, `rdd-sandbox`: "never invoke `/rdd-specify`");
+  - (b) any of Sandbox to Reconcile is beyond `Not Started` while Plan is `Not Started`: Plan never returns to `Not Started` (only Sandbox does, for revalidation);
+  - (c) Implement or Reconcile is beyond `Not Started` while Tasks is `Not Started`: implementation begins only from approved tasks, and Tasks never returns to `Not Started`;
+  - (d) Reconcile is beyond `Not Started` while Plan, Tasks or Implement is not `Completed`, or Sandbox is not `Completed` or `Skipped`: Reconcile starts only with no iteration open.
+
+  **Checked against the legitimate iterative states**, none of which matches: the Plan–Sandbox loop before implementation (Plan back to `In Progress` or `Awaiting Approval` with Sandbox in any state, as this Story's own hub was); Sandbox returned to `Not Started` for revalidation with Tasks already `Completed`; an implementation iteration (Sandbox and Implement `In Progress`, Tasks `Completed`; then Sandbox `Completed`; then Tasks revised, `In Progress` or `Awaiting Approval`); a Plan return inside an iteration (Plan `In Progress` with Sandbox and Implement `In Progress`). Each is judged by the matrix below.
 
 #### 2.7.2 The matrix
 
@@ -280,8 +328,8 @@ Three outcomes:
 |---|---|---|---|
 | 1 | The command's Skill is not installed | Withheld: "not installed in this project" (that command only) | FR-002 |
 | 2 | The version is recorded `Released` | Withheld: "v1 is recorded Released" | Every stage Skill: "If the version is `Released`, stop and ask the Product Owner" |
-| 3 | Any of the six rows cannot be read (missing, invalid, ambiguous, unsupported) | Offered: "the Story's stages cannot be read" | Record contracts: "No command … depends on a record being recognized, readable or valid"; FR-028 |
-| 4 | Reconcile is recorded `Completed` (a closed Story) | **UD-5** (recommended: Withheld, "Story completed") | Record contracts: a Story is closed only by its `6. Reconcile` row; no stage defines re-entry after closure |
+| 3 | Any of the six rows cannot be read (missing, invalid, ambiguous, unsupported), **or the rows are not in a recognizable order** (2.7.1) | Offered: "the Story's stages cannot be read" or "the Story's stages are not in a recognizable order: no guidance" | Record contracts: "No command … depends on a record being recognized, readable or valid"; FR-028; the Product Owner's consistency direction (T-4) |
+| 4 | Reconcile is recorded `Completed` (a closed Story) | Withheld: "Story completed" (**UD-5, decided**) | Record contracts: a Story is closed only by its `6. Reconcile` row; no stage defines re-entry after closure |
 | 5 | Otherwise | the per-command table below | |
 
 A version status other than `Released` (`In Development`, another word, unreadable) withholds nothing by itself. When it is not `In Development`, the note says so, and nothing is suggested.
@@ -290,11 +338,11 @@ A version status other than `Released` (`In Development`, another word, unreadab
 
 | Command | Offered | Needs your direction | Withheld | Skill gate cited |
 |---|---|---|---|---|
-| `/rdd-specify --story` | S is NS or IP | — | S is AA: "awaits your approval, in its conversation" (**UD-2**); S is C: "approved: corrections go through Plan" | `rdd-specify`: "Accept only Stories whose Specify stage is `Not Started` or `In Progress`"; `rdd-plan` and `rdd-sandbox`: refinement "must never invoke `/rdd-specify`" |
+| `/rdd-specify --story` | S is NS or IP | — | S is AA: "awaits your approval, in its conversation" (**UD-2, decided**); S is C: "approved: corrections go through Plan" | `rdd-specify`: "Accept only Stories whose Specify stage is `Not Started` or `In Progress`"; `rdd-plan` and `rdd-sandbox`: refinement "must never invoke `/rdd-specify`" |
 | `/rdd-plan` | S is C and not begun, whatever P is (a first plan, a revision before approval, a refinement after Sandbox) | S is C and begun: "implementation has begun" | S is not C: "needs an approved specification" | `rdd-plan`: "Require explicit PO approval of the specification"; "If implementation has already started, stop and obtain PO direction" |
-| `/rdd-sandbox` | P is C and not begun, whatever X is (X `Skipped`: **UD-6**); P is C, begun, and X is IP or AA (the round under way) | P is C, begun, and X is neither IP nor AA: "a return from Implement needs your authorization" | P is not C: "needs an approved plan" | `rdd-sandbox`: "Require explicit PO approval of the current specification and plan. If implementation has already started, proceed only under an implementation iteration that the PO has explicitly authorized" |
-| `/rdd-tasks` | P is C, X done, not begun, whatever T is; P is C, X done, begun, and T is IP or AA (the round under way) | P is C, X done, begun, and T is NS or C: "only within an authorized return whose Sandbox is completed" (**UD-3**) | P is not C: "needs an approved plan"; X not done: "needs Sandbox completed or skipped" | `rdd-tasks`: "Require explicit PO approval of the current specification and plan, and Sandbox `Completed` or explicitly `Skipped`"; "If implementation has begun, change the breakdown only under an implementation iteration … whose Sandbox is `Completed`" |
-| `/rdd-implement` | P is C, X done and T is C, whatever I is (I C: **UD-4**) | — | P is not C: "needs an approved plan"; X not done: "Sandbox is not finished" (this is also the paused Implement of an open return); T is not C: "needs approved tasks" | `rdd-implement`: "Require current approved Specification, Plan and Tasks, and Sandbox `Completed` or explicitly `Skipped`"; "During an implementation iteration, the iteration's Sandbox must be `Completed` and its revised Tasks approved" |
+| `/rdd-sandbox` | P is C and not begun, whatever X is (X `Skipped`: **UD-6, decided**); P is C, begun, and X is IP or AA (the round under way) | P is C, begun, and X is neither IP nor AA: "a return from Implement needs your authorization" | P is not C: "needs an approved plan" | `rdd-sandbox`: "Require explicit PO approval of the current specification and plan. If implementation has already started, proceed only under an implementation iteration that the PO has explicitly authorized" |
+| `/rdd-tasks` | P is C, X done, not begun, whatever T is; P is C, X done, begun, and T is IP or AA (the round under way) | P is C, X done, begun, and T is NS or C: "only within an authorized return whose Sandbox is completed" (**UD-3, decided**) | P is not C: "needs an approved plan"; X not done: "needs Sandbox completed or skipped" | `rdd-tasks`: "Require explicit PO approval of the current specification and plan, and Sandbox `Completed` or explicitly `Skipped`"; "If implementation has begun, change the breakdown only under an implementation iteration … whose Sandbox is `Completed`" |
+| `/rdd-implement` | P is C, X done and T is C, whatever I is (I C: **UD-4, decided**) | — | P is not C: "needs an approved plan"; X not done: "Sandbox is not finished" (this is also the paused Implement of an open return); T is not C: "needs approved tasks" | `rdd-implement`: "Require current approved Specification, Plan and Tasks, and Sandbox `Completed` or explicitly `Skipped`"; "During an implementation iteration, the iteration's Sandbox must be `Completed` and its revised Tasks approved" |
 | `/rdd-reconcile` | P, T and I are C, and X is done (R is NS, IP or AA) | — | I is not C: "needs Implement completed"; X or T not done: "a return is still open" | `rdd-reconcile`: "Require … Sandbox `Completed` or explicitly `Skipped`, and Implement `Completed`, with no implementation iteration open" |
 
 **What this covers, from the Product Owner's list:**
@@ -303,106 +351,118 @@ A version status other than `Released` (`In Development`, another word, unreadab
 - **Approval gates:** a stage awaiting approval never makes the next command offered: the next Skill's gate needs `Completed`. The approval itself is given in the agent's conversation, never by Studio.
 - **Returning from Sandbox to Plan:** Plan stays offered before implementation, whatever Sandbox's state.
 - **Repeated Sandbox, Tasks and Implement:** before implementation, Sandbox and Tasks stay offered when completed. After it has begun, a return needs the Product Owner's authorization (Needs your direction), and the round under way is offered.
-- **Revisited completed stages:** Plan, Sandbox, Tasks and Implement stay offered or need direction when completed. Only Specify, once approved, is withheld, because the Skills route corrections through Plan.
-- **Unreadable, missing, malformed, ambiguous rows:** nothing is withheld (rule 3).
-- **Inconsistent rows** (hand-edited, out of order): each command is still judged by the rows its own Skill checks, and the reason names the row. The suggestion is neutral (2.7.3).
+- **Revisited completed stages:** Plan, Sandbox, Tasks and Implement stay offered or need direction when completed. Only Specify, once approved, is withheld, because the Skills route corrections through Plan; and every shortcut of a reconciled Story (UD-5).
+- **Missing, unreadable, malformed, ambiguous, contradictory or insufficient records:** nothing is withheld (rule 3), and the words say why no guidance applies. Where the rows are valid but cannot show an authorization (a return), the shortcut needs direction instead of being withheld (UD-3).
 - **Completed Stories:** rule 4 (UD-5). **Released versions:** rule 2.
 
 #### 2.7.3 The suggestion (FR-004, revised)
 
 The first that applies decides:
-1. **No suggestion, with words,** for Story 000, a version not recorded `In Development`, or any row that cannot be read (as revision 2).
+1. **No suggestion, with words,** for Story 000, a version not recorded `In Development`, any row that cannot be read, or rows not in a recognizable order (2.7.1).
 2. **A stage in progress:** if any row is IP, each IP stage whose command is **Offered** is suggested ("Suggested: continue Tasks"). If none is offered, no suggestion, with words. During a return this suggests the round under way, which the case showed; it reads only rows recorded IP and infers no current or paused stage (the record contracts forbid that inference).
 3. **Awaiting approval:** if any row is AA, no suggestion; the words say which stage awaits the Product Owner's approval, given in the agent's conversation.
 4. **All done:** every row C or `Skipped`: no suggestion, "Story completed".
-5. **Out of order** (a later stage beyond NS while an earlier one is not done): no suggestion, with words (as revision 2).
-6. **Otherwise** the first stage that is NS: its command, if Offered. **Sandbox NS suggests Sandbox alone**, "Suggested: Sandbox (run it, or tell it to skip)" (D-3); Tasks is not offered there.
+5. **Otherwise** the first stage that is NS: its command, if Offered. **Sandbox NS suggests Sandbox alone**, "Suggested: Sandbox (run it, or tell it to skip)" (D-3); Tasks is not offered there.
+
+Revision 3's separate "out of order" rule is replaced by rule 1's single definition (2.7.1), so a Sandbox returned to `Not Started` with Tasks `Completed` now suggests Sandbox instead of nothing.
 
 A suggestion never names a model, an effort or a destination, and never withholds, reorders or delays anything by itself.
 
-#### 2.7.4 Where the matrix differs from the case's prototype rules
+#### 2.7.4 Where the matrix differs from the case's prototype rules (decided)
 
-The approved case drew its availability from `storyActionRules.ts`, a prototype. Deriving the matrix strictly from the Skills' stated gates differs from it in five places. Each is a decision for the Product Owner, with a recommendation (section 10):
+The approved case drew its availability from `storyActionRules.ts`, a prototype. The Product Owner decided the five differences as recommended (2026-12-12):
 
-| | State | The case | Derived here | Why |
-|---|---|---|---|---|
-| UD-2 | Specify `Awaiting Approval` | Specify offered | **Withheld** ("awaits your approval, in its conversation") | `rdd-specify` accepts only `Not Started` or `In Progress` |
-| UD-3 | Implementation begun, Sandbox done, Tasks NS or C (for example, a return whose Sandbox has just completed) | Tasks withheld | **Needs your direction** | The records cannot show whether a return is authorized and its Sandbox completed; withholding would block a legitimate step (the notes' own finding) |
-| UD-4 | Implement `Completed`, not reconciled | Implement withheld ("no unchecked slice is left") | **Offered** | A completed stage is not unavailable; `rdd-implement` re-entered with every slice checked verifies, reports and stops. Task progress (C5) is not an input |
-| UD-5 | Reconcile `Completed` | Plan, Sandbox and Reconcile "rule not settled" (enabled with a warning); the others withheld | **Recommended: all withheld**, "Story completed" | No stage defines re-entry into a closed Story; Stories are permanent history, and a correction is a Bug Fix or a new Story |
-| UD-6 | Sandbox `Skipped`, before implementation | Sandbox enabled with "rule not settled: running it after a recorded skip" | **Offered**, with the recorded state | No Skill forbids it; `rdd-sandbox` needs only an approved plan before implementation |
+| | State | The case | Production (decided) |
+|---|---|---|---|
+| UD-2 | Specify `Awaiting Approval` | Specify offered | **Withheld** ("awaits your approval, in its conversation") |
+| UD-3 | Implementation begun, Sandbox done, Tasks NS or C | Tasks withheld | **Needs your direction** |
+| UD-4 | Implement `Completed`, not reconciled | Implement withheld | **Offered** |
+| UD-5 | Reconcile `Completed` | a mixture, some "rule not settled" | **All six withheld**, "Story completed" |
+| UD-6 | Sandbox `Skipped`, before implementation | enabled with "rule not settled" | **Offered**, with the recorded state |
 
-Everything else in the case's availability is the same as the matrix: Specify closed once approved, the Plan and Sandbox gates, "needs you" once implementation began, Tasks needing Sandbox done, Implement needing approved tasks and paused during a return, Reconcile needing Implement completed, Released versions, missing Skills and unreadable rows.
+Revision 4 adds one difference the case did not show: rows not in a recognizable order withhold nothing (T-4). Everything else in the case's availability is the same as the matrix.
 
-#### 2.7.5 One pure module, no copy
+#### 2.7.5 One pure module, in the page
 
-`shared/commands/guided.ts` holds the matrix and the suggestion as pure functions of the six row values, the version status and the installed set. It is imported by the page (the board) and by `server/commands.ts` (the re-check), and by nothing in `server/terminal/`. A guard asserts there is no second copy. Each rule carries the Skill gate it cites in a comment, so a methodology change is traceable to the line to revise.
+`page/commands/guided.ts` holds the matrix and the suggestion as pure functions of the six row values, the version status and the installed set. It is imported by the board only. A guard asserts there is one copy, and that no module under `server/` imports it or holds a rule of it (UD-1). Each rule carries the Skill gate it cites in a comment, so a methodology change is traceable to the line to revise.
 
-#### 2.7.6 The re-check at dispatch
+#### 2.7.6 No re-check at dispatch (UD-1, decided)
 
-For a dispatch from the board (a `story` target), `server/commands.ts` adds a step after step 5 of 2.3:
-- **5a.** Re-read that Story's six rows and its version's status from disk with a fresh `readProjectRecords({ root })`, as step 5 does for a stories-level target, and recompute the matrix with `guided.ts`.
-  - **Withheld** now: refuse with the new class `no-longer-offered` and the matrix's reason words. The composer keeps the text and choices.
-  - **Offered, Needs your direction, or rows unreadable now:** proceed.
+Revision 3's step 5a and its refusal class `no-longer-offered` are withdrawn. A dispatch from the board passes through exactly the technical validation of 2.3 (availability by FR-002, the target still observed, the text, the choices, the adapter, the agent's detection, the registry), and is never refused because the board would not offer its command now. If the records change after a composer opened, the board's rows follow the new reading, the open composer is not affected, and the installed Skill decides in the agent's session (EC-28).
 
-The fresh reading is never replaced by the page's or the delivery's cached one. It applies to the board's six commands only; the placeholders are governed by FR-005 and FR-002 as before.
+#### 2.7.7 The constitution and the record layer (UD-1, decided)
 
-#### 2.7.7 The constitution and the record layer (UD-1, a decision for the Product Owner)
+Revision 3 reported a tension between the board's withholding and `AGENTS.md` §6 ("Application code must not duplicate or independently enforce methodological reasoning or workflow governance") and the record contracts ("A derived fact is information, never a decision"). The Product Owner **rejected the interpretation** that contextual availability of graphical controls is independent enforcement of the methodology. The intended relationship:
+- the RDD Methodology defines the process and its rules;
+- the CLI provides tooling for working with it;
+- Studio provides a graphical interface that makes it easier to understand, navigate and use, deliberately lowering the learning curve.
 
-The approved behavior meets two standing rules that this plan must report rather than settle:
-- **`AGENTS.md` §6, Methodology authority:** "Application code must not duplicate or independently enforce methodological reasoning or workflow governance."
-- **The record contracts:** "No command, approval, navigation or access to a file depends on a record being recognized, readable or valid", and "A derived fact is information, never a decision."
-
-The matrix reproduces the stage Skills' entry gates in Studio, and withholds controls on facts derived from records. It never affects the terminal or the Skills, and unreadable records withhold nothing, but it is still the methodological reasoning the constitution reserves. Two ways forward:
-- **A. Clarify the constitution (Product Owner only).** For example, add to §6's Methodology authority: "Studio's guided interface may withhold its own controls where a project's validly recorded state shows that the installed command's own stated precondition is unmet, using a rule set tied to the project's methodology version. This never restricts the terminal or direct agent use, and the installed methodology remains authoritative." The plan is written for A.
-- **B. Keep the constitution as it is.** The board shows the matrix as information only: a withheld row is dimmed, its Run stays enabled, and its reason reads "the Skill will stop: needs an approved plan". The server's `no-longer-offered` refusal is dropped. This keeps every other part of the approved experience, but not its disabled Run buttons.
-
-The difference in work between A and B is small (2.7.6 and the Run's disabled state). Tasks cannot start before this is decided.
+So `AGENTS.md`, the Development Methodology and the record contracts are **not changed**; the disabled Run buttons stay; no server-side methodology enforcement layer exists; no dispatch is refused because a shortcut is unavailable; the approved technical dispatch validation, security checks and fresh target validation stay; manual terminal use stays entirely unrestricted. Options A and B of revision 3 are both withdrawn.
 
 ### 2.8 Movements, sequencing and asynchronous results (new; FR-030)
 
-- **One flight controller** (`useCommandFlight`) for every entry point. Its states: no composer; `opening`; `open`; `closing` (back to no composer); `sending` (waiting for `dispatch-result`); then, on `started`, `folding-and-flying` and `arriving`, or, on `refused` or a lost connection, back to `open`.
-- **The approved lengths** are constants: open 586 ms, cancel 380 ms, send 910 ms after the server's answer, the cloud's arrival 550 ms; the board unfolds in 620 ms and folds in 465 ms. Under reduced motion each ends in one step.
+- **One flight controller** (`useCommandFlight`) for every entry point. Its states: no composer; `opening`; `open`; `closing` (back to no composer); `sending` (waiting for `dispatch-result`); then, on `started`, `folding-and-flying` and `arriving`, or, on `refused` or an `unknown` outcome, back to `open`.
+- **The approved lengths** (verified against the case's code in revision 4, T-1; `paperTiming.ts`'s `PAPER_TIMING` is copied as constants, without its sliders):
+
+  | Movement | Parts (ms) | Length |
+  |---|---|---|
+  | Board unfolds | one progress value, scaled by the share of the way left | 620 ms |
+  | Board folds | three quarters of the unfolding, scaled the same way | 465 ms |
+  | Composer opens | the sheet flies in 540; it unfolds for 370 from 40 % of the flight (216); the form fades in over the last 60 | 586 ms |
+  | Cancel or Escape | crumple 200, pause on the ball 0, throw away 180 | 380 ms |
+  | Send, after `started` | form out 60; folds 120, 130, 120, 130 with 50 between them; pause on the airplane 50; flight 500 | **1,260 ms** |
+  | The cloud appears | out of the airplane's vanishing point (`vanishingPoint` of the case), growing into its place | 550 ms |
+  | The board's lamp | breathing, alternate | 6 s |
+
+  The case's 350 ms pause on "Sending…" (`sendPause`) was the mock's stand-in for the server's answer; production replaces it with the real wait, and it is not part of any length above. The case's four-times "slow" mode and replay are tooling and are not carried. Under reduced motion each movement ends in one step.
 - **Sequencing:**
   - Run on the board first folds it; the composer starts opening only when the folding has ended, out of the board.
   - While the board is moving or a composer is out, the board does not expand, and another entry point does not open a second composer: its activation moves focus to the composer that is out. A second Run while the board folds does nothing.
   - Navigating to another level keeps an open composer with its target, and folds an expanded board.
 - **Send, one at a time:** one dispatch per activation (revision 2). In `sending`, Send and Cancel are disabled and the button reads "Sending…". **No movement starts before the answer.**
   - **Refused:** the sheet stays unfolded, with the text, the choices and the reason. No airplane, cloud or terminal appears.
-  - **Lost connection:** the same, with "the outcome is not known" (EC-9); nothing is resent.
+  - **Unknown outcome** (the connection closed after the dispatch left, before an answer; T-2): the sheet stays unfolded with the text and choices and the unknown-outcome words (2.5). No airplane or cloud movement plays; nothing is resent. A terminal the server did start appears later through the ordinary listing, as any new terminal, without moving focus (EC-9).
   - **Started:** the four folds, the airplane's flight, then the cloud emerges from where the airplane vanished (the foundation's `from` box, PD-13). Focus moves into the terminal at the end.
 - **Output is never lost.** The server starts the session at dispatch, whatever the page does. The dispatching page attaches the new session at `started`, through the existing attach, snapshot and stream of Story `v2/004` (scrollback 1,000 lines, snapshot at most 4 MiB). So whatever the agent prints during the movement is in the terminal when the cloud appears, once and in order. Only the cloud's drawing waits for the movement.
 - **Animations are presentation only.** The process, the conversation book and the messages never wait for an animation, and an animation waits for nothing but `dispatch-result`. Hiding or closing the page, reduced motion, or a resize during a movement ends it at its end state; the terminal runs regardless. A movement is never replayed for a session already shown.
 - **Cancellation:** Cancel or Escape crumples the sheet (or ends at once under reduced motion), and focus returns to the opener: the entry's list item, or the drawing that was pressed. Both are disabled in `sending`. The board folds on an outside press (which activates nothing beneath), on Escape and when focus leaves it; focus returns to its entry.
 
-### 2.9 Specification correction proposed (revision 4; needs the Product Owner's approval; identifiers preserved)
+### 2.9 Specification correction (revision 4; applied under the Product Owner's decisions; identifiers preserved)
 
-`01-spec.md` is **not changed** by this plan. On the Product Owner's approval, these corrections are applied as revision 4, as revision 3's were:
+Revision 3 of this plan proposed the correction; revision 4 adjusts it to the Product Owner's decisions and applies it to [01-spec.md](./01-spec.md) as **specification revision 4**, approved by the Product Owner with this plan on 2026-12-12. Compared with the proposal of revision 3:
+- **UD-1:** the scope's "Workflow enforcement of any kind" stays out of scope, with a clarification that the board's availability is graphical guidance, not enforcement (no "enforcement inside the guided interface" wording). FR-018 states that no dispatch is refused because a shortcut is unavailable, and the proposed refusal cause "no longer offered" is dropped.
+- **UD-2 to UD-6** are part of FR-029, and recorded as OQ-10 to OQ-14.
+- **UD-7 and UD-8** are a new FR-031 with AC-032, and BR-9 records the amendment of Story `v2/007`.
+- **T-1 to T-4** are in FR-030 (the corrected lengths), FR-018 and EC-9 (the unknown outcome), NFR-6 and AC-029 (fixture isolation), and FR-029 (rows not in a recognizable order withhold nothing).
 
-- **Scope, out of scope, "Workflow enforcement of any kind…":** becomes "Workflow enforcement outside the guided interface: Studio never restricts the terminal, `rdd agent` or the agent's session. Within the Story Actions Board, only FR-029's withholding applies." In scope gains the Story Actions Board, the Paper Flight composer and its movements.
-- **FR-004:** the derivation becomes 2.7.3's; the "Not enforcement" paragraph becomes "The suggestion itself never withholds, reorders or delays a command; availability in the board is FR-029's." The presentation sentence names the board's "suggested" tag and highlight. AC-004's table changes "Plan `Completed`, Sandbox `Not Started`" to `rdd-sandbox` alone, and gains "a return under way" (the IP round) and "Story completed".
-- **FR-006:** the Story Actions Board replaces the console's command controls. The board stands in every recognized Story's level between the console and the specification, expands to the six stages in lifecycle order with their recorded states and a Run each, and folds back. The console keeps opening the hub document and showing its lamps. AC-006 follows.
-- **FR-010:** the composer is presented as the Paper Flight sheet ("To", "Re", "At"); its contents are unchanged. AC-010 follows.
-- **FR-018:** a new refusal cause: "a Story command is no longer offered by FR-029 on a fresh reading". AC-018 follows.
-- **FR-019:** in the dispatching page the cloud appears **after the send movement, out of where the airplane vanished**; other pages show it as any new cloud. AC-019 follows.
-- **FR-023:** the board is reached through the entries' list, which stays visually hidden except for the focused entry; the expanded board is a labelled dialog of native buttons named with command, state, suggestion and reason; an outside press, Escape and leaving it fold it without activating anything beneath. AC-023 follows.
-- **FR-024:** the four controls become the three creation placeholders, the real workshop's action and the Story Actions Board; the composer is the Paper Flight sheet; the approved movements are listed; the review before implementation is recorded as done in Sandbox. AC-024's static renders cover the board (compact and expanding) and the sheet's states.
-- **FR-028:** keeps "never depend on any record being readable", and adds: "FR-029 withholds only on rows read validly; rows that cannot be read withhold nothing."
-- **BR-1:** Studio's methodology facts gain "the guided rule set of FR-029, tied to the record contract's methodology version". Neither the suggestion, the placement nor the guided withholding is an eligibility decision for the terminal or the agent.
-- **BR-12:** becomes "Guidance never restricts beyond the board. The suggestion never makes a command harder to reach. The only withholding is FR-029's, in the board, each with its reason in words. The terminal, the agent and the methodology are never restricted."
-- **New FR-029 (methodology-guided availability):** the matrix of 2.7.2, its principle and sources (2.7.1), and the re-check at dispatch (2.7.6), as requirements. **New AC-030** covers it.
-- **New FR-030 (movements, sequencing and asynchronous results):** 2.8, as requirements. **New AC-031** covers it.
-- **NFR-4:** the bound from Send to the terminal's appearance is the server's measured time (VC-13) plus the fixed movements (910 ms and 550 ms), stated separately.
-- **NFR-5:** the board's movements and lamp are included.
-- **New edge cases:**
-  - EC-28: the records change while the board is expanded. Its rows follow the new reading; a Run already chosen is re-checked at dispatch.
-  - EC-29: the page is hidden during the flight. The movement ends at its end state; the terminal and its output are intact.
-  - EC-30: a dispatch from the board is refused. The sheet stays unfolded with the reason; the board stays compact.
-  - EC-31: a return whose Sandbox has just completed, before its Tasks start. Tasks reads "needs your direction" (UD-3).
-  - EC-32: a second press on the veil while the board folds does nothing more.
-- **Open questions:** UD-1 to UD-6, once decided, are recorded as OQ-9 to OQ-14.
+**Changed:** the revision line; the overview's table and paragraph; goal 5; in scope; out of scope (enforcement, the Fundamental city); US-2, US-9; FR-004, FR-006, FR-010, FR-011, FR-018, FR-019, FR-023, FR-024, FR-028; BR-1, BR-9, BR-12; NFR-4, NFR-5, NFR-6; the affected data; AC-004, AC-006, AC-010, AC-011, AC-012 (wording only), AC-018, AC-019, AC-023, AC-024, AC-027, AC-029; EC-9, EC-13, EC-14, EC-23 (EC-14 wording only); the dependencies (Sandbox completed, Story `v2/007`).
 
-The coverage check after the correction: 30 FR and 31 AC, every FR covered (FR-029 by AC-030, FR-030 by AC-031).
+**Added:** FR-029 (graphical availability in the board), FR-030 (movements, sequencing and asynchronous results), FR-031 (visual foundation refinements); AC-030, AC-031, AC-032; EC-28 to EC-34; OQ-9 to OQ-16 (the decisions).
+
+**Coverage after the correction:** 31 FR and 32 AC; every FR is covered (FR-029 by AC-030, FR-030 by AC-031, FR-031 by AC-032).
+
+### 2.10 Visual foundation refinements (new in revision 4; FR-031; UD-7, UD-8)
+
+The Product Owner authorized these targeted amendments to Story `v2/007`'s approved foundation. Each is **ported from the approved Sandbox code**, not reconstructed; where production does something the case does not show, the rule below says how the case's own technique is carried, and implementation stops and reports if that cannot reproduce the case's composition.
+
+#### 2.10.1 The slim terminal cloud (UD-7)
+
+- **Source:** `apps/sandbox/src/experiments/04-two-cities/slimCloud/` (`slimCloudShape.ts`, `SlimTerminalCloud.tsx`), the cloud the approved case's terminal arrives in.
+- **The shape** moves into the foundation as `world/chrome/cloud/slimCloudShape.ts`, exported through `world/index.ts`, with its values unchanged: the band 13 px on top, 8 px at the sides, 6 px underneath (`DEFAULT_BAND`), the 24 px core corner (`CORNER`), the 24 px header strip for the close control (`HEADER`), seeded uneven lobes (seed 23), the foundation's `OUTLINE_POINTS` count starting at the top middle and running clockwise, so the foundation's placeholder blends into it point by point, and `slimTextBox` for the terminal's text area.
+- **Studio's `terminal/TerminalCloud.tsx`** draws the slim frame for **every** terminal's open cloud, ported from `SlimTerminalCloud.tsx`, and keeps every production behavior that the Sandbox component does not carry: `initial` (`open` for a terminal already running when the channel first listed it, so restoration does not replay the growth), `masked`, the `watermark`, the stacking `z` and raise, the 30 px cascade, the move by the body and the resize from the rim within `approved.windows.cloudLimits`, the close control and its confirmation in the body, `FOCUS_ESCAPE_HELP` and the focus escape, and the fades. The emulator is fitted to `slimTextBox`, so columns and rows follow the new inside.
+- **The `from` box** (PD-13) is the Sandbox component's optional `from` prop: the dispatched terminal's cloud grows out of the airplane's vanishing point. Every other cloud grows from the placeholder.
+- **Unchanged:** the placeholder cloud (the foundation's `Cloud`, phase `idle`) and its caption; the document window; the terminal registry, protocol and controller.
+- **Existing tests:** assertions of the old open cloud's geometry are updated to the slim frame as an approved behavior change (recorded per test at implementation), never deleted or weakened; the behavioral terminal-cloud tests stay as they are.
+
+#### 2.10.2 The planet's placement, ground and trees (UD-8)
+
+- **Source:** the approved case's `planetCorner.ts`, `rootedTrees.ts` and its scene context (`surface: 1`).
+- **The placement** becomes a foundation function (`world/layout/corner.ts`), with the case's constants unchanged: `DISTANCE = 1140` px from the screen's bottom-left corner, `TURN = −13.6°` (the direction from the centre into the screen, a little above level), the planet's radius unchanged (`approved.layout.radius`), `edge = radius − DISTANCE`, the centre `(−DISTANCE·cos TURN, height − DISTANCE·sin TURN)`, and the level's middle at the middle of the visible arc (between where the arc leaves the left side and the bottom). Objects and gaps are laid out on the foundation's left-standing planet in a frame tall enough to lose nothing, and **carried** round the planet's centre by `TURN` into the corner (positions, tips and angles), exactly as the case does.
+- **Carried for what the case does not show.** The case draws one still level. In production the same rigid carry is applied to everything the navigation computes in the left-standing frame: the carousel's scrolling along the arc, the planetary turn between levels (`useNavigation`'s frame), the live changes' poses, the open country (`OpenCountry`), the back signs and hit-testing. The visible-track bounds (`trackOf`, culling) are computed for the visible corner arc. The sky's celestial bodies use the corner planet wherever `skyAt` uses the planet (its limb). **If carrying any of these cannot reproduce the case's composition without a new design choice, implementation stops and reports to the Product Owner** (no visual exploration in this plan).
+- **The ground:** `surface: 1` (grass all over) in every scene Studio draws.
+- **The trees:** the case's rooting rule (`rootedTrees.ts`) moves into `look/pastel/environment.tsx` itself: each gap spot is sunk into the grass by as far as its depth could carry a tree outward (`EXTRUDE` at 30°, `GROUND_DEPTH` 44 px, scaled, plus a 6 px margin), times `surface`, so with `surface: 1` every tree stands on the ground and with `surface: 0` nothing changes. This is the correction that keeps trees from hanging in the air.
+- **Where it applies:** the whole world, both cities, every level and the open country, because there is one planet; the Fundamental city changes only by this (spec, out of scope).
+- **Not carried:** the placement experiment's other positions (`08-planet-placement`), the case's "Ground" menu and its `surface: 0` comparison.
 
 ## 3. Database and persistence
 
@@ -465,7 +525,7 @@ The answer is computed by the recorded adapter's `commandPrompt` and `refuseProm
 | { type: "dispatch-result", request, outcome: "refused", reason: <class> }
 ```
 
-The reason classes map to the words of FR-018. They never contain a path, a stack or the text. Revision 3 adds one class, `no-longer-offered`, which carries the matrix's reason words for that command ("needs an approved plan"), never a path (2.7.6; dropped under UD-1 B). No message, key or route is added.
+The reason classes map to the words of FR-018. They never contain a path, a stack or the text. Revision 3's proposed class `no-longer-offered` is withdrawn (UD-1): the classes are revision 2's. No message, key or route is added, including for the unknown outcome (T-2), which the page derives from its own connection state.
 
 ## 5. User interface
 
@@ -473,6 +533,8 @@ The reason classes map to the words of FR-018. They never contain a path, a stac
 - **The action names:** "New Story: action, starts /rdd-specify"; "New Version: action, starts /rdd-register-version"; "Report a defect: action, starts /rdd-fix".
 - **The board** (revision 3): its entry "Story actions for 003-export-reports" (with "; Plan suggested" when something is suggested); in the expanded board, per row, the stage, its recorded state in words, "suggested", and the reason line ("Needs you: implementation has begun", "Needs an approved plan", "Not installed in this project"); each Run named "Run Plan: starts /rdd-plan", with "; suggested: …", "; needs your direction: …" or "; unavailable: …"; the foot note ("Suggested: Plan", "Specify is awaiting your approval", "Story completed", or why nothing is suggested).
 - **The sheet** (revision 3): "To" the agent's display name, "Re" the command, "At" the target; "Your text", "Enter adds a line; only Send sends.", "Where it runs", "Exact command sent", "…composing", "Sending…", Cancel and Send.
+- **The outcome words** (revision 4): "not connected: nothing was sent" (before Send); "The connection was lost after Send: whether the terminal started is not known. If it started, it is listed among the terminals once Studio reconnects. Check there before sending again." (unknown).
+- **The board's "no guidance" words** (revision 4): "the Story's stages cannot be read" and "the Story's stages are not in a recognizable order: no guidance".
 - **The started sentence:** "Started Claude Code with /rdd-plan in Terminal 5 (model requested: Opus, effort requested: high)", or "Continued Terminal 3's conversation in Terminal 6 with /rdd-tasks".
 - **The refusals:** per FR-018. A running conversation reads "end it first", and a reserved one "already being continued". An ended conversation reads "ended by itself" (with any exit code) or "ended forcibly (closed while running): its last turn may be incomplete".
 - **The placement words** of FR-005: in the caption, beside Ongoing's existing caption sentences (PD-5).
@@ -485,10 +547,10 @@ The reason classes map to the words of FR-018. They never contain a path, a stac
 
 - **Local-first and version-control independence:** no network, account or Git. A guard asserts this (AC-028).
 - **Methodology authority:**
-  - Studio holds only the fixed control-to-command set, the record contract's stage order for guidance, FR-005's placement and, from revision 3, the guided rule set of 2.7, each rule citing the Skill gate it mirrors.
+  - Studio holds only the fixed control-to-command set, the record contract's stage order for guidance, FR-005's placement and the board's presentation rules of 2.7, each rule citing the Skill gate it mirrors.
   - It parses no Skill.
-  - The agent and the methodology decide eligibility; the guided rules restrict only the board, never the terminal or the agent (BR-1, BR-12 as proposed).
-  - **Reported conflict:** the guided withholding meets `AGENTS.md` §6 and the record layer's "a derived fact is information, never a decision". It is not settled by this plan (2.7.7, UD-1).
+  - The agent and the methodology decide eligibility. The board's availability is graphical interface guidance about its own shortcuts: no dispatch is refused on it, no server module holds it, and the terminal and the agent are never restricted (BR-1, BR-12).
+  - **Decided (UD-1):** the Product Owner rejected the reading of contextual graphical availability as independent enforcement; `AGENTS.md` §6, the Development Methodology and the record contracts are unchanged (2.7.7).
 - **Filesystem truth:** the outcome comes only from observation and records (FR-021, FR-022). The book's state comes from Studio's own terminal sessions, never from output.
 - **Agent independence:**
   - It uses the recorded integration and its existing login.
@@ -521,6 +583,7 @@ The reason classes map to the words of FR-018. They never contain a path, a stac
 - **Disclosures** (`rdd studio --help`, the package statement, the `studio-terminal` disclosure) are updated to say that Studio starts the project's recorded agent when the user sends a command. They state that its prompt, model, effort and conversation identity are visible to process listings. Under D they add the concurrent-resume caveat.
 - **Distribution:** the expected inventory and graph assertions are updated **after verifying the actual inventory at implementation**, as the Story `v2/009` plan's PD-9 lesson requires. No counts are taken from Fundamental.
 - **Records:** no record, registry or tracker of the project is written by Studio.
+- **The visual foundation:** FR-031 amends Story `v2/007`'s foundation (terminal cloud frame, planet placement, ground, tree rooting); Reconcile records it in Fundamental (section 11).
 - **Issues:** none are registered. `Q-006`, `Q-007`, `Q-013`, `Q-017` and `RB-002` are only cited. Under PD-1 E, one Issue would be registered for the deferred FR-017.
 
 ## 7. Verification
@@ -534,17 +597,20 @@ The reason classes map to the words of FR-018. They never contain a path, a stac
 | **VC-03** | Unit (registry and session, with fake `spawn`) | A program session spawns the executable directly with its arguments, cwd the root, and the environment of `v2/004` AC-004. A changed root identity is refused. The agent's exit ends the session with its exit information. Closing a running agent session needs confirmation. The limit and racing creations hold at 16. A shell session is unchanged. |
 | **VC-04** | Integration (real instance, raw channel clients) | `dispatch` and `preview` validation. **Status re-read:** a dispatch from a stories level whose version hub was edited on disk to `Released` (or to an unreadable row) **after** the last delivered `records` message is refused, proving the decision used a fresh reading. Also: each malformed, oversize or extra-key message, unknown command, wrong target kind, foreign or traversing path, undeclared choice, free model string, unknown or foreign conversation, and missing capability is refused under the existing connection discipline, and starts nothing. Every FR-018 refusal cause returns its class, with no process, terminal or file left. |
 | **VC-05** | Integration (fixture agent) | The book lists only conversations this instance started; a shell terminal or a hand-run fixture is never listed. **State:** a fixture exiting with code 0 or 1 reads `ended-normally`; one killed by a signal, or closed by a confirmed close while running, reads `ended-forcibly`. **Continuing:** a `running` conversation is refused with its reason, nothing is started, and **no signal is sent to it** (spy on the session's `end`). An ended one (each kind) starts exactly one new session, with `--resume <the same UUID>` and the composed prompt. **Concurrency:** 2, 5 and 20 concurrent continuations of one conversation, from one and from two connections, start exactly one; the rest are refused as "already being continued". **Release:** a continuation refused after reservation (agent not found by seam, limit, adapter refusal) releases it, and a later one succeeds. A restarted instance has an empty book. |
-| **VC-06** | Unit (page, pure `composer.ts`) | The preview tracks revisions: an answer for an older revision is not shown, and Send is disabled until the current revision's answer arrives. The server's `preview-result` equals `commandPrompt` for that text (integration). Text bound, control characters, lone surrogates and blank-text rules. The pre-fill per command, including `--story <path>`. The preview marks direction and invisible characters, and the text sent is unchanged. Only Send dispatches: no other event (Enter, Escape, Cancel, close, choice changes, navigation, reload, disconnect, hidden, **an outside press**) produces a dispatch. A double Send gives one dispatch. **The Send state machine (revision 3):** `sending` disables Send and Cancel; `refused` and a lost connection return to `editing` with the text, the choices and the reason ("the outcome is not known" for the latter), and nothing is resent. There is never a fallback between destinations. |
-| **VC-07** | Unit (pure `shared/commands/guided.ts`: the suggestion) | AC-004's table **as revised** (2.7.3): Sandbox `Not Started` suggests Sandbox alone; a round under way suggests its IP stage when offered; awaiting approval, all done, out of order, unreadable, not `In Development` and Story 000 suggest nothing, each with its words. There is never a model, effort or destination in a suggestion, and a suggestion never changes an outcome of the matrix. |
+| **VC-06** | Unit (page, pure `composer.ts`) | The preview tracks revisions: an answer for an older revision is not shown, and Send is disabled until the current revision's answer arrives. The server's `preview-result` equals `commandPrompt` for that text (integration). Text bound, control characters, lone surrogates and blank-text rules. The pre-fill per command, including `--story <path>`. The preview marks direction and invisible characters, and the text sent is unchanged. Only Send dispatches: no other event (Enter, Escape, Cancel, close, choice changes, navigation, reload, disconnect, hidden, **an outside press**) produces a dispatch. A double Send gives one dispatch. **The Send state machine (revisions 3 and 4):** `sending` disables Send and Cancel; `refused` returns to `editing` with the text, the choices and the reason; a connection closed after the message left returns to `editing` as **`unknown`**, with the text, the choices and the unknown-outcome words, **never** a refusal or failure word, and sends nothing more by itself; a page disconnected before Send sends nothing and says "not connected: nothing was sent". No client timer produces an outcome. There is never a fallback between destinations. |
+| **VC-07** | Unit (pure `page/commands/guided.ts`: the suggestion) | AC-004's table **as revised** (2.7.3): Sandbox `Not Started` suggests Sandbox alone; a round under way suggests its IP stage when offered; awaiting approval, all done, rows not in a recognizable order, unreadable, not `In Development` and Story 000 suggest nothing, each with its words; Sandbox returned to `Not Started` with Tasks `Completed` suggests Sandbox. There is never a model, effort or destination in a suggestion, and a suggestion never changes an outcome of the matrix. |
 | **VC-08** | Unit (city mapping on model fixtures) | Ghost Building present only when the version is recorded `In Development`, and absent with its words for `Released`, another word, unrecorded, unreadable, not contracted, no contract or not read. Launchpad at the root only. Unbuilt workshop at the root plus the action on real workshops, and no real workshop without `fixes/`. **Every recognized Story level has exactly one board slot, between the console and the specification, and Story 000 none; the slot is not an entry, not enterable, and outside volumes, counts and breadcrumbs. The console has no command controls and still opens the hub document. The entries' list holds the action entries and one "Story actions" entry after the console.** Actions are named as actions, are not enterable, and are outside volumes, counts and breadcrumbs. With records unavailable, the commands offered are identical and the ghost and suggestion are neutral. |
 | **VC-09** | Component (foundation static markup) | Static render of `unbuiltWorkshop` (ghost shed) and of **`storyActionsBoard` compact and at progress 0.25, 0.5, 0.82 and 1**, and of the **paper sheet's states** (folded small, unfolded, mid-crumple, each of the four folds, the airplane), in light and dark, every season and each state. Action drawings are identical before and after a dispatch. Contrast assertions cover new text and controls, the board's rows and Run states included. The hose and unapproved-object guard covers the new files. |
 | **VC-10** | Integration (real instance, fixture agents) | `dispatch-result` words. Fixtures printing "Done", "Success", "Error" or nothing, exiting 0 or 1, or staying running change nothing but the existing ended state. A fixture that writes a Story folder and hub, a stage edit, a version folder with an `In Development` hub, or `fixes/` produces the corresponding observation and records messages without a reload. Between dispatch and writing, no message differs. |
-| **VC-11** | Guards | `server/commands.ts` never calls a session's or the registry's ending operations. The page holds no command-prompt composition. `server/terminal/` and the page do not import `@rdd-toolkit/agents`. No code reads terminal output to produce a word or state. The terminal code names no program. Studio's source holds no model or effort word. No command or stage maps to a choice. No Git, roadmap, release control, launch animation or methodology channel. A sentinel text and choices dispatched in tests appear in no project file, Studio output or error, and no test report. Nothing is written to browser storage by `page/commands/`. |
+| **VC-11** | Guards | `server/commands.ts` never calls a session's or the registry's ending operations. No module under `server/` imports `page/commands/guided.ts` or refuses a dispatch on a stage row (UD-1); `AGENTS.md`, `DEVELOPMENT_METHODOLOGY.md` and the methodology resources are unchanged by this Story's diff. The page holds no command-prompt composition. `server/terminal/` and the page do not import `@rdd-toolkit/agents`. No code reads terminal output to produce a word or state. The terminal code names no program. Studio's source holds no model or effort word. No command or stage maps to a choice. No Git, roadmap, release control, launch animation or methodology channel. A sentinel text and choices dispatched in tests appear in no project file, Studio output or error, and no test report. Nothing is written to browser storage by `page/commands/`. |
 | **VC-12** | Component (static markup) and logic | Native buttons with the stated accessible names, the suggestion and reasons included. The entries' list stays visually hidden except for the focused entry, and holds the board's entry. The expanded board is a labelled dialog; the veil takes the first outside press and activates nothing beneath; Escape and focus leaving it fold it; focus returns to its entry. The composer's labelled fields and controls. A polite live region. Focus entry and return, in logic. Reduced motion stills every new movement, the lamp's breathing included. |
-| **VC-13** | Measurement and distribution | Send to terminal-listed time with the fixture agent (target at most 1.5 s on the Product Owner's machine, reported, not guaranteed); continuation likewise. The page's size before and after. The disclosure texts asserted where the existing ones are. The distribution inventory updated after verification. |
-| **VC-15** | Unit (pure `guided.ts`: the matrix) and integration (real instance) | **Unit:** every cell of 2.7.2's tables and the four whole-Story rules, each with its reason words. **Exhaustive invariants** over all 5,120 combinations of the six rows, for each version status (`In Development`, `Released`, unreadable) and with one row unreadable: unreadable rows withhold nothing; `Released` withholds all six; Specify is withheld once `Completed`; no command is withheld only because its own stage is `Completed` except Specify (and rule 4, per UD-5); Implement is withheld whenever Sandbox is not done. **Guards:** one copy of the rules, imported by the page's board and `server/commands.ts` only, never by `server/terminal/`. **Integration:** a board dispatch whose Story hub is edited on disk after the last delivered `records` (for example, Specify from `Completed` to `Awaiting Approval` under a composer for Plan) is refused as `no-longer-offered` with the reason, starts nothing and keeps nothing reserved; with the hub's rows made unreadable it proceeds. |
-| **VC-16** | Unit (page: the flight controller, with a fake clock and animator) and integration (fixture agent) | **Sequencing:** Run folds the board, and the composer starts opening only after the fold ends; no second composer opens while one is out (focus moves to it); the board does not expand while a composer is out; a second Run while folding does nothing. **No movement before the answer:** `refused` leaves the sheet unfolded, and no airplane, cloud or terminal appears; `started` plays fold, flight and arrival with the approved lengths, then focuses the terminal. **Independence:** a hidden page, reduced motion and a resize end a movement at its end state; nothing server-side waits for a movement. **Cancellation:** Cancel and Escape crumple and return focus to the opener, and are disabled while sending. **Output:** a fixture agent that prints immediately and keeps printing during the movement shows its whole output, once and in order, when the cloud appears. |
-| **VC-14** | Integration (two clients) | `dispatch-result` and `preview-result` go only to the requesting connection. Both clients see the new terminal in `terminals`, and the conversation's new state in `commands`. Two clients continuing the same ended conversation yield exactly one start. |
+| **VC-13** | Measurement and distribution | Send to terminal-listed time with the fixture agent (target at most 1.5 s on the Product Owner's machine, reported, not guaranteed); continuation likewise. The dispatching page adds the fixed 1,260 ms and 550 ms movements, reported separately (NFR-4). The page's size before and after. The disclosure texts asserted where the existing ones are. The distribution inventory updated after verification. |
+| **VC-15** | Unit (pure `page/commands/guided.ts`: the matrix) and integration (real instance) | **Unit:** every cell of 2.7.2's tables and the four whole-Story rules, each with its reason words; UD-2 to UD-6 as decided. **Exhaustive invariants** over all 5,120 combinations of the six rows, for each version status (`In Development`, `Released`, unreadable), with one row unreadable, and with each Skill missing: unreadable rows and rows not in a recognizable order withhold nothing except by FR-002 (and `Released`); `Released` withholds all six; Specify is withheld once `Completed`; no command is withheld only because its own stage is `Completed`, except Specify and rule 4; Implement is withheld whenever Sandbox is not done. **Legitimate iterative states** (2.7.1's list: the Plan–Sandbox loop, Sandbox revalidation with Tasks done, each step of an implementation iteration, a Plan return inside it) are each asserted to be in a recognizable order, with the outcome the matrix states. **Integration (UD-1):** a board dispatch whose Story hub is edited on disk after the last delivered `records` (for example, Specify from `Completed` to `Awaiting Approval` under a composer for Plan) is **started**, exactly as before the edit: no refusal, no extra word, and the fixture receives `/rdd-plan …`. **Guards:** one copy of the rules, imported by the page's board only. |
+| **VC-16** | Unit (page: the flight controller, with a fake clock and animator) and integration (fixture agent) | **Sequencing:** Run folds the board, and the composer starts opening only after the fold ends; no second composer opens while one is out (focus moves to it); the board does not expand while a composer is out; a second Run while folding does nothing. **No movement before the answer:** `refused` and `unknown` leave the sheet unfolded, and no airplane or cloud movement plays; `started` plays fold, flight and arrival, then focuses the terminal. **Lengths (T-1):** the constants equal the case's `PAPER_TIMING` and board values, and the movements last 620 / 465 / 586 / 380 / 1,260 / 550 ms on the fake clock (the board's scaled by the share of the way left). **Independence:** a hidden page, reduced motion and a resize end a movement at its end state; nothing server-side waits for a movement. **Cancellation:** Cancel and Escape crumple and return focus to the opener, and are disabled while sending. **Output:** a fixture agent that prints immediately and keeps printing during the movement shows its whole output, once and in order, when the cloud appears. |
+| **VC-14** | Integration (two clients) | `dispatch-result` and `preview-result` go only to the requesting connection. Both clients see the new terminal in `terminals`, and the conversation's new state in `commands`. Two clients continuing the same ended conversation yield exactly one start. **Unknown outcome (T-2):** a raw client sends a valid new-session dispatch, and one a continuation, and closes before the answer (also with the fixture's version query delayed, so the close lands mid-dispatch); each dispatch still completes or refuses on its own: a started one is exactly one session, which a new connection sees in `terminals` with its `started` command and restores through the existing attach and snapshot, its conversation `running` in `commands`; a refused one leaves nothing and releases its reservation; nothing is ever started twice. |
+| **VC-17** | Unit, component (static markup) and existing terminal suites | **The slim cloud (UD-7):** `slimOutline` has `OUTLINE_POINTS` points starting at the top middle, clockwise; the band, corner, header and seed are the approved values; `slimTextBox` lies inside the core; the placeholder's outline blends into it point by point; a cloud with a `from` box starts there; static renders, light and dark, opening and open; `initial: open` does not replay the growth; move, resize limits, cascade, raise, close confirmation and focus escape hold (existing suites, with geometry assertions updated for the approved frame only). **The planet (UD-8):** for 1024 × 700 and 1440 × 900, the centre is at distance 1,140 from the bottom-left corner in the direction −13.6°, the radius is unchanged, and the level's middle entry is at the middle of the visible arc; after the carry every placed object's base lies on the planet's rim and its angle is turned by −13.6°; scrolling, the turn between levels and hit-testing keep objects on the arc. **The ground:** with `surface: 1`, every tree base of every level, season and density lies on the ground (its distance from the centre at most the radius); with `surface: 0` the spots are unchanged. Static renders of Ongoing's and Fundamental's root levels, a `stories/` level and a Story level, light and dark. |
+| **VC-18** | Guards (test harness) and scenario preconditions | **Fixture isolation (T-3):** `server/commands.ts` takes its agent search path from an injected seam (default: the environment's `PATH`, as `detectAgent` does); every Story 010 test that can dispatch sets it to directories inside the test's temporary root only: a fixture `bin` holding the fixture `claude`, or an empty directory for "not found". A harness guard asserts, before and after each such test, that every directory of the seam is inside the temporary root, that `findExecutable("claude", seam)` is the fixture's path or nothing, that the executable a session spawned is inside the temporary root, and that the existing tripwire did not run. The fixture `claude` is a `/bin/sh` script that `exec`s the absolute `process.execPath`, so it needs no `PATH`. Process-level tests launch Studio by absolute paths with a `PATH` of the temporary `bin` and `/usr/bin:/bin:/usr/sbin:/sbin`, and assert that no directory of it holds a `claude` other than the one they put there. |
+
 
 ### 7.2 Commands and gates
 
@@ -557,7 +623,11 @@ The reason classes map to the words of FR-018. They never contain a path, a stac
 
 **The full `npm test`** runs only on the Product Owner's explicit authorization.
 
-**The fixture agent:** a script that answers `--version`, records its arguments **outside the project** (in the test's temporary directory), and reads lines, writing a fixture file on a fixed command word. It is added to the existing synthetic-project fixture (`apps/studio/test/fixtures/ongoing-fixture.mjs`) as a `claude` executable on a temporary `PATH`. It is run by hand only for the scenarios.
+**The fixture agent:** a script that answers `--version`, records its arguments **outside the project** (in the test's temporary directory), and reads lines, writing a fixture file on a fixed command word. It can delay its version answer by a fixture-only setting (never read by Studio), so a test or scenario can act while a dispatch is in flight. It is added to the existing synthetic-project fixture (`apps/studio/test/fixtures/ongoing-fixture.mjs`) as a `claude` executable in a fixture `bin` directory, a `/bin/sh` script that `exec`s the absolute path of Node, so it needs no `PATH` itself.
+
+**Fixture isolation (revision 4, T-3; NFR-6).** No test or scenario may discover or start a real installed agent; no real agent execution or model call is authorized. The Product Owner's machine has a real `claude` (`~/.local/bin`), and a Studio terminal's login shell may restore the user's own `PATH` from their profile.
+- **Automated:** the agent search path of `server/commands.ts` is an injected seam, set in every test to the test's temporary directories only (VC-18). The shells' `PATH` keeps the existing tripwire first, and the tripwire must not have run. The "agent not available" cases use an empty temporary directory, never the inherited `PATH` and never a system directory.
+- **By hand:** the scenarios' runbook (written at Tasks) launches Studio with Node and the CLI by absolute paths and a `PATH` of exactly `<fixture-bin>:/usr/bin:/bin:/usr/sbin:/sbin`. Its first check, in the same shell, is `command -v claude`, which must print the fixture's path (or, for the unavailable step, nothing); the scenario stops otherwise. Inside Studio's terminals, the fixture is run only by its absolute path, never as `claude`.
 
 ### 7.3 By-hand scenarios (Product Owner, synthetic project, fixture agent, no model call)
 
@@ -568,7 +638,7 @@ The reason classes map to the words of FR-018. They never contain a path, a stac
   - The methodology declares `2.2.0`.
   - Version `v2` is recorded `In Development`.
   - Story `v2/003` has Specify `Completed` and Plan `Not Started`.
-  - Studio is launched with the fixture `claude` first on `PATH`.
+  - Studio is launched by the isolation runbook (7.2): `command -v claude` under Studio's `PATH` printed the fixture's path, and nothing else named `claude` is on that `PATH`.
 - **Steps:**
   1. Go to Story 003 and press its Story Actions Board.
   2. Read the expanded board, then press Run on Plan.
@@ -577,7 +647,7 @@ The reason classes map to the words of FR-018. They never contain a path, a stac
 - **Expected Result (Pass/Fail Oracle):**
   - Step 1: the board expands; the page behind is veiled.
   - Step 2: six rows in lifecycle order with their recorded states. Plan is suggested, with "Specify is recorded Completed and Plan Not Started". Specify is withheld ("approved: corrections go through Plan"); Sandbox, Tasks, Implement and Reconcile are withheld, each with its reason. After Run, the board folds to compact first, and only then does the sheet come out of it, "Re /rdd-plan", "At knowledge/ongoing/v2/stories/003-…", the text field focused.
-  - Step 3: Enter added a line and sent nothing. After Send the button read "Sending…"; then the sheet folded into an airplane that flew away, and exactly one new cloud came out of where it vanished, in front, with focus in its terminal. The fixture shows its arguments: `--session-id <uuid> --model opus --effort high -- "/rdd-plan knowledge/ongoing/v2/stories/003-… focus on tests"`, and its first printed line is in the terminal. The words said "Started Claude Code with /rdd-plan in Terminal N (model requested: Opus, effort requested: high)".
+  - Step 3: Enter added a line and sent nothing. After Send the button read "Sending…"; then the sheet folded into an airplane that flew away, and exactly one new cloud, in the slim frame, came out of where it vanished, in front, with focus in its terminal. The fixture shows its arguments: `--session-id <uuid> --model opus --effort high -- "/rdd-plan knowledge/ongoing/v2/stories/003-… focus on tests"`, and its first printed line is in the terminal. The words said "Started Claude Code with /rdd-plan in Terminal N (model requested: Opus, effort requested: high)".
   - Step 4: the console's Plan lamp shows in progress. In the board, Plan stays suggested ("continue Plan"). Nothing else changed before the file did.
 
 #### SC-002: A new Story, then continue its conversation [Happy Path]
@@ -594,25 +664,25 @@ The reason classes map to the words of FR-018. They never contain a path, a stac
   - Step 3: the continuation is unavailable, with "still running … end it first", and Send starts nothing.
   - Step 4: one new terminal in front with focus. The fixture's arguments are `--resume <the same uuid> -- "/rdd-plan knowledge/ongoing/v2/stories/004-export-csv"`. The sentence names the continued conversation.
 
-#### SC-003: Placement, guided availability and the suggestion follow the records; the terminal is not restricted [Edge Case]
+#### SC-003: Placement, guided availability and the suggestion follow the records; nothing outside the board is restricted [Edge Case]
 - **Target Surface:** Studio, and an ordinary Studio terminal.
 - **Precondition:** the synthetic project also has:
   - `v1`, recorded `Released`, with one Story;
   - `v3`, whose hub's status row is unreadable;
   - Story `v2/005` with Specify `Awaiting Approval`;
-  - Story `v2/006` with Plan `Not Started` but Tasks `Completed`;
+  - Story `v2/006` with Plan `Not Started` but Tasks `Completed` (not a recognizable order);
   - Story `v2/007` with Specify, Plan, Sandbox and Tasks `Completed` and Implement `In Progress`.
 - **Steps:**
   1. Visit the `stories/` level of `v1`, `v2` and `v3`.
   2. Expand the boards of Stories 005, 006, 007 and the `v1` Story.
   3. On Story 007's board, Run Plan and Send with the default choices.
   4. On Story 003's board (as in SC-001), Run Plan; before Send, edit 003's hub on disk so that Specify reads `Awaiting Approval`; then Send.
-  5. In an ordinary Studio terminal, run the fixture by hand with `/rdd-tasks knowledge/ongoing/v2/stories/005-…`.
+  5. In an ordinary Studio terminal, run the fixture **by its absolute path** (never as `claude`) with `/rdd-tasks knowledge/ongoing/v2/stories/005-…`.
 - **Expected Result (Pass/Fail Oracle):**
-  - Step 1: a ghost building in `v2` only. `v1` reads "recorded Released" and `v3` reads "status cannot be read".
-  - Step 2: the rows follow plan section 2.7.2 exactly. 005: no suggestion, "Specify is awaiting your approval"; Plan withheld, "needs an approved specification". 006: no suggestion ("not in order"); Tasks and Implement withheld, "needs an approved plan". 007: Plan and Sandbox "need your direction: implementation has begun", Tasks "needs your direction", Implement offered and suggested ("continue Implement"), Reconcile withheld. `v1`: all six withheld, "v1 is recorded Released".
+  - Step 1: a ghost building in `v2` only. `v1` reads "recorded Released" and `v3` reads "status cannot be read". In every level the planet stands in the bottom-left corner on grass, as in the approved case, and no tree hangs in the air.
+  - Step 2: the rows follow plan section 2.7.2 exactly. 005: no suggestion, "Specify is awaiting your approval"; Specify withheld ("awaits your approval, in its conversation"), Plan withheld, "needs an approved specification". 006: every command offered, "the Story's stages are not in a recognizable order: no guidance", no suggestion. 007: Plan and Sandbox "need your direction: implementation has begun", Tasks "needs your direction", Implement offered and suggested ("continue Implement"), Reconcile withheld. `v1`: all six withheld, "v1 is recorded Released".
   - Step 3: the dispatch started, with no extra confirmation or warning.
-  - Step 4: refused with "no longer offered: needs an approved specification". The sheet stays unfolded with its text; no airplane, cloud or terminal appeared.
+  - Step 4: the dispatch **started**: the airplane flew, one terminal appeared, and the fixture received `/rdd-plan knowledge/ongoing/v2/stories/003-…`. No refusal or warning was shown (the agent's Skill decides). Re-expanding 003's board now shows Plan withheld, "needs an approved specification".
   - Step 5: nothing in Studio prevented or commented on it.
 
 #### SC-004: Interruption, stopping and reload [Offline]
@@ -620,12 +690,14 @@ The reason classes map to the words of FR-018. They never contain a path, a stac
 - **Precondition:** as SC-001. The composer is open with text.
 - **Steps:**
   1. Stop Studio (Ctrl+C in its terminal) with the composer open, then relaunch it and reload the page.
-  2. Open the Launchpad's composer, type "v3 from v2", disconnect the network at the operating-system level (the channel drops), and press Send.
-  3. Reconnect.
+  2. With the fixture set to delay its version answer by a few seconds, open the Launchpad's composer, type "v3 from v2" and press Send. While it reads "Sending…", suspend Studio's server process (`kill -STOP <its pid>`, from the Terminal panel) until the page says the connection is lost; then resume it (`kill -CONT <its pid>`).
+  3. Wait for the page to reconnect, and look at the terminals.
+  4. Press Send again, deliberately.
 - **Expected Result (Pass/Fail Oracle):**
   - Step 1: nothing was sent. The relaunched page has no draft and an empty continuation list. No terminal was left running.
-  - Step 2: "Sending…", then refused as disconnected (or "the outcome is not known"). The sheet stays unfolded with the text kept; no airplane, cloud or terminal appeared, and no process exists.
-  - Step 3: no resend happens. Pressing Send now starts exactly one terminal.
+  - Step 2: the sheet stays unfolded with the text and choices kept, and says the outcome is **not known** ("…whether the terminal started is not known…"). It says neither "refused" nor "failed". No airplane or cloud movement played.
+  - Step 3: either **exactly one** new terminal is listed, with "Started with /rdd-register-version", appearing as any new terminal without taking focus, or **none** (the dispatch ended in a refusal Studio could not deliver); which one is not predicted, because the server's timing during the suspension decides it. In neither case was anything sent again, and the sheet still holds the text.
+  - Step 4: exactly one more terminal starts, by the user's own press.
 
 #### SC-005: Hostile input and refusals [Guard]
 - **Target Surface:** Studio.
@@ -633,12 +705,12 @@ The reason classes map to the words of FR-018. They never contain a path, a stac
 - **Steps:**
   1. Open the Repair Workshop and press Send with an empty text.
   2. Type `$(touch pwned); y` followed by a line break and `--dangerously-skip-permissions`, then Send.
-  3. Remove the fixture from `PATH` (relaunch Studio without it) and Send any text from the Launchpad.
+  3. Relaunch Studio by the isolation runbook with a `PATH` of exactly `/usr/bin:/bin:/usr/sbin:/sbin` (no fixture), after checking that `command -v claude` under that `PATH` prints **nothing**; then Send any text from the Launchpad.
   4. Delete `.claude/skills/rdd-sandbox/SKILL.md`, and expand Story 003's board.
 - **Expected Result (Pass/Fail Oracle):**
   - Step 1: refused with "Describe … first". Nothing started.
   - Step 2: the fixture received one prompt argument equal to `/rdd-fix ` plus the exact text. No `pwned` file exists anywhere. No permission prompt was answered.
-  - Step 3: refused with "Claude Code is not available: not found on the search path", and no terminal.
+  - Step 3: refused with "Claude Code is not available: not found on the search path", and no terminal. The real agent installed on the machine was not found or started.
   - Step 4: within the period, Sandbox is withheld with "not installed in this project", and every other row is as before.
 
 #### SC-006: Keyboard, screen reader, dismissal and reduced motion through every entry point [Edge Case]
@@ -716,20 +788,21 @@ The reason classes map to the words of FR-018. They never contain a path, a stac
 | AC-015 | VC-04 |
 | AC-016 | VC-03, VC-10, SC-001 |
 | AC-017 | VC-05, SC-002, RA-1 (run, passed with limitations) |
-| AC-018 | VC-03, VC-04, VC-05, VC-15, SC-003, SC-004, SC-005 |
-| AC-019 | VC-14, VC-16, SC-001 |
+| AC-018 | VC-03, VC-04, VC-05, VC-14, VC-15, SC-003, SC-004, SC-005 |
+| AC-019 | VC-14, VC-16, VC-17, SC-001, SC-004 |
 | AC-020 | VC-10, SC-001 |
 | AC-021 | VC-10, SC-001, SC-002 |
 | AC-022 | VC-10, SC-002 |
 | AC-023 | VC-12, SC-006 |
-| AC-024 | VC-09, plus the Sandbox review (approved 2026-12-12) |
+| AC-024 | VC-09, VC-17, plus the Sandbox review (approved 2026-12-12) |
 | AC-025 | VC-11 |
 | AC-026 | VC-11, VC-13 |
-| AC-027 | VC-08, VC-02 |
+| AC-027 | VC-08, VC-02, VC-15 |
 | AC-028 | VC-01, VC-11 |
-| AC-029 | VC-13 |
-| AC-030 (proposed) | VC-15, VC-04, SC-001, SC-003, SC-005 |
-| AC-031 (proposed) | VC-16, VC-10, SC-001, SC-004, SC-006 |
+| AC-029 | VC-13, VC-18, SC-001, SC-005 |
+| AC-030 | VC-15, VC-07, VC-11, SC-001, SC-003, SC-005 |
+| AC-031 | VC-16, VC-10, SC-001, SC-004, SC-006 |
+| AC-032 | VC-17, SC-001, SC-003 |
 
 **Every FR is reached through its ACs:**
 - FR-001 to FR-012: AC-001 to AC-012.
@@ -742,35 +815,42 @@ The reason classes map to the words of FR-018. They never contain a path, a stac
 - FR-019 and FR-027: AC-019.
 - FR-020 to FR-026: AC-020 to AC-026.
 - FR-028: AC-027.
-- FR-029 and FR-030 (proposed): AC-030 and AC-031.
+- FR-029, FR-030 and FR-031: AC-030, AC-031 and AC-032.
 
 ## 8. Delivery boundaries (for `/rdd-tasks`)
 
-A suggested order of **five parent slices** (revision 2 had four); `/rdd-tasks` decides the slices. Slices 1 and 2 are unchanged from revision 2.
+A suggested order of **five parent slices** (revision 4); `/rdd-tasks` decides the slices. Slices 1 and 2 are revision 2's, with two additions to slice 2. Revision 3's separate "guided rules" slice is folded into the board's slice, because the rules no longer touch the server (UD-1), and a foundation slice takes its place.
 
 1. **Agents declarations** (FR-003, FR-014, PD-1 D's identity), with VC-01. Backend only.
 2. **Agent sessions and the dispatch on the server** (FR-002, FR-013, FR-015 to FR-018, FR-025, FR-026):
    - the registry's program sessions;
-   - `server/commands.ts`;
+   - `server/commands.ts`, with its agent search-path seam (T-3);
    - the shape module;
-   - the protocol;
+   - the protocol (revision 2's classes);
    - the `studio → agents` dependency;
-   - the disclosures and the distribution update.
+   - the disclosures and the distribution update;
+   - the fixture agent and its isolation guards.
 
-   VC-02 to VC-05, VC-10, VC-11, VC-13 and VC-14. Nothing visible changes yet.
-3. **The guided rules** (FR-004, FR-029; revision 3): `shared/commands/guided.ts` (the matrix and the suggestion) and the server's re-check at dispatch (step 5a, `no-longer-offered`). VC-07, VC-15. Pure logic and one server step; nothing visible yet. **Needs UD-1 to UD-6 decided first.**
+   VC-02 to VC-05, VC-10, VC-11, VC-13, VC-14 (the unknown outcome included) and VC-18. Nothing visible changes yet.
+3. **Visual foundation refinements** (FR-031; UD-7, UD-8; 2.10):
+   - the slim terminal cloud for every terminal, with the optional `from` box;
+   - the planet's corner placement, carried through the navigation, the live changes, the open country and the sky;
+   - the grass-covered ground and the rooting rule for trees.
+
+   VC-17, with the existing terminal-cloud and foundation suites updated only where they assert the old geometry. Visible in every level; no command yet. Placed before the composer because the composer's arrival grows out of the slim cloud's `from` box and its origin is an object placed on the corner arc.
 4. **The Paper Flight composer and the creation placeholders** (FR-001, FR-005, FR-007 to FR-012, FR-019 to FR-024, FR-030):
-   - `page/commands/` with the paper composer, its geometry and the flight controller;
+   - `page/commands/` with the paper composer, its geometry, the Send state machine (the `unknown` outcome included) and the flight controller;
    - the ghost building, launchpad, unbuilt workshop (ghost shed) and the real workshop's action;
-   - the cloud's arrival from the airplane's vanishing point (the foundation's `from` box), the started words and focus.
+   - the cloud's arrival from the airplane's vanishing point, the started words and focus.
 
    VC-06, VC-08, VC-09, VC-12, VC-16. Unlocks SC-002 (its first half), SC-004, SC-005 and SC-006 (steps 1 and 2 for the placeholders).
-5. **The Story Actions Board** (FR-004, FR-006, FR-013, FR-023, FR-028, FR-029, FR-030):
+5. **The Story Actions Board and its guidance** (FR-004, FR-006, FR-013, FR-023, FR-028, FR-029, FR-030):
+   - `page/commands/guided.ts` (the matrix and the suggestion, graphical guidance only);
    - the foundation's `storyActionsBoard`, its slot in every Story level, and its entry in the entries' list;
    - the expanded dialog with the guided rows, the suggestion, the veil and the dismissals;
    - the hand-over: fold, then the composer out of the board; continuation from the board.
 
-   VC-07, VC-08, VC-09, VC-12, VC-15, VC-16. Unlocks SC-001, SC-002, SC-003 and SC-006.
+   VC-07, VC-08, VC-09, VC-11 (the UD-1 guards), VC-12, VC-15, VC-16. Unlocks SC-001, SC-002, SC-003 and SC-006.
 
 ## 9. Risks and mitigations
 
@@ -785,15 +865,19 @@ A suggested order of **five parent slices** (revision 2 had four); `/rdd-tasks` 
 - **The agent as a session's process changes close and idle semantics.** *Mitigation:* a running agent session is always "not idle" (confirmation), and VC-03 covers it. Shell sessions are untouched.
 - **The page and server sharing a shape module may hit the build split** (PD-6). *Mitigation:* stop and report, never duplicate.
 - **Availability freshness** (Skill files are outside `knowledge/`, so the observation may not see them). *Mitigation:* the 20 s period plus a re-check at every dispatch. A stale "available" is refused at Send with the true reason.
-- **A by-hand network drop is hard to stage exactly** (SC-004). *Mitigation:* the same path is covered deterministically by VC-04's disconnected refusal.
+- **An unknown outcome is hard to stage by hand** (SC-004; a loopback channel survives a network disconnection). *Mitigation:* SC-004 suspends the server process and accepts either honest outcome; the deterministic coverage is VC-06 (the page's states) and VC-14 (a raw client closing mid-dispatch).
+- **A lost connection hides a started terminal** (T-2). *Mitigation:* the dispatch completes on the server regardless; the page says the outcome is not known, keeps the draft and never resends; the existing listing and restoration show any started terminal with its `started` command. Residual: a user who presses Send again without looking may start a second terminal, by their own deliberate choice; the words ask them to check first.
+- **A real agent reached by a test or scenario** (T-3). *Mitigation:* the agent search-path seam limited to temporary directories, the tripwire, the guards of VC-18, and scenario preconditions that print what `claude` resolves to; fixtures run by absolute path in terminals.
 - **Distribution tests already recorded failing** (stale counts). *Mitigation:* classify before changing them, and update only for this Story's real additions.
-- **The guided rules mirror the installed Skills' gates and can drift from them** when the methodology changes (revision 3). *Mitigation:* they apply only to the methodology version with the record contract; every rule cites its Skill gate (2.7.5); unreadable rows withhold nothing; the terminal is never restricted, so a stale rule can at worst hide a control the user can still run by hand. Reconcile records the dependency in Fundamental.
-- **The constitutional tension of 2.7.7** (UD-1). *Mitigation:* reported, not settled; Tasks waits for the Product Owner's decision, and option B keeps the rest of the plan.
+- **The guided rules mirror the installed Skills' gates and can drift from them** when the methodology changes. *Mitigation:* they apply only to the methodology version with the record contract; every rule cites its Skill gate (2.7.5); unreadable or contradictory rows withhold nothing; no dispatch is refused on them, and the terminal is never restricted, so a stale rule can at worst disable a board shortcut the user can still run by hand. Reconcile records the dependency in Fundamental.
+- **A legitimate iterative state misread as contradictory, or the reverse** (T-4). *Mitigation:* the four contradiction conditions are only those no stage Skill can produce, each checked against the Stage 3 loop and the Stage 5 iteration (2.7.1); VC-15 asserts every listed legitimate state; a misreading in either direction relaxes the board, never the commands.
+- **Carrying the corner placement through navigation, scrolling, the planetary turn and the sky** (UD-8), which the case shows only for one still level. *Mitigation:* the case's own rigid carry, applied to the navigation's frame (2.10.2), with VC-17's geometric assertions at two viewports and static renders; if it cannot reproduce the case's composition without a new design choice, implementation stops and reports, with no visual exploration.
+- **The slim cloud replacing every terminal's frame** (UD-7) touches the existing terminal-cloud suites. *Mitigation:* behavior is kept (2.10.1); only geometry assertions change, each recorded as an approved behavior change; the emulator is fitted to the new text box and its resize path is covered by the existing suites.
 - **Animations and asynchronous results** (the send movement starts only after `dispatch-result`; output arrives during it). *Mitigation:* the session is attached at `started` through the existing snapshot and stream, so nothing waits for an animation and no output is lost (2.8, VC-16).
 - **Porting the Sandbox's drawing code** (`paper.ts`, the board's geometry) brings code written as a prototype. *Mitigation:* it is pure and already typechecked and linted; production adds the unit and static-render tests of VC-09 and VC-16, and drops the Sandbox tooling.
 - **Narrow windows:** the expanded board is at most 520 × 500 px and the sheet at most 496 px wide, with the sheet's compact layout below 820 px of height, as approved. *Mitigation:* VC-09's static renders include a 1024 × 700 viewport.
 
-**Sandbox: done and approved** (revision 3). The Product Owner approved the consolidated case on 2026-12-12 and asked for no further visual exploration ([02b-sandbox-notes.md](./02b-sandbox-notes.md), "Final approval"). No further Sandbox iteration is recommended. Two decisions could change what the case shows: UD-1 B (withheld rows stay runnable) and UD-7 (the cloud's frame). If the Product Owner chooses either, whether to see it in the case first is the Product Owner's call; this plan does not require it. Sandbox is recorded `Completed` when this revision is approved.
+**Sandbox: `Completed`** (revision 4). The Product Owner approved the consolidated case on 2026-12-12 and asked for no further visual exploration ([02b-sandbox-notes.md](./02b-sandbox-notes.md), "Final approval" and "Final alignment"). The decisions UD-1 to UD-8 keep what the case shows (the disabled Run buttons, the slim cloud, the planet and ground), so no further Sandbox iteration is needed; the alignment is finalized by this revision, and the stage is recorded `Completed` as the Product Owner directed.
 
 ## 10. Plan decisions for the Product Owner's approval
 
@@ -810,22 +894,27 @@ A suggested order of **five parent slices** (revision 2 had four); `/rdd-tasks` 
 - **PD-8 (Sandbox): approved.** Recommended, for the four visual items of section 9.
 - **RA-1: authorized** by the Product Owner on 2026-12-12, to run before implementation. Results are in section 7.4.
 
-**Revision 3: plan decisions for approval.**
+**Revision 3: plan decisions** (approved with revision 4, 2026-12-12).
 - **PD-9 (the board as an object with a slot):** the Story Actions Board is a foundation object drawn in a slot of every recognized Story level, between the console and the specification. The slot is not an entry. The board is reached through the entries' list, and expands into a dialog of native buttons.
-- **PD-10 (the composer):** the Paper Flight sheet is ported from the case without its Sandbox tooling, with the approved lengths as constants. The Kite and the three window layouts are not carried.
-- **PD-11 (the guided rules):** one pure module, `shared/commands/guided.ts`, shared by the page and the server. The server re-checks a board's command on a fresh reading at dispatch and refuses `no-longer-offered`.
+- **PD-10 (the composer):** the Paper Flight sheet is ported from the case without its Sandbox tooling, with the approved lengths as constants (corrected in revision 4, T-1). The Kite and the three window layouts are not carried.
+- **PD-11 (the guided rules), revised by UD-1:** one pure module, `page/commands/guided.ts`, in the page only. No server re-check and no `no-longer-offered` refusal.
 - **PD-12 (the flight and sequencing):** one flight controller; the board folds before the composer opens; one composer at a time; no movement before `dispatch-result`; the sheet is non-modal and is never dismissed by an outside press.
-- **PD-13 (the cloud's arrival):** an optional `from` box on the foundation's cloud, so that a dispatched terminal's cloud grows out of the airplane's vanishing point in the dispatching page.
+- **PD-13 (the cloud's arrival), revised by UD-7:** the slim terminal cloud's optional `from` box, so that a dispatched terminal's cloud grows out of the airplane's vanishing point in the dispatching page.
 
-**Revision 3: unresolved decisions for the Product Owner** (recommendations in **bold**):
-- **UD-1 (constitution and record layer, 2.7.7):** the guided withholding duplicates the Skills' gates in application code and decides on derived record facts, which `AGENTS.md` §6 and the record contracts reserve. **A: clarify `AGENTS.md` §6 for the guided interface (the wording in 2.7.7), by the Product Owner's own authorization**; or B: informational presentation, Run always enabled. **Blocks Tasks.**
-- **UD-2 (Specify `Awaiting Approval`):** **withheld**, as `rdd-specify` accepts only `Not Started` or `In Progress` (approval is given in the agent's conversation); or offered, as in the case.
-- **UD-3 (Tasks after implementation began, outside a visible round):** **needs your direction**, because the records cannot show an authorized return whose Sandbox completed; or withheld, as in the case.
-- **UD-4 (Implement `Completed`, not reconciled):** **offered**, as a completed stage that may be revisited for verification; or withheld, as in the case.
-- **UD-5 (a reconciled Story):** **all six withheld, "Story completed"**; or the case's mixture (Plan, Sandbox and Reconcile enabled with a warning).
-- **UD-6 (Sandbox after a recorded `Skipped`, before implementation):** **offered, with its recorded state**; or offered with the case's "rule not settled" warning.
-- **UD-7 (the terminal cloud's frame):** the case's arrival uses the slim cloud frame. **Keep production's current frame in this Story** (it is every terminal's frame, not only a dispatched one's; Story 010 adds only the emergence); or adopt the slim frame for every terminal cloud here.
-- **UD-8 (the planet's corner placement and the all-grass ground):** **not this Story's scope** (they change Story `v2/007`'s foundation and every level of both cities; a separate Story or decision); or include them.
+**Revision 3's unresolved decisions: all eight resolved by the Product Owner on 2026-12-12** (section 0.1; spec OQ-9 to OQ-16):
+- **UD-1:** keep `AGENTS.md`, the Development Methodology and the record contracts unchanged, and keep the disabled Run buttons as graphical interface guidance, not methodological enforcement; no server-side enforcement or methodology-based refusal; technical validation kept; the terminal unrestricted. Options A and B are both withdrawn.
+- **UD-2:** Specify `Awaiting Approval`: withheld.
+- **UD-3:** Tasks after implementation began, outside a recognizable round: needs your direction.
+- **UD-4:** Implement `Completed`: offered where its gates hold.
+- **UD-5:** a reconciled Story: all six withheld.
+- **UD-6:** Sandbox after `Skipped`: offered.
+- **UD-7:** the slim terminal cloud, for every terminal cloud (2.10.1).
+- **UD-8:** the planet's bottom-left placement, grass-covered ground and rooted trees, in this Story (2.10.2).
+
+**Revision 4: approved by the Product Owner on 2026-12-12.**
+- The application of these decisions throughout the plan, and the review corrections T-1 to T-4 (section 0.1): accepted.
+- Specification revision 4 (2.9): approved.
+- Plan and Sandbox recorded `Completed`. No further planning or visual exploration is required.
 
 ## 11. Fundamental knowledge to update at Reconcile
 
@@ -846,38 +935,38 @@ A suggested order of **five parent slices** (revision 2 had four); `/rdd-tasks` 
   - the unbuilt workshop (the ghost shed);
   - the Story Actions Board, its slot and its guided availability (with the methodology dependency of 2.7.5);
   - the Paper Flight composer and its movements;
-  - the cloud's `from` box;
+  - the slim terminal cloud and its `from` box (UD-7);
+  - the planet's corner placement, the grass-covered ground and the tree-rooting rule (UD-8), as amendments of Story `v2/007`'s foundation;
+  - the board's availability as graphical guidance, not enforcement (UD-1);
   - the revised "no action objects" rule.
 - **`product/distribution.md`:** the disclosures.
 - **`testing/test-infrastructure.md`:** the fixture agent.
-- **`AGENTS.md`:** only if the Product Owner chooses UD-1 A, by the Product Owner's own authorization of a constitutional change; Reconcile does not change it otherwise.
+- **`AGENTS.md`, `DEVELOPMENT_METHODOLOGY.md` and the record contracts:** not changed (UD-1).
 
-## 12. Implementation scope and effort (revision 3)
+## 12. Implementation scope and effort (revision 4)
 
 **Affected components.**
 
-| Component | Revision 2 | Revision 3 |
+| Component | Revision 2 | Revision 4 |
 |---|---|---|
 | `packages/agents` | declarations, `describeSessionInvocation` | unchanged |
-| Studio server: registry, `server/commands.ts`, protocol | program sessions, the book, the dispatch, three messages | unchanged, plus step 5a and the `no-longer-offered` class |
-| Shared pure modules | target shapes (PD-6) | plus `guided.ts` (the matrix and the suggestion) |
-| Page: `page/commands/` | composer window, `composer.ts`, `guidance.ts` | the Paper Flight composer (`PaperComposer.tsx`, `PaperFrame.tsx`, `paper.ts`, `paperTiming.ts`), `composer.ts` with the revised Send states, the flight controller; `guidance.ts` replaced by the shared module |
-| Page: `ongoing.ts`, `city.ts`, `CityWorld.tsx` | action entries, console controls in the chip and list | action entries, the board's slot and list entry, the dialog and veil; no console controls |
-| Foundation | `unbuiltWorkshop`, maybe console controls | `unbuiltWorkshop` (ghost shed), `storyActionsBoard`, the state marks, the cloud's `from` box |
-| Terminal controller | focus on `started` | attach at `started`, reveal after the movement, then focus |
-| Tests | VC-01 to VC-14, SC-001 to SC-006 | VC-06 to VC-09 and VC-12 extended, VC-15 and VC-16 added; the six scenarios updated, none added |
+| Studio server: registry, `server/commands.ts`, protocol | program sessions, the book, the dispatch, three messages | unchanged, plus the agent search-path seam for tests; revision 3's step 5a and refusal class withdrawn |
+| Shared pure modules | target shapes (PD-6) | unchanged |
+| Page: `page/commands/` | composer window, `composer.ts`, `guidance.ts` | the Paper Flight composer (`PaperComposer.tsx`, `PaperFrame.tsx`, `paper.ts`, `paperTiming.ts`), `composer.ts` with the Send states (`unknown` included), the flight controller, `guided.ts` (the matrix and the suggestion) |
+| Page: `ongoing.ts`, `city.ts`, `CityWorld.tsx` | action entries, console controls in the chip and list | action entries, the board's slot and list entry, the dialog and veil; no console controls; `surface: 1` and the corner carry of the navigation's frame |
+| Foundation | `unbuiltWorkshop`, maybe console controls | `unbuiltWorkshop` (ghost shed), `storyActionsBoard`, the state marks, `slimCloudShape.ts`, the corner placement (`layout/corner.ts`), the tree-rooting rule in `environment.tsx` |
+| Terminal page code | focus on `started` | `TerminalCloud.tsx` in the slim frame with `from`; attach at `started`, reveal after the movement, then focus |
+| Tests | VC-01 to VC-14, SC-001 to SC-006 | VC-06 to VC-09, VC-12, VC-14 and VC-15 extended, VC-16 to VC-18 added; existing terminal-cloud and foundation geometry assertions updated; the six scenarios updated, none added |
 
-**Expected scope.** Five parent slices instead of four (section 8). The backend and the adapter are as approved. The new work is on the page and in the foundation, and most of it is a port of approved, typechecked Sandbox code:
+**Expected scope.** Five parent slices (section 8). The backend and the adapter are as approved; the server's only growth since revision 2 is a test seam. Most new work is a port of approved, typechecked Sandbox code:
 - the paper sheet: about 300 lines of pure geometry, a 185-line frame and the timing constants;
 - the board: about 230 lines and its stylesheet, plus the state marks;
 - the flight controller: about 170 lines, without the Sandbox's tuning;
-- the rules: about 60 lines in the case, plus the exhaustive tests.
+- the rules: about 60 lines in the case, plus the exhaustive tests;
+- the slim cloud: about 175 lines of shape and 135 of component, merged into `TerminalCloud.tsx` with its production behaviors;
+- the corner placement and rooted trees: about 40 and 25 lines in the case, plus the carry through the navigation, which the case does not have.
 
-**The material increase in effort, and why.**
-- **About 40 to 50 % more than revision 2 in total,** concentrated in the page, the foundation and their tests. The server side grows by about 5 % (one re-check step and one refusal class).
-- **The Story Actions Board** replaces "controls in the chip and list" with a new drawn object, an expanding movement, a dialog, a veil and its own entry: roughly one parent slice of its own.
-- **The Paper Flight composer** replaces "a floating window in the existing window language" with a drawn sheet, four movements and a flight controller that must wait for the server's answer, attach the terminal and keep its output: about half a slice more than the window.
-- **Guided availability** is new logic with its own verification (VC-15's exhaustive invariants and the re-check), and a constitutional decision (UD-1).
-- **Verification** grows with two contracts (VC-15, VC-16) and more static renders (VC-09); the by-hand scenarios stay at six.
-- **Not increased:** no new dependency, process, message type, route, service or persistence; the protocol keeps its messages; RA-1 needs no repetition, because the agent's arguments are unchanged.
-
+**Effort, an estimate, not a measurement.**
+- **Against revision 3:** UD-1 removes a little (the server step, its class and its integration test become one guard). UD-7 and UD-8 add about one parent slice: the slim cloud is a port with existing suites to update, and the corner placement is small in the case but must be carried through scrolling, the planetary turn, the live changes, the open country and the sky. T-2 to T-4 add tests, not components. In all, **about 15 to 25 % more than revision 3**, that is **about 60 to 75 % more than revision 2**, concentrated in the page, the foundation and their tests.
+- **The largest uncertainty** is the corner carry through navigation (2.10.2), the one part the case does not demonstrate; its stop-and-report rule bounds it.
+- **Not increased:** no new dependency, process, message type, route, service or persistence; the protocol keeps revision 2's messages and classes; RA-1 needs no repetition, because the agent's arguments are unchanged, and no real agent or model call is authorized.

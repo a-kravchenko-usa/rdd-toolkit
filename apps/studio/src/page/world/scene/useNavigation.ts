@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { approved } from "../defaults.js";
-import { maxOffset, offsetOf, place, placeGaps, planetOf, startOffset, type Anchor, type LayoutParams, type Placed, type Planet, type Rotation, type Viewport, type WorldEntry } from "../layout/geometry.js";
+import { sideLayout, type PlanetLayout } from "../layout/corner.js";
+import { maxOffset, offsetOf, startOffset, type Anchor, type LayoutParams, type Placed, type Planet, type Rotation, type Viewport, type WorldEntry } from "../layout/geometry.js";
 import { arrived, defaultTuning, framesAt, globalOf, initialGesture, journey, levelKey, recentWith, risingOf, step, stretchOf, trackOf, wilderness, type CityId, type Gesture, type Track } from "../layout/track.js";
 import { easings, type TransitionParams, type Turn } from "../layout/transition.js";
 import { useAnimator, type Animator } from "../motion/animator.js";
@@ -50,6 +51,8 @@ export interface NavigationOptions {
   start?: CityId;
   /** How the scroll is read where the cities meet (see `NavigationFeel`); left out, as it has always been. */
   feel?: NavigationFeel;
+  /** Where the planet stands on the screen (Story v2/010, UD-8): `cornerLayout` in Studio; left out, at the left, as it has always been. */
+  layout?: PlanetLayout;
 }
 
 const IGNORE_KEYS = ".fw, .ct-aside, input, select, textarea, [contenteditable]";
@@ -134,6 +137,9 @@ export function useNavigation(options: NavigationOptions): Navigation {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [atRest, setAtRest] = useState(true);
 
+  const layout = options.layout ?? sideLayout;
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
   const levelOfRef = useRef(levelOf);
   const cityRef = useRef(city);
   const pathRef = useRef<string[]>([]);
@@ -222,7 +228,7 @@ export function useNavigation(options: NavigationOptions): Navigation {
     if (busy() || onlyRef.current !== undefined) return;
     const prm = paramsRef.current;
     const rootCount = levelNow("ongoing", []).length;
-    const track = trackOf(rootCount, viewRef.current, prm);
+    const track = trackOf(rootCount, viewRef.current, prm, layoutRef.current.citySeparation);
     const from = cityRef.current;
     const to: CityId = dir > 0 ? "fundamental" : "ongoing";
     if (from === to) return;
@@ -438,8 +444,9 @@ export function useNavigation(options: NavigationOptions): Navigation {
   // ---- what to draw ----------------------------------------------------------------------------------------------------------------
   const fadeRad = (turnParams.labelFade * Math.PI) / 180;
   const rotation = (alpha: number): Rotation => ({ alpha, perspective: turnParams.perspective, labelFade: fadeRad });
-  const planet = planetOf(params, view);
-  const track = trackOf(levelNow("ongoing", []).length, view, params);
+  const { place, placeGaps } = layout;
+  const planet = layout.planetOf(params, view);
+  const track = trackOf(levelNow("ongoing", []).length, view, params, layout.citySeparation);
   const atRoot = path.length === 0 && turn === null;
   let buildings: Placed[];
   let gaps: Anchor[];
@@ -451,7 +458,7 @@ export function useNavigation(options: NavigationOptions): Navigation {
     const o = entriesAt("ongoing", []);
     const f = entriesAt("fundamental", []);
     buildings = [...place(o, params, view, frames.ongoing, rotation(0)), ...place(f, params, view, frames.fundamental, rotation(0))];
-    gaps = [...placeGaps(o.length, params, view, frames.ongoing, rotation(0), "ongoing"), ...placeGaps(f.length, params, view, frames.fundamental, rotation(0), "fundamental"), ...wilderness(track, travel.g, params, view, rotation(0))];
+    gaps = [...placeGaps(o.length, params, view, frames.ongoing, rotation(0), "ongoing"), ...placeGaps(f.length, params, view, frames.fundamental, rotation(0), "fundamental"), ...wilderness(track, travel.g, params, view, rotation(0), placeGaps)];
     parallax = travel.g;
   } else if (turn === null) {
     const shown = offset + stretch;
@@ -459,7 +466,7 @@ export function useNavigation(options: NavigationOptions): Navigation {
     gaps = placeGaps(count, params, view, shown, rotation(0), levelKey(city, path));
     if (atRoot) {
       const g = globalOf(track, city, shown);
-      gaps = [...gaps, ...wilderness(track, g, params, view, rotation(0))];
+      gaps = [...gaps, ...wilderness(track, g, params, view, rotation(0), placeGaps)];
       parallax = g;
     }
   } else {

@@ -1,0 +1,217 @@
+import { DISPATCH_MESSAGE_BYTES, TEXT_BYTES, isBlank, needsText, textProblem, utf8Bytes } from "../../shared/command-contract.js";
+import type { CommandId } from "../../shared/command-contract.js";
+import type { Commands, Conversation, Destination, DispatchResult, PreviewResult, Target } from "./protocol.js";
+
+// Story v2/010 (FR-010 to FR-014, FR-018, FR-020; plan §2.5): the composer's state and every word it says, as pure functions. It composes no
+// command: the exact text shown is the server's answer for the current revision of the text (PD-4). It decides nothing about a Story's
+// stages, holds no model or effort word of its own, and never changes the destination or a choice the user made.
+
+/** What an entry point asks the composer to be opened for. */
+export interface ComposerRequest {
+  readonly command: CommandId;
+  readonly target: Target;
+}
+
+export interface Draft {
+  readonly command: CommandId;
+  readonly target: Target;
+  readonly text: string;
+  /** The text's revision: a preview is shown only for this one. */
+  readonly revision: number;
+  readonly preview?: PreviewResult | undefined;
+  readonly destination: "new" | { readonly conversation: string };
+  readonly model: string | null;
+  readonly effort: string | null;
+  /** `sending` until Studio answers or the connection goes; `started` once it confirmed, while the sheet leaves. */
+  readonly phase: "editing" | "sending" | "started";
+  readonly request?: string | undefined;
+  /** Why the last Send did not start anything, or that its outcome is not known. */
+  readonly words?: string | undefined;
+}
+
+/** A Story's commands are offered its path, the identity the methodology uses; Specify in its registered-Story form. Nothing else is pre-filled. */
+export function prefillOf(request: ComposerRequest): string {
+  const { command, target } = request;
+  if (target.kind !== "story" || target.path === null) return "";
+  return command === "rdd-specify" ? `--story ${target.path}` : target.path;
+}
+
+export function openDraft(request: ComposerRequest): Draft {
+  return { command: request.command, target: request.target, text: prefillOf(request), revision: 0, destination: "new", model: null, effort: null, phase: "editing" };
+}
+
+export const sameRequest = (draft: Draft, request: ComposerRequest): boolean => draft.command === request.command && draft.target.kind === request.target.kind && draft.target.path === request.target.path;
+
+export const edit = (draft: Draft, text: string): Draft => (draft.phase !== "editing" || text === draft.text ? draft : { ...draft, text, revision: draft.revision + 1, words: undefined });
+
+export const chooseModel = (draft: Draft, model: string | null): Draft => (draft.phase !== "editing" ? draft : { ...draft, model, words: undefined });
+export const chooseEffort = (draft: Draft, effort: string | null): Draft => (draft.phase !== "editing" ? draft : { ...draft, effort, words: undefined });
+export const chooseDestination = (draft: Draft, destination: Draft["destination"]): Draft => (draft.phase !== "editing" ? draft : { ...draft, destination, words: undefined });
+
+export const previewed = (draft: Draft, result: PreviewResult): Draft => (result.revision === draft.revision ? { ...draft, preview: result } : draft);
+
+/** The preview of the current text, or `undefined` while it is being composed. */
+export const currentPreview = (draft: Draft): PreviewResult | undefined => (draft.preview?.revision === draft.revision ? draft.preview : undefined);
+
+export const continuable = (conversation: Conversation): boolean => conversation.state === "ended-normally" || conversation.state === "ended-forcibly";
+
+/** The earlier conversations as the letter lists them: the newest that ended by itself first, marked as suggested, then the others, newest first. Nothing is chosen for the user. */
+export function listedConversations(conversations: readonly Conversation[]): { readonly listed: readonly Conversation[]; readonly suggested: string | undefined } {
+  const newest = [...conversations].reverse();
+  const suggested = newest.find((item) => item.state === "ended-normally");
+  return { listed: suggested === undefined ? newest : [suggested, ...newest.filter((item) => item !== suggested)], suggested: suggested?.id };
+}
+
+export function destinationOf(draft: Draft): Destination {
+  return draft.destination === "new" ? { kind: "new", model: draft.model, effort: draft.effort } : { kind: "continue", conversation: draft.destination.conversation };
+}
+
+const BLANK_WORDS: Partial<Readonly<Record<CommandId, string>>> = {
+  "rdd-specify": "Describe the Story first",
+  "rdd-fix": "Describe the defect first",
+  "rdd-register-version": "Describe the version to register first",
+};
+
+const UNAVAILABLE_WORDS: Readonly<Record<string, string>> = {
+  "not-initialized": "this folder is not an initialized RDD project",
+  "manifest-unreadable": "the project's manifest cannot be read",
+  "no-integration": "the project records no agent integration",
+  "integration-unregistered": "the project's agent integration is not one this Toolkit supports",
+};
+
+/** Why `command` cannot be run here, or `undefined` when it can (FR-002). */
+export function unavailableWords(command: CommandId, commands: Commands | undefined): string | undefined {
+  if (commands === undefined) return "whether it can be run is not known yet";
+  if (commands.status === "unavailable") return UNAVAILABLE_WORDS[commands.reason] ?? "the reason is unknown";
+  return commands.commands.find((item) => item.id === command)?.available === true ? undefined : `/${command} is not installed in this project`;
+}
+
+export const NOT_CONNECTED = "Not connected: nothing was sent";
+
+/** The size of the message a Send would make: a text within its own bound can still exceed it once encoded, and is then refused here, never sent. */
+export function messageBytes(draft: Draft): number {
+  return utf8Bytes(JSON.stringify({ type: "dispatch", request: "0".repeat(32), command: draft.command, target: draft.target, destination: destinationOf(draft), text: draft.text, cols: 500, rows: 200 }));
+}
+
+/** Why the text cannot be sent as it is (FR-012), or `undefined`. It is never altered. */
+export function textWords(draft: Draft): string | undefined {
+  const problem = textProblem(draft.text);
+  if (problem === "too-long") return `The text is longer than ${TEXT_BYTES.toLocaleString("en-US")} bytes`;
+  if (problem === "control") return "The text holds a control character";
+  if (problem === "invalid") return "The text is not valid text";
+  if (needsText(draft.target.kind) && isBlank(draft.text)) return BLANK_WORDS[draft.command] ?? "Describe it first";
+  return messageBytes(draft) > DISPATCH_MESSAGE_BYTES ? "The text is too long to send in one message" : undefined;
+}
+
+/**
+ * What the letter shows as the command: the current text's preview; while that one is being composed, the one before, so that the letter does not empty and change its height at every letter
+ * typed. Nothing where the text cannot be previewed at all, or none has arrived yet. It is for the eye only: Send waits for the current one.
+ */
+export function shownPreview(draft: Draft): PreviewResult | undefined {
+  const current = currentPreview(draft);
+  if (current !== undefined) return current;
+  return draft.text !== "" && textWords(draft) !== undefined ? undefined : draft.preview;
+}
+
+/** Why Send does nothing while the preview of the current text is on its way. */
+export const AWAITING_PREVIEW = "Waiting for the preview of the current text";
+
+/** Why Send does nothing now, in words, or `undefined` when a press would send (FR-011). */
+export function blocker(draft: Draft, commands: Commands | undefined, connected: boolean): string | undefined {
+  if (draft.phase !== "editing") return "Sending";
+  if (!connected) return NOT_CONNECTED;
+  const unavailable = unavailableWords(draft.command, commands);
+  if (unavailable !== undefined) return unavailable;
+  if (draft.destination !== "new") {
+    const id = draft.destination.conversation;
+    const found = commands?.status === "available" ? commands.conversations.find((item) => item.id === id) : undefined;
+    if (found === undefined || !continuable(found)) return "Choose a conversation that can be continued";
+  }
+  const text = textWords(draft);
+  if (text !== undefined) return text;
+  const preview = currentPreview(draft);
+  if (preview === undefined) return AWAITING_PREVIEW;
+  return preview.outcome === "refused" ? preview.reason : undefined;
+}
+
+export const sending = (draft: Draft, request: string): Draft => ({ ...draft, phase: "sending", request, words: undefined });
+
+export const UNKNOWN_OUTCOME =
+  "The connection was lost after Send: whether the terminal started is not known. If it started, it is listed among the terminals once Studio reconnects. Check there before sending again.";
+
+/** What composed the preview is no longer what would compose it: it is dropped, to be asked for again. */
+export const stale = (draft: Draft): Draft => ({ ...draft, revision: draft.revision + 1, preview: undefined });
+
+/** The connection went: a Send in flight has an outcome that is NOT KNOWN, never a failure; the preview is composed again once it is back. */
+export function lost(draft: Draft): Draft {
+  const dropped = stale(draft);
+  return draft.phase === "sending" ? { ...dropped, phase: "editing", request: undefined, words: UNKNOWN_OUTCOME } : dropped;
+}
+
+const nameOf = (commands: Commands | undefined): string => (commands?.status === "available" ? commands.agent.displayName : "The agent");
+
+/** The words of a confirmed refusal (FR-018): nothing was started, and why. */
+export function refusalWords(reason: string, draft: Draft, commands: Commands | undefined): string {
+  const agent = nameOf(commands);
+  const version = draft.target.path?.split("/")[2] ?? "the version";
+  const chosen = draft.destination === "new" || commands?.status !== "available" ? undefined : commands.conversations.find((item) => draft.destination !== "new" && item.id === draft.destination.conversation);
+  const preview = currentPreview(draft);
+  const words: Readonly<Record<string, string>> = {
+    "terminals-unavailable": "terminals are unavailable here",
+    limit: "no more terminals can be opened: the limit is reached. Close one first",
+    "shutting-down": "Studio is stopping",
+    "command-unavailable": unavailableWords(draft.command, commands) ?? `/${draft.command} is not available in this project now`,
+    "target-gone": draft.target.kind === "story" ? "the Story is no longer there" : draft.target.kind === "stories" ? "the stories folder is no longer there" : "Ongoing is no longer there",
+    "version-not-in-development": `${version} is not recorded In Development`,
+    "version-unreadable": `${version}'s status cannot be read`,
+    text: textWords(draft) ?? "the text cannot be sent",
+    blank: BLANK_WORDS[draft.command] ?? "the text is empty",
+    choice: "that model or effort is no longer offered",
+    "prompt-refused": preview?.outcome === "refused" ? preview.reason : "the agent's integration refuses this prompt",
+    "conversation-unknown": "that conversation is no longer known",
+    "conversation-running": `${chosen?.label ?? "that terminal"} is still running ${agent}: end it first (for example with /exit), then continue its conversation`,
+    "conversation-reserved": "that conversation is already being continued",
+    "agent-not-found": `${agent} is not available: not found on the search path`,
+    "agent-not-usable": `${agent} is not available: it did not answer its version query`,
+    "start-failed": "the terminal could not be started",
+  };
+  return `Nothing was started: ${words[reason] ?? "the reason is unknown"}.`;
+}
+
+export function answered(draft: Draft, result: DispatchResult, commands: Commands | undefined): Draft {
+  if (draft.phase !== "sending" || result.request !== draft.request) return draft;
+  if (result.outcome === "started") return { ...draft, phase: "started" };
+  return { ...draft, phase: "editing", request: undefined, words: refusalWords(result.reason, draft, commands) };
+}
+
+/** The sentence of a confirmed start (FR-020): only what Studio did. */
+export function startedSentence(result: Extract<DispatchResult, { outcome: "started" }>, commands: Commands | undefined, continuedFrom: string | undefined): string {
+  if (result.continued) return `Continued ${continuedFrom ?? "a"}'s conversation in ${result.label} with /${result.command}`;
+  const choices = commands?.status === "available" ? commands.choices : undefined;
+  const asked = [
+    result.model === undefined ? undefined : `model requested: ${choices?.models.find((item) => item.id === result.model)?.label ?? result.model}`,
+    result.effort === undefined ? undefined : `effort requested: ${choices?.efforts.find((item) => item.id === result.effort)?.label ?? result.effort}`,
+  ].filter((part) => part !== undefined);
+  return `Started ${nameOf(commands)} with /${result.command} in ${result.label}${asked.length === 0 ? "" : ` (${asked.join(", ")})`}`;
+}
+
+/** The state of a conversation in words (FR-013). */
+export function conversationWords(conversation: Conversation, agent: string): string {
+  switch (conversation.state) {
+    case "running":
+      return `${conversation.label} is still running ${agent}: end it first (for example with /exit), then continue its conversation`;
+    case "reserved":
+      return `${conversation.label} is already being continued`;
+    case "ended-normally": {
+      const code = conversation.exit !== undefined && "code" in conversation.exit ? conversation.exit.code : 0;
+      return code === 0 ? "ended by itself" : `ended by itself (exit code ${String(code)})`;
+    }
+    case "ended-forcibly":
+      return `${conversation.label} was ended forcibly${conversation.exit !== undefined && "signal" in conversation.exit ? ` (${conversation.exit.signal})` : " (closed while running)"}: its last turn may be incomplete`;
+  }
+}
+
+/** Characters that can reorder or hide text are shown in the preview as their code points; the text sent is unchanged (FR-012). */
+export function visibleText(text: string): string {
+  return text.replace(/[\u00ad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g, (character) => `\u27e8U+${(character.codePointAt(0) as number).toString(16).toUpperCase().padStart(4, "0")}\u27e9`);
+}

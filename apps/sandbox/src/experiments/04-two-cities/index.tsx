@@ -15,6 +15,7 @@ import type { ShellEnv } from "../03-world-layout/terminal/mockShell.js";
 import { TerminalCloud, applyTheme, browserThemeHost } from "../03-world-layout/terminal/studioTerminal.js";
 import { actionNotice, cities, levelEntries, levelKey, nodeIn, pathWithin, roleOf } from "./cities.js";
 import { addFolder, removable, removeEntry } from "./liveTree.js";
+import { PlanetTexture, useOrientation } from "./planetTexture.js";
 import { SlimTerminalCloud } from "./slimCloud/SlimTerminalCloud.js";
 import { worldObjectOf } from "./symbolShapes.js";
 import { classifyWorldEntry } from "./symbols.js";
@@ -84,6 +85,7 @@ export default function TwoCities() {
   const [keepScrolling, setKeepScrolling] = useState<boolean>(FEEL.keepScrolling);
   const [rocketUnit, setRocketUnit] = useState<number>(approved.rocketUnit);
   const [simulateFailure, setSimulateFailure] = useState(false);
+  const [texture, setTexture] = useState(1); // how strongly the planet's surface is drawn; 0 leaves it plain
 
   // The world follows the user's computer, as Studio's does (the polish of 2026-12-11): the sun, the moon, the day's length, the season and light or dark all come from the real clock
   // and calendar. The one Sandbox-only tool is an override of the date and time (the panel's "Clock"), so that another season or hour can be looked at; left empty, it is the real clock.
@@ -241,6 +243,17 @@ export default function TwoCities() {
   const skin = defaultSkin; // Pastel Isometric only, for now
   const chrome = skin.chrome[theme];
   const { spin, parallax } = nav.frame;
+  // the planet's surface follows every movement: the flip through `spin`, the scroll (and the journey between the cities) through `parallax`, which is measured per level
+  const orientation = useOrientation(spin, parallax, planet.r, turn !== null ? "flip" : live.playing ? "live" : path.length === 0 ? "root" : level);
+  const textured: typeof skin = texture === 0 ? skin : {
+    ...skin,
+    terrain: (context) => (
+      <>
+        {skin.terrain(context)}
+        <PlanetTexture planet={context.planet} view={context.view} orientation={orientation} daylight={sky.daylight} strength={texture} />
+      </>
+    ),
+  };
   // What is drawn: the navigation's own frame, or the poses of a live change in its place, and the trees between buildings named for the entry before them (the foundation's, as Studio's)
   const { buildings, gaps } = live.frame({ buildings: nav.frame.buildings, gaps: nav.frame.gaps, offset: nav.offset + nav.stretch });
   const cloud: CloudStyle = mixValue(cloudStyleOf(skin.chrome.dark), cloudStyleOf(skin.chrome.light), sky.daylight) as CloudStyle;
@@ -294,7 +307,7 @@ export default function TwoCities() {
         <WorldBoundary key={simulateFailure ? "failed" : "ok"}>
           {simulateFailure ? <SimulatedSceneFailure /> : null}
           <Scene
-            skin={skin}
+            skin={textured}
             ctx={{ theme, sky, season, view, planet, params, offset: parallax * 2.2, spin, longitudeStep: (turnParams.longitudeStep * Math.PI) / 180, buildings, gaps, selectedId, openFileId }}
             interactive={!turning && !travelling && !live.playing}
             rocketUnit={rocketUnit}
@@ -530,7 +543,11 @@ export default function TwoCities() {
         <label style={{ display: "block" }}><input type="checkbox" checked={snap} onChange={(event) => setSnap(event.target.checked)} /> snap the nearest item to the middle</label>
         <label style={{ display: "block" }}><input type="checkbox" checked={simulateFailure} onChange={(event) => setSimulateFailure(event.target.checked)} /> simulate a scene failure (the world disappears, the windows stay)</label>
         <label style={{ display: "block" }}><input type="checkbox" checked={guides} onChange={(event) => setGuides(event.target.checked)} /> show guides (axis, radials, angles)</label>
-        <button type="button" onClick={() => { setParams(approved.layout); setTurnParams(defaultTransition); setTravelMs(approved.travelMs); setThreshold(approved.threshold); setGap(FEEL.gap); setRise(FEEL.rise); setLockMs(FEEL.lockMs); setKeepScrolling(FEEL.keepScrolling); setRocketUnit(approved.rocketUnit); }} style={{ marginTop: 6 }}>reset parameters</button>
+        <label style={{ display: "block", marginTop: 6 }}>
+          Planet texture: <b>{texture === 0 ? "off" : texture.toFixed(1)}</b>
+          <input type="range" min={0} max={2} step={0.1} value={texture} onChange={(event) => setTexture(Number(event.target.value))} style={{ width: "100%" }} />
+        </label>
+        <button type="button" onClick={() => { setTexture(1); setParams(approved.layout); setTurnParams(defaultTransition); setTravelMs(approved.travelMs); setThreshold(approved.threshold); setGap(FEEL.gap); setRise(FEEL.rise); setLockMs(FEEL.lockMs); setKeepScrolling(FEEL.keepScrolling); setRocketUnit(approved.rocketUnit); }} style={{ marginTop: 6 }}>reset parameters</button>
         <div style={{ marginTop: 6, color: "#666" }}>
           Studio opens in <b>Ongoing</b>: its entrance sign, then the versions as buildings. Scroll (wheel, drag, ↑ ↓ Home End). At the end of a city, rest, then keep pushing (a second ↓ for the keys): the planet carries you a long way to the other city. A building with a door is entered by clicking it (the planet flips); a rocket (a version's hub document) or a billboard opens its document. The cloud in the sky is the terminal.
         </div>

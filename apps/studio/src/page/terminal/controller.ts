@@ -17,11 +17,17 @@ export interface PanePort {
   write(data: Uint8Array | string, done?: () => void): void;
   /** Clears the screen before a snapshot replaces it. */
   reset(): void;
+  /** Gives the emulator a width and a height of its own, until the next `fit`. */
+  resize(cols: number, rows: number): void;
+  /** Fits the emulator to its container; the new size then follows through `onResize`. */
+  fit(): void;
   onData(listener: (data: string) => void): void;
   onFocus(listener: () => void): void;
   onResize(listener: (cols: number, rows: number) => void): void;
   size(): { cols: number; rows: number };
   focus(): void;
+  /** Puts text at the program's prompt as a paste: it reaches the program through `onData`, like anything the user pastes, and adds no line break. */
+  paste(text: string): void;
   dispose(): void;
 }
 
@@ -57,6 +63,8 @@ export class TerminalController {
   #ticket: string | undefined;
   #claiming = false;
   #open = false;
+  /** A session to select once the server's list holds it. */
+  #wanted: string | undefined;
   readonly #panes = new Map<string, Pane>();
 
   constructor(private readonly deps: ControllerDeps) {
@@ -131,7 +139,9 @@ export class TerminalController {
       const pane = this.#panes.get(message.session);
       if (pane !== undefined) {
         pane.port.reset();
-        pane.port.write(message.data);
+        // The screen was drawn at the program's own width and places its cursor by it: it is replayed at that width and then fitted to this view. Replayed at another, the cursor lands elsewhere.
+        pane.port.resize(message.cols, message.rows);
+        pane.port.write(message.data, () => pane.port.fit());
         const owed = pane.ack.reset();
         if (owed > 0) this.#send({ type: "ack", session: pane.id, bytes: owed });
         pane.attached = true;
@@ -140,6 +150,7 @@ export class TerminalController {
     }
     this.#set(applyServer(this.#model, message));
     if (message.type === "terminals") {
+      if (this.#wanted !== undefined && this.#model.sessions.some((session) => session.id === this.#wanted)) this.select(this.#wanted);
       // A new list on a connection that has not attached yet: every open tab attaches (a reload, a restored channel).
       for (const pane of this.#panes.values()) {
         if (!this.#model.sessions.some((session) => session.id === pane.id)) continue;
@@ -163,14 +174,36 @@ export class TerminalController {
 
   // The tabs ----------------------------------------------------------------------------------------------------------------
 
-  newTerminal(): void {
+  /** The size a new session starts at: the selected terminal's, or the default. */
+  startSize(): { cols: number; rows: number } {
     const selected = this.#model.selected === undefined ? undefined : this.#panes.get(this.#model.selected);
-    const size = selected?.port.size() ?? this.deps.defaultSize();
+    return selected?.port.size() ?? this.deps.defaultSize();
+  }
+
+  newTerminal(): void {
+    const size = this.startSize();
     this.#send({ type: "create", cols: size.cols, rows: size.rows });
   }
 
+  /** The user asked for a command to be put at a terminal's prompt (the effort control): it is pasted, never sent. The user sends it. */
+  prefill(id: string, text: string): void {
+    const pane = this.#panes.get(id);
+    // a plain command name and nothing else: no space, no line break, nothing that could send itself
+    if (pane === undefined || !/^\/[a-z][a-z-]{0,31}$/.test(text)) return;
+    this.select(id);
+    pane.port.focus();
+    pane.port.paste(text);
+  }
+
   select(id: string): void {
+    this.#wanted = undefined;
     this.#set(select(this.#model, id));
+  }
+
+  /** Selects a session, now or as soon as the list holds it (Story v2/010, FR-019): a terminal the user's own command started. */
+  selectWhenListed(id: string): void {
+    if (this.#model.sessions.some((session) => session.id === id)) return this.select(id);
+    this.#wanted = id;
   }
 
   /** The user closes a tab: the server says whether the command running in it needs a confirmation. */

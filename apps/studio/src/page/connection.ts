@@ -47,6 +47,8 @@ export interface ConnectionOptions {
   onOpen?(): string | undefined;
   /** Takes every message of the terminals' protocol; each also proves the channel is alive. */
   onTerminalMessage?(message: unknown): void;
+  /** Takes every message of the command dispatch; each also proves the channel is alive. */
+  onCommandMessage?(message: unknown): void;
   /** Takes every binary frame of terminal output (kind 1). */
   onBinary?(data: ArrayBuffer | Uint8Array): void;
   /** Takes every text message of the document surface (Story v2/005); each also proves the channel is alive. */
@@ -72,6 +74,8 @@ export interface Connection {
 
 /** The messages of the terminals' protocol that the server sends (Story v2/004). */
 const TERMINAL_TYPES: ReadonlySet<string> = new Set(["capability", "terminals", "snapshot", "create-result", "close-result", "input-refused", "refused"]);
+/** The messages of the command dispatch that the server sends (Story v2/010). */
+const COMMAND_TYPES: ReadonlySet<string> = new Set(["commands", "preview-result", "dispatch-result"]);
 
 /** The messages of the document surface that the server sends (Story v2/005). */
 const DOCUMENT_TYPES: ReadonlySet<string> = new Set(["doc-refused", "doc-version", "doc-saved", "doc-written-unconfirmed", "doc-unavailable", "doc-cannot-save", "doc-read-only", "doc-link-outcomes", "settings-result"]);
@@ -178,6 +182,9 @@ export function createConnection(options: ConnectionOptions): Connection {
         } else if (state === "connected" && typeof message?.type === "string" && TERMINAL_TYPES.has(message.type)) {
           armSilence();
           options.onTerminalMessage?.(message);
+        } else if (state === "connected" && typeof message?.type === "string" && COMMAND_TYPES.has(message.type)) {
+          armSilence();
+          options.onCommandMessage?.(message);
         }
       },
       close(code) {

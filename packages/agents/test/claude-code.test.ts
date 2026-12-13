@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RddFailure, isRddFailure, listMethodologyResources, readMethodologyResource } from "@rdd-toolkit/core";
 import type { InstallableResource } from "@rdd-toolkit/core";
-import { describeInvocation, findAgentAdapter } from "../src/index.js";
+import { describeInvocation, describeSessionInvocation, findAgentAdapter } from "../src/index.js";
 
 const adapter = findAgentAdapter("claude-code");
 if (adapter === undefined) throw new Error("claude-code is not registered");
@@ -197,5 +197,45 @@ describe("the update-admission rule of Claude Code (Story 007, plan PD-1)", () =
       expect(adapter.admits?.(skill.path, "skill"), skill.path).toBe(false);
       expect(adapter.admits?.(skill.path, "template"), skill.path).toBe(false);
     }
+  });
+});
+
+describe("the Claude Code session declarations (Story v2/010, VC-01)", () => {
+  const ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
+  const HOSTILE = ["/rdd-plan a; b && c", "/rdd-fix $(touch pwned)", "/rdd-fix `id`", `/rdd-fix "q" 'q'`, "-x", "--dangerously-skip-permissions", "/rdd-fix one\ntwo", "/rdd-fix été ✓"];
+
+  it("declares exactly the approved models and efforts, each selected by its one flag with a declared value", () => {
+    const choices = adapter.invocation.sessionChoices;
+    expect(choices?.models.map((c) => [c.id, c.label, c.arguments])).toEqual([
+      ["opus", "Opus", ["--model", "opus"]],
+      ["sonnet", "Sonnet", ["--model", "sonnet"]],
+      ["haiku", "Haiku", ["--model", "haiku"]],
+    ]);
+    expect(choices?.efforts.map((c) => [c.id, c.arguments])).toEqual(["low", "medium", "high", "max"].map((level) => [level, ["--effort", level]]));
+    expect(adapter.invocation.sessionIdentity?.start(ID)).toEqual(["--session-id", ID]);
+    expect(adapter.invocation.sessionIdentity?.resume(ID)).toEqual(["--resume", ID]);
+    expect(adapter.invocation.fixedArguments).toEqual([]);
+  });
+
+  it("describes fixed, identity, choices, --, then the prompt as one argument, byte for byte", () => {
+    for (const prompt of HOSTILE) {
+      expect(describeSessionInvocation(adapter, { prompt, identity: { mode: "start", id: ID }, model: "opus", effort: "high" }), JSON.stringify(prompt)).toEqual({
+        executable: "claude",
+        arguments: ["--session-id", ID, "--model", "opus", "--effort", "high", "--", prompt],
+      });
+      expect(describeSessionInvocation(adapter, { prompt, identity: { mode: "resume", id: ID } })?.arguments).toEqual(["--resume", ID, "--", prompt]);
+      expect(describeSessionInvocation(adapter, { prompt })?.arguments).toEqual(["--", prompt]);
+    }
+  });
+
+  it("refuses an undeclared choice, a refused prompt, and an identity an adapter cannot give", () => {
+    for (const request of [{ model: "fable" }, { model: "" }, { model: "--dangerously-skip-permissions" }, { effort: "xhigh" }, { effort: "opus" }, { model: "high" }]) {
+      expect(describeSessionInvocation(adapter, { prompt: "/rdd-plan", ...request }), JSON.stringify(request)).toBeUndefined();
+    }
+    expect(describeSessionInvocation(adapter, { prompt: "update" })).toBeUndefined();
+    const bare = { ...adapter, invocation: { ...adapter.invocation, sessionChoices: undefined, sessionIdentity: undefined } };
+    expect(describeSessionInvocation(bare as never, { prompt: "/rdd-plan", identity: { mode: "start", id: ID } })).toBeUndefined();
+    expect(describeSessionInvocation(bare as never, { prompt: "/rdd-plan", model: "opus" })).toBeUndefined();
+    expect(describeSessionInvocation(bare as never, { prompt: "/rdd-plan" })?.arguments).toEqual(["--", "/rdd-plan"]);
   });
 });

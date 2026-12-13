@@ -1,3 +1,5 @@
+import { parseCommandMessage } from "../commands-protocol.js";
+import type { CommandClientMessage, CommandServerMessage } from "../commands-protocol.js";
 import type { TerminalLimits } from "./limits.js";
 import { isValidSize } from "./limits.js";
 import type { ExitInfo, SessionState } from "./session.js";
@@ -20,9 +22,11 @@ export type ClientMessage =
   | { readonly type: "resize"; readonly session: string; readonly cols: number; readonly rows: number }
   | { readonly type: "activate"; readonly session: string }
   | { readonly type: "attach"; readonly session: string }
-  | { readonly type: "ack"; readonly session: string; readonly bytes: number };
+  | { readonly type: "ack"; readonly session: string; readonly bytes: number }
+  /** The command dispatch's two messages (Story v2/010), shaped and validated by their own module. */
+  | CommandClientMessage;
 
-const SHAPES: Readonly<Record<ClientMessage["type"], readonly string[]>> = {
+const SHAPES: Readonly<Record<Exclude<ClientMessage, CommandClientMessage>["type"], readonly string[]>> = {
   claim: ["ticket"],
   auth: ["capability"],
   create: ["cols", "rows"],
@@ -37,9 +41,10 @@ const SHAPES: Readonly<Record<ClientMessage["type"], readonly string[]>> = {
 /**
  * Whether the message is one of the high-rate messages (their own token bucket: burst 256, then 128 a second): the user's input, the
  * acknowledgments of output, and size changes, which a window being dragged produces in bursts (AC-008). The session still applies at most one size
- * per 50 ms. Every other message has the smaller bucket (burst 64, then 32 a second).
+ * per 50 ms. Every other message has the smaller bucket (burst 64, then 32 a second). A command's preview follows typing, so it is one of
+ * the high-rate messages (Story v2/010).
  */
-export const isInput = (message: ClientMessage): boolean => message.type === "input" || message.type === "ack" || message.type === "resize";
+export const isInput = (message: ClientMessage): boolean => message.type === "input" || message.type === "ack" || message.type === "resize" || message.type === "preview";
 
 /** Parses and validates one text message from the page; undefined when anything about it is not valid. */
 export function parseClientMessage(text: string, limits: TerminalLimits): ClientMessage | undefined {
@@ -52,8 +57,9 @@ export function parseClientMessage(text: string, limits: TerminalLimits): Client
   if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
   const record = value as Record<string, unknown>;
   const type = record["type"];
+  if (type === "preview" || type === "dispatch") return parseCommandMessage(record, Buffer.byteLength(text, "utf8"), limits);
   if (typeof type !== "string" || !Object.hasOwn(SHAPES, type)) return undefined;
-  const keys = SHAPES[type as ClientMessage["type"]];
+  const keys = SHAPES[type as keyof typeof SHAPES];
   const actual = Object.keys(record).filter((key) => key !== "type");
   if (actual.length !== keys.length || !keys.every((key) => Object.hasOwn(record, key))) return undefined;
   const session = record["session"];
@@ -93,9 +99,14 @@ export interface SessionItem {
   readonly label: string;
   readonly state: SessionState;
   readonly exit?: ExitInfo;
+  readonly started?: string;
+  readonly target?: string;
+  readonly effort?: string;
+  readonly resumed?: boolean;
 }
 
 export type ServerMessage =
+  | CommandServerMessage
   | { readonly type: "capability"; readonly value: string }
   | { readonly type: "terminals"; readonly status: "available"; readonly items: readonly SessionItem[] }
   | { readonly type: "terminals"; readonly status: "unavailable"; readonly reason: string; readonly items: readonly SessionItem[] }

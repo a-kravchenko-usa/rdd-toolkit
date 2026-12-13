@@ -1,8 +1,17 @@
 # 010-visual-command-integration — Specification
 
 - **Story:** `knowledge/ongoing/v2/stories/010-visual-command-integration/`
-- **Revision:** 3 (2026-12-12), **approved by the Product Owner on 2026-12-12**.
-  - **Revision 3** applies the Product Owner's approval of plan decision PD-1, alternative D. Claude Code documents no safe way to deliver into a running interactive session ([research note](./research-fr-017-session-delivery.md)). So "continue an existing session" now means **continuing the conversation of an ended Studio-started agent in a new terminal**. The Product Owner's clarifications of the same day are also applied:
+- **Revision:** 4 (2026-12-12), **approved by the Product Owner on 2026-12-12** together with plan revision 4, under their final decisions on plan revision 3 (UD-1 to UD-8).
+  - **Revision 4** aligns the requirements with the Sandbox case the Product Owner approved as the visual and behavioral reference ([02b-sandbox-notes.md](./02b-sandbox-notes.md), "Final approval") and with their decisions on it ([02-plan.md](./02-plan.md), section 0.1):
+    - the **Story Actions Board** replaces the console's command controls, and presents each Story command's shortcut as offered, needing the Product Owner's direction, or unavailable, as **graphical guidance only** (UD-1: the methodology, `AGENTS.md` and the record contracts are unchanged; no dispatch is refused because a shortcut is unavailable; the terminal stays unrestricted);
+    - the five availability cases UD-2 to UD-6 as recommended, and no graphical restriction where the records are missing, unreadable, contradictory or insufficient;
+    - the **Paper Flight** composer and its movements;
+    - the **slim terminal cloud** for every terminal (UD-7), and the **planet's bottom-left placement with the grass-covered ground and rooted trees** (UD-8), as targeted amendments to Story `v2/007`'s approved visual foundation;
+    - a lost connection or a missing answer is an **unknown outcome**, never a confirmed failure;
+    - fixture agents are isolated from any real agent installation.
+
+    The requirements changed are the overview, goal 5, the scope, US-2, US-9, FR-004, FR-006, FR-010, FR-011, FR-018, FR-019, FR-023, FR-024, FR-028, BR-1, BR-9, BR-12, NFR-4 to NFR-6, AC-004, AC-006, AC-010, AC-011, AC-018, AC-019, AC-023, AC-024, AC-027, AC-029, EC-9, EC-13 and EC-23, plus the new FR-029 to FR-031, AC-030 to AC-032 and EC-28 to EC-34.
+  - **Revision 3** (approved 2026-12-12) applies the Product Owner's approval of plan decision PD-1, alternative D. Claude Code documents no safe way to deliver into a running interactive session ([research note](./research-fr-017-session-delivery.md)). So "continue an existing session" now means **continuing the conversation of an ended Studio-started agent in a new terminal**. The Product Owner's clarifications of the same day are also applied:
     - the preview follows the editable text without duplicating the adapter's logic;
     - reserving a conversation is atomic;
     - the version status is re-read at dispatch;
@@ -25,11 +34,11 @@ Studio draws the project's two knowledge cities and hosts real terminals, but no
 | Control | Where | Command |
 |---|---|---|
 | **Ghost Building** (the existing translucent construction placeholder with a plus) | the `stories/` level of a version **recorded `In Development`** | `rdd-specify` |
-| **Story Control Console** (the existing control console of a Story hub), extended with command controls | a Story's level | `rdd-specify` (registered-Story form), `rdd-plan`, `rdd-sandbox`, `rdd-tasks`, `rdd-implement`, `rdd-reconcile` |
+| **Story Actions Board** (a new board drawn in every Story's level, between the hub's console and the specification; revision 4) | a Story's level | `rdd-specify` (registered-Story form), `rdd-plan`, `rdd-sandbox`, `rdd-tasks`, `rdd-implement`, `rdd-reconcile` |
 | **Repair Workshop** action | an unbuilt repair workshop at Ongoing's root, and every real repair workshop | `rdd-fix` |
 | **Launchpad** (the existing empty launch platform with a plus) | Ongoing's root level | `rdd-register-version` |
 
-The user writes the command's text in one shared **command composer** and chooses where it runs. The command can either **continue the conversation of an agent session Studio started and that has ended** (in a new terminal) or **start a new agent session**, with the model and reasoning effort the user picks, as far as the agent supports them. The user then confirms deliberately and **continues the conversation directly in that terminal**. The console **suggests** the Story's current or next command from its records, without restricting any other. What the agent actually changes on disk reaches the world only through the existing observation, recorded states and live animations.
+The user writes the command's text in one shared **command composer** and chooses where it runs. The command can either **continue the conversation of an agent session Studio started and that has ended** (in a new terminal) or **start a new agent session**, with the model and reasoning effort the user picks, as far as the agent supports them. The user then confirms deliberately and **continues the conversation directly in that terminal**. The Story Actions Board **suggests** the Story's current or next command from its records and presents each shortcut's availability as graphical guidance; it restricts nothing outside itself, and every command stays fully usable in a terminal. What the agent actually changes on disk reaches the world only through the existing observation, recorded states and live animations.
 
 ## 2. Problem Statement
 
@@ -59,7 +68,7 @@ The user writes the command's text in one shared **command composer** and choose
    - No accidental submission.
    - No shell or keystroke injection.
    - Never into an unsuitable or busy session.
-5. Guide the user toward the relevant current or next command from recorded context, keeping every other available command just as reachable, and enforce nothing.
+5. Guide the user toward the relevant current or next command from recorded context, and make the methodology easier to learn. The board may present a shortcut as unavailable where the records validly show that its command's own stated precondition is unmet (FR-029). That is graphical guidance: Studio enforces nothing, refuses no dispatch for it, and never restricts the terminal or the agent.
 6. Stay truthful: Studio reports only that it started or sent a command, never that the command succeeded, and the world changes only when the disk does.
 7. Reuse what exists: the approved objects, the terminal clouds and their sessions, the authenticated channel, the agent adapter, the observation and the live changes. Add no separate command-execution infrastructure.
 
@@ -67,14 +76,16 @@ The user writes the command's text in one shared **command composer** and choose
 
 ### In scope
 
-- The four controls above, as **action objects or controls** in the Ongoing city, using the approved drawings (`ghostBuilding`, `launchpad`, `controlConsole`, `repairWorkshop`) and the approved visual language.
+- The four controls above, as **action objects or controls** in the Ongoing city, using the approved drawings (`ghostBuilding`, `launchpad`, `repairWorkshop`, the new unbuilt workshop and the new Story Actions Board) and the approved visual language; the `controlConsole` keeps its drawing and has no command controls.
 - One **command composer** shared by every control. It holds the text, the destination choice, the model and effort choices, a preview and the deliberate confirmation.
 - One **dispatch** with two destinations:
   - Start the project's recorded agent in a **new terminal cloud** of the existing terminal capability.
   - Or **continue the conversation** of an ended agent session that Studio started, in a new terminal cloud (FR-017).
 - **Model and reasoning-effort selection** for a new session, limited to what the agent integration's adapter declares it supports (FR-014).
 - **Discovery** of command availability and of the invocation form from the project's installed methodology and recorded agent integration.
-- **Contextual guidance** on a Story's console, derived from its recorded stages, without enforcement (FR-004).
+- The **Story Actions Board** (FR-006): contextual guidance derived from the Story's recorded stages, a suggestion (FR-004) and the graphical availability of its shortcuts (FR-029), without enforcement.
+- The **Paper Flight** composer and its movements, sequencing and asynchronous results (FR-010, FR-030).
+- Two targeted refinements of Story `v2/007`'s approved visual foundation, approved through this Story's Sandbox (FR-031): the **slim terminal cloud** and the **planet's bottom-left placement with its grass-covered ground and rooted trees**.
 - Words for every unavailable, refused, suggested, started and sent state; keyboard and assistive-technology access.
 - The deliberate, bounded revision of the Story `v1/004`, `v2/004` and `v2/009` boundaries that this requires (BR-9).
 
@@ -89,26 +100,26 @@ The user writes the command's text in one shared **command composer** and choose
   - **Excluded:** continuing a shell terminal, or an agent the user started by hand (OQ-6).
 - Reading, parsing or classifying terminal output for any purpose, including detecting whether an agent is busy or ready.
 - Summarizing an agent's work, answering its prompts, or any chat or approval layer.
-- **Workflow enforcement** of any kind: gating, blocking, warning before, or requiring confirmation of a command because of recorded state.
+- **Workflow enforcement** of any kind: Studio never refuses, blocks, delays, warns before or requires confirmation of a methodology command because of recorded state, and never executes the methodology, advances its stages or approves artifacts. The board's graphical availability (FR-029) is guidance about its own shortcuts, not enforcement: the command stays usable through the terminal and the agent, and the server refuses no dispatch because a shortcut is unavailable (UD-1).
 - Any model or effort that Studio chooses or recommends.
   - No model, effort or destination is assigned to a methodology command or stage.
   - The user's choices are not persisted.
   - No agent argument is passed beyond those the adapter declares for model and effort.
 - Adding agents or agent integrations, and model or effort options for the CLI's `rdd agent` (unchanged). Issue `Q-006` is untouched: an initialized project without an integration still cannot obtain one.
-- Any new object metaphor, hose, pipe, gauge or obsolete concept; any change to the Fundamental city.
+- Any new object metaphor, hose, pipe, gauge or obsolete concept; any change to the Fundamental city other than FR-031's world-wide refinements (the terminal cloud, the planet's placement and its ground).
 - Persisting drafts, command history or preferences.
 
 ## 5. User Stories
 
 - **US-1.** As a developer looking at the Stories folder of a version in development, I press the Ghost Building, describe the feature I want and confirm. My agent starts specifying a new Story, and I continue the conversation in its terminal. When the Story folder is written, its construction site rises in the world.
-- **US-2.** As a developer standing at a Story, I start Specify, Plan, Sandbox, Tasks, Implement or Reconcile for **this** Story from its console without typing its identity. I add any extra instructions and answer the agent's questions in the terminal.
+- **US-2.** As a developer standing at a Story, I start Specify, Plan, Sandbox, Tasks, Implement or Reconcile for **this** Story from its Story Actions Board without typing its identity. I add any extra instructions and answer the agent's questions in the terminal.
 - **US-3.** As a developer who found a defect, I describe it at the Repair Workshop and the agent starts `/rdd-fix` with my description.
 - **US-4.** As a developer at Ongoing's root, I press the Launchpad and write which version to register (and its base). The agent starts `/rdd-register-version`, and the new version's headquarters appears when its folder exists.
 - **US-5.** As a developer, I can never send a command by accident, never have my words run as a shell command, and never have Studio deliver into an agent that is busy or asking me something.
 - **US-6.** As a developer whose project lacks a command, an agent integration or an available agent, I am told plainly why a control cannot be used, and nothing starts.
 - **US-7.** As a developer using the keyboard or a screen reader, I reach every control and the composer and understand what each will do.
 - **US-8.** As a developer, I choose for each command whether to continue the agent session I am already working in or start a fresh one. For a fresh one I choose its model and reasoning effort: for example Specify with one model, Plan with a stronger one, and Tasks in a fresh session with the first model again. Studio never makes that choice for me.
-- **US-9.** As a developer at a Story's console, I can see which command the Story's records make relevant now and why. I can still start any other available command just as easily, and the agent and the methodology decide whether it may proceed.
+- **US-9.** As a developer new to RDD, standing at a Story's board, I can see which command the Story's records make relevant now and why, and which shortcuts do not apply at this stage and why. I can still run any command myself in a terminal, and the agent and the methodology decide whether it may proceed.
 
 ## 6. Functional Requirements
 
@@ -129,22 +140,17 @@ The user writes the command's text in one shared **command composer** and choose
   - **For a continued conversation**, the executable and arguments come from the same description, with the adapter-declared resume arguments in place of the model and effort ones (FR-017).
 
   Studio adds no syntax, option, flag, prefix or suffix of its own. A prompt the adapter refuses is refused with the adapter's reason (FR-018).
-- **FR-004 (contextual guidance without enforcement).** On a recognized Story's console, Studio **suggests** the command that the Story's recorded stages make relevant now. The suggestion is visual and states its reason in words drawn from the records, for example "Suggested: Plan. Specify is recorded Completed and Plan Not Started."
-  - **Inputs.** The only inputs are the Story's six stage rows as read under the record contract (C1), and whether the Story's version is recorded `In Development`. These are read by the reading that already draws the console's lamps and the version's rocket.
-  - **Derivation.** Take the first stage, in the contract's row order, that is not recorded `Completed` or `Skipped`:
-    - If it is recorded `In Progress` or `Not Started`, its command is suggested. Specify's command is `rdd-specify` in its registered-Story form.
-    - If that stage is Sandbox and it is `Not Started`, Tasks is suggested as well, because the record contract allows Sandbox to be `Skipped`.
-    - If it is recorded `Awaiting Approval`, **no command is suggested**. The words say that the stage awaits the Product Owner's approval, which is given in the agent conversation.
-    - If every stage is `Completed` or `Skipped`, nothing is suggested.
-  - **Neutral, never guessed.** There is no suggestion, and the words say why ("No suggestion: the Story's stages cannot be read"), in each of these cases:
-    - any row is "no information";
-    - a later stage is recorded as more advanced than an earlier one that is unfinished;
-    - the version is not recorded `In Development`;
-    - the entry is the Story 000 cargo terminal.
-  - **Not enforcement.** A suggestion never disables, hides, removes, reorders, delays or blocks any command. It never asks for an extra confirmation, warns against another command or adds a step. The commands keep their fixed order (FR-006), and every available command stays reachable with the same actions as the suggested one.
+- **FR-004 (the suggestion, without enforcement).** On a recognized Story's **Story Actions Board** (FR-006), Studio **suggests** the command that the Story's recorded stages make relevant now. The suggestion is visual (a "suggested" tag and highlight on its row, never color alone) and states its reason in words drawn from the records, for example "Suggested: Plan. Specify is recorded Completed and Plan Not Started."
+  - **Inputs.** The only inputs are the Story's six stage rows as read under the record contract (C1), whether the Story's version is recorded `In Development`, and the board's availability of each command (FR-029). These are read by the reading that already draws the console's lamps and the version's rocket.
+  - **Derivation** (revision 4; the first that applies decides):
+    1. **No suggestion, with words,** for the Story 000 cargo terminal, a version not recorded `In Development`, any row that cannot be read, and rows that are **not in a recognizable order** (FR-029).
+    2. **A stage in progress:** each stage recorded `In Progress` whose command the board offers is suggested ("Suggested: continue Tasks"). If none is offered, nothing is suggested, with words. Only rows recorded `In Progress` are read; no current or paused stage is inferred.
+    3. **Awaiting approval:** if any stage is recorded `Awaiting Approval`, nothing is suggested. The words say which stage awaits the Product Owner's approval, which is given in the agent conversation.
+    4. **All done:** every stage `Completed` or `Skipped`: nothing is suggested ("Story completed").
+    5. **Otherwise** the first stage recorded `Not Started`, if the board offers its command. Specify's command is `rdd-specify` in its registered-Story form. **Sandbox `Not Started` suggests Sandbox alone**, with "run it, or tell it to skip": `/rdd-tasks` stops until Sandbox is `Completed` or `Skipped`, and skipping is recorded by `/rdd-sandbox`.
+  - **Not enforcement.** A suggestion never disables, hides, reorders, delays or blocks any command, never asks for an extra confirmation and never adds a step. The board's availability is FR-029's alone.
   - **Never a choice of where or how.** A suggestion never proposes a model, an effort or a destination.
   - **Not a statement of eligibility.** Whether a command may proceed is decided by the installed methodology, in the agent's session, where the user sees and answers it.
-  - **Presentation.** The visual presentation is explored at Plan and, if needed, Sandbox, within the approved language (FR-024). It is never conveyed by color alone.
   - **Scope.** The other three controls carry no guidance in this Story.
 
 ### The four controls
@@ -157,20 +163,19 @@ The user writes the command's text in one shared **command composer** and choose
   - **Said in words.** The level says in words why no New Story action stands there, for example "No New Story action: v1 is recorded Released" or "No New Story action: v3's status cannot be read". Plan decides where (the caption, or the entries' list).
   - **Re-read at dispatch.** At dispatch, the server re-reads the version's recorded status from disk through Core's record reading. A cached or delivered reading is never enough. Any status other than `In Development` refuses the dispatch (FR-018).
   - **Placement, not eligibility.** This is a placement rule the Product Owner decided. It mirrors the installed methodology's own rule that Stories are specified in versions `In Development`. It decides where this action is drawn, and is not an eligibility judgment about any other command (FR-004).
-- **FR-006 (Story Control Console).** For every recognized Story (a construction site, not the Story 000 cargo terminal), the Story's **control console** offers **command controls**, in this fixed lifecycle order:
-  - `rdd-specify`, in its registered-Story form;
-  - `rdd-plan`;
-  - `rdd-sandbox`;
-  - `rdd-tasks`;
-  - `rdd-implement`;
-  - `rdd-reconcile`.
-
-  Each command is available or unavailable by FR-002. Each opens the composer for that command and that Story, and may carry the suggestion of FR-004. The console's existing behavior is kept:
-  - Opening the hub document from the console keeps working exactly as today.
-  - The console's lamps keep showing the recorded stages.
-  - Where the console stands in the world is unchanged.
-
-  How its controls are presented (on the object, in its focused-entry chip or in the composer) is decided at Plan and Sandbox within the approved language.
+- **FR-006 (Story Actions Board; revision 4).** For every recognized Story (a construction site, not the Story 000 cargo terminal), a **Story Actions Board** stands in the Story's level, between the hub's control console and the specification, overlapping neither. It replaces revision 3's command controls on the console.
+  - **Compact:** a small framed board on two posts with the words "Story actions", lit by a lamp, as approved in Sandbox.
+  - **Expanded:** activated, it unfolds into a board that lists the six stages in this fixed lifecycle order, each with its recorded state in words, the suggestion of FR-004 when it applies, its availability of FR-029 with its reason, and a **Run** control:
+    - `rdd-specify`, in its registered-Story form;
+    - `rdd-plan`;
+    - `rdd-sandbox`;
+    - `rdd-tasks`;
+    - `rdd-implement`;
+    - `rdd-reconcile`.
+  - **Run** folds the board back and opens the composer for that command and that Story (FR-030).
+  - **Not an entry.** The board is never entered or opened as a folder, adds nothing to volumes, counts or breadcrumbs, and is never treated as observed (FR-009's rules apply to it).
+  - **The console** keeps its existing behavior and has **no command controls**: opening the hub document from it works exactly as today, its lamps keep showing the recorded stages, and where it stands is unchanged.
+  - **Availability.** Each command is also available or unavailable by FR-002. A command unavailable by FR-002 is presented as unavailable in the board with that reason.
 - **FR-007 (Repair Workshop).** The **Repair Workshop** action opens the composer for `rdd-fix`. It is offered in two places:
   - **At Ongoing's root, beside the launchpad.** It is drawn as an **unbuilt repair workshop**, in the ghost building's translucent action idiom, so it cannot be mistaken for a `fixes/` folder.
   - **On every real repair workshop** of a version's `fixes/` folder.
@@ -197,6 +202,8 @@ The user writes the command's text in one shared **command composer** and choose
   - the **exact command text** that will be sent, reflecting the **current** editable text. It is composed only by the adapter (FR-003) and never by logic of the page's own. Send is possible only while the preview shown corresponds to the current text;
   - two controls, **Send** and **Cancel**.
 
+  **Presentation (revision 4).** The composer is the approved **Paper Flight** sheet: a letter, not a window (no title bar; it is not moved or resized), with a "To" line (the agent's display name), "Re" (the command) and "At" (the target path, when there is one), then "Your text", "Where it runs" (destination, model and effort), "Exact command sent", a reason line, Cancel and Send. Its contents are those listed above.
+
   For a Story's commands, the text is **pre-filled with the Story's identity**: its project-relative path, the identity the methodology uses. For the registered-Story Specify command it is `--story <path>`, the methodology's documented form. The pre-fill is ordinary, visible, editable text. The other three controls pre-fill nothing. Studio adds nothing the user cannot see and edit.
 - **FR-011 (no accidental submission).** A command is sent **only** by a deliberate activation of Send.
   - **These never send:**
@@ -208,13 +215,13 @@ The user writes the command's text in one shared **command composer** and choose
     - losing the connection or the page becoming hidden.
   - **One send per activation.** One activation sends **at most one** command. While a dispatch is in flight, Send is disabled and further activations send nothing.
   - **No substitution.** A dispatch never changes the destination, model or effort the user chose, and never falls back from one destination to the other.
-  - **After a dispatch.** After a successful dispatch the composer closes. A refused dispatch keeps the composer open with the text and choices intact, and the reason.
+  - **After a dispatch.** After a dispatch that Studio confirms started, the composer leaves by the send movement (FR-030). A dispatch Studio confirms refused keeps the composer open with the text and choices intact, and the reason. A dispatch whose outcome is **not known** (FR-018) keeps them too, says so, and is never resent automatically.
 - **FR-012 (text rules).** The text is taken byte-exact as the user wrote it: no trimming, rewriting, escaping or stripping.
   - **Refused visibly, never altered** when it:
     - exceeds a bound fixed at Plan;
     - is not valid text;
     - holds a control character other than line feed and tab (or another set fixed at Plan).
-  - **Empty text.** For the Ghost Building, the Repair Workshop and the Launchpad, an empty or blank text is refused ("Describe … first"), because each opens a prompt for the user's own input. For a console command, an empty text is allowed.
+  - **Empty text.** For the Ghost Building, the Repair Workshop and the Launchpad, an empty or blank text is refused ("Describe … first"), because each opens a prompt for the user's own input. For a Story command from the board, an empty text is allowed.
   - **Hidden characters.** Characters that can reorder or hide text are shown visibly in the preview (as the world does for names). The text sent is unchanged.
 - **FR-013 (destination: continue a conversation or start a new one).** The composer offers an explicit choice between two destinations:
   - (a) **start a new agent session** (FR-016);
@@ -276,7 +283,7 @@ The user writes the command's text in one shared **command composer** and choose
 - **FR-018 (refusal starts and delivers nothing).** A dispatch is refused, with its reason in words in the composer, and **starts nothing, delivers nothing and leaves no terminal cloud behind**, when:
   - terminals are unavailable here (with the existing reason class);
   - the session limit is reached (new session);
-  - the page holds no terminal capability, is disconnected or Studio is stopping;
+  - the page holds no terminal capability, is disconnected **before** Send (the page then sends nothing, and says "not connected: nothing was sent"), or Studio is stopping;
   - the command is no longer available (FR-002);
   - the target is no longer observed (the Story or `stories/` folder is gone, or Ongoing is not drawn);
   - for the Ghost Building, the version's status re-read from disk at dispatch is not `In Development`, or cannot be read (FR-005);
@@ -287,9 +294,19 @@ The user writes the command's text in one shared **command composer** and choose
   - the agent is **not available** by the same detection as `rdd agent` ("Claude Code is not available: not found on the search path").
 
   Racing dispatches never exceed the session limit.
-- **FR-019 (continue in the terminal).** After a dispatch, **the keyboard focus moves into the terminal** in the page that dispatched it:
-  - **New session.** Its cloud appears as every new cloud does (grown from the placeholder, in front).
+
+  **No guidance refusal (revision 4, UD-1).** No dispatch is refused because the board presents its command as unavailable or needing direction (FR-029), or because the Story's recorded stages changed after the composer opened. The installed methodology decides in the agent's session. The previously approved technical checks above (availability by FR-002, the target, the Ghost Building's re-read version status, the text, the choices, the conversation, the adapter, the agent, the registry) are unchanged.
+
+  **Confirmed and unknown outcomes (revision 4).** Only an answer from Studio confirms an outcome: started, or refused for a stated cause. When the connection is lost after Send and before Studio's answer arrives, or the answer is otherwise missing, the outcome is **not known**: the terminal may or may not have started, because the dispatch continues on the server whatever the page's connection does. The composer then:
+  - says so in words ("The connection was lost after Send: whether the terminal started is not known. If it started, it is listed among the terminals once Studio reconnects. Check there before sending again.");
+  - keeps the text and choices, plays no movement, and never resends by itself;
+  - never treats the outcome as a failure or a success.
+
+  A terminal the dispatch did start is shown, once the page reconnects, through the existing terminal listing and restoration, as every terminal is, with its cloud's "Started with /rdd-plan" and, for a continuation, its conversation's state in FR-013's list. Studio adds no other mechanism to find it.
+- **FR-019 (continue in the terminal).** After a dispatch that Studio confirms started, **the keyboard focus moves into the terminal** in the page that dispatched it:
+  - **New session.** In the dispatching page, its cloud comes out of the point of the sky where the composer's paper airplane vanished, after the send movement (FR-030). In every other page, it appears as every new cloud does (grown from the placeholder, in front).
   - **Continued conversation.** Its new cloud appears in the same way. The ended terminal it continues is left as it is.
+  - **Unknown outcome.** A terminal that turns out to have started after an unknown outcome appears as every new terminal does, without the send movement and without moving focus.
 
   The user then continues the conversation directly: they read the agent, answer its questions and permission prompts themselves, and interrupt or close it as in any terminal. The cloud may state, as Studio's own fact, which command it was started with ("Started with /rdd-plan"). It states nothing derived from output.
 - **FR-020 (truthful outcome).** Studio reports **only what it did**:
@@ -303,7 +320,7 @@ The user writes the command's text in one shared **command composer** and choose
 
 - **FR-021 (the disk is the only outcome).** What a command achieves reaches the world **only** through the existing observation and record reading:
   - a Story folder written by `/rdd-specify` makes its construction site appear by the existing live change;
-  - a hub's stage edited by `/rdd-plan` changes its lamps, floors and the console's suggestion;
+  - a hub's stage edited by `/rdd-plan` changes its lamps, floors and the board's suggestion and availability;
   - a version folder registered by `/rdd-register-version` makes its headquarters (and, with readable records, its rocket and its Ghost Building) appear;
   - a `fixes/` folder makes its repair workshop appear.
 
@@ -316,19 +333,23 @@ The user writes the command's text in one shared **command composer** and choose
 
 ### Access and presentation
 
-- **FR-023 (keyboard and assistive technology).** Every action object and every console command control is a native control reachable by keyboard, and named in words with its command, its state and any suggestion: "Plan this Story: starts /rdd-plan; suggested: Specify is recorded Completed", or "unavailable: /rdd-sandbox is not installed in this project". The action objects are entries of the existing entries' list, in their place in the order. In the composer:
+- **FR-023 (keyboard and assistive technology).** Every action object, the board and every board Run control is a native control reachable by keyboard, and named in words with its command, its state, any suggestion and any reason: "Run Plan: starts /rdd-plan; suggested: Specify is recorded Completed and Plan Not Started", "…; needs your direction: implementation has begun", or "…; unavailable: needs an approved plan".
+  - **The entries' list.** The action objects and, in a Story level, one "Story actions" entry right after the console are entries of Studio's existing entries' list, in their place in the order. The list stays **visually hidden except for the focused entry** (Story `v2/009`), with one tab stop; it is never a permanently visible duplicate of the world.
+  - **The expanded board** is a labelled dialog of native buttons. Focus enters it as it expands and returns to its entry when it folds. While it is expanded, the first press outside it only folds it back and activates nothing beneath; Escape and moving focus out of it fold it too.
+
+  In the composer:
   - It is labelled.
   - Its fields and controls are named, the destination, model and effort included.
   - Its refusals and its started or sent sentence are announced politely.
   - Focus moves into it when it opens, and returns to the control that opened it when it is cancelled.
   - It never traps the user's focus away from the rest of the page beyond the existing window rules.
-- **FR-024 (visual language).** These elements use the approved drawings and the approved floating-window, chip and caption language:
-  - the four controls;
-  - the console's command controls and their suggestion;
-  - the composer and its choices;
-  - the unbuilt repair workshop.
+- **FR-024 (visual language).** These elements are those the Product Owner approved in this Story's Sandbox case as the visual and behavioral reference (2026-12-12), in the approved language:
+  - the three creation placeholders (the ghost building, the launchpad, and the unbuilt repair workshop drawn as the **ghost shed**) and the real repair workshop's action;
+  - the Story Actions Board, compact and expanding, with its suggestion and its availability presentation (an offered Run filled; a Run that needs direction outlined, with its reason in the warning color; an unavailable Run dashed and disabled, with its reason);
+  - the Paper Flight composer and its movements (FR-030);
+  - the refinements of FR-031.
 
-  Reduced motion, light and dark, the seasons and the contrast rules hold for everything new. Every new visual element is reviewed before implementation. No hose, pipe, gauge or obsolete concept is drawn, and the existing guard against them is kept and extended to this Story's objects.
+  Reduced motion, light and dark, the seasons and the contrast rules hold for everything new. The review before implementation was the Product Owner's Sandbox approval. No hose, pipe, gauge or obsolete concept is drawn, and the existing guard against them is kept and extended to this Story's objects.
 
 ### Boundaries
 
@@ -345,9 +366,32 @@ The user writes the command's text in one shared **command composer** and choose
 
   A draft lives only in the page's memory and is lost on reload. The text goes only to the request to the server and to the agent (its initial prompt argument, for a new or a continued conversation).
 - **FR-027 (several pages).** A dispatch is made from one page. Its terminal appears in every page of the instance, as every terminal does, and focus moves only in the dispatching page. Each page has its own composer. Two pages continuing the same conversation start exactly one terminal (FR-017 (e)), and every page's list shows the conversation's new state.
-- **FR-028 (records stay optional for commands).** Command availability, destinations and model and effort choices never depend on any record being readable. A Story whose stages are "no information", a version whose status cannot be read, and a project with no record contract offer exactly the same commands. Only two things use records, and when records are unavailable they become absent or neutral with words, never guessed:
+- **FR-028 (records stay optional for commands).** Command availability (FR-002), destinations and model and effort choices never depend on any record being readable, and no dispatch depends on a record except the Ghost Building's re-read status (FR-005). Only three things use records, and when records are unavailable they become absent or neutral with words, never guessed:
   - the Ghost Building's placement (FR-005);
-  - the console's suggestion (FR-004).
+  - the board's suggestion (FR-004);
+  - the board's graphical availability (FR-029), which presents nothing as unavailable on rows that are missing, unreadable, invalid, ambiguous, unsupported or not in a recognizable order.
+
+  A Story whose stages are "no information" and a project with no record contract offer every installed command in the board.
+- **FR-029 (graphical availability in the board; revision 4).** The board presents each Story command's shortcut in one of three ways: **offered** (Run enabled), **needs your direction** (Run enabled, with words saying what the Product Owner must authorize, which the Skill will ask), or **unavailable** (Run disabled, with its reason).
+  - **What it is.** Graphical guidance that makes the methodology easier to follow: a contextual shortcut for composing and sending a prompt to the agent. It is **not** enforcement. Disabling a shortcut never prohibits the command: the user stays free to open a terminal and run any command, interact with the agent, or do unrelated work. Studio never executes the methodology, advances its stages or approves artifacts, and the installed Skills keep their authority. No dispatch is refused because of it (FR-018), and nothing outside the board is affected.
+  - **Sources.** Each unavailability cites a precondition that the command's own installed Skill states it checks and stops on, read from the methodology's stages and the record contracts. Studio parses no Skill.
+  - **When a shortcut is unavailable.** Only when the Story's rows, read validly, show **unambiguously** that the command's own stated precondition is unmet, or when the command is unavailable by FR-002, or when its version is recorded `Released` (every stage Skill stops there). The matrix is the plan's (02-plan.md section 2.7.2).
+  - **Never unavailable on uncertain records.** When any row is missing, unreadable, invalid, ambiguous or unsupported, or the rows are **not in a recognizable order** (a combination no methodology path produces: a later stage begun while Specify is not `Completed`; a stage after Plan begun while Plan is `Not Started`; Implement or Reconcile begun while Tasks is `Not Started`; Reconcile begun while Plan, Tasks or Implement is not `Completed` or Sandbox is not `Completed` or `Skipped`), every installed command is offered, with words saying why no guidance applies.
+  - **Revisited stages stay available.** A completed stage is not by itself a reason for unavailability: Plan, Sandbox, Tasks and Implement may legitimately be revisited. Where the records cannot show whether a revisit is authorized, the shortcut needs the Product Owner's direction rather than being unavailable. Only Specify, once `Completed`, is unavailable (corrections go through Plan), and every shortcut of a reconciled Story (UD-5).
+  - **The Product Owner's decisions:** Specify `Awaiting Approval` is unavailable (UD-2); Tasks after implementation has begun, outside a recognizable round under way, needs direction (UD-3); Implement `Completed` stays offered where its gates hold (UD-4); a reconciled Story's six shortcuts are unavailable, "Story completed" (UD-5); Sandbox after `Skipped`, before implementation, is offered (UD-6).
+  - **Freshness.** The board follows each new reading of the records. A composer already opened from the board is not affected by a later reading.
+- **FR-030 (movements, sequencing and asynchronous results; revision 4).** The approved movements, with the Product Owner's lengths as fixed values (no tuning control):
+  - **The board** unfolds in 620 ms and folds in three quarters of that (465 ms); a movement reversed part way takes the same share of its length. Its lamp breathes slowly (6 s), and the board lifts 3 px when hovered.
+  - **The composer** opens in 586 ms (the sheet flies in for 540 ms; it unfolds for 370 ms from 40 % of the flight; the form fades in over the last 60 ms), is crumpled on Cancel or Escape in 380 ms (crumple 200 ms, throw 180 ms), and, **after Studio confirms the start**, folds and flies in 1,260 ms (form out 60 ms; four folds of 120, 130, 120 and 130 ms with 50 ms between them; a 50 ms pause on the airplane; the flight 500 ms). The terminal's cloud then grows out of the airplane's vanishing point in 550 ms.
+  - **Sequencing.** Run folds the board first; the composer opens only once the folding has ended, out of the board. While the board moves or a composer is out, the board does not expand and no second composer opens: activating another entry point moves focus to the composer that is out, and activating the same one keeps what was typed. Navigating to another level keeps an open composer with its target and folds an expanded board.
+  - **No movement before the answer.** While a dispatch is in flight, Send and Cancel are disabled and Send reads "Sending…". A refusal or an unknown outcome leaves the sheet unfolded, with no airplane, cloud or terminal drawn by the movement.
+  - **Animations are presentation only.** The agent's process, the conversation list and the messages never wait for an animation. Output the agent prints during the movement is shown, once and in order, when the cloud appears. A hidden or closed page, reduced motion and a resize end a movement at its end state, and a movement is never replayed for a terminal already shown.
+  - **The sheet is not modal.** A press outside it neither closes it nor is blocked, so a draft is never lost to a stray press.
+  - Under reduced motion every movement, the board's and the lamp's included, ends in one step.
+- **FR-031 (visual foundation refinements; revision 4).** Two refinements the Product Owner made deliberately in this Story's Sandbox are adopted in production as **targeted amendments to Story `v2/007`'s approved visual foundation**, taken from the approved Sandbox code and not reconstructed:
+  - **The slim terminal cloud (UD-7).** Every terminal's open cloud uses the approved slim frame: a window-like core with a thin cloudy band of seeded, uneven lobes (13 px on top, 8 px at the sides, 6 px underneath), a 24 px corner radius, the close control in a 24 px header strip, and the text using almost all of the inside. Every existing terminal-cloud behavior is kept: growing from the placeholder (whose outline blends point by point into the slim one), moving, resizing, closing with its confirmation, stacking, cascading, restoration and the focus escape. The placeholder cloud stays the foundation's. A cloud may instead grow out of a given small box (FR-019).
+  - **The planet's placement and ground (UD-8).** The planet stands in the **bottom-left corner**: its centre 1,140 px outside the screen's corner, in the direction turned 13.6° above level, its size unchanged, so the ground reaches about 360 px into the screen from the corner; each level's entries are centred on the visible arc. The ground is **grass all over**, and every tree stands **rooted on the ground**, never suspended in the air. This applies to the whole world (both cities and the open country), because there is one planet. Scrolling within a level, the planetary turn between levels, the live changes and hit-testing keep their behavior along the visible arc.
+
 
 ## 7. Business Rules
 
@@ -356,9 +400,10 @@ The user writes the command's text in one shared **command composer** and choose
   - the availability of FR-002;
   - the adapter's invocation form;
   - the record contract's stage order and states, read for the suggestion (FR-004);
-  - the placement rule of FR-005.
+  - the placement rule of FR-005;
+  - the board's presentation rules of FR-029, each citing the installed Skill precondition it mirrors, tied to the methodology version that has the record contract (revision 4).
 
-  A suggestion is guidance and the Ghost Building's placement is a drawing rule. Neither is an eligibility decision, and neither prevents a command the methodology may accept.
+  A suggestion and the board's availability are graphical guidance, and the Ghost Building's placement is a drawing rule. None is an eligibility decision, none is enforced on a dispatch, and none prevents a command the methodology may accept: the user can always run it in a terminal (UD-1; `AGENTS.md` §6 is unchanged).
 - **BR-2 (recorded, not verified).** Every state and suggestion the world draws is still what the project recorded, and a dispatch changes no state.
 - **BR-3 (filesystem truth, no fabrication).** No missing artifact or object is invented, repaired or shown as completed (`AGENTS.md` §6; FR-021, FR-022).
 - **BR-4 (agent independence).** Only an integration the project's manifest records and the Toolkit registers is used, with the agent's own installation and authentication.
@@ -381,6 +426,7 @@ The user writes the command's text in one shared **command composer** and choose
     - the environment rule's "no model option": model and effort are allowed as FR-014 allows;
     - the agent-integrations statement "Studio starts, detects, configures, authenticates and talks to no agent".
   - **Story `v2/009`:** FR-005, BR-12 and AC-028 (no action objects).
+  - **Story `v2/007`** (revision 4, FR-031, authorized by the Product Owner as targeted amendments): the terminal cloud's frame, the planet's placement, the ground's surface and the trees' rooting rule.
   - **Story `v1/004`:** FR-020's "never passes a flag that … selects a model", and the adapter contract's corresponding "never a … model … flag". These now allow, for Studio's sessions only, adapter-declared model and effort arguments chosen by the user, and adapter-declared conversation-identity and resume arguments. The CLI's `rdd agent` is unchanged.
 
   Everything else in those Stories stands. Reconcile records the revised boundaries in Fundamental.
@@ -391,7 +437,7 @@ The user writes the command's text in one shared **command composer** and choose
   - the reasoning effort.
 
   No model, effort or destination is assigned to, defaulted for or suggested for any methodology command or stage. None is remembered beyond the page's lifetime, and Studio never substitutes one for another.
-- **BR-12 (guidance is not enforcement).** No recorded state ever makes an available command harder to reach, slower, hidden, refused or accompanied by a warning. The suggestion and its words are the only visible effects of recorded context on the console.
+- **BR-12 (guidance is not enforcement; revision 4).** Recorded state affects only the board's presentation: its suggestion (FR-004) and its shortcuts' availability (FR-029), each with its reason in words. No recorded state ever refuses or delays a dispatch, adds a confirmation, or restricts the terminal, the agent or the methodology. Where the records cannot decide, the board restricts nothing.
 
 ## 8. Non-Functional Requirements
 
@@ -404,10 +450,11 @@ The user writes the command's text in one shared **command composer** and choose
   - This is stated where Studio's terminal disclosure is stated (`rdd studio --help`, the package statement, the `studio-terminal` disclosure).
   - Studio's own disclosure is updated to say that it starts the project's recorded agent, or resumes a conversation it started, when the user sends a command. The conversation identity is also visible to process listings. Resuming one conversation by hand in another terminal at the same time makes both write to one transcript, which is Claude Code's documented caveat. Plan fixes the wording.
 - **NFR-3 (reliability).** A refused or failed dispatch leaves no process, no terminal, no delivered input and no file behind. It never affects another terminal, the observation, records, documents or the world. The agent's availability check is bounded (the existing 5 s detection limit), and neither it nor a readiness check ever stalls the channel, the observation or shutdown.
-- **NFR-4 (responsiveness).** Opening the composer and presenting availability, eligibility and suggestions never block the world. The started, continued or refused sentence appears without a reload. Plan fixes measured bounds for the time from Send to the terminal's appearance, for a new and a continued conversation, with fixture agents. No guarantee is claimed for a real agent.
-- **NFR-5 (accessibility and motion).** As FR-023 and FR-024. Under reduced motion, every new movement reaches its end in one step.
+- **NFR-4 (responsiveness).** Opening the composer and presenting availability, eligibility and suggestions never block the world. The started, continued or refused sentence appears without a reload. Plan fixes measured bounds for the time from Send to the terminal's appearance, for a new and a continued conversation, with fixture agents. No guarantee is claimed for a real agent. In the dispatching page, the fixed movements (1,260 ms and 550 ms, FR-030) are stated separately from the measured server time.
+- **NFR-5 (accessibility and motion).** As FR-023, FR-024 and FR-030. Under reduced motion, every new movement, the board's and its lamp's included, reaches its end in one step.
 - **NFR-6 (proportionate verification).** Automated verification uses fixture agent executables and the Agents test seam on synthetic projects (`TEST_METHODOLOGY.md`). This includes test adapters that declare model, effort and conversation-identity arguments.
   - **No real agent, model call or real login** is used unless the Product Owner requests a dedicated real-world check. A check that calls a model needs separate authorization, as in Story `v1/004` FR-024.
+  - **Fixture isolation (revision 4).** No automated test or by-hand scenario can discover or start a real installed agent executable, including those simulating an unavailable agent. The agent's search path in every test is composed only of the test's own temporary directories, and every environment and scenario precondition proves that the only `claude` it can find is the fixture's (or none). A tripwire records any run of a real agent's name.
   - Compatibility of the model, effort, conversation-identity and resume arguments with the real agent is established at Plan, by documentation, inspection and the authorized real-agent check RA-1. It is not claimed from fixtures.
   - By-hand scenarios on a synthetic project are planned at Plan.
   - The page's size is measured and reported.
@@ -417,7 +464,7 @@ The user writes the command's text in one shared **command composer** and choose
 - User-authored prompt text, which may be sensitive (FR-026, NFR-2).
 - The user's model and effort choices.
 - The project's manifest and installed Skill files, read for availability only.
-- Story and version identities (paths), and the recorded stages and statuses, read for the suggestion and the Ghost Building's placement.
+- Story and version identities (paths), and the recorded stages and statuses, read for the suggestion, the board's availability and the Ghost Building's placement.
 
 **Classifications, obligations and reviewers.**
 - **Project-defined classifications:** none are defined in `AGENTS.md`, so none applies.
@@ -438,23 +485,24 @@ The user writes the command's text in one shared **command composer** and choose
   - No Skill content is read.
   - Restoring the file makes the command available again without a reload.
 - **AC-003 (FR-003, FR-015).** A fixture agent records its arguments. For a new session, the arguments it receives equal `describeInvocation(adapter, commandPrompt(command, text))`, plus exactly the adapter-declared arguments for the chosen model and effort, byte for byte. This holds for texts containing `;`, `&&`, `$(…)`, backticks, quotes, a leading `-`, line feeds and non-ASCII. Nothing was run by a shell (a fixture shell that records invocations is not called), and no raw keystroke was written to any session.
-- **AC-004 (FR-004, BR-12).** Stage fixtures:
+- **AC-004 (FR-004, BR-12).** Stage fixtures (version recorded `In Development`, every Skill installed):
 
   | Recorded stages | Suggestion and words |
   |---|---|
   | Specify `Not Started` or `In Progress` | `rdd-specify --story` |
   | Specify `Awaiting Approval` | none; words "awaits approval" |
   | Specify `Completed`, Plan `Not Started` | `rdd-plan` |
-  | Plan `Completed`, Sandbox `Not Started` | `rdd-sandbox` and `rdd-tasks` |
-  | Sandbox `Skipped`, Tasks `In Progress` | `rdd-tasks` |
-  | all `Completed` or `Skipped` | none |
+  | Plan `Completed`, Sandbox `Not Started` | `rdd-sandbox` alone, "run it, or tell it to skip" |
+  | Sandbox `Skipped`, Tasks `In Progress` | `rdd-tasks` ("continue Tasks") |
+  | a return under way: Sandbox and Implement `In Progress` | `rdd-sandbox` ("continue Sandbox"); Implement is not suggested, because the board does not offer it |
+  | all `Completed` or `Skipped` | none; "Story completed" |
   | any row "no information" | none; words |
-  | a later stage advanced beyond an earlier unfinished one | none; words |
+  | rows not in a recognizable order (FR-029) | none; words |
   | version `Released` or unreadable | none; words |
   | Story 000 | none; words |
 
   In every case:
-  - The set, order and availability of the console's commands are identical, and every available command is activated with the same actions.
+  - The suggestion never changes the board's availability (FR-029), and a suggested command is always offered.
   - No suggestion names a model, an effort or a destination.
   - The suggestion's words appear in the accessible name.
 - **AC-005 (FR-005).**
@@ -463,7 +511,7 @@ The user writes the command's text in one shared **command composer** and choose
   - **Absent** where `stories/` is a file, a link or another case.
   - **Live change.** A status change from `In Development` to `Released` removes it at the next adoption.
   - **Re-check at dispatch.** A dispatch from a composer opened before that change is refused.
-- **AC-006 (FR-006).** A recognized Story's console offers the six commands in the fixed order. The Specify command's text is pre-filled with `--story <path>`, and the others with the Story's path. Opening the hub document from the console still works. The Story 000 cargo terminal offers none.
+- **AC-006 (FR-006).** Every recognized Story's level has exactly one Story Actions Board, between the console and the specification, and the Story 000 cargo terminal's level has none. The board is not an entry: it is not entered or opened, and adds nothing to volumes, counts or breadcrumbs. Expanded, it lists the six commands in the fixed order with their recorded states. Run opens the composer: the Specify command's text is pre-filled with `--story <path>`, and the others with the Story's path. The console has no command controls, opening the hub document from it still works, and its lamps are unchanged.
 - **AC-007 (FR-007).** The unbuilt repair workshop at Ongoing's root and every real repair workshop each open the composer for `rdd-fix`. The unbuilt workshop is drawn in the translucent action idiom, distinct from a real one. No real repair workshop is drawn for a `fixes/` folder that does not exist.
 - **AC-008 (FR-008).** At Ongoing's root, a "New Version" launchpad stands after the versions and opens the composer for `rdd-register-version`. It stands nowhere else.
 - **AC-009 (FR-009).** Action objects:
@@ -472,15 +520,16 @@ The user writes the command's text in one shared **command composer** and choose
   - add nothing to any volume, count or breadcrumb;
   - are absent when their level is not drawn;
   - have a drawing identical before, during and after a dispatch (static render comparison).
-- **AC-010 (FR-010).** The composer shows the command, the agent, the destination, the model and effort choices for a new session, the target, the editable pre-filled text, the exact composed text, Send and Cancel. Editing the text changes the preview to the adapter's composition of the current text, and Send is disabled until it does. The text sent equals the preview shown. A guard asserts that the page holds no copy of the adapter's composition. The Ghost Building, Repair Workshop and Launchpad pre-fill nothing.
+- **AC-010 (FR-010).** The composer shows the command, the agent, the destination, the model and effort choices for a new session, the target, the editable pre-filled text, the exact composed text, Send and Cancel. Editing the text changes the preview to the adapter's composition of the current text, and Send is disabled until it does. The text sent equals the preview shown. A guard asserts that the page holds no copy of the adapter's composition. The Ghost Building, Repair Workshop and Launchpad pre-fill nothing. Static renders show the Paper Flight sheet's "To", "Re" and "At" lines and its fields.
 - **AC-011 (FR-011).**
   - **No dispatch** is sent over all input paths: Enter, Shift+Enter, Escape, Cancel, close, changing the destination, model or effort, navigation, reload, disconnection, a hidden page.
   - **Only Send** dispatches, and a rapid double activation of Send yields exactly one dispatch.
   - **A refused dispatch** keeps the text and choices.
+  - **An unknown outcome** (the connection closed after the dispatch left and before its answer) keeps the text and choices, shows the unknown-outcome words, plays no movement, and sends nothing more by itself.
   - **No fallback.** A refused continuation never starts a new session, and a refused new-session dispatch never continues a conversation.
 - **AC-012 (FR-012).**
   - Texts over the bound, invalid text and disallowed control characters are refused, with a visible reason and the text unchanged.
-  - A blank text is refused for the Ghost Building, the Repair Workshop and the Launchpad, and accepted for console commands.
+  - A blank text is refused for the Ghost Building, the Repair Workshop and the Launchpad, and accepted for the board's Story commands.
   - A text with direction-formatting characters is shown visibly in the preview and sent unchanged.
 - **AC-013 (FR-013).** The continuation list holds exactly the conversations this instance started through the dispatch.
   - **Never listed:** shell terminals, an agent started by hand, and another instance's conversations.
@@ -523,8 +572,10 @@ The user writes the command's text in one shared **command composer** and choose
   - agent not found, and the agent's version query failing or timing out.
 
   For each one, the composer shows the reason, no process or terminal remains, no input is delivered, and no file is written. Concurrent dispatches at the limit never exceed 16 sessions.
+  - **No guidance refusal.** A board dispatch whose Story's hub is edited on disk after the composer opened, so that the board would now present the command as unavailable, is **started**, not refused.
+  - **Unknown outcome, not failure.** A raw client that sends a valid dispatch and closes its connection before the answer leaves exactly one started terminal, which a new connection sees in the terminal listing with "Started with /rdd-…" (and, for a continuation, the conversation `running`); nothing is started twice. A page disconnected before Send sends nothing and says so.
 - **AC-019 (FR-019, FR-027).**
-  - **Focus.** After any dispatch the new cloud is in front, with focus in its terminal, in the dispatching page only.
+  - **Focus.** After any dispatch that Studio confirms started, the new cloud is in front, with focus in its terminal, in the dispatching page only. In that page it grows out of the airplane's vanishing point after the send movement; elsewhere, and after an unknown outcome, it appears as any new cloud, without moving focus.
   - **Typing.** Keystrokes typed reach the fixture agent.
   - **A second page** shows the same terminal without its focus moving.
   - **Two pages, one conversation.** Two pages continuing the same conversation start exactly one terminal.
@@ -539,18 +590,19 @@ The user writes the command's text in one shared **command composer** and choose
   | creates `fixes/` | the workshop appears |
 - **AC-022 (FR-022).** Between Send and the files' appearance, and when a fixture agent writes nothing, no object, state, count, suggestion or word of the world differs from before the dispatch. A fixture that creates and then removes a folder leaves nothing drawn.
 - **AC-023 (FR-023, NFR-5).**
-  - Every action and command control is a native button with the stated name, including the suggestion, reachable by keyboard in the entries' list or the focused chip.
+  - Every action, the board's entry and every Run control is a native button with the stated name, including the suggestion and any reason, reachable by keyboard through the entries' list (visually hidden except for the focused entry) and the expanded board's dialog.
+  - The expanded board is a labelled dialog; the first outside press only folds it and activates nothing beneath; Escape and focus leaving it fold it; focus returns to its entry.
   - The composer's fields and controls are named (the destination, model and effort included), and its sentences are in a polite live region.
   - Focus enters the composer on opening and returns on cancel.
   - Reduced motion stills every new movement.
 - **AC-024 (FR-024).**
-  - **Static renders** are produced of every new or extended object (the suggestion included), in light and dark, in every season and in each state.
-  - **Contrast assertions** cover the new text and controls.
+  - **Static renders** are produced of every new or extended object (the ghost shed, the board compact and part way through its expansion, the paper sheet's states, the slim terminal cloud), in light and dark, in every season and in each state.
+  - **Contrast assertions** cover the new text and controls, the board's rows and Run states included.
   - **The guard** against hoses, pipes, gauges and unapproved objects passes, and covers this Story's files.
-  - **Review.** The new visual elements were reviewed by the Product Owner before implementation (Sandbox or plan review, as Plan decides).
+  - **Review.** The new visual elements were reviewed and approved by the Product Owner in Sandbox on 2026-12-12; production reproduces the approved case, and the Sandbox tooling is not carried.
 - **AC-025 (FR-025, BR-9).** The Story `v2/004` send-path test is updated. The only page-to-session data remains keyboard, paste and emulator replies, plus the two specified initial-prompt paths (FR-016, FR-017). No running session receives a command. No new code reads terminal output, and the terminal code holds no list of programs.
 - **AC-026 (FR-026, NFR-2).** A sentinel text and sentinel choices dispatched in tests are found in no file of the project, no Studio output or error, no browser storage and no test report. The updated disclosure text is asserted where the existing one is.
-- **AC-027 (FR-028).** On fixtures without readable records, or without a record contract, the commands, their availability, the destinations and the model and effort choices are identical to those of a fixture with records. The Ghost Building is absent and the suggestion is neutral, each with its words.
+- **AC-027 (FR-028).** On fixtures without readable records, without a record contract, or with rows not in a recognizable order, the commands' availability by FR-002, the destinations and the model and effort choices are identical to those of a fixture with records, and the board presents every installed command as offered. The Ghost Building is absent where the version's status is not readable, and the suggestion is neutral, each with its words.
 - **AC-028 (BR-1, BR-4, BR-5, BR-6, BR-8, BR-10, BR-11).** Guards assert:
   - no Skill content is parsed;
   - the invocation, detection and model and effort declarations come from the shared Agents and Core code, with no copy in Studio;
@@ -561,9 +613,25 @@ The user writes the command's text in one shared **command composer** and choose
   - no command or stage maps to a model, effort or destination.
 - **AC-029 (NFR-4, NFR-6, NFR-7).**
   - The planned measurements are recorded with fixture agents: from Send to the terminal's appearance, for a new and for a continued conversation.
-  - No test uses a real agent, model call or real login.
+  - No test uses a real agent, model call or real login. Guards assert that every agent search path in the tests lies inside the test's temporary directory, that the only `claude` it can find is the fixture's (or none, for the unavailable cases), and that the tripwire did not run; each by-hand scenario's precondition shows `command -v claude` under Studio's search path resolving to the fixture only, or to nothing.
   - The page's size is reported.
   - No new service, queue or daemon process exists.
+- **AC-030 (FR-029, FR-018, BR-12).** Pure rule tests over every combination of the six rows, for each version status, with one row unreadable, and with each command not installed:
+  - every cell of the plan's matrix (02-plan.md section 2.7.2) with its reason words;
+  - rows missing, unreadable, invalid, ambiguous, unsupported or not in a recognizable order present nothing as unavailable except by FR-002;
+  - no shortcut is unavailable only because its own stage is `Completed`, except Specify and a reconciled Story;
+  - UD-2 to UD-6 as decided;
+  - a guard asserts that the rules exist once, in the page, and that no server module imports them or refuses on them.
+- **AC-031 (FR-030, FR-011, FR-019).** With a fake clock and the fixture agent:
+  - the lengths equal the approved values (FR-030);
+  - Run folds the board before the composer opens, and no second composer opens while one is out;
+  - no movement plays before Studio's answer; a refusal and an unknown outcome leave the sheet unfolded with its text;
+  - a fixture that prints at once and during the movement shows its whole output, once and in order, when the cloud appears;
+  - a hidden page, reduced motion and a resize end a movement at its end state, and nothing on the server waits for one.
+- **AC-032 (FR-031).**
+  - **The slim cloud:** its outline has the foundation's point count and start, so the placeholder blends into it; its band, corner, header and text box are the approved values; static renders in light and dark; every existing terminal-cloud behavior and its tests hold, with geometry assertions updated only for the approved frame.
+  - **The planet:** for viewports of 1024 × 700 and 1440 × 900, the centre is 1,140 px from the bottom-left corner in the approved direction and the radius is unchanged; the level's entries are centred on the visible arc; scrolling, the turn between levels and hit-testing place every object on the arc.
+  - **The ground:** with the grass-covered ground, every tree's base lies on the planet's ground in every level and season (none suspended); static renders of both cities' root levels and of a Story level.
 
 ## 10. Edge Cases
 
@@ -575,15 +643,15 @@ The user writes the command's text in one shared **command composer** and choose
 - **EC-6** A project records more than one integration (possible only with test adapters today). The composer asks which agent to use, and Studio never chooses silently. The conversations listed are those of the chosen agent.
 - **EC-7** The user has unsaved edits in the document window of a Story's hub and dispatches a command that edits the hub. Studio saves nothing automatically. The existing conflict rules of the document workspace apply when the agent's change lands.
 - **EC-8** Sixteen terminals are open. A new-session dispatch is refused with the limit sentence, and the composer keeps the text. A continuation also starts a terminal, so it is refused at the limit as well.
-- **EC-9** The connection drops between Send and the answer. The page does not resend. On reconnection a started terminal is simply listed like any other, and the composer says the outcome is not known instead of guessing.
+- **EC-9** The connection drops between Send and the answer (revision 4). The outcome is not known: the server may well have started the terminal. The page does not resend, keeps the text and choices, and says so. On reconnection a started terminal is listed like any other, with "Started with /rdd-…", and a continued conversation shows its state; the user checks there before deciding to send again.
 - **EC-10** The page reloads while the composer is open. The draft and choices are lost (FR-026), and nothing was sent.
 - **EC-11** A Skill exists on disk but the manifest does not list it, or the manifest lists it but the file is missing, a link or a folder. The command is unavailable (FR-002).
 - **EC-12** A personal (user-level) Skill of the same name exists. Studio cannot know; the agent's own resolution applies (agent-integrations limitation).
 - **EC-13** The project's methodology version has no record contract (today, every project distributed with a frozen methodology until `2.2.0` is frozen and adopted), or its records are unreadable.
-  - **Unchanged:** every console command is offered as usual (FR-028).
+  - **Unchanged:** every installed command is offered in the board (FR-028, FR-029).
   - **Absent:** **no Ghost Building stands anywhere**, and no suggestion is shown. Each is said in words.
-  - **Still a way to specify:** a new Story can still be specified from the terminal by hand, and a reserved Story from its console.
-- **EC-14** The observation is stale or the connection is lost. Actions, console and suggestion stay drawn from the last state, with the existing words. A dispatch needs a live connection and a current check of the target, the version status and the destination (FR-018).
+  - **Still a way to specify:** a new Story can still be specified from the terminal by hand, and a reserved Story from its board.
+- **EC-14** The observation is stale or the connection is lost. Actions, the board, its suggestion and availability stay drawn from the last state, with the existing words. A dispatch needs a live connection and a current check of the target, the version status and the destination (FR-018).
 - **EC-15** A command creates a Story in a version other than the one whose `stories/` level the user was in (the Skill resolved another). The site appears where the files are; the world follows the disk.
 - **EC-16** The text is very long or pasted with many lines. Within the bound it is sent unchanged; above it, it is refused, never truncated.
 - **EC-17** The agent is started, then the user closes its cloud while it works. The existing closing confirmation applies. Partial files the agent wrote stay and are drawn as they are.
@@ -592,12 +660,19 @@ The user writes the command's text in one shared **command composer** and choose
 - **EC-20** The selected conversation's agent is started again by another page, or another page reserves it, between selection and Send. The dispatch is refused as "already being continued" or "still running", and nothing is started.
 - **EC-21** The user ends an agent with Ctrl+C or `/exit` (it ends by itself, normally), or closes its terminal while it runs (Studio ends it, forcibly). The list states which, and both can be continued, the forced one with its caveat (FR-013).
 - **EC-22** The user's account or the installed agent version does not accept the requested model or effort. The agent says so in its terminal. Studio's sentence still says only "model requested", and Plan's compatibility record states which agent versions the declaration was established for.
-- **EC-23** A version is recorded `Released` while its Stories folder is in view. The Ghost Building disappears at the next adoption, with its words. The Stories' consoles still offer every available command, with no suggestion (FR-004, FR-028).
+- **EC-23** A version is recorded `Released` while its Stories folder is in view. The Ghost Building disappears at the next adoption, with its words. The Stories' boards present their six shortcuts as unavailable, "v1 is recorded Released", with no suggestion (FR-004, FR-029); the commands stay usable in a terminal, and a composer already open is not refused for it.
 - **EC-24** A conversation started with one model is continued. Studio passes no model or effort for the continuation. Whatever model the agent then applies is the agent's own behavior; RA-1 observed Claude Code 2.1.346 keeping the conversation's earlier model. The user may change it in the agent (FR-014), and Studio claims nothing about it.
 - **EC-25** The user continues a session whose conversation already concerns the Story. The pre-filled path is still offered, and the user may delete it.
 
 - **EC-26** Someone resumes the same conversation by hand in another terminal, outside Studio, while Studio continues it. Studio cannot know; Claude Code documents that both processes then write to one transcript. This is disclosed (NFR-2), and Studio itself never runs one conversation twice.
 - **EC-27** The agent cannot find the conversation to resume (its transcript was removed outside Studio). The agent says so in its terminal, and Studio's sentence still says only what it started (FR-020).
+- **EC-28** The records change while the board is expanded or a composer from it is open. The board's rows follow the new reading; the open composer is unaffected and its dispatch is not refused for it (FR-018, FR-029).
+- **EC-29** The page is hidden during a movement. The movement ends at its end state; the terminal and its output are intact.
+- **EC-30** A dispatch from the board is refused. The sheet stays unfolded with the reason; the board stays compact.
+- **EC-31** A return whose Sandbox has just completed, before its Tasks start: the rows look like ordinary implementation. Tasks needs the Product Owner's direction (UD-3); nothing is unavailable for it.
+- **EC-32** A second press on the veil while the board folds does nothing more.
+- **EC-33** A hand-edited hub records Plan `Not Started` with Tasks `Completed` (not a recognizable order). The board offers every installed command with words, and suggests nothing (FR-029).
+- **EC-34** The user's real agent is installed on their machine while they run the by-hand scenarios. The scenarios' preconditions put only the fixture on Studio's search path and run the fixture by its absolute path in terminals, whose login shells may restore the user's own path (NFR-6).
 ## 11. Dependencies
 
 - **Fundamental:**
@@ -612,7 +687,7 @@ The user writes the command's text in one shared **command composer** and choose
   - `v1/004`: the agent contract; FR-020 is revised by BR-9, and FR-024's compatibility discipline is reused.
   - `v2/004`: terminals; revised by BR-9.
   - `v2/006`: the record contract C1 and the version status, read only through Core's existing reader. It is paused before freezing `2.2.0`, which is why EC-13 applies to frozen projects.
-  - `v2/007`: the foundation and its action drawings.
+  - `v2/007`: the foundation and its action drawings; amended by FR-031 (BR-9).
   - `v2/009`: the Ongoing city, its recognition and the live changes; revised by BR-9.
 - **Code to reuse (public interfaces inspected):**
   - `packages/agents`: `AgentInvocation.commandPrompt`, `refusePrompt`, `describeInvocation`, `detectAgent`, and the `adapters` test seam;
@@ -627,7 +702,7 @@ The user writes the command's text in one shared **command composer** and choose
   4. **An agent as a session's process (FR-016).** Starting a session whose root process is the agent extends the terminal registry. Plan proposes the smallest extension. The terminal ends when its agent exits (OQ-7, approved).
 
   Real-agent checks of 1 and 2 run only on the Product Owner's request, and model-calling ones only on separate authorization (NFR-6).
-- **A Sandbox stage is expected** for the new visual elements (FR-024): the console's command controls and suggestion, the composer with its destination, model and effort choices, and the unbuilt repair workshop. The Product Owner may decide otherwise at Plan.
+- **Sandbox: completed.** The Product Owner approved the consolidated case on 2026-12-12 as the visual and behavioral reference ([02b-sandbox-notes.md](./02b-sandbox-notes.md)); revision 4 aligns these requirements with it.
 - **Issues cited, none registered:**
   - `Q-006`: no integration can be added to an initialized project (EC-1, EC-18).
   - `Q-013`: terminal output untrusted, Partial verification; unchanged, and the readiness of FR-017 must not depend on output.
@@ -646,7 +721,7 @@ The user writes the command's text in one shared **command composer** and choose
 
   No model is tied to a stage (BR-11).
 - **OQ-2 (Repair Workshop placement): approved.** An unbuilt repair workshop action at Ongoing's root, plus the action on every real repair workshop (FR-007).
-- **OQ-3 (`/rdd-specify --story` on the console): approved** (FR-006).
+- **OQ-3 (`/rdd-specify --story` on the console): approved** (FR-006; on the board since revision 4).
 - **OQ-4 (Ghost Building placement): recommendation rejected.** No Ghost Building in `Released` versions. It stands only where the version is recorded `In Development`, and is absent with words for an unreadable or unknown status (FR-005, EC-13, EC-23).
 - **OQ-5 (pre-filled identity): approved.** The Story's editable path for Story commands only (FR-010).
 - **FR-004: replaced by contextual guidance without enforcement.** The presentation is explored at Plan and Sandbox.
@@ -656,5 +731,16 @@ The user writes the command's text in one shared **command composer** and choose
 - **OQ-6 (which existing sessions can be continued): approved.** Only agent sessions Studio started through its dispatch mechanism (FR-013). Agents started by hand in a shell terminal are not offered.
 - **OQ-7 (when a Studio-started agent exits): approved.** The terminal ends when its agent exits, as every terminal whose process ends does today (FR-016).
 - **OQ-8 (the suggestion's derivation): approved as specified** in FR-004.
+
+### Decided on plan revision 3 (2026-12-12), applied as revision 4
+
+- **OQ-9 (UD-1, the constitution and guided availability).** `AGENTS.md`, the Development Methodology and the record contracts stay unchanged. The board's disabled Run buttons stay, as **graphical interface guidance, not methodological enforcement**: Studio is a graphical interface that makes the methodology easier to understand and use; its shortcuts compose and send prompts through the existing terminal; disabling one never prohibits the command. No server-side methodology enforcement layer or methodology-based dispatch refusal; the approved technical validation, security checks and fresh target validation stay; manual terminal use is unrestricted (FR-018, FR-029, BR-1, BR-12).
+- **OQ-10 (UD-2):** Specify `Awaiting Approval`: unavailable in the board.
+- **OQ-11 (UD-3):** Tasks after implementation has begun, outside a recognizable round: available, needing the Product Owner's direction.
+- **OQ-12 (UD-4):** Implement after `Completed`: available where the methodology's gates hold.
+- **OQ-13 (UD-5):** a reconciled Story: all six shortcuts unavailable.
+- **OQ-14 (UD-6):** Sandbox after `Skipped`: available.
+- **OQ-15 (UD-7):** the approved slim terminal cloud, for every terminal cloud (FR-031).
+- **OQ-16 (UD-8):** the approved planet placement, grass-covered ground and rooted trees, in this Story (FR-031).
 
 No open question remains.

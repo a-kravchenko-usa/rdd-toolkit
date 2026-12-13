@@ -79,10 +79,10 @@ export function terminalEnvironment(inherited: NodeJS.ProcessEnv): Record<string
 }
 
 /** The reasons a session cannot be created, as words the page can show (FR-002): never a path, a stack or a code. */
-export type CreateFailure = "no-usable-shell" | "permission-denied" | "resource-limit" | "project-unavailable";
+export type CreateFailure = "no-usable-shell" | "permission-denied" | "resource-limit" | "project-unavailable" | "program-not-started";
 
 /** The failure class of an error thrown while starting the shell. */
-export function classifySpawnFailure(error: unknown): Exclude<CreateFailure, "project-unavailable"> {
+export function classifySpawnFailure(error: unknown): Exclude<CreateFailure, "project-unavailable" | "program-not-started"> {
   const code = (error as NodeJS.ErrnoException | undefined)?.code;
   const message = error instanceof Error ? error.message : "";
   if (code === "EMFILE" || code === "ENFILE" || code === "EAGAIN" || code === "ENOMEM" || /forkpty|openpty|EMFILE|ENFILE|EAGAIN|ENOMEM|too many open/i.test(message)) return "resource-limit";

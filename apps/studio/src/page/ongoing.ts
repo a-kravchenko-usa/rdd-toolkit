@@ -1,3 +1,5 @@
+import type { CommandId } from "../shared/command-contract.js";
+import { ONGOING_SEGMENTS, STORIES_FOLDER, STORY_FOLDER_NAME, type TargetKind } from "../shared/targets.js";
 import { SANDBOX_ROW, initialFacts } from "./facts";
 import type { Facts, Reason, Recorded, StageTerm, StoryFacts, VersionFacts } from "./facts";
 import type { Entry } from "./observation";
@@ -14,20 +16,18 @@ import type { BlockerState, StageStatus, StoryStages, VersionState, WorldObject 
 // except the version hub, which is a billboard unless its version is recorded in development or released (FR-011, D-1).
 
 /** The one directory this city is drawn from. */
-export const ONGOING = ["knowledge", "ongoing"] as const;
+export const ONGOING = ONGOING_SEGMENTS;
 export const ONGOING_PATH = ONGOING.join("/");
 /** The entrance sign: the one object that is no entry. Its id cannot collide with a path. */
 export const ONGOING_SIGN_ID = "@sign/ongoing";
 /** The first chip of the breadcrumbs. */
 export const ONGOING_NAME = "Ongoing";
 
-const STORIES = "stories";
+const STORIES = STORIES_FOLDER;
 const FIXES = "fixes";
 const MIGRATION = "000-migration";
 const ISSUES = "ISSUES.md";
 const BLOCKERS = "RELEASE-BLOCKERS.md";
-/** `<NNN>-<name>`, three digits other than 000 (SD-4). */
-const STORY_NAME = /^(?!000)\d{3}-.+$/;
 const STORY_DOCUMENTS: Readonly<Record<string, RecognizedKind>> = {
   "01-spec.md": "spec",
   "02-plan.md": "plan",
@@ -120,14 +120,14 @@ export function kindOf(names: readonly string[], entry: Entry, ancestors: readon
     if (depth === 3 && container !== undefined) {
       if (isDirectory(container, STORIES)) {
         if (isDirectory(entry, MIGRATION)) return "migration";
-        if (entry.type === "directory" && STORY_NAME.test(name)) return "story";
+        if (entry.type === "directory" && STORY_FOLDER_NAME.test(name)) return "story";
         return undefined;
       }
       if (isDirectory(container, FIXES)) return entry.type === "directory" ? "bay" : undefined;
       return undefined;
     }
     const story = ancestors[2];
-    if (depth === 4 && container !== undefined && story !== undefined && isDirectory(container, STORIES) && story.type === "directory" && STORY_NAME.test(story.name)) {
+    if (depth === 4 && container !== undefined && story !== undefined && isDirectory(container, STORIES) && story.type === "directory" && STORY_FOLDER_NAME.test(story.name)) {
       if (isFile(entry, `${story.name}.md`)) return "story-hub";
       if (entry.type === "file" && Object.hasOwn(STORY_DOCUMENTS, name)) return STORY_DOCUMENTS[name];
     }
@@ -278,6 +278,83 @@ function describe(kind: RecognizedKind, names: readonly string[], facts: Facts):
   }
 }
 
+// ---- the actions (Story v2/010, FR-005, FR-007, FR-008) ----------------------------------------------------------------------------------------------------------------------------------------
+// An action is no file and no folder: it stands where these rules place it, in a level drawn from the observed state, and opens the composer. It never changes its look for anything.
+
+/** What activating an action or an action control asks the composer for. */
+export interface ActionRequest {
+  readonly command: CommandId;
+  readonly target: { readonly kind: TargetKind; readonly path: string | null };
+}
+
+export interface ActionSpec {
+  readonly id: string;
+  /** Its name, drawn on it and said in the entries' list. */
+  readonly name: string;
+  readonly object: WorldObject;
+  readonly request: ActionRequest;
+}
+
+/** The prefixes of an action's and of a board slot's identity, which no path can have. */
+export const ACTION_PREFIX = "@action/";
+export const BOARD_PREFIX = "@board/";
+const NO_TARGET = { kind: "none", path: null } as const;
+const DEFECT: ActionRequest = { command: "rdd-fix", target: NO_TARGET };
+
+/** A version's recorded status, or `undefined` for every kind of "no information". */
+function recordedStatus(facts: Facts, version: string): string | undefined {
+  const status = versionFacts(facts, `${ONGOING_PATH}/${version}`)?.status;
+  return typeof status === "string" ? status : undefined;
+}
+
+/**
+ * The actions of a level (`names` are the names below `knowledge/ongoing`): the launchpad and the unbuilt repair workshop at Ongoing's root, and the ghost building at the end of the
+ * `stories/` folder of a version RECORDED `In Development`, and of no other (a placement rule, not a judgment about any command).
+ */
+export function ongoingActions(facts: Facts): (names: readonly string[], rec: Recognized | undefined) => readonly ActionSpec[] {
+  return (names, rec) => {
+    if (names.length === 0) {
+      return [
+        { id: `${ACTION_PREFIX}new-version`, name: "New Version", object: { kind: "launchpad" }, request: { command: "rdd-register-version", target: NO_TARGET } },
+        { id: `${ACTION_PREFIX}fix`, name: "Report a defect", object: { kind: "unbuilt-workshop" }, request: DEFECT },
+      ];
+    }
+    const version = names[0] as string;
+    if (rec?.kind !== "stories" || recordedStatus(facts, version) !== "In Development") return [];
+    return [{ id: `${ACTION_PREFIX}new-story/${version}`, name: "New Story", object: { kind: "ghost-building" }, request: { command: "rdd-specify", target: { kind: STORIES_FOLDER, path: `${ONGOING_PATH}/${version}/${STORIES_FOLDER}` } } }];
+  };
+}
+
+/** The Story Actions Board's slot in a recognized Story's level (FR-006): no entry of the folder, and counted nowhere. */
+export interface BoardSpec {
+  readonly id: string;
+  /** The Story's folder, project-relative. */
+  readonly story: string;
+}
+
+/**
+ * The board of a level and where its slot stands among the level's entries (`kinds` are their recognized kinds): every recognized Story's level has exactly one, beside the hub's console on
+ * the side of the specification, so that it stands between the two; with no hub, before the specification. Story 000's level has none.
+ */
+export function storyBoardOf(names: readonly string[], rec: Recognized | undefined, kinds: readonly (RecognizedKind | undefined)[]): { readonly board: BoardSpec; readonly at: number } | undefined {
+  if (rec?.kind !== "story") return undefined;
+  const hub = kinds.indexOf("story-hub");
+  const spec = kinds.indexOf("spec");
+  const firstFile = kinds.findIndex((kind) => kind !== undefined);
+  const at = hub >= 0 ? (spec >= 0 && spec < hub ? hub : hub + 1) : spec >= 0 ? spec : Math.max(0, firstFile);
+  return { board: { id: `${BOARD_PREFIX}${names.join("/")}`, story: `${ONGOING_PATH}/${names.join("/")}` }, at };
+}
+
+/** The action a recognized entry offers beside what it is: a real repair workshop's defect command (FR-007). */
+export const entryAction = (rec: Recognized | undefined): ActionRequest | undefined => (rec?.kind === "fixes" ? DEFECT : undefined);
+
+/** The words for a `stories/` level where no New Story action stands (FR-005), or `undefined` where one does. */
+function placementWords(facts: Facts, version: string): string | undefined {
+  const status = recordedStatus(facts, version);
+  if (status === "In Development") return undefined;
+  return `No New Story action: ${status === undefined ? `${version}'s status cannot be read` : `${version} is recorded ${status}`}.`;
+}
+
 /** The recognizer of Ongoing's entries, with the recorded facts it draws their states from. Total: a failure for an entry gives the generic entry. */
 export function ongoingRecognizer(facts: Facts = initialFacts()): Recognizer {
   return (names, entry, ancestors) => {
@@ -318,6 +395,11 @@ export function ongoingCaptions(facts: Facts, known: ReadonlyMap<string, Known>)
           lines.push(running.length === 0 ? "No version is recorded in development." : running.length === 1 ? `In development: ${running[0]}.` : `Several versions are in development: ${running.join(", ")}.`);
         }
       }
+    }
+    const version = path[0];
+    if (path.length === 2 && version !== undefined && known.get(`${ONGOING_PATH}/${path.join("/")}`)?.rec?.kind === "stories") {
+      const why = placementWords(facts, version);
+      if (why !== undefined) lines.push(why);
     }
     const note = selectedId === null ? undefined : known.get(selectedId)?.rec?.note;
     if (selectedId !== null && note !== undefined) lines.push(`${known.get(selectedId)?.name}: ${note}.`);

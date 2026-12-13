@@ -1,4 +1,5 @@
-import { place, placeGaps, type Anchor, type LayoutParams, type Placed, type Rotation, type Viewport, type WorldEntry } from "../layout/geometry.js";
+import { sideLayout, type PlanetLayout } from "../layout/corner.js";
+import { type Anchor, type LayoutParams, type Placed, type Rotation, type Viewport, type WorldEntry } from "../layout/geometry.js";
 
 // LIVE CHANGES (pure part). The world's layout puts entry `k` of a level at slot `k` on the planet's arc. When what stands at the level in view changes (a folder or a file appears, goes, or
 // moves), the change is not a jump: every entry gets a POSE, a slot that may lie between two whole numbers and how much of its height stands (`grow`, 0 = nothing, 1 = whole). The poses are
@@ -106,14 +107,14 @@ export const goingOf = (change: LevelChange): ReadonlySet<string> => new Set(cha
  * Place every pose on the planet at the scroll position `offsetPx`. A pose with nothing built yet is not drawn. A building that is not whole is placed whole and carries how much of it
  * stands (`grow`): the scene draws it grown from its base by that much, whatever object it is; its label fades in with it.
  */
-export function placePoses(poses: readonly Pose[], params: LayoutParams, view: Viewport, offsetPx: number, rot: Rotation): Placed[] {
+export function placePoses(poses: readonly Pose[], params: LayoutParams, view: Viewport, offsetPx: number, rot: Rotation, layout: PlanetLayout = sideLayout): Placed[] {
   const largest = Math.max(0, ...poses.flatMap(({ entry }) => (entry.kind === "folder" ? [entry.docs] : [])));
   // `place` sizes a folder against the largest of the entries it is given: a second, never-drawn folder as large as the largest keeps the sizes of the whole level
   const ruler: WorldEntry = { kind: "folder", id: "\u0000ruler", name: "", docs: largest, children: [], files: [] };
   const out: Placed[] = [];
   poses.forEach(({ entry, slot, grow }, index) => {
     if (grow <= 0.002) return;
-    const placed = place([entry, ruler], params, view, offsetPx - slot * params.spacing, rot).find((item) => item.id === entry.id);
+    const placed = layout.place([entry, ruler], params, view, offsetPx - slot * params.spacing, rot).find((item) => item.id === entry.id);
     if (placed === undefined) return;
     out.push({ ...placed, index, opacity: placed.opacity * clamp01(grow), ...(grow === 1 ? {} : { grow }) });
   });
@@ -124,14 +125,14 @@ export function placePoses(poses: readonly Pose[], params: LayoutParams, view: V
 export const gapId = (level: string, entry: WorldEntry | undefined): string => `${level}|${entry === undefined ? "start" : entry.id}`;
 
 /** The spots for trees between the poses, each at the middle of its two neighbours and named for the entry before it; none beside a building that is not mostly built. */
-export function gapsOf(poses: readonly Pose[], params: LayoutParams, view: Viewport, offsetPx: number, rot: Rotation, level: string): Anchor[] {
+export function gapsOf(poses: readonly Pose[], params: LayoutParams, view: Viewport, offsetPx: number, rot: Rotation, level: string, layout: PlanetLayout = sideLayout): Anchor[] {
   const out: Anchor[] = [];
   for (let i = -1; i < poses.length; i++) {
     const before = i < 0 ? undefined : poses[i];
     const after = poses[i + 1];
     if (before !== undefined && before.grow < 0.5) continue;
     const at = before === undefined ? (after === undefined ? 0 : after.slot - 0.5) : after === undefined ? before.slot + 0.5 : (before.slot + after.slot) / 2;
-    const anchor = placeGaps(1, params, view, offsetPx - (at - 0.5) * params.spacing, rot, level).find((candidate) => candidate.index === 0);
+    const anchor = layout.placeGaps(1, params, view, offsetPx - (at - 0.5) * params.spacing, rot, level).find((candidate) => candidate.index === 0);
     if (anchor !== undefined) out.push({ ...anchor, index: i, id: gapId(level, before?.entry) });
   }
   return out;

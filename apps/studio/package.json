@@ -19,6 +19,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@rdd-toolkit/agents": "*",
     "@rdd-toolkit/core": "*",
     "@xterm/addon-serialize": "0.14.0",
     "@xterm/addon-unicode11": "0.9.0",

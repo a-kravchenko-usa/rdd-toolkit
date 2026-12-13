@@ -14,7 +14,6 @@ import {
 import { levelEntries, roleOf, type CityId } from "../04-two-cities/cities.js";
 import { worldObjectOf } from "../04-two-cities/symbolShapes.js";
 import { classifyWorldEntry } from "../04-two-cities/symbols.js";
-import { rootedSkin } from "../v2/010-visual-command-integration/rootedTrees.js";
 import { presets, spotAt } from "./placement.js";
 
 export const meta: ExperimentMeta = {
@@ -29,7 +28,7 @@ const LEVELS: readonly { id: string; title: string; city: CityId; path: readonly
 ];
 
 /** The foundation's own sky is left out of the turned world: it is drawn once, unturned, behind it. */
-const worldOnly: WorldSkin = { ...rootedSkin, background: () => null };
+const worldOnly: WorldSkin = { ...pastelIsometric, background: () => null };
 
 export default function PlanetPlacement() {
   const [view, setView] = useState<Viewport>({ width: globalThis.innerWidth, height: globalThis.innerHeight });

@@ -113,6 +113,9 @@
         {"path": "lib/studio/dist/server/assets.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/channel.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/claim.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/commands-protocol.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/commands.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/conversations.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/documents/connection.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/documents/index.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/documents/limits.js", "type": "file", "executable": false},
@@ -150,8 +153,10 @@
         {"path": "lib/studio/dist/server/terminal/session.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/terminal/shell.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/ws-add-ons.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/shared/command-contract.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/shared/documents.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/shared/languages.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/shared/targets.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/shared/terminal-notice.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/shared/theme.js", "type": "file", "executable": false}
       ]

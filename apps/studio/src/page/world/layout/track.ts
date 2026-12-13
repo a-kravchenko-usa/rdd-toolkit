@@ -32,9 +32,9 @@ export interface Track {
   gf: number;
 }
 
-export function trackOf(ongoingCount: number, view: Viewport, p: LayoutParams): Track {
+export function trackOf(ongoingCount: number, view: Viewport, p: LayoutParams, separation: (view: Viewport, p: LayoutParams) => number = citySeparation): Track {
   const lo = maxOffset(ongoingCount, p);
-  return { lo, gf: lo + citySeparation(view, p) };
+  return { lo, gf: lo + separation(view, p) };
 }
 
 /** The scroll offset to give each city's root level when the carousel is at global position `g`. */
@@ -138,9 +138,9 @@ export function step(g: Gesture, t: number, delta: number, edge: EdgeState, tuni
 export const arrived = (g: Gesture, t: number): Gesture => ({ last: t, quiet: false, pull: 0, recent: g.recent ?? [] });
 
 /** Trees along the open country between the two cities, as the carousel passes them. They are placed on the same slots as everything else. */
-export function wilderness(track: Track, g: number, p: LayoutParams, view: { width: number; height: number }, rot: Rotation): Anchor[] {
+export function wilderness(track: Track, g: number, p: LayoutParams, view: { width: number; height: number }, rot: Rotation, gapsOn: (count: number, p: LayoutParams, view: Viewport, offset: number, rot: Rotation, tag: string) => Anchor[] = placeGaps): Anchor[] {
   const slots = Math.max(0, Math.floor((track.gf - track.lo) / p.spacing) - 1);
-  return placeGaps(slots, p, view, g - (track.lo + p.spacing), rot, "wild").filter((anchor) => anchor.index >= 0 && (anchor.index * 7 + 3) % 3 !== 0);
+  return gapsOn(slots, p, view, g - (track.lo + p.spacing), rot, "wild").filter((anchor) => anchor.index >= 0 && (anchor.index * 7 + 3) % 3 !== 0);
 }
 
 /** The long journey between cities: slow to leave, fast through the open country, a long glide in. */

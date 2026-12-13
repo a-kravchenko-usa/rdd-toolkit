@@ -1,0 +1,451 @@
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { findAgentAdapter } from "@rdd-toolkit/agents";
+import type { AgentAdapter } from "@rdd-toolkit/agents";
+import { DISPATCH_MESSAGE_BYTES, TEXT_BYTES } from "../src/shared/command-contract.js";
+import { cleanupRoots, sleep } from "./clients.js";
+import { STORIES, STORY, answer, createCommandsBench, dispatch, planStory, requestId, snapshot } from "./commands-harness.js";
+import type { CommandsBench, Running } from "./commands-harness.js";
+import { madeRoots, storyHub, versionHub, write } from "./records-helpers.js";
+import { TerminalClient, authenticated, frames } from "./terminal-client.js";
+import { waitUntil } from "./terminal-harness.js";
+
+// Story v2/010, slice 2 (VC-04, VC-10, VC-13, VC-14, VC-18): the dispatch to a NEW agent session over the channel, end to end with a real Studio
+// instance and the FIXTURE agent. No real agent and no model is reached: every instance's agent search path is a temporary directory of the bench.
+
+vi.setConfig({ testTimeout: 40_000 });
+let bench: CommandsBench;
+beforeAll(async () => {
+  bench = await createCommandsBench();
+});
+afterEach(async () => {
+  bench.assertIsolation(bench.bin);
+});
+afterAll(async () => {
+  await bench.dispose();
+  cleanupRoots();
+  for (const root of madeRoots().splice(0)) rmSync(root, { recursive: true, force: true });
+});
+
+/** Ends the instance of one test (each starts its own). */
+async function withInstance(run: (running: Running) => Promise<void>, options: Parameters<CommandsBench["start"]>[0] = {}): Promise<void> {
+  const running = await bench.start(options);
+  try {
+    await run(running);
+  } finally {
+    await running.instance.stop("SIGINT");
+  }
+}
+
+const text = (client: TerminalClient, session: string): string => {
+  const snapshotMessage = client.of("snapshot").find((message) => message["session"] === session);
+  return `${String(snapshotMessage?.["data"] ?? "")}${frames(client, session).toString("utf8")}`;
+};
+
+async function lastRun(before: number): Promise<{ arguments: string[]; cwd: string; pid: number }> {
+  await waitUntil(() => bench.agentRuns().length > before, 10_000, "the fixture agent's start");
+  return bench.agentRuns()[before] as { arguments: string[]; cwd: string; pid: number };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+describe("the preview (PD-4)", () => {
+  it("answers the adapter's own composition for exactly that text and revision, to the asking connection only", async () => {
+    await withInstance(async ({ client, instance, cookie, capability }) => {
+      const other = await authenticated(instance, cookie, capability);
+      const request = requestId();
+      client.send({ type: "preview", request, revision: 3, command: "rdd-specify", text: "Export to CSV\n$(x)" });
+      await client.waitFor((c) => c.of("preview-result").length > 0, "the preview");
+      expect(client.of("preview-result")).toEqual([{ type: "preview-result", request, revision: 3, outcome: "composed", prompt: "/rdd-specify Export to CSV\n$(x)" }]);
+      client.send({ type: "preview", request: requestId(), revision: 4, command: "rdd-plan", text: "" });
+      await client.waitFor((c) => c.of("preview-result").length > 1, "the second preview");
+      expect(client.of("preview-result")[1]?.["prompt"]).toBe(findAgentAdapter("claude-code")?.invocation.commandPrompt("rdd-plan", ""));
+      expect(other.of("preview-result")).toEqual([]);
+      expect(bench.agentRuns()).toEqual([]);
+    });
+  });
+});
+
+describe("a new session (FR-016, AC-016, VC-10, VC-14)", () => {
+  it("starts exactly the adapter's arguments in the project root, answers before the new list, and shows the terminal to every page", async () => {
+    await withInstance(async ({ client, instance, cookie, capability, registry }) => {
+      const other = await authenticated(instance, cookie, capability);
+      const before = bench.agentRuns().length;
+      const message = planStory(`${STORY} focus on tests`, { kind: "new", model: "opus", effort: "high" });
+      client.send(message);
+      const result = await answer(client, message.request);
+      expect(result).toMatchObject({ outcome: "started", label: "Terminal 1", command: "rdd-plan", model: "opus", effort: "high", continued: false });
+      const session = result["session"] as string;
+
+      const run = await lastRun(before);
+      expect(run.cwd).toBe(bench.root);
+      const [flag, identity, ...rest] = run.arguments;
+      expect(flag).toBe("--session-id");
+      expect(identity).toMatch(UUID);
+      expect(rest).toEqual(["--model", "opus", "--effort", "high", "--", `/rdd-plan ${STORY} focus on tests`]);
+      // The identity is the agent's and the server's: no page is told it.
+      expect(client.raw.join("\n") + other.raw.join("\n")).not.toContain(identity);
+      expect(bench.spawned.at(-1)).toMatchObject({ shell: path.join(bench.bin, "claude"), cwd: bench.root });
+
+      await client.waitFor((c) => c.of("terminals").some((m) => (m["items"] as unknown[]).length === 1), "the list");
+      const order = client.texts.map((m) => (m["type"] === "terminals" && (m["items"] as unknown[]).length === 1 ? "listed" : m["type"]));
+      expect(order.indexOf("dispatch-result")).toBeLessThan(order.indexOf("listed"));
+      await other.waitFor((c) => c.of("terminals").some((m) => (m["items"] as unknown[]).length === 1), "the other page's list");
+      expect(other.of("terminals").at(-1)?.["items"]).toEqual([{ id: session, label: "Terminal 1", state: "running", started: "rdd-plan", target: STORY, effort: "high" }]);
+      expect(other.of("dispatch-result")).toEqual([]);
+
+      // The dispatching page is the session's active one: what it types reaches the agent.
+      client.send({ type: "attach", session });
+      await waitUntil(() => text(client, session).includes("FIXTURE AGENT"), 10_000, "the agent's first line");
+      client.send({ type: "input", session, data: "say Done\r" });
+      await waitUntil(() => text(client, session).includes("\nDone"), 10_000, "the typed word's answer");
+      // A running agent is never idle: closing it asks first (AC-016).
+      expect(await registry.close(session, false)).toEqual({ outcome: "needs-confirmation" });
+      client.send({ type: "input", session, data: "/exit 1\r" });
+      await waitUntil(() => registry.get(session)?.state === "ended", 10_000, "the exit");
+      expect(registry.get(session)?.exit).toEqual({ code: 1 });
+      expect(registry.get(session)?.endedByStudio).toBe(false);
+      expect(await registry.close(session, false)).toEqual({ outcome: "closed" });
+    });
+  });
+
+  it("passes no model or effort argument for the agent's default, and passes a hostile text whole, executing none of it (AC-003)", async () => {
+    await withInstance(async ({ client }) => {
+      const before = bench.agentRuns().length;
+      const hostile = `$(touch pwned); y\n--dangerously-skip-permissions "q" 'q' \`id\` été`;
+      const message = dispatch("rdd-fix", { kind: "none", path: null }, hostile);
+      client.send(message);
+      expect((await answer(client, message.request))["outcome"]).toBe("started");
+      const run = await lastRun(before);
+      expect(run.arguments).toEqual(["--session-id", expect.stringMatching(UUID), "--", `/rdd-fix ${hostile}`]);
+      expect(existsSync(path.join(bench.root, "pwned"))).toBe(false);
+    });
+  });
+
+  it("starts a New Story in a version recorded In Development, and takes each command of the set with its own kind of target", async () => {
+    await withInstance(async ({ client }) => {
+      const cases = [
+        dispatch("rdd-specify", { kind: "stories", path: STORIES }, "Export to CSV"),
+        dispatch("rdd-specify", { kind: "story", path: STORY }, ""),
+        dispatch("rdd-register-version", { kind: "none", path: null }, "v3 from v2"),
+      ];
+      for (const message of cases) {
+        const before = bench.agentRuns().length;
+        client.send(message);
+        expect((await answer(client, message.request))["outcome"], String(message["command"])).toBe("started");
+        const run = await lastRun(before);
+        const sent = message["text"] as string;
+        expect(run.arguments.at(-1)).toBe(sent === "" ? `/${String(message["command"])}` : `/${String(message["command"])} ${sent}`);
+      }
+    });
+  });
+
+  it("starts the first Story of a new version, whose stories folder is empty", async () => {
+    const version = path.join(bench.root, "knowledge", "ongoing", "v3");
+    write(bench.root, "knowledge/ongoing/v3/v3.md", versionHub("In Development"));
+    mkdirSync(path.join(version, "stories"));
+    try {
+      await withInstance(async ({ client }) => {
+        const before = bench.agentRuns().length;
+        const message = dispatch("rdd-specify", { kind: "stories", path: "knowledge/ongoing/v3/stories" }, "The first one");
+        client.send(message);
+        expect((await answer(client, message.request))["outcome"]).toBe("started");
+        expect((await lastRun(before)).arguments.at(-1)).toBe("/rdd-specify The first one");
+      });
+    } finally {
+      rmSync(version, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("a refusal starts nothing (FR-018, AC-018, VC-04)", () => {
+  async function refused(running: Running, message: Record<string, unknown> & { request: string }, reason: string): Promise<void> {
+    const runs = bench.agentRuns().length;
+    const before = snapshot(bench.root);
+    const sessions = running.registry.size;
+    const spawns = bench.spawned.length;
+    running.client.send(message);
+    expect(await answer(running.client, message.request), reason).toEqual({ type: "dispatch-result", request: message.request, outcome: "refused", reason });
+    await sleep(50);
+    expect(running.registry.size).toBe(sessions);
+    expect(bench.spawned.length).toBe(spawns);
+    expect(bench.agentRuns().length).toBe(runs);
+    expect(snapshot(bench.root)).toEqual(before);
+    expect(running.client.isClosed).toBe(false);
+  }
+
+  it("for a target that is gone, a text that breaks the rules, a blank one, an undeclared choice and an unknown conversation", async () => {
+    await withInstance(async (running) => {
+      const gone = "knowledge/ongoing/v2/stories/009-gone";
+      await refused(running, dispatch("rdd-plan", { kind: "story", path: gone }, gone), "target-gone");
+      await refused(running, dispatch("rdd-specify", { kind: "stories", path: "knowledge/ongoing/v9/stories" }, "x"), "target-gone");
+      for (const bad of ["a\u0007b", "a\rb", "a\u009bb", "a\ud800b"]) await refused(running, planStory(bad), "text");
+      await refused(running, dispatch("rdd-specify", { kind: "stories", path: STORIES }, " \n\t "), "blank");
+      await refused(running, dispatch("rdd-fix", { kind: "none", path: null }, ""), "blank");
+      await refused(running, planStory(STORY, { kind: "new", model: "fable", effort: null }), "choice");
+      await refused(running, planStory(STORY, { kind: "new", model: null, effort: "xhigh" }), "choice");
+      await refused(running, planStory(STORY, { kind: "continue", conversation: "a".repeat(32) }), "conversation-unknown");
+    });
+  });
+
+  it("for a version whose status, read from disk at dispatch, is not In Development or cannot be read, whatever was delivered before (VC-04)", async () => {
+    // The delivery reads once and never again here: its cached message still says In Development.
+    await withInstance(
+      async (running) => {
+        await running.client.waitFor((c) => c.of("records").length > 0, "the first records");
+        const hub = "knowledge/ongoing/v2/v2.md";
+        const original = readFileSync(path.join(bench.root, hub), "utf8");
+        try {
+          const story = () => dispatch("rdd-specify", { kind: "stories", path: STORIES }, "x");
+          write(bench.root, hub, versionHub("Released"));
+          await refused(running, story(), "version-not-in-development");
+          write(bench.root, hub, versionHub("Paused"));
+          await refused(running, story(), "version-unreadable");
+          // The field recorded twice among the hub's own fields.
+          write(bench.root, hub, original.replace("- **Status:** In Development", "- **Status:** In Development\n- **Status:** In Development"));
+          await refused(running, story(), "version-unreadable");
+        } finally {
+          write(bench.root, hub, original);
+        }
+      },
+      { hooks: { records: { periodMs: 3_600_000 } } },
+    );
+  });
+
+  it("for a command that is no longer installed, re-checked at dispatch before any reading told the page", async () => {
+    await withInstance(
+      async (running) => {
+        const skill = path.join(bench.root, ".claude", "skills", "rdd-plan", "SKILL.md");
+        const kept = readFileSync(skill, "utf8");
+        rmSync(skill);
+        try {
+          await refused(running, planStory(), "command-unavailable");
+        } finally {
+          writeFileSync(skill, kept);
+        }
+      },
+      { commands: { periodMs: 3_600_000 } },
+    );
+  });
+
+  it("for an adapter that refuses the prompt", async () => {
+    const claude = findAgentAdapter("claude-code") as AgentAdapter;
+    const refusing: AgentAdapter = { ...claude, invocation: { ...claude.invocation, refusePrompt: () => "refused by this adapter" } };
+    await withInstance(
+      async (running) => {
+        await refused(running, planStory(), "prompt-refused");
+        running.client.send({ type: "preview", request: requestId(), revision: 1, command: "rdd-plan", text: "x" });
+        await running.client.waitFor((c) => c.of("preview-result").length > 0, "the preview");
+        expect(running.client.of("preview-result")[0]).toMatchObject({ outcome: "refused", reason: "refused by this adapter" });
+      },
+      { commands: { adapters: [refusing] } },
+    );
+  });
+
+  it("for an agent that is not found, or does not answer its version query (AC-002)", async () => {
+    await withInstance(async (running) => refused(running, planStory(), "agent-not-found"), { commands: { searchPath: bench.empty } });
+    const broken = path.join(bench.work, "broken");
+    write(broken, "claude", "#!/bin/sh\nexit 3\n");
+    chmodSync(path.join(broken, "claude"), 0o755);
+    await withInstance(async (running) => refused(running, planStory(), "agent-not-usable"), { commands: { searchPath: broken } });
+  });
+
+  it("where terminals are unavailable, and at the session limit, which racing dispatches never exceed", async () => {
+    await withInstance(async (running) => refused(running, planStory(), "terminals-unavailable"), { facility: "platform" });
+    await withInstance(
+      async (running) => {
+        const before = bench.agentRuns().length;
+        const messages = [planStory(), planStory(), planStory()];
+        for (const message of messages) running.client.send(message);
+        const outcomes = await Promise.all(messages.map((message) => answer(running.client, message.request)));
+        expect(outcomes.map((o) => o["outcome"]).sort()).toEqual(["refused", "refused", "started"]);
+        expect(outcomes.filter((o) => o["outcome"] === "refused").map((o) => o["reason"])).toEqual(["limit", "limit"]);
+        await lastRun(before);
+        await sleep(100);
+        expect(bench.agentRuns().length).toBe(before + 1);
+        expect(running.registry.size).toBe(1);
+      },
+      { tuning: { maxSessions: 1 } },
+    );
+  });
+
+  it("closes the connection, starting nothing, for every message that is not exactly of its shape", async () => {
+    await withInstance(async ({ instance, cookie, capability, registry }) => {
+      const good = planStory();
+      const bad: Array<Record<string, unknown> | string> = [
+        { ...good, extra: 1 },
+        { ...good, request: "abc" },
+        { ...good, command: "rdd-release-version" },
+        { ...good, target: { kind: "stories", path: STORIES } },
+        { ...good, target: { kind: "none", path: null } },
+        { ...good, target: { kind: "story", path: "knowledge/ongoing/v2/stories/../../../../etc" } },
+        { ...good, target: { kind: "story", path: "/etc/passwd" } },
+        { ...good, target: { kind: "story", path: "knowledge/fundamental/v2/stories/003-x" } },
+        { ...good, target: { kind: "story", path: "knowledge/ongoing/v2/stories/000-migration" } },
+        { ...good, destination: { kind: "new", model: "--dangerously-skip-permissions", effort: null } },
+        { ...good, destination: { kind: "new", model: null, effort: null, executable: "/bin/sh" } },
+        { ...good, destination: { kind: "continue", conversation: "not-hex" } },
+        { ...good, text: "a".repeat(TEXT_BYTES + 1) },
+        { ...good, text: "\n".repeat(TEXT_BYTES) },
+        { ...good, cols: 0 },
+        { type: "preview", request: requestId(), revision: -1, command: "rdd-plan", text: "" },
+        { type: "preview", request: requestId(), revision: 1, command: "rm", text: "" },
+      ];
+      expect(JSON.stringify(bad[13]).length).toBeGreaterThan(DISPATCH_MESSAGE_BYTES);
+      const runs = bench.agentRuns().length;
+      for (const message of bad) {
+        const client = await authenticated(instance, cookie, capability);
+        client.send(message);
+        expect((await client.closed).code, JSON.stringify(message).slice(0, 120)).toBe(1008);
+        expect(client.of("dispatch-result")).toEqual([]);
+      }
+      expect(registry.size).toBe(0);
+      expect(bench.agentRuns().length).toBe(runs);
+    });
+  });
+
+  it("closes a connection that asks before it has proved the capability", async () => {
+    await withInstance(async ({ instance, cookie, registry }) => {
+      // The session cookie alone: the gate's session without the terminal capability.
+      for (const message of [planStory(), { type: "preview", request: requestId(), revision: 1, command: "rdd-plan", text: "" }]) {
+        const client = new TerminalClient(instance, cookie);
+        await client.opened;
+        client.send(message);
+        expect((await client.closed).code).toBe(1008);
+        expect(client.of("commands")).toEqual([]);
+      }
+      expect(registry.size).toBe(0);
+    });
+  });
+});
+
+describe("the outcome does not depend on the connection (T-2, VC-14)", () => {
+  it("starts the session although the page left before the answer, lists it with its command, and restores its output", async () => {
+    writeFileSync(path.join(bench.bin, "version-delay"), "600");
+    try {
+      await withInstance(async ({ client, instance, cookie, capability, registry }) => {
+        const before = bench.agentRuns().length;
+        client.send(planStory());
+        await sleep(200);
+        client.socket.terminate();
+        await lastRun(before);
+        await sleep(300);
+        expect(bench.agentRuns().length).toBe(before + 1);
+        expect(registry.size).toBe(1);
+        const next = await authenticated(instance, cookie, capability);
+        const items = next.of("terminals").at(-1)?.["items"] as Array<Record<string, unknown>>;
+        expect(items).toMatchObject([{ state: "running", started: "rdd-plan" }]);
+        const session = items[0]?.["id"] as string;
+        next.send({ type: "attach", session });
+        await waitUntil(() => text(next, session).includes("FIXTURE AGENT"), 10_000, "the restored output");
+        expect(next.of("dispatch-result")).toEqual([]);
+      });
+    } finally {
+      rmSync(path.join(bench.bin, "version-delay"));
+    }
+  });
+
+  it("leaves nothing when the dispatch it left is refused", async () => {
+    await withInstance(async ({ client, registry }) => {
+      const before = bench.agentRuns().length;
+      client.send(dispatch("rdd-plan", { kind: "story", path: "knowledge/ongoing/v2/stories/009-gone" }, ""));
+      client.socket.close();
+      await sleep(400);
+      expect(registry.size).toBe(0);
+      expect(bench.agentRuns().length).toBe(before);
+    });
+  });
+});
+
+describe("what a command achieves reaches the page only through the disk (FR-021, VC-10)", () => {
+  it("changes no message for the agent's words or exit, and delivers each thing the fixture writes by the existing messages", async () => {
+    await withInstance(
+      async ({ client, registry }) => {
+        await client.waitFor((c) => c.of("records").length > 0 && c.of("state").length > 0, "the first state");
+        const message = planStory();
+        client.send(message);
+        const session = (await answer(client, message.request))["session"] as string;
+        client.send({ type: "attach", session });
+        await waitUntil(() => text(client, session).includes("FIXTURE AGENT"), 10_000, "the agent");
+        await sleep(400);
+        const project = () => client.texts.filter((m) => ["records", "changes", "state", "commands"].includes(m["type"] as string)).length;
+        const quiet = project();
+        for (const word of ["Done", "Success", "Error"]) client.send({ type: "input", session, data: `say ${word}\r` });
+        await waitUntil(() => text(client, session).includes("Error"), 10_000, "the words");
+        await sleep(400);
+        expect(project()).toBe(quiet);
+
+        const records = () => JSON.stringify(client.of("records").at(-1));
+        client.send({ type: "input", session, data: "plan\r" });
+        await client.waitFor(() => records().includes('"In Progress"'), "the stage", 20_000);
+        client.send({ type: "input", session, data: "story 004-export-csv\r" });
+        await client.waitFor(() => records().includes("004-export-csv"), "the new Story", 20_000);
+        client.send({ type: "input", session, data: "version v3\r" });
+        await client.waitFor(() => records().includes("knowledge/ongoing/v3"), "the new version", 20_000);
+        client.send({ type: "input", session, data: "fixes Q-010-x\r" });
+        await client.waitFor((c) => c.of("changes").some((m) => JSON.stringify(m).includes("Q-010-x")), "the fix workspace", 20_000);
+        client.send({ type: "input", session, data: "/exit\r" });
+        await waitUntil(() => registry.get(session)?.state === "ended", 10_000, "the exit");
+        expect(registry.get(session)?.exit).toEqual({ code: 0 });
+      },
+      { hooks: { records: { periodMs: 200 } } },
+    );
+    write(bench.root, `${STORY}/003-export-reports.md`, storyHub(["Completed", "Not Started", "Not Started", "Not Started", "Not Started", "Not Started"]));
+  });
+});
+
+describe("no dispatch is refused on the Story's stages (UD-1, VC-15)", () => {
+  it("starts a Plan whose Story was edited to an unapproved specification after the last delivered records", async () => {
+    await withInstance(
+      async ({ client }) => {
+        await client.waitFor((c) => c.of("records").length > 0, "the records");
+        write(bench.root, `${STORY}/003-export-reports.md`, storyHub(["Awaiting Approval", "Not Started", "Not Started", "Not Started", "Not Started", "Not Started"]));
+        try {
+          const before = bench.agentRuns().length;
+          const message = planStory();
+          client.send(message);
+          expect((await answer(client, message.request))["outcome"]).toBe("started");
+          expect((await lastRun(before)).arguments.at(-1)).toBe(`/rdd-plan ${STORY}`);
+        } finally {
+          write(bench.root, `${STORY}/003-export-reports.md`, storyHub(["Completed", "Not Started", "Not Started", "Not Started", "Not Started", "Not Started"]));
+        }
+      },
+      { hooks: { records: { periodMs: 3_600_000 } } },
+    );
+  });
+});
+
+describe("the text and the choices are kept nowhere (FR-026, VC-11)", () => {
+  it("appear in no project file, Studio event or message to a page", async () => {
+    await withInstance(async ({ client, instance }) => {
+      const SENTINEL = "zz-sentinel-7731";
+      const before = bench.agentRuns().length;
+      const message = planStory(SENTINEL, { kind: "new", model: "haiku", effort: "low" });
+      client.send(message);
+      await answer(client, message.request);
+      await lastRun(before);
+      expect(JSON.stringify(snapshot(bench.root))).not.toContain(SENTINEL);
+      expect(JSON.stringify(instance.events)).not.toContain(SENTINEL);
+      expect(client.raw.join("\n")).not.toContain(SENTINEL);
+    });
+  });
+});
+
+describe("Send to terminal listed (VC-13, NFR-3)", () => {
+  it("is measured with the fixture agent and stays far below a freeze", async () => {
+    await withInstance(async ({ client }) => {
+      const samples: number[] = [];
+      for (let i = 0; i < 3; i++) {
+        const message = dispatch("rdd-specify", { kind: "stories", path: STORIES }, "measure");
+        const from = performance.now();
+        client.send(message);
+        const session = (await answer(client, message.request))["session"] as string;
+        await client.waitFor((c) => c.of("terminals").some((m) => (m["items"] as Array<{ id: string }>).some((item) => item.id === session)), "the list");
+        samples.push(Math.round(performance.now() - from));
+      }
+      process.stdout.write(`DISPATCH-MEASUREMENT ${JSON.stringify({ newStoryMs: samples })}\n`);
+      expect(Math.max(...samples)).toBeLessThan(10_000);
+    });
+  });
+});

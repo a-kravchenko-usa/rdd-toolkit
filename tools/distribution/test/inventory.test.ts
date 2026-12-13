@@ -21,10 +21,10 @@ const found = (specs: readonly EntrySpec[], code: string) => compare(specs).filt
 describe("the inventory contract as authored (FR-007, plan §4.2 and F-9)", () => {
   const entries = inventoryEntries(contract.inventory);
 
-  it("declares the 191 entries the plans and the approved gates PA-1 derive (Story v2/003 adds nine observation modules; Story v2/004 adds nine vendored node-pty files, and at gate PA-1 fourteen first-party terminal modules and seven vendored xterm.js files; Story v2/005 at gate PA-1 adds thirteen first-party document modules: one in Core, nine in the Studio server and three shared with the page; Story v2/006 adds six first-party record-contract modules: four in Core and two in the methodology package), by component", () => {
-    expect(entries).toHaveLength(192);
+  it("declares the 197 entries the plans and the approved gates PA-1 derive (Story v2/003 adds nine observation modules; Story v2/004 adds nine vendored node-pty files, and at gate PA-1 fourteen first-party terminal modules and seven vendored xterm.js files; Story v2/005 at gate PA-1 adds thirteen first-party document modules: one in Core, nine in the Studio server and three shared with the page; Story v2/006 adds six first-party record-contract modules: four in Core and two in the methodology package; Story v2/010 adds five first-party modules of the command dispatch: three in the Studio server and two shared with the page), by component", () => {
+    expect(entries).toHaveLength(197);
     const sizes = Object.fromEntries(contract.inventory.components.map((component) => [component.name, component.entries.length]));
-    expect(sizes).toEqual({ cli: 23, core: 45, agents: 7, schemas: 2, studio: 48, ws: 17, "node-pty": 9, "xterm-headless": 2, "xterm-addon-serialize": 2, "xterm-addon-unicode11": 3, methodology: 29, documentation: 1, "package-metadata-and-legal": 4 });
+    expect(sizes).toEqual({ cli: 23, core: 45, agents: 7, schemas: 2, studio: 53, ws: 17, "node-pty": 9, "xterm-headless": 2, "xterm-addon-serialize": 2, "xterm-addon-unicode11": 3, methodology: 29, documentation: 1, "package-metadata-and-legal": 4 });
   });
 
   it("has one executable root, which is the descriptor's one bin target, and one admitted verification root with its reason", () => {

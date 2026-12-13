@@ -52,6 +52,14 @@ class FakePort implements PanePort {
   reset(): void {
     this.resets += 1;
   }
+  widths: Array<[number, number]> = [];
+  fits = 0;
+  resize(cols: number, rows: number): void {
+    this.widths.push([cols, rows]);
+  }
+  fit(): void {
+    this.fits += 1;
+  }
   onData(listener: (data: string) => void): void {
     this.#data.push(listener);
   }
@@ -65,6 +73,12 @@ class FakePort implements PanePort {
     return { cols: this.cols, rows: this.rows };
   }
   focus(): void {}
+  pasted: string[] = [];
+  // a paste reaches the controller as the emulator sends it: through its input event
+  paste(text: string): void {
+    this.pasted.push(text);
+    this.typed(text);
+  }
   dispose(): void {
     this.disposed = true;
   }
@@ -272,6 +286,20 @@ describe("the screen and the output (FR-006, FR-012, FR-008)", () => {
     expect((port.written[2] as Uint8Array)[0]).toBe(66);
   });
 
+  it("replays a snapshot at the width it was drawn at, and fits the view only after it is drawn", () => {
+    const page = setup({ stored: true });
+    page.controller.channelOpened();
+    page.list([id, "running"]);
+    const port = new FakePort();
+    page.controller.registerPane(id, port);
+    page.controller.receive({ type: "snapshot", session: id, data: "SCREEN", cols: 120, rows: 40, truncated: false });
+    expect(port.widths).toEqual([[120, 40]]);
+    expect(port.written).toEqual(["SCREEN"]);
+    expect(port.fits).toBe(0);
+    port.flush();
+    expect(port.fits).toBe(1);
+  });
+
   it("ignores a frame for a tab it does not show, and a message it cannot validate", () => {
     const page = setup({ stored: true });
     page.controller.channelOpened();
@@ -317,3 +345,56 @@ describe("what output can do (FR-019, AC-021)", () => {
     expect(isFocusEscape(key({ key: "Tab" }))).toBe(false);
   });
 });
+
+describe("the terminal a command started is selected, so that the focus goes into it (Story v2/010, FR-019)", () => {
+  const first = "1".repeat(32);
+  const second = "2".repeat(32);
+
+  it("selects it at once when the list holds it, and as soon as the list does when it does not yet", () => {
+    const page = setup({ stored: true });
+    page.list([first, "running"]);
+    page.controller.selectWhenListed(second);
+    expect(page.controller.model.selected).toBe(first);
+    page.list([first, "running"], [second, "running"]);
+    expect(page.controller.model.selected).toBe(second);
+    page.controller.selectWhenListed(first);
+    expect(page.controller.model.selected).toBe(first);
+  });
+
+  it("is given up when the user takes another terminal first", () => {
+    const page = setup({ stored: true });
+    page.list([first, "running"]);
+    page.controller.selectWhenListed(second);
+    page.controller.select(first);
+    page.list([first, "running"], [second, "running"]);
+    expect(page.controller.model.selected).toBe(first);
+  });
+});
+
+describe("the effort control puts the agent's command at the prompt and never sends it (Product Owner direction of 2026-12-13)", () => {
+  function ready() {
+    const page = setup({ stored: true });
+    page.controller.channelOpened();
+    page.list([id, "running"]);
+    const port = new FakePort();
+    page.controller.registerPane(id, port);
+    page.sent.length = 0;
+    return { page, port };
+  }
+
+  it("pastes exactly the command, with no line break, through the same input path as anything the user pastes", () => {
+    const { page, port } = ready();
+    page.controller.prefill(id, "/effort");
+    expect(port.pasted).toEqual(["/effort"]);
+    expect(page.sent.filter((message) => message["type"] === "input")).toEqual([{ type: "input", session: id, data: "/effort" }]);
+  });
+
+  it("puts nothing that could send itself, and nothing for a terminal it does not hold", () => {
+    const { page, port } = ready();
+    for (const text of ["/effort\r", "/effort\n", "\u001b[A", "/eff\u0007ort"]) page.controller.prefill(id, text);
+    page.controller.prefill("0".repeat(32), "/effort");
+    expect(port.pasted).toEqual([]);
+    expect(page.sent).toEqual([]);
+  });
+});
+

@@ -1,0 +1,358 @@
+import crypto from "node:crypto";
+import { lstat, realpath } from "node:fs/promises";
+import path from "node:path";
+import { AGENT_ADAPTERS, describeSessionInvocation, detectAgent, findAgentAdapter } from "@rdd-toolkit/agents";
+import type { AgentAdapter } from "@rdd-toolkit/agents";
+import { readProjectManifest } from "@rdd-toolkit/core";
+import { COMMAND_IDS, isBlank, needsText, textProblem } from "../shared/command-contract.js";
+import type { CommandId } from "../shared/command-contract.js";
+import { ONGOING_SEGMENTS, STORIES_LEVEL, targetSegments } from "../shared/targets.js";
+import { ConversationBook } from "./conversations.js";
+import type { Conversation } from "./conversations.js";
+import type { CommandItem, CommandsMessage, DispatchMessage, DispatchResult, PreviewMessage, PreviewResult, RefusalClass, Target, UnavailableCommands } from "./commands-protocol.js";
+import { DEFAULT_INTERVALS } from "./observation/types.js";
+import type { Scheduler } from "./observation/types.js";
+import { readVersionStatus } from "./records.js";
+import type { TerminalRegistry } from "./terminal/registry.js";
+
+// The command dispatch (Story v2/010, plan section 2.3): which of this Story's commands the project's recorded agent integration can be
+// asked to run, what a command's text becomes, and the start of that agent in a terminal of its own. It is the ONE Studio module that
+// imports the Agents package: the integration, the prompt, the arguments and the agent's detection are the adapter's and that package's,
+// never a copy here. It parses no Skill and opens none (a Skill's presence is all that is asked), writes no file, ends no session, holds
+// no guidance about stages (no dispatch is refused on one, UD-1) and names no model, effort or flag.
+
+/** Test seams of the command dispatch. The shipped command passes none. */
+export interface CommandHooks {
+  /** Other adapters than the shipped registry. */
+  adapters?: readonly AgentAdapter[];
+  /** The agent's search path. Absent, detection uses the environment's `PATH`, as `rdd agent` does. A test always sets it (VC-18). */
+  searchPath?: string;
+  /** How long the agent's version query may take. */
+  timeLimitMs?: number;
+  /** The pause between periodic readings. */
+  periodMs?: number;
+  scheduler?: Scheduler;
+  /** The reading of a version's recorded status. */
+  versionStatus?: (root: string, versionPath: string) => Promise<string | undefined>;
+  /** Switches the dispatch off: nothing is read or sent, and its messages are refused (a harness that tests other parts of the channel). */
+  disabled?: boolean;
+}
+
+export interface CommandOptions {
+  /** The instance's canonical project root. */
+  readonly root: string;
+  readonly registry: TerminalRegistry;
+  readonly hooks?: CommandHooks | undefined;
+}
+
+/** What a dispatching connection is told, and, when a terminal started, its session. */
+export type Respond = (result: DispatchResult, session?: string) => void;
+
+interface Read {
+  readonly message: CommandsMessage;
+  /** The recorded integration's adapter, when there is one. */
+  readonly adapter: AgentAdapter | undefined;
+}
+
+const defaultScheduler: Scheduler = {
+  set(callback, ms) {
+    const timer = setTimeout(callback, ms);
+    timer.unref();
+    return timer;
+  },
+  clear(handle) {
+    clearTimeout(handle as NodeJS.Timeout);
+  },
+};
+
+const IN_DEVELOPMENT = "In Development";
+
+const directory = async (absolute: string): Promise<boolean> => (await lstat(absolute)).isDirectory();
+
+export class CommandService {
+  readonly #root: string;
+  readonly #registry: TerminalRegistry;
+  readonly #adapters: readonly AgentAdapter[];
+  readonly #hooks: CommandHooks;
+  readonly #scheduler: Scheduler;
+  readonly #listeners = new Set<(message: CommandsMessage) => void>();
+  readonly #disposal = new AbortController();
+  /** The conversations this instance started (FR-013): a change of one is a change of the list the pages hold. */
+  readonly #book = new ConversationBook(() => this.#republish());
+  /** The last reading, and what was last told of it. */
+  #reading: Read | undefined;
+  #last: { message: CommandsMessage; text: string; adapter: AgentAdapter | undefined } | undefined;
+  #first: Promise<void> | undefined;
+  #refreshing = false;
+  #again = false;
+  #timer: unknown;
+
+  constructor(options: CommandOptions) {
+    this.#root = options.root;
+    this.#registry = options.registry;
+    this.#hooks = options.hooks ?? {};
+    this.#adapters = this.#hooks.adapters ?? AGENT_ADAPTERS;
+    this.#scheduler = this.#hooks.scheduler ?? defaultScheduler;
+  }
+
+  /** The first reading and the periodic ones. */
+  start(): void {
+    if (this.#first !== undefined || this.#disposal.signal.aborted) return;
+    this.#first = this.#refresh().then(() => undefined);
+    this.#arm();
+  }
+
+  dispose(): void {
+    this.#disposal.abort();
+    if (this.#timer !== undefined) this.#scheduler.clear(this.#timer);
+    this.#timer = undefined;
+    this.#listeners.clear();
+  }
+
+  /** The last message sent, for a connection that authenticates later. */
+  message(): CommandsMessage | undefined {
+    return this.#last?.message;
+  }
+
+  /** Calls `listener` with each new `commands` message. */
+  subscribe(listener: (message: CommandsMessage) => void): () => void {
+    this.#listeners.add(listener);
+    return () => void this.#listeners.delete(listener);
+  }
+
+  /** The observed project changed: what it records about the commands may have. */
+  notice(): void {
+    if (this.#first !== undefined) void this.#refresh();
+  }
+
+  /** FR-003: the command text the recorded adapter composes for `text`, or its reason to refuse it. Nothing else composes it. */
+  async preview(message: PreviewMessage): Promise<PreviewResult> {
+    const { request, revision, command, text } = message;
+    await this.#first;
+    const adapter = this.#last?.adapter;
+    const answer = { type: "preview-result", request, revision } as const;
+    if (adapter === undefined) {
+      const current = this.#last?.message;
+      return { ...answer, outcome: "refused", reason: current?.status === "unavailable" ? current.reason : "manifest-unreadable" };
+    }
+    const prompt = adapter.invocation.commandPrompt(command, text);
+    const reason = adapter.invocation.refusePrompt(prompt);
+    return reason === undefined ? { ...answer, outcome: "composed", prompt } : { ...answer, outcome: "refused", reason };
+  }
+
+  /**
+   * FR-015 to FR-018: checks everything again from the project and the instance's own facts, then starts the agent in a new terminal.
+   * It runs to its end whatever happens to the page that asked. It never rejects: every outcome is told to `respond`.
+   */
+  async dispatch(message: DispatchMessage, respond: Respond): Promise<void> {
+    const { request } = message;
+    let answered = false;
+    const refuse = (reason: RefusalClass): void => {
+      if (!answered) respond({ type: "dispatch-result", request, outcome: "refused", reason });
+      answered = true;
+    };
+    try {
+      const reason = await this.#start(message, (result, session) => {
+        answered = true;
+        respond(result, session);
+      });
+      if (reason !== undefined) refuse(reason);
+    } catch {
+      refuse("start-failed");
+    }
+  }
+
+  /** The ordered checks of a dispatch. Answers the refusal class, or `undefined` once the started result was told. */
+  async #start(message: DispatchMessage, respond: Respond): Promise<RefusalClass | undefined> {
+    const { target, destination } = message;
+    if (this.#registry.shuttingDown) return "shutting-down";
+    await this.#registry.ready;
+    if (this.#registry.availability?.available === false) return "terminals-unavailable";
+    if (!(await this.#observed(target))) return "target-gone";
+    if (destination.kind === "new") return this.#checked(message, respond, undefined);
+    // Reserved in one synchronous step, held through the remaining checks and the start, and released when nothing was started.
+    const agent = (await this.#refresh()).adapter?.id;
+    if (agent === undefined) return "command-unavailable";
+    const reservation = this.#book.reserve(destination.conversation, agent);
+    if (!reservation.ok) return reservation.reason;
+    let started = false;
+    try {
+      const reason = await this.#checked(message, respond, reservation.conversation);
+      started = reason === undefined;
+      return reason;
+    } finally {
+      if (!started) this.#book.unreserve(reservation.conversation.id);
+    }
+  }
+
+  /** The checks a dispatch makes once its destination is settled, and the start: a new conversation, or `continued`'s. */
+  async #checked(message: DispatchMessage, respond: Respond, continued: Conversation | undefined): Promise<RefusalClass | undefined> {
+    const { command, target, destination, text } = message;
+    if (target.kind === STORIES_LEVEL) {
+      // Read from disk now: a delivered reading is never enough for this decision (FR-005).
+      const segments = targetSegments(STORIES_LEVEL, target.path as string) as readonly string[];
+      const status = await (this.#hooks.versionStatus ?? readVersionStatus)(this.#root, segments.slice(0, 3).join("/"));
+      if (status !== IN_DEVELOPMENT) return status === undefined ? "version-unreadable" : "version-not-in-development";
+    }
+    const read = await this.#refresh();
+    const adapter = read.adapter;
+    if (adapter === undefined || read.message.status !== "available" || read.message.commands.find((item) => item.id === command)?.available !== true) return "command-unavailable";
+    if (textProblem(text) !== undefined) return "text";
+    if (needsText(target.kind) && isBlank(text)) return "blank";
+    // A continued conversation is given no model and no effort: it keeps the agent's own.
+    const { model, effort } = destination.kind === "new" ? destination : { model: null, effort: null };
+    const declared = adapter.invocation.sessionChoices;
+    if ((model !== null && declared?.models.some((choice) => choice.id === model) !== true) || (effort !== null && declared?.efforts.some((choice) => choice.id === effort) !== true)) return "choice";
+    const prompt = adapter.invocation.commandPrompt(command, text);
+    if (adapter.invocation.refusePrompt(prompt) !== undefined) return "prompt-refused";
+    const detection = await detectAgent(adapter, {
+      signal: this.#disposal.signal,
+      ...(this.#hooks.searchPath === undefined ? {} : { searchPath: this.#hooks.searchPath }),
+      ...(this.#hooks.timeLimitMs === undefined ? {} : { timeLimitMs: this.#hooks.timeLimitMs }),
+    });
+    if (detection.state === "interrupted") return "shutting-down";
+    if (detection.state !== "available") return detection.state === "not-found" ? "agent-not-found" : "agent-not-usable";
+    if (continued !== undefined && (continued.agent !== adapter.id || adapter.invocation.sessionIdentity === undefined)) return "conversation-unknown";
+    const identity =
+      adapter.invocation.sessionIdentity === undefined ? undefined : continued === undefined ? { mode: "start" as const, id: crypto.randomUUID() } : { mode: "resume" as const, id: continued.identity };
+    const invocation = describeSessionInvocation(adapter, { prompt, ...(identity === undefined ? {} : { identity }), ...(model === null ? {} : { model }), ...(effort === null ? {} : { effort }) });
+    if (invocation === undefined) return "choice";
+    const outcome = await this.#registry.create(message.cols, message.rows, { executable: detection.executable, arguments: invocation.arguments, started: command, details: { ...(target.path === null ? {} : { target: target.path }), ...(effort === null ? {} : { effort }), ...(continued === undefined ? {} : { resumed: true }) } }, (session) => {
+      respond(
+        {
+          type: "dispatch-result",
+          request: message.request,
+          outcome: "started",
+          session: session.id,
+          label: session.label,
+          command,
+          ...(model === null ? {} : { model }),
+          ...(effort === null ? {} : { effort }),
+          continued: continued !== undefined,
+        },
+        session.id,
+      );
+      // Recorded in the step that adds the terminal, so that no page can see it without its conversation.
+      if (continued !== undefined) this.#book.continued(continued.id, command, session);
+      else if (identity !== undefined) this.#book.add(adapter.id, identity.id, command, session);
+    });
+    switch (outcome.outcome) {
+      case "created":
+        return undefined;
+      case "limit":
+      case "shutting-down":
+        return outcome.outcome;
+      case "unavailable":
+        return "terminals-unavailable";
+      case "failed":
+        return "start-failed";
+    }
+  }
+
+  /**
+   * Whether the target is there now, as directories and never through a link, inside the root: Ongoing for a command with no target;
+   * otherwise every folder on the way, and the version's own hub, which is what makes its folder a version (Story v2/009, SD-3).
+   */
+  async #observed(target: Target): Promise<boolean> {
+    const segments = target.kind === "none" ? ONGOING_SEGMENTS : targetSegments(target.kind, target.path as string);
+    if (segments === undefined) return false;
+    try {
+      for (let length = 1; length <= segments.length; length++) if (!(await directory(path.join(this.#root, ...segments.slice(0, length))))) return false;
+      if (target.kind === "none") return true;
+      const version = segments[2] as string;
+      return (await lstat(path.join(this.#root, ...segments.slice(0, 3), `${version}.md`))).isFile();
+    } catch {
+      return false;
+    }
+  }
+
+  // Availability (FR-002) -----------------------------------------------------------------------------------------------------------------
+
+  /** Whether the integration's installed resources list the command's Skill and it is a regular file inside the project now. It is never opened. */
+  async #installed(resources: readonly { path: string; kind: string }[], command: CommandId): Promise<boolean> {
+    const resource = resources.find((entry) => entry.kind === "skill" && entry.path.endsWith(`/${command}/SKILL.md`));
+    if (resource === undefined) return false;
+    const file = path.join(this.#root, ...resource.path.split("/"));
+    try {
+      return (await lstat(file)).isFile() && (await realpath(file)).startsWith(this.#root + path.sep);
+    } catch {
+      return false;
+    }
+  }
+
+  async #read(): Promise<Read> {
+    const unavailable = (reason: UnavailableCommands): Read => ({ message: { type: "commands", status: "unavailable", reason }, adapter: undefined });
+    let reading;
+    try {
+      reading = await readProjectManifest(this.#root);
+    } catch {
+      return unavailable("manifest-unreadable");
+    }
+    if (reading.status === "absent") return unavailable("not-initialized");
+    const { integrations } = reading.manifest;
+    if (integrations.length === 0) return unavailable("no-integration");
+    const record = integrations.find((integration) => findAgentAdapter(integration.id, this.#adapters) !== undefined);
+    const adapter = record === undefined ? undefined : findAgentAdapter(record.id, this.#adapters);
+    if (record === undefined || adapter === undefined) return unavailable("integration-unregistered");
+    const commands: CommandItem[] = [];
+    for (const id of COMMAND_IDS) commands.push((await this.#installed(record.resources, id)) ? { id, available: true } : { id, available: false, reason: "not-installed" });
+    const shown = (choices: readonly { id: string; label: string }[] = []): { id: string; label: string }[] => choices.map(({ id, label }) => ({ id, label }));
+    return {
+      adapter,
+      message: {
+        type: "commands",
+        status: "available",
+        agent: { id: adapter.id, displayName: adapter.displayName },
+        commands,
+        choices: { models: shown(adapter.invocation.sessionChoices?.models), efforts: shown(adapter.invocation.sessionChoices?.efforts) },
+        ...(adapter.invocation.effortChange === undefined ? {} : { effortChange: { prompt: adapter.invocation.effortChange.prompt, hint: adapter.invocation.effortChange.hint } }),
+        conversations: [],
+      },
+    };
+  }
+
+  /** Sends the message, with the book's conversations, when it differs from the last one. */
+  #publish(read: Read): void {
+    this.#reading = read;
+    const message = read.message.status === "available" ? { ...read.message, conversations: this.#book.items(read.message.agent.id) } : read.message;
+    const text = JSON.stringify(message);
+    const changed = text !== this.#last?.text;
+    this.#last = { message, text, adapter: read.adapter };
+    if (changed && !this.#disposal.signal.aborted) for (const listener of [...this.#listeners]) listener(message);
+  }
+
+  /** The book changed: the same reading with the new list. */
+  #republish(): void {
+    if (this.#reading !== undefined && !this.#disposal.signal.aborted) this.#publish(this.#reading);
+  }
+
+  /** Reads now and publishes. Readings are coalesced: one asked while one runs is made again after it. */
+  async #refresh(): Promise<Read> {
+    if (this.#refreshing) {
+      // A reading for this caller alone, and one more for everyone once the running one ends.
+      this.#again = true;
+      return this.#read();
+    }
+    this.#refreshing = true;
+    try {
+      let read: Read;
+      do {
+        this.#again = false;
+        read = await this.#read();
+        this.#publish(read);
+      } while (this.#again && !this.#disposal.signal.aborted);
+      return read;
+    } finally {
+      this.#refreshing = false;
+    }
+  }
+
+  #arm(): void {
+    if (this.#disposal.signal.aborted) return;
+    this.#timer = this.#scheduler.set(() => {
+      this.#timer = undefined;
+      void this.#refresh();
+      this.#arm();
+    }, this.#hooks.periodMs ?? DEFAULT_INTERVALS.fullMs);
+  }
+}

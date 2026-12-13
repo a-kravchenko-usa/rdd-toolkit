@@ -1,10 +1,10 @@
 # 010-visual-command-integration — Sandbox Notes
 
-- **Stage:** Sandbox. **Approved by the Product Owner on 2026-12-12** as the visual and behavioral reference for production Studio ("Final approval", the last section). The stage is recorded `Completed` once plan revision 3, which aligns the plan with it, is approved.
+- **Stage:** Sandbox, **`Completed`** (2026-12-12). Approved by the Product Owner on 2026-12-12 as the visual and behavioral reference for production Studio ("Final approval"); the alignment with the plan was finalized by plan revision 4, which the Product Owner approved on 2026-12-12, and the stage is recorded `Completed` ("Final alignment", the last section).
 - **Input:** the approved [01-spec.md](./01-spec.md) (revision 3) and [02-plan.md](./02-plan.md) (revision 2), plan decision PD-8 (the four visual items). Aligned by plan revision 3.
 - **Case:** `apps/sandbox/src/experiments/v2/010-visual-command-integration/`. Route: `#/v2/010-visual-command-integration` on the Sandbox dev server (`npm run dev -w @rdd-toolkit/sandbox`, then <http://127.0.0.1:5173/#/v2/010-visual-command-integration>).
 - **Mock only:** nothing is run, no agent is started, and no project is read. Nothing in the case is evidence of production integration.
-- **Reading order:** the sections below are the history of iterations 1 to 4. The **final approved experience is the last section**; where an earlier section differs, the last one holds.
+- **Reading order:** the sections below are the history of iterations 1 to 4. The **final approved experience is "Final approval"**, as corrected by **"Final alignment"**; where an earlier section differs, those hold.
 ## What the case shows
 
 **The world.** A mock Ongoing city is drawn with the visual foundation, through the Sandbox's one bridge `src/world.ts`. A row of pills at the top left visits seven places:
@@ -233,10 +233,10 @@ For production: with today's ground there is nothing to fix. If the all-grass gr
 |---|---|---|
 | Open | a small folded sheet leaves its entry point, climbs, grows and unfolds; the form fades in | 586 ms (flies in 540, unfolds 370 from 40 % of the flight, form 60) |
 | Cancel or Escape | the form fades; the sheet buckles and crumples into a ball, which is tossed and falls out of the scene | 380 ms (crumple 200, throw 180) |
-| Send, after the server's answer | the form fades out; four real folds (corners, edges, keel, wings: 120, 130, 120, 130 ms, 50 ms between them); a pause on the airplane (50 ms); the airplane flies up and away, shrinking until it is gone (500 ms) | 910 ms |
+| Send, after the server's answer | the form fades out (60 ms); four real folds (corners, edges, keel, wings: 120, 130, 120, 130 ms, 50 ms between them); a pause on the airplane (50 ms); the airplane flies up and away, shrinking until it is gone (500 ms) | 1,260 ms (corrected from 910 ms; see "Final alignment") |
 | The terminal appears | the terminal cloud comes out of the point of the sky where the airplane vanished, and grows into its place | 550 ms |
 
-- **The terminal cloud** is the arrival: focus moves into its terminal. In the case it is the slim cloud frame of the Two cities exploration, on the mock shell; whether production adopts that frame is plan decision UD-7.
+- **The terminal cloud** is the arrival: focus moves into its terminal. In the case it is the slim cloud frame of the Two cities exploration, on the mock shell; production adopts that frame for every terminal cloud (UD-7, decided; "Final alignment").
 - **Under reduced motion** every movement, the board's included, ends in one step.
 
 **Accessibility.** Every entry point and the board are reachable by keyboard and named in words with their command. The case shows an entries' list at the bottom right as a mock tool; in production the entries' list stays **visually hidden except for the focused entry**, as Studio's list already is (Story `v2/009`): available to the keyboard and assistive technology, never a permanently visible duplicate of the world.
@@ -247,9 +247,25 @@ These are Sandbox tooling or exploration, not part of the approved experience:
 - the Kite composer and the three window layouts A, B and C;
 - the unbuilt workshop's variant B;
 - the variants panel, the timing sliders and replay buttons, the "slow transitions" toggle, the mock places, the review menu of records, and the visible entries' list;
-- the planet's bottom-left placement, the all-grass ground and `rootedTrees.ts`: these change Story `v2/007`'s foundation and need their own decision (plan decision UD-8);
+- ~~the planet's bottom-left placement, the all-grass ground and `rootedTrees.ts`~~: **carried after all** by the Product Owner's decision UD-8 ("Final alignment");
 - the mock round trip of 350 ms, the mock conversations and every "(mock: nothing was run)" sentence.
 
 ### Impact on requirements and plan
 
-Recorded in plan revision 3 (section 0): a specification correction is proposed (revision 4: FR-004, FR-006, FR-010, FR-019, FR-023, FR-024, FR-028, BR-1, BR-12 and the scope line on enforcement, two new requirements and their acceptance criteria), and the plan is revised in place. Sandbox stays `Awaiting Approval` until that revision is approved.
+Recorded in plan revision 3 (section 0) and finalized in plan revision 4 (section 0.1), with specification revision 4 applied under the Product Owner's decisions ("Final alignment").
+
+## Final alignment (2026-12-12)
+
+**Product Owner decisions.** The Product Owner resolved all eight decisions outstanding on plan revision 3 ([02-plan.md](./02-plan.md), section 0.1) and asked for Sandbox to be marked `Completed` once the alignment is finalized. For this case:
+- **UD-1:** the board's disabled Run buttons stay, as graphical interface guidance, not methodological enforcement; `AGENTS.md`, the Development Methodology and the record contracts are unchanged; no dispatch is refused because a shortcut is unavailable.
+- **UD-2 to UD-6:** production's availability follows the plan's matrix (section 2.7.2), not the case's prototype `storyActionRules.ts`, in five places: Specify `Awaiting Approval` withheld; Tasks after implementation began needs direction; Implement `Completed` offered; a reconciled Story all withheld; Sandbox after `Skipped` offered. Plan revision 4 adds that rows not in a recognizable order withhold nothing.
+- **UD-7:** the slim terminal cloud (`04-two-cities/slimCloud/`) is adopted for **every** terminal cloud in production, keeping its terminal behavior. The Product Owner refined it deliberately because the earlier frame used too much of the terminal's space.
+- **UD-8:** the planet's placement, orientation and visible arc (`planetCorner.ts`: 1,140 px from the bottom-left corner, turned 13.6° upward, the size unchanged, the level centred on the visible arc), the grass-covered ground (`surface` 1) and the rooting of trees (`rootedTrees.ts`) are adopted in production, from this case's code, as targeted amendments to the visual foundation within this Story. The Product Owner chose this configuration deliberately for the overall composition. The "Ground" comparison menu is tooling and is not carried.
+
+**Timing correction (verified against the code).** "Final approval" gave the send movement as 910 ms. The case's own code (`paperTiming.ts`, `sendSchedule`) plays **1,260 ms** after the answer: form out 60, folds 120 + 130 + 120 + 130 with three 50 ms gaps, 50 ms on the airplane, and the 500 ms flight. The 350 ms pause on "Sending…" is a separate mock wait (`commandComposer.tsx`) that was never part of that total; the iteration 3 table's "(1260 in all)" listed it beside the parts but did not add it, and 910 subtracted it again. The Product Owner's configuration in the code is authoritative, and the table above is corrected. Every other length matches the code: open 586, cancel 380, cloud 550, board 620 (unfold) and 465 (fold), lamp 6 s, hover 3 px.
+
+**Not carried (unchanged otherwise):** the Kite, the three window layouts, the unbuilt workshop's variant B, the variants panel, the timing sliders, replay and "slow" toggle, the mock places, the review menu of records, the "Ground" menu, the visible entries' list, the placement experiment's other positions, the mock round trip and the mock sentences.
+
+**No further visual exploration** was done for this alignment. **Stage: `Completed`.**
+
+**Approval (2026-12-12).** The Product Owner approved plan revision 4 and specification revision 4, accepting UD-1 to UD-8 and the timing correction above. No further visual exploration is required.

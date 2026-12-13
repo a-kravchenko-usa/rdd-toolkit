@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ConnectionStatus, PRODUCT_NAME, ProjectIdentity, titleOf } from "./components";
+import { CommandsController, type CommandsModel } from "./commands/controller.js";
 import { createConnection } from "./connection";
 import type { ConnectionState, Scheduler } from "./connection";
 import { initialFacts, reduceFacts } from "./facts";
@@ -44,6 +45,9 @@ export function App(props: { ticket?: string | undefined }) {
   const [identity, setIdentity] = useState<Identity | undefined>();
   const [terminals, setTerminals] = useState<TerminalsModel>(initialTerminals);
   const [controller, setController] = useState<TerminalController | undefined>();
+  // The command dispatch (Story v2/010): in page memory only, like everything it holds.
+  const [commander, setCommander] = useState<CommandsController | undefined>();
+  const [commandsModel, setCommandsModel] = useState<CommandsModel | undefined>();
   const [documents, setDocuments] = useState<DocumentController | undefined>();
   const [workspace, setWorkspace] = useState<WorkspaceModel | undefined>();
   const themeHost = useRef(browserThemeHost());
@@ -83,6 +87,15 @@ export function App(props: { ticket?: string | undefined }) {
           defaultSize: () => ({ cols: 100, rows: 30 }),
         });
         setController(terminal);
+        const command: CommandsController = new CommandsController({
+          send: (text) => channel.current?.send(text) ?? false,
+          scheduler,
+          changed: () => setCommandsModel(command.model),
+          size: () => terminal.startSize(),
+          arrived: (session) => terminal.selectWhenListed(session),
+        });
+        setCommander(command);
+        setCommandsModel(command.model);
         const navigation = new Navigation(browserHistory(), value.instance);
         const docs: DocumentController = new DocumentController({
           send: (text) => channel.current?.send(text) ?? false,
@@ -100,7 +113,10 @@ export function App(props: { ticket?: string | undefined }) {
           scheduler,
           onChange: (next) => {
             setState(next);
-            if (next !== "connected" && next !== "connecting") terminal.channelClosed(next === "stopped");
+            if (next !== "connected" && next !== "connecting") {
+              terminal.channelClosed(next === "stopped");
+              command.setConnected(false);
+            }
             if (next !== "connected" && next !== "connecting") docs.channelClosed(next === "stopped");
             // A document address held by a reload or a history entry of this instance opens once the channel is live (PD-6e: a hand-typed one opens nothing).
             if (next === "connected") {
@@ -112,7 +128,12 @@ export function App(props: { ticket?: string | undefined }) {
           onOpen: () => terminal.channelOpened(),
           onDocumentMessage: (message) => docs.receiveReply(message),
           onDocumentFrame: (data) => docs.receiveFrame(data),
-          onTerminalMessage: (message) => terminal.receive(message),
+          onTerminalMessage: (message) => {
+            terminal.receive(message);
+            // commands travel only for a page that holds the terminal capability
+            command.setConnected(terminal.model.live);
+          },
+          onCommandMessage: (message) => command.receive(message),
           onBinary: (data) => terminal.receiveFrame(data),
           onMessage: (message) => {
             // Observation serves TIMELINESS only (FR-028): a change in the project makes the page re-check the open document; correctness rests on the conditional save.
@@ -180,12 +201,13 @@ export function App(props: { ticket?: string | undefined }) {
     onNew: () => controller.newTerminal(),
     onClose: (id) => controller.requestClose(id),
     onSelect: (id) => controller.select(id),
+    onPrefill: (id, text) => controller.prefill(id, text),
     bodyOf: (id, options) => (
       <TerminalWindow
         model={terminals}
         id={id}
         actions={{ onConfirm: () => controller.confirmClose(), onCancel: () => controller.cancelClose() }}
-        pane={<TerminalView id={id} visible={options.visible} controller={controller} onFocusEscape={options.onFocusEscape} />}
+        pane={<TerminalView id={id} visible={options.visible} controller={controller} onFocusEscape={options.onFocusEscape} onTail={options.onTail} onSubmit={options.onSubmit} />}
       />
     ),
   };
@@ -225,6 +247,7 @@ export function App(props: { ticket?: string | undefined }) {
         onCloseDocument={() => void documents?.requestClose()}
         terminal={terminalPart}
         city={cityPart}
+        commands={commander === undefined || commandsModel === undefined ? undefined : { model: commandsModel, controller: commander }}
       />
     </main>
   );

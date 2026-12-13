@@ -1,0 +1,155 @@
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import type { DocumentStyle } from "../world/index.js";
+import { AWAITING_PREVIEW, blocker, continuable, conversationWords, currentPreview, listedConversations, shownPreview, textWords, unavailableWords, visibleText, NOT_CONNECTED } from "./composer.js";
+import type { Draft } from "./composer.js";
+import { PaperFrame, type Stage } from "./PaperFrame.js";
+import type { Commands } from "./protocol.js";
+
+// Story v2/010 (FR-010 to FR-014, FR-023): the composer: a letter on the sheet, ported from the approved case's paper variant. It shows what
+// will be sent, to which agent and where, and sends only by its Send button: Enter in the text is a line break, and nothing else here sends.
+// The exact command is the server's answer for the current text; the page composes none.
+
+export interface PaperComposerProps {
+  draft: Draft;
+  commands: Commands | undefined;
+  connected: boolean;
+  doc: DocumentStyle;
+  stage: Stage;
+  field: RefObject<HTMLTextAreaElement | null>;
+  onEdit: (text: string) => void;
+  onModel: (model: string | null) => void;
+  onEffort: (effort: string | null) => void;
+  onDestination: (destination: Draft["destination"]) => void;
+  onCancel: () => void;
+  onSend: () => void;
+}
+
+/** A letter just opened is written on after whatever it already says: a Story's path, filled in, is carried on from and not typed in front of. */
+export function startWriting(field: Pick<HTMLTextAreaElement, "value" | "focus" | "setSelectionRange">): void {
+  field.focus({ preventScroll: true });
+  field.setSelectionRange(field.value.length, field.value.length);
+}
+
+export function PaperComposer(props: PaperComposerProps) {
+  const { draft, commands, connected, doc, stage, field } = props;
+  // Why Send did nothing is said once the user has pressed it: a letter just opened does not begin with a complaint.
+  const [pressed, setPressed] = useState(false);
+  useEffect(() => setPressed(false), [draft.text]);
+  useEffect(() => {
+    if (field.current !== null) startWriting(field.current);
+  }, [field]);
+  // Send and Cancel go disabled while sending, and a disabled control drops the focus: the sheet takes it, and the text has it again when
+  // the sheet is back. The focus is never taken from anywhere else.
+  const before = useRef(draft.phase);
+  useEffect(() => {
+    const was = before.current;
+    before.current = draft.phase;
+    if (was === draft.phase) return;
+    const sheet = field.current?.closest<HTMLElement>('[role="dialog"]');
+    const active = globalThis.document.activeElement;
+    if (!sheet || (active !== null && active !== globalThis.document.body && !sheet.contains(active))) return;
+    if (draft.phase === "sending") sheet.focus({ preventScroll: true });
+    else if (draft.phase === "editing") field.current?.focus({ preventScroll: true });
+  }, [draft.phase, field]);
+  const agent = commands?.status === "available" ? commands.agent.displayName : undefined;
+  const choices = commands?.status === "available" ? commands.choices : undefined;
+  const conversations = commands?.status === "available" ? commands.conversations : [];
+  const past = listedConversations(conversations);
+  const chosen = draft.destination === "new" ? undefined : draft.destination.conversation;
+  const sending = draft.phase !== "editing";
+  const preview = currentPreview(draft);
+  const shown = shownPreview(draft);
+  const blocked = blocker(draft, commands, connected);
+  // between a letter typed and its preview, Send waits without changing its look
+  const waiting = blocked === AWAITING_PREVIEW && shown?.outcome === "composed";
+  const unavailable = unavailableWords(draft.command, commands);
+  const invalid = draft.text === "" ? undefined : textWords(draft);
+  const reason = draft.words ?? (!connected ? NOT_CONNECTED : commands !== undefined ? (unavailable ?? invalid ?? (pressed && !sending ? blocked : undefined)) : pressed ? blocked : undefined);
+  const theme = stage.theme;
+  const style = {
+    "--paper-line": doc.frameBorder,
+    "--paper-text": doc.bodyText,
+    "--paper-muted": doc.muted,
+    "--paper-accent": doc.accent,
+    "--paper-control": doc.bodyBackground,
+    "--paper-send": doc.activeControlBackground,
+    "--paper-send-text": doc.activeControlText,
+    "--paper-warning": theme === "light" ? "#9d4430" : "#ff9f85",
+    colorScheme: theme,
+  } as CSSProperties;
+  return (
+    <PaperFrame stage={stage} label={`Send /${draft.command}`} style={style} onKeyDown={(event) => { if (event.key === "Escape" && !event.nativeEvent.isComposing && event.keyCode !== 229) { event.stopPropagation(); props.onCancel(); } }}>
+      <div className="paper-body">
+        <header className="paper-head">
+          <div><span>To</span> {agent ?? "the project's agent"}</div>
+          <div><span>Re</span> <h2>/{draft.command}</h2></div>
+          {draft.target.path === null ? null : <div className="paper-target"><span>At</span> {draft.target.path}</div>}
+        </header>
+        <label className="paper-label" htmlFor="paper-text">Your text</label>
+        <textarea id="paper-text" className="paper-text" ref={field} value={draft.text} rows={6} readOnly={sending} onChange={(event) => props.onEdit(event.target.value)} />
+        <div className="paper-hint">Enter adds a line; only Send sends.</div>
+        <fieldset className="paper-where" disabled={sending}>
+          <legend>Where it runs</legend>
+          <label className="paper-option">
+            <input type="radio" name="paper-destination" checked={draft.destination === "new"} onChange={() => props.onDestination("new")} /> Start a new {agent ?? "agent"} session
+          </label>
+          {draft.destination !== "new" || choices === undefined ? null : (
+            <div className="paper-choices">
+              {choices.models.length === 0 ? <span className="paper-note">Model: the agent's default; {agent}'s model selection is not supported by this integration</span> : (
+                <label>Model
+                  <select value={draft.model ?? ""} onChange={(event) => props.onModel(event.target.value === "" ? null : event.target.value)}>
+                    <option value="">the agent's default</option>
+                    {choices.models.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                  </select>
+                </label>
+              )}
+              {choices.efforts.length === 0 ? <span className="paper-note">Reasoning effort: the agent's default; {agent}'s effort selection is not supported by this integration</span> : (
+                <label>Reasoning effort
+                  <select value={draft.effort ?? ""} onChange={(event) => props.onEffort(event.target.value === "" ? null : event.target.value)}>
+                    <option value="">the agent's default</option>
+                    {choices.efforts.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                  </select>
+                </label>
+              )}
+            </div>
+          )}
+          {conversations.length === 0 ? (
+            <div className="paper-note">Continue a conversation: unavailable, Studio has started none that can be continued.</div>
+          ) : (
+            <>
+              <div className="paper-past-head">Or carry on an earlier conversation</div>
+              <ul className="paper-past">
+                {past.listed.map((item) => {
+                  const can = continuable(item);
+                  return (
+                    <li key={item.id}>
+                      <label className="paper-row" data-on={chosen === item.id} data-off={!can} data-state={item.state}>
+                        <input type="radio" name="paper-destination" disabled={!can} checked={chosen === item.id} onChange={() => props.onDestination({ conversation: item.id })} />
+                        <span className="paper-row-dot" aria-hidden="true" />
+                        <span className="paper-row-text">
+                          <span><b>/{item.started}</b> <small>{item.label}</small>{past.suggested === item.id ? <em>Suggested</em> : null}</span>
+                          <span className={item.state === "ended-forcibly" ? "paper-warning" : undefined}>{conversationWords(item, agent ?? "the agent")}</span>
+                        </span>
+                        <span className="paper-row-go" aria-hidden="true">{chosen === item.id ? "✓" : can ? "Continue ›" : ""}</span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+              {chosen === undefined ? null : <div className="paper-note">A continued conversation keeps the agent's own model and effort; change them inside the agent.</div>}
+            </>
+          )}
+        </fieldset>
+        <div className="paper-label">Exact command sent</div>
+        <pre className="paper-preview" data-current={preview !== undefined} data-empty={shown === undefined}>{shown === undefined ? "…composing" : shown.outcome === "composed" ? visibleText(shown.prompt) : shown.reason}</pre>
+        <div className="paper-reason" role="alert">{reason}</div>
+        <div className="paper-actions">
+          <button type="button" onClick={props.onCancel} disabled={sending}>Cancel</button>
+          <button type="button" className="paper-send" aria-disabled={blocked !== undefined} data-waiting={waiting} disabled={sending} onClick={() => { setPressed(true); props.onSend(); }}>
+            {sending ? "Sending…" : "Send"}
+          </button>
+        </div>
+      </div>
+    </PaperFrame>
+  );
+}

@@ -51,7 +51,7 @@ export function citySign(b: Placed, ctx: SceneContext, sign: CitySign) {
         <rect x={x0} y={-W / 2} width={x1 - x0} height={W} rx="3" fill={tone.front} />
         <rect x={x0 + 4} y={-W / 2 + 4} width={Math.max(0, x1 - x0 - 8)} height={W - 8} rx="2" fill={P.label.plate} />
         <rect x={x0 + 7} y={-W / 2 + 7} width={Math.max(0, x1 - x0 - 14)} height={W - 14} rx="1.5" fill="none" stroke={tone.front} strokeOpacity="0.55" strokeWidth="1.2" />
-        <text x={(x0 + x1) / 2} y={-4.5} textAnchor="middle" dominantBaseline="central" opacity={b.opacity} fontFamily={font} fontWeight="800" fontSize="22" style={{ fill: P.label.text }}>{name}</text>
+        <text x={(x0 + x1) / 2} y={-4.5} textAnchor="middle" dominantBaseline="central" opacity={b.opacity} fontFamily={font} fontWeight="800" fontSize="22" style={{ fill: readable(P.label.text, P.label.plate, 4.5) }}>{name}</text>
         <text x={(x0 + x1) / 2} y={14} textAnchor="middle" dominantBaseline="central" opacity={b.opacity} fontFamily={font} fontWeight="600" fontSize="9.5" letterSpacing="0.6" style={{ fill: readable(tone.side, P.label.plate, 4.5) }}>{sub}</text>
         {/* a lantern on the end of the board, which comes on at night */}
         <circle cx={x1 + 9} cy="0" r="13" fill={P.lit.halo} opacity={0.38 * night} />

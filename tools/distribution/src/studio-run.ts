@@ -10,8 +10,14 @@ import { sha256OfBytes } from "./inventory.js";
 import { LOOPBACK_SANDBOX_PROFILE, evaluateIsolation, macosLoopbackControl } from "./isolation.js";
 import type { ControlStep, IsolationOutcome } from "./isolation.js";
 import type { RunRecord } from "./evidence.js";
-import { checkInstalledDocuments } from "./document-run.js";
+import { checkInstalledDocuments, answer, claim, digests, launch } from "./document-run.js";
+import type { Launched } from "./document-run.js";
 import { checkInstalledTerminals } from "./terminal-run.js";
+import { checkInstalledRecords } from "./records-run.js";
+import { checkInstalledCommands } from "./commands-run.js";
+import { checkInstalledArchive } from "./archive-run.js";
+import { checkInstalledTree } from "./tree-run.js";
+import { checkInstalledSession } from "./session-run.js";
 
 // The verification of Studio from an installed package (Story v2/002, FR-032, AC-041, AC-040): the package that was
 // installed by the existing offline procedure is started from an unrelated working directory in an initialized
@@ -691,6 +697,247 @@ export async function checkWatchFailure(input: StudioChecksInput, profile: strin
   return checks;
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Installed security and launch, and the readiness figure (Story v2/012, slice 4; FR-004, FR-005, FR-013; AC-003, AC-013; SC-005 steps 1 and 2,
+// SC-001 step 1; `Q-008`). Inside the loopback-only block, driven with the bytes a page would send. The refusals are the product's own; nothing
+// here decides what Studio should refuse, the checks only ask that each refusal still happens on the installed candidate. The readiness figure is
+// recorded, never asserted (PD-1).
+// ---------------------------------------------------------------------------------------------------------------------
+
+export interface SecurityChecksInput extends StudioChecksInput {
+  /** A second initialized project (a copy): the run that serves two projects at once uses it. */
+  readonly secondProject: string;
+}
+
+const FORGED_VALUE = "A".repeat(43);
+
+const launchAddressOf = (started: Launched): string | undefined => /^Open this address in your browser to start \(it works once\): (http:\/\/127\.0\.0\.1:\d+\/launch\?key=[A-Za-z0-9_-]{43})$/m.exec(started.output())?.[1];
+
+/** The kinds of refusal that leave no doubt: the fixed 403 reply and nothing else (no cookie, no body that names anything). */
+const isFixedRefusal = (reply: Reply): boolean => reply.status === 403 && reply.body === FIXED_REFUSAL && !reply.headers.has("set-cookie");
+
+async function stopRunning(started: Launched, project: string): Promise<{ code: number | null; ended: boolean; lockGone: boolean }> {
+  started.child.kill("SIGTERM");
+  const outcome = await Promise.race([started.done, sleep(8000).then(() => undefined)]);
+  return { code: outcome?.code ?? null, ended: outcome !== undefined && outcome.signal === null, lockGone: !existsSync(path.join(project, ".rdd", "studio.lock")) };
+}
+
+/**
+ * The installed Studio's refusals (AC-003, SC-005 steps 1 and 2): another origin on a request and on an upgrade; no session, a forged session and the session
+ * of a stopped instance; a launch address used a second time; an upgrade without the cookie, with no protocol switch; a document open of `../` and of an absolute path
+ * and of a link out of the project, with nothing sent; and two projects served at once, each only its own identity, both stopping cleanly. Each check says what it saw.
+ */
+export async function checkInstalledSecurity(input: SecurityChecksInput): Promise<StudioCheck[]> {
+  const checks: StudioCheck[] = [];
+  const check = (id: string, passed: boolean, detail: string): void => void checks.push({ id, passed, detail });
+  const blocked = input.block?.effective === true;
+  check("security-network-block", blocked, blocked ? "these checks ran inside the block: every non-loopback connection blocked, loopback permitted (positive control passed)" : `no effective block: ${input.block?.reason ?? "none was given"}`);
+  const profile = blocked ? LOOPBACK_SANDBOX_PROFILE : undefined;
+  const env: NodeJS.ProcessEnv = { HOME: input.home, PATH: [path.dirname(input.node ?? process.execPath), "/usr/bin", "/bin"].join(path.delimiter) };
+  const outside = path.join(input.unrelatedDirectory, "security-outside.md");
+  const secret = "outside-the-project-secret";
+  writeFileSync(outside, `${secret}\n`);
+  symlinkSync(outside, path.join(input.project, "knowledge", "escape.md"));
+  const secondInput = { ...input, project: input.secondProject };
+  const before = digests(input.project);
+  const secondBefore = digests(input.secondProject);
+  let one: Launched | undefined;
+  let two: Launched | undefined;
+  let again: Launched | undefined;
+  const wires: Array<{ destroy(): void }> = [];
+  const channels: Channel[] = [];
+  try {
+    one = await launch(input, env, profile);
+    const port = one.port;
+
+    // 1. The launch address works once.
+    const address = launchAddressOf(one);
+    const reused = address === undefined ? undefined : await get(port, new URL(address).pathname + new URL(address).search, ["Sec-Fetch-Site: none"]);
+    check("security-launch-address-is-single-use", reused !== undefined && isFixedRefusal(reused), reused === undefined ? "the launch address was not printed" : `the launch address used a second time: ${String(reused.status)}, no cookie set, the fixed refusal text`);
+
+    // 2. Another origin: a request and an upgrade, each with a valid session.
+    const foreign = await get(port, "/api/project", ["Origin: http://evil.example", `Cookie: ${one.cookie}`]);
+    const otherPort = await get(port, "/api/project", [`Origin: http://127.0.0.1:${String(port === 65535 ? 65534 : port + 1)}`, `Cookie: ${one.cookie}`]);
+    const foreignUpgrade = await openChannel(port, ["Origin: http://evil.example", `Cookie: ${one.cookie}`]);
+    channels.push(foreignUpgrade);
+    check("security-foreign-origin-refused", isFixedRefusal(foreign) && isFixedRefusal(otherPort) && foreignUpgrade.status === 403 && foreignUpgrade.frames.length === 0, `another origin on a request: ${String(foreign.status)}; another port's origin: ${String(otherPort.status)}; on an upgrade: ${String(foreignUpgrade.status)} with no frame`);
+
+    // 3. No session, a forged session; an upgrade without the cookie.
+    const none = await get(port, "/api/project");
+    const forged = await get(port, "/api/project", [`Cookie: rdd-studio-${String(port)}=${FORGED_VALUE}`]);
+    const forgedUpgrade = await openChannel(port, [`Origin: http://127.0.0.1:${String(port)}`, `Cookie: rdd-studio-${String(port)}=${FORGED_VALUE}`]);
+    const bareUpgrade = await openChannel(port, [`Origin: http://127.0.0.1:${String(port)}`]);
+    channels.push(forgedUpgrade, bareUpgrade);
+    check("security-no-or-forged-session-refused", isFixedRefusal(none) && isFixedRefusal(forged) && forgedUpgrade.status === 403 && bareUpgrade.status === 403 && forgedUpgrade.frames.length === 0 && bareUpgrade.frames.length === 0, `no session: ${String(none.status)}; a forged session: ${String(forged.status)}; an upgrade with a forged session: ${String(forgedUpgrade.status)}; an upgrade without the cookie: ${String(bareUpgrade.status)}; no protocol switch and no frame`);
+
+    // 4. Documents outside the project: nothing is sent.
+    const session = await claim(one);
+    wires.push(session.wire);
+    const sent = (): string => [...session.wire.texts.map((message) => JSON.stringify(message)), ...session.wire.binary.map((data) => data.toString("latin1"))].join("\n");
+    const requests: Array<[string, string]> = [
+      ["a parent segment inside the path", `knowledge/${path.relative(path.join(realpathSync(input.project), "knowledge"), realpathSync(outside))}`],
+      ["a leading parent segment", path.relative(realpathSync(input.project), realpathSync(outside))],
+      ["an absolute path", realpathSync(outside)],
+      ["a link that leads out of the project", "knowledge/escape.md"],
+    ];
+    const refusals: string[] = [];
+    let allRefused = true;
+    let id = 100;
+    for (const [label, wanted] of requests) {
+      id += 1;
+      const requestId = id;
+      session.wire.send({ type: "doc-open", id: requestId, path: wanted });
+      const outcome = await answer(session.wire, requestId, 5000);
+      const refused = outcome.reply?.["type"] === "doc-refused" && outcome.frame === undefined;
+      if (!refused) allRefused = false;
+      refusals.push(`${label}: ${outcome.reply?.["type"] === undefined ? (outcome.frame === undefined ? "no answer" : "CONTENT SENT") : String(outcome.reply["type"])}`);
+    }
+    check("security-documents-outside-the-project-refused", allRefused && session.wire.binary.length === 0 && !sent().includes(secret) && readFileSync(outside, "utf8") === `${secret}\n`, `${refusals.join("; ")}; no content frame, the outside text appears in nothing the server sent, and the outside file is unchanged`);
+
+    // 5. Two projects at once.
+    two = await launch(secondInput, env, profile);
+    const identityOne = JSON.parse((await get(one.port, "/api/project", [`Cookie: ${one.cookie}`])).body || "{}") as { root?: string; name?: string };
+    const identityTwo = JSON.parse((await get(two.port, "/api/project", [`Cookie: ${two.cookie}`])).body || "{}") as { root?: string; name?: string };
+    const crossOne = await get(one.port, "/api/project", [`Cookie: rdd-studio-${String(one.port)}=${two.cookie.split("=")[1] ?? ""}`]);
+    const crossTwo = await get(two.port, "/api/project", [`Cookie: rdd-studio-${String(two.port)}=${one.cookie.split("=")[1] ?? ""}`]);
+    check("security-two-projects-at-once", one.port !== two.port && identityOne.root === realpathSync(input.project) && identityTwo.root === realpathSync(input.secondProject) && identityOne.root !== identityTwo.root && isFixedRefusal(crossOne) && isFixedRefusal(crossTwo), `ports ${String(one.port)} and ${String(two.port)}; each served only its own project (${JSON.stringify(identityOne.name)} and ${JSON.stringify(identityTwo.name)}); the session of one is refused by the other`);
+    const sessionTwo = await claim(two);
+    wires.push(sessionTwo.wire);
+    sessionTwo.wire.send({ type: "doc-open", id: 1, path: "knowledge/escape.md" });
+    const missing = await answer(sessionTwo.wire, 1, 5000);
+    check("security-second-instance-has-its-own-documents", missing.reply?.["type"] === "doc-refused" || missing.reply?.["type"] === "doc-unavailable", `a document of the first project asked of the second instance: ${String(missing.reply?.["type"])}`);
+
+    // 6. Both stop cleanly.
+    const stoppedOne = await stopRunning(one, input.project);
+    const stoppedTwo = await stopRunning(two, input.secondProject);
+    check("security-both-stop-cleanly", stoppedOne.code === 0 && stoppedTwo.code === 0 && stoppedOne.lockGone && stoppedTwo.lockGone && (await refusedConnection(one.port)) && (await refusedConnection(two.port)), `exit ${String(stoppedOne.code)} and ${String(stoppedTwo.code)}, both locks gone, both ports free`);
+
+    // 7. The session of a stopped instance is refused by the next instance, as a cookie and as a credential under the new instance's own cookie name.
+    again = await launch(input, env, profile);
+    const old = one.cookie.split("=")[1] ?? "";
+    const asIs = await get(again.port, "/api/project", [`Cookie: ${one.cookie}`]);
+    const renamed = await get(again.port, "/api/project", [`Cookie: rdd-studio-${String(again.port)}=${old}`]);
+    const staleUpgrade = await openChannel(again.port, [`Origin: http://127.0.0.1:${String(again.port)}`, `Cookie: rdd-studio-${String(again.port)}=${old}`]);
+    channels.push(staleUpgrade);
+    check("security-session-of-a-stopped-instance-refused", isFixedRefusal(asIs) && isFixedRefusal(renamed) && staleUpgrade.status === 403 && staleUpgrade.frames.length === 0, `the earlier instance's session as it was: ${String(asIs.status)}; under the new instance's cookie name: ${String(renamed.status)}; on an upgrade: ${String(staleUpgrade.status)}`);
+    const stoppedAgain = await stopRunning(again, input.project);
+    check("security-final-stop-and-project-unchanged", stoppedAgain.code === 0 && stoppedAgain.lockGone && sameDigests(before, digests(input.project), ["knowledge/escape.md"]) && sameDigests(secondBefore, digests(input.secondProject), []), `exit ${String(stoppedAgain.code)}, the lock gone; both projects hold exactly what they held before the run (the one link this check made apart)`);
+  } catch (error) {
+    check("security-run", false, `the security checks could not complete: ${error instanceof Error ? error.message : String(error)}`);
+  } finally {
+    for (const wire of wires) wire.destroy();
+    for (const channel of channels) channel.socket.destroy();
+    for (const started of [one, two, again]) {
+      if (started !== undefined && started.child.exitCode === null && started.child.signalCode === null) {
+        started.child.kill("SIGTERM");
+        await Promise.race([started.done, sleep(5000)]);
+        if (started.child.exitCode === null && started.child.signalCode === null) started.child.kill("SIGKILL");
+      }
+    }
+    rmSync(path.join(input.project, "knowledge", "escape.md"), { force: true });
+  }
+  return checks;
+}
+
+/** Whether `after` holds what `before` held, plus nothing but the paths named in `added`. */
+function sameDigests(before: Map<string, string>, after: Map<string, string>, added: readonly string[]): boolean {
+  const names = [...new Set([...before.keys(), ...after.keys()])].filter((name) => before.get(name) !== after.get(name));
+  return names.every((name) => added.includes(name) && !before.has(name));
+}
+
+export interface ReadinessLaunch {
+  /** Milliseconds from the process spawn to the first accepted TCP connection on the port the launch was asked to use. */
+  readonly connectMs: number;
+  /** Milliseconds from the process spawn to the start report on standard output. */
+  readonly reportMs: number;
+}
+
+export interface Readiness {
+  readonly launches: readonly ReadinessLaunch[];
+  readonly medianConnectMs: number;
+  readonly maxConnectMs: number;
+  readonly medianReportMs: number;
+  readonly maxReportMs: number;
+}
+
+const median = (values: readonly number[]): number => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? (sorted[middle] as number) : ((sorted[middle - 1] as number) + (sorted[middle] as number)) / 2;
+};
+
+function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once("error", reject);
+    server.listen({ host: "127.0.0.1", port: 0 }, () => {
+      const address = server.address();
+      server.close(() => (typeof address === "object" && address !== null ? resolve(address.port) : reject(new Error("no port"))));
+    });
+  });
+}
+
+/** Tries to connect until one is accepted; the milliseconds since `begun` (a `performance.now()` reading), or -1 at the deadline. */
+async function firstAccepted(port: number, begun: number, ms: number): Promise<number> {
+  while (performance.now() - begun < ms) {
+    const accepted = await new Promise<boolean>((resolve) => {
+      const socket = net.connect({ host: "127.0.0.1", port });
+      socket.once("connect", () => (socket.destroy(), resolve(true)));
+      socket.once("error", () => resolve(false));
+    });
+    if (accepted) return performance.now() - begun;
+    await sleep(3);
+  }
+  return -1;
+}
+
+/**
+ * The readiness figure (FR-013, AC-013, `Q-008`; plan PD-1): `launches` launches of the installed command, each timed from the process spawn to the first accepted TCP
+ * connection and to the start report. The figures, the median and the maximum are recorded in the run record. They are **recorded, not asserted**: no bound is applied.
+ */
+export async function measureReadiness(input: StudioChecksInput, launches = 5): Promise<{ checks: StudioCheck[]; readiness: Readiness | undefined }> {
+  const checks: StudioCheck[] = [];
+  const blocked = input.block?.effective === true;
+  const profile = blocked ? LOOPBACK_SANDBOX_PROFILE : undefined;
+  const env: NodeJS.ProcessEnv = { HOME: input.home, PATH: [path.dirname(input.node ?? process.execPath), "/usr/bin", "/bin"].join(path.delimiter) };
+  const measured: ReadinessLaunch[] = [];
+  try {
+    for (let index = 0; index < launches; index += 1) {
+      const port = await freePort();
+      const begun = performance.now();
+      const running = start(input, ["--no-open", "--port", String(port)], env, profile);
+      let reportMs = -1;
+      const reporting = (async (): Promise<void> => {
+        while (performance.now() - begun < 20_000 && !/Press Ctrl-C to stop Studio\./.test(running.output())) await sleep(2);
+        if (/Press Ctrl-C to stop Studio\./.test(running.output())) reportMs = performance.now() - begun;
+      })();
+      const connectMs = await firstAccepted(port, begun, 20_000);
+      await reporting;
+      running.child.kill("SIGTERM");
+      const ended = await Promise.race([running.done, sleep(8000).then(() => undefined)]);
+      if (ended === undefined) running.child.kill("SIGKILL");
+      if (connectMs < 0 || reportMs < 0) throw new Error(`launch ${String(index + 1)} was not ready within 20 s (connection ${String(connectMs)} ms, report ${String(reportMs)} ms)`);
+      measured.push({ connectMs: Math.round(connectMs), reportMs: Math.round(reportMs) });
+    }
+  } catch (error) {
+    checks.push({ id: "readiness-run", passed: false, detail: `the readiness launches could not complete: ${error instanceof Error ? error.message : String(error)}` });
+    return { checks, readiness: undefined };
+  }
+  const readiness: Readiness = {
+    launches: measured,
+    medianConnectMs: median(measured.map((item) => item.connectMs)),
+    maxConnectMs: Math.max(...measured.map((item) => item.connectMs)),
+    medianReportMs: median(measured.map((item) => item.reportMs)),
+    maxReportMs: Math.max(...measured.map((item) => item.reportMs)),
+  };
+  checks.push({
+    id: "readiness-figures-recorded",
+    passed: measured.length === launches && measured.every((item) => item.connectMs >= 0 && item.reportMs >= 0),
+    detail: `${String(launches)} launches from the process spawn: first accepted connection ${measured.map((item) => item.connectMs).join(", ")} ms (median ${String(readiness.medianConnectMs)}, maximum ${String(readiness.maxConnectMs)}); start report ${measured.map((item) => item.reportMs).join(", ")} ms (median ${String(readiness.medianReportMs)}, maximum ${String(readiness.maxReportMs)}). Recorded, not asserted (the experiment's reference figure is about 3 s)`,
+  });
+  return { checks, readiness };
+}
+
 export interface StudioTarballInput {
   readonly tarballPath: string;
   readonly sha256: string;
@@ -759,6 +1006,37 @@ export async function verifyStudioRun(input: StudioRunInput): Promise<RunRecord 
     mkdirSync(terminalHome);
     spawnSync("cp", ["-R", input.projectTemplate, terminalProject]);
     checks.push(...(await checkInstalledTerminals({ script: input.script, project: terminalProject, home: terminalHome, unrelatedDirectory: unrelated })));
+    // Story v2/012, slice 4: the installed refusals and two projects at once, and the readiness figure (recorded, not asserted), inside the block.
+    const securityProject = path.join(root, "security-project");
+    const securitySecond = path.join(root, "security-second-project");
+    const securityHome = path.join(root, "security-home");
+    const readinessProject = path.join(root, "readiness-project");
+    const readinessHome = path.join(root, "readiness-home");
+    for (const directory of [securityHome, readinessHome]) mkdirSync(directory);
+    for (const copy of [securityProject, securitySecond, readinessProject]) spawnSync("cp", ["-R", input.projectTemplate, copy]);
+    checks.push(...(await checkInstalledSecurity({ script: input.script, project: securityProject, secondProject: securitySecond, home: securityHome, unrelatedDirectory: unrelated, block })));
+    const measured = await measureReadiness({ script: input.script, project: readinessProject, home: readinessHome, unrelatedDirectory: unrelated, block });
+    checks.push(...measured.checks);
+    // Story v2/012, slice 5: the records of a normally initialized project, inside the block (the project is built by the installed `rdd init`, so it is an EMPTY directory here).
+    const recordsHome = path.join(root, "records-home");
+    mkdirSync(recordsHome);
+    checks.push(...(await checkInstalledRecords({ script: input.script, project: path.join(root, "records-project"), home: recordsHome, unrelatedDirectory: unrelated, block })));
+    // Story v2/012, slice 6: the commands, outside the block (a command starts the agent in a terminal), with a stand-in agent and its own empty project directory and home.
+    const commandsHome = path.join(root, "commands-home");
+    mkdirSync(commandsHome);
+    checks.push(...(await checkInstalledCommands({ script: input.script, project: path.join(root, "commands-project"), home: commandsHome, unrelatedDirectory: unrelated })));
+    // Story v2/012, slice 7: the read-only archive, outside the block (the refusals of a command need terminals), with the stand-in agent.
+    const archiveHome = path.join(root, "archive-home");
+    mkdirSync(archiveHome);
+    checks.push(...(await checkInstalledArchive({ script: input.script, project: path.join(root, "archive-project"), home: archiveHome, unrelatedDirectory: unrelated })));
+    // Story v2/012, slice 8: Knowledge Search and Working Tree Review with and without Git (copy A a fixture repository built by the check, copy B none). Inside the block where Git is shown to run there.
+    const treeHome = path.join(root, "tree-home");
+    mkdirSync(treeHome);
+    checks.push(...(await checkInstalledTree({ script: input.script, project: path.join(root, "tree-project"), secondProject: path.join(root, "tree-second-project"), home: treeHome, unrelatedDirectory: unrelated, block })));
+    // Story v2/012, slice 9: one continuous session on one project and one instance, ended by SIGTERM, then a killed one and its recovery. Outside the block; sequential, after every other pass.
+    const sessionHome = path.join(root, "session-home");
+    mkdirSync(sessionHome);
+    checks.push(...(await checkInstalledSession({ script: input.script, project: path.join(root, "session-project"), home: sessionHome, unrelatedDirectory: unrelated })));
     const evidence = platformEvidence(process.execPath, "npm");
     const record: RunRecord & Record<string, unknown> = {
       kind: "studio",
@@ -773,6 +1051,7 @@ export async function verifyStudioRun(input: StudioRunInput): Promise<RunRecord 
         ? { evidence: "E4", positiveControl: true, observation: `sandbox-exec block that permits loopback only; ${block.steps.map((step) => step.detail).join("; ")}` }
         : { evidence: "E2", positiveControl: false, observation: `sandbox-exec not effective (${block.reason ?? "unknown"})` },
       platform: evidence,
+      ...(measured.readiness === undefined ? {} : { readiness: measured.readiness }),
       checks,
     };
     if (input.evidenceDirectory !== undefined) {

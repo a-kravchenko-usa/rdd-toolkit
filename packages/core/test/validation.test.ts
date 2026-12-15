@@ -470,7 +470,8 @@ describe("the manifest trust boundary (plan PD-8, spec C-10)", () => {
   it("with equal versions a record outside the examinable set is a discrepancy and is never examined, opened or listed", async () => {
     const root = await makeProject();
     plant(root);
-    const { result, trace } = await validateTraced(root);
+    // Story v2/006, slice 5 (2.2.0 freeze): this test is about the manifest's examinable set, not the record layer, which would open the contracted documents.
+    const { result, trace } = await validateTraced(root, { recordContracts: [] });
     if (result.status !== "validated") throw new Error("not validated");
     expect(result.findings.filter((f) => f.code === "manifest-discrepancy").map((f) => f.path).sort()).toEqual(records.map((r) => r.path).sort());
     // The manifest never widens what is read: nothing is opened or hashed on a record's behalf. (The layout traversal, which the

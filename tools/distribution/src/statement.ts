@@ -54,7 +54,7 @@ export function canonicalSentence(claim: Pick<Claim, "type" | "fields">, disclos
       if (f["outcome"] === "not-verified") return `Linux: not verified (${(f["reason"] ?? "?").replace(/_/g, " ")}).`;
       return undefined;
     case "studio":
-      return `Studio: verified on ${f["os"] ?? "?"} ${f["os-version"] ?? "?"} (${f["arch"] ?? "?"}) with Node.js ${f["node"] ?? "?"}, started from the installed package; the checks of Studio's page, channel, observation and documents ran with every non-loopback connection blocked, and its terminal checks ran without that block.`;
+      return `Studio: verified on ${f["os"] ?? "?"} ${f["os-version"] ?? "?"} (${f["arch"] ?? "?"}) with Node.js ${f["node"] ?? "?"}, started from the installed package; the checks of Studio's page, channel, observation, documents, refusals, records, search and Working Tree ran with every non-loopback connection blocked, and its terminal, command, archive and continuous-session checks ran without that block.`;
     case "not-rerun": {
       const target = f["target"] ?? "";
       const what = target === "linux" ? "the Linux run" : /^node-\d+\.\d+\.\d+$/.test(target) ? `the macOS run under Node.js ${target.slice(5)}` : "?";

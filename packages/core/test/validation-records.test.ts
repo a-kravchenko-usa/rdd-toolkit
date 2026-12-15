@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync } from "node:fs";
+import { rmSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { STRUCTURE_RULE_SETS } from "@rdd-toolkit/methodology";
@@ -11,12 +11,12 @@ import { editManifest, makeProject, sources, traced, validated } from "./validat
 import { ALL_COMPLETED, migrationHub, registry, stageRows, storyHub, tasks, versionHub } from "./records-helpers.js";
 
 // Story v2/006, slice 3: VC-07 and VC-08 (FR-021 to FR-025; AC-021 to AC-023, AC-025, AC-030). In-process through `runValidation`.
-// The structural rule set of `2.2.0` does not exist until the freeze (slice 5), so tests that need a layout supply the `2.1.0` layout
-// under version `2.2.0` through the existing `structureRules` seam, which is exactly what the freeze will ship.
+// The structural rule set of `2.2.0` exists since the freeze (slice 5); tests that need a layout now pass the shipped catalog through the
+// existing `structureRules` seam. (Before the freeze they supplied the `2.1.0` layout under version `2.2.0`, which is what the freeze shipped.)
 
 const SECRET = "SECRET-CELL-TEXT";
 const LAYER_OFF = { recordContracts: [] } as const;
-const RULES_FOR_2_2_0 = STRUCTURE_RULE_SETS.map((set) => (set.methodologyVersion === "2.1.0" ? { ...set, methodologyVersion: "2.2.0" } : set));
+const RULES_FOR_2_2_0 = STRUCTURE_RULE_SETS;
 const isRecord = (finding: ValidationFinding): boolean => finding.code.startsWith("record-");
 const recordKeys = (findings: readonly ValidationFinding[]): string[] =>
   findings.filter(isRecord).map((f) => [f.code, f.path, f.contract, f.label].filter((part) => part !== undefined).join(":"));
@@ -56,8 +56,8 @@ describe("the informational warnings (AC-021, AC-022)", () => {
     write(root, "knowledge/ongoing/v2/v2.md", versionHub({ Status: "Draft" }, ["| [001-a](stories/001-a/001-a.md) | Completed |"]));
     write(root, "knowledge/ongoing/v2/stories/001-a/001-a.md", "# 001-a\n- **Name:** N\n");
     write(root, "knowledge/ongoing/v2/ISSUES.md", [registry(["| Q-001 | a | Open | e |"]), registry(["| Q-002 | a | Open | e |"])].join("\n"));
-    rmSync(path.join(root, "knowledge/ongoing/v2/RELEASE-BLOCKERS.md"));
-    mkdirSync(path.join(root, "knowledge/ongoing/v2/RELEASE-BLOCKERS.md"));
+    // Unreadable: not valid UTF-8 (rule 5). (It used to be a directory; since the `2.2.0` rule set exists that would also be a layout error.)
+    write(root, "knowledge/ongoing/v2/RELEASE-BLOCKERS.md", Buffer.from([0xff, 0xfe, 0xfd]));
     const result = await run(root);
     expect(recordKeys(result.findings)).toEqual([
       "record-ambiguous:knowledge/ongoing/v2/ISSUES.md:C3",

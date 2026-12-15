@@ -77,3 +77,4 @@ Do not infer requirements or tags from the title. Do not mark Specify as In Prog
 - Report the allocated identity, full directory path, both created files, and the updated Version Control Hub. State that Specify remains Not Started.
 - Provide the handoff invocation: `/rdd-specify --story <version>/stories/<NNN>-<story-name> <requirements>`.
 - In distributed development, the Orchestrator must publish the reservation and the assigned participant must obtain it before specification begins. Do not claim publication unless verified.
+- **Record contracts:** the Story Control Hub you initialize and the Version Control Hub row you add are machine-readable records; write them as [Machine-Readable Record Contracts](../../../DEVELOPMENT_METHODOLOGY.md#machine-readable-record-contracts) defines. At the end of the stage (or invocation), after the records are updated and before handing control back, apply its agent self-validation rule once.

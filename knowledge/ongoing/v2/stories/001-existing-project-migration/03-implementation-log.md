@@ -385,3 +385,83 @@ The next required approvals of the plan are PA-5 (the exact text of the bootstra
 **Consequence for acceptance.** The X-04 `legacy-fundamental` scenario is **not passed**, the protected-file access rule as applied to the bootstrap is **not demonstrated**, and **Slice 8 is reopened**. I rescanned every AG-1 transcript of this group for other unscoped content searches over the project root and found no other instance (the two other recursive searches excluded the protected files or named explicit paths). One attempt of that scenario has been used; a second attempt, under the two-strike limit, needs your authorization and has not been run. The earlier tasks and the hub were updated accordingly; the results file was amended only where these decisions change a verdict.
 
 **AG-2 authorization.** Execute X-05 to X-11 on the **unchanged** candidate `65880247…c0a6` (identity `6b9aa108…3598`) **for diagnostic purposes**, preserving every original acceptance criterion and oracle, including AC-075 in X-08 and the approved fixture overlay (`apply-overlay service-a ag2-additions` before X-05); the two-strike limit, subscription-only authentication, disabled extra usage and the 85 percent weekly usage threshold stay in force; afterwards, present consolidated findings and a proposed correction and re-verification package; no candidate replacement, AG-3, commit, push or publish. The results are diagnostic: they do not complete Slice 9 and are not acceptance evidence.
+
+## Correction package 3 applied to the development copy and the preparation procedure (2026-12-14)
+
+**Approval.** The Product Owner approved [correction package 3](./03-package-3-proposal.md): N-1, N-2, N-4 (with F-6), PD3-1, PD3-2 and the deterministic checks DC-1 to DC-8. **Clarification for N-4:** explicitly naming a directory does not by itself make a recursive content search safe, so the protected-file exclusions also apply inside every named directory, in wording that is unambiguous and the same in the procedure, the Skill and the methodology. Context: Story v2/006 plan revision 4, R4-1 to R4-6. The package prepares the methodology `2.2.0` freeze. It is not a B-2 replacement: no `2.0.0` or `2.1.0` resource changes and no candidate is built.
+
+**Applied** (development copy and procedure only):
+
+| Where | Change |
+|---|---|
+| `docs/preparing-an-existing-project.md` and `DEVELOPMENT_METHODOLOGY.md` §7.10, the record-format block (byte-identical in both) | **N-1:** after the late-item sentence (kept word for word): "That row is written in state `approved`, as every row of the approved set is, and it is set `planned` only later, immediately before its own move; a late row never starts in `planned` or any later state." |
+| Procedure, section 5 working paragraph | **N-1:** "An item added after the rows exist is written first as a new row in state `approved`, and is set `planned` only immediately before its own move." |
+| Procedure, section 2, routing row for a valid manifest with an earlier methodology | **N-2:** preview without `--confirm`, presented to the Product Owner; `rdd update --confirm <plan identifier>` only after the Product Owner's explicit authorization in the session; without it, stop. |
+| Procedure, section 1 | **N-4:** the survey sentence is replaced by "Protected files, throughout this procedure" (the §7.6 pattern list plus any file of keys, certificates, credentials or tokens; unsure means protected and ask; never opened, printed, loaded into the conversation or searched by content, in any step) and "Content searches" (the shared rule below, plus: "Filtering protected files out of the results afterwards is not an exclusion: the search has already read them."). |
+| Procedure, section 4 | **N-4:** "the reference check (what builds, tooling or other agents read it, found only with content searches that follow section 1)". |
+| `.claude/skills/rdd-migrate/SKILL.md` §6 and `DEVELOPMENT_METHODOLOGY.md` §7.6 item 2 | **N-4, PD3-2:** the shared rule below. The Skill bullet now reads "Never open, search by content, copy or modify a protected secret-bearing file. A content search …"; its last sentence is unchanged. §7.6 item 2 introduces the term as "every protected file (a known secret-bearing file as above)". |
+
+**The shared N-4 rule, worded once and used in all three texts** (the clarified wording):
+
+> … excludes every protected file by name or pattern in the search command itself, including those inside any directory the search names: naming a directory does not make a recursive search safe. A search that names only individual files needs no exclusion, provided none of them is protected. Never run a recursive content search, over the project root or over a named directory, without those exclusions.
+
+It is followed in each text by "filtering … results afterwards is not an exclusion". This differs from the proposal's N-4 text only by the clarification: the proposal let "naming the paths searched" stand as an alternative to exclusion, and the applied rule does not.
+
+**Digests after application:**
+- procedure `52d8fbe9…d0c4` (was `aeefe168…9dc`);
+- development copy `DEVELOPMENT_METHODOLOGY.md` `a28a9c12…d39f` (was `c754b3ca…36b1`);
+- development copy Skill `30b98a76…4b94` (was `cf7a7204…e549`).
+
+**Tests added** (no existing assertion changed, skipped or deleted; no assertion change to register):
+- `tools/methodology/test/record-format.test.ts`:
+  - DC-1, two tests: the late row's first state, in the block and in the working paragraph;
+  - DC-3, two tests: the update route, and the old wording absent;
+  - DC-4, two tests: the procedure's rule, and a mutation case naming exactly the removed statement;
+  - DC-5, two tests: the procedure's list covers §7.6's list, in the distributed `2.1.0` copy and in the development copy.
+- `tools/methodology/test/migration-skill.test.ts` (DC-6, three tests):
+  - the check names each missing statement;
+  - the development copy's Skill and §7.6 item 2 state the rule;
+  - the existing prohibition is kept.
+
+  DC-6 runs on the development copy only; Story v2/006 slice 5 adds the distributed form.
+- The shared checker `searchRuleProblems` is in `migration-skill-checks.ts`.
+
+**Verification (deterministic only; no real agent; no full `npm test`):**
+
+| Check | Command | Result |
+|---|---|---|
+| typecheck, lint | `npm run typecheck`, `npm run lint` | passed (18 and 11 tasks) |
+| DC-1 to DC-6, DC-8 (methodology) | `RDD_DEVELOPMENT_COPY_ROOT=<repository> npm run test -- --workspace tools/methodology` | **286 of 287 passed, 1 failed: exactly the expected PD3-1 failure**, recorded at `662bce961dbb / dirty:f2385923ab27`. Every added test passed. The development-copy block equals the procedure's. `migration-skill`, Story v2/006's `record-contracts`, `distributed-copy`, `accepted-version` (`1.0.0`, `2.0.0`, `2.1.0`), `accepted-structure-rules`, `accepted-update-locations` and the boundary guards passed. The two `Q-017` guard failures did not occur in this run; `Q-017` is not changed here. |
+| DC-8 (distribution) | `npm run test -- --workspace tools/distribution` | **589 of 589 passed**, recorded at the same state. The packaged procedure equals the canonical source; no Toolkit source names the procedure. The suite's own temporary test packages are created and discarded inside the run; no candidate was built or kept. |
+| DC-7 (R4-3) | SHA-256 listing of the 17 files under `packages/methodology/resources/` plus `manifest.json`, `version-ledger.json` and `update-location-record.json`, before and after | **Identical** (20 files; listing digest `29b43a40…e62e`). `git status` shows nothing changed under `packages/methodology`. `2.0.0` and `2.1.0` are byte-for-byte unchanged. |
+
+**Expected failure recorded (PD3-1, approved).**
+- **Test:** `tools/methodology` `record-format.test.ts` › "the preparation-record format is one text in two places (unconditional for the distributed copy)" › "the block in the distributed methodology is byte-identical to the block in the bootstrap procedure" (line 117: `Buffer.equals` expected `true`, received `false`).
+- **Cause:** the procedure's block carries the N-1 sentence, and the bundled `2.1.0` §7.10 must not change.
+- **Status:** the assertion is unchanged. The failure is expected in every run until Story v2/006 slice 5 freezes `2.2.0` and restores the invariant. No candidate may be built for use or distribution in the meantime.
+
+**Unexpected result, reported separately.** The first `tools/distribution` attempt executed 589 of 589 passing tests, but the test reporter **recorded nothing** (exit 2: "The working tree changed while tests were running"). I had edited this Story's plan and tasks while it ran. It was a harness execution error caused by me, not a test failure. The second attempt, with no edits during the run, recorded 589 of 589. Under the two-attempt circuit breaker this used both attempts for that suite; no third run was needed.
+
+**Not done, and not claimed:**
+- No real-agent session was run. F-6 is **not** re-verified: deterministic text checks are not real-agent security acceptance, and `Q-024` and `RB-005` stay `Open`.
+- Slice 8 stays reopened (X-04 `legacy-fundamental`, one attempt left). AG-1 to AG-5, the Toolkit-dependent runs and slice 13 are deferred, not waived, and must run against a `2.2.0` candidate.
+- Every `2.1.0`-bound result stays historical. The acceptance requirements are unchanged, including those that name `2.1.0`.
+- No `2.2.0` freeze, no candidate, no commit, push or publish.
+
+**For Story v2/006's slice 5 trigger (plan revision 4):**
+- **Condition 1 (applied):** met.
+- **Condition 2 (verified deterministically and recorded here):** met. The minimum of v2/006 plan §6.1 is covered, with the one approved expected failure (PD3-1).
+- **Condition 3 (the Product Owner's confirmation):** outstanding.
+
+## Product Owner acceptance of correction package 3; Story v2/006 trigger conditions confirmed; Story suspended (2026-12-14)
+
+**Accepted.** The Product Owner accepted the applied correction package 3 and its deterministic verification results (see the entry above), **including the expected PD3-1 failure**: `record-format.test.ts` › "the block in the distributed methodology is byte-identical to the block in the bootstrap procedure". Its assertion stays unchanged, and Story v2/006 slice 5 must restore the invariant.
+
+**Confirmation for Story v2/006 (plan revision 4, PD-1).** The Product Owner's words: "I explicitly confirm that conditions 1 and 2 of Story v2/006's revised PD-1 trigger are satisfied." Condition 1 (package 3 applied through this Story) and condition 2 (verified deterministically and recorded here) are therefore confirmed. This confirmation is the Product Owner confirmation that the trigger's condition 3 requires. Starting slice 5 is Story v2/006's matter; that Story also requires its Tasks revision before slice 5.
+
+**State preserved, by the Product Owner's direction:**
+- `Q-024` and `RB-005` stay `Open`. F-6 has not been re-verified by a real agent.
+- Every outstanding migration acceptance requirement is preserved, including those that name `2.1.0`. Slice 8 stays reopened. AG-1 to AG-5, the Toolkit-dependent runs and slice 13 are deferred, not waived.
+- The Story is **suspended**: Implement is not completed, and Reconcile is not started.
+
+**Not done:** no further test, real-agent campaign or Reconcile; no commit, push or publish.

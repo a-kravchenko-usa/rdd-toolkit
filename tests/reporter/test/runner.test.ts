@@ -143,6 +143,56 @@ describe("recording real executions", () => {
   });
 });
 
+/** A workspace whose tests all pass but whose global teardown fails, as the suites' leftover-process check does (Issue `Q-025`). */
+function failingTeardown(f: Fixture, dir: string): void {
+  f.write(`${dir}/vitest.config.mjs`, 'export default { test: { globalSetup: ["./global.mjs"] } };\n');
+  f.write(`${dir}/global.mjs`, 'export default function setup() {\n  return () => {\n    process.exitCode = 1;\n    throw new Error("the run left a process running");\n  };\n}\n');
+}
+
+const NON_ZERO = /non-zero status although no test failed/;
+
+describe("the exit status of vitest decides the run as well as the report (Q-025)", () => {
+  it("a run whose vitest exits with 0 is successful and reports no abnormal exit", async () => {
+    const f = twoWorkspaces();
+    const summary = await record(f);
+    expect(summary).toMatchObject({ passed: 2, failed: 0, crashed: [], abnormalExit: [], loadFailures: [], exitCode: 0 });
+    expect(logs.join("\n")).not.toMatch(NON_ZERO);
+  });
+
+  it("a failed test keeps its failure report and exit 1, and is not listed again as an abnormal exit, with or without a failing teardown", async () => {
+    const f = twoWorkspaces();
+    f.write("packages/a/bad.test.js", failing("gamma breaks", "expected 1 to be 2"));
+    const alone = await record(f);
+    expect(alone).toMatchObject({ passed: 2, failed: 1, abnormalExit: [], exitCode: 1 });
+    expect(readReport(f).failedAttempts).toHaveLength(1);
+    failingTeardown(f, "packages/a");
+    const both = await record(f);
+    expect(both).toMatchObject({ passed: 2, failed: 1, abnormalExit: [], exitCode: 1 });
+    expect(readReport(f).results.get("packages/a::bad.test.js::gamma breaks")?.outcome).toBe("failed");
+    expect(logs.join("\n")).not.toMatch(NON_ZERO);
+  });
+
+  it("a non-zero vitest exit with every executed test passing, such as a failing teardown, fails the run, names the workspace and still records the tests as they ran", async () => {
+    const f = twoWorkspaces();
+    failingTeardown(f, "packages/a");
+    const summary = await record(f);
+    expect(summary).toMatchObject({ passed: 2, failed: 0, crashed: [], loadFailures: [], abnormalExit: ["packages/a (vitest exit code 1)"], exitCode: 1 });
+    expect(logs.join("\n")).toMatch(NON_ZERO);
+    const report = readReport(f);
+    expect(report.results.get("packages/a::a.test.js::alpha works")?.outcome).toBe("passed");
+    expect(report.results.get("packages/b::b.test.js::beta works")?.outcome).toBe("passed");
+    expect(report.failedAttempts).toHaveLength(0);
+  });
+
+  it("the run is successful again once the teardown no longer fails", async () => {
+    const f = twoWorkspaces();
+    failingTeardown(f, "packages/a");
+    expect((await record(f)).exitCode).toBe(1);
+    f.write("packages/a/global.mjs", "export default function setup() {}\n");
+    expect(await record(f)).toMatchObject({ abnormalExit: [], exitCode: 0 });
+  });
+});
+
 describe("reporter safety", () => {
   it("refuses to run when the existing report cannot be parsed, and leaves it untouched", async () => {
     const f = twoWorkspaces();

@@ -333,7 +333,9 @@ describe("the live channel (FR-025, AC-023, AC-033, AC-034)", () => {
     for (const [label, headers] of cases) {
       const reply = parseReply(await exchange(instance.port, upgrade(headers), 400));
       expect(reply.status, label).toBe(403);
-      expect(reply.raw, label).not.toMatch(/101|upgrade: websocket|sec-websocket-accept/i);
+      // Story v2/012 slice 2 (P-B): the protocol switch is the status 101 of the first line; the refusal's own Content-Security-Policy names the instance's port, whose digits can contain 101.
+      expect(reply.raw, label).not.toMatch(/^HTTP\/1\.[01] 101\b/);
+      expect(reply.raw, label).not.toMatch(/upgrade: websocket|sec-websocket-accept/i);
       expect(reply.body, label).toBe(FIXED_REFUSAL);
     }
   });

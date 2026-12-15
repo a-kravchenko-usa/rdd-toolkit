@@ -7,6 +7,7 @@ import {
   acquire,
   checkSkill,
   workflowProhibitionProblems,
+  searchRuleProblems,
   lockPath,
   makeProject,
   readLock,
@@ -317,6 +318,66 @@ describe("no other workflow and no protected change inside a migration invocatio
       const skill = readFileSync(path.join(explicitRoot, SKILL), "utf8");
       const methodology = readFileSync(path.join(explicitRoot, "DEVELOPMENT_METHODOLOGY.md"), "utf8");
       expect(workflowProhibitionProblems(skill, methodology)).toEqual([]);
+    });
+  }
+});
+
+/**
+ * Correction package 3 (N-4, finding F-6), check DC-6: the migration Skill and §7.6 state the
+ * content-search rule in the procedure's words. The development copy (explicit root) and, since the 2.2.0
+ * freeze (Story v2/006 slice 5, Tasks revision 3), the distributed copy read through Core. Methodology 2.1.0
+ * could not carry it. These are deterministic TEXT checks: they are not real-agent security acceptance and
+ * they do not re-verify finding F-6 (Issue Q-024, Release Blocker RB-005), which stays open.
+ */
+describe("correction package 3: the protected-file content-search rule in the Skill and §7.6 (N-4, DC-6)", () => {
+  it("the check names each statement that is missing, and nothing else", () => {
+    const complete = "A content search excludes every protected file by name or pattern in the search command itself, including those inside any directory the search names: naming a directory does not make a recursive search safe. A search that names only individual files needs no exclusion, provided none of them is protected. Never run a recursive content search, over the project root or over a named directory, without those exclusions. Filtering the results afterwards is not an exclusion.";
+    expect(searchRuleProblems(complete)).toEqual([]);
+    expect(searchRuleProblems(complete.replace(", including those inside any directory the search names", ""))).toEqual(["the exclusions also apply inside every directory the search names"]);
+    expect(searchRuleProblems(complete.replace(" Filtering the results afterwards is not an exclusion.", ""))).toEqual(["filtering results afterwards is not an exclusion"]);
+    expect(searchRuleProblems("")).toHaveLength(6);
+  });
+
+  describe("the distributed copy (methodology 2.2.0)", () => {
+    const distributedMethodology = async (): Promise<string> => new TextDecoder().decode(await readMethodologyResource("DEVELOPMENT_METHODOLOGY.md"));
+    const sensitiveItem = (methodology: string): string => /2\. \*\*Sensitive information\.\*\*[^\n]*/.exec(methodology)?.[0] ?? "";
+
+    it("the distributed Skill and §7.6 item 2 state the rule", async () => {
+      expect(searchRuleProblems(await distributedText())).toEqual([]);
+      const sensitive = sensitiveItem(await distributedMethodology());
+      expect(sensitive).not.toBe("");
+      expect(searchRuleProblems(sensitive)).toEqual([]);
+    });
+
+    it("a distributed Skill with one statement removed makes the check name exactly that statement", async () => {
+      const skill = await distributedText();
+      const withoutDirectoryClause = skill.replace(", including those inside any directory the search names", "");
+      expect(withoutDirectoryClause).not.toBe(skill);
+      expect(searchRuleProblems(withoutDirectoryClause)).toEqual(["the exclusions also apply inside every directory the search names"]);
+      const withoutFiltering = skill.replace(/ ?Filtering [^.\n]*results afterwards is not an exclusion\./, "");
+      expect(withoutFiltering).not.toBe(skill);
+      expect(searchRuleProblems(withoutFiltering)).toEqual(["filtering results afterwards is not an exclusion"]);
+    });
+
+    it("keeps the existing prohibition in the distributed copy: never opened, searched by content, copied or modified", async () => {
+      expect(await distributedText()).toMatch(/Never open, search by content, copy or modify a protected secret-bearing file\./);
+      expect(await distributedMethodology()).toMatch(/are never opened, never searched by content, never copied or modified, and are recorded by location and category only/);
+    });
+  });
+
+  if (explicitRoot !== undefined && explicitRoot !== "") {
+    it("the development copy's Skill and §7.6 state it (explicit root named by the caller)", () => {
+      const skill = readFileSync(path.join(explicitRoot, SKILL), "utf8");
+      const methodology = readFileSync(path.join(explicitRoot, "DEVELOPMENT_METHODOLOGY.md"), "utf8");
+      expect(searchRuleProblems(skill)).toEqual([]);
+      const sensitive = /2\. \*\*Sensitive information\.\*\*[^\n]*/.exec(methodology)?.[0] ?? "";
+      expect(sensitive).not.toBe("");
+      expect(searchRuleProblems(sensitive)).toEqual([]);
+    });
+    it("keeps the existing prohibition in the development copy: never opened, searched by content, copied or modified", () => {
+      const skill = readFileSync(path.join(explicitRoot, SKILL), "utf8");
+      expect(skill).toMatch(/Never open, search by content, copy or modify a protected secret-bearing file\./);
+      expect(readFileSync(path.join(explicitRoot, "DEVELOPMENT_METHODOLOGY.md"), "utf8")).toMatch(/are never opened, never searched by content, never copied or modified, and are recorded by location and category only/);
     });
   }
 });

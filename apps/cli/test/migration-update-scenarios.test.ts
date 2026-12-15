@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getMethodologyVersion, listMethodologyResources, readMethodologyResource, readProjectManifest } from "@rdd-toolkit/core";
 import { WITHOUT_INTEGRATION, WITH_INTEGRATION, authenticate, loadHistoricalProject, materializeHistoricalProject, sha256 } from "./historical-fixture.js";
 import { snapshot, tempDir, write } from "./init-helpers.js";
+import { emptyRegistry, migrationHubDocument, versionHubDocument } from "./records-fixtures.js";
 import { stableSnapshot } from "./update-helpers.js";
 import { binPath, cleanEnv, exec } from "./process-helpers.js";
 import type { Finished } from "./process-helpers.js";
@@ -12,7 +13,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 /**
  * Story 009, slice 6 (plan section 7.3): SC-001 (complete), SC-002 and SC-003. They run the repository
- * build in child processes, with an isolated home and no agent, against the bundled methodology 2.1.0 and
+ * build in child processes, with an isolated home and no agent, against the bundled methodology 2.2.0 and
  * the authenticated historical 2.0.0 projects of slice 1.
  */
 
@@ -37,15 +38,15 @@ const identifierIn = (stdout: string): string => /^Plan identifier: ([0-9a-f]{64
 const row = (stdout: string, target: string): string => stdout.split("\n").find((line) => line.startsWith(`  ${target} `)) ?? "";
 const rows = (root: string): string[] => snapshot(root).filter((line) => !line.startsWith(".rdd/"));
 
-describe("SC-001 (complete): initialize with Claude Code against the bundled 2.1.0, and a Story 000 does not disturb validation", () => {
-  it("installs 13 Skills and the canonical pointer, records 2.1.0, equals the distributed resources, and validates with and without Story 000", async () => {
+describe("SC-001 (complete): initialize with Claude Code against the bundled 2.2.0, and a Story 000 does not disturb validation", () => {
+  it("installs 13 Skills and the canonical pointer, records 2.2.0, equals the distributed resources, and validates with and without Story 000", async () => {
     const home = tempDir("rdd-cli-sc-home-");
     const a = tempDir("rdd-cli-sc1-a-");
     const result = await rdd(["--cwd", a, "init", "--agent", "claude-code"], { home });
     expect(result.code, result.stderr).toBe(0);
-    expect(result.stdout).toContain("Initialized with methodology 2.1.0 and integration claude-code");
+    expect(result.stdout).toContain("Initialized with methodology 2.2.0 and integration claude-code");
     const bundled = await listMethodologyResources();
-    expect(await getMethodologyVersion()).toBe("2.1.0");
+    expect(await getMethodologyVersion()).toBe("2.2.0");
     expect(bundled).toHaveLength(17);
     const skills = bundled.filter((resource) => resource.kind === "skill");
     expect(skills).toHaveLength(13);
@@ -54,7 +55,7 @@ describe("SC-001 (complete): initialize with Claude Code against the bundled 2.1
     expect(readFileSync(path.join(a, "CLAUDE.md"), "utf8")).toBe(CANONICAL);
     const manifest = await readProjectManifest(a);
     if (manifest.status !== "valid") throw new Error("expected a valid manifest");
-    expect(manifest.manifest.methodologyVersion).toBe("2.1.0");
+    expect(manifest.manifest.methodologyVersion).toBe("2.2.0");
     expect(manifest.manifest.integrations[0]?.resources.some((r) => r.path === SKILL && r.kind === "skill")).toBe(true);
     expect(manifest.manifest.integrations[0]?.resources.find((r) => r.path === "CLAUDE.md")).toMatchObject({ kind: "template", size: 84 });
 
@@ -63,10 +64,11 @@ describe("SC-001 (complete): initialize with Claude Code against the bundled 2.1
     expect(validated.stdout).toContain("  Errors: 0\n  Warnings: 0\n  Not verified: 0\n");
 
     // Step 4: a complete synthetic Story 000 under a registered version, a populated Fundamental, and the hidden lock.
-    write(a, "knowledge/ongoing/v1/v1.md", "# v1\n\n- **Status:** In Development\n");
-    write(a, "knowledge/ongoing/v1/ISSUES.md", "# Issues\n");
-    write(a, "knowledge/ongoing/v1/RELEASE-BLOCKERS.md", "# Release blockers\n");
-    write(a, "knowledge/ongoing/v1/stories/000-migration/000-migration.md", "# 000-migration\n");
+    // The contracted documents conform to the record contracts of the bundled methodology (Story v2/006, slice 5): a document that does not draws an informational record warning.
+    write(a, "knowledge/ongoing/v1/v1.md", versionHubDocument("v1"));
+    write(a, "knowledge/ongoing/v1/ISSUES.md", emptyRegistry());
+    write(a, "knowledge/ongoing/v1/RELEASE-BLOCKERS.md", emptyRegistry());
+    write(a, "knowledge/ongoing/v1/stories/000-migration/000-migration.md", migrationHubDocument());
     write(a, "knowledge/ongoing/v1/stories/000-migration/charter.md", "# Charter\n");
     write(a, "knowledge/ongoing/v1/stories/000-migration/inventory/api.md", "| S-id |\n");
     write(a, "knowledge/ongoing/v1/stories/000-migration/units/U-001-api/unit.md", "# U-001\n");
@@ -90,8 +92,8 @@ describe("SC-001 (complete): initialize with Claude Code against the bundled 2.1
   });
 });
 
-describe("SC-002: the authenticated historical 2.0.0 project is previewed, updated to 2.1.0 and validated", () => {
-  it("replaces the previous pointer, the governing document and the release Skill, creates the migration Skill, keeps a customized template, then is up to date", async () => {
+describe("SC-002: the authenticated historical 2.0.0 project is previewed, updated to 2.2.0 and validated", () => {
+  it("replaces the previous pointer, the governing document and eleven Skills (the release Skill among them), creates the migration Skill, keeps a customized template, then is up to date", async () => {
     const home = tempDir("rdd-cli-sc2-home-");
     const root = historicalProject(WITH_INTEGRATION);
     write(root, "AGENTS.md", "a customized constitution\n");
@@ -100,28 +102,29 @@ describe("SC-002: the authenticated historical 2.0.0 project is previewed, updat
     const preview = await rdd(["--cwd", root, "update"], { home });
     expect(preview.code, preview.stderr).toBe(0);
     expect(rows(root)).toEqual(before);
-    expect(preview.stdout.split("\n").slice(0, 2)).toEqual([`Project root: ${root}`, "Methodology: project 2.0.0, bundled 2.1.0"]);
+    expect(preview.stdout.split("\n").slice(0, 2)).toEqual([`Project root: ${root}`, "Methodology: project 2.0.0, bundled 2.2.0"]);
     expect(row(preview.stdout, "CLAUDE.md")).toMatch(/ replace +unmodified since it was recorded; the bundled file differs; permission bits 0\d{3} are kept$/);
     expect(row(preview.stdout, SKILL)).toMatch(/ create +nothing exists at this path$/);
     expect(row(preview.stdout, "DEVELOPMENT_METHODOLOGY.md")).toMatch(/ replace /);
     expect(row(preview.stdout, ".claude/skills/rdd-release-version/SKILL.md")).toMatch(/ replace /);
-    expect(row(preview.stdout, ".claude/skills/rdd-fix/SKILL.md")).toMatch(/ current /);
+    expect(row(preview.stdout, ".claude/skills/rdd-fix/SKILL.md")).toMatch(/ replace /);
+    expect(row(preview.stdout, ".claude/skills/rdd-reconcile-methodology/SKILL.md")).toMatch(/ current /);
     expect(row(preview.stdout, "TEST_METHODOLOGY.md")).toMatch(/ current /);
     // A customized template whose bundled bytes did not change is kept (not left): its record is preserved and nothing is claimed about the file.
     expect(row(preview.stdout, "AGENTS.md")).toMatch(/ keep +differs from its record; the methodology file did not change, so its existing record is kept; nothing is claimed about the current file$/);
-    expect(preview.stdout).toContain("Counts: 3 replace, 1 create, 13 current, 1 keep, 0 leave, 0 retire, 0 conflict, 1 directories to create\n");
+    expect(preview.stdout).toContain("Counts: 13 replace, 1 create, 3 current, 1 keep, 0 leave, 0 retire, 0 conflict, 1 directories to create\n");
 
     const identifier = identifierIn(preview.stdout);
     expect(identifier).toMatch(/^[0-9a-f]{64}$/);
     const applied = await rdd(["--cwd", root, "update", "--confirm", identifier], { home });
     expect(applied.code, applied.stderr).toBe(0);
-    expect(applied.stdout).toMatch(/^Updated: methodology 2\.0\.0 to 2\.1\.0: /m);
+    expect(applied.stdout).toMatch(/^Updated: methodology 2\.0\.0 to 2\.2\.0: /m);
     expect(readFileSync(path.join(root, "CLAUDE.md"), "utf8")).toBe(CANONICAL);
     expect(readFileSync(path.join(root, "AGENTS.md"), "utf8")).toBe("a customized constitution\n");
     expect(readFileSync(path.join(root, ...SKILL.split("/"))).equals(Buffer.from(await readMethodologyResource(SKILL)))).toBe(true);
     const manifest = await readProjectManifest(root);
     if (manifest.status !== "valid") throw new Error("expected a valid manifest");
-    expect(manifest.manifest.methodologyVersion).toBe("2.1.0");
+    expect(manifest.manifest.methodologyVersion).toBe("2.2.0");
     expect(manifest.manifest.integrations[0]?.resources.find((r) => r.path === "CLAUDE.md")).toMatchObject({ kind: "template", size: 84, sha256: sha256(Buffer.from(CANONICAL)) });
     expect(manifest.manifest.integrations[0]?.resources.some((r) => r.path === SKILL)).toBe(true);
 
@@ -129,7 +132,7 @@ describe("SC-002: the authenticated historical 2.0.0 project is previewed, updat
     expect(validated.code, validated.stdout).toBe(0);
     expect(validated.stdout).toContain("  Errors: 0\n");
     const again = await rdd(["--cwd", root, "update"], { home });
-    expect(again.stdout).toBe(`Project root: ${root}\nAlready up to date with methodology 2.1.0. Nothing was changed.\n`);
+    expect(again.stdout).toBe(`Project root: ${root}\nAlready up to date with methodology 2.2.0. Nothing was changed.\n`);
   });
 });
 

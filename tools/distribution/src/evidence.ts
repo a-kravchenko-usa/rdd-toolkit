@@ -29,6 +29,10 @@ export interface GateRecord {
   readonly environment?: Readonly<Record<string, string | undefined>>;
 }
 
+/** The by-hand items of Story v2/012's checklist (`by-hand-checklist.md`): a by-hand record names each of them, and only them. */
+export const BY_HAND_ITEMS = ["BH-01", "BH-02", "BH-03", "BH-04", "BH-05", "BH-06", "BH-07", "BH-08", "BH-09", "BH-10", "BH-11"] as const;
+export type ItemOutcome = "passed" | "failed" | "not-checked";
+
 /** The outcome of one multi-Node or Linux run, bound to the artifact it ran on. */
 export interface RunRecord {
   /** `studio`: the installed Studio checks (Story v2/002); `browser`: a by-hand check of Studio's page in one browser. */
@@ -47,6 +51,8 @@ export interface RunRecord {
   /** For a `browser` record: the browser and its version. */
   readonly browser?: string;
   readonly browserVersion?: string;
+  /** For a `browser` record: the outcome of each by-hand item. A record without them supports no browser claim. */
+  readonly items?: Readonly<Record<string, string>>;
 }
 
 export interface EvidenceSet {
@@ -187,8 +193,17 @@ export function checkConsistency(input: { statementText: string; tarballSha256: 
       if (!matching) findings.push({ code: "unsupported-claim", path: `PLATFORMS.md:${String(claim.line)}`, message: `no passed Studio run with an effective network block supports node=${fields["node"] ?? "?"} on ${fields["os"] ?? "?"} ${fields["os-version"] ?? "?"} (${fields["arch"] ?? "?"})` });
     }
     if (claim.type === "studio-browsers") {
-      const matching = boundRuns.some((run) => run.kind === "browser" && run.result === "passed" && run.browser === fields["browser"] && run.browserVersion === fields["version"] && run.osVersion === fields["os-version"]);
-      if (!matching) findings.push({ code: "unsupported-claim", path: `PLATFORMS.md:${String(claim.line)}`, message: `no by-hand record bound to this tarball's SHA-256 supports ${fields["browser"] ?? "?"} ${fields["version"] ?? "?"}` });
+      const named = boundRuns.filter((run) => run.kind === "browser" && run.result === "passed" && run.browser === fields["browser"] && run.browserVersion === fields["version"] && run.osVersion === fields["os-version"]);
+      const itemsPassed = (run: RunRecord): boolean => BY_HAND_ITEMS.every((item) => run.items?.[item] === "passed");
+      const matching = named.some(itemsPassed);
+      if (!matching) {
+        const unpassed = named.length === 0 ? [] : BY_HAND_ITEMS.filter((item) => named.every((run) => run.items?.[item] !== "passed"));
+        findings.push({
+          code: "unsupported-claim",
+          path: `PLATFORMS.md:${String(claim.line)}`,
+          message: named.length === 0 ? `no by-hand record bound to this tarball's SHA-256 supports ${fields["browser"] ?? "?"} ${fields["version"] ?? "?"}` : `the by-hand record of ${fields["browser"] ?? "?"} ${fields["version"] ?? "?"} has a failed or missing item record (${unpassed.join(", ")})`,
+        });
+      }
     }
     if (claim.type === "isolation") {
       const wanted = fields["evidence"];

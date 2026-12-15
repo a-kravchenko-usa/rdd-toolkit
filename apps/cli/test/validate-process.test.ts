@@ -137,7 +137,7 @@ describe("never changes anything: a runtime filesystem trace for every outcome (
 });
 
 describe("what is opened and listed (AC-010)", () => {
-  it("lists exactly the directories of the project contract and the Knowledge traversal, opens only the manifest and recorded files, and never opens a Knowledge file", async () => {
+  it("lists exactly the directories of the project contract and the Knowledge traversal, opens only the manifest, recorded files and the contracted record documents, and never opens another Knowledge file", async () => {
     const h = home();
     const root = await project(h);
     const { result, accesses } = await traced(["--cwd", root, "validate"], h);
@@ -153,8 +153,12 @@ describe("what is opened and listed (AC-010)", () => {
 
     const opened = inside.filter((a) => ["open", "openSync", "readFile", "readFileSync", "createReadStream"].includes(a.operation)).map((a) => relative(a.path));
     const permitted = new Set([".rdd/manifest.json", ...resources.map((r) => r.path), "CLAUDE.md"]);
-    for (const file of opened) expect(permitted.has(file), `opened ${file}`).toBe(true);
-    expect(opened.filter((f) => f.startsWith("knowledge"))).toEqual([]);
+    // Outside knowledge/ only the manifest, the recorded files and CLAUDE.md may be opened; the files under knowledge/ have their own, stricter rule below.
+    for (const file of opened.filter((f) => !f.startsWith("knowledge"))) expect(permitted.has(file), `opened ${file}`).toBe(true);
+    // Since the 2.2.0 freeze the bundled methodology has a record contract set, so the shipped command reads the contracted record documents (Story v2/006):
+    // the version hub, the two registries, each Story hub and task list, and nothing else under knowledge/.
+    const contracted = new Set(["v1/v1.md", "v1/ISSUES.md", "v1/RELEASE-BLOCKERS.md", "v1/stories/001-a/001-a.md", "v1/stories/001-a/03-tasks.md", "v1/stories/002-b/002-b.md", "v1/stories/002-b/03-tasks.md"].map((f) => `knowledge/ongoing/${f}`));
+    for (const file of opened.filter((f) => f.startsWith("knowledge"))) expect(contracted.has(file), `opened ${file}`).toBe(true);
     expect(accesses.filter((a) => /\/fundamental\//.test(a.path))).toEqual([]);
   });
 
@@ -306,6 +310,9 @@ describe("record-contract warnings through the shipped command (Story v2/006, AC
     edit(root, (m) => (m.methodologyVersion = "2.2.0"));
     write(root, "knowledge/ongoing/v2/v2.md", "garbage, not a version hub");
     write(root, "knowledge/ongoing/v2/ISSUES.md", "| ID | Summary | Status | Evidence |\n|---|---|---|---|\n| Q-001 | a | Open | e |\n");
+    // The layout of the 2.2.0 rule set is complete, so the only findings are record warnings.
+    write(root, "knowledge/ongoing/v2/RELEASE-BLOCKERS.md", "| ID | Summary | Status | Evidence |\n|---|---|---|---|\n");
+    write(root, "knowledge/ongoing/v2/stories/.keep", "");
     return root;
   }
 
@@ -335,9 +342,10 @@ describe("record-contract warnings through the shipped command (Story v2/006, AC
     expect(result.stdout).toMatch(/record-(missing|invalid)/);
   });
 
-  it("prints the original statement and no record line for a project on the bundled methodology, whatever its documents hold", async () => {
+  it("prints the original statement and no record line for a project whose methodology has no record contract (2.1.0), whatever its documents hold", async () => {
     const h = home();
     const root = await project(h, { tree: false });
+    edit(root, (m) => (m.methodologyVersion = "2.1.0"));
     write(root, "knowledge/ongoing/v2/v2.md", "garbage, not a version hub");
     const result = await rdd(["--cwd", root, "validate"], h);
     expect(result.stdout).not.toMatch(/record-/);

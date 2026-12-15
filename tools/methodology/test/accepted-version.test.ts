@@ -22,6 +22,13 @@ const ACCEPTED_2_0_0 = "95b0d7290ce41cc82877d054d3af2f9347ef968d2ab58751ea67c25b
 // it stays true for every later version. It is pinned here only once it has been recorded; it is not yet committed.
 const ACCEPTED_2_1_0 = "6b9aa108941feb3f51e38a75a76db63262362f8d53e2875e6a5e9077a99d3598";
 
+// Version 2.2.0 denotes the distribution that adds the machine-readable record contracts, the agent self-validation rule,
+// the optional implementation iteration loop and Story v2/001's correction package 3 (N-1, N-2 where it lives in the
+// procedure, and N-4 with F-6). Frozen by Story v2/006 slice 5; the identity was approved by the Product Owner at
+// gate 5.3 on 2026-12-14. Like the earlier anchors, it stays true for every later version. Migration acceptance of this
+// text is deferred, not waived (Story v2/006 plan revision 4).
+const ACCEPTED_2_2_0 = "b0219975e47cdebdee2c6ca562a2f825a29c8ee95cc63a0f82092f8aca6b307e";
+
 async function readLedgerEntries() {
   const ledgerPath = path.join(path.dirname(methodologyLocation.manifestPath), "version-ledger.json");
   return parseLedger(await readFile(ledgerPath, "utf8")).versions;
@@ -38,6 +45,13 @@ describe("the accepted 2.0.0 distribution (permanent anchor)", () => {
   it("is still the resource set that version 2.0.0 denotes", async () => {
     const versions = await readLedgerEntries();
     expect(versions.find((entry) => entry.version === "2.0.0")).toEqual({ version: "2.0.0", identity: ACCEPTED_2_0_0 });
+  });
+});
+
+describe("the accepted 2.2.0 distribution (permanent anchor)", () => {
+  it("is still the resource set that version 2.2.0 denotes", async () => {
+    const versions = await readLedgerEntries();
+    expect(versions.find((entry) => entry.version === "2.2.0")).toEqual({ version: "2.2.0", identity: ACCEPTED_2_2_0 });
   });
 });
 

@@ -18,7 +18,8 @@ afterEach(async () => {
 const DOC = (version: string): string => `knowledge/ongoing/${version}/stories/001-x/01-spec.md`;
 
 async function project(contract: string | null = "2.2.0"): Promise<string> {
-  const root = await initializedProject(contract ?? undefined);
+  // `null`: a methodology with no record contract set. The bundled methodology has one since the 2.2.0 freeze, so an earlier version is declared.
+  const root = await initializedProject(contract ?? "2.1.0");
   for (const [version, status] of [["v1", "Released"], ["v2", "In Development"], ["v3", "Releasd"]] as const) {
     write(root, `knowledge/ongoing/${version}/${version}.md`, versionHub(status));
     write(root, DOC(version), `# ${version}\n`);

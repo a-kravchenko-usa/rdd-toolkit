@@ -245,3 +245,20 @@ export function workflowProhibitionProblems(skill: string, methodology: string):
   for (const [what, pattern] of needsMethodology) if (!pattern.test(methodology)) missing.push(`Methodology: ${what}`);
   return missing;
 }
+
+/**
+ * The protected-file content-search rule of correction package 3 (N-4, finding F-6), stated in the
+ * same words in the preparation procedure, the migration Skill and DEVELOPMENT_METHODOLOGY.md
+ * §7.6. Takes any of the three as text; names each statement that is missing.
+ */
+export function searchRuleProblems(text: string): string[] {
+  const needs: Array<[string, RegExp]> = [
+    ["exclusion by name or pattern in the search command itself", /excludes every protected file(?: \([^)\n]*\))? by name or pattern in the search command itself/],
+    ["the exclusions also apply inside every directory the search names", /including those inside any directory the search names/],
+    ["naming a directory does not make a recursive search safe", /naming a directory does not make a recursive search safe/],
+    ["only a search of named individual, unprotected files needs no exclusion", /A search that names only individual files needs no exclusion, provided none of them is protected\./],
+    ["no recursive search over the project root or a named directory without the exclusions", /Never run a recursive content search, over the project root or over a named directory, without those exclusions\./],
+    ["filtering results afterwards is not an exclusion", /[Ff]iltering [^.\n]*results afterwards is not an exclusion/],
+  ];
+  return needs.filter(([, pattern]) => !pattern.test(text)).map(([what]) => what);
+}

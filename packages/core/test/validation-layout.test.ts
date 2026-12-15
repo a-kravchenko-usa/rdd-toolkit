@@ -7,7 +7,15 @@ import { createProjectFileSystem } from "../src/initialization/project-file-syst
 import type { ProjectFileSystem } from "../src/initialization/project-file-system.js";
 import { runValidation } from "../src/validation/engine.js";
 import { SYNTHETIC, isRoot, makeMethodology, snapshot, tempDir, write } from "./initialization-helpers.js";
-import { TOOLKIT, caseSensitive, keys, makeProject, noticeKeys, sources, validateTraced, validated } from "./validation-helpers.js";
+import { TOOLKIT, caseSensitive, keys, makeProject, noticeKeys, sources, validateTraced as validateTracedWithRecords, validated as validatedWithRecords } from "./validation-helpers.js";
+import type { ValidationRequest } from "../src/validation/types.js";
+
+// Story v2/006, slice 5 (the 2.2.0 freeze): since the bundled methodology has a record contract set, a project made by the helpers would also get
+// the informational record layer. This file tests the structural validator (the layout), as it always did, so each call here switches the layer off
+// through its own seam (`recordContracts: []`, the one `validation-records.test.ts` uses for its A/B check). The layer has its own suite.
+const STRUCTURE_ONLY = { recordContracts: [] } as const;
+const validated = (root: string, extra: Partial<ValidationRequest> = {}) => validatedWithRecords(root, { ...STRUCTURE_ONLY, ...extra });
+const validateTraced = (root: string, extra: Partial<ValidationRequest> = {}) => validateTracedWithRecords(root, { ...STRUCTURE_ONLY, ...extra });
 
 // Story 006, slice 4: the Knowledge layout engine (FR-008 to FR-012; AC-008, AC-009). Every
 // fixture is a temporary project; the layout is checked for existence and type only.
@@ -251,7 +259,7 @@ describe("a broken Knowledge layout is reported with the path (AC-009)", () => {
         return p === a && count === 1 ? names.filter((n) => n !== "ISSUES.md") : names;
       },
     };
-    const result = await runValidation({ root, integrationSources: sources() }, stale);
+    const result = await runValidation({ root, integrationSources: sources(), ...STRUCTURE_ONLY }, stale);
     expect(result.status === "validated" ? result.findings : undefined).toEqual([]);
     expect(seen.get(a)).toBe(2);
   });
@@ -300,8 +308,8 @@ describe("collisions of resolved names (plan PD-10)", () => {
     const issues = `${ONGOING}/issues`;
     mkdirSync(at(root, `${issues}/stories`), { recursive: true });
     write(root, `${issues}/RELEASE-BLOCKERS.md`, "x");
-    const real = await runValidation({ root, integrationSources: sources() }, createProjectFileSystem(root));
-    const simulated = await runValidation({ root, integrationSources: sources() }, caseSensitive(createProjectFileSystem(root)));
+    const real = await runValidation({ root, integrationSources: sources(), ...STRUCTURE_ONLY }, createProjectFileSystem(root));
+    const simulated = await runValidation({ root, integrationSources: sources(), ...STRUCTURE_ONLY }, caseSensitive(createProjectFileSystem(root)));
     expect(simulated).toEqual(real);
     expect(real.status === "validated" ? real.notVerified.map((n) => n.code) : []).toEqual(["layout-rule-collision"]);
   });

@@ -104,22 +104,23 @@ export function openWire(port: number, headers: string[]): Promise<Wire> {
   });
 }
 
-export function httpGet(port: number, target: string, headers: string[]): Promise<{ status: number; headers: Map<string, string>; }> {
+export function httpGet(port: number, target: string, headers: string[]): Promise<{ status: number; headers: Map<string, string>; body: string }> {
   return new Promise((resolve, reject) => {
     const socket = net.connect({ host: "127.0.0.1", port });
-    let received = "";
-    socket.setEncoding("latin1");
+    const chunks: Buffer[] = [];
     socket.on("connect", () => socket.write([`GET ${target} HTTP/1.1`, `Host: 127.0.0.1:${String(port)}`, ...headers, "Connection: close", "", ""].join("\r\n")));
-    socket.on("data", (chunk: string) => (received += chunk));
+    socket.on("data", (chunk: Buffer) => chunks.push(chunk));
     socket.on("error", reject);
     socket.on("close", () => {
-      const lines = received.split("\r\n\r\n")[0]?.split("\r\n") ?? [];
+      const received = Buffer.concat(chunks);
+      const split = received.indexOf("\r\n\r\n");
+      const lines = (split === -1 ? received : received.subarray(0, split)).toString("latin1").split("\r\n");
       const map = new Map<string, string>();
       for (const line of lines.slice(1)) {
         const colon = line.indexOf(":");
         if (colon > 0) map.set(line.slice(0, colon).toLowerCase(), line.slice(colon + 1).trim());
       }
-      resolve({ status: Number(/^HTTP\/1\.[01] (\d{3})/.exec(lines[0] ?? "")?.[1] ?? 0), headers: map });
+      resolve({ status: Number(/^HTTP\/1\.[01] (\d{3})/.exec(lines[0] ?? "")?.[1] ?? 0), headers: map, body: split === -1 ? "" : received.subarray(split + 4).toString("utf8") });
     });
   });
 }

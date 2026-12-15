@@ -5,5 +5,6 @@ import { defineConfig } from "vitest/config";
 // cannot starve a shell or a listing past the bounds the tests assert (seen as load-dependent flakes at ten or more workers).
 export default defineConfig({
   oxc: { jsx: { runtime: "automatic" } },
-  test: { maxWorkers: 4 },
+  // Story v2/012 (`Q-018`): after a run, a global teardown fails when the run left a process running under this workspace (it reports, never stops).
+  test: { maxWorkers: 4, globalSetup: ["./test/global-teardown.ts"] },
 });

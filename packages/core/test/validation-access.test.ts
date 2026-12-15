@@ -5,10 +5,19 @@ import { createProjectFileSystem } from "../src/initialization/project-file-syst
 import type { ProjectFileSystem } from "../src/initialization/project-file-system.js";
 import { runValidation } from "../src/validation/engine.js";
 import { bundledAllResources, snapshot } from "./initialization-helpers.js";
-import { MANIFEST, makeProject, readManifest, sources, validateTraced, validated } from "./validation-helpers.js";
+import { MANIFEST, makeProject, readManifest, sources, validateTraced as validateTracedWithRecords, validated as validatedWithRecords } from "./validation-helpers.js";
+import type { ValidationRequest } from "../src/validation/types.js";
 
 // Story 006, slice 3: what validation touches (AC-010 for the project contract) and how it ends
 // when interrupted (AC-014, FR-017, NFR-6). The recording port also throws on any mutating call.
+
+// Story v2/006, slice 5 (the 2.2.0 freeze): since the bundled methodology has a record contract set, a project made by the helpers would also get the
+// informational record layer, which opens the contracted documents and adds operations. This file tests what the structural validator touches and how
+// its run is interrupted, as it always did, so every call here (the helpers and the direct engine calls alike, so that the operation counts agree)
+// switches the layer off through its own seam (`recordContracts: []`). The layer has its own suite.
+const STRUCTURE_ONLY = { recordContracts: [] } as const;
+const validated = (root: string, extra: Partial<ValidationRequest> = {}) => validatedWithRecords(root, { ...STRUCTURE_ONLY, ...extra });
+const validateTraced = (root: string, extra: Partial<ValidationRequest> = {}) => validateTracedWithRecords(root, { ...STRUCTURE_ONLY, ...extra });
 
 const bundled = await bundledAllResources();
 const examinable = new Set(bundled.map((r) => r.path));
@@ -71,7 +80,7 @@ describe("interruption (FR-017, AC-014, NFR-6)", () => {
     const root = await makeProject();
     const controller = new AbortController();
     controller.abort();
-    const result = await runValidation({ root, signal: controller.signal, integrationSources: sources() }, createProjectFileSystem(root));
+    const result = await runValidation({ root, signal: controller.signal, integrationSources: sources(), ...STRUCTURE_ONLY }, createProjectFileSystem(root));
     expect(result).toEqual({ status: "interrupted", root });
   });
 
@@ -84,13 +93,13 @@ describe("interruption (FR-017, AC-014, NFR-6)", () => {
     for (let n = 1; n <= total; n++) {
       const controller = new AbortController();
       const { fileSystem } = aborting(createProjectFileSystem(root), controller, n);
-      const result = await runValidation({ root, signal: controller.signal, integrationSources: sources() }, fileSystem);
+      const result = await runValidation({ root, signal: controller.signal, integrationSources: sources(), ...STRUCTURE_ONLY }, fileSystem);
       // The signal fires during operation n; the next operation observes it and the run ends. After the last operation nothing is left to interrupt.
       expect(result.status, `abort at operation ${n}`).toBe(n < total ? "interrupted" : "validated");
     }
     const controller = new AbortController();
     const { fileSystem } = aborting(createProjectFileSystem(root), controller, total + 1);
-    expect((await runValidation({ root, signal: controller.signal, integrationSources: sources() }, fileSystem)).status).toBe("validated");
+    expect((await runValidation({ root, signal: controller.signal, integrationSources: sources(), ...STRUCTURE_ONLY }, fileSystem)).status).toBe("validated");
     expect(snapshot(root)).toEqual(before);
   });
 });
@@ -144,7 +153,7 @@ describe("the Knowledge traversal (AC-009, AC-010, NFR-2)", () => {
         return run(...args);
       };
       const port: ProjectFileSystem = { ...inner, inspect: step(inner.inspect), listNames: step(inner.listNames), readPrefix: step(inner.readPrefix), digest: step(inner.digest) };
-      const result = await runValidation({ root, signal: controller.signal, integrationSources: sources() }, port);
+      const result = await runValidation({ root, signal: controller.signal, integrationSources: sources(), ...STRUCTURE_ONLY }, port);
       expect(result.status, `abort at operation ${n} of ${total}`).toBe(n < total ? "interrupted" : "validated");
     }
     expect((await validated(root)).findings).toEqual([]);

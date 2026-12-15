@@ -8,7 +8,8 @@ const USAGE = `Usage: node tests/reporter/dist/cli.js [--workspace <dir|name>]..
 
 Runs the tests of the selected workspaces (default: all) and records the actual
 results in tests/status/TEST-STATUS.md. Arguments after "--" go to \`vitest run\`.
-Exit codes: 0 all executed tests passed, 1 test failures, 2 reporter error.`;
+Exit codes: 0 all executed tests passed and every vitest run exited with 0, 1 test or load failures
+or a non-zero vitest exit (for example a failing global teardown), 2 reporter error.`;
 
 async function main(argv: string[]): Promise<number> {
   const selectors: string[] = [];

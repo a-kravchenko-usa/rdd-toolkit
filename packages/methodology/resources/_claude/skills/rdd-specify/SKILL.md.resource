@@ -146,6 +146,7 @@ After writing `01-spec.md`:
 - Once the specification is ready for review, set Specify to `Awaiting Approval` in the hub. Keep later stages `Not Started`.
 - Wait for explicit Product Owner approval of `01-spec.md`. Only then mark Specify `Completed` and record the approval in the hub. `/rdd-plan` may proceed only after this gate.
 - If the PO requests revisions before approval, set Specify back to `In Progress`, update the existing `01-spec.md` and relevant hub entries, verify coverage again, and return to `Awaiting Approval`. Do not create a new Story.
+- **Record contracts:** write the hub's stage states as [Machine-Readable Record Contracts](../../../DEVELOPMENT_METHODOLOGY.md#machine-readable-record-contracts) defines. At the end of the stage (or invocation), after the records are updated and before handing control back, apply its agent self-validation rule once.
 - Later Plan–Sandbox refinement remains within the same Story and must never invoke `/rdd-specify` again.
 
 ---

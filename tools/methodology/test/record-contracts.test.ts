@@ -1,14 +1,19 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
-import { selectRecordContractSet } from "@rdd-toolkit/methodology";
+import { beforeAll, describe, expect, it } from "vitest";
+import { listMethodologyResources, readMethodologyResource } from "@rdd-toolkit/core";
+import { methodologyLocation, selectRecordContractSet } from "@rdd-toolkit/methodology";
+import { parseLedger } from "../src/ledger.js";
 import type { HeadingAnchor, RecordContractSet } from "@rdd-toolkit/methodology";
 
 /**
  * Story v2/006, slice 4 (VC-11, development-copy form; FR-001 to FR-006; AC-001 to AC-006). The record contracts are defined once, in the
  * canonical subsection of the methodology; the contract data of `@rdd-toolkit/methodology` must agree with it, and every Skill that writes a
  * contracted record must refer to it. The development copy is read only from an explicit root named by the caller (the repository's rule for
- * every development-copy check); without one this suite is skipped and proves nothing. The distributed form is added when `2.2.0` is frozen.
+ * every development-copy check); without one that form is skipped and proves nothing.
+ *
+ * Slice 5 (the `2.2.0` freeze): the same checks, unchanged, also run against the DISTRIBUTED copy read through Core, which needs no root
+ * and is never skipped (VC-11, final form), and the contract set is checked against the ledger (FR-018).
  */
 
 const explicitRoot = process.env["RDD_DEVELOPMENT_COPY_ROOT"];
@@ -35,11 +40,28 @@ const set = selectRecordContractSet("2.2.0") as RecordContractSet;
 const headingText = (anchor: HeadingAnchor): string => `${"#".repeat(anchor.level)} ${anchor.text}`;
 const ticks = (cell: string): string[] => [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1] ?? "");
 
+/** Where the checks read the methodology and the Skills from: the development copy (explicit root) or the distributed copy (Core). */
+interface Source {
+  methodology(): string;
+  skill(name: string): string;
+}
+const developmentCopy: Source = {
+  methodology: () => readFileSync(path.join(explicitRoot as string, METHODOLOGY), "utf8"),
+  skill: (name) => readFileSync(path.join(explicitRoot as string, ".claude", "skills", name, "SKILL.md"), "utf8"),
+};
+const distributedTexts = new Map<string, string>();
+for (const resource of await listMethodologyResources()) distributedTexts.set(resource.path, new TextDecoder().decode(await readMethodologyResource(resource.path)));
+const distributedCopy: Source = {
+  methodology: () => distributedTexts.get(METHODOLOGY) as string,
+  skill: (name) => distributedTexts.get(`.claude/skills/${name}/SKILL.md`) as string,
+};
+let source: Source = developmentCopy;
+
 function methodology(): string {
-  return readFileSync(path.join(explicitRoot as string, METHODOLOGY), "utf8");
+  return source.methodology();
 }
 function skill(name: string): string {
-  return readFileSync(path.join(explicitRoot as string, ".claude", "skills", name, "SKILL.md"), "utf8");
+  return source.skill(name);
 }
 /** The canonical subsection: from its heading to the next section rule. */
 function canonical(): string {
@@ -58,7 +80,12 @@ function contractRows(): Map<string, { anchors: string; terms: string[] }> {
   return rows;
 }
 
-describe.skipIf(explicitRoot === undefined)("the canonical record contracts in the development copy (VC-11)", () => {
+function defineChecks(title: string, skip: boolean, use: Source): void {
+describe.skipIf(skip)(title, () => {
+  beforeAll(() => {
+    source = use;
+  });
+
   it("holds the canonical subsection exactly once, inside the knowledge and document architecture section, with one pointer from the registries", () => {
     const text = methodology();
     expect(text.split(HEADING)).toHaveLength(2);
@@ -164,5 +191,20 @@ describe.skipIf(explicitRoot === undefined)("the canonical record contracts in t
     expect(skill("rdd-register-version")).not.toMatch(/RDD Core conventions|base version's conventions/);
     expect(skill("rdd-register-version")).toContain("registry table defined in [Machine-Readable Record Contracts]");
     expect(skill("rdd-migrate")).toContain("remain the source for Story 000 and are unchanged");
+  });
+});
+}
+
+defineChecks("the canonical record contracts in the development copy (VC-11)", explicitRoot === undefined, developmentCopy);
+defineChecks("the canonical record contracts in the distributed copy (VC-11, final form: Story v2/006 slice 5)", false, distributedCopy);
+
+describe("the distributed copy's version is the one the contract data is keyed to (VC-11, final form; FR-018)", () => {
+  it("the ledger records the version of the contract set, the manifest declares it, and nothing later is bundled", async () => {
+    const ledgerPath = path.join(path.dirname(methodologyLocation.manifestPath), "version-ledger.json");
+    const entries = parseLedger(readFileSync(ledgerPath, "utf8")).versions;
+    expect(entries.map((entry) => entry.version)).toContain(set.methodologyVersion);
+    const manifest = JSON.parse(readFileSync(methodologyLocation.manifestPath, "utf8")) as { methodologyVersion: string };
+    expect(manifest.methodologyVersion).toBe(set.methodologyVersion);
+    expect(set.methodologyVersion).toBe("2.2.0");
   });
 });

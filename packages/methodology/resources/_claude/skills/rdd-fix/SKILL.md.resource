@@ -56,3 +56,4 @@ You are acting as a **Senior Software Engineer** correcting a product defect in 
 - One workspace per problem identity; resume it rather than create another. Workspaces are temporary working areas, not history.
 - The existing testing methodology, circuit breaker, concurrency rules and human authority boundaries apply.
 - For a Documented Fix, leave consolidation of durable knowledge to `/rdd-reconcile-fix`. For a Direct Fix, correct an inaccurate Fundamental statement only within existing documentation maintenance authority, and report it.
+- **Record contracts:** write a registry row you add or update as [Machine-Readable Record Contracts](../../../DEVELOPMENT_METHODOLOGY.md#machine-readable-record-contracts) defines. At the end of the stage (or invocation), after the records are updated and before handing control back, apply its agent self-validation rule once.

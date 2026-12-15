@@ -13,13 +13,13 @@ Inventory of what is installed. The documents listed here are the authoritative 
 
 ## Installed Skills (`.claude/skills/<name>/SKILL.md`)
 
-Story Lifecycle: `rdd-register-story`, `rdd-specify`, `rdd-plan`, `rdd-sandbox`, `rdd-tasks`, `rdd-implement`, `rdd-reconcile`. Bug Fix Lifecycle: `rdd-fix`, `rdd-reconcile-fix`. Version lifecycle: `rdd-register-version`, `rdd-release-version`. Product Methodology maintenance: `rdd-reconcile-methodology`. Each Skill's directory name, frontmatter `name` and slash command are identical.
+Story Lifecycle: `rdd-register-story`, `rdd-specify`, `rdd-plan`, `rdd-sandbox`, `rdd-tasks`, `rdd-implement`, `rdd-reconcile`. Bug Fix Lifecycle: `rdd-fix`, `rdd-reconcile-fix`. Version lifecycle: `rdd-register-version`, `rdd-release-version`. Product Methodology maintenance: `rdd-reconcile-methodology`. Migration of an existing project: `rdd-migrate` (Story `v2/001`, whose real-agent acceptance is unfinished). Each Skill's directory name, frontmatter `name` and slash command are identical.
 
 ## Distributed copy
 
 These files are the **development copy**: they govern work on this repository. A separate, independently versioned copy of the methodology is distributed with the Toolkit in `packages/methodology`; the two are maintained independently and their differences are not defects. See [distributed-methodology.md](distributed-methodology.md).
 
-Current state: the distributed methodology `2.0.0` equals the development copy byte for byte for the governing documents, `PRODUCT_METHODOLOGY.md` and all twelve Skills. `AGENTS.md` differs only in sections 2 and 6, which the distributed template keeps as placeholders.
+Current state (at the `2.2.0` freeze of Story `v2/006`, 2026-12-15, by `verify --development-copy --include-templates`): the distributed methodology `2.2.0` equals the development copy byte for byte for the governing documents, `PRODUCT_METHODOLOGY.md` and all thirteen Skills. `AGENTS.md` differs only in sections 2 and 6, which the distributed template keeps as placeholders (the one reported difference). A later change to the development copy is not in `2.2.0`, which never changes.
 
 ## Knowledge structure currently present
 

@@ -29,7 +29,12 @@ export interface RunSummary {
   loadFailures: string[];
   /** Workspaces whose vitest run produced no usable result. */
   crashed: string[];
-  /** 0 all executed tests passed, 1 test or load failures, 2 reporter/infrastructure error (nothing written). */
+  /**
+   * Workspaces whose vitest run ended with a non-zero status (or by a signal) although none of its executed tests failed and no test file failed to load, for
+   * example a failing global teardown (Issue `Q-025`). Their executed tests are recorded as they ran; the run is not successful.
+   */
+  abnormalExit: string[];
+  /** 0 all executed tests passed and every vitest run exited with 0, 1 test or load failures or a non-zero vitest exit, 2 reporter/infrastructure error (nothing written). */
   exitCode: 0 | 1 | 2;
 }
 
@@ -79,14 +84,14 @@ export async function runAndRecord(opts: RunOptions): Promise<RunSummary> {
     readReport(reportFile);
   } catch (error) {
     log(`\nReporter error: ${error instanceof Error ? error.message : String(error)}`);
-    return { passed: 0, failed: 0, notExecuted: [], loadFailures: [], crashed: [], exitCode: 2 };
+    return { passed: 0, failed: 0, notExecuted: [], loadFailures: [], crashed: [], abnormalExit: [], exitCode: 2 };
   }
   // Vitest reports real paths (e.g. /private/var on macOS), so compare against real paths.
   const realRepoRoot = realpathSync(opts.repoRoot);
 
   const before = describeTestedState(opts.repoRoot, excludes);
   const tmp = mkdtempSync(path.join(os.tmpdir(), "rdd-test-run-"));
-  const summary: RunSummary = { passed: 0, failed: 0, notExecuted: [], loadFailures: [], crashed: [], exitCode: 0 };
+  const summary: RunSummary = { passed: 0, failed: 0, notExecuted: [], loadFailures: [], crashed: [], abnormalExit: [], exitCode: 0 };
   const run: Array<TestResult & { failure?: string }> = [];
   try {
     for (const [index, ws] of opts.workspaces.entries()) {
@@ -106,11 +111,18 @@ export async function runAndRecord(opts: RunOptions): Promise<RunSummary> {
       });
       summary.notExecuted.push(...parsed.notExecuted);
       summary.loadFailures.push(...parsed.loadFailures);
+      let failedHere = parsed.loadFailures.length > 0;
       for (const t of parsed.executed) {
         run.push({ ...t, ...before });
         if (t.outcome === "passed") summary.passed++;
-        else summary.failed++;
+        else {
+          summary.failed++;
+          failedHere = true;
+        }
       }
+      // The report alone must never make a run successful: vitest's own status also counts (a failing global teardown, an unhandled error after the tests).
+      // A failed test or a test file that did not load already fails the run and is reported as such; anything else is reported here.
+      if (code !== 0 && !failedHere) summary.abnormalExit.push(`${ws.dir} (vitest exit ${code === null ? "by a signal" : `code ${String(code)}`})`);
     }
 
     const ids = new Set<string>();
@@ -142,6 +154,7 @@ export async function runAndRecord(opts: RunOptions): Promise<RunSummary> {
   if (summary.notExecuted.length > 0) log(`Not executed (skipped, todo or filtered out; previous results preserved): ${summary.notExecuted.length}`);
   for (const f of summary.loadFailures) log(`Test file failed to load (its tests were not executed): ${f}`);
   for (const c of summary.crashed) log(`No result produced: ${c}`);
-  summary.exitCode = summary.failed > 0 || summary.loadFailures.length > 0 || summary.crashed.length > 0 ? 1 : 0;
+  for (const a of summary.abnormalExit) log(`Vitest ended with a non-zero status although no test failed (the executed tests were recorded as they ran): ${a}`);
+  summary.exitCode = summary.failed > 0 || summary.loadFailures.length > 0 || summary.crashed.length > 0 || summary.abnormalExit.length > 0 ? 1 : 0;
   return summary;
 }

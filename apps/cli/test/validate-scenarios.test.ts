@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { listMethodologyResources, readMethodologyResource } from "@rdd-toolkit/core";
 import { snapshot, tempDir, write } from "./init-helpers.js";
+import { emptyRegistry, storyHubDocument, versionHubDocument } from "./records-fixtures.js";
 import { binPath, cleanEnv, exec, finish, startPausedValidate } from "./process-helpers.js";
 import type { Finished } from "./process-helpers.js";
 
@@ -15,6 +16,9 @@ vi.setConfig({ testTimeout: 120_000 });
 const isRoot = typeof process.getuid === "function" && process.getuid() === 0;
 const STATEMENT =
   "Structural validation only: document content, Story status and workflow progress were not examined. Validation does not certify that the project is complete, consistent, current or ready for development.";
+// Since the 2.2.0 freeze (Story v2/006, slice 5) a project on the bundled methodology whose contracted records were read ends with this statement.
+const STATEMENT_WITH_RECORDS =
+  "Structural validation and record-contract conformance only: the contracted records were checked for their form, not their meaning; other document content, and whether Story status and workflow progress are right, were not examined. Validation does not certify that the project is complete, consistent, current or ready for development.";
 
 interface Resource {
   path: string;
@@ -59,21 +63,25 @@ const recordCount = (root: string): number => {
 
 const TAB_STORY = "004-a\tb";
 
-/** The SC-001 project: `rdd init --agent claude-code`, then a Knowledge tree of versions, Stories and a fix workspace. */
+/**
+ * The SC-001 project: `rdd init --agent claude-code`, then a Knowledge tree of versions, Stories and a fix workspace. Its contracted
+ * documents conform to the record contracts of the bundled methodology (the project is valid in form), since a document that does not
+ * conform draws an informational record warning (Story v2/006, slice 5); the other files are as arbitrary as before.
+ */
 async function buildProject(home: string): Promise<string> {
   const root = tempDir("rdd-cli-sc6-");
   const init = await rdd(["--cwd", root, "init", "--agent", "claude-code"], home);
   expect(init.code).toBe(0);
   for (const version of ["v1", "release-3"]) {
     const base = `knowledge/ongoing/${version}`;
-    write(root, `${base}/${version}.md`, "anything at all");
-    write(root, `${base}/ISSUES.md`, "");
-    write(root, `${base}/RELEASE-BLOCKERS.md`, "# blockers\n");
+    write(root, `${base}/${version}.md`, versionHubDocument(version));
+    write(root, `${base}/ISSUES.md`, emptyRegistry());
+    write(root, `${base}/RELEASE-BLOCKERS.md`, emptyRegistry());
     mkdirSync(at(root, `${base}/stories`), { recursive: true });
   }
-  write(root, `knowledge/ongoing/v1/stories/001-first/001-first.md`, "");
-  write(root, `knowledge/ongoing/v1/stories/007-skipped/007-skipped.md`, "arbitrary text that is not a hub at all");
-  write(root, `knowledge/ongoing/v1/stories/${TAB_STORY}/${TAB_STORY}.md`, "x");
+  write(root, `knowledge/ongoing/v1/stories/001-first/001-first.md`, storyHubDocument("001-first"));
+  write(root, `knowledge/ongoing/v1/stories/007-skipped/007-skipped.md`, storyHubDocument("007-skipped"));
+  write(root, `knowledge/ongoing/v1/stories/${TAB_STORY}/${TAB_STORY}.md`, storyHubDocument("004-a-b"));
   write(root, "knowledge/ongoing/v1/fixes/Q-001-anything/deep/notes.txt", "workspace");
   write(root, "knowledge/ongoing/stray.txt", "x");
   mkdirSync(at(root, "knowledge/ongoing/.notes"));
@@ -103,7 +111,7 @@ describe("SC-001: a valid project, then a repeated run [Happy Path]", () => {
     const before = [snapshot(root), snapshot(home)];
 
     const first = await rdd(["--cwd", root, "validate"], home);
-    const expected = `Project root: ${root}\n${summary("No errors found.", { errors: 0, warnings: 0, notVerified: 0, intact: recordCount(root), edited: 0, unmanaged: 0 })}\n${STATEMENT}\n`;
+    const expected = `Project root: ${root}\n${summary("No errors found.", { errors: 0, warnings: 0, notVerified: 0, intact: recordCount(root), edited: 0, unmanaged: 0 })}\n${STATEMENT_WITH_RECORDS}\n`;
     expect(first).toMatchObject({ code: 0, signal: null, stderr: "", stdout: expected });
     for (const section of ["Errors:", "Warnings:", "Not verified:"]) expect(first.stdout).not.toContain(`\n${section}\n`);
 

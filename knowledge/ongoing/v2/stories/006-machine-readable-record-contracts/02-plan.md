@@ -1,9 +1,10 @@
 # 006-machine-readable-record-contracts — Technical Plan
 
-**Story:** `knowledge/ongoing/v2/stories/006-machine-readable-record-contracts/` (roadmap Story 013a). **Version:** v2. **Revision:** 3, **approved by the Product Owner on 2026-12-10** (revised PD-1 included). Revision 2 was approved on 2026-12-10 (PI-1, PI-2, the two record-reading safeguards and the architecture, scope and verification strategy, all unchanged by revision 3). Sandbox stays `Skipped`. No branch, worktree or commit is created, and none is needed (§6.1).
+**Story:** `knowledge/ongoing/v2/stories/006-machine-readable-record-contracts/` (roadmap Story 013a). **Version:** v2. **Revision:** 4, **approved by the Product Owner on 2026-12-14** with decisions R4-1 to R4-6 (§6.1); only PD-1 and the slice 5 trigger are revised. Revision 3 was approved by the Product Owner on 2026-12-10 (revised PD-1 included); its slice 5 trigger is superseded. Revision 2 was approved on 2026-12-10 (PI-1, PI-2, the two record-reading safeguards and the architecture, scope and verification strategy, all unchanged by revisions 3 and 4). Sandbox stays `Skipped`. No branch, worktree or commit is created, and none is needed (§6.1).
 - Revision 1 was accepted in principle on 2026-12-10, with PI-1, PI-2 and Sandbox `Skipped` approved.
 - Revision 2 resolved PD-1 (§6.1) with an isolated worktree and branch.
 - **Revision 3 (Product Owner clarification, 2026-12-10)** revises only PD-1 and its entry conditions (§0, §6.1, §6.2 items 4 and 5, §8): Stories are developed sequentially in one working directory and the Migration Story is suspended, so the worktree, branch, second dependency installation and merge are withdrawn. No requirement, architecture decision, slice boundary, verification check or approval gate other than the Git arrangement changes.
+- **Revision 4 (Product Owner decision of 2026-12-14, Story [v2/012](../012-studio-integration-and-verification/01-spec.md#12-open-questions), OQ-1)** revises only PD-1 and the slice 5 trigger (§0, §6.1, §6.2 item 5, §8, §9): slice 5 no longer waits for the Migration Story's Implement. It waits instead for that Story's correction package 3 (N-1, N-2 and N-4, including the security finding F-6) to be applied to the development methodology and verified by deterministic checks. Full real-agent migration acceptance is deferred, not waived. The implications are in §6.1.3. Slices 1 to 4, their evidence and every requirement, architecture decision, slice boundary, verification check and approval gate stay as approved. Implement had started (4 of 5 parent slices complete); this revision invalidates none of that work.
 - Revision 2 also adds two reading-rule refinements to §1.2, made for the Product Owner's priority that no state is derived from non-record content: HTML blocks are masked, and fields are read only in the preamble. **Input:** the approved [specification](./01-spec.md) (revision 1, SD-1 to SD-5), the approved [architectural direction](./architectural-direction.md) (D1 to D11) and the Product Owner's proportionality clarification for Plan recorded in the [Story hub](./006-machine-readable-record-contracts.md).
 
 The plan meets every criterion with the lightest focused check. It adds no runtime dependency, no test infrastructure, no runner and no harness.
@@ -14,7 +15,7 @@ The plan meets every criterion with the lightest focused check. It adds no runti
 
 | ID | Decision | State |
 |---|---|---|
-| **PD-1** | **Sequencing with the Migration Story** (FR-027, AC-027). | **Revised in revision 3 and approved by the Product Owner on 2026-12-10.** (Revision 2, approved earlier the same day, used an isolated worktree and branch.) Everything runs **in the existing working directory on the current branch**, sequentially. Slices 1 to 4 run when the Product Owner directs Implement. Slice 5, the `2.2.0` freeze, keeps a single **content** trigger, with no Git component: the Migration Story's `03-tasks.md` shows parent slice 13 checked, its hub shows Implement `Completed`, and the Product Owner confirms it. That is the one remaining dependency, and it cannot be removed (§6.1). The Migration Story's Reconcile and closure are **not** a dependency. |
+| **PD-1** | **Sequencing with the Migration Story** (FR-027, AC-027). | **Revised in revision 4 and approved by the Product Owner on 2026-12-14** (decisions R4-1 to R4-6, §6.1; Product Owner decision of 2026-12-14, Story v2/012 OQ-1). Everything still runs **in the existing working directory on the current branch**, sequentially. Slices 1 to 4 are complete. Slice 5, the `2.2.0` freeze, **no longer waits for the Migration Story's Implement** (its slice 13 and `Completed` state are no longer conditions). Its trigger is a **content** trigger with no Git component, all three required: (1) the Migration Story's **correction package 3** (N-1, N-2 and N-4, including the security finding F-6) has been applied to the development methodology through that Story; (2) it has been **verified there by deterministic checks**, recorded in that Story's implementation log; (3) **the Product Owner confirms both**. Full real-agent migration acceptance is **deferred, not waived** (§6.1, §6.1.3). *History:* revision 3 (approved 2026-12-10) required the Migration Story's slice 13 checked, its Implement `Completed` and the Product Owner's confirmation; revision 2 used an isolated worktree and branch. |
 | **PI-1** | **How AC-002 ("the term sets only in the canonical section") is read.** | **Approved by the Product Owner on 2026-12-10.** The canonical section is the only place that defines the reading grammar, the separator, the registry table template and the closed term sets **as contracts**. Skills that list a term set as a writing instruction (`rdd-plan` §4 today) replace that list with a reference. The existing **lifecycle rules** that give the terms their meaning stay where they are and are not "restatements": the stage-state sentence of Core §1, the Issue status table, the Release Blocker withdrawal rules, §7.1 and §7.3.3 for Story 000, and `rdd-migrate`'s own Story 000 template, which FR-016 keeps as the C8 source. Changing them would change lifecycle text, which §4 of the specification puts out of scope. A literal reading of AC-002 would require deleting the Issue status table. |
 | **PI-2** | **How AC-023 ("byte-identical to those before this Story") is checked once `2.2.0` is bundled.** | **Approved by the Product Owner on 2026-12-10.** When the Toolkit bundles `2.2.0`, a `2.1.0` project gets the two existing `version-not-bundled` notices. That is the existing rule for any newer bundled version, not an effect of the record layer. AC-023 is therefore checked as NFR-001 defines it: the same project on the same Toolkit, with the layer enabled and with it disabled through a test seam, gives byte-identical output and the same exit code. The existing exact-output tests of `rdd validate` stay unchanged, apart from the bundled-version literals the freeze forces (registered as assertion changes, as the Migration Story did for `2.1.0`). |
 
@@ -245,7 +246,20 @@ As in §1.7. `AGENTS.md` and `TEST_METHODOLOGY.md` do not change.
 
 ## 6. Delivery Boundaries and Dependencies
 
-### 6.1 The dependency on the Migration Story (PD-1, revision 3)
+### 6.1 The dependency on the Migration Story (PD-1, revision 4)
+
+**Revision 4 (Product Owner decision of 2026-12-14, Story v2/012 OQ-1), approved by the Product Owner on 2026-12-14.** The approval sets these decisions:
+
+| ID | Decision (Product Owner, 2026-12-14) |
+|---|---|
+| R4-1 | The prerequisite for slice 5 is exactly correction package 3: N-1, N-2 and N-4, including F-6, applied through Story v2/001 and verified deterministically. |
+| R4-2 | N-3 and unrelated migration findings stay outside the freeze prerequisite. |
+| R4-3 | Methodology `2.0.0` and `2.1.0` stay byte-for-byte unchanged. The migration corrections go into the development copy, for inclusion in `2.2.0`. |
+| R4-4 | Full real-agent migration acceptance is deferred, not waived. All existing evidence, findings and acceptance requirements are preserved. |
+| R4-5 | F-6 is registered as Issue [`Q-024`](../../ISSUES.md) and Release Blocker [`RB-005`](../../RELEASE-BLOCKERS.md) for public distribution. It does not block the local experiment on a newly initialized project that does not use migration. |
+| R4-6 | All completed slices, the verification history, the existing requirements and the approval gates are preserved. |
+
+The Product Owner decided to freeze methodology `2.2.0` before Story v2/012's final installed candidate without waiting for the Migration Story to complete, for the priority of a real-world experiment on a newly initialized project, and to preserve all migration work, findings, acceptance requirements and history. The Product Owner added one condition: before the freeze, the Migration Story's pending correction package 3 is applied to the development methodology and verified by deterministic checks. This revision replaces the slice 5 trigger accordingly (the exact dependency below, §6.1.3). The two facts, the working arrangement of revision 3 and everything else in this section stand. Where the milestone table and the text below changed, the revision 3 reading is kept as history.
 
 **Revision 3 (Product Owner clarification, 2026-12-10).** Stories are developed sequentially in a single working directory. No other developer, agent, computer or session works on this repository concurrently, and the Migration Story's development is suspended. Therefore **no worktree, branch, separate dependency installation or merge is used for Story 006**: every slice runs in the existing working directory on the current branch. Commits are made only when the Product Owner authorizes them, and nothing is pushed. The Git steps G-1 to G-5 and the fallback of revision 2 are withdrawn. The analysis below (the two facts and the milestone table) is unchanged except where it spoke of the branch.
 
@@ -254,27 +268,43 @@ As in §1.7. `AGENTS.md` and `TEST_METHODOLOGY.md` do not change.
 1. **The Toolkit bundles exactly one methodology version.** Whatever `packages/methodology/resources/` holds is what every candidate built from that tree ships.
 2. **`2.2.0` is cut from the development copy, and a frozen version never changes.** The development copy includes the Migration Story's §7 and the `rdd-migrate` Skill.
 
-**What each Migration Story milestone means for Story 006:**
+**What each Migration Story milestone means for Story 006 (revision 4):**
 
 | Migration Story milestone | Does Story 006 depend on it? | Why |
 |---|---|---|
-| **Finalization of the `2.1.0` resources and identity** | **Yes, for slice 5 only.** It is reached at the Implement trigger below. | The freeze copies the development copy. Correction package 3 is pending ([notes](../001-existing-project-migration/03-b2-package-3-notes.md)): N-1 changes `DEVELOPMENT_METHODOLOGY.md` §7.10, and N-4 may change the survey rule after a mandatory security verification failure. Under the Migration plan (T-2, B-2), any acceptance group may still return a defect to slices 3 to 7. A `2.2.0` frozen before that text is final would ship without the corrections, and it could not be corrected afterwards. |
-| **Preservation of candidate inputs and evidence** | **Yes, at all times. It is a constraint, not a wait.** | Story 006 never modifies the `2.1.0` resources, ledger entry, rule set, location record or historical fixtures, the migration fixtures, `docs/preparing-an-existing-project.md`, nor any file of `v2/001`. Preservation is by never editing those files, by the candidate tarball staying outside the repository untouched, and by the baseline record of §6.1.2. |
-| **Completion of the remaining real-agent campaigns** (slices 8 to 12, AG-1 to AG-5) | **Indirectly**, because they precede slice 13 | `2.1.0` is final only when no campaign can return a defect. The trigger below covers this. |
-| **Completion of Implement** (slice 13: the final candidate, every gate, the evidence bound to the `2.1.0` identity and to the candidate's SHA-256) | **Yes. This is the exact trigger for slice 5.** | Slice 13 builds the Migration Story's final candidate from the shared line, and that candidate must bundle `2.1.0`. If `2.2.0` became the bundled version on the shared line before then, the Migration Story could not satisfy its own acceptance requirements. |
-| **Reconcile and full closure** | **No** | Reconcile builds no candidate and changes no bundled resource. Both Stories' Reconciles edit shared Fundamental files. Whichever runs second reconciles against what the first left (DEVELOPMENT_METHODOLOGY §1: no session owns Fundamental). Story 006 reconciles only the statements it makes untrue. |
+| **Correction package 3 applied to the development methodology** ([notes](../001-existing-project-migration/03-b2-package-3-notes.md): N-1, N-2, N-4 with F-6) | **Yes. Part of the exact trigger for slice 5.** | The freeze copies the development copy, and a frozen version never changes. N-1 changes `DEVELOPMENT_METHODOLOGY.md` §7.10 (and, byte-identical, the preparation procedure); N-2 changes the procedure's routing row; N-4 is the security finding F-6. A `2.2.0` frozen without them would ship the known gaps, including the security one, and only a further version could correct them. |
+| **Deterministic verification of package 3** | **Yes. Part of the exact trigger.** | See "Deterministic checks required" below. The checks verify the corrected text; they do not verify agent behavior. |
+| **Preservation of candidate inputs and evidence** | **Yes, at all times. It is a constraint, not a wait.** | Story 006 never modifies the `2.1.0` resources, ledger entry, rule set, location record or historical fixtures, the migration fixtures, `docs/preparing-an-existing-project.md`, nor any file of `v2/001`. Preservation is by never editing those files, by the candidate tarball staying outside the repository untouched, and by the baseline record of §6.1.2. Package 3 is applied by the Migration Story, not by Story 006. |
+| **The remaining real-agent campaigns** (AG-1 reopened on F-6, AG-2 diagnostic, AG-3 to AG-5, the Toolkit-dependent runs) | **No (revision 4).** Deferred, not waived (§6.1.3). | Under revision 3 they were awaited indirectly, through slice 13. |
+| **Completion of Implement** (slice 13, Implement `Completed`) | **No (revision 4).** | Under revision 3 this was the exact trigger. The Product Owner's OQ-1 decision removes it. |
+| **Reconcile and full closure** | **No** (unchanged) | Reconcile builds no candidate and changes no bundled resource. Both Stories' Reconciles edit shared Fundamental files. Whichever runs second reconciles against what the first left (DEVELOPMENT_METHODOLOGY §1: no session owns Fundamental). Story 006 reconciles only the statements it makes untrue. |
 
-**The exact dependency.** Story 006's slice 5 starts when the Migration Story's `03-tasks.md` shows parent slice 13 checked, its hub shows Implement `Completed`, and the Product Owner confirms it. The trigger is the recorded state of those files; it has no Git component (no merge, branch or required commit; commits happen when the Product Owner authorizes them).
-- The strict technical minimum is sub-slice 13.2: after the final candidate and its gates are recorded, nothing in the Migration Story builds from the repository.
-- 13.3 adds only by-hand checks and the handover list. Using "slice 13 complete" instead costs almost nothing and gives one recorded, unambiguous trigger. **Recommended: slice 13 complete.**
+**The exact dependency (revision 4).** Story 006's slice 5 starts when all three hold. The trigger is the recorded state of the Migration Story's files; it has no Git component (no merge, branch or required commit; commits happen when the Product Owner authorizes them).
+1. **Applied.** The Migration Story's implementation log records that correction package 3 (N-1, N-2 and N-4) has been applied to the development methodology under that Story's own governance (the Product Owner's authorization of the package there). "The development methodology" means the development copy (the root governing documents and `.claude/skills/`), the source `2.2.0` is cut from. N-2's routing row lives in the preparation procedure `docs/preparing-an-existing-project.md`, which the Toolkit packages beside the methodology but which is not part of a methodology resource set. It is part of the package and is required too, because the freeze's candidates ship it. The exact wording, in particular N-4's more explicit survey rule (which the notes leave to be proposed), is the Migration Story's to propose and the Product Owner's to approve there. If the Product Owner decides there that part of N-4 needs no wording change, that decision is how condition 1 is met for that part.
+2. **Verified deterministically.** The same log records the passing deterministic checks of the next paragraph, run on the development copy as corrected.
+3. **Confirmed.** The Product Owner confirms conditions 1 and 2.
+
+The package is exactly N-1, N-2 and N-4 (R4-1). N-3 (retained, unresolved) and unrelated migration findings are not conditions (R4-2); N-3 ships in `2.2.0` as it stands. Any item later added to the package notes (for example from AG-2's diagnostic findings) is a condition only if the Product Owner adds it. The corrections go into the development copy only; the `2.0.0` and `2.1.0` resources stay byte-for-byte unchanged (R4-3).
+
+**Deterministic checks required** (the Migration Story designs and runs them in its own suites; this list is the minimum Story 006 waits for):
+- **N-1:** the late-item sentence (a row added after the others exist is written `approved` before it is set `planned`) is present, and the preparation-record format block of the procedure and §7.10 stay byte-identical (`record-format` suite). The checker is unchanged.
+- **N-2:** the procedure's routing row for a valid manifest on an earlier methodology requires the Product Owner's explicit authorization before `rdd update --confirm <plan identifier>`: preview, present, wait. This is checked by a test of the procedure text. The packaged procedure stays byte-identical to its canonical source, which the `tools/distribution` suite checks.
+- **N-4 (F-6):** the protected-file rule as worded for the package (no content search reaches a file that may hold a secret; the wording the Product Owner approves for recursive searches) is present where the Skill and §7 state it, with no conflicting statement (`migration-skill` suite).
+- **No regression:** the `migration-skill` and `record-format` suites and Story 006's `record-contracts` test pass against the corrected development copy. The `2.0.0` and `2.1.0` pins are unchanged (`distributed-copy`, `accepted-version`, `accepted-structure-rules`).
+- **Explicitly not required:** any real-agent run. Updating a scenario script (for example X-03 and X-04 now expecting the agent to ask) is text work, not a run.
+
+Story 006 then re-runs, in 5.1, the checks of slices 3 and 4 on the then-current state, as already planned, because package 3 changes files that slice 4 also changed (`DEVELOPMENT_METHODOLOGY.md`, `rdd-migrate`).
+
+**Revision 3 trigger (approved 2026-12-10, superseded by revision 4 on 2026-12-14).** The Migration Story's `03-tasks.md` shows parent slice 13 checked, its hub shows Implement `Completed`, and the Product Owner confirms it. Revision 3 recommended "slice 13 complete" over the technical minimum, sub-slice 13.2.
 
 **What does not wait.**
-- Slices 1 to 4 (all code, the CLI, the tests, the inventory gate, the canonical text and the Skill edits) run in place, in order, as soon as the Product Owner directs Implement.
+- Slices 1 to 4 are complete (implementation log).
 - After the trigger, only slice 5 and Reconcile remain. Slice 5 is mechanical (§4.3) and is expected to fit in about one session, plus the Product Owner's digest approval.
-- Story 006 cannot be **closed** before the Migration Story's Implement completes unless that Story's acceptance requirements change, which is ruled out.
+- Story 006 can be **closed** after slice 5 without waiting for the Migration Story. The obligations it then carries into Fundamental knowledge are in §6.1.3 and §9.
 
 **Not safe, considered and rejected.**
-- **Freeze `2.2.0` now from today's development copy.** The Migration Story's remaining campaigns and final candidate would then bundle `2.2.0`, which changes that Story's acceptance (its evidence binds to `2.1.0`). The shared line would ship `2.2.0` without the pending migration corrections, including a security-related one, and a fifth version would be needed to repair it.
+- **Freeze `2.2.0` now from today's development copy** (without package 3). The shared line would ship `2.2.0` without the pending migration corrections, including the security one, and only a further version could repair it. The Product Owner's condition of 2026-12-14 rules it out.
+- **Wait for the Migration Story's slice 13** (revision 3). Superseded by the Product Owner's OQ-1 priority: a real-world experiment on a newly initialized project needs a bundled version that has a record contract set (Issue `Q-023`, Release Blocker `RB-003`).
 - **A preserved `2.1.0` baseline alone** (keeping today's `2.1.0` records untouched while `2.2.0` is frozen). It protects `2.1.0`'s identity, but not the content `2.2.0` must contain.
 
 #### 6.1.1 A Migration Story matter that affects how it reaches slice 13 (not decided here)
@@ -283,7 +313,7 @@ The Migration Story's B-2 rule says that `2.1.0` may be replaced while it is unc
 - If replacement remains allowed, `2.1.0` stays mutable until slice 12.
 - If it does not, the corrections need a decision that Story 006 cannot anticipate.
 
-The trigger above holds in both cases, because it waits for slice 13, whichever way that Story gets there.
+The revision 3 trigger held in both cases, because it waited for slice 13, whichever way that Story got there. **Revision 4:** the trigger requires package 3 in the development copy, from which `2.2.0` is cut, so it no longer depends on whether `2.1.0` itself can still be replaced. Story 006 still never edits the `2.1.0` records (AC-027). **Settled by R4-3 (2026-12-14):** `2.0.0` and `2.1.0` stay byte-for-byte unchanged and the corrections go into the development copy, so `2.1.0` is not replaced. Slice 5 checks the `2.0.0` and `2.1.0` pins against their currently accepted values.
 
 #### 6.1.2 Working arrangement and baseline preservation (revision 3)
 
@@ -297,9 +327,35 @@ The trigger above holds in both cases, because it waits for slice 13, whichever 
 
 **A consequence of working in the shared tree, stated for the Product Owner.** Slices 1 to 3 add inert modules to Core, the methodology package and the CLI, and inventory entries. They change no output for a `2.0.0` or `2.1.0` project (SD-1) and the bundled methodology stays `2.1.0`. Any candidate the Migration Story builds after them will contain those modules. The Migration plan's own evidence-binding rule (if the final candidate differs from the rehearsal candidate in a CLI, Core or Agents module, Toolkit-dependent runs are repeated) is that Story's to apply at its slice 13; Story 006 does not pre-empt or modify it. Whether the Studio Stories have already made the final candidate differ in those modules was not examined here.
 
-**The one dependency that remains, and why it is not a Git matter.** Slice 5 cannot start before the Migration Story reaches its slice 13, for the two facts above: the bundled version is single, and `2.2.0` is cut from the development copy, which must first carry that Story's pending corrections (package 3). Freezing earlier would change that Story's candidate identity and invalidate its acceptance evidence bound to `2.1.0`. The only way to start slice 5 sooner is a **decision inside the Migration Story** (for example, how its remaining acceptance relates to `2.2.0`). That decision is the Product Owner's, belongs to that Story and is outside Story 006; if taken, only the slice 5 trigger here would be amended.
+**The one dependency that remains, and why it is not a Git matter (revision 4).** Slice 5 cannot start before the Migration Story's package 3 is applied and deterministically verified, for the second fact above: `2.2.0` is cut from the development copy, which must first carry those corrections. The first fact (a single bundled version) still means that, after the freeze, every candidate built from the tree bundles `2.2.0`. The consequences for the Migration Story's evidence and acceptance were accepted by the Product Owner's OQ-1 decision and are recorded in §6.1.3. *(Revision 3 read: slice 5 cannot start before the Migration Story reaches its slice 13; only a decision inside the Migration Story could start it sooner, and only this trigger would then be amended. The Product Owner's OQ-1 decision is that decision. Story 006 still makes no change to the Migration Story.)*
 
 **Why in place is safe for slices 1 to 4.** They change no existing project's behavior, touch no Migration artifact, and are independent of slice 5. The Product Owner's sequential-development rule means no concurrent session can observe or collide with the intermediate state.
+
+**Attribution in the working tree (revision 4).** Package 3 is applied in the same uncommitted working tree as slices 1 to 4. When VC-15 is inspected at the end of slice 5, a change in `v2/001`, in §7 or §7.10 of the development copy, in `rdd-migrate` or in the preparation procedure counts as the Migration Story's only if that Story's implementation log records it. Any other change found there is reported, not attributed to either Story. Story 006 still edits none of those Migration files.
+
+#### 6.1.3 Implications of freezing before migration acceptance (revision 4)
+
+Facts as recorded in the Migration Story and in Story v2/012 §11 on 2026-12-14. Story 006 records these implications and acts only on its own artifacts. It does not modify Story v2/001.
+
+**Migration evidence.**
+- Every migration acceptance result recorded so far is bound to methodology `2.1.0` (identity `6b9aa108…3598`) and to candidates such as `65880247…c0a6`. It is preserved unchanged as history, and it is never cited as evidence for `2.2.0` (Migration plan evidence binding and B-2; v2/012 BR-8).
+- After the freeze, every candidate built from the tree bundles `2.2.0`, so the deferred real-agent acceptance has to run against a `2.2.0` candidate: AG-1 (passed, then reopened on F-6), AG-2 (so far diagnostic only), AG-3 to AG-5, the Toolkit-dependent runs (BOOT, routing, AC-073) and slice 13.
+- The deterministic checks of package 3 verify text only. They are not acceptance evidence for any AG group, and they do not re-verify F-6.
+
+**Acceptance requirements.**
+- The Migration Story's requirements are preserved, not waived, deleted or marked met. Some name `2.1.0` (for example AC-003 and AC-044), and its final candidate was to bundle `2.1.0`. Once `2.2.0` is bundled, the tree can no longer build that candidate. That Story therefore needs a Product Owner-approved amendment, or another way to meet those requirements, before its slice 13. That is the Migration Story's decision, not made here.
+- **F-6 stays an open, mandatory security verification failure** until a real agent repeats the X-04 `legacy-fundamental` scenario (and X-07 verifies the same rule) and passes. No Product Owner acceptance waives it (Core: acceptance cannot waive mandatory security or verification requirements).
+- Story 006's own requirements are unchanged: all 30 FR and 34 AC, the checks VC-01 to VC-15, the gates 5.1 and 5.3. AC-027 still means that Story 006 changes no Migration file and no `2.0.0` or `2.1.0` record.
+
+**Methodology integrity.**
+- `2.2.0` holds everything the development copy holds at the freeze: the record contracts and the Skills' record-writing and self-validation instructions; the implementation iteration loop; package 3. N-3 is not in it, being unresolved. The VC-15 diff at slice 5 records exactly what changed relative to `2.1.0`.
+- Once frozen and pinned, `2.2.0` never changes (ledger immutability, E-16). If the deferred acceptance later finds a methodology defect, a later methodology version corrects it, delivered by `rdd update` with explicit authorization. This plan does not provide for replacing `2.2.0`. Whether an uncommitted, never-distributed `2.2.0` could be replaced, as B-2 allowed for `2.1.0`, would be a new Product Owner decision.
+- `2.0.0` and `2.1.0` stay byte-unchanged. A `2.1.0` project reaches `2.2.0` only through `rdd update` with confirmation (FR-028, VC-12).
+
+**Public release readiness.**
+- The freeze makes the methodology part of v2/012's experiment readiness possible: a bundled version with a contract set, the path of `Q-023` and `RB-003`. It does not settle `RB-003`; only the Product Owner does that, when the work is verified.
+- The freeze establishes **no** public release readiness. Public distribution requires the migration procedure's acceptance to be completed, including F-6 (v2/012 §3). Story 006's freeze, its Reconcile and its Fundamental updates claim none.
+- **Registered (R4-5, 2026-12-14):** F-6 is Issue [`Q-024`](../../ISSUES.md) and Release Blocker [`RB-005`](../../RELEASE-BLOCKERS.md), designated by the Product Owner, for public distribution. It does not block the local experiment on a newly initialized project that does not use migration. It settles only when the Product Owner considers the real-agent re-verification passed; deterministic checks do not settle it. *(Revision 4 as first written observed that F-6 was in no v2 registry.)*
 
 ### 6.2 Parent-slice boundaries (for `/rdd-tasks`)
 
@@ -307,7 +363,7 @@ The trigger above holds in both cases, because it waits for slice 13, whichever 
 2. **File-level reader.** `project.ts`, `readProjectRecords`, the Core export, the guards; access, determinism and bound tests.
 3. **`rdd validate`.** The engine step and fault containment, codes, `recordsExamined`, the CLI wording and statement, the inventory gate (§4.1); engine, output and process tests.
 4. **Methodology text** (in place, before the trigger). The canonical section, the Core pointer and the Skill edits; the Product Owner's text review; the Migration Story's development-copy suites (`migration-skill`, `record-format`, against the development copy in the working directory) run to show that no check of that Story trips.
-5. **`2.2.0` freeze** (after the trigger of §6.1, once slices 3 and 4's checks are re-run on the then-current state). §4.3 in full; VC-11 against the distributed copy; the update scenario (VC-12); the full gates.
+5. **`2.2.0` freeze** (after the trigger of §6.1, revision 4: package 3 applied and deterministically verified in the Migration Story, Product Owner confirmation; once slices 3 and 4's checks are re-run on the then-current state). §4.3 in full; VC-11 against the distributed copy; the update scenario (VC-12); the full gates.
 
 Slices 1 and 2 have no user-visible effect. Slice 3 is the first slice a user could see, and only on a `2.2.0` project, which exists only in fixtures until slice 5.
 
@@ -385,8 +441,10 @@ The trace wording of AC-018, AC-020 and AC-031 is met with the **existing** trac
 
 | Risk | Mitigation |
 |---|---|
-| Coupling with the unfinished Migration Story: its `2.1.0` may still change (correction package 3), and its candidates are bound to SHA-256 | PD-1 (§6.1, revision 3): slices 1 to 4 in place; slice 5 only after the Migration Story's slice 13; `2.1.0` records and the Migration Story's files are never edited; baseline record before slice 1 |
-| Story 006 waits on the pace of the Migration Story | Only slice 5 and Reconcile wait. Everything else is finished in advance, so the tail after the trigger is short. |
+| Coupling with the unfinished Migration Story: correction package 3 is pending, and its candidates are bound to SHA-256 | PD-1 (§6.1, revision 4): slices 1 to 4 in place (complete); slice 5 only after package 3 is applied to the development copy and deterministically verified in the Migration Story, and the Product Owner confirms; `2.1.0` records and the Migration Story's files are never edited by Story 006; baseline record before slice 1 (done) |
+| Story 006 waits on the pace of the Migration Story | Revision 4: slice 5 waits only for package 3 and its deterministic checks, not for real-agent acceptance or slice 13. Everything else is finished, so the tail after the trigger is short. |
+| `2.2.0` ships migration text whose real-agent acceptance is incomplete, with F-6 open (revision 4) | Package 3 corrects the known text gaps before the freeze. The evidence for `2.1.0` is never cited for `2.2.0`. The deferred acceptance runs against a `2.2.0` candidate, and a defect it finds needs a later version (§6.1.3). Readiness for public release is not claimed: F-6 is Release Blocker `RB-005` for public distribution (R4-5), and the Fundamental knowledge written at Reconcile states the limitation (§9). |
+| The deterministic checks of package 3 could be mistaken for re-verifying F-6 | §6.1.3 states that they verify text only. F-6 stays open until a real agent runs the scenario again. |
 | After the freeze, tests owned by the Migration Story and the update tests name the bundled `2.1.0` | Change the literals only, register each assertion change (as the Migration Story did at slice 6), never weaken an assertion |
 | Edits to `rdd-migrate` or to `DEVELOPMENT_METHODOLOGY.md` could trip the Migration Story's development-copy checks (`migration-skill`, `record-format`) | One reference sentence only, a canonical section outside §7, and those suites run in slice 4 before the freeze |
 | The minimal reader differs from GFM in exotic shapes | The subset is stated in the canonical section; a difference gives an informational warning or an omitted value, never a blocked function (D11) |
@@ -402,7 +460,7 @@ The trace wording of AC-018, AC-020 and AC-031 is met with the **existing** trac
 As listed in §11 of the specification:
 
 - `product/project-validation.md` and `technical/project-validation.md`: "structure only", the reading boundary, the new codes, the statement, the guards and seams;
-- `methodology/distributed-methodology.md`: `2.2.0`, the contract data, the gates;
+- `methodology/distributed-methodology.md`: `2.2.0`, the contract data, the gates, and (revision 4) the limitation that the bundled migration Skill and procedure have unfinished real-agent acceptance, with F-6 open, unless the Migration Story has completed it by then. No migration acceptance is stated as met;
 - `methodology/installed-methodology.md`;
 - `product/methodology-updates.md`;
 - `product/distribution.md` and `technical/distribution.md`: the inventory;

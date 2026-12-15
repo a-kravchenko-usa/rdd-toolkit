@@ -177,6 +177,10 @@ In every form (help, usage error, up to date, preview, refusal, confirmed run) `
 
 No exit code was added. Output is deterministic for identical state, contains no file content or checksum of a user file, and carries the one absolute path in the `Project root:` header (and, for a preview invoked with `--cwd`, the confirmation command).
 
+## The path to methodology `2.2.0`
+
+The bundled methodology is `2.2.0` (Story `v2/006`, slice 5). A project that records `2.1.0` and the Claude Code integration reaches it only through this command's existing report and confirmation: the preview counts `13 replace, 0 create, 5 current, 0 keep, 0 leave, 0 retire, 0 conflict, 0 directories to create` (`DEVELOPMENT_METHODOLOGY.md` and twelve Skills, `rdd-migrate` among them, are replaced; `TEST_METHODOLOGY.md`, the two templates, `rdd-reconcile-methodology` and the `CLAUDE.md` pointer are current), the confirmed run ends `Updated: methodology 2.1.0 to 2.2.0: 13 replaced, 0 created, 5 current, 0 kept, 0 not managed.`, and no Knowledge document is read, converted or rewritten (the snapshot of `knowledge/` is identical before and after). The help lists no new command and `update` has no new option. The accepted location set is unchanged (`2.1.0` and `2.2.0` share it), so the location gate needed no new approval. The `2.1.0` project used for this check is an authenticated, byte-exact fixture captured from the Toolkit as it was before the freeze (`tests/fixtures/historical/methodology-2.1.0-claude-code-project/`); a `2.0.0` project counts `13 replace, 1 create, 3 current, 1 keep` when its `AGENTS.md` was customized.
+
 ## Limitations
 
 - Verified on macOS with Node 24.22.2 only. A case-sensitive volume is simulated through a port, not exercised on a real one; Linux and Windows are not verified. Through the installed package (not the repository build), these commands were also verified on macOS under Node 20.19.0 and 22.12.0 and in Linux containers; see [distribution.md](distribution.md).

@@ -11,6 +11,34 @@ import type { Finished } from "./process-helpers.js";
 // Helpers of the Studio process suites (Story v2/002): initialized projects, started instances, raw clients.
 
 const created: string[] = [];
+/** Every instance `startStudio` started and `cleanup` has not yet looked at: a test that does not end its instance leaves it running (`Q-018`). */
+const started: ChildProcess[] = [];
+
+const hasEnded = (child: ChildProcess): boolean => child.exitCode !== null || child.signalCode !== null;
+
+function endedWithin(child: ChildProcess, milliseconds: number): Promise<boolean> {
+  if (hasEnded(child)) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(false), milliseconds);
+    child.once("exit", () => {
+      clearTimeout(timer);
+      resolve(true);
+    });
+  });
+}
+
+/** Ends the instances that a test started and left running: the normal stop first, a forced end only if it does not come. */
+async function endInstances(): Promise<void> {
+  const running = started.splice(0).filter((child) => !hasEnded(child));
+  for (const child of running) child.kill("SIGTERM");
+  await Promise.all(
+    running.map(async (child) => {
+      if (await endedWithin(child, 10_000)) return;
+      child.kill("SIGKILL");
+      await endedWithin(child, 5_000);
+    }),
+  );
+}
 
 /** A new temporary directory (canonical path), removed by `cleanup`. */
 export function scratch(prefix = "rdd-studio-"): string {
@@ -19,7 +47,8 @@ export function scratch(prefix = "rdd-studio-"): string {
   return directory;
 }
 
-export function cleanup(): void {
+export async function cleanup(): Promise<void> {
+  await endInstances();
   for (const directory of created.splice(0)) {
     try {
       rmSync(directory, { recursive: true, force: true });
@@ -162,6 +191,7 @@ export function startStudio(root: string, args: string[] = [], options: StartOpt
   const place = options.cwd === undefined ? {} : { cwd: options.cwd };
   const child =
     options.blocked === true ? start("sandbox-exec", ["-p", LOOPBACK_PROFILE, process.execPath, file, ...argv], { env, viaNode: false, ...place }) : start(file, argv, { env, ...place });
+  started.push(child);
   const done = finish(child);
   let seen = "";
   child.stdout?.on("data", (chunk: Buffer | string) => (seen += chunk.toString()));

@@ -52,8 +52,10 @@ Commands:
                                     Install the tarball offline and run Studio from it, inside a network block that permits loopback only.
   record-not-run --sha256 <hex> --evidence <dir> --kind <node|linux> [--node <version>] --reason <text>
                                     Record that a run was not made for this candidate (a Node run names its version), with its reason.
-  record-browser --sha256 <hex> --evidence <dir> --browser <name> --version <v> --os-version <v> --arch <a> --result <passed|failed>
-                                    Record one by-hand check of Studio's page in one browser (never an automated one).
+  record-browser --sha256 <hex> --evidence <dir> --browser <name> --version <v> --os-version <v> --arch <a> --result <passed|failed> --items <file>
+                                    Record one by-hand check of Studio's page in one browser (never an automated one). --items is a JSON file of the
+                                    outcome of every by-hand item (BH-01 to BH-11): "passed", "failed" or "not-checked". An overall "passed" is refused
+                                    unless every item passed.
   save-bundle --raw <dir> --out <dir>
                                     Write the sanitized, tracked evidence bundle (evidence/<sha256>/).
 
@@ -352,9 +354,20 @@ function recordNotRunCommand(argv: string[], io: Io): number {
 function recordBrowserCommand(argv: string[], io: Io): number {
   const result = single(argv, "--result");
   if (result !== "passed" && result !== "failed") throw new UsageFailure('--result must be "passed" or "failed"');
-  const record = recordBrowserCheck({ evidenceDirectory: path.resolve(single(argv, "--evidence")), artifactSha256: single(argv, "--sha256"), browser: single(argv, "--browser"), browserVersion: single(argv, "--version"), osVersion: single(argv, "--os-version"), arch: single(argv, "--arch"), result });
-  io.stdout(`browser ${record.browser ?? ""} ${record.browserVersion ?? ""}: ${record.result}\n`);
-  return 0;
+  const itemsFile = path.resolve(single(argv, "--items"));
+  let items: unknown;
+  try {
+    items = JSON.parse(readFileSync(itemsFile, "utf8")) as unknown;
+  } catch {
+    throw new UsageFailure("--items must name a readable JSON file of by-hand item outcomes");
+  }
+  try {
+    const record = recordBrowserCheck({ evidenceDirectory: path.resolve(single(argv, "--evidence")), artifactSha256: single(argv, "--sha256"), browser: single(argv, "--browser"), browserVersion: single(argv, "--version"), osVersion: single(argv, "--os-version"), arch: single(argv, "--arch"), result, items });
+    io.stdout(`browser ${record.browser ?? ""} ${record.browserVersion ?? ""}: ${record.result}\n`);
+    return 0;
+  } catch (error) {
+    throw new ToolFailure(error instanceof Error ? error.message : "the by-hand record was refused");
+  }
 }
 
 /** Runs the command line. Returns the exit code; never throws for a usage or operational problem. */

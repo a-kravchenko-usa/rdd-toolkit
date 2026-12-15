@@ -24,11 +24,11 @@ const allSources = filesUnder(path.join(toolRoot, "src"), (file) => /\.(ts|mjs|j
 /** The verification and assembly sources: everything except the installed-package harness (which has its own rules below). */
 const sources = allSources.filter((file) => !file.includes(`${path.sep}harness${path.sep}`));
 /** The only modules that write files (into a run's own staging area) or run a process (npm pack). */
-const ASSEMBLY_WRITERS = new Set(["assemble.ts", "npm.ts", "pack.ts", "gate.ts", "bundle.ts", "safeguard.ts", "acquire.ts", "verify-runs.ts", "studio-run.ts", "terminal-run.ts", "document-run.ts", "records.ts"]);
-const PROCESS_RUNNERS = new Set(["npm.ts", "gate.ts", "safeguard.ts", "isolation.ts", "acquire.ts", "verify-runs.ts", "studio-run.ts", "terminal-run.ts", "document-run.ts"]);
-const FILE_READERS = new Set(["contract.ts", "run.ts", "assemble.ts", "npm.ts", "pack.ts", "source.ts", "gate.ts", "bundle.ts", "evidence.ts", "safeguard.ts", "isolation.ts", "acquire.ts", "verify-runs.ts", "studio-run.ts", "terminal-run.ts", "document-run.ts", "records.ts", "page.ts"]);
+const ASSEMBLY_WRITERS = new Set(["assemble.ts", "npm.ts", "pack.ts", "gate.ts", "bundle.ts", "safeguard.ts", "acquire.ts", "verify-runs.ts", "studio-run.ts", "terminal-run.ts", "document-run.ts", "records.ts", "records-run.ts", "commands-run.ts", "archive-run.ts", "tree-run.ts", "session-run.ts"]);
+const PROCESS_RUNNERS = new Set(["npm.ts", "gate.ts", "safeguard.ts", "isolation.ts", "acquire.ts", "verify-runs.ts", "studio-run.ts", "terminal-run.ts", "document-run.ts", "records-run.ts", "tree-run.ts", "session-run.ts"]);
+const FILE_READERS = new Set(["contract.ts", "run.ts", "assemble.ts", "npm.ts", "pack.ts", "source.ts", "gate.ts", "bundle.ts", "evidence.ts", "safeguard.ts", "isolation.ts", "acquire.ts", "verify-runs.ts", "studio-run.ts", "terminal-run.ts", "document-run.ts", "records.ts", "records-run.ts", "commands-run.ts", "archive-run.ts", "tree-run.ts", "session-run.ts", "page.ts"]);
 /** The modules allowed to read the clock (the staging name) or the environment (npm's PATH; the test-only pause variable). */
-const CLOCK_AND_ENVIRONMENT = new Set(["npm.ts", "pack.ts", "gate.ts", "safeguard.ts", "studio-run.ts", "terminal-run.ts"]);
+const CLOCK_AND_ENVIRONMENT = new Set(["npm.ts", "pack.ts", "gate.ts", "safeguard.ts", "studio-run.ts", "terminal-run.ts", "session-run.ts"]);
 const tests = filesUnder(path.join(toolRoot, "test"), (file) => /\.(ts|mjs|js)$/.test(file)).filter((file) => path.resolve(file) !== thisFile);
 const read = (file: string): string => withoutComments(readFileSync(file, "utf8"));
 const label = (file: string): string => path.relative(toolRoot, file);

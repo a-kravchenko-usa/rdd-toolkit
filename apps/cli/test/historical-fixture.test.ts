@@ -5,8 +5,10 @@ import { describe, expect, it } from "vitest";
 import {
   HISTORICAL_ROOT,
   IDENTITY_2_0_0,
+  IDENTITY_2_1_0,
   WITHOUT_INTEGRATION,
   WITH_INTEGRATION,
+  WITH_INTEGRATION_2_1_0,
   authenticate,
   identityOf,
   loadHistoricalProject,
@@ -70,6 +72,40 @@ describe("the historical 2.0.0 project without an integration is genuine", () =>
     for (const file of project.files.filter((f) => f.path !== ".rdd/manifest.json")) {
       expect(sha256(file.bytes), file.path).toBe(sha256(withIntegration.files.find((f) => f.path === file.path)?.bytes ?? Buffer.alloc(0)));
     }
+  });
+});
+
+const CANONICAL_POINTER = "@AGENTS.md\n@DEVELOPMENT_METHODOLOGY.md\n@PRODUCT_METHODOLOGY.md\n@TEST_METHODOLOGY.md\n";
+
+describe("the historical 2.1.0 project with the claude-code integration is genuine (Story v2/006, slice 5)", () => {
+  const project = loadHistoricalProject(WITH_INTEGRATION_2_1_0);
+  const expectation = { methodologyVersion: "2.1.0", integrations: ["claude-code"], pointer: CANONICAL_POINTER } as const;
+
+  it("authenticates: manifest identity, every recorded file, the ledger identity and the canonical pointer", () => {
+    expect(authenticate(project, expectation)).toEqual([]);
+  });
+
+  it("records methodology 2.1.0, toolkit 0.0.0, 4 methodology resources and 14 integration resources of which 13 are Skills", () => {
+    const manifest = JSON.parse(project.files.find((file) => file.path === ".rdd/manifest.json")?.bytes.toString("utf8") ?? "{}");
+    expect(manifest.methodologyVersion).toBe("2.1.0");
+    expect(manifest.toolkitVersion).toBe("0.0.0");
+    expect(manifest.resources).toHaveLength(4);
+    expect(manifest.integrations[0].resources).toHaveLength(14);
+    const skills = manifest.integrations[0].resources.filter((r: { kind: string }) => r.kind === "skill");
+    expect(skills).toHaveLength(13);
+    expect(identityOf([...manifest.resources, ...skills])).toBe(IDENTITY_2_1_0);
+  });
+
+  it("holds the canonical four-import pointer, 84 bytes", () => {
+    const pointer = project.files.find((file) => file.path === "CLAUDE.md");
+    expect(pointer?.bytes.length).toBe(84);
+    expect(pointer?.bytes.toString("latin1")).toBe(CANONICAL_POINTER);
+  });
+
+  it("is refused as a 2.0.0 project, and a changed byte is refused as a 2.1.0 project", () => {
+    expect(authenticate(project, { integrations: ["claude-code"], pointer: CANONICAL_POINTER }).join("\n")).toMatch(/methodology version 2\.1\.0/);
+    const changed = clone(WITH_INTEGRATION_2_1_0, (files) => files.map((file) => (file.path === ".claude/skills/rdd-migrate/SKILL.md" ? { ...file, bytes: Buffer.concat([file.bytes, Buffer.from("x")]) } : file)));
+    expect(authenticate(changed, expectation).join("\n")).toMatch(/rdd-migrate\/SKILL\.md has size/);
   });
 });
 

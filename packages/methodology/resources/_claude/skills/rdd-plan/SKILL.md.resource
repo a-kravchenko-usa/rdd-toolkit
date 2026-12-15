@@ -63,7 +63,7 @@ Create the plan with the sections relevant to the feature:
 - Update `Relevant tags` in the Control Hub with newly discovered relevant files or folders, preserving relevant prior context and applying the tag hierarchy.
 - Link `02-plan.md` from the hub, record material decisions and issue pointers, and set Plan to `Awaiting Approval`. Do not mark it `Completed` merely because the file exists.
 - Present a concise summary of the plan, verification layers and scenarios, relevant tags, unresolved decisions and Sandbox recommendation. Wait for explicit PO approval. If revisions are requested, return to `In Progress` within the same Story and repeat the approval gate.
-- After explicit approval, record it in the hub and mark Plan `Completed`. Use the common stage states (`Not Started`, `In Progress`, `Awaiting Approval`, `Completed`; `Skipped` only for Sandbox). Record the Sandbox outcome before `/rdd-tasks`; never silently assume it was skipped.
+- After explicit approval, record it in the hub and mark Plan `Completed`. Use the stage states defined in [Machine-Readable Record Contracts](../../../DEVELOPMENT_METHODOLOGY.md#machine-readable-record-contracts). Record the Sandbox outcome before `/rdd-tasks`; never silently assume it was skipped.
 
 ## 5. Rules & Boundaries
 
@@ -71,3 +71,4 @@ Create the plan with the sections relevant to the feature:
 - Do not invent requirements outside the approved specification. Only explicitly PO-approved corrections to the existing specification are permitted during refinement.
 - Do not introduce unnecessary abstractions; reuse existing project conventions.
 - Do not automatically invoke `/rdd-sandbox` or `/rdd-tasks`. Respect approval gates and the optional Sandbox refinement loop. Never invoke `/rdd-specify` to revise an existing Story.
+- **Record contracts:** write the hub's stage states as [Machine-Readable Record Contracts](../../../DEVELOPMENT_METHODOLOGY.md#machine-readable-record-contracts) defines. At the end of the stage (or invocation), after the records are updated and before handing control back, apply its agent self-validation rule once.

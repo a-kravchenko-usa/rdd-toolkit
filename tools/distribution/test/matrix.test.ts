@@ -173,7 +173,7 @@ describe("the installed methodology and Core, with no home directory and no netw
 
   it("lists and reads all 17 resources, each verified, from the installed copy (a path with a space and non-ASCII characters)", () => {
     expect(run.exit, run.stderr).toBe(0);
-    expect(parsed.version).toBe("2.1.0");
+    expect(parsed.version).toBe("2.2.0");
     expect(parsed.resources).toHaveLength(17);
     for (const resource of parsed.resources) expect(resource.read, resource.path).toBe(resource.sha256);
     const installedRoot = realpathOf(fixtures.global.packageDirectory);
@@ -184,7 +184,7 @@ describe("the installed methodology and Core, with no home directory and no netw
   it("serves bytes equal to the repository's distributed copy, and the recorded resource-set identity", () => {
     const manifest = JSON.parse(readFileSync(path.join(checkoutDir, "packages", "methodology", "manifest.json"), "utf8")) as { resources: { path: string; sha256: string }[] };
     expect(parsed.resources.map((resource) => [resource.path, resource.sha256])).toEqual(manifest.resources.map((resource) => [resource.path, resource.sha256]));
-    expect(parsed.identity).toBe("6b9aa108941feb3f51e38a75a76db63262362f8d53e2875e6a5e9077a99d3598");
+    expect(parsed.identity).toBe("b0219975e47cdebdee2c6ca562a2f825a29c8ee95cc63a0f82092f8aca6b307e");
     for (const resource of parsed.resources) expect(sha256(Buffer.from(resource.base64, "base64"))).toBe(resource.sha256);
   });
 
@@ -263,12 +263,12 @@ describe("SC-005 (Story 009): the installed package updates the authenticated hi
     const reference = runCase(definition, repository, path.join(work, "sc005"));
     expect(compareResults(mine, reference)).toEqual([]);
     const [preview, applied, again] = mine.observations;
-    expect(preview?.stdout.split("\n")[1]).toBe("Methodology: project 2.0.0, bundled 2.1.0");
+    expect(preview?.stdout.split("\n")[1]).toBe("Methodology: project 2.0.0, bundled 2.2.0");
     expect(preview?.stdout).toMatch(/^ {2}CLAUDE\.md +template \(claude-code, adapter file\) +replace +unmodified since it was recorded; the bundled file differs;/m);
     expect(preview?.stdout).toMatch(/^ {2}\.claude\/skills\/rdd-migrate\/SKILL\.md +skill \(claude-code\) +create +nothing exists at this path$/m);
-    expect(preview?.stdout).toContain("Counts: 3 replace, 1 create, 14 current, 0 keep, 0 leave, 0 retire, 0 conflict, 1 directories to create");
-    expect(applied?.stdout).toMatch(/^Updated: methodology 2\.0\.0 to 2\.1\.0: 3 replaced, 1 created, 14 current, 0 kept, 0 not managed\.$/m);
-    expect(again?.stdout.endsWith("Already up to date with methodology 2.1.0. Nothing was changed.\n")).toBe(true);
+    expect(preview?.stdout).toContain("Counts: 13 replace, 1 create, 4 current, 0 keep, 0 leave, 0 retire, 0 conflict, 1 directories to create");
+    expect(applied?.stdout).toMatch(/^Updated: methodology 2\.0\.0 to 2\.2\.0: 13 replaced, 1 created, 4 current, 0 kept, 0 not managed\.$/m);
+    expect(again?.stdout.endsWith("Already up to date with methodology 2.2.0. Nothing was changed.\n")).toBe(true);
     expect(mine.project["CLAUDE.md"]).toContain(sha256(Buffer.from("@AGENTS.md\n@DEVELOPMENT_METHODOLOGY.md\n@PRODUCT_METHODOLOGY.md\n@TEST_METHODOLOGY.md\n")));
   });
 

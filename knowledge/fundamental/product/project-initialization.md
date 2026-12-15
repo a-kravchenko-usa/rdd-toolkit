@@ -89,7 +89,7 @@ The manifest records what init established; it is not a continuing guarantee, an
 ```json
 {
   "formatVersion": 1,
-  "methodologyVersion": "2.0.0",
+  "methodologyVersion": "2.2.0",
   "toolkitVersion": "0.0.0",
   "integrations": [],
   "resources": [

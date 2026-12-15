@@ -267,7 +267,10 @@ describe("continuing (FR-017, AC-017)", () => {
       expect(bench.agentRuns().length).toBe(runs + 1);
       expect(registry.size).toBe(2);
       const next = await authenticated(instance, cookie, capability);
-      await next.waitFor((c) => stateOf(c, started.id) === "running", "the state on a new connection");
+      // Story v2/012 slice 2: the message of a failure also says what the connection was told (a diagnostic only; the condition is unchanged).
+      await next.waitFor((c) => stateOf(c, started.id) === "running", "the state on a new connection").catch((error: unknown) => {
+        throw new Error(`${(error as Error).message}; the conversations it was told: ${JSON.stringify(conversations(next))}; the agent started ${String(bench.agentRuns().length - runs)} time(s) since the first answer`);
+      });
       expect((next.of("terminals").at(-1)?.["items"] as Array<{ started?: string }>).map((item) => item.started)).toEqual(["rdd-specify", "rdd-plan"]);
     });
   });

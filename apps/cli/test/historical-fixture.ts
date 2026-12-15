@@ -26,9 +26,16 @@ const LEDGER_PATH = path.join(up(here, 3), "packages", "methodology", "version-l
 
 export const WITH_INTEGRATION = "methodology-2.0.0-claude-code-project";
 export const WITHOUT_INTEGRATION = "methodology-2.0.0-project";
+/** The methodology 2.1.0 project captured with the unchanged Toolkit before the 2.2.0 freeze (Story v2/006, slice 5, plan section 4.3 step 1). */
+export const WITH_INTEGRATION_2_1_0 = "methodology-2.1.0-claude-code-project";
 
 /** The resource-set identity of methodology 2.0.0, recorded in the ledger and pinned here (plan E-6, section 4.8). */
 export const IDENTITY_2_0_0 = "95b0d7290ce41cc82877d054d3af2f9347ef968d2ab58751ea67c25b3f1e2d46";
+
+/** The resource-set identity of methodology 2.1.0, recorded in the ledger and pinned here (Story v2/006, slice 5). */
+export const IDENTITY_2_1_0 = "6b9aa108941feb3f51e38a75a76db63262362f8d53e2875e6a5e9077a99d3598";
+
+const PINNED_IDENTITIES: Readonly<Record<string, string>> = { "2.0.0": IDENTITY_2_0_0, "2.1.0": IDENTITY_2_1_0 };
 
 export interface HistoricalFile {
   /** The path the file has in the project (`/`-separated). */
@@ -107,6 +114,8 @@ export function ledgerIdentity(version: string): string | undefined {
 }
 
 export interface Expectation {
+  /** The methodology version the manifest must record; `2.0.0` when absent (the earlier captures). */
+  readonly methodologyVersion?: "2.0.0" | "2.1.0";
   /** The integration ids the manifest must record, in order. */
   readonly integrations: readonly string[];
   /** The exact content the project's pointer file must have (when it has an integration). */
@@ -131,7 +140,9 @@ export function authenticate(project: HistoricalProject, expectation: Expectatio
     return ["the manifest is not JSON"];
   }
   if (manifest.formatVersion !== 1) problems.push(`format version ${String(manifest.formatVersion)}`);
-  if (manifest.methodologyVersion !== "2.0.0") problems.push(`methodology version ${String(manifest.methodologyVersion)}`);
+  const version = expectation.methodologyVersion ?? "2.0.0";
+  const pinned = PINNED_IDENTITIES[version] ?? "";
+  if (manifest.methodologyVersion !== version) problems.push(`methodology version ${String(manifest.methodologyVersion)}`);
   if (manifest.toolkitVersion !== "0.0.0") problems.push(`toolkit version ${String(manifest.toolkitVersion)}`);
   const ids = manifest.integrations.map((integration) => integration.id);
   if (JSON.stringify(ids) !== JSON.stringify(expectation.integrations)) problems.push(`integrations ${JSON.stringify(ids)}`);
@@ -151,8 +162,8 @@ export function authenticate(project: HistoricalProject, expectation: Expectatio
   if (expectation.integrations.length > 0) {
     const methodology = [...manifest.resources, ...manifest.integrations.flatMap((integration) => integration.resources.filter((resource) => resource.kind === "skill"))];
     const identity = identityOf(methodology);
-    if (identity !== IDENTITY_2_0_0) problems.push(`resource-set identity ${identity}`);
-    if (ledgerIdentity("2.0.0") !== IDENTITY_2_0_0) problems.push("the ledger no longer records the pinned 2.0.0 identity");
+    if (identity !== pinned) problems.push(`resource-set identity ${identity}`);
+    if (ledgerIdentity(version) !== pinned) problems.push(`the ledger no longer records the pinned ${version} identity`);
     const pointer = byPath.get("CLAUDE.md");
     if (pointer === undefined || pointer.toString("latin1") !== expectation.pointer) problems.push("the pointer file is not the expected previous pointer");
   } else if (manifest.resources.length !== 4) {

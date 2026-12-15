@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import type { RequiredDisclosure } from "../src/contract.js";
-import { checkConsistency, loadEvidence } from "../src/evidence.js";
+import { BY_HAND_ITEMS, checkConsistency, loadEvidence } from "../src/evidence.js";
 import type { EvidenceSet, GateRecord, RunRecord } from "../src/evidence.js";
 import { sha256OfBytes } from "../src/inventory.js";
 import { recordBrowserCheck, recordNotRun } from "../src/records.js";
@@ -44,7 +44,9 @@ const loopbackIsolation: Claim = { type: "isolation", fields: { evidence: "E4", 
 const nodeRun = (digest = D): RunRecord => ({ kind: "node", artifactSha256: digest, ...MAC, osVersion: "27.2.1", node: "24.22.2", npm: "11.19.1", result: "passed" });
 const studioRun = (extra: Partial<RunRecord> = {}): RunRecord => ({ kind: "studio", artifactSha256: D, ...MAC, osVersion: "27.2.1", node: "24.22.2", npm: "11.19.1", result: "passed", isolation: { evidence: "E4", positiveControl: true, observation: "block" }, ...extra });
 const notRun = (kind: "node" | "linux", reason = "the complete matrix is deferred to the integration Story", digest = D, node = kind === "node" ? "20.19.0" : "none"): RunRecord => ({ kind, artifactSha256: digest, os: "none", osVersion: "none", arch: "none", node, npm: "none", result: "not-run", reason });
-const browserRun = (extra: Partial<RunRecord> = {}): RunRecord => ({ kind: "browser", artifactSha256: D, os: "macOS", osVersion: "27.2.1", arch: "arm64", node: "none", npm: "none", result: "passed", browser: "Safari", browserVersion: "26.2", ...extra });
+/** The by-hand record form of Story v2/012 (slice 10): every by-hand item recorded; this setup is the record of a check in which every item passed. */
+const ALL_PASSED = Object.fromEntries(BY_HAND_ITEMS.map((item) => [item, "passed"]));
+const browserRun = (extra: Partial<RunRecord> = {}): RunRecord => ({ kind: "browser", artifactSha256: D, os: "macOS", osVersion: "27.2.1", arch: "arm64", node: "none", npm: "none", result: "passed", browser: "Safari", browserVersion: "26.2", items: ALL_PASSED, ...extra });
 const gate = (sequence: number, name: string): GateRecord => ({ sequence, gate: name, argv: ["npm", "run", name], exitStatus: 0, signal: null, observed: true, passed: true, startedAt: "t", endedAt: "t", stdoutFile: "x", stderrFile: "y" });
 const RECORDS = [gate(1, "statement-fingerprint"), gate(2, "build"), gate(3, "pack"), gate(4, "lint"), gate(5, "typecheck"), gate(6, "npm-test"), gate(7, "safeguard")];
 
@@ -57,7 +59,7 @@ const GOOD = statementOf(verified, studio, notRerunNode, notRerunNode22, notReru
 
 describe("the new claim forms have one wording each", () => {
   it("words the Studio verification, the runs that were not repeated, and the by-hand browser check", () => {
-    expect(canonicalSentence(studio, disclosures)).toBe("Studio: verified on macOS 27.2.1 (arm64) with Node.js 24.22.2, started from the installed package; the checks of Studio's page, channel, observation and documents ran with every non-loopback connection blocked, and its terminal checks ran without that block.");
+    expect(canonicalSentence(studio, disclosures)).toBe("Studio: verified on macOS 27.2.1 (arm64) with Node.js 24.22.2, started from the installed package; the checks of Studio's page, channel, observation, documents, refusals, records, search and Working Tree ran with every non-loopback connection blocked, and its terminal, command, archive and continuous-session checks ran without that block.");
     expect(canonicalSentence(notRerunNode, disclosures)).toBe("Not re-run for this candidate: the macOS run under Node.js 20.19.0 (the complete matrix is deferred to the integration Story).");
     expect(canonicalSentence(notRerunLinux, disclosures)).toBe("Not re-run for this candidate: the Linux run (the complete matrix is deferred to the integration Story).");
     expect(canonicalSentence({ type: "not-rerun", fields: { target: "windows", reason: "x" } }, disclosures)).toBe("Not re-run for this candidate: ? (x).");
@@ -157,8 +159,19 @@ describe("the by-hand browser claim needs a by-hand record bound to the same SHA
     ["another version", [browserRun({ browserVersion: "25.0" })]],
     ["another OS version", [browserRun({ osVersion: "26.0" })]],
     ["a record of another artifact", [browserRun({ artifactSha256: OTHER })]],
+    // Story v2/012, slice 10 (VC-06): a record whose items are not all `passed`, or that has none, supports no browser claim.
+    ["a passed record with an item that failed", [browserRun({ items: { ...ALL_PASSED, "BH-10": "failed" } })]],
+    ["a passed record with an item not checked", [browserRun({ items: { ...ALL_PASSED, "BH-05": "not-checked" } })]],
+    ["a passed record with an item missing", [browserRun({ items: Object.fromEntries(Object.entries(ALL_PASSED).filter(([item]) => item !== "BH-03")) })]],
+    ["a passed record that has no items at all (the form before the checklist)", [Object.fromEntries(Object.entries(browserRun()).filter(([key]) => key !== "items")) as unknown as RunRecord]],
   ])("is not supported by %s", (_label, extra) => {
     expect(codes(check(statement, { runs: runs(extra) }))).toEqual(["unsupported-claim"]);
+  });
+
+  it("says which item is not passed when the record of the named browser has a failed or missing item", () => {
+    const findings = check(statement, { runs: runs([browserRun({ items: { ...ALL_PASSED, "BH-10": "failed", "BH-05": "not-checked" } })]) });
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.message).toContain("has a failed or missing item record (BH-05, BH-10)");
   });
 });
 
@@ -185,7 +198,7 @@ describe("the records written by the tool", () => {
     recordNotRun({ evidenceDirectory: directory, artifactSha256: D, kind: "node", node: "20.19.0", reason: "the complete matrix is deferred to the integration Story" });
     recordNotRun({ evidenceDirectory: directory, artifactSha256: D, kind: "node", node: "22.12.0", reason: "the complete matrix is deferred to the integration Story" });
     recordNotRun({ evidenceDirectory: directory, artifactSha256: D, kind: "linux", reason: "the complete matrix is deferred to the integration Story" });
-    recordBrowserCheck({ evidenceDirectory: directory, artifactSha256: D, browser: "Safari", browserVersion: "26.2", osVersion: "27.2.1", arch: "arm64", result: "passed" });
+    recordBrowserCheck({ evidenceDirectory: directory, artifactSha256: D, browser: "Safari", browserVersion: "26.2", osVersion: "27.2.1", arch: "arm64", result: "passed", items: ALL_PASSED });
     const stored = JSON.parse(readFileSync(path.join(directory, "runs", "node-20.19.0-not-run.json"), "utf8")) as RunRecord;
     expect(stored).toMatchObject({ kind: "node", node: "20.19.0", artifactSha256: D, result: "not-run", reason: "the complete matrix is deferred to the integration Story" });
     writeStudio(directory);

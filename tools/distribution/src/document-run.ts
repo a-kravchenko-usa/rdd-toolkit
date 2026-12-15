@@ -15,17 +15,17 @@ import type { Wire } from "./terminal-run.js";
 // make no claim about what a browser shows; the page's rendering is not driven here.
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
-const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
+export const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
 
-const FRAME = { content: 2, conflict: 3, save: 16 } as const;
+export const FRAME = { content: 2, conflict: 3, save: 16 } as const;
 
-interface Frame {
+export interface Frame {
   readonly kind: number;
   readonly header: Record<string, unknown>;
   readonly body: Buffer;
 }
 
-function decode(data: Buffer): Frame | undefined {
+export function decode(data: Buffer): Frame | undefined {
   if (data.length < 5 || data[0] === 1) return undefined;
   const length = data.readUInt32BE(1);
   if (5 + length > data.length) return undefined;
@@ -36,7 +36,7 @@ function decode(data: Buffer): Frame | undefined {
   }
 }
 
-function saveFrame(id: number, file: string, base: string, text: string): Buffer {
+export function saveFrame(id: number, file: string, base: string, text: string): Buffer {
   const header = Buffer.from(JSON.stringify({ id, path: file, base }), "utf8");
   const prefix = Buffer.alloc(5);
   prefix[0] = FRAME.save;
@@ -45,7 +45,7 @@ function saveFrame(id: number, file: string, base: string, text: string): Buffer
 }
 
 /** Every file beneath `root` with the SHA-256 of its bytes (a directory is "d"); symbolic links are recorded as such and never followed. */
-function digests(root: string): Map<string, string> {
+export function digests(root: string): Map<string, string> {
   const found = new Map<string, string>();
   const walk = (directory: string): void => {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
@@ -62,14 +62,14 @@ function digests(root: string): Map<string, string> {
   return found;
 }
 
-interface Session {
+export interface Session {
   readonly wire: Wire;
   readonly cookie: string;
   readonly capability: string;
   readonly port: number;
 }
 
-interface Launched {
+export interface Launched {
   readonly child: ReturnType<typeof spawn>;
   readonly output: () => string;
   readonly errors: () => string;
@@ -79,10 +79,10 @@ interface Launched {
   readonly ticket: string;
 }
 
-async function launch(input: StudioChecksInput, env: NodeJS.ProcessEnv, profile: string | undefined): Promise<Launched> {
+export async function launch(input: StudioChecksInput, env: NodeJS.ProcessEnv, profile: string | undefined): Promise<Launched> {
   const node = input.node ?? process.execPath;
   const argv = [input.script, "--cwd", input.project, "studio", "--no-open"];
-  const [command, args] = profile !== undefined ? ["sandbox-exec", ["-p", profile, node, ...argv]] : [node, argv];
+  const [command, args] = profile !== undefined ? ["/usr/bin/sandbox-exec", ["-p", profile, node, ...argv]] : [node, argv];
   const child = spawn(command, args, { cwd: input.unrelatedDirectory, env, stdio: ["ignore", "pipe", "pipe"] });
   let stdout = "";
   let stderr = "";
@@ -108,10 +108,10 @@ async function launch(input: StudioChecksInput, env: NodeJS.ProcessEnv, profile:
   return { child, output: () => stdout, errors: () => stderr, done, port, cookie, ticket };
 }
 
-const headersOf = (port: number, cookie: string): string[] => [`Origin: http://127.0.0.1:${String(port)}`, `Cookie: ${cookie}`];
+export const headersOf = (port: number, cookie: string): string[] => [`Origin: http://127.0.0.1:${String(port)}`, `Cookie: ${cookie}`];
 
 /** Opens the channel as a page would, redeems the single-use ticket and returns the capability. */
-async function claim(started: Launched): Promise<Session> {
+export async function claim(started: Launched): Promise<Session> {
   const wire = await openWire(started.port, headersOf(started.port, started.cookie));
   if (wire.status !== 101) throw new Error(`the channel was refused: ${String(wire.status)}`);
   wire.send({ type: "claim", ticket: started.ticket });
@@ -122,7 +122,7 @@ async function claim(started: Launched): Promise<Session> {
 }
 
 /** What came back for request `id`: a text reply of the given type, or a binary frame carrying that id. */
-async function answer(wire: Wire, id: number, ms = 10_000): Promise<{ reply?: Record<string, unknown>; frame?: Frame }> {
+export async function answer(wire: Wire, id: number, ms = 10_000): Promise<{ reply?: Record<string, unknown>; frame?: Frame }> {
   const find = (): { reply?: Record<string, unknown>; frame?: Frame } | undefined => {
     const reply = wire.texts.find((message) => message["id"] === id && typeof message["type"] === "string" && /^(?:doc|settings)-/.test(message["type"] as string));
     if (reply !== undefined) return { reply };

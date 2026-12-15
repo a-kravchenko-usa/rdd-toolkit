@@ -188,6 +188,12 @@ describe("input (FR-005, AC-006)", () => {
     await waitUntil(async () => (await term.session.idle()) === "idle", 5_000, "Ctrl-D to end cat");
     term.type("sleep 30\n");
     await waitUntil(async () => (await term.session.idle()) === "busy", 5_000, "sleep to run again");
+    // Story v2/012 slice 2 (P-A): "busy" only says that a program exists on the terminal. The terminal sends Ctrl-Z to its foreground process group, so the key is
+    // typed once a process other than the shell is in that group (`+` in the state `ps` lists); before that the stop signal goes to the shell, which ignores it.
+    await waitUntil(async () => {
+      const foreground = await term.session.listProcesses();
+      return foreground.kind === "listed" && foreground.entries.some((entry) => entry.pid !== term.session.pid && entry.stat.includes("+"));
+    }, 5_000, "the job to hold the terminal");
     term.type("\x1a");
     await term.waitFor(/suspended/);
     const listing = await term.session.listProcesses();

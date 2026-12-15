@@ -103,10 +103,11 @@ describe("methodology-version isolation (FR-020, AC-020)", () => {
     expect(await lastRecords(client)).toEqual({ type: "records", status: "unsupported" });
   });
 
-  it("reads `unsupported` for the project as initialized (the bundled version)", async () => {
+  it("reads the records of the project as initialized: the bundled version 2.2.0 has a contract set, and it is not a development version", async () => {
     const root = await initializedProject();
     writeVersion(root, 1);
-    expect(await lastRecords(await page(await start(root)))).toEqual({ type: "records", status: "unsupported" });
+    const message = await lastRecords(await page(await start(root, "2.2.0")));
+    expect(message).toMatchObject({ type: "records", status: "read", development: false });
   });
 
   it("turns to `unsupported` at the next period when the manifest disappears while Studio runs", async () => {

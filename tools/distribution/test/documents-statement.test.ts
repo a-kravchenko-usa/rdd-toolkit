@@ -55,7 +55,8 @@ describe("the studio-documents disclosure", () => {
     const construction = part("By construction, tested on what the renderer produces", "Not guaranteed:");
     for (const item of ["but not in a real browser", "no browser was used to verify that a browser enforces it", "cannot see an address assembled while the page runs", "concerns only strings that name no host"]) expect(construction, item).toContain(item);
     expect(text).toContain("Not verified: the editor and the rendering were not driven in any browser");
-    expect(text).toContain("Issue Q-007, Release Blocker RB-002");
+    expect(text).toContain("(Issue Q-007)");
+    expect(text).not.toContain("RB-002");
   });
 
   it("states that the limit raise needs the capability and fails closed, and that nothing is read by name-list protection beyond names", () => {

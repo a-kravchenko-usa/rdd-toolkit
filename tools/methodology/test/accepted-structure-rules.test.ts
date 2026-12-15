@@ -15,6 +15,9 @@ const ACCEPTED: Readonly<Record<string, string>> = {
   // hidden lock need no rule), approved with the plan of Story 009 on 2026-12-07 (the identity differs
   // from 2.0.0 only because it includes the methodology version).
   "2.1.0": "b75e0199b194baf636b9488385baff255fb8e78a0c85ecc721f37b1a13536b95",
+  // Methodology 2.2.0: the same Knowledge layout as 2.1.0 (the record contracts add no structural rule), frozen by
+  // Story v2/006 slice 5; the identity was approved by the Product Owner at gate 5.3 on 2026-12-14.
+  "2.2.0": "6260c50bf3b5079b5420f132491b55987a13f9788251ecd06bfcd838e9311eb1",
 };
 
 describe("the accepted structural rule sets (permanent anchor, development-time only)", () => {

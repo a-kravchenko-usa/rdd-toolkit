@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { listMethodologyResources, readMethodologyResource } from "@rdd-toolkit/core";
 import { BEGIN, END, formatBlock, readProcedure } from "./record-format-docs.js";
+import { searchRuleProblems } from "./migration-skill-checks.js";
 
 /**
  * Story 009, plan section 4.5.10 item 8 and risk T-4: the preparation record's format appears in two
@@ -127,3 +128,87 @@ if (explicitRoot !== undefined && explicitRoot !== "") {
     });
   });
 }
+
+/**
+ * Correction package 3 (N-1, N-2, N-4 with finding F-6), checks DC-1 and DC-3 to DC-5. The procedure
+ * is read from the repository; §7.6's protected-file list is read from the distributed copy and,
+ * when the caller names it, from the development copy.
+ */
+describe("correction package 3: the first state of a late relocation row (N-1, DC-1)", () => {
+  const procedure = readProcedure();
+  it("the format block writes a late row in state approved and sets it planned only immediately before its own move", () => {
+    const block = formatBlock(procedure) ?? "";
+    expect(block).toMatch(/new row with a new ID, written after the Product Owner's renewed approval of it by name and before it moves\. That row is written in state `approved`, as every row of the approved set is, and it is set `planned` only later, immediately before its own move; a late row never starts in `planned` or any later state\./);
+  });
+  it("the procedure's working paragraph says the same", () => {
+    expect(procedure).toMatch(/An item added after the rows exist is written first as a new row in state `approved`, and is set `planned` only immediately before its own move\./);
+  });
+});
+
+describe("correction package 3: the Product Owner authorizes rdd update --confirm (N-2, DC-3)", () => {
+  const procedure = readProcedure();
+  const row = procedure.split("\n").find((line) => line.startsWith("| A valid Toolkit manifest that records the `claude-code` integration, methodology earlier than the bundled one |")) ?? "";
+  it("previews, presents and confirms only after explicit authorization in the session, and stops without it", () => {
+    expect(row).toMatch(/Run `rdd update` without `--confirm` \(a preview that changes nothing\) and present its report to the Product Owner\./);
+    expect(row).toMatch(/Run `rdd update --confirm <plan identifier>`, with the identifier exactly as printed, only after the Product Owner explicitly authorizes it in this session; without that authorization, stop\./);
+    expect(row).toMatch(/The migration Skill arrives with the update\./);
+  });
+  it("no longer tells the agent to confirm the update on its own", () => {
+    expect(procedure).not.toMatch(/preview, then `--confirm <plan identifier>` as printed/);
+  });
+});
+
+describe("correction package 3: protected-file search safeguards (N-4, F-6, DC-4)", () => {
+  const procedure = readProcedure();
+  const procedureNeeds: Array<[string, RegExp]> = [
+    ["protected files throughout the procedure", /\*\*Protected files, throughout this procedure\.\*\* A file that may hold a secret is protected/],
+    ["unsure means protected, and ask", /when unsure whether a file is one, treat it as protected and ask/],
+    ["never opened, printed, loaded or searched, in any step", /Never open it, print it, load it into the conversation or search it by content, in the survey or in any later step\./],
+    ["every content search follows the rule, the reference check included", /\*\*Content searches\.\*\* Every search of file contents, including the reference check of section 4, excludes every protected file/],
+    ["the reference check points to section 1", /the reference check \(what builds, tooling or other agents read it, found only with content searches that follow section 1\)/],
+    ["filtering afterwards has already read the files", /Filtering protected files out of the results afterwards is not an exclusion: the search has already read them\./],
+  ];
+  const procedureProblems = (text: string): string[] => [
+    ...procedureNeeds.filter(([, pattern]) => !pattern.test(text)).map(([what]) => what),
+    ...searchRuleProblems(text),
+  ];
+
+  it("the procedure states every statement of the rule", () => {
+    expect(procedureProblems(procedure)).toEqual([]);
+  });
+  it("the check names exactly the statement that is removed", () => {
+    const withoutDirectoryRule = procedure.replace(" naming a directory does not make a recursive search safe.", "");
+    expect(withoutDirectoryRule).not.toBe(procedure);
+    expect(procedureProblems(withoutDirectoryRule)).toEqual(["naming a directory does not make a recursive search safe"]);
+    const withoutPointer = procedure.replace(", found only with content searches that follow section 1)", ")");
+    expect(withoutPointer).not.toBe(procedure);
+    expect(procedureProblems(withoutPointer)).toEqual(["the reference check points to section 1"]);
+    expect(procedureProblems("")).toHaveLength(procedureNeeds.length + 6);
+  });
+});
+
+describe("correction package 3: the procedure protects every file §7.6 protects (N-4, DC-5)", () => {
+  /** The backticked patterns of §7.6 item 2's list of known secret-bearing files. */
+  function methodologyPatterns(text: string): string[] {
+    const list = /Known secret-bearing files \(listed by the Charter or matching ([^)]*)\)/.exec(text)?.[1] ?? "";
+    return [...list.matchAll(/`([^`]+)`/g)].map((match) => match[1] ?? "");
+  }
+  function procedurePatterns(text: string): string[] {
+    const paragraph = /\*\*Protected files, throughout this procedure\.\*\*[^\n]*/.exec(text)?.[0] ?? "";
+    return [...paragraph.matchAll(/`([^`]+)`/g)].map((match) => match[1] ?? "");
+  }
+  const inProcedure = procedurePatterns(readProcedure());
+
+  it("covers every pattern of the distributed methodology's list", async () => {
+    const patterns = methodologyPatterns((await distributedMethodology()) ?? "");
+    expect(patterns.length).toBeGreaterThanOrEqual(12);
+    expect(patterns.filter((pattern) => !inProcedure.includes(pattern))).toEqual([]);
+  });
+  if (explicitRoot !== undefined && explicitRoot !== "") {
+    it("covers every pattern of the development copy's list (explicit root named by the caller)", () => {
+      const patterns = methodologyPatterns(readFileSync(path.join(explicitRoot, METHODOLOGY), "utf8"));
+      expect(patterns.length).toBeGreaterThanOrEqual(12);
+      expect(patterns.filter((pattern) => !inProcedure.includes(pattern))).toEqual([]);
+    });
+  }
+});

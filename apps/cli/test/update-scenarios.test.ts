@@ -1,8 +1,11 @@
 import { chmodSync, existsSync, linkSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { listMethodologyResources, readMethodologyResource, readProjectManifest } from "@rdd-toolkit/core";
 import { CLOSING_STATEMENT, REPLACEMENT_CONSEQUENCES } from "../src/commands/update-output.js";
-import { tempDir, write } from "./init-helpers.js";
+import { WITH_INTEGRATION_2_1_0, authenticate, loadHistoricalProject, materializeHistoricalProject } from "./historical-fixture.js";
+import { snapshot, tempDir, write } from "./init-helpers.js";
+import { emptyRegistry, storyHubDocument, versionHubDocument } from "./records-fixtures.js";
 import { binPath, cleanEnv, exec, finish, fsTracePath, startPausedUpdate } from "./process-helpers.js";
 import type { Finished } from "./process-helpers.js";
 import { earlierClaudeProject, managedState, projectFiles, rddEntries, readBytes, readText, referenceState, stableSnapshot, temporaryNames, writeEarlierProject } from "./update-helpers.js";
@@ -81,7 +84,7 @@ describe("SC-001: an earlier project is previewed, updated and validated (AC-001
     const identifier = identifierIn(first.stdout);
     expect(identifier).toMatch(/^[0-9a-f]{64}$/);
     const lines = first.stdout.split("\n");
-    expect(lines.slice(0, 2)).toEqual([`Project root: ${root}`, "Methodology: project 1.0.0, bundled 2.1.0"]);
+    expect(lines.slice(0, 2)).toEqual([`Project root: ${root}`, "Methodology: project 1.0.0, bundled 2.2.0"]);
     const row = (target: string): string => lines.find((line) => line.startsWith(`  ${target} `)) ?? "";
     expect(row(firstGoverning.path)).toMatch(/ replace +unmodified since it was recorded; the bundled file differs; permission bits 0600 are kept$/);
     expect(row(secondGoverning.path)).toMatch(/ replace +unmodified since it was recorded; the bundled file differs; permission bits 0\d{3} are kept; it has other hard links, which keep the old content$/);
@@ -104,7 +107,7 @@ describe("SC-001: an earlier project is previewed, updated and validated (AC-001
     expect(second.code).toBe(0);
     expect(second.stderr).toBe("");
     expect(second.stdout).toContain("Changed:\n");
-    expect(second.stdout).toMatch(/^Updated: methodology 1\.0\.0 to 2\.1\.0: \d+ replaced, \d+ created, 1 current, 0 kept, \d+ not managed\.$/m);
+    expect(second.stdout).toMatch(/^Updated: methodology 1\.0\.0 to 2\.2\.0: \d+ replaced, \d+ created, 1 current, 0 kept, \d+ not managed\.$/m);
     for (const file of [firstGoverning, secondGoverning, secondTemplate, pointer, firstSkill, secondSkill]) {
       if (file === secondTemplate || file === pointer) continue;
       expect(readBytes(root, file.path).equals(Buffer.from(file.bundled)), file.path).toBe(true);
@@ -118,7 +121,7 @@ describe("SC-001: an earlier project is previewed, updated and validated (AC-001
     expect(readText(root, ".git/sentinel")).toBe("sentinel\n");
     for (const sentinel of ["knowledge/fundamental/sentinel.md", "knowledge/ongoing/v1/v1.md", "knowledge/ongoing/v0/v0.md"]) expect(readText(root, sentinel)).toBe("sentinel\n");
     const written = JSON.parse(readText(root, ".rdd/manifest.json")) as { methodologyVersion: string; integrations: Array<{ resources: Array<{ path: string }> }>; resources: Array<{ path: string }> };
-    expect(written.methodologyVersion).toBe("2.1.0");
+    expect(written.methodologyVersion).toBe("2.2.0");
     const recorded = [...written.resources, ...written.integrations.flatMap((integration) => integration.resources)].map((record) => record.path);
     expect(recorded).not.toContain(firstTemplate.path);
     for (const file of retired) expect(recorded).not.toContain(file);
@@ -131,7 +134,7 @@ describe("SC-001: an earlier project is previewed, updated and validated (AC-001
     // Step 4: up to date, twice.
     for (const args of [["update"], ["update", "--confirm", identifier]]) {
       const again = await rdd(args, root);
-      expect(again).toEqual({ code: 0, signal: null, stdout: `Project root: ${root}\nAlready up to date with methodology 2.1.0. Nothing was changed.\n`, stderr: "" });
+      expect(again).toEqual({ code: 0, signal: null, stdout: `Project root: ${root}\nAlready up to date with methodology 2.2.0. Nothing was changed.\n`, stderr: "" });
     }
   });
 });
@@ -198,13 +201,13 @@ describe("SC-005: refusals, opt-in and invalid input change nothing", () => {
     const invalid = tempDir("rdd-cli-sc5-invalid-");
     write(invalid, ".rdd/manifest.json", "{ not json");
     const equal = tempDir("rdd-cli-sc5-equal-");
-    await writeEarlierProject(equal, { version: "2.1.0" });
+    await writeEarlierProject(equal, { version: "2.2.0" });
     const later = tempDir("rdd-cli-sc5-later-");
     await writeEarlierProject(later, { version: "3.0.0" });
     const unregisteredEarlier = tempDir("rdd-cli-sc5-unreg-earlier-");
     await writeEarlierProject(unregisteredEarlier, { version: "1.0.0" });
     const unregisteredEqual = tempDir("rdd-cli-sc5-unreg-equal-");
-    await writeEarlierProject(unregisteredEqual, { version: "2.1.0" });
+    await writeEarlierProject(unregisteredEqual, { version: "2.2.0" });
     const unregisteredLater = tempDir("rdd-cli-sc5-unreg-later-");
     await writeEarlierProject(unregisteredLater, { version: "3.0.0" });
     for (const directory of [unregisteredEarlier, unregisteredEqual, unregisteredLater]) addIntegration(directory, "other-agent");
@@ -214,11 +217,11 @@ describe("SC-005: refusals, opt-in and invalid input change nothing", () => {
       ["empty", empty, 1, "", notInitialized],
       ["no .rdd", noRdd, 1, "", notInitialized],
       ["invalid manifest", invalid, 1, "", ""],
-      ["equal", equal, 0, `Project root: ${equal}\nAlready up to date with methodology 2.1.0. Nothing was changed.\n`, ""],
-      ["later", later, 1, "", "rdd: error: the project records methodology 3.0.0, which is later than the bundled methodology 2.1.0; an update never downgrades. Nothing was changed.\n"],
+      ["equal", equal, 0, `Project root: ${equal}\nAlready up to date with methodology 2.2.0. Nothing was changed.\n`, ""],
+      ["later", later, 1, "", "rdd: error: the project records methodology 3.0.0, which is later than the bundled methodology 2.2.0; an update never downgrades. Nothing was changed.\n"],
       ["unregistered, earlier", unregisteredEarlier, 1, "", 'rdd: error: the project records the integration "other-agent", and this Toolkit has no adapter for it, so the update cannot proceed. Nothing was changed.\n'],
-      ["unregistered, equal", unregisteredEqual, 0, `Project root: ${unregisteredEqual}\nAlready up to date with methodology 2.1.0. Nothing was changed.\n`, ""],
-      ["unregistered, later", unregisteredLater, 1, "", "rdd: error: the project records methodology 3.0.0, which is later than the bundled methodology 2.1.0; an update never downgrades. Nothing was changed.\n"],
+      ["unregistered, equal", unregisteredEqual, 0, `Project root: ${unregisteredEqual}\nAlready up to date with methodology 2.2.0. Nothing was changed.\n`, ""],
+      ["unregistered, later", unregisteredLater, 1, "", "rdd: error: the project records methodology 3.0.0, which is later than the bundled methodology 2.2.0; an update never downgrades. Nothing was changed.\n"],
     ];
     for (const [label, directory, code, stdout, stderr] of cases) {
       const before = stableSnapshot(directory);
@@ -415,6 +418,62 @@ describe("SC-004: concurrent confirmed updates, and init and adopt during an upd
 
     // Step 4: the same confirmation now finds an updated project.
     const again = await rdd(["update", "--confirm", project.identifier], project.root);
-    expect(again).toEqual({ code: 0, signal: null, stdout: `Project root: ${project.root}\nAlready up to date with methodology 2.1.0. Nothing was changed.\n`, stderr: "" });
+    expect(again).toEqual({ code: 0, signal: null, stdout: `Project root: ${project.root}\nAlready up to date with methodology 2.2.0. Nothing was changed.\n`, stderr: "" });
+  });
+});
+
+describe("SC-006 (Story v2/006, slice 5, VC-12, FR-028, AC-028): the captured 2.1.0 project is brought to 2.2.0 by the existing report and confirmation", () => {
+  const CANONICAL = "@AGENTS.md\n@DEVELOPMENT_METHODOLOGY.md\n@PRODUCT_METHODOLOGY.md\n@TEST_METHODOLOGY.md\n";
+
+  it("adds no command and no option, previews without writing, updates only managed files, leaves every Knowledge document as it was and is then up to date", async () => {
+    const project = loadHistoricalProject(WITH_INTEGRATION_2_1_0);
+    expect(authenticate(project, { methodologyVersion: "2.1.0", integrations: ["claude-code"], pointer: CANONICAL })).toEqual([]);
+    const root = tempDir("rdd-cli-sc6-");
+    materializeHistoricalProject(project, root);
+    // Knowledge documents of every kind the update must leave alone (it reads none of them).
+    write(root, "knowledge/fundamental/product.md", "# Product\n\nA fact.\n");
+    write(root, "knowledge/ongoing/v1/v1.md", versionHubDocument("v1"));
+    write(root, "knowledge/ongoing/v1/ISSUES.md", emptyRegistry());
+    write(root, "knowledge/ongoing/v1/RELEASE-BLOCKERS.md", emptyRegistry());
+    write(root, "knowledge/ongoing/v1/stories/001-a/001-a.md", storyHubDocument("001-a"));
+    const knowledgeBefore = snapshot(at(root, "knowledge"));
+
+    // No new command, and no new option of `update` (the help is the existing one).
+    const help = await rdd(["--help"]);
+    const commands = help.stdout.slice(help.stdout.indexOf("Commands:\n") + "Commands:\n".length, help.stdout.indexOf("\nRun \"rdd <command> --help\"")).split("\n").map((line) => line.trim().split(/\s+/)[0] ?? "").filter((name) => name !== "");
+    expect(commands).toEqual(["adopt", "agent", "agents", "init", "studio", "update", "validate"]);
+    const updateHelp = await rdd(["update", "--help"]);
+    const options = updateHelp.stdout.slice(updateHelp.stdout.indexOf("\nOptions:\n") + "\nOptions:\n".length, updateHelp.stdout.indexOf("\nGlobal options:"));
+    expect(options.trim().split("\n").map((line) => line.trim().split(/\s+/)[0])).toEqual(["--confirm"]);
+
+    const before = stableSnapshot(root);
+    const preview = await rdd(["--cwd", root, "update"]);
+    expect(preview.code, preview.stderr).toBe(0);
+    expect(stableSnapshot(root)).toEqual(before);
+    expect(preview.stdout.split("\n").slice(0, 2)).toEqual([`Project root: ${root}`, "Methodology: project 2.1.0, bundled 2.2.0"]);
+    expect(preview.stdout).toContain("Counts: 13 replace, 0 create, 5 current, 0 keep, 0 leave, 0 retire, 0 conflict, 0 directories to create\n");
+    expect(preview.stdout).toMatch(/\n {2}DEVELOPMENT_METHODOLOGY\.md +governing +replace /);
+    expect(preview.stdout).toMatch(/\n {2}\.claude\/skills\/rdd-migrate\/SKILL\.md +skill \(claude-code\) +replace /);
+    expect(preview.stdout).toMatch(/\n {2}TEST_METHODOLOGY\.md +governing +current /);
+
+    const identifier = identifierIn(preview.stdout);
+    expect(identifier).toMatch(/^[0-9a-f]{64}$/);
+    const applied = await rdd(["--cwd", root, "update", "--confirm", identifier]);
+    expect(applied.code, applied.stderr).toBe(0);
+    expect(applied.stdout).toMatch(/^Updated: methodology 2\.1\.0 to 2\.2\.0: 13 replaced, 0 created, 5 current, 0 kept, 0 not managed\.$/m);
+
+    const manifest = await readProjectManifest(root);
+    if (manifest.status !== "valid") throw new Error("expected a valid manifest");
+    expect(manifest.manifest.methodologyVersion).toBe("2.2.0");
+    for (const resource of await listMethodologyResources()) expect(readFileSync(at(root, resource.path)).equals(Buffer.from(await readMethodologyResource(resource.path))), resource.path).toBe(true);
+    expect(readFileSync(at(root, "CLAUDE.md"), "utf8")).toBe(CANONICAL);
+    // The Knowledge documents, by type, size and digest, are exactly as they were.
+    expect(snapshot(at(root, "knowledge"))).toEqual(knowledgeBefore);
+    expect(rddNames(root)).toEqual(["manifest.json"]);
+    expect(temporaryNames(root)).toEqual([]);
+
+    const again = await rdd(["--cwd", root, "update"]);
+    expect(again).toEqual({ code: 0, signal: null, stdout: `Project root: ${root}\nAlready up to date with methodology 2.2.0. Nothing was changed.\n`, stderr: "" });
+    expect((await rdd(["--cwd", root, "validate"])).code).toBe(0);
   });
 });

@@ -13,6 +13,8 @@ export interface PaperComposerProps {
   draft: Draft;
   commands: Commands | undefined;
   connected: boolean;
+  /** Lines that stand at the head of the letter, above the text. */
+  notice?: readonly string[] | undefined;
   doc: DocumentStyle;
   stage: Stage;
   field: RefObject<HTMLTextAreaElement | null>;
@@ -38,6 +40,16 @@ export function PaperComposer(props: PaperComposerProps) {
   useEffect(() => {
     if (field.current !== null) startWriting(field.current);
   }, [field]);
+  // Placed once more when the sheet has landed, in case the browser did not keep or draw the caret while the sheet was folded and flying. Not once
+  // something was typed, and not if the focus has gone elsewhere since. Leaving the field first makes the browser draw the caret again where it now is.
+  const resting = stage.flight.phase === "open";
+  useEffect(() => {
+    const element = field.current;
+    const active = globalThis.document.activeElement;
+    if (!resting || element === null || draft.revision !== 0 || (active !== null && active !== globalThis.document.body && active !== element)) return;
+    element.blur();
+    startWriting(element);
+  }, [resting, field]);
   // Send and Cancel go disabled while sending, and a disabled control drops the focus: the sheet takes it, and the text has it again when
   // the sheet is back. The focus is never taken from anywhere else.
   const before = useRef(draft.phase);
@@ -85,6 +97,7 @@ export function PaperComposer(props: PaperComposerProps) {
           <div><span>Re</span> <h2>/{draft.command}</h2></div>
           {draft.target.path === null ? null : <div className="paper-target"><span>At</span> {draft.target.path}</div>}
         </header>
+        {props.notice === undefined ? null : <div className="paper-notice">{props.notice.map((line) => <p key={line}>{line}</p>)}</div>}
         <label className="paper-label" htmlFor="paper-text">Your text</label>
         <textarea id="paper-text" className="paper-text" ref={field} value={draft.text} rows={6} readOnly={sending} onChange={(event) => props.onEdit(event.target.value)} />
         <div className="paper-hint">Enter adds a line; only Send sends.</div>

@@ -15,11 +15,10 @@ describe("the approved values (the committed baseline)", () => {
     expect(approved.turn).toEqual(defaultTransition);
   });
 
-  it("travel between the cities in 200 ms after a push of 50 px, with the baseline's gesture gap and the version craft at 0.85", () => {
+  it("travel between the cities in 200 ms after a push of 50 px, with the baseline's gesture gap", () => {
     expect(approved.travelMs).toBe(200);
     expect(approved.threshold).toBe(50);
     expect(defaultTuning.gap).toBe(140);
-    expect(approved.rocketUnit).toBe(0.85);
   });
 
   it("read a touchpad where the cities meet as approved on 2026-12-11: a new swipe after 140 ms or inside the inertia at 1.6 times, 120 ms ignored after crossing, and then the swipe goes on scrolling", () => {

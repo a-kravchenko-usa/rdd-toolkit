@@ -43,9 +43,13 @@ interface Props {
   onActivate?: () => void;
   /** Whether any of the unfolded board is showing, so that the host keeps its own controls under the dismissal layer. */
   onShown?: (shown: boolean) => void;
+  /** The board comes out of this box (a button elsewhere) and folds back into it: no posts, no footing, nothing to see while folded. Left out, it stands in its slot. */
+  from?: { x: number; y: number; w: number; h: number; turn: number } | undefined;
+  /** Each new value unfolds the board, for a host whose own control opens it. */
+  signal?: number | undefined;
 }
 
-export function StoryActionsBoard({ slot, view, theme, sky, size = 1, slow, busy, story, records, onRun, onActivate, onShown }: Props) {
+export function StoryActionsBoard({ slot, view, theme, sky, size = 1, slow, busy, story, records, onRun, onActivate, onShown, from, signal }: Props) {
   const [wanted, setWanted] = useState(false);
   const [p, setP] = useState(0); // 0 compact, 1 unfolded
   const [hover, setHover] = useState(false);
@@ -99,8 +103,8 @@ export function StoryActionsBoard({ slot, view, theme, sky, size = 1, slow, busy
   const ux = Math.cos(slot.angle);
   const uy = Math.sin(slot.angle);
   const local = (x: number, y: number): Pt => ({ x: slot.base.x + (ux * x - uy * y) * size, y: slot.base.y + (uy * x + ux * y) * size });
-  const middle = local(84, 6);
-  const compact: Rect = { x: middle.x, y: middle.y, w: 118 * size, h: 62 * size, turn: slot.angle };
+  const middle = from === undefined ? local(84, 6) : { x: from.x, y: from.y };
+  const compact: Rect = from ?? { x: middle.x, y: middle.y, w: 118 * size, h: 62 * size, turn: slot.angle };
   const openW = Math.min(520, view.width - 120);
   const openH = Math.min(500, view.height - 110);
   const open: Rect = { x: Math.max(openW / 2 + 90, Math.min(view.width * 0.55, view.width - openW / 2 - 40)), y: view.height / 2 + 14, w: openW, h: openH, turn: 0 };
@@ -128,13 +132,21 @@ export function StoryActionsBoard({ slot, view, theme, sky, size = 1, slow, busy
   const reach = Math.min(board.h * 0.95, lerp(70, 190, rise));
   const beam = [at(board, -lampW / 2 + 3, lampY + 3), at(board, lampW / 2 - 3, lampY + 3), at(board, board.w / 2 - 2, -board.h / 2 + reach), at(board, -board.w / 2 + 2, -board.h / 2 + reach)];
   const strength = (night ? 0.5 : 0.42) + (hover && p === 0 ? 0.2 : 0);
-  const label = 1 - clamp01(p / 0.22);
+  const label = from === undefined ? 1 - clamp01(p / 0.22) : 0;
   const content = clamp01((p - 0.82) / 0.18);
   const creases = p > 0.4 && p < 1 ? 1 - tall : 0;
   const close = () => unfold(false, slow);
   fold.current = close;
   /** Nothing opens while a composer is out or an action is on its way to one. */
   const activate = () => { if (!busy && chosen.current === null) { onActivate?.(); unfold(true, slow); } };
+  const heard = useRef(0);
+  useEffect(() => {
+    if (signal === undefined || signal === heard.current) return;
+    heard.current = signal;
+    activate();
+    // taken back with the effect, so that React's development double mount, which stops the movement, starts it again
+    return () => { heard.current = 0; asked.current = false; };
+  }, [signal]);
   /** Folds the board back and only then lets the command out of it. */
   const run = (command: Command) => {
     if (chosen.current !== null || busy) return;
@@ -152,15 +164,15 @@ export function StoryActionsBoard({ slot, view, theme, sky, size = 1, slow, busy
       {/* while unfolded, everything else is behind a light veil: the first press there only folds the board back */}
       {p > 0 ? <div data-veil onPointerDown={(e) => e.preventDefault()} onClick={close} style={{ position: "fixed", inset: 0, zIndex: 35, background: night ? "#000" : "#3d405b", opacity: 0.16 * p }} /> : null}
 
-      <svg width={view.width} height={view.height} style={{ position: "fixed", left: 0, top: 0, zIndex: p > 0 ? 36 : 2, pointerEvents: "none" }}>
-        <g ref={boardButton} className="sab-board" role="button" tabIndex={wanted ? -1 : 0} aria-label={`Story actions for ${story}`} aria-expanded={wanted}
+      <svg width={view.width} height={view.height} style={{ position: "fixed", left: 0, top: 0, zIndex: p > 0 ? 36 : 2, pointerEvents: "none", ...(from === undefined ? {} : { opacity: clamp01(p / 0.12), display: p === 0 ? "none" : "block" }) }}>
+        <g ref={boardButton} className="sab-board" role="button" tabIndex={wanted || from !== undefined ? -1 : 0} aria-label={`Story actions for ${story}`} aria-expanded={wanted}
           style={{ pointerEvents: "auto", cursor: wanted ? "default" : "pointer" }}
           onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}
           onPointerDown={(e) => { if (wanted) e.preventDefault(); }}
           onClick={activate} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } }}>
           {/* footing on the ground, and the posts that stretch with the board */}
-          <polygon points={poly([local(0, -30), local(4, -30), local(4, 38), local(0, 38)])} fill={tone.foot} />
-          {feet.map((f, i) => (
+          {from === undefined ? <polygon points={poly([local(0, -30), local(4, -30), local(4, 38), local(0, 38)])} fill={tone.foot} /> : null}
+          {(from === undefined ? feet : []).map((f, i) => (
             <g key={i} strokeLinecap="round">
               <line x1={f.x + ex.x * 0.6} y1={f.y + ex.y * 0.6} x2={holds[i]!.x + ex.x * 0.6} y2={holds[i]!.y + ex.y * 0.6} stroke={tone.postSide} strokeWidth={post} />
               <line x1={f.x} y1={f.y} x2={holds[i]!.x} y2={holds[i]!.y} stroke={tone.post} strokeWidth={post * 0.65} />

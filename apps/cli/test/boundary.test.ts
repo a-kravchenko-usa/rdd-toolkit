@@ -162,3 +162,22 @@ describe("CLI boundary (guard)", () => {
     for (const { file, code } of sources()) expect(code, file).not.toMatch(/process\s*\.\s*stdin|\bstdin\b/);
   });
 });
+
+// Story v2/011 (VC-24; FR-029, AC-033): Studio's Working Tree Review is the only part of the product that runs Git. The CLI, Core and the agent integrations run none.
+describe("no version control outside Studio's working tree (guard, Story v2/011)", () => {
+  const elsewhere = (directory: string): Array<{ file: string; code: string }> => {
+    const root = path.join(packageRoot, "..", "..", directory);
+    return readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith(".ts"))
+      .map((entry) => {
+        const file = path.join(entry.parentPath, entry.name);
+        return { file: path.relative(path.join(packageRoot, "..", ".."), file), code: readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "") };
+      });
+  };
+  const RUNS_GIT = /\b(execFile|execFileSync|spawn|spawnSync|exec|execSync)\s*\(\s*["'`]git\b/;
+
+  it("runs no `git` in the CLI, Core or the agent integrations", () => {
+    for (const { file, code } of [...elsewhere("apps/cli/src"), ...elsewhere("packages/core/src"), ...elsewhere("packages/agents/src")]) expect(code, file).not.toMatch(RUNS_GIT);
+    expect(RUNS_GIT.test('execFile("git", ["status"])')).toBe(true);
+  });
+});

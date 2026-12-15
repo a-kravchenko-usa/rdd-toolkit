@@ -10,7 +10,13 @@ import { TALLEST_SHARE, place, placeGaps, planetOf, still, type Anchor, type Lay
 import { citySeparation } from "./track.js";
 
 /** Px from the planet's centre to the screen's bottom-left corner. */
-export const CORNER_DISTANCE = 1140;
+export const CORNER_DISTANCE = 1088;
+/**
+ * How far the planet is DRAWN past the circle the objects stand on (Story v2/011, FR-030). A solid building has depth: its back half is drawn up and to the right of its foot, and on a
+ * planet whose edge ran through that foot it hung in the sky. The deepest building is 44 px deep, so with this much ground every foot and every depth is on it, wherever the planet has
+ * been scrolled. The centre is as much nearer the screen for it (CORNER_DISTANCE), so that the objects keep their room.
+ */
+export const GROUND_MARGIN = 52;
 /** The direction from the centre into the screen (rad): a little above level. */
 export const CORNER_TURN = (-13.6 * Math.PI) / 180;
 

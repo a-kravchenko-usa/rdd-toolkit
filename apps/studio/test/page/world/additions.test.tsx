@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
-import { Breadcrumbs, FloatingWindow, Scene, WorldBoundary, approved, checklistRows, createAnimator, tasksStation, defaultParams, doorOf, paletteOf, pastelIsometric, place, planetOf, useNavigation, type Placed, type SceneContext, type Season, type WorldEntry } from "../../../src/page/world/index.js";
+import { GROUND_MARGIN, Breadcrumbs, FloatingWindow, Scene, WorldBoundary, approved, checklistRows, createAnimator, tasksStation, defaultParams, doorOf, paletteOf, pastelIsometric, place, planetOf, useNavigation, type Placed, type SceneContext, type Season, type WorldEntry } from "../../../src/page/world/index.js";
 
 // Story v2/008, slice 1 (plan VC-07, the foundation's additions F-1, F-3, F-4, F-6 and F-7; FR-006, FR-013, FR-023, FR-024, FR-027; AC-015, AC-024, AC-025, AC-028):
 // each addition is optional and its absence changes nothing; static markup and pure logic, no browser (the hook's behavior in a browser is SC-001 and SC-002).
@@ -63,7 +63,6 @@ describe("F-7: every interactive item names itself (FR-006)", () => {
           skin={pastelIsometric}
           ctx={ctx("light", "summer", null, buildings)}
           interactive
-          rocketUnit={approved.rocketUnit}
           objectOf={() => undefined}
           roleOf={(item) => (item.id.startsWith("@sign") ? "sign" : item.kind === "folder" ? "folder" : "file")}
           onOpen={() => undefined}
@@ -267,7 +266,7 @@ describe("the checklist station's rows (D-8)", () => {
     expect(rowsOf(draw(list(5)))).toHaveLength(5);
   });
 
-  it("keeps the rows apart and in the board at every count, in both themes and four seasons, and draws five rows or fewer exactly as before", () => {
+  it("keeps the columns apart and in the board at every count, in both themes and four seasons, with boxes of 10 up to five", () => {
     for (const theme of ["light", "dark"] as const) {
       for (const season of SEASONS) {
         for (const n of [1, 5, 6, 14, 15, 16]) {
@@ -276,14 +275,16 @@ describe("the checklist station's rows (D-8)", () => {
           for (let i = 1; i < rows.length; i++) expect(rows[i]!.x, `${theme} ${season} ${n} row ${i}`).toBeGreaterThanOrEqual(rows[i - 1]!.x + rows[i - 1]!.width);
           for (const row of rows) expect(row.width).toBeGreaterThan(1);
         }
-        // up to five rows the marks are the baseline's: the socket is 8 wide
-        for (const row of rowsOf(draw(list(5), theme, season))) expect(row.width).toBe(8);
-        for (const row of rowsOf(draw(list(1), theme, season))) expect(row.width).toBe(8);
+        // the approved flat station: a box is at most 10 wide
+        for (const row of rowsOf(draw(list(5), theme, season))) expect(row.width).toBe(10);
+        for (const row of rowsOf(draw(list(1), theme, season))) expect(row.width).toBe(10);
       }
     }
-    // the frame, the board, the hard hat and the colors are the same whatever the rows: without its row groups a board of open rows is the neutral board
-    const bare = (markup: string): string => markup.replace(/<g data-row="\d+" data-done="0">[\s\S]*?<\/g>/g, "");
-    for (const n of [1, 5, 15]) for (const theme of ["light", "dark"] as const) expect(bare(draw(list(n), theme)), `${n} ${theme}`).toBe(draw(undefined, theme));
+    // with no information there is no column at all, and words say so; a recorded list says nothing of the kind
+    for (const theme of ["light", "dark"] as const) {
+      expect(draw(undefined, theme)).toContain("NOT RECORDED");
+      for (const n of [1, 5, 15]) expect(draw(list(n), theme)).not.toContain("NOT RECORDED");
+    }
   });
 
   it("is deterministic and draws no animation or timer", () => {
@@ -297,7 +298,7 @@ describe("a building coming round the limb stays in one layer, uncovered by the 
     const buildings = place([folder("a"), folder("b")], defaultParams, view, 0, { alpha, perspective: approved.turn.perspective, labelFade: 0.25 });
     return renderToStaticMarkup(
       <svg>
-        <Scene skin={pastelIsometric} ctx={ctx("light", "summer", null, buildings)} interactive={false} rocketUnit={approved.rocketUnit} objectOf={() => undefined} roleOf={() => "folder"} onOpen={() => undefined} onHover={() => undefined} />
+        <Scene skin={pastelIsometric} ctx={ctx("light", "summer", null, buildings)} interactive={false} objectOf={() => undefined} roleOf={() => "folder"} onOpen={() => undefined} onHover={() => undefined} />
       </svg>,
     );
   };
@@ -319,7 +320,7 @@ describe("a building coming round the limb stays in one layer, uncovered by the 
     const nearer = radiiOf(sceneOf(-0.1));
     const almost = radiiOf(sceneOf(-0.005));
     expect(Math.max(...masksOf(sceneOf(-0.4)))).toBe(24);
-    expect(Math.max(...deep)).toBe(planet.r); // exactly the terrain's own silhouette
+    expect(Math.max(...deep)).toBe(planet.r + GROUND_MARGIN); // exactly the terrain's own silhouette
     expect(Math.max(...nearer)).toBeLessThan(Math.max(...deep)); // the cover shrinks away as it comes round
     expect(Math.max(...almost)).toBeLessThan(planet.r - 90); // the body itself has sunk into the planet: none of a building is hidden by it any more
   });
@@ -329,7 +330,7 @@ describe("a building coming round the limb stays in one layer, uncovered by the 
     const buildings = place([folder("a")], defaultParams, view, 0, { alpha: -0.4, perspective: 0.2, labelFade: 0.25 });
     const markup = renderToStaticMarkup(
       <svg>
-        <Scene skin={plain} ctx={ctx("light", "summer", null, buildings)} interactive={false} rocketUnit={approved.rocketUnit} objectOf={() => undefined} roleOf={() => "folder"} onOpen={() => undefined} onHover={() => undefined} />
+        <Scene skin={plain} ctx={ctx("light", "summer", null, buildings)} interactive={false} objectOf={() => undefined} roleOf={() => "folder"} onOpen={() => undefined} onHover={() => undefined} />
       </svg>,
     );
     const layers = layersOf(markup);

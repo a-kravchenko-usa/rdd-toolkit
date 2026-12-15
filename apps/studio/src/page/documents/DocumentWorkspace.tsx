@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useId, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 import type { DocumentKind } from "../../shared/documents.js";
 import type { WorkspaceModel } from "./controller.js";
@@ -20,9 +20,22 @@ export const KIND_LABELS: Readonly<Record<DocumentKind, string>> = {
   "linked-file": "Linked project file (read-only)",
 };
 
+/** What became of the held text (Story v2/011, plan section 2.7 B): each sentence says no more than the page knows. */
+const HELD_WORDS = {
+  unsaved: "Your edits were not saved. They are kept here until you discard them.",
+  partly: "Your edits up to the last save were saved; the text after it was not saved.",
+  unknown: "Whether your last save was written is not known.",
+  written: "Your text was written, but the system did not confirm that it is stored.",
+} as const;
+
+/** The version a document of `path` stands in, by name (`knowledge/ongoing/<v>/…`). */
+const versionName = (path: string): string => path.split("/")[2] ?? "its version";
+
 /** The words of a status (FR-018): never color alone, never more than was verified. */
-export function statusWords(status: Status): string {
+export function statusWords(status: Status, path = ""): string {
   switch (status.kind) {
+    case "released":
+      return status.held === "waiting" ? `Saving… ${versionName(path)} is now recorded Released.` : `Read-only: ${versionName(path)} is recorded Released. ${HELD_WORDS[status.held]}`;
     case "saved":
       return "Saved";
     case "unsaved":
@@ -36,7 +49,7 @@ export function statusWords(status: Status): string {
         ? "Cannot save: your text was written, but the system did not confirm that it is stored; Studio will confirm it again."
         : `Cannot save: ${status.reason === "no-answer" ? "Studio did not answer in time; saving will be retried." : CANNOT_SAVE_WORDS[status.reason]}`;
     case "read-only":
-      return `Read-only: ${READ_ONLY_WORDS[status.reason]}`;
+      return status.reason === "released-version" ? `Read-only: ${versionName(path)} is recorded Released. ${READ_ONLY_WORDS[status.reason]}` : `Read-only: ${READ_ONLY_WORDS[status.reason]}`;
     case "gone":
       return `No longer on disk: ${REFUSAL_WORDS[status.reason]}`;
     case "stopped":
@@ -59,6 +72,10 @@ export interface WorkspaceActions {
   readonly onRecreate: () => void;
   readonly onCheck: () => void;
   readonly onDismissStay: () => void;
+  /** Story v2/011: held text is dropped only through these. */
+  readonly onDiscardText: () => void;
+  readonly onConfirm: () => void;
+  readonly onKeepText: () => void;
   readonly onClearDiscarded: () => void;
   readonly linkView: (target: string) => LinkView;
   /** The comparison of a conflict (slice 9): a rendered node, or nothing. */
@@ -70,6 +87,8 @@ export function DocumentWorkspace(props: { model: WorkspaceModel; actions: Works
   const session = model.session;
   const topLine = useRef<() => number>(() => 1);
   const previewHost = useRef<HTMLDivElement | null>(null);
+  // several windows stand at once (FR-033): each has a view-mode group of its own
+  const modeGroup = useId();
   const markdown = useMemo(() => (session === undefined || session.header.language !== "markdown" ? undefined : renderModel(session.text)), [session?.text, session?.header.language]);
 
   if (model.phase === "none") {
@@ -116,7 +135,7 @@ export function DocumentWorkspace(props: { model: WorkspaceModel; actions: Works
     <section aria-label="Document" className="workspace">
       <h2 className="doc-path">{session.path}</h2>
       <p className="doc-kind">{KIND_LABELS[session.header.kind]}{session.readOnly === undefined ? "" : ` — ${READ_ONLY_WORDS[session.readOnly]}`}</p>
-      <p role="status" aria-live="polite" className={`doc-status status-${status.kind}`}>{statusWords(status)}</p>
+      <p role="status" aria-live="polite" className={`doc-status status-${status.kind}`}>{statusWords(status, session.path)}</p>
       {session.note === undefined ? null : <p className="doc-note">{session.note}</p>}
       {model.linkNote === undefined ? null : <p className="link-note" role="note">{model.linkNote}</p>}
       {model.anchorMissing ? <p className="link-note" role="note">The section named by the link was not found; the document opens at the top.</p> : null}
@@ -130,15 +149,23 @@ export function DocumentWorkspace(props: { model: WorkspaceModel; actions: Works
           <legend>View</legend>
           {(["preview", "source"] as const).map((value) => (
             <label key={value}>
-              <input type="radio" name="doc-mode" value={value} checked={mode === value} onChange={() => switchTo(value)} /> {value === "preview" ? "Preview" : "Source"}
+              <input type="radio" name={`doc-mode-${modeGroup}`} value={value} checked={mode === value} onChange={() => switchTo(value)} /> {value === "preview" ? "Preview" : "Source"}
             </label>
           ))}
         </fieldset>
       ) : null}
       <div className="doc-actions">
         <button type="button" onClick={actions.onCheck}>Check disk</button>
-        {session.editable ? <button type="button" onClick={actions.onSaveNow}>Save now</button> : null}
+        {session.editable || session.held ? <button type="button" onClick={actions.onSaveNow}>Save now</button> : null}
+        {session.held ? <button type="button" onClick={actions.onDiscardText}>Discard my text</button> : null}
       </div>
+      {model.asking === undefined ? null : (
+        <div className="conflict" role="alertdialog" aria-label={model.asking === "leave" ? "Discard your unsaved text and close?" : "Discard your unsaved text?"}>
+          <p>{model.asking === "leave" ? "Discard your unsaved text and close?" : "Discard your unsaved text and show the file as it is on disk?"}</p>
+          <button type="button" onClick={actions.onConfirm}>{model.asking === "leave" ? "Discard and close" : "Discard my text"}</button>
+          <button type="button" autoFocus onClick={actions.onKeepText}>{model.asking === "leave" ? "Keep it open" : "Keep it"}</button>
+        </div>
+      )}
       {session.conflict === undefined ? null : (
         <div className="conflict" role="group" aria-label="Conflict">
           <p>This file changed on disk while you had unsaved changes.</p>
@@ -151,7 +178,7 @@ export function DocumentWorkspace(props: { model: WorkspaceModel; actions: Works
       {status.kind !== "gone" ? null : (
         <div className="gone" role="group" aria-label="No longer on disk">
           <p>Below is the previous content, not current. Your unsaved text is kept.</p>
-          {session.header.kind === "knowledge-document" ? <button type="button" onClick={actions.onRecreate}>Recreate with my version</button> : null}
+          {session.header.kind === "knowledge-document" && !session.released ? <button type="button" onClick={actions.onRecreate}>Recreate with my version</button> : null}
         </div>
       )}
       {session.discarded === undefined ? null : (

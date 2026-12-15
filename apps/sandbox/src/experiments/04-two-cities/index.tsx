@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { ExperimentMeta } from "../../shell/types.js";
 import {
-  Breadcrumbs, BackRoads, BackSigns, Cloud, Scene, WorldBoundary, approved, balancedShift, clampRect, cloudStyleOf, defaultTransition, easingNames,
-  daylightWindow, hourOf, mixValue, planetOf, seasonAt, skyAt, terminalStyleOf, useClock, useLiveChanges, useNavigation, useWindowStack,
-  type BackLevel, type Box, type CloudStyle, type EasingName, type ItemRole, type LayoutParams, type Limits, type Placed, type Rect, type Theme, type TransitionParams, type WorldObject,
+  Breadcrumbs, BackRoads, CORNER_TURN, GROUND_MARGIN, Cloud, Scene, WorldBoundary, approved, balancedShift, browserScheduler, clampRect, cloudStyleOf, cornerLayout, createAnimator,
+  defaultTransition, easingNames, daylightWindow, hourOf, mixValue, seasonAt, skyAt, terminalStyleOf, useClock, useLiveChanges, useNavigation, useWindowStack,
+  type BackLevel, type Box, type CloudStyle, type EasingName, type ItemRole, type LayoutParams, type Limits, type Placed, type Rect, type Theme, type TransitionParams, type WorldEntry, type WorldObject, type WorldSkin,
 } from "../../world.js";
 import { capitalise } from "../03-world-layout/capitalise.js";
+import { redrawn } from "../05-architecture-gallery/chosen.js";
 import { DocumentWindow, type DocumentMode } from "../03-world-layout/DocumentWindow.js";
 import { sampleText } from "../03-world-layout/documents/samples.js";
 import { fileById } from "../03-world-layout/folders.js";
@@ -13,16 +14,32 @@ import { defaultSkin } from "../03-world-layout/skins/index.js";
 import { MockTerminal } from "../03-world-layout/terminal/MockTerminal.js";
 import type { ShellEnv } from "../03-world-layout/terminal/mockShell.js";
 import { TerminalCloud, applyTheme, browserThemeHost } from "../03-world-layout/terminal/studioTerminal.js";
-import { actionNotice, cities, levelEntries, levelKey, nodeIn, pathWithin, roleOf } from "./cities.js";
+import { KiteSearch } from "../v2/011-version-release-and-archive/KiteSearch.js";
+import { activeVersions, listWords, releaseCaption, releaseFactsLine, successorName, type Hit, type TreeState } from "../v2/011-version-release-and-archive/mock.js";
+import { FIRST_LOOK } from "../v2/011-version-release-and-archive/Panel.js";
+import { PersistentLayer, useQuickJump, useReleaseSequence, type Route } from "../v2/011-version-release-and-archive/persistent.js";
+import { BUTTON_SIZE, releaseButton, releaseButtonCentre } from "../v2/011-version-release-and-archive/ReleaseButton.js";
+import { ReleaseLetter } from "../v2/011-version-release-and-archive/ReleaseLetter.js";
+import { ReviewWindow, SearchBody } from "../v2/011-version-release-and-archive/windows.js";
+import { actionNotice, addVersionFolder, cities, levelEntries, levelKey, nodeIn, pathWithin, removeAddedVersions, roleOf, type CityId } from "./cities.js";
 import { addFolder, removable, removeEntry } from "./liveTree.js";
-import { PlanetTexture, useOrientation } from "./planetTexture.js";
-import { SlimTerminalCloud } from "./slimCloud/SlimTerminalCloud.js";
+import { EdgeBackSigns } from "./EdgeBackSign.js";
+import { GROUND, ROCKET_ID, TREE_ID, groundedAt, isGround } from "./meadow.js";
+import { PlanetTexture, tilted, useOrientation } from "./planetTexture.js";
+import { ReleasedNotice, type Asking } from "./ReleasedNotice.js";
+import { knowledgeIndex, releaseFacts, releaseRecords } from "./releases.js";
+import { storyHubWidth } from "../05-architecture-gallery/storyHubBoard.js";
+import { StoryActionsBoard } from "../v2/010-visual-command-integration/StoryActionsBoard.js";
+import { boardRecords } from "../v2/010-visual-command-integration/storyBoardRecords.js";
+import type { Recorded } from "../v2/010-visual-command-integration/mock.js";
+import { DispatchedTerminal } from "../06-command-composer/DispatchedTerminal.js";
+import { forgetReleases, openBlockersOf, recordRelease, storyStagesOf, versionOfHub, type StageStatus } from "./stages.js";
 import { worldObjectOf } from "./symbolShapes.js";
 import { classifyWorldEntry } from "./symbols.js";
 
 export const meta: ExperimentMeta = {
   title: "Two cities, one planet",
-  description: "Fundamental and Ongoing as two cities on ONE planet (each begins with an entrance sign; Studio opens in Ongoing); scrolling past the end of a city travels a long way along the surface to the other, never showing both; versions are headquarters whose hub document is a rocket or a satellite; Stories are skyscrapers built floor by floor as their stages complete; each terminal is a cloud you type inside, spawned from an always-present placeholder; the sun, moon, day length, season and light follow the real clock and calendar",
+  description: "Fundamental and Ongoing as two cities on ONE planet tucked into the corner (each begins with an entrance sign; Studio opens in Ongoing); the rocket, the latest-release satellite, the fruit tree and the search kite stay with you, and recording a release launches the rocket; scrolling past the end of a city travels a long way along the surface to the other, never showing both; versions are headquarters whose hub document is a stamped permit; Stories are skyscrapers built floor by floor as their stages complete and their documents are the designs chosen in the architecture gallery; each terminal is a cloud you type inside, spawned from an always-present placeholder; the sun, moon, day length, season and light follow the real clock and calendar",
 };
 
 // The Sandbox's COMPOSITION of the two-cities concept (Story v2/007): it feeds the visual foundation (`apps/studio/src/page/world/`, through `../../world.ts`) with the mock tree
@@ -36,7 +53,6 @@ const mono = "ui-monospace, Menlo, Consolas, monospace";
 
 interface Slider<K extends string> { key: K; label: string; min: number; max: number; step: number }
 const layoutSliders: readonly Slider<keyof LayoutParams>[] = [
-  { key: "edge", label: "Planet edge depth (px)", min: 30, max: 520, step: 5 },
   { key: "radius", label: "Planet radius (px)", min: 500, max: 5000, step: 50 },
   { key: "thickness", label: "Building thickness (px)", min: 20, max: 110, step: 1 },
   { key: "spacing", label: "Spacing along arc (px)", min: 30, max: 220, step: 1 },
@@ -57,16 +73,45 @@ const turnSliders: readonly Slider<Exclude<keyof TransitionParams, "easing">>[] 
 const FEEL = { gap: approved.feel.gap, rise: approved.feel.rise, lockMs: approved.feel.lockMs, keepScrolling: approved.feel.tail === "pass" } as const;
 
 const panelStyle: CSSProperties = {
-  position: "fixed", bottom: 8, left: 8, zIndex: 1100, width: 250, boxSizing: "border-box", padding: "6px 10px 10px", background: "#fff",
-  border: `1px solid ${faint}`, font: "12px/1.35 system-ui, sans-serif", color: ink, maxHeight: "calc(100vh - 60px)", overflow: "auto",
+  position: "fixed", bottom: 8, right: 8, zIndex: 1100, width: 250, boxSizing: "border-box", padding: "6px 10px 10px", background: "#fff",
+  border: `1px solid ${faint}`, font: "12px/1.35 system-ui, sans-serif", color: ink, maxHeight: "calc(100vh - 130px)", overflow: "auto",
 };
 
-/** What a level holds in the mock tree, or `undefined` when there is no such folder. */
-const levelOf = (city: Parameters<typeof levelEntries>[0], path: readonly string[]) => (nodeIn(city, path) === undefined ? undefined : levelEntries(city, path));
+/** What a level holds in the mock tree, or `undefined` when there is no such folder. Ongoing's root begins with the ground of the tree and the rocket. */
+const levelOf = (city: Parameters<typeof levelEntries>[0], path: readonly string[]): readonly WorldEntry[] | undefined => {
+  if (nodeIn(city, path) === undefined) return undefined;
+  return city === "ongoing" && path.length === 0 ? [...GROUND, ...levelEntries(city, path)] : levelEntries(city, path);
+};
+/** The place of Ongoing's root level that stands at the middle when the case opens: the tree and the rocket above it, the sign and the versions below. */
+const OPENING_PLACE = 2;
+/** The kite flies high in the corner, clear of the tree and the rocket that scroll past below it. */
+const KITE = { x: 42, y: 96, turn: 0 };
+
+const RECORDED: Readonly<Record<StageStatus, Recorded>> = { "not-started": "Not Started", "in-progress": "In Progress", "awaiting-approval": "Awaiting Approval", completed: "Completed" };
+
+/** A Story's six recorded stage rows, in the board's order (Specify, Plan, Sandbox, Tasks, Implement, Reconcile), from the mock stage states. */
+function rowsOf(storyId: string): readonly Recorded[] | undefined {
+  const stages = storyStagesOf(storyId);
+  if (stages === undefined) return undefined;
+  const [specify, plan, tasks, implement, reconcile] = stages.floors.map((floor) => RECORDED[floor]);
+  // a Sandbox that was never used counts as skipped once the Story has moved past it
+  const sandbox = stages.sandbox !== undefined ? RECORDED[stages.sandbox] : stages.floors[2] === "not-started" ? "Not Started" : "Skipped";
+  return [specify!, plan!, sandbox, tasks!, implement!, reconcile!];
+}
 
 /** The simulated scene failure (a Sandbox-only control, plan PI-2 (c)): drawing it throws, inside the same boundary Studio uses. */
 function SimulatedSceneFailure(): never {
   throw new Error("Simulated scene failure (Sandbox-only control)");
+}
+
+/** A terminal in a cloud: a mock shell, or one a release letter started. */
+type Terminal = { id: number; env: ShellEnv } | { id: number; version: string; effort: string; lines: readonly string[] };
+
+/** What a wrapped cloud repeats: the Sandbox's mock terminals have no emulator tail to give, so a fixed one. */
+function Tail({ onTail, rows }: { onTail: ((rows: string[]) => void) | undefined; rows: string[] }) {
+  const given = onTail !== undefined;
+  useEffect(() => onTail?.(rows), [given]);
+  return null;
 }
 
 export default function TwoCities() {
@@ -83,7 +128,6 @@ export default function TwoCities() {
   const [rise, setRise] = useState<number>(FEEL.rise);
   const [lockMs, setLockMs] = useState<number>(FEEL.lockMs);
   const [keepScrolling, setKeepScrolling] = useState<boolean>(FEEL.keepScrolling);
-  const [rocketUnit, setRocketUnit] = useState<number>(approved.rocketUnit);
   const [simulateFailure, setSimulateFailure] = useState(false);
   const [texture, setTexture] = useState(1); // how strongly the planet's surface is drawn; 0 leaves it plain
 
@@ -92,16 +136,20 @@ export default function TwoCities() {
   const clock = useClock();
   const [clockOverride, setClockOverride] = useState("");
   const now = useMemo(() => (clockOverride === "" || Number.isNaN(new Date(clockOverride).getTime()) ? clock : new Date(clockOverride)), [clock, clockOverride]);
-  const planet = planetOf(params, view);
-  const sky = useMemo(() => skyAt(hourOf(now), view, planet, daylightWindow(now)), [now, view.width, view.height, planet.cx, planet.cy, planet.r]);
+  const planetNow = cornerLayout.planetOf(params, view); // the planet stands in the bottom-left corner, as Studio's does
+  const sky = useMemo(() => skyAt(hourOf(now), view, planetNow, daylightWindow(now)), [now, view.width, view.height, planetNow.cx, planetNow.cy, planetNow.r]);
   const season = useMemo(() => seasonAt(now), [now]);
   const theme: Theme = sky.daylight >= 0.5 ? "light" : "dark";
   useEffect(() => applyTheme(browserThemeHost(), theme), [theme]);
 
-  const nav = useNavigation({ levelOf, params, turnParams, view, snap, travelMs, threshold, feel: { gap, rise, lockMs, tail: keepScrolling ? "pass" : "swallow" } });
+  const nav = useNavigation({
+    levelOf, params, turnParams, view, snap, travelMs, threshold, feel: { gap, rise, lockMs, tail: keepScrolling ? "pass" : "swallow" },
+    layout: cornerLayout, ignoreKeysIn: ".fw, .ct-aside, input, select, textarea, [role=dialog], [contenteditable]",
+  });
   const { city, path, turn, selectedId, turning, travelling } = nav;
   const navRef = useRef(nav);
   navRef.current = nav;
+  useEffect(() => navRef.current.center(OPENING_PLACE, false), []);
 
   // A readout of the wheel, to see what a mouse or a touchpad really sends (the size of each event, the time between them, and how long a swipe's inertia lasts)
   const wheel = useRef({ last: 0, firstOfSwipe: 0, count: 0, size: 0, dt: 0, peak: 0 });
@@ -123,7 +171,7 @@ export default function TwoCities() {
   }, []);
 
   // ---- live changes: the two buttons of the sky change the mock tree, and the foundation's `useLiveChanges` (the same code Studio uses) shows what changed ----------------------
-  const [, setRevision] = useState(0); // the tree is changed in place: this redraws
+  const [revision, setRevision] = useState(0); // the tree is changed in place: this redraws
   const level = levelKey(city, path);
   const pendingShift = useRef(0);
   const live = useLiveChanges({
@@ -133,6 +181,7 @@ export default function TwoCities() {
     params,
     turnParams,
     view,
+    layout: cornerLayout,
     enabled: !turning && !travelling,
     // the gap opens evenly on both sides of the place: the scroll position moves by half a slot per entry gained or lost, which is applied below in the same commit
     shiftOf: (change) => (pendingShift.current = balancedShift(change)),
@@ -161,7 +210,12 @@ export default function TwoCities() {
   }, []);
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
 
-  const [openFileId, setOpenFileId] = useState<string | null>(null);
+  // ONE pinned window shows whatever document was opened last; a detached window keeps its own. `win` is a window's identity, so that detaching neither redraws nor rewinds it.
+  const [standard, setStandard] = useState<{ win: number; fileId: string } | null>(null);
+  const [detached, setDetached] = useState<readonly { win: number; fileId: string; mode: DocumentMode; rect: Rect }[]>([]);
+  const nextWin = useRef(1);
+  const openFileId = standard?.fileId ?? null;
+  const openIds = [...detached.map((w) => w.fileId), ...(standard === null ? [] : [standard.fileId])];
   const [docMode, setDocMode] = useState<DocumentMode>("preview");
   const [docWidth, setDocWidth] = useState<number>(approved.windows.documentWidthPercent);
   const [docRect, setDocRect] = useState<Rect | null>(null);
@@ -175,12 +229,10 @@ export default function TwoCities() {
   const [cloudDuration, setCloudDuration] = useState<number>(approved.cloud.durationMs);
   const [fadeTop, setFadeTop] = useState<number>(approved.cloud.fadeTop);
   const [fadeBottom, setFadeBottom] = useState<number>(approved.cloud.fadeBottom);
-  // The open terminal's frame: "slim" (a terminal window with a thin cloudy rim, the exploration of 2026-12-12) or the foundation's current cloud.
-  const [cloudFrame, setCloudFrame] = useState<"slim" | "current">("slim");
   const cloudButton = useRef<HTMLButtonElement | null>(null);
   const placeholderClose = useRef<HTMLButtonElement | null>(null);
   // Every press of the placeholder spawns a mock terminal in a cloud of its own (as in Studio); each has its own mock shell, whose `exit` closes just that terminal.
-  const [terminals, setTerminals] = useState<{ id: number; env: ShellEnv }[]>([]);
+  const [terminals, setTerminals] = useState<readonly Terminal[]>([]);
   const nextTerminal = useRef(1);
   const box = useRef<HTMLDivElement>(null);
 
@@ -216,11 +268,12 @@ export default function TwoCities() {
   const removeRandomEntry = (): void => {
     if (live.playing || nav.busy()) return;
     const inView = new Set(standing().map((b) => b.id));
-    const choices = (levelOf(city, path) ?? []).filter((entry) => inView.has(entry.id) && removable(entry));
+    const choices = (nodeIn(city, path) === undefined ? [] : levelEntries(city, path)).filter((entry) => inView.has(entry.id) && removable(entry));
     const chosen = choices[Math.floor(Math.random() * choices.length)];
     if (chosen === undefined || removeEntry(city, path, chosen.id) === undefined) return;
     nav.setSelectedId(null);
-    if (openFileId === chosen.id) setOpenFileId(null);
+    if (standard?.fileId === chosen.id) setStandard(null);
+    setDetached((all) => all.filter((w) => w.fileId !== chosen.id));
     setRevision((n) => n + 1);
   };
 
@@ -239,10 +292,59 @@ export default function TwoCities() {
     setTerminals((all) => [...all, { id, env }]);
   };
 
+  // ---- releases (Story v2/011, mock): recording one plays the launch; the rocket, satellite, fruit tree and search kite stay with you -------
+  const [animator] = useState(() => createAnimator(browserScheduler)); // the launch, the letter, the search kite and the release's terminals
+  useEffect(() => () => animator.cancelAll(), [animator]);
+  useEffect(() => () => { forgetReleases(); removeAddedVersions(); }, []); // the mock records and tree are module state: leave them as found
+  const [said, setSaid] = useState("");
+  const records = releaseRecords();
+  const active = activeVersions(records);
+  const { sequence, play, stop } = useReleaseSequence({ animator, slow: false, versionsNow: releaseRecords, onPlay: (batch, versions) => setSaid(releaseCaption(batch, versions)) });
+  const [tree, setTree] = useState<TreeState>("few");
+  const [review, setReview] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [letter, setLetter] = useState<{ version: string; origin: { x: number; y: number }; run: number } | null>(null);
+  const letterRun = useRef(1);
+  /** The open document whose typed text never reached the disk: its version was released meanwhile. */
+  const [held, setHeld] = useState<string | null>(null);
+  const [asking, setAsking] = useState<Asking>(null);
+
+  const setRoute = useQuickJump({ nav, entriesAt: levelOf, records: revision, say: setSaid });
+  const jumpTo = (target: Route): void => { setSaid(""); setRoute(target); };
+  /** Where a search result leads: into a folder that holds something, else to the level where the entry stands, with the entry in the middle. */
+  const targetOf = (place: NonNullable<Hit["place"]>, kind: Hit["kind"]): Route => {
+    const inside = [...place.level, place.name];
+    return kind === "folder" && (levelOf(place.city as CityId, inside)?.length ?? 0) > 0 ? { city: place.city, path: inside } : { city: place.city, path: place.level, select: place.name };
+  };
+
+  const versionOfDoc = (id: string): string | undefined => (id.startsWith("@ongoing/") ? id.split("/")[1] : undefined);
+  /** Record the release of the first version in development, as a team would have done outside Studio. */
+  const record = (): void => {
+    const name = active[0];
+    if (name === undefined || sequence !== null || live.playing || nav.busy()) return;
+    recordRelease(name);
+    if (active.length === 1) addVersionFolder(successorName(releaseRecords())); // the release of the last one brings its successor
+    const unsaved = openIds.find((id) => versionOfDoc(id) === name && drafts[id] !== undefined);
+    if (unsaved !== undefined) setHeld(unsaved);
+    setRevision((n) => n + 1);
+    play([name], active);
+  };
+  const resetReleases = (): void => {
+    stop();
+    forgetReleases();
+    removeAddedVersions();
+    setSaid(""); setRoute(null); setLetter(null); setTerminals((all) => all.filter((terminal) => "env" in terminal)); setHeld(null); setAsking(null); setStandard(null); setDetached([]);
+    nav.reset("ongoing");
+    nav.center(OPENING_PLACE, false);
+    setRevision((n) => n + 1);
+  };
+  const openLetter = (version: string, at: Placed): void => setLetter({ version, origin: releaseButtonCentre(at), run: letterRun.current++ });
+
   // ---- what to draw -------------------------------------------------------------------------------------------------------------
   const skin = defaultSkin; // Pastel Isometric only, for now
   const chrome = skin.chrome[theme];
-  const { spin, parallax } = nav.frame;
+  const { spin, parallax, planet } = nav.frame;
+  const standingPlanet = cornerLayout.standing?.(params, view);
   // the planet's surface follows every movement: the flip through `spin`, the scroll (and the journey between the cities) through `parallax`, which is measured per level
   const orientation = useOrientation(spin, parallax, planet.r, turn !== null ? "flip" : live.playing ? "live" : path.length === 0 ? "root" : level);
   const textured: typeof skin = texture === 0 ? skin : {
@@ -250,7 +352,8 @@ export default function TwoCities() {
     terrain: (context) => (
       <>
         {skin.terrain(context)}
-        <PlanetTexture planet={context.planet} view={context.view} orientation={orientation} daylight={sky.daylight} strength={texture} />
+        {/* the planet is drawn past the circle the objects stand on, as the foundation's terrain draws it */}
+        <PlanetTexture planet={{ ...context.planet, r: context.planet.r + GROUND_MARGIN }} view={context.view} orientation={tilted(orientation, CORNER_TURN)} daylight={sky.daylight} strength={texture} />
       </>
     ),
   };
@@ -258,7 +361,6 @@ export default function TwoCities() {
   const { buildings, gaps } = live.frame({ buildings: nav.frame.buildings, gaps: nav.frame.gaps, offset: nav.offset + nav.stretch });
   const cloud: CloudStyle = mixValue(cloudStyleOf(skin.chrome.dark), cloudStyleOf(skin.chrome.light), sky.daylight) as CloudStyle;
   const term = mixValue(terminalStyleOf(skin.chrome.dark), terminalStyleOf(skin.chrome.light), sky.daylight) as ReturnType<typeof terminalStyleOf>;
-  const openFile = openFileId === null ? undefined : fileById(openFileId);
 
   const limits: Limits = approved.windows.documentLimits;
   const docDefault: Rect = { w: Math.min(900, Math.max(limits.minW, (view.width * docWidth) / 100)), h: view.height - 52 - 16, x: 0, y: 52 };
@@ -268,7 +370,6 @@ export default function TwoCities() {
   cloudBox.x = Math.min(Math.max(8, (view.width * cloudX) / 100 - cloudBox.w / 2), Math.max(8, view.width - 8 - cloudBox.w));
   cloudBox.y = Math.min(Math.max(44, (view.height * cloudY) / 100 - cloudBox.h / 2), Math.max(44, view.height - 8 - cloudBox.h));
   const cloudLimits: Limits = approved.windows.cloudLimits;
-  const docText = openFile === undefined ? "" : (drafts[openFile.id] ?? sampleText[openFile.sample]);
   const selected = buildings.find((b) => b.id === selectedId);
   const deg = (rad: number): number => (rad * 180) / Math.PI;
   const here = nodeIn(city, path);
@@ -286,13 +387,100 @@ export default function TwoCities() {
   }
   const backCtx = { theme, sky, season };
   const objectOf = (item: Placed): WorldObject | undefined => {
+    if (isGround(item.id)) return undefined;
     try {
       return worldObjectOf(classifyWorldEntry(item), item);
     } catch {
       return undefined;
     }
   };
-  const roleOfItem = (item: Placed): ItemRole => roleOf(item);
+  const roleOfItem = (item: Placed): ItemRole => (isGround(item.id) ? "sign" : roleOf(item)); // the ground takes no pointer: its objects have their own buttons
+  // the designs chosen in the architecture gallery, over the foundation's objects
+  const world = redrawn(textured, objectOf, (item) => ({ blockers: openBlockersOf(versionOfHub(item.id)) }));
+  // a developing version's hub carries the Release button on its right edge
+  const atVersion = city === "ongoing" && path.length === 1 ? records.find((v) => v.name === path[0]) : undefined;
+  const releaseVersion = atVersion?.status === "In Development" ? atVersion.name : undefined;
+  const releaseHub = releaseVersion === undefined ? undefined : `@ongoing/${releaseVersion}/${releaseVersion}.md`;
+  const [releaseLit, setReleaseLit] = useState(false);
+  // inside a Story, its hub document carries the Actions button; the board comes out of that button and folds back into it
+  const storyFolder = city === "ongoing" && path.length === 3 && path[1] === "stories" ? path[2]! : undefined;
+  const storyId = storyFolder === undefined ? undefined : `@ongoing/${path.join("/")}`;
+  const storyHub = storyId === undefined ? undefined : `${storyId}/${storyFolder!}.md`;
+  const [actionsLit, setActionsLit] = useState(false);
+  const [actions, setActions] = useState<{ signal: number; story: string; hub: Placed } | null>(null);
+  const actionsSignal = useRef(0);
+  const actionsShown = useRef(false);
+  const worldSkin: WorldSkin = {
+    ...world.skin,
+    billboard: (b, ctx) => {
+      if (isGround(b.id)) return null;
+      const drawn = world.skin.billboard(b, ctx);
+      if (b.id === releaseHub) return (
+        <>
+          {drawn}
+          {releaseButton(b, ctx, { lit: releaseLit, label: `Release ${releaseVersion!}: action, starts /rdd-release-version, records a release already performed`, onLit: setReleaseLit, onPress: () => { if (nav.canActivate()) openLetter(releaseVersion!, b); } })}
+        </>
+      );
+      if (b.id === storyHub) return (
+        <>
+          {drawn}
+          {releaseButton(b, ctx, { lit: actionsLit, label: `Story actions for ${storyFolder!}`, onLit: setActionsLit, onPress: () => { if (nav.canActivate()) setActions({ signal: ++actionsSignal.current, story: storyFolder!, hub: b }); } }, "actions", storyHubWidth(storyFolder!))}
+        </>
+      );
+      return drawn;
+    },
+  };
+  // the board of the Story that is open, out of its button
+  const actionsFrom = actions === null ? undefined : { ...releaseButtonCentre(actions.hub, storyHubWidth(actions.story)), w: BUTTON_SIZE.depth, h: BUTTON_SIZE.height, turn: actions.hub.angle };
+  // the fruit tree and the version rocket stand on the ground before Ongoing's sign, and scroll with it
+  const nameCtx = { theme, sky, season, view, planet, params, offset: parallax * 2.2, spin, longitudeStep: 0, buildings, gaps, selectedId, openFileId };
+  const groundPlace = (id: string) => groundedAt(buildings.find((b) => b.id === id), params.poleLength + params.panelLength, nameCtx);
+  const meadow = { tree: groundPlace(TREE_ID), rocket: groundPlace(ROCKET_ID) };
+  // no scenery grows where they stand
+  const feet = [meadow.tree, meadow.rocket].flatMap((object) => (object === null ? [] : [object.spot]));
+  const scenery = gaps.filter((gap) => !feet.some((foot) => Math.hypot(gap.x - foot.x, gap.y - foot.y) < 96));
+  const captions: string[] = [];
+  if (city === "ongoing" && path.length === 0) captions.push(active.length === 0 ? "No version is recorded in development." : active.length === 1 ? `In development: ${active[0]!}.` : `Several versions are in development: ${listWords(active)}.`);
+  if (atVersion !== undefined && atVersion.status !== "In Development") captions.push(`No release action: ${atVersion.name} is recorded Released.`);
+  if (said !== "") captions.push(said);
+  const chip: CSSProperties = { padding: "7px 14px", borderRadius: 14, background: chrome.chipBackground, color: chrome.chipText, border: `1px solid ${chrome.chipBorder}`, boxShadow: chrome.shadow, font: `600 13px/1.35 ${chrome.font}` };
+  // ---- the document windows ------------------------------------------------------------------------------------------------------
+  const releasedOf = (id: string): string | undefined => records.find((v) => v.name === versionOfDoc(id) && v.status === "Released")?.name;
+  const closeWindow = (win: number): void => {
+    if (standard?.win === win) setStandard(null);
+    else setDetached((all) => all.filter((w) => w.win !== win));
+  };
+  const discardHeld = (win: number, id: string): void => {
+    setDrafts((all) => Object.fromEntries(Object.entries(all).filter(([key]) => key !== id)));
+    if (asking === "close") closeWindow(win);
+    setHeld(null);
+    setAsking(null);
+  };
+  /** A document chosen in the world: the window it was detached into comes to the front; otherwise the pinned window shows it. */
+  const openDoc = (id: string): void => {
+    const kept = detached.find((w) => w.fileId === id);
+    if (kept !== undefined) { stack.raise(`document:${kept.win}`); return; }
+    const win = standard?.win ?? nextWin.current++;
+    setStandard({ win, fileId: id });
+    stack.raise(`document:${win}`);
+  };
+  /** Takes the pinned window away to the middle, a little lower and further right than each one already there. It stays a window of its own until closed; the next document opens pinned. */
+  const unpin = (win: number): void => {
+    if (standard?.win !== win) return;
+    const from = docRectNow;
+    const step = 30 * detached.length;
+    const h = Math.min(from.h, Math.max(limits.minH, view.height - 150));
+    const to = clampRect({ w: from.w, h, x: (view.width - from.w) / 2 + step, y: (view.height - h) / 2 + step }, view, limits);
+    setDetached((all) => [...all, { win, fileId: standard.fileId, mode: docMode, rect: from }]);
+    setStandard(null);
+    animator.tween("unpin", 320, (raw) => {
+      const t = 1 - (1 - raw) ** 3;
+      const rect = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t, w: from.w + (to.w - from.w) * t, h: from.h + (to.h - from.h) * t };
+      setDetached((all) => all.map((w) => (w.win === win ? { ...w, rect } : w)));
+    });
+  };
+  // in the order the windows were made, so that detaching one does not move it in the page
+  const docWindows = [...detached.map((w) => ({ ...w, kept: true })), ...(standard === null ? [] : [{ ...standard, mode: docMode, rect: docRectNow, kept: false }])].sort((a, b) => a.win - b.win);
   return (
     <div ref={box} style={{ position: "fixed", inset: 0, background: "#f3f3f3", overflow: "hidden" }}>
       <svg
@@ -307,13 +495,12 @@ export default function TwoCities() {
         <WorldBoundary key={simulateFailure ? "failed" : "ok"}>
           {simulateFailure ? <SimulatedSceneFailure /> : null}
           <Scene
-            skin={textured}
-            ctx={{ theme, sky, season, view, planet, params, offset: parallax * 2.2, spin, longitudeStep: (turnParams.longitudeStep * Math.PI) / 180, buildings, gaps, selectedId, openFileId }}
+            skin={worldSkin}
+            ctx={{ theme, sky, season, surface: 1, view, planet, params, offset: parallax * 2.2, spin, longitudeStep: (turnParams.longitudeStep * Math.PI) / 180, buildings, gaps: scenery, selectedId, openFileId }}
             interactive={!turning && !travelling && !live.playing}
-            rocketUnit={rocketUnit}
-            objectOf={objectOf}
+            objectOf={world.objectOf}
             roleOf={roleOfItem}
-            ground={<BackRoads ctx={backCtx} planet={planet} levels={showRoad ? backLevels : []} />}
+            ground={<g transform={standingPlanet?.matrix}><BackRoads ctx={backCtx} planet={standingPlanet?.planet ?? planet} levels={showRoad ? backLevels : []} /></g>}
             onHover={(b) => nav.hover(b.id)}
             onOpen={(b) => {
               if (!nav.canActivate()) return;
@@ -321,14 +508,15 @@ export default function TwoCities() {
               if (role === "sign") return;
               if (role === "action") { showNotice(actionNotice(b.id)); return; } // a mocked action: a notice, never a command
               if (classifyWorldEntry(b).kind === "file") return; // a file that is not Markdown has no document to show
-              if (b.kind === "file") { setOpenFileId(b.id); stack.raise("document"); }
+              if (b.kind === "file") openDoc(b.id);
               else if (!b.empty) nav.go(pathWithin(city, b.id));
             }}
           />
-          <BackSigns
+          <EdgeBackSigns
             ctx={backCtx}
-            planet={planet}
             levels={backLevels}
+            flip={turn?.phi ?? (turnParams.rotation * Math.PI) / 180}
+            viewHeight={view.height}
             disabled={turning || travelling || live.playing}
             onBack={() => { if (!nav.busy()) nav.go(path.slice(0, -1)); }}
           />
@@ -346,11 +534,18 @@ export default function TwoCities() {
         ) : null}
       </svg>
 
-      {notice === null ? null : (
-        <div role="status" style={{ position: "fixed", left: "50%", bottom: 22, transform: "translateX(-50%)", zIndex: 1200, maxWidth: "min(560px, 90vw)", padding: "10px 16px", borderRadius: 14, background: chrome.chipBackground, color: chrome.chipText, border: `1px solid ${chrome.chipBorder}`, boxShadow: chrome.shadow, font: `600 13px/1.35 ${chrome.font}` }}>{notice}</div>
-      )}
+      <div role="status" aria-live="polite" style={{ position: "fixed", left: "50%", bottom: 22, transform: "translateX(-50%)", zIndex: 1200, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, maxWidth: "min(560px, 60vw)", textAlign: "center", pointerEvents: "none" }}>
+        {captions.map((line) => <div key={line} style={chip}>{line}</div>)}
+        {notice === null ? null : <div style={chip}>{notice}</div>}
+      </div>
+
+      <PersistentLayer view={view} theme={theme} turn={turn} path={path} versions={records} sequence={sequence} tree={tree} fruit={FIRST_LOOK.fruit} searching={searching} way={FIRST_LOOK.path} broken={false} chip={chip} meadow={meadow} kite={KITE} onWheel={onWheel}
+        onVersion={(name) => jumpTo({ city: "ongoing", path: [name] })} onLatestUnknown={() => jumpTo({ city: "ongoing", path: [], note: "The latest release cannot be determined." })}
+        onTree={() => { setReview(true); stack.raise("review"); }} onSearch={() => { setSearching(true); stack.raise("search"); }} />
 
       <div style={{ position: "fixed", top: 10, right: 14, zIndex: 1060, display: "flex", gap: 8 }}>
+        <button type="button" title="Mock: record the release of the first version in development, as a team would outside Studio" onClick={record} disabled={sequence !== null || live.playing || turning || travelling || active.length === 0}
+          style={{ padding: "7px 14px", borderRadius: 16, border: `1px solid ${chrome.chipBorder}`, background: chrome.chipBackground, color: chrome.chipText, boxShadow: chrome.shadow, font: `700 13px/1 ${chrome.font}`, cursor: "pointer", opacity: sequence !== null ? 0.6 : 1 }}>▶ Record release{active[0] === undefined ? "" : ` of ${active[0]}`}</button>
         {([["+ Folder", "Add a random folder in a random place among those in view", addRandomFolder], ["− Remove", "Remove a random folder or Markdown file in view", removeRandomEntry]] as const).map(([label, title, act]) => (
           <button
             key={label}
@@ -365,51 +560,43 @@ export default function TwoCities() {
 
       <Breadcrumbs chrome={chrome} names={names} disabled={turning || travelling || live.playing} onNavigate={(depth) => nav.go(path.slice(0, depth))} />
 
-      {terminals.map(({ id, env }, index) => cloudFrame === "slim" ? (
-        <SlimTerminalCloud
-          key={id}
-          label={`Terminal ${id} (mock)`}
-          index={index}
-          box={cloudBox}
-          top={cloudBox.y + cloudBox.h + 12}
-          view={view}
-          scheme={theme}
-          cloud={cloud}
-          term={term}
-          z={stack.z(`terminal:${id}`)}
-          durationMs={cloudDuration}
-          fadeTop={fadeTop}
-          fadeBottom={fadeBottom}
-          watermark="MOCK"
-          onRaise={() => stack.raise(`terminal:${id}`)}
-          onClose={() => closeTerminal(id)}
-        >
-          {(closeRef) => <MockTerminal env={env} onFocusEscape={() => closeRef.current?.focus()} />}
-        </SlimTerminalCloud>
-      ) : (
-        <TerminalCloud
-          key={id}
-          label={`Terminal ${id} (mock)`}
-          index={index}
-          initial="opening"
-          box={cloudBox}
-          top={cloudBox.y + cloudBox.h + 12}
-          view={view}
-          scheme={theme}
-          cloud={cloud}
-          term={term}
-          z={stack.z(`terminal:${id}`)}
-          durationMs={cloudDuration}
-          fadeTop={fadeTop}
-          fadeBottom={fadeBottom}
-          masked
-          watermark="MOCK"
-          onRaise={() => stack.raise(`terminal:${id}`)}
-          onClose={() => closeTerminal(id)}
-        >
-          {(closeRef) => <MockTerminal env={env} onFocusEscape={() => closeRef.current?.focus()} />}
-        </TerminalCloud>
-      ))}
+      {/* every terminal is Studio's own cloud (the Porthole): a header that says what it is, keys to wrap and close it, and, wrapped, its latest rows */}
+      {terminals.map((terminal, index) => {
+        const { id } = terminal;
+        const name = `Terminal ${id}`;
+        const command = "env" in terminal ? undefined : terminal;
+        return (
+          <TerminalCloud
+            key={id}
+            label={name}
+            heading={{ title: command === undefined ? name : "/rdd-release-version", where: command === undefined ? "shell" : `${command.version} · ${name}`, word: "Running", dot: "running" }}
+            {...(command === undefined ? {} : { effort: { started: command.effort === "default" ? undefined : command.effort, resumed: false, change: { prompt: "/effort", hint: "Press Enter to choose the effort. (mock)" }, onChange: () => undefined } })}
+            index={index}
+            initial="opening"
+            box={cloudBox}
+            top={cloudBox.y + cloudBox.h + 6 + 170}
+            view={view}
+            scheme={theme}
+            cloud={cloud}
+            term={term}
+            z={stack.z(`terminal:${id}`)}
+            durationMs={cloudDuration}
+            fadeTop={fadeTop}
+            fadeBottom={fadeBottom}
+            onRaise={() => stack.raise(`terminal:${id}`)}
+            onClose={() => closeTerminal(id)}
+          >
+            {(closeRef, hooks) => (
+              <>
+                <Tail onTail={hooks.onTail} rows={command === undefined ? ["studio$ _"] : ["Which destination version?", "> _"]} />
+                {"env" in terminal
+                  ? <MockTerminal env={terminal.env} onFocusEscape={() => closeRef.current?.focus()} />
+                  : <DispatchedTerminal lines={terminal.lines} onExit={() => closeTerminal(id)} onFocusEscape={() => closeRef.current?.focus()} />}
+              </>
+            )}
+          </TerminalCloud>
+        );
+      })}
       <Cloud
         cloud={cloud}
         term={term}
@@ -434,33 +621,81 @@ export default function TwoCities() {
         {null}
       </Cloud>
 
-      {openFile === undefined ? null : (
-        <DocumentWindow
-          style={chrome.document}
-          fileId={openFile.id}
-          name={openFile.name}
-          text={docText}
-          edited={drafts[openFile.id] !== undefined && drafts[openFile.id] !== sampleText[openFile.sample]}
-          mode={docMode}
-          rect={docRectNow}
-          onRect={setDocRect}
-          view={view}
-          limits={limits}
-          scheme={theme}
-          z={stack.z("document")}
-          onRaise={() => stack.raise("document")}
-          onMode={setDocMode}
-          onText={(text) => setDrafts((all) => ({ ...all, [openFile.id]: text }))}
-          onClose={() => setOpenFileId(null)}
-        />
+      {actions === null ? null : (
+        <StoryActionsBoard key={actions.story} slot={actions.hub} from={actionsFrom} signal={actions.signal} view={view} theme={theme} sky={sky} slow={false} busy={letter !== null} story={actions.story}
+          records={boardRecords(rowsOf(storyId!), { id: path[0]!, status: records.find((v) => v.name === path[0])?.status === "Released" ? "Released" : "In Development", stories: [] }, [])}
+          onShown={(shown) => {
+            if (actionsShown.current && !shown) { setActions(null); document.querySelector<SVGGElement>('[data-release="actions"]')?.focus({ preventScroll: true }); }
+            actionsShown.current = shown;
+          }}
+          onRun={(command) => showNotice(`Mock action: /rdd-${command.toLowerCase()} would be composed for ${actions.story}. Nothing was executed.`)} />
       )}
 
-      <details open style={{ ...panelStyle, ...(theme === "dark" ? { background: "#1d1d22", color: "#e6e6ea", border: "1px solid #55555c", colorScheme: "dark" } : {}) }}>
+      {letter === null ? null : (
+        <ReleaseLetter key={letter.run} version={letter.version} factsLine={releaseFactsLine(releaseFacts(letter.version))} variant={FIRST_LOOK.letter} theme={theme} doc={chrome.document} view={view} origin={letter.origin}
+          animator={animator} slow={1} onClosed={() => setLetter(null)}
+          onSent={(text, effort) => {
+            setLetter(null);
+            const id = nextTerminal.current++;
+            stack.raise(`terminal:${id}`);
+            setTerminals((all) => [...all, { id, version: letter.version, effort, lines: [`\x1b[1;32m$\x1b[0m claude '/rdd-release-version ${text}'`, "\x1b[2m(mock dispatch: nothing was run)\x1b[0m", "", "Which destination version should receive the unfinished Stories?"] }]);
+            setSaid(`Started Claude Code with /rdd-release-version in Terminal ${String(id)}. (mock)`);
+          }} />
+      )}
+      {review ? <ReviewWindow doc={chrome.document} theme={theme} view={view} z={stack.z("review")} onRaise={() => stack.raise("review")} onClose={() => setReview(false)} tree={tree} variant={FIRST_LOOK.review} onDiscarded={() => setTree("clean")} /> : null}
+      {searching ? (
+        <KiteSearch origin={KITE} theme={theme} doc={chrome.document} view={view} animator={animator} slow={1} z={stack.z("search")} onRaise={() => stack.raise("search")}
+          onClosed={() => { setSearching(false); document.querySelector<HTMLButtonElement>('[aria-label="Search knowledge (mock)"].rel-hotspot')?.focus(); }}>
+          <SearchBody theme={theme} index={knowledgeIndex((id, sample) => drafts[id] ?? sampleText[sample])} onChoose={(hit: Hit) => { if (hit.place !== undefined) jumpTo(targetOf(hit.place, hit.kind)); }} />
+        </KiteSearch>
+      ) : null}
+
+      {docWindows.map((win) => {
+        const file = fileById(win.fileId);
+        if (file === undefined) return null;
+        const released = releasedOf(file.id);
+        const holding = released !== undefined && held === file.id;
+        const id = `document:${String(win.win)}`;
+        return (
+          <DocumentWindow
+            key={win.win}
+            style={chrome.document}
+            fileId={file.id}
+            name={file.name}
+            text={drafts[file.id] ?? sampleText[file.sample]}
+            edited={drafts[file.id] !== undefined && drafts[file.id] !== sampleText[file.sample]}
+            mode={win.mode}
+            rect={clampRect(win.rect, view, limits)}
+            onRect={(rect) => { if (win.kept) setDetached((all) => all.map((w) => (w.win === win.win ? { ...w, rect } : w))); else setDocRect(rect); }}
+            view={view}
+            limits={limits}
+            scheme={theme}
+            z={stack.z(id)}
+            onRaise={() => stack.raise(id)}
+            onMode={(mode) => { if (win.kept) setDetached((all) => all.map((w) => (w.win === win.win ? { ...w, mode } : w))); else setDocMode(mode); }}
+            onText={(text) => setDrafts((all) => ({ ...all, [file.id]: text }))}
+            onClose={() => { if (holding) setAsking("close"); else closeWindow(win.win); }}
+            {...(win.kept ? {} : { onUnpin: () => unpin(win.win) })}
+            readOnly={released !== undefined}
+            notice={released === undefined ? undefined : <ReleasedNotice version={released} held={holding} asking={holding ? asking : null} doc={chrome.document} theme={theme} onAsk={setAsking} onDiscard={() => discardHeld(win.win, file.id)} />}
+          />
+        );
+      })}
+
+      <details style={{ ...panelStyle, ...(theme === "dark" ? { background: "#1d1d22", color: "#e6e6ea", border: "1px solid #55555c", colorScheme: "dark" } : {}) }}>
         <summary style={{ cursor: "pointer", fontWeight: 600 }}>Two cities controls</summary>
         <div style={{ margin: "6px 0", fontFamily: mono, fontSize: 11 }}>
           <div>/knowledge/{city}{path.map((name) => `/${name}`).join("")} · {here?.children.length ?? 0} folders · {here?.files.length ?? 0} files</div>
           <div>{travelling ? "travelling between the cities…" : `selected: ${selected === undefined ? "none (hover an object)" : selected.name}`}</div>
         </div>
+        <div style={{ fontWeight: 600, margin: "6px 0 2px" }}>Releases and the sky (mock)</div>
+        <label style={{ display: "block", marginBottom: 4 }}>
+          Working tree (the fruit tree){" "}
+          <select value={tree} onChange={(event) => setTree(event.target.value as TreeState)}>
+            {([["clean", "clean"], ["few", "7 changes"], ["many", "34 changes"], ["hundreds", "312 changes"], ["unknown", "unknown"]] as const).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <button type="button" onClick={resetReleases} style={{ marginBottom: 4 }}>reset the recorded releases</button>
         <div style={{ fontWeight: 600, margin: "6px 0 2px" }}>Between the cities</div>
         <label style={{ display: "block", marginBottom: 4 }}>
           Journey length (ms): <b>{travelMs}</b>
@@ -485,8 +720,6 @@ export default function TwoCities() {
         <label style={{ display: "block", marginBottom: 4 }}><input type="checkbox" checked={keepScrolling} onChange={(event) => setKeepScrolling(event.target.checked)} /> the swipe that crossed goes on scrolling the new city (off: it is swallowed until a pause)</label>
         <div style={{ fontFamily: mono, fontSize: 11, margin: "2px 0 6px", color: "#777" }}>wheel: {wheelText}</div>
         <label style={{ display: "block", marginBottom: 4 }}><input type="checkbox" checked={showRoad} onChange={(event) => setShowRoad(event.target.checked)} /> show the road (off: only the back sign)</label>
-        <div style={{ color: "#777", marginBottom: 4 }}>Rocket size: <b>{rocketUnit.toFixed(2)}</b></div>
-        <input type="range" min={0.4} max={1.3} step={0.05} value={rocketUnit} onChange={(event) => setRocketUnit(Number(event.target.value))} style={{ width: "100%" }} />
         <div style={{ fontWeight: 600, margin: "6px 0 2px" }}>Planetary turn (entering a folder)</div>
         {turnSliders.map(({ key: field, label, min, max, step }) => (
           <label key={field} style={{ display: "block", marginBottom: 4 }}>
@@ -507,13 +740,6 @@ export default function TwoCities() {
         </label>
         <button type="button" onClick={() => setDocRect(null)} style={{ marginBottom: 4 }}>reset the document window's size</button>
         <div style={{ fontWeight: 600, margin: "8px 0 2px" }}>Terminal cloud</div>
-        <label style={{ display: "block", marginBottom: 4 }}>
-          Open terminal's frame:{" "}
-          <select value={cloudFrame} onChange={(event) => setCloudFrame(event.target.value as "slim" | "current")}>
-            <option value="slim">slim (a window with a thin cloudy rim)</option>
-            <option value="current">current (the foundation's cloud)</option>
-          </select>
-        </label>
         {([
           ["Transformation duration (ms)", cloudDuration, setCloudDuration, 150, 2500, 25],
           ["Placeholder position, from the left (%)", cloudX, setCloudX, 10, 90, 1],
@@ -547,9 +773,9 @@ export default function TwoCities() {
           Planet texture: <b>{texture === 0 ? "off" : texture.toFixed(1)}</b>
           <input type="range" min={0} max={2} step={0.1} value={texture} onChange={(event) => setTexture(Number(event.target.value))} style={{ width: "100%" }} />
         </label>
-        <button type="button" onClick={() => { setTexture(1); setParams(approved.layout); setTurnParams(defaultTransition); setTravelMs(approved.travelMs); setThreshold(approved.threshold); setGap(FEEL.gap); setRise(FEEL.rise); setLockMs(FEEL.lockMs); setKeepScrolling(FEEL.keepScrolling); setRocketUnit(approved.rocketUnit); }} style={{ marginTop: 6 }}>reset parameters</button>
+        <button type="button" onClick={() => { setTexture(1); setParams(approved.layout); setTurnParams(defaultTransition); setTravelMs(approved.travelMs); setThreshold(approved.threshold); setGap(FEEL.gap); setRise(FEEL.rise); setLockMs(FEEL.lockMs); setKeepScrolling(FEEL.keepScrolling); }} style={{ marginTop: 6 }}>reset parameters</button>
         <div style={{ marginTop: 6, color: "#666" }}>
-          Studio opens in <b>Ongoing</b>: its entrance sign, then the versions as buildings. Scroll (wheel, drag, ↑ ↓ Home End). At the end of a city, rest, then keep pushing (a second ↓ for the keys): the planet carries you a long way to the other city. A building with a door is entered by clicking it (the planet flips); a rocket (a version's hub document) or a billboard opens its document. The cloud in the sky is the terminal.
+          Studio opens in <b>Ongoing</b>: its entrance sign, then the versions as buildings. Scroll (wheel, drag, ↑ ↓ Home End). At the end of a city, rest, then keep pushing (a second ↓ for the keys): the planet carries you a long way to the other city. A building with a door is entered by clicking it (the planet flips); a document (a billboard, or one of the framed designs) opens it. The cloud in the sky is the terminal. The kite searches, the fruit tree reviews the working tree, the rocket is the version in development and the satellite the latest release; "Record release" launches the rocket, and a developing version's hub carries the release button.
         </div>
       </details>
     </div>

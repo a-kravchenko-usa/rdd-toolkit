@@ -113,6 +113,19 @@ const fundamentalRoot: FolderNode = {
   children: rootFolder.children.flatMap((child) => (child.name === "security" ? [child, showRunners] : [child])),
 };
 
+/** Ids of the version folders a case has added: the successor of the last version in development. */
+const added: string[] = [];
+
+export function addVersionFolder(name: string): void {
+  ongoingRoot.children = [...ongoingRoot.children, withDocs(build(version(name, stories()), ONGOING_ID, 1))];
+  added.push(`${ONGOING_ID}/${name}`);
+}
+
+export function removeAddedVersions(): void {
+  ongoingRoot.children = ongoingRoot.children.filter((child) => !added.includes(child.id));
+  added.length = 0;
+}
+
 export const cities: Readonly<Record<CityId, City>> = {
   ongoing: { id: "ongoing", name: "Ongoing", directory: "knowledge/ongoing", root: ongoingRoot },
   fundamental: { id: "fundamental", name: "Fundamental", directory: "knowledge/fundamental", root: fundamentalRoot },

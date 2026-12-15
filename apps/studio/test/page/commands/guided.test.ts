@@ -200,7 +200,7 @@ describe("the suggestion (VC-07, FR-004)", () => {
 });
 
 describe("what the board knows from the records", () => {
-  const facts: Facts = { kind: "read", development: false, versions: { "knowledge/ongoing/v2": { status: "In Development", issues: { open: 0 }, blockers: { open: 0 } } }, stories: { [STORY]: { stages: [C, NS, NS, NS, NS, NS], slices: [] } } };
+  const facts: Facts = { kind: "read", development: false, versions: { "knowledge/ongoing/v2": { status: "In Development", released: null, issues: { open: 0 }, blockers: { open: 0 } } }, stories: { [STORY]: { stages: [C, NS, NS, NS, NS, NS], slices: [] } } };
 
   it("reads the Story's rows and its version's status, and nothing is withheld with no records", () => {
     expect(guide(guidedInput(facts, STORY, installed)).suggested).toEqual(["Plan"]);

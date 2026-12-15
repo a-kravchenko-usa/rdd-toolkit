@@ -6,15 +6,18 @@ import type { SceneContext, Theme, WorldSkin } from "../look/skin.js";
 import { clamp, frameOf } from "../primitives/box.js";
 import { ghostBuilding, launchpad, unbuiltWorkshop } from "./actions.js";
 import { cargoTerminal } from "./cargo.js";
-import { controlConsole, draftingStation, glassLaboratory, targetMonument } from "./documents.js";
+import { blueprint } from "./blueprint.js";
+import { targetMonument } from "./documents.js";
+import { sandboxEasel } from "./easel.js";
 import { factory } from "./factory.js";
 import { headquarters } from "./headquarters.js";
 import { acceptanceCertificate, implementationJournal, noticeBoard, tasksStation, warningBeacon } from "./records.js";
-import { versionRocket } from "./rocket.js";
-import { versionSatellite } from "./satellite.js";
+import { hubPermit } from "./hubPermit.js";
+import { raised } from "./paper.js";
 import { citySign, type CitySign } from "./sign.js";
 import { constructionSite } from "./site.js";
 import { STAGE_STATUSES, type BlockerState, type StoryStages, type VersionState } from "./states.js";
+import { storyCard } from "./storyCard.js";
 import { observationTower } from "./tower.js";
 import { repairBay, repairWorkshop } from "./workshop.js";
 
@@ -32,12 +35,13 @@ import { repairBay, repairWorkshop } from "./workshop.js";
 export type WorldObject =
   | { kind: "city-sign"; sign: CitySign }
   | { kind: "headquarters" }
-  /** A version's hub: the rocket while in development (also for an unknown state: the one baseline craft without a neutral drawing), the satellite once released. */
+  /** A version's hub document: a permit stamped with the recorded state, or "not recorded" for no information. */
   | { kind: "version-craft"; state: VersionState | undefined }
   | { kind: "factory" }
   | { kind: "construction-site"; stages: StoryStages | undefined }
   | { kind: "cargo-terminal" }
-  | { kind: "control-console"; stages: StoryStages | undefined }
+  /** A Story's hub document. `story` is the Story's name without its number; left out, the drawing takes it from the file's name. */
+  | { kind: "control-console"; stages: StoryStages | undefined; story?: string | undefined }
   | { kind: "target-monument" }
   | { kind: "drafting-station" }
   | { kind: "glass-laboratory" }
@@ -45,7 +49,8 @@ export type WorldObject =
   | { kind: "implementation-journal" }
   | { kind: "acceptance-certificate"; stages: StoryStages | undefined }
   | { kind: "notice-board"; open: number | undefined }
-  | { kind: "warning-beacon"; state: BlockerState | undefined }
+  /** `open` is the number of open Release Blockers, given only when it is known exactly. */
+  | { kind: "warning-beacon"; state: BlockerState | undefined; open?: number | undefined }
   | { kind: "ghost-building" }
   | { kind: "launchpad" }
   | { kind: "unbuilt-workshop" }
@@ -112,6 +117,8 @@ function stagesOf(stages: unknown): StoryStages | undefined {
 const slicesOf = (slices: unknown): readonly boolean[] | undefined => (Array.isArray(slices) && slices.every((slice) => typeof slice === "boolean") ? (slices as readonly boolean[]) : undefined);
 const countOf = (open: unknown): number | undefined => (typeof open === "number" && Number.isInteger(open) && open >= 0 ? open : undefined);
 const blockerOf = (state: unknown): BlockerState => (state === "open" || state === "clear" ? state : "unknown");
+const versionOf = (state: unknown): VersionState | undefined => (state === "in-development" || state === "released" ? state : undefined);
+const nameOf = (story: unknown): string | undefined => (typeof story === "string" && story !== "" ? story : undefined);
 
 /** The generic symbols the world always had: a building for a folder, a billboard for a file. The fallback of everything below. */
 export const genericObject = (b: Placed, ctx: SceneContext, skin: WorldSkin): ReactNode => (b.kind === "file" ? skin.billboard(b, ctx) : skin.building(b, ctx));
@@ -121,7 +128,7 @@ function neutral(object: WorldObject): WorldObject {
   switch (object.kind) {
     case "version-craft": return { kind: "version-craft", state: undefined };
     case "construction-site": return { kind: "construction-site", stages: undefined };
-    case "control-console": return { kind: "control-console", stages: undefined };
+    case "control-console": return { kind: "control-console", stages: undefined, story: object.story };
     case "tasks-station": return { kind: "tasks-station", slices: undefined };
     case "acceptance-certificate": return { kind: "acceptance-certificate", stages: undefined };
     case "notice-board": return { kind: "notice-board", open: undefined };
@@ -131,23 +138,24 @@ function neutral(object: WorldObject): WorldObject {
 }
 
 /** Draw one object in the state it carries (a malformed state counts as unavailable). Returns undefined for a kind it does not know. */
-function drawObject(object: WorldObject, b: Placed, ctx: SceneContext, rocketUnit: number): ReactNode | undefined {
+function drawObject(object: WorldObject, b: Placed, ctx: SceneContext): ReactNode | undefined {
   switch (object.kind) {
     case "city-sign": return citySign(b, ctx, object.sign);
     case "headquarters": return headquarters(b, ctx);
-    case "version-craft": return object.state === "released" ? versionSatellite(b, ctx, rocketUnit) : versionRocket(b, ctx, rocketUnit);
+    // every flat document but the easel, which stands on its own legs, is raised to where a billboard's panel begins
+    case "version-craft": return raised(b, ctx, (at) => hubPermit(at, ctx, versionOf(object.state)));
     case "factory": return factory(b, ctx);
     case "construction-site": return constructionSite(b, ctx, stagesOf(object.stages));
     case "cargo-terminal": return cargoTerminal(b, ctx);
-    case "control-console": return controlConsole(b, ctx, stagesOf(object.stages));
-    case "target-monument": return targetMonument(b, ctx);
-    case "drafting-station": return draftingStation(b, ctx);
-    case "glass-laboratory": return glassLaboratory(b, ctx);
-    case "tasks-station": return tasksStation(b, ctx, slicesOf(object.slices));
-    case "implementation-journal": return implementationJournal(b, ctx);
-    case "acceptance-certificate": return acceptanceCertificate(b, ctx, stagesOf(object.stages));
-    case "notice-board": return noticeBoard(b, ctx, countOf(object.open));
-    case "warning-beacon": return warningBeacon(b, ctx, blockerOf(object.state));
+    case "control-console": return raised(b, ctx, (at) => storyCard(at, ctx, { name: nameOf(object.story), stages: stagesOf(object.stages) }));
+    case "target-monument": return raised(b, ctx, (at) => targetMonument(at, ctx));
+    case "drafting-station": return raised(b, ctx, (at) => blueprint(at, ctx));
+    case "glass-laboratory": return sandboxEasel(b, ctx);
+    case "tasks-station": return raised(b, ctx, (at) => tasksStation(at, ctx, slicesOf(object.slices)));
+    case "implementation-journal": return raised(b, ctx, (at) => implementationJournal(at, ctx));
+    case "acceptance-certificate": return raised(b, ctx, (at) => acceptanceCertificate(at, ctx, stagesOf(object.stages)));
+    case "notice-board": return raised(b, ctx, (at) => noticeBoard(at, ctx, countOf(object.open)));
+    case "warning-beacon": return raised(b, ctx, (at) => warningBeacon(at, ctx, blockerOf(object.state), blockerOf(object.state) === "open" ? countOf(object.open) || undefined : undefined));
     case "ghost-building": return ghostBuilding(b, ctx);
     case "launchpad": return launchpad(b, ctx);
     case "unbuilt-workshop": return unbuiltWorkshop(b, ctx);
@@ -163,11 +171,11 @@ function drawObject(object: WorldObject, b: Placed, ctx: SceneContext, rocketUni
  * What to draw for an entry. `object` is the consumer's recognition (`undefined`: not recognized, so generic). Total: it never throws. A drawing that throws is
  * redrawn once in its neutral state; only a throw there too, or a kind this catalogue does not know, gives the generic building or billboard.
  */
-export function renderObject(object: WorldObject | undefined, b: Placed, ctx: SceneContext, skin: WorldSkin, rocketUnit: number): ReactNode {
+export function renderObject(object: WorldObject | undefined, b: Placed, ctx: SceneContext, skin: WorldSkin): ReactNode {
   if (object === undefined || object === null) return genericObject(b, ctx, skin);
   for (const candidate of [object, neutral(object)]) {
     try {
-      const drawn = drawObject(candidate, b, ctx, rocketUnit);
+      const drawn = drawObject(candidate, b, ctx);
       if (drawn !== undefined) return drawn;
       break; // an unknown kind has no neutral state either
     } catch {

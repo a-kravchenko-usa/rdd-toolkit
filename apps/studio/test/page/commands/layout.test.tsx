@@ -34,9 +34,9 @@ function page(model: Partial<CommandsModel> = {}): string {
       now={new Date(2026, 6, 15, 12)}
       identity={<ProjectIdentity name="p" root="/p" />}
       connection={<span />}
-      document={undefined}
-      documentPath={undefined}
+      documents={[]}
       onCloseDocument={idle}
+      onUnpinDocument={idle}
       terminal={{ model: terminals, bodyOf: (id, options) => `<BODY ${id.slice(0, 1)} ${String(options.visible)}>`, onNew: idle, onClose: idle, onSelect: idle }}
       city={{ view, facts: initialFacts(), onOpen: idle }}
       commands={{ model: full, controller: {} as CommandsController }}

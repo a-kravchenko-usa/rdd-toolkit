@@ -65,13 +65,13 @@ describe("the preview of a hostile document (AC-010)", () => {
 const header = (over: Partial<ContentHeader> = {}): ContentHeader => ({ id: 1, path: "knowledge/a.md", kind: "knowledge-document", version: "0".repeat(64), editable: true, lineEnding: "lf", bom: false, language: "markdown", size: 3, ...over });
 
 function model(session: Partial<NonNullable<WorkspaceModel["session"]>> & { header: ContentHeader }, extra: Partial<WorkspaceModel> = {}): WorkspaceModel {
-  const base = { path: session.header.path, header: session.header, editable: session.header.editable, readOnly: session.header.readOnly, text: "# T\n\nbody\n", status: { kind: "saved" } as Status, conflict: undefined, previousContent: false, note: undefined, dirty: false, discarded: undefined };
-  return { phase: "open", path: session.header.path, refusal: undefined, session: { ...base, ...session }, mode: "preview", anchor: undefined, anchorMissing: false, position: undefined, stayed: undefined, linkNote: undefined, ...extra };
+  const base = { released: false, held: false, reopen: undefined, path: session.header.path, header: session.header, editable: session.header.editable, readOnly: session.header.readOnly, text: "# T\n\nbody\n", status: { kind: "saved" } as Status, conflict: undefined, previousContent: false, note: undefined, dirty: false, discarded: undefined };
+  return { phase: "open", path: session.header.path, refusal: undefined, session: { ...base, ...session }, mode: "preview", anchor: undefined, anchorMissing: false, position: undefined, stayed: undefined, linkNote: undefined, asking: undefined, ...extra };
 }
 
 const actions: WorkspaceActions = {
   onMode: () => undefined, onEdit: () => undefined, onSaveNow: () => undefined, onComposition: () => undefined, onKeepMine: () => undefined, onUseDisk: () => undefined, onRecreate: () => undefined,
-  onCheck: () => undefined, onDismissStay: () => undefined, onClearDiscarded: () => undefined, linkView: () => ({ kind: "unchecked" }),
+  onCheck: () => undefined, onDismissStay: () => undefined, onClearDiscarded: () => undefined, onDiscardText: () => undefined, onConfirm: () => undefined, onKeepText: () => undefined, linkView: () => ({ kind: "unchecked" }),
 };
 
 describe("the workspace (AC-001, AC-016, AC-017, AC-022, AC-060)", () => {
@@ -107,21 +107,21 @@ describe("the workspace (AC-001, AC-016, AC-017, AC-022, AC-060)", () => {
 
   it("says each refusal with its own fixed sentence and shows no content, for every class of reason", () => {
     for (const [reason, words] of Object.entries(REFUSAL_WORDS)) {
-      const html = renderToStaticMarkup(<DocumentWorkspace model={{ phase: "refused", path: "x/y.md", refusal: reason as keyof typeof REFUSAL_WORDS, session: undefined, mode: "preview", anchor: undefined, anchorMissing: false, position: undefined, stayed: undefined, linkNote: undefined }} actions={actions} />);
+      const html = renderToStaticMarkup(<DocumentWorkspace model={{ phase: "refused", path: "x/y.md", refusal: reason as keyof typeof REFUSAL_WORDS, session: undefined, mode: "preview", anchor: undefined, anchorMissing: false, position: undefined, stayed: undefined, linkNote: undefined, asking: undefined }} actions={actions} />);
       expect(html, reason).toContain(words);
       expect(html, reason).not.toContain("<pre");
     }
   });
 
   it("offers an empty state that names the way to open a document, and a loading state", () => {
-    const empty = renderToStaticMarkup(<DocumentWorkspace model={{ phase: "none", path: undefined, refusal: undefined, session: undefined, mode: "preview", anchor: undefined, anchorMissing: false, position: undefined, stayed: undefined, linkNote: undefined }} actions={actions} />);
+    const empty = renderToStaticMarkup(<DocumentWorkspace model={{ phase: "none", path: undefined, refusal: undefined, session: undefined, mode: "preview", anchor: undefined, anchorMissing: false, position: undefined, stayed: undefined, linkNote: undefined, asking: undefined }} actions={actions} />);
     expect(empty).toContain("choose a document");
     expect(empty).not.toMatch(/<input|<form|path/i);
   });
 
   it("says in words every status of the closed set, never by color alone (FR-018)", () => {
     const statuses: Status[] = [{ kind: "saved" }, { kind: "unsaved" }, { kind: "saving" }, { kind: "conflict" }, { kind: "cannot-save", reason: "io", written: false }, { kind: "cannot-save", reason: "io", written: true }, { kind: "read-only", reason: "permission" }, { kind: "gone", reason: "not-found" }, { kind: "stopped" }, { kind: "restart" }];
-    const words = statuses.map(statusWords);
+    const words = statuses.map((status) => statusWords(status));
     expect(new Set(words).size).toBe(statuses.length);
     expect(words[0]).toBe("Saved");
     expect(words[1]).toBe("Unsaved changes");

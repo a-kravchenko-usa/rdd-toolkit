@@ -46,6 +46,13 @@ export function useOrientation(spin: number, scroll: number, radius: number, fra
   return orientation;
 }
 
+/** The orientation as seen on a planet whose whole drawing is turned by `tilt` (rad) on the screen, as the planet in the corner is. */
+export function tilted(m: Orientation, tilt: number): Orientation {
+  const c = Math.cos(tilt);
+  const s = Math.sin(tilt);
+  return [c * m[0] - s * m[3], c * m[1] - s * m[4], c * m[2] - s * m[5], s * m[0] + c * m[3], s * m[1] + c * m[4], s * m[2] + c * m[5], m[6], m[7], m[8]];
+}
+
 // ---- the features -----------------------------------------------------------------------------------------------------------------
 
 interface Feature { centre: Point; rim: readonly Point[] }

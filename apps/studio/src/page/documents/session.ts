@@ -23,7 +23,12 @@ export type Status =
   | { readonly kind: "read-only"; readonly reason: ReadOnlyReason }
   | { readonly kind: "gone"; readonly reason: RefusalReason }
   | { readonly kind: "stopped" }
-  | { readonly kind: "restart" };
+  | { readonly kind: "restart" }
+  /** The document's version is recorded Released while the page holds text (Story v2/011, plan section 2.7 B): `waiting` for the answer to a save under way, then what became of it. */
+  | { readonly kind: "released"; readonly held: "waiting" | Held };
+
+/** What became of the text a release found unsaved: never "not saved" for text a `saved` answer confirmed, and never for a save whose outcome is not known. */
+export type Held = "unsaved" | "partly" | "unknown" | "written";
 
 export interface Ports {
   now(): number;
@@ -84,6 +89,12 @@ export interface SessionView {
   readonly dirty: boolean;
   /** The page's text before the user chose "Use the disk version" (to offer a copy). */
   readonly discarded: string | undefined;
+  /** The page has read that the document's version is Released: nothing is saved or recreated from here on. */
+  readonly released: boolean;
+  /** Text is kept that will never be saved: only copying it or discarding it remains. */
+  readonly held: boolean;
+  /** The document is to be read again from disk, read-only: nothing was held. `saved` when a save landed just before. */
+  readonly reopen: "saved" | "plain" | undefined;
 }
 
 export class DocumentSession {
@@ -98,6 +109,11 @@ export class DocumentSession {
   #conflict: { version: string; text: string | undefined } | undefined;
   #note: string | undefined;
   #discarded: string | undefined;
+  #released = false;
+  #holding = false;
+  #reopen: "saved" | "plain" | undefined;
+  /** A save went unanswered and no later answer confirmed the disk: whether it was written is not known. */
+  #uncertain = false;
   #inFlight: { id: number; text: string; sentAt: number; kind: "save" | "recreate"; keep: boolean } | undefined;
   #pendingCheck: number | undefined;
   #pendingLoad: { id: number; reason: "update" | "conflict" } | undefined;
@@ -127,6 +143,7 @@ export class DocumentSession {
     this.#editable = content.header.editable;
     this.#readOnly = content.header.readOnly;
     this.#status = content.header.editable ? { kind: "saved" } : { kind: "read-only", reason: content.header.readOnly ?? "linked-file" };
+    this.#released = content.header.readOnly === "released-version";
   }
 
   onChange(listener: () => void): () => void {
@@ -164,7 +181,69 @@ export class DocumentSession {
       note: this.#note,
       dirty: this.dirty,
       discarded: this.#discarded,
+      released: this.#released,
+      held: this.#holding,
+      reopen: this.#reopen,
     };
+  }
+
+  get held(): boolean {
+    return this.#holding;
+  }
+
+  /** A sentence about how this view of the document came to be. */
+  remark(note: string): void {
+    this.#note = note;
+    this.#changed();
+  }
+
+  // ---- the release of the document's version (Story v2/011, FR-019, EC-6) -----------------------------------------------------------
+
+  /**
+   * The page read that this document's version is Released. From now on nothing is saved or recreated; unsaved text is kept, never written and never dropped. `reread` false: the
+   * document has just been read, so a view with nothing to hold is not read once more.
+   */
+  released(reread = true): void {
+    if (this.#released) return;
+    this.#released = true;
+    this.#clearTimers();
+    if (this.#status.kind === "stopped" || this.#status.kind === "restart") return this.#changed();
+    // a view that could not be edited has nothing to hold
+    if (!this.#editable && !this.dirty && this.#inFlight === undefined) return this.#changed();
+    if (this.#inFlight !== undefined) {
+      this.#status = { kind: "released", held: "waiting" };
+      return this.#changed();
+    }
+    this.#settleReleased(this.#confirm ? "written" : "none");
+    if (!reread) this.#reopen = undefined;
+    this.#changed();
+  }
+
+  /** Decides what the release leaves: text to hold, or nothing, and the document to be read again. `last`: what became of the save that was under way. */
+  #settleReleased(last: "none" | "saved" | "refused" | "written" | "unknown"): void {
+    this.#clearTimers();
+    const gone = this.#status.kind === "gone";
+    // text no answer confirmed is never called unsaved while an earlier save's outcome is not known
+    const outcome = last !== "saved" && last !== "written" && this.#uncertain && this.dirty ? "unknown" : last;
+    const kept = outcome === "written" || outcome === "unknown" || this.dirty || this.#conflict !== undefined;
+    this.#conflict = undefined;
+    this.#finishWaiters(!kept);
+    if (!kept) {
+      if (gone) return;
+      this.#editable = false;
+      this.#readOnly = "released-version";
+      this.#status = { kind: "read-only", reason: "released-version" };
+      this.#reopen = outcome === "saved" ? "saved" : "plain";
+      return;
+    }
+    this.#holding = true;
+    this.#editable = false;
+    this.#readOnly = "released-version";
+    this.#status = { kind: "released", held: outcome === "written" || outcome === "unknown" ? outcome : outcome === "saved" ? "partly" : "unsaved" };
+  }
+
+  get #awaiting(): boolean {
+    return this.#status.kind === "released" && this.#status.held === "waiting";
   }
 
   // ---- timers -------------------------------------------------------------------------------------------------------------
@@ -182,7 +261,7 @@ export class DocumentSession {
 
   /** May this document be saved automatically now? Not when it is read-only, in conflict, gone, stopped or without the capability (FR-017). */
   get #saveable(): boolean {
-    return this.#editable && this.#conflict === undefined && this.#status.kind !== "gone" && this.#status.kind !== "stopped" && this.#status.kind !== "restart" && this.#status.kind !== "read-only";
+    return this.#editable && !this.#released && this.#conflict === undefined && this.#status.kind !== "gone" && this.#status.kind !== "stopped" && this.#status.kind !== "restart" && this.#status.kind !== "read-only";
   }
 
   #scheduleAutosave(): void {
@@ -264,6 +343,11 @@ export class DocumentSession {
     if (this.#inFlight?.id !== id) return;
     this.#inFlight = undefined;
     this.#watchdog = undefined;
+    this.#uncertain = true;
+    if (this.#awaiting) {
+      this.#settleReleased("unknown");
+      return this.#changed();
+    }
     this.#status = { kind: "cannot-save", reason: "no-answer", written: false };
     this.#scheduleRetry();
     this.#changed();
@@ -283,6 +367,22 @@ export class DocumentSession {
     if (flight === undefined || flight.id !== id) return;
     this.#inFlight = undefined;
     this.#clearWatchdog();
+    if (this.#awaiting) {
+      if (answer.kind === "saved" || answer.kind === "written-unconfirmed") {
+        this.#base = answer.version;
+        this.#baseText = flight.text;
+        this.#confirm = false;
+        this.#uncertain = false;
+      }
+      this.#settleReleased(answer.kind === "saved" ? "saved" : answer.kind === "written-unconfirmed" ? "written" : "refused");
+      return this.#changed();
+    }
+    // Studio read the release before the page did: nothing was written.
+    if (answer.kind === "cannot-save" && answer.reason === "released-version") {
+      this.#released = true;
+      this.#settleReleased("refused");
+      return this.#changed();
+    }
     switch (answer.kind) {
       case "saved":
         this.#applySaved(answer.version, flight.text);
@@ -326,6 +426,7 @@ export class DocumentSession {
   }
 
   #applySaved(version: string, sent: string): void {
+    this.#uncertain = false;
     this.#base = version;
     this.#baseText = sent;
     this.#lastSaveAt = this.ports.now();
@@ -361,6 +462,8 @@ export class DocumentSession {
    * completed; false when it cannot be saved (a failure, a conflict, the file gone, the instance stopped). Never discards anything.
    */
   flush(): Promise<boolean> {
+    // held text, or a save whose answer the release is waiting for: leaving is the user's explicit choice
+    if (this.#holding || this.#awaiting) return Promise.resolve(false);
     if (!this.dirty && this.#inFlight === undefined && !this.#confirm) return Promise.resolve(this.#status.kind !== "conflict" && this.#status.kind !== "gone");
     if (!this.#saveable) return Promise.resolve(!this.dirty && this.#status.kind !== "conflict");
     return new Promise((resolve) => {
@@ -376,13 +479,15 @@ export class DocumentSession {
 
   /** Whether the browser's own leave confirmation must be raised: text is unsaved, in conflict, or could not be saved (FR-019). */
   get blocksLeaving(): boolean {
-    return this.dirty || this.#status.kind === "conflict" || (this.#status.kind === "cannot-save" && this.#text !== this.#baseText);
+    return this.#holding || this.#awaiting || this.dirty || this.#status.kind === "conflict" || (this.#status.kind === "cannot-save" && this.#text !== this.#baseText);
   }
 
   // ---- external changes (FR-025 to FR-031) -------------------------------------------------------------------------------------
 
   /** The disk is to be re-checked: the page regained focus or visibility, the user asked, or observation reported a change (timeliness only, FR-028). */
   checkDisk(): void {
+    // held text stays as it is, whatever the disk does
+    if (this.#holding || this.#awaiting) return;
     if (this.#status.kind === "stopped" || this.#status.kind === "restart" || this.#pendingCheck !== undefined) return;
     if (this.#inFlight !== undefined) return; // the save's own check settles it
     this.#pendingCheck = this.ports.check(this.#header.path);
@@ -395,6 +500,7 @@ export class DocumentSession {
   }
 
   #applyCheck(answer: CheckAnswer): void {
+    if (this.#holding || this.#awaiting) return;
     if (answer.kind === "refused") {
       this.#clearTimers();
       this.#status = { kind: "gone", reason: answer.reason };
@@ -422,6 +528,7 @@ export class DocumentSession {
   }
 
   #applyLoad(_reason: "update" | "conflict", answer: LoadAnswer): void {
+    if (this.#holding || this.#awaiting) return;
     if (answer.kind === "refused") {
       this.#clearTimers();
       this.#conflict = undefined;
@@ -476,7 +583,7 @@ export class DocumentSession {
 
   /** Keep my version: replaces the disk text with the page's, conditional on the disk version the user was shown; if the file changed again a new conflict arises. */
   keepMine(): void {
-    if (this.#conflict === undefined || this.#inFlight !== undefined) return;
+    if (this.#released || this.#conflict === undefined || this.#inFlight !== undefined) return;
     this.#clearTimers();
     this.#send("save", this.#text);
   }
@@ -503,7 +610,7 @@ export class DocumentSession {
 
   /** Recreate with my version: the explicit creation of the file the user was editing, only when its folder is still there; never by autosave (FR-027). */
   recreate(): void {
-    if (this.#status.kind !== "gone" || this.#inFlight !== undefined || this.#header.kind !== "knowledge-document") return;
+    if (this.#released || this.#status.kind !== "gone" || this.#inFlight !== undefined || this.#header.kind !== "knowledge-document") return;
     this.#send("recreate", this.#text);
   }
 
@@ -512,8 +619,10 @@ export class DocumentSession {
   stopped(): void {
     this.#clearTimers();
     this.#clearWatchdog();
+    const waiting = this.#awaiting;
     this.#inFlight = undefined;
-    this.#status = { kind: "stopped" };
+    if (waiting) this.#settleReleased("unknown");
+    else if (!this.#holding) this.#status = { kind: "stopped" };
     this.#finishWaiters(false);
     this.#changed();
   }
@@ -522,8 +631,10 @@ export class DocumentSession {
     if (this.#status.kind === "stopped") return;
     this.#clearTimers();
     this.#clearWatchdog();
+    const waiting = this.#awaiting;
     this.#inFlight = undefined;
-    this.#status = { kind: "restart" };
+    if (waiting) this.#settleReleased("unknown");
+    else if (!this.#holding) this.#status = { kind: "restart" };
     this.#finishWaiters(false);
     this.#changed();
   }

@@ -24,6 +24,7 @@ export const CANNOT_SAVE_WORDS: Readonly<Record<CannotSaveReason, string>> = {
   "not-allowed": "This text cannot be saved to this document.",
   "text-changed-form": "The line endings or byte-order mark of the text differ from the file, so it was not saved.",
   "folder-changed": "The folder was replaced while saving, so nothing was written.",
+  "released-version": "Its version is recorded Released, so nothing was written.",
   busy: "Studio is busy; saving will be retried.",
   exists: "Something already exists at this path, so nothing was created.",
   stopping: "Studio is stopping.",
@@ -35,6 +36,7 @@ export const CANNOT_SAVE_WORDS: Readonly<Record<CannotSaveReason, string>> = {
 };
 
 export const READ_ONLY_WORDS: Readonly<Record<ReadOnlyReason, string>> = {
+  "released-version": "Studio does not change released history; a terminal or another editor can.",
   "knowledge-file": "A Knowledge file that is not Markdown is shown but never edited.",
   "linked-file": "A file outside Knowledge is shown read-only.",
   permission: "The file is not writable (its permissions forbid it), so Studio does not replace it.",

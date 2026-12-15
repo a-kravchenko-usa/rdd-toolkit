@@ -37,7 +37,6 @@ export const approved = {
    */
   feel: { gap: 140, rise: 1.6, lockMs: 120, tail: "pass" } satisfies NavigationFeel,
   /** Starting size of the version craft (rocket or satellite). */
-  rocketUnit: 0.85,
   /** The carousel settling on the nearest item: its duration, and the pause (ms) after the last scroll before it starts. */
   carouselMs: 260,
   settleDelayMs: 140,

@@ -12,8 +12,8 @@ import type { BlockerState, StageStatus, StoryStages, VersionState, WorldObject 
 // recognizes nothing and draws what it is told. Nothing of the Sandbox is imported or copied: the table below is the baseline's, transferred to real data.
 //
 // Recognition is by POSITION and EXACT NAME and kind only (case-sensitive; a link, a wrong kind, another case or another depth is generic), and needs no record: with no
-// record the object is drawn in its neutral state (the foundation's own "no information"), and an unrecognized or unreadable state never turns a recognized object generic
-// except the version hub, which is a billboard unless its version is recorded in development or released (FR-011, D-1).
+// record the object is drawn in its neutral state (the foundation's own "no information"), and an unrecognized or unreadable state never turns a recognized object generic: a
+// version hub whose status is not a value is the permit marked "not recorded" (Story v2/011, FR-002).
 
 /** The one directory this city is drawn from. */
 export const ONGOING = ONGOING_SEGMENTS;
@@ -198,16 +198,31 @@ function stageWords(story: StoryFacts): string {
   return `${parts.join(", ")} (recorded)`;
 }
 
-/** The hub of a version: the rocket in development, the satellite released, an ordinary billboard (no object) when the status cannot be read (D-1, FR-010, FR-011). */
-function hubOf(facts: Facts, versionPath: string): { object: WorldObject | undefined; state: string; note?: string } {
+/** Why a version's status is not a value, in words. */
+function statusReason(facts: Facts, versionPath: string): string {
+  const status = versionFacts(facts, versionPath)?.status;
+  return wholeReason(facts) ?? (status === undefined ? REASON_WORDS.missing : isNo(status) ? reasonOf(status) : REASON_WORDS.invalid);
+}
+
+/** A version folder: the headquarters whatever its status, which its words say (Story v2/011, FR-001). */
+function folderOf(facts: Facts, versionPath: string): { object: WorldObject; state: string; note?: string } {
   const version = versionFacts(facts, versionPath);
-  const status = version?.status;
+  const object: WorldObject = { kind: "headquarters" };
+  if (version?.status === "In Development") return { object, state: "in development (recorded)" };
+  if (version?.status === "Released") return { object, state: typeof version.released === "string" ? `released on ${version.released} (recorded)` : "released (recorded)" };
+  const why = statusReason(facts, versionPath);
+  return { object, state: `status not known: ${why}`, note: `status cannot be shown, ${why}` };
+}
+
+/** The hub document of a version: the permit, stamped with the recorded status, or "not recorded" when the status is not a value (Story v2/011, FR-001, FR-002). */
+function hubOf(facts: Facts, versionPath: string): { object: WorldObject; state: string; note?: string } {
+  const status = versionFacts(facts, versionPath)?.status;
   if (status === "In Development" || status === "Released") {
     const state: VersionState = status === "Released" ? "released" : "in-development";
     return { object: { kind: "version-craft", state }, state: status === "Released" ? "released (recorded)" : "in development (recorded)" };
   }
-  const why = wholeReason(facts) ?? (status === undefined ? REASON_WORDS.missing : isNo(status) ? reasonOf(status) : REASON_WORDS.invalid);
-  return { object: undefined, state: `status: no information, ${why}`, note: `status cannot be shown, ${why}` };
+  const why = statusReason(facts, versionPath);
+  return { object: { kind: "version-craft", state: undefined }, state: `status: no information, ${why}`, note: `status cannot be shown, ${why}` };
 }
 
 function noticeOf(facts: Facts, versionPath: string): { object: WorldObject; state: string; note?: string } {
@@ -220,18 +235,23 @@ function noticeOf(facts: Facts, versionPath: string): { object: WorldObject; sta
 function beaconOf(facts: Facts, versionPath: string): { object: WorldObject; state: string; note?: string } {
   const blockers = versionFacts(facts, versionPath)?.blockers;
   if (blockers !== undefined && "open" in blockers) {
-    if (blockers.open >= 1) return { object: { kind: "warning-beacon", state: "open" satisfies BlockerState }, state: `open: ${blockers.open} (recorded)` };
+    // the number is drawn only when it is exact (Story v2/011, FR-027): beside unreadable rows the words say "at least"
+    if (blockers.open >= 1 && blockers.unknownRows === undefined) return { object: { kind: "warning-beacon", state: "open" satisfies BlockerState, open: blockers.open }, state: `open: ${blockers.open} (recorded)` };
+    if (blockers.open >= 1) return { object: { kind: "warning-beacon", state: "open" satisfies BlockerState }, state: `open: at least ${blockers.open} (recorded)` };
     if (blockers.unknownRows === undefined) return { object: { kind: "warning-beacon", state: "clear" }, state: "none open (recorded)" };
   }
   const why = wholeReason(facts) ?? (blockers === undefined ? REASON_WORDS.missing : "open" in blockers ? `some rows ${REASON_WORDS[blockers.unknownRows ?? "invalid"]}` : REASON_WORDS[blockers.no]);
   return { object: { kind: "warning-beacon", state: "unknown" }, state: `unknown: ${why}`, note: `whether a Release Blocker is open is unknown, ${why}` };
 }
 
+/** A Story's name without its number, in words, from its folder's name. */
+const storyName = (folder: string): string => folder.replace(/^\d{3}-/, "").replace(/-/g, " ");
+
 /** A Story's objects that carry the stages: the construction site, the console and the certificate. */
 function stagedOf(facts: Facts, storyPath: string, kind: "story" | "story-hub" | "reconcile"): { object: WorldObject; state: string; note?: string } {
   const story = storyFacts(facts, storyPath);
   const stages = kind === "story-hub" ? stagesOf(story) : (() => { const floors = floorsOf(story); return floors === undefined ? undefined : ({ floors } satisfies StoryStages); })();
-  const object: WorldObject = kind === "story" ? { kind: "construction-site", stages } : kind === "story-hub" ? { kind: "control-console", stages } : { kind: "acceptance-certificate", stages };
+  const object: WorldObject = kind === "story" ? { kind: "construction-site", stages } : kind === "story-hub" ? { kind: "control-console", stages, story: storyName(storyPath.slice(storyPath.lastIndexOf("/") + 1)) } : { kind: "acceptance-certificate", stages };
   if (story === undefined) {
     const why = wholeReason(facts) ?? REASON_WORDS.missing;
     return { object, state: `no information: ${why}`, note: `no information about its stages, ${why}` };
@@ -259,7 +279,7 @@ function describe(kind: RecognizedKind, names: readonly string[], facts: Facts):
   const versionPath = `${ONGOING_PATH}/${names[0]}`;
   const storyPath = `${versionPath}/stories/${names[2]}`;
   switch (kind) {
-    case "version": return { object: { kind: "headquarters" }, state: "" };
+    case "version": return folderOf(facts, versionPath);
     case "hub": return hubOf(facts, versionPath);
     case "issues": return noticeOf(facts, versionPath);
     case "blockers": return beaconOf(facts, versionPath);
@@ -295,9 +315,20 @@ export interface ActionSpec {
   readonly request: ActionRequest;
 }
 
-/** The prefixes of an action's and of a board slot's identity, which no path can have. */
+/** The prefixes of an action's, of a board slot's and of a Release action's identity, which no path can have. */
 export const ACTION_PREFIX = "@action/";
 export const BOARD_PREFIX = "@board/";
+export const RELEASE_PREFIX = "@release/";
+/**
+ * The three places that stand before Ongoing's entrance sign in its root level (Story v2/011, FR-012, FR-022): the fruit tree's, the rocket's and an empty one, which makes the rocket stand
+ * twice as far from the sign as the first version on its other side. They are places only: no entry, no row, nothing drawn by the scene.
+ */
+export const GROUND_PREFIX = "@ground/";
+export const TREE_PLACE = `${GROUND_PREFIX}tree`;
+export const ROCKET_PLACE = `${GROUND_PREFIX}rocket`;
+export const GROUND_PLACES: readonly string[] = [TREE_PLACE, ROCKET_PLACE, `${GROUND_PREFIX}space`];
+/** The empty place: what stands in the middle when Ongoing's root is opened with nothing remembered. */
+export const OPENING_PLACE = 2;
 const NO_TARGET = { kind: "none", path: null } as const;
 const DEFECT: ActionRequest = { command: "rdd-fix", target: NO_TARGET };
 
@@ -325,24 +356,46 @@ export function ongoingActions(facts: Facts): (names: readonly string[], rec: Re
   };
 }
 
-/** The Story Actions Board's slot in a recognized Story's level (FR-006): no entry of the folder, and counted nowhere. */
+/** The Story Actions Board of a recognized Story's level (FR-006, FR-032): it stands nowhere; a button on one of the Story's documents opens it. */
 export interface BoardSpec {
   readonly id: string;
   /** The Story's folder, project-relative. */
   readonly story: string;
 }
 
-/**
- * The board of a level and where its slot stands among the level's entries (`kinds` are their recognized kinds): every recognized Story's level has exactly one, beside the hub's console on
- * the side of the specification, so that it stands between the two; with no hub, before the specification. Story 000's level has none.
- */
-export function storyBoardOf(names: readonly string[], rec: Recognized | undefined, kinds: readonly (RecognizedKind | undefined)[]): { readonly board: BoardSpec; readonly at: number } | undefined {
+/** The board of a level: every recognized Story's level has exactly one. Story 000's level has none. */
+export function storyBoardOf(names: readonly string[], rec: Recognized | undefined): BoardSpec | undefined {
   if (rec?.kind !== "story") return undefined;
-  const hub = kinds.indexOf("story-hub");
-  const spec = kinds.indexOf("spec");
-  const firstFile = kinds.findIndex((kind) => kind !== undefined);
-  const at = hub >= 0 ? (spec >= 0 && spec < hub ? hub : hub + 1) : spec >= 0 ? spec : Math.max(0, firstFile);
-  return { board: { id: `${BOARD_PREFIX}${names.join("/")}`, story: `${ONGOING_PATH}/${names.join("/")}` }, at };
+  return { id: `${BOARD_PREFIX}${names.join("/")}`, story: `${ONGOING_PATH}/${names.join("/")}` };
+}
+
+/**
+ * The Release action of a version's level (Story v2/011, FR-004, FR-005): no entry and no place of its own, it belongs to the hub document of a version RECORDED `In Development`, and of
+ * no other. What the records hold never disables it.
+ */
+export interface ReleaseSpec {
+  readonly id: string;
+  /** The hub document it stands on. */
+  readonly hub: string;
+  /** Its name in the entries' list. */
+  readonly name: string;
+  readonly request: ActionRequest;
+}
+
+export function releaseOf(facts: Facts): (names: readonly string[]) => ReleaseSpec | undefined {
+  return (names) => {
+    const version = names[0];
+    if (names.length !== 1 || version === undefined || recordedStatus(facts, version) !== "In Development") return undefined;
+    const path = `${ONGOING_PATH}/${version}`;
+    return { id: `${RELEASE_PREFIX}${version}`, hub: `${path}/${version}.md`, name: `Release ${version}`, request: { command: "rdd-release-version", target: { kind: "version", path } } };
+  };
+}
+
+/** The words for a version's level where no Release action stands, or `undefined` where one does. */
+function releaseWords(facts: Facts, version: string): string | undefined {
+  const status = recordedStatus(facts, version);
+  if (status === "In Development") return undefined;
+  return `No release action: ${status === undefined ? `${version}'s status cannot be read` : `${version} is recorded ${status}`}.`;
 }
 
 /** The action a recognized entry offers beside what it is: a real repair workshop's defect command (FR-007). */
@@ -397,6 +450,10 @@ export function ongoingCaptions(facts: Facts, known: ReadonlyMap<string, Known>)
       }
     }
     const version = path[0];
+    if (path.length === 1 && version !== undefined && known.get(`${ONGOING_PATH}/${version}`)?.rec?.kind === "version") {
+      const why = releaseWords(facts, version);
+      if (why !== undefined) lines.push(why);
+    }
     if (path.length === 2 && version !== undefined && known.get(`${ONGOING_PATH}/${path.join("/")}`)?.rec?.kind === "stories") {
       const why = placementWords(facts, version);
       if (why !== undefined) lines.push(why);

@@ -2,6 +2,10 @@ import type { CommandService } from "../commands.js";
 import { DOCUMENT_MESSAGE_PREFIX } from "../documents/protocol.js";
 import type { DocumentConnection } from "../documents/connection.js";
 import type { Documents } from "../documents/index.js";
+import { TREE_MESSAGE_PREFIX, TreeConnection } from "../workingTree/connection.js";
+import type { WorkingTree } from "../workingTree/service.js";
+import { SEARCH_MESSAGE_PREFIX, SearchConnection } from "../search.js";
+import type { KnowledgeSearch } from "../search.js";
 import { Attachment } from "./attachment.js";
 import type { TerminalCapability } from "./capability.js";
 import type { TerminalLimits } from "./limits.js";
@@ -38,6 +42,10 @@ export interface ConnectionDeps {
   readonly now: () => number;
   /** The instance's document surface (Story v2/005); absent in a test that exercises terminals alone. */
   readonly documents?: Documents;
+  /** Working Tree Review (Story v2/011). */
+  readonly tree?: WorkingTree;
+  /** Knowledge Search (Story v2/011). */
+  readonly search?: KnowledgeSearch;
   /** The instance's command dispatch (Story v2/010); absent in a test that exercises terminals alone. */
   readonly commands?: CommandService | undefined;
 }
@@ -48,6 +56,8 @@ export class TerminalConnection {
   #authenticated = false;
   #closed = false;
   #documents: DocumentConnection | undefined;
+  #tree: TreeConnection | undefined;
+  #search: SearchConnection | undefined;
   #unsubscribe: (() => void) | undefined;
   #unsubscribeCommands: (() => void) | undefined;
   readonly #attachments = new Map<string, Attachment>();
@@ -81,6 +91,7 @@ export class TerminalConnection {
 
   #cleanup(): void {
     this.#documents?.close();
+    this.#search?.close();
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;
     this.#unsubscribeCommands?.();
@@ -145,7 +156,17 @@ export class TerminalConnection {
    */
   receive(data: Buffer, isBinary: boolean): void {
     if (this.#closed) return;
-    if (isBinary || DOCUMENT_MESSAGE_PREFIX.test(data.subarray(0, 40).toString("latin1"))) {
+    const start = data.subarray(0, 40).toString("latin1");
+    // Story v2/011: the working tree's messages, under the same rule as the documents'
+    if (!isBinary && TREE_MESSAGE_PREFIX.test(start)) {
+      this.#chain = this.#chain.then(() => this.#treeMessage(data)).catch(() => this.#refuse());
+      return;
+    }
+    if (!isBinary && SEARCH_MESSAGE_PREFIX.test(start)) {
+      this.#chain = this.#chain.then(() => this.#searchMessage(data)).catch(() => this.#refuse());
+      return;
+    }
+    if (isBinary || DOCUMENT_MESSAGE_PREFIX.test(start)) {
       this.#chain = this.#chain.then(() => this.#document(data, isBinary)).catch(() => this.#refuse());
       return;
     }
@@ -156,6 +177,24 @@ export class TerminalConnection {
     // Every message is handled in the order it arrived, one at a time, so that an `activate` takes effect before the input that follows it
     // and every answer keeps the order of its request.
     this.#chain = this.#chain.then(() => this.#handle(message)).catch(() => this.#refuse());
+  }
+
+  /** A working-tree message: refused unless this connection is authenticated and the instance has the feature; answered without holding up what follows. */
+  #treeMessage(data: Buffer): void {
+    if (this.#closed) return;
+    const tree = this.deps.tree;
+    if (!this.#authenticated || tree === undefined) return this.#refuse();
+    this.#tree ??= new TreeConnection(tree, { send: (text) => this.deps.transport.send(text), refuse: () => this.#refuse() });
+    this.#tree.receiveText(data.toString("utf8"));
+  }
+
+  /** A search: refused unless this connection is authenticated and the instance has the feature; answered without holding up what follows. */
+  #searchMessage(data: Buffer): void {
+    if (this.#closed) return;
+    const search = this.deps.search;
+    if (!this.#authenticated || search === undefined) return this.#refuse();
+    this.#search ??= new SearchConnection(search, { send: (text) => this.deps.transport.send(text), refuse: () => this.#refuse() });
+    this.#search.receiveText(data.toString("utf8"));
   }
 
   /** A document message: refused unless this connection is authenticated and the instance has documents; handed over without waiting for its answer. */

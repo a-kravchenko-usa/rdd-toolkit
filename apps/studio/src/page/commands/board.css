@@ -1,7 +1,7 @@
 /* Story v2/010: the Story Actions Board's own layers and the dialog on its unfolded face. Ported from the approved Sandbox case (`storyActionsBoard.css`). */
 .sab-drawing { position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; }
 .sab-drawing-up { z-index: 5001; }
-.sab-board { pointer-events: auto; cursor: pointer; }
+.sab-board { pointer-events: auto; }
 .sab-veil { position: fixed; inset: 0; z-index: 5000; background: #3d405b; }
 .sab-panel { position: fixed; z-index: 5002; box-sizing: border-box; overflow: auto; outline: none; display: flex; flex-direction: column; padding: 12px 20px 8px; font: 15px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .sab-panel h2 { margin: 0; font: 800 23px/1.2 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif; }

@@ -1,6 +1,10 @@
 import { useId, type ReactNode } from "react";
 import { depthOf, type Anchor, type Placed } from "../layout/geometry.js";
 import { celestial } from "../look/celestial.js";
+import { drawnPlanet } from "../look/pastel/terrain.js";
+import { PlanetTexture } from "../look/planetTexture.js";
+import { CORNER_TURN } from "../layout/corner.js";
+import { tilted, type Orientation } from "../motion/useOrientation.js";
 import type { SceneContext, WorldSkin } from "../look/skin.js";
 import { renderObject, type WorldObject } from "../objects/catalog.js";
 import { labelSpot, withLabelSpot } from "../objects/labels.js";
@@ -24,19 +28,20 @@ export function growTransform(item: Pick<Placed, "base" | "angle" | "grow">): st
   return `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg}) scale(${Math.max(0, item.grow ?? 1).toFixed(4)} 1) rotate(${(-Number(deg)).toFixed(3)}) translate(${(-x).toFixed(2)} ${(-y).toFixed(2)})`;
 }
 
-/** What an item is to the scene's behavior: scenery, a mocked or real action, a folder or a file. */
-export type ItemRole = "sign" | "rocket" | "folder" | "file" | "action";
+/** What an item is to the scene's behavior: scenery, a mocked or real action, a folder, a file, or a bare place that the scene draws nothing for. */
+export type ItemRole = "sign" | "rocket" | "folder" | "file" | "action" | "place";
 
 interface Props {
   skin: WorldSkin;
   ctx: SceneContext;
   /** False during a flip or a city transition: nothing reacts. */
   interactive: boolean;
-  rocketUnit: number;
   /** Which object an item is, as the consumer recognizes it; `undefined` draws the generic building or billboard. */
   objectOf: (item: Placed) => WorldObject | undefined;
   /** How an item behaves. */
   roleOf: (item: Placed) => ItemRole;
+  /** How the planet's surface is turned; left out, the planet is plain. The surface is drawn for the planet tucked into the corner. */
+  surface?: Orientation | undefined;
   /** Drawn on the ground, under the near buildings (the road back). */
   ground?: ReactNode;
   onOpen: (item: Placed) => void;
@@ -45,7 +50,7 @@ interface Props {
   onHover: (item: Placed) => void;
 }
 
-export function Scene({ skin, ctx, interactive, rocketUnit, objectOf, roleOf, ground, onOpen, opens, onHover }: Props) {
+export function Scene({ skin, ctx, interactive, objectOf, roleOf, surface, ground, onOpen, opens, onHover }: Props) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const far = ctx.buildings.filter((b) => b.behind);
   const near = ctx.buildings.filter((b) => !b.behind);
@@ -55,8 +60,10 @@ export function Scene({ skin, ctx, interactive, rocketUnit, objectOf, roleOf, gr
 
   const draw = (item: Placed) => {
     const role = roleOf(item);
+    // a place holds what its consumer stands on it: nothing of it is drawn, and it takes no pointer
+    if (role === "place") return null;
     const object = objectOf(item);
-    const drawn = renderObject(object, item, ctx, skin, rocketUnit);
+    const drawn = renderObject(object, item, ctx, skin);
     // a building that is being built or taken down (live changes) stands only so far: its drawing grown from its base along the way it rises, by `grow`
     const body = item.grow === undefined || item.grow === 1 ? drawn : <g transform={growTransform(item)}>{drawn}</g>;
     const kind = object?.kind ?? "generic";
@@ -103,7 +110,10 @@ export function Scene({ skin, ctx, interactive, rocketUnit, objectOf, roleOf, gr
       {covered ? null : layer(far)}
       {covered ? null : <g data-layer="environment-far" style={{ pointerEvents: "none" }}>{skin.environment?.({ ...ctx, gaps: farGaps })}</g>}
       {covered ? null : <g data-layer="foreground-far" style={{ pointerEvents: "none" }}>{skin.foreground?.({ ...ctx, gaps: farGaps })}</g>}
-      <g data-layer="terrain" style={{ pointerEvents: "none" }}>{skin.terrain(ctx)}</g>
+      <g data-layer="terrain" style={{ pointerEvents: "none" }}>
+        {skin.terrain(ctx)}
+        {surface === undefined ? null : <PlanetTexture planet={drawnPlanet(ctx.planet)} view={ctx.view} orientation={tilted(surface, CORNER_TURN)} daylight={ctx.sky?.daylight ?? (ctx.theme === "dark" ? 0 : 1)} />}
+      </g>
       {!covered || used.length === 0 ? null : (
         <>
           <defs>
@@ -125,12 +135,15 @@ export function Scene({ skin, ctx, interactive, rocketUnit, objectOf, roleOf, gr
       <g data-layer="environment" style={{ pointerEvents: "none" }}>{skin.environment?.({ ...ctx, gaps: nearGaps })}</g>
       <g data-layer="foreground" style={{ pointerEvents: "none" }}>{skin.foreground?.({ ...ctx, gaps: nearGaps })}</g>
       <g data-layer="labels" style={{ pointerEvents: "none" }}>
-        {ctx.buildings.filter((b) => b.kind === "folder" && roleOf(b) === "folder" && b.opacity > 0.02).map((building) => (
-          <g key={building.id}>
-            <title>{building.name}</title>
-            {skin.label(withLabelSpot(building, labelSpot(objectOf(building)?.kind, building, ctx)), ctx, building.name)}
-          </g>
-        ))}
+        {ctx.buildings.filter((b) => b.kind === "folder" && roleOf(b) === "folder" && b.opacity > 0.02).map((building) => {
+          const spot = labelSpot(objectOf(building)?.kind, building, ctx);
+          return (
+            <g key={building.id}>
+              <title>{building.name}</title>
+              {skin.label(withLabelSpot(building, spot), ctx, spot.text ?? building.name)}
+            </g>
+          );
+        })}
       </g>
     </g>
   );

@@ -65,6 +65,10 @@
 [data-porthole] .ct-fill-bottom { stop-color: var(--ct-bottom); }
 [data-porthole] .ct-puff { stroke: var(--ct-line); stroke-opacity: 0.45; stroke-width: 1; filter: drop-shadow(0 18px 24px rgba(var(--ct-shade), 0.2)) drop-shadow(0 4px 8px rgba(var(--ct-shade), 0.15)); }
 [data-porthole] .ct-rim { fill: none; stroke: var(--ct-rim); stroke-width: 6; }
+/* Story v2/011: the puff a closed terminal leaves, in the cloud's own colours. */
+.cloud-puff { position: fixed; left: 0; top: 0; pointer-events: none; }
+.cloud-puff .ct-burst { fill: var(--ct-top); }
+.cloud-puff .ct-burst-rim { fill: none; stroke: var(--ct-line); stroke-width: 2.5; }
 [data-porthole] .ct-body { box-sizing: border-box; padding: 6px 8px; border-radius: 18px; background: var(--ct-screen); box-shadow: inset 0 3px 10px rgba(var(--ct-shade), 0.14), inset 0 0 0 1px var(--ct-screen-line), 0 1px 0 var(--ct-rim); }
 [data-porthole] .ct-body .xterm { padding: 6px 6px 8px; }
 [data-porthole] button:focus-visible { outline: 2.5px solid var(--ct-accent); outline-offset: 2px; }
@@ -86,3 +90,25 @@
   [data-porthole] .ct-keys button { transition: none !important; }
 }
 
+
+/* Story v2/011: the life of the rocket on its pad (the version in development): a service arm at work, sparks, vented steam, a blinking beacon and a lit porthole. Declarative only, and
+   still under reduced motion, where the sparks and the steam are simply not there. */
+.w-rocket-arm { animation: w-rocket-arm 7s ease-in-out infinite; }
+.w-rocket-spark { opacity: 0; transform-box: fill-box; transform-origin: center; animation: w-rocket-spark 1.75s steps(1, end) infinite; }
+.w-rocket-steam { opacity: 0; transform-box: fill-box; transform-origin: center; animation: w-rocket-steam 3.6s ease-out infinite; }
+.w-rocket-beacon { animation: w-rocket-beacon 1.6s ease-in-out infinite; }
+.w-rocket-porthole { animation: w-rocket-porthole 3.2s ease-in-out infinite; }
+/* the arm stops at three places up the hull, none of which covers the porthole */
+@keyframes w-rocket-arm { 0%, 14% { transform: translateY(0); } 30%, 46% { transform: translateY(-10px); } 62%, 78% { transform: translateY(-38px); } 100% { transform: translateY(0); } }
+@keyframes w-rocket-spark { 0% { opacity: 1; transform: scale(1) rotate(0deg); } 8% { opacity: 0.2; transform: scale(0.5) rotate(20deg); } 14% { opacity: 1; transform: scale(1.15) rotate(45deg); } 24% { opacity: 0; } 34% { opacity: 1; transform: scale(0.8) rotate(10deg); } 42%, 100% { opacity: 0; } }
+@keyframes w-rocket-steam { 0% { opacity: 0; transform: translate(0, 0) scale(0.35); } 18% { opacity: 0.95; } 100% { opacity: 0; transform: translate(var(--drift), -9px) scale(1.5); } }
+@keyframes w-rocket-beacon { 0%, 100% { opacity: 0.25; } 45%, 55% { opacity: 1; } }
+@keyframes w-rocket-porthole { 0%, 100% { opacity: 0.05; } 50% { opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) { .w-rocket-life * { animation: none !important; } }
+
+/* Story v2/011: the search kite drifts in the sky, and the opened sail's tail sways. Still under reduced motion. */
+.w-kite-bob { animation: w-kite-bob 4.2s ease-in-out infinite alternate; }
+@keyframes w-kite-bob { from { transform: translate(0, 0) rotate(-3deg); } to { transform: translate(5px, -7px) rotate(3deg); } }
+.w-kite-sway { animation: w-kite-sway 3.4s ease-in-out infinite alternate; }
+@keyframes w-kite-sway { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .w-kite-bob, .w-kite-sway { animation: none; } }

@@ -188,9 +188,9 @@ export class CommandService {
   /** The checks a dispatch makes once its destination is settled, and the start: a new conversation, or `continued`'s. */
   async #checked(message: DispatchMessage, respond: Respond, continued: Conversation | undefined): Promise<RefusalClass | undefined> {
     const { command, target, destination, text } = message;
-    if (target.kind === STORIES_LEVEL) {
-      // Read from disk now: a delivered reading is never enough for this decision (FR-005).
-      const segments = targetSegments(STORIES_LEVEL, target.path as string) as readonly string[];
+    if (target.kind === STORIES_LEVEL || target.kind === "version") {
+      // Read from disk now: a delivered reading is never enough for this decision (FR-005; Story v2/011, PD-2: a release is recorded only for a version in development).
+      const segments = targetSegments(target.kind, target.path as string) as readonly string[];
       const status = await (this.#hooks.versionStatus ?? readVersionStatus)(this.#root, segments.slice(0, 3).join("/"));
       if (status !== IN_DEVELOPMENT) return status === undefined ? "version-unreadable" : "version-not-in-development";
     }

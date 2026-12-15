@@ -3,12 +3,12 @@ import type { TargetKind } from "./targets.js";
 // Story v2/010: what the page may ask a dispatch for, stated once for the page and the server: the fixed set of commands of this Story's
 // controls (FR-002), the kind of target each takes, and the text rules (FR-012, PD-7). Pure.
 
-export const COMMAND_IDS = ["rdd-specify", "rdd-plan", "rdd-sandbox", "rdd-tasks", "rdd-implement", "rdd-reconcile", "rdd-fix", "rdd-register-version"] as const;
+export const COMMAND_IDS = ["rdd-specify", "rdd-plan", "rdd-sandbox", "rdd-tasks", "rdd-implement", "rdd-reconcile", "rdd-fix", "rdd-register-version", "rdd-release-version"] as const;
 export type CommandId = (typeof COMMAND_IDS)[number];
 
 export const isCommandId = (value: unknown): value is CommandId => typeof value === "string" && (COMMAND_IDS as readonly string[]).includes(value);
 
-/** The kinds of target each control sends: the Ghost Building a `stories/` folder, a board's Run a Story, the other two nothing. */
+/** The kinds of target each control sends: the Ghost Building a `stories/` folder, a board's Run a Story, a version hub's Release its version, the other two nothing. */
 export const COMMAND_TARGETS: Readonly<Record<CommandId, readonly TargetKind[]>> = {
   "rdd-specify": ["stories", "story"],
   "rdd-plan": ["story"],
@@ -18,6 +18,7 @@ export const COMMAND_TARGETS: Readonly<Record<CommandId, readonly TargetKind[]>>
   "rdd-reconcile": ["story"],
   "rdd-fix": ["none"],
   "rdd-register-version": ["none"],
+  "rdd-release-version": ["version"],
 };
 
 /** A blank text is refused for the three creation placeholders and the real workshop's action, whose targets are not a Story (FR-012). */

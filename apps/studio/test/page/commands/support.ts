@@ -10,7 +10,7 @@ export const COMMANDS: Extract<Commands, { status: "available" }> = {
   type: "commands",
   status: "available",
   agent: { id: "claude-code", displayName: "Claude Code" },
-  commands: ["rdd-specify", "rdd-plan", "rdd-sandbox", "rdd-tasks", "rdd-implement", "rdd-reconcile", "rdd-fix", "rdd-register-version"].map((id) => ({ id: id as "rdd-plan", available: true })),
+  commands: ["rdd-specify", "rdd-plan", "rdd-sandbox", "rdd-tasks", "rdd-implement", "rdd-reconcile", "rdd-fix", "rdd-register-version", "rdd-release-version"].map((id) => ({ id: id as "rdd-plan", available: true })),
   choices: { models: [{ id: "opus", label: "Opus" }, { id: "sonnet", label: "Sonnet" }], efforts: [{ id: "low", label: "low" }, { id: "high", label: "high" }] },
   conversations: [],
 };

@@ -5,7 +5,7 @@ import { Component, type ReactNode } from "react";
 // failed state; Story v2/008 (F-5) lets the consumer give a `fallback` to draw there (the open country) and a `resetKey`: when it changes, a failed boundary tries to draw its
 // children again. Left out, both behave exactly as before.
 
-interface Props { children?: ReactNode; fallback?: ReactNode; resetKey?: unknown }
+interface Props { children?: ReactNode; fallback?: ReactNode; resetKey?: unknown; /** Told once when the drawing inside failed. */ onError?: (() => void) | undefined }
 interface State { failed: boolean; key?: unknown }
 
 export class WorldBoundary extends Component<Props, State> {
@@ -14,6 +14,10 @@ export class WorldBoundary extends Component<Props, State> {
   /** Any error while drawing the world turns into the failed state. */
   static getDerivedStateFromError(): State {
     return { failed: true };
+  }
+
+  override componentDidCatch(): void {
+    this.props.onError?.();
   }
 
   /** A new reset key clears a failed state (the next state of the consumer may draw); the same key leaves it as it is. */

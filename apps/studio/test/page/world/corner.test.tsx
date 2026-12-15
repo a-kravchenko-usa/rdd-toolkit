@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CityWorld, OpenCountry } from "../../../src/page/CityWorld.js";
-import {
-  BackSigns, CORNER_DISTANCE, CORNER_TURN, Scene, approved, citySign, ghostBuilding, launchpad, unbuiltWorkshop, cornerLayout, createAnimator, defaultParams, gapsOf, maxOffset, paletteOf, pastelIsometric, placePoses, planetOf, posesAt, diffEntries, sideLayout, skyAt,
+import { GROUND_MARGIN,
+  BackRoads, BackSigns, palettes, signOut, CORNER_DISTANCE, CORNER_TURN, Scene, approved, citySign, ghostBuilding, launchpad, unbuiltWorkshop, cornerLayout, createAnimator, defaultParams, gapsOf, maxOffset, paletteOf, pastelIsometric, placePoses, planetOf, posesAt, diffEntries, sideLayout, skyAt,
   startOffset, still, trackOf, useNavigation, wilderness, type Anchor, type Placed, type Rotation, type SceneContext, type Season, type Theme, type Viewport, type WorldEntry, type WorldObject,
 } from "../../../src/page/world/index.js";
 import { environment, foreground, treesAt } from "../../../src/page/world/look/pastel/environment.js";
@@ -42,13 +42,13 @@ const onScreen = (b: Pick<Placed, "base" | "tip">, view: Viewport): boolean =>
   });
 
 describe("the planet stands in the bottom-left corner", () => {
-  it("has its centre 1,140 px outside the corner, turned 13.6 degrees above level into the screen, at its unchanged radius", () => {
-    expect(CORNER_DISTANCE).toBe(1140);
+  it("has its centre 1,088 px outside the corner, turned 13.6 degrees above level into the screen, at its unchanged radius", () => {
+    expect(CORNER_DISTANCE).toBe(1088);
     expect((CORNER_TURN * 180) / Math.PI).toBeCloseTo(-13.6, 9);
     for (const view of VIEWS) {
       const planet = cornerLayout.planetOf(P, view);
       const corner = { x: 0, y: view.height };
-      expect(fromCentre(planet, corner)).toBeCloseTo(1140, 6);
+      expect(fromCentre(planet, corner)).toBeCloseTo(1088, 6);
       expect(radialAt(planet, corner)).toBeCloseTo(CORNER_TURN, 9);
       expect(planet.r).toBe(P.radius);
     }
@@ -248,11 +248,11 @@ describe("the levels on the corner planet", () => {
       expect(placed).toHaveLength(objects.length);
       for (const theme of ["light", "dark"] as const) {
         const ctx: SceneContext = { ...ctxOf(view, cornerLayout.placeGaps(entries.length, P, view, offset, still, "t"), 1, theme), buildings: placed };
-        const markup = renderToStaticMarkup(<svg><Scene skin={pastelIsometric} ctx={ctx} interactive rocketUnit={approved.rocketUnit} objectOf={(item) => objects[item.index]} roleOf={() => "folder"} onOpen={none} onHover={none} /></svg>);
+        const markup = renderToStaticMarkup(<svg><Scene skin={pastelIsometric} ctx={ctx} interactive objectOf={(item) => objects[item.index]} roleOf={() => "folder"} onOpen={none} onHover={none} /></svg>);
         for (const object of objects) expect(markup).toContain(`data-object="${object.kind}"`);
         const P_ = paletteOf(theme, undefined, "summer");
-        expect(markup).toContain(`<circle cx="${planet.cx}" cy="${planet.cy}" r="${planet.r}" fill="${P_.ground.grass}"`);
-        expect(markup).toContain(`r="${planet.r + 15}"`);
+        expect(markup).toContain(`<circle cx="${planet.cx}" cy="${planet.cy}" r="${planet.r + GROUND_MARGIN}" fill="${P_.ground.grass}"`);
+        expect(markup).toContain(`r="${planet.r + GROUND_MARGIN + 15}"`);
         expect(bases(markup).length).toBeGreaterThan(0);
       }
     });
@@ -265,53 +265,79 @@ describe("the levels on the corner planet", () => {
     const world = renderToStaticMarkup(<CityWorld view={{ status: "Current", possiblyOutOfDate: undefined, showTree: false, areas: [], activity: [] }} theme="light" season="summer" sky={sky} viewport={view} chrome={pastelIsometric.chrome.light} openPath={undefined} onOpen={none} />);
     const open = renderToStaticMarkup(<svg><OpenCountry theme="light" season="summer" sky={sky} viewport={view} /></svg>);
     for (const markup of [world, open]) {
-      expect(markup).toContain(`cx="${planet.cx}" cy="${planet.cy}" r="${planet.r + 15}"`);
+      expect(markup).toContain(`cx="${planet.cx}" cy="${planet.cy}" r="${planet.r + GROUND_MARGIN + 15}"`);
       expect(bases(markup).length).toBeGreaterThan(0);
       for (const base of bases(markup)) expect(fromCentre(planet, base)).toBeLessThanOrEqual(planet.r);
     }
   });
 });
 
-describe("the way back stands on the corner planet", () => {
-  const signs = (view: Viewport, carried: boolean, az = 0): string => renderToStaticMarkup(
-    <svg><BackSigns ctx={{ theme: "light" }} planet={cornerLayout.planetOf(P, view)} standing={carried ? cornerLayout.standing!(P, view) : undefined} levels={[{ key: "ongoing:v2", az, name: "Ongoing", active: true }]} disabled={false} onBack={none} /></svg>,
+// Story v2/011 (FR-028, VC-18): the way back hangs from the screen's left edge and no longer stands on the planet.
+describe("the way back hangs from the screen's left edge", () => {
+  const FLIP = 0.4;
+  const signs = (view: Viewport, az = 0, active = true, disabled = false): string => renderToStaticMarkup(
+    <svg><BackSigns ctx={{ theme: "light" }} levels={[{ key: "ongoing:v2", az, name: "Ongoing", active }]} flip={FLIP} viewHeight={view.height} disabled={disabled} onBack={none} /></svg>,
   );
+  const shift = (markup: string): number => Number(/transform="translate\((-?[\d.]+) 0\)"/.exec(markup)![1]);
 
-  it("is carried with the planet, upright, onto the ground near the corner, with its name and its button unchanged", () => {
+  it("is a keyboard-reachable button named by its destination, on two poles out of the edge, at the same height above the bottom in every view", () => {
     for (const view of VIEWS) {
-      const planet = cornerLayout.planetOf(P, view);
-      const standing = cornerLayout.standing!(P, view);
-      const markup = signs(view, true);
+      const markup = signs(view);
       expect(markup).toContain('role="button"');
+      expect(markup).toContain('tabindex="0"');
       expect(markup).toContain('aria-label="Back to Ongoing"');
-      // the post's foot: a point of the left-standing planet, carried; on the screen and on the planet's ground
-      const y = standing.planet.cy - 22;
-      const moved = /translate\((-?[\d.]+) (-?[\d.]+)\) translate\((-?[\d.]+) 0\)/.exec(markup)!;
-      const post = { x: Number(moved[3]), y };
-      const foot = standing.carry(post);
-      // as far from the screen's left side as from its bottom: the board's left edge, and the footing's lowest point
-      const left = foot.x - (0.765 * 150) / 2;
-      const bottom = view.height - (foot.y + 4.4 * 0.765);
-      expect(left).toBeCloseTo(bottom, 6);
-      expect(left).toBeGreaterThan(30);
-      expect(left).toBeLessThan(60);
-      expect(foot.x).toBeLessThan(180);
-      expect(foot.y).toBeLessThan(view.height);
-      expect(foot.y).toBeGreaterThan(view.height - 120);
-      expect(fromCentre(planet, foot)).toBeGreaterThan(CORNER_DISTANCE);
-      expect(fromCentre(planet, foot)).toBeLessThan(planet.r);
-      expect(markup).toContain(`translate(${(foot.x - post.x).toFixed(2)} ${(foot.y - post.y).toFixed(2)})`);
-      expect(markup).toContain(`transform="${standing.matrix}"`);
+      expect((markup.match(/<rect x="-6"/g) ?? []).length).toBe(4);
+      expect(markup).toContain(`y="${view.height - 128}"`);
+      expect(shift(markup)).toBe(0);
+      expect(markup).not.toContain("matrix(");
       expect(markup).not.toMatch(/rotate\(/);
     }
   });
 
-  it("goes behind the planet with the turn, and stands where it did where no carry is given", () => {
+  it("slides into the edge with the turn, the same leaving and arriving, and is gone by the middle of the flip", () => {
     const view = VIEWS[1]!;
-    expect(signs(view, true, -1.6)).not.toContain('role="button"');
-    const side = renderToStaticMarkup(<svg><BackSigns ctx={{ theme: "light" }} planet={planetOf(defaultParams, view)} levels={[{ key: "k", az: 0, name: "v2", active: true }]} disabled={false} onBack={none} /></svg>);
-    expect(side).toContain('transform="translate(0.00 0)');
-    expect(side).not.toContain("matrix(");
+    expect(signOut(0, FLIP)).toBe(1);
+    expect(signOut(FLIP / 4, FLIP)).toBeCloseTo(0.5, 9);
+    expect(signOut(-FLIP / 4, FLIP)).toBe(signOut(FLIP / 4, FLIP));
+    expect(signOut(FLIP / 2, FLIP)).toBe(0);
+    expect(signOut(FLIP, FLIP)).toBe(0);
+    const quarter = shift(signs(view, FLIP / 4));
+    expect(quarter).toBeLessThan(0);
+    expect(shift(signs(view, -FLIP / 4))).toBe(quarter);
+    expect(signs(view, FLIP / 2)).not.toContain('role="button"');
+  });
+
+  it("takes no activation while the planet moves", () => {
+    for (const markup of [signs(VIEWS[1]!, 0, false), signs(VIEWS[1]!, 0, true, true)]) {
+      expect(markup).toContain('aria-disabled="true"');
+      expect(markup).toContain('tabindex="-1"');
+      expect(markup).toContain("pointer-events:none");
+    }
+  });
+
+  it("lightens only its face on hover, so the lettering's contrast holds: at least 85% of what it is at rest, in both themes", () => {
+    const luminance = (rgb: number[]): number => {
+      const [r, g, b] = rgb.map((v) => v / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const channels = (hex: string): number[] => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+    const contrast = (x: number[], y: number[]): number => {
+      const [hi, lo] = [luminance(x), luminance(y)].sort((p, q) => q - p) as [number, number];
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    for (const theme of ["light", "dark"] as const) {
+      const face = channels(palettes[theme].tones[2]!.front);
+      const lettering = channels(palettes[theme].label.plate);
+      const hovered = face.map((v) => v + (255 - v) * 0.1);
+      expect(contrast(lettering, hovered), theme).toBeGreaterThanOrEqual(0.85 * contrast(lettering, face));
+    }
+  });
+
+  it("draws no sign on the planet any more: its road stays", () => {
+    const view = VIEWS[1]!;
+    const road = renderToStaticMarkup(<svg><BackRoads ctx={{ theme: "light" }} planet={planetOf(defaultParams, view)} levels={[{ key: "k", az: 0, name: "v2", active: true }]} /></svg>);
+    expect(road).toContain('data-layer="back-roads"');
+    expect(road).not.toContain('role="button"');
   });
 });
 
@@ -383,7 +409,7 @@ describe("the trees stand over the buildings", () => {
     const markup = renderToStaticMarkup(
       <svg>
         <Scene skin={pastelIsometric} ctx={{ theme: "light", season: "summer", sky, surface: 1, view, planet, params: P, offset: 0, spin: 0, longitudeStep: 0.1, buildings, gaps, selectedId: null, openFileId: null }}
-          interactive rocketUnit={approved.rocketUnit} objectOf={() => undefined} roleOf={() => "folder"} onOpen={none} onHover={none} />
+          interactive objectOf={() => undefined} roleOf={() => "folder"} onOpen={none} onHover={none} />
       </svg>,
     );
     const at = (layer: string): number => markup.indexOf(`data-layer="${layer}"`);

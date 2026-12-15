@@ -56,7 +56,7 @@ function target(value: unknown, command: CommandId): Target | undefined {
   if (!(COMMAND_TARGETS[command] as readonly unknown[]).includes(kind)) return undefined;
   const path = value["path"];
   if (kind === "none") return path === null ? { kind, path } : undefined;
-  if (kind !== "story" && kind !== STORIES_LEVEL) return undefined;
+  if (kind !== "story" && kind !== "version" && kind !== STORIES_LEVEL) return undefined;
   return typeof path === "string" && targetSegments(kind, path) !== undefined ? { kind, path } : undefined;
 }
 

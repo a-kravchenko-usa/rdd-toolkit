@@ -58,12 +58,12 @@ export function worldObjectOf(cls: Classification, b: Placed): WorldObject | und
  * What to draw for a classified entry. Total, as the foundation's `renderObject` is: an unknown kind, or any error while drawing, falls back to the generic building or
  * billboard (after one redraw in the neutral state), so nothing ever disappears.
  */
-export function renderSymbol(cls: Classification, b: Placed, ctx: SceneContext, skin: WorldSkin, rocketUnit: number): ReactNode {
+export function renderSymbol(cls: Classification, b: Placed, ctx: SceneContext, skin: WorldSkin): ReactNode {
   let object: WorldObject | undefined;
   try {
     object = worldObjectOf(cls, b);
   } catch {
     object = undefined;
   }
-  return renderObject(object, b, ctx, skin, rocketUnit);
+  return renderObject(object, b, ctx, skin);
 }

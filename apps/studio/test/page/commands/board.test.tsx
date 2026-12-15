@@ -6,7 +6,7 @@ import { BoardController, FOLDED, FOLD_MS, UNFOLD_MS, type BoardState } from "..
 import { BoardPanel, boardLabel, guidanceFor, runName } from "../../../src/page/commands/StoryBoard.js";
 import type { Facts, StageTerm } from "../../../src/page/facts";
 import { contrast } from "../../../src/page/terminal/palette.js";
-import { createAnimator, pastelIsometric, storyActionsBoard, type Placed, type Scheduler, type Theme } from "../../../src/page/world/index.js";
+import { createAnimator, pastelIsometric, storyActionsBoard, type Scheduler, type Theme } from "../../../src/page/world/index.js";
 import { STORY } from "./support.js";
 
 // Story v2/010, slice 5 (VC-09, VC-12, VC-16; FR-006, FR-023, FR-029, FR-030): the board's sequencing on a fake clock, its drawing at the
@@ -123,15 +123,16 @@ describe("the board's movement and sequencing (VC-16)", () => {
 });
 
 const view = { width: 1440, height: 900 };
-const slot: Placed = { id: "@board/v2/stories/003", kind: "folder", index: 1, name: "Story actions", docs: 0, empty: false, alpha: 0, behind: false, angle: -0.6, length: 60, thickness: 46, scale: 1, opacity: 1, base: { x: 260, y: 640 }, tip: { x: 310, y: 605 } };
+/** The button on a Story's hub that the board comes out of. */
+const button = { x: 260, y: 240, width: 30, height: 82, angle: -0.6 };
 
-describe("the board's drawing (VC-09)", () => {
+describe("the board's drawing (VC-09, VC-28)", () => {
   const draw = (p: number, theme: Theme, at = view) => {
-    const drawing = storyActionsBoard(slot, { view: at, theme, p, id: "t" });
+    const drawing = storyActionsBoard(button, { view: at, theme, p, id: "t" });
     return { ...drawing, markup: renderToStaticMarkup(createElement("svg", null, drawing.board)) };
   };
 
-  it("is a pure function of its progress: compact with its words, unfolding with creases, then a wide face for the rows, in both themes and a small window", () => {
+  it("is a pure function of its progress: nothing while folded, unfolding with creases out of its button, then a wide face for the rows, in both themes and a small window", () => {
     for (const theme of ["light", "dark"] as const) {
       for (const size of [view, { width: 1024, height: 700 }]) {
         for (const p of [0, 0.25, 0.5, 0.82, 1]) {
@@ -139,12 +140,14 @@ describe("the board's drawing (VC-09)", () => {
           expect(d.markup).not.toMatch(/\bNaN\b|\bundefined\b/);
           expect(d.markup).not.toMatch(/\b(hose|gauge|pipe)s?\b/i);
           expect(draw(p, theme, size).markup).toBe(d.markup);
-          expect(d.markup).toContain('class="sab-light"');
+          expect(d.middle).toEqual({ x: button.x, y: button.y });
+          if (p > 0) expect(d.markup).toContain('class="sab-light"');
         }
-        expect(draw(0, theme, size).markup).toContain(">Story</text>");
+        expect(draw(0, theme, size).markup).toBe("<svg></svg>");
         expect(draw(0, theme, size).content).toBe(0);
-        expect(draw(0.25, theme, size).markup).not.toContain(">Story</text>");
         expect(draw(0.5, theme, size).markup).toContain("data-crease");
+        // it stands on nothing: no footing, no posts and no words of its own
+        expect(draw(1, theme, size).markup).not.toContain("<text");
         expect(draw(0.82, theme, size).content).toBeCloseTo(0, 5);
         expect(draw(1, theme, size).content).toBe(1);
         const face = draw(1, theme, size).face;
@@ -152,11 +155,11 @@ describe("the board's drawing (VC-09)", () => {
         expect(face.height).toBe(Math.min(500, size.height - 110) - 18);
       }
     }
-    expect(draw(0, "light").markup).not.toBe(draw(0, "dark").markup);
+    expect(draw(1, "light").markup).not.toBe(draw(1, "dark").markup);
   });
 });
 
-const facts = (stages: StageTerm[]): Facts => ({ kind: "read", development: false, versions: { "knowledge/ongoing/v2": { status: "In Development", issues: { open: 0 }, blockers: { open: 0 } } }, stories: { [STORY]: { stages, slices: [] } } });
+const facts = (stages: StageTerm[]): Facts => ({ kind: "read", development: false, versions: { "knowledge/ongoing/v2": { status: "In Development", released: null, issues: { open: 0 }, blockers: { open: 0 } } }, stories: { [STORY]: { stages, slices: [] } } });
 const installed = (): undefined => undefined;
 const panel = (stages: StageTerm[]) => {
   const guidance = guidanceFor(facts(stages), STORY, installed);

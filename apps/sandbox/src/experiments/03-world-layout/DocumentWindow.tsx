@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Preview, SourceEditor, renderModel, studioViewerCss, type LinkView } from "./documents/studioViewer.js";
 import { FloatingWindow, TitleBar, documentVars, type DocumentStyle, type Limits, type Rect, type View } from "../../world.js";
 
@@ -31,6 +31,12 @@ interface Props {
   onMode: (mode: DocumentMode) => void;
   onText: (text: string) => void;
   onClose: () => void;
+  /** Words above the document, such as why it cannot be changed. */
+  notice?: ReactNode;
+  /** The source is shown but cannot be edited. */
+  readOnly?: boolean;
+  /** Given for the window that every chosen document opens in: it carries a pressed pin beside its close button, and pressing it detaches this document into a window of its own. */
+  onUnpin?: () => void;
 }
 
 /** The production viewer's rules under one container class, plus a little typography for a comfortable reading column. */
@@ -55,7 +61,14 @@ export const documentCss = (): string => `
 // The CSS variables the production viewer's styles read, taken from a skin's document tokens, are the foundation's (`documentVars`).
 export { documentVars };
 
-export function DocumentWindow({ style, fileId, name, text, edited, mode, rect, onRect, view, limits, scheme, z, onRaise, onMode, onText, onClose }: Props) {
+/** The pin of a pinned window. */
+const PinMark = () => (
+  <svg aria-hidden width="14" height="14" viewBox="0 0 12 12" fill="currentColor" style={{ display: "block" }}>
+    <path d="M3.6 1h4.8v1.2l-.8.5v2.7l1.7 1.6v1H6.6V11L6 11.8 5.4 11V8H2.7V7l1.7-1.6V2.7l-.8-.5z" />
+  </svg>
+);
+
+export function DocumentWindow({ style, fileId, name, text, edited, mode, rect, onRect, view, limits, scheme, z, onRaise, onMode, onText, onClose, notice, readOnly = false, onUnpin }: Props) {
   const model = useMemo(() => renderModel(text), [text]);
   const linkView = (target: string): LinkView => (/^https?:\/\//i.test(target) ? { kind: "external", href: target } : { kind: "unchecked" });
 
@@ -86,16 +99,29 @@ export function DocumentWindow({ style, fileId, name, text, edited, mode, rect, 
         suffix={edited ? " ·  edited" : undefined}
         closeLabel="Close document"
         onClose={onClose}
-        controls={<>{toggle("preview", "Preview")}{toggle("source", "Source")}</>}
+        controls={<>{toggle("preview", "Preview")}{toggle("source", "Source")}{onUnpin === undefined ? null : (
+          <button
+            type="button"
+            className="w-control"
+            aria-pressed
+            aria-label="Pin"
+            title="Pinned: documents open in this window. Press to take this one into a window of its own"
+            onClick={onUnpin}
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: 0, width: 26, height: 26, borderRadius: 13, cursor: "pointer", border: `1px solid ${style.frameBorder}`, background: style.activeControlBackground, color: style.activeControlText, boxShadow: "inset 0 2px 4px rgba(0,0,0,0.35)" }}
+          >
+            <PinMark />
+          </button>
+        )}</>}
       />
+      {notice}
       {/* key = file: opening another document replaces the content and starts again at the top */}
       <div key={fileId} className="dw-doc" style={{ flex: 1, minHeight: 0, overflow: "auto", padding: "14px 20px 22px", background: style.bodyBackground, color: style.bodyText, font: `15px/1.5 ${style.bodyFont}`, overscrollBehavior: "contain" }}>
         {mode === "preview" ? (
           <Preview model={model} linkView={linkView} />
         ) : (
           <>
-            <p style={{ margin: "0 0 8px", color: style.muted, fontSize: 12 }}>Mock editor: edits stay in memory for this session and are not saved anywhere.</p>
-            <SourceEditor text={text} onChange={onText} editable language="markdown" lineEnding="lf" label={`Source of ${name}`} />
+            {readOnly ? null : <p style={{ margin: "0 0 8px", color: style.muted, fontSize: 12 }}>Mock editor: edits stay in memory for this session and are not saved anywhere.</p>}
+            <SourceEditor text={text} onChange={onText} editable={!readOnly} language="markdown" lineEnding="lf" label={`Source of ${name}`} />
           </>
         )}
       </div>

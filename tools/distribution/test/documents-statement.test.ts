@@ -75,4 +75,54 @@ describe("the studio-documents disclosure", () => {
     const third = contract.disclosures.find((item) => item.id === "third-party-code")?.description ?? "";
     for (const name of ["CodeMirror 6", "Lezer", "micromark", "mdast", "React", "xterm.js", "bundled and not carried as files"]) expect(third, name).toContain(name);
   });
+
+  it("says released history is read-only, that the status is read before each write, and discloses the instant without a bound (Story v2/011, NFR-7)", () => {
+    const text = disclosure?.description ?? "";
+    expect(text).toContain("Released history is read-only in Studio");
+    expect(text).toContain("reading the status from disk immediately before each write");
+    expect(text).toContain("Terminals, editors and other programs are not restricted");
+    expect(text).toContain("its maximum is not known and none is claimed");
+    expect(text).not.toMatch(/release[^.]*within \d/);
+  });
+});
+
+// Story v2/011, slice 8: the Working Tree Review disclosure, the one place the package says that Studio runs Git.
+describe("the studio-working-tree disclosure", () => {
+  const review = contract.disclosures.find((item) => item.id === "studio-working-tree")?.description ?? "";
+
+  it("is a required disclosure, once, carried by the real statement in its canonical sentence", () => {
+    expect(contract.disclosures.filter((item) => item.id === "studio-working-tree")).toHaveLength(1);
+    const parsed = parseStatement(statementText);
+    expect(parsed.claims.some((claim) => claim.type === "disclosure" && claim.fields["id"] === "studio-working-tree")).toBe(true);
+    expect(checkStatementForm(parsed, contract.disclosures)).toEqual([]);
+    expect(canonicalSentence({ type: "disclosure", fields: { id: "studio-working-tree" } }, contract.disclosures)).toBe(review);
+  });
+
+  it("says when Git runs, what it is kept from doing, what a discard cannot close and that nothing is kept", () => {
+    for (const phrase of [
+      "runs the Git installed on your computer, only on your request",
+      "never on a timer",
+      "It never commits, pushes, pulls",
+      "a file that needs a filter is shown without a difference and never discarded",
+      "does not look into submodules",
+    ]) expect(review, phrase).toContain(phrase);
+    const notGuaranteed = review.slice(review.indexOf("Not guaranteed:"));
+    for (const phrase of ["does not close the instant between its last check and Git's action", "some may already be discarded", "Studio keeps no copy"]) expect(notGuaranteed, phrase).toContain(phrase);
+  });
+
+  it("leaves the document disclosure's statement about version control to the document workspace", () => {
+    expect(text).toContain("the document workspace keeps no copy of earlier versions and uses no version control");
+  });
+});
+
+// Story v2/011, slice 9: the Knowledge Search disclosure, the one place the package says that Studio reads document contents for a search.
+describe("the studio-search disclosure", () => {
+  const search = contract.disclosures.find((item) => item.id === "studio-search")?.description ?? "";
+
+  it("is a required disclosure, once, carried by the real statement, and says what is read, what never is and the limits", () => {
+    expect(contract.disclosures.filter((item) => item.id === "studio-search")).toHaveLength(1);
+    expect(parseStatement(statementText).claims.some((claim) => claim.type === "disclosure" && claim.fields["id"] === "studio-search")).toBe(true);
+    expect(canonicalSentence({ type: "disclosure", fields: { id: "studio-search" } }, contract.disclosures)).toBe(search);
+    for (const phrase of ["only inside the project's knowledge/ folder", "only when you tick the option", "never reads through a link", "protected name", "no document over 1 MiB", "Nothing is stored or indexed", "5,000 documents and 64 MiB", "says it is partial"]) expect(search, phrase).toContain(phrase);
+  });
 });

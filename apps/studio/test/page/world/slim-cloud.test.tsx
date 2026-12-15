@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
-import { createRef } from "react";
+import { createElement, createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { PuffDrawing } from "../../../src/page/terminal/CloudPuff.js";
 import { TerminalCloud } from "../../../src/page/terminal/TerminalCloud.js";
 import {
   Cloud, DEFAULT_BAND, HEADER, OUTLINE_POINTS, SLIM_CORNER, approved, blendOutlines, cloudOutline, cloudStyleOf, inside, outlinePath, paletteOf, slimCore, slimOutline, slimTextBox, terminalStyleOf, textBox,
@@ -174,5 +175,29 @@ describe("Studio's terminal cloud", () => {
     expect(left!).toBeGreaterThanOrEqual(0);
     expect(left! + width!).toBeLessThanOrEqual(view.width);
     expect(height!).toBeLessThanOrEqual(view.height);
+  });
+});
+
+describe("the puff a closed terminal leaves (Story v2/011)", () => {
+  const box: Box = { x: 300, y: 260, w: 660, h: 420 };
+  const drawn = (p: number) => {
+    const markup = renderToStaticMarkup(createElement("svg", null, createElement(PuffDrawing, { box, p })));
+    const circles = [...markup.matchAll(/<circle class="ct-burst" cx="([^"]*)" cy="([^"]*)" r="([^"]*)"/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), r: Number(m[3]) }));
+    return { markup, circles, spread: Math.max(...circles.map((c) => c.x)) - Math.min(...circles.map((c) => c.x)), opacity: Number(/opacity="([^"]*)"/.exec(markup)![1]) };
+  };
+
+  it("stands where the cloud stood, bursts outward and is gone at the end, with finite shapes all the way", () => {
+    const [start, middle, end] = [drawn(0), drawn(0.5), drawn(1)];
+    expect(start.circles.length).toBeGreaterThan(8);
+    for (const circle of start.circles) {
+      expect(circle.x).toBeGreaterThanOrEqual(box.x);
+      expect(circle.x).toBeLessThanOrEqual(box.x + box.w);
+      expect(circle.y).toBeGreaterThanOrEqual(box.y);
+      expect(circle.y).toBeLessThanOrEqual(box.y + box.h);
+    }
+    expect(start.opacity).toBe(1);
+    expect(middle.spread).toBeGreaterThan(start.spread);
+    expect(end.opacity).toBe(0);
+    for (const moment of [start, middle, end]) expect(moment.markup).not.toMatch(/NaN|Infinity|r="-/);
   });
 });

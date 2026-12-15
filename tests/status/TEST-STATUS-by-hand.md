@@ -409,3 +409,90 @@ On 2026-12-13, after the agent's walk-through above, the Product Owner stated "Y
 | ID | Check | Outcome |
 |---|---|---|
 | SC-001 | Plan a Story from its board, in a new session with a chosen model and effort | **Accepted** (stated by the Product Owner, 2026-12-13) |
+
+## Story v2/011, Version Release & Archive: Checkpoint 1 (the redesigned visual world)
+
+Executed by the Product Owner on 2026-12-14 on macOS, on the synthetic project written by `ongoing-fixture.mjs --release=world`, with the fixture agent's directory first on `PATH` and no command sent. Studio was started from the working tree (commit `2424863` with this Story's uncommitted changes). The Product Owner reported "Checkpoint 1 passed": the browser was not stated and no per-step detail was given, so none is claimed here.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-001 (steps 1 and 2, only what existed) | Every version folder the headquarters, with its status in words; the redrawn documents and folders inside a version; the way back from the screen's edge | **Accepted** (reported by the Product Owner, 2026-12-14) |
+| SC-006 (step 4) | The new and redrawn drawings in the themes and seasons the Product Owner looked at | **Accepted** (reported by the Product Owner, 2026-12-14) |
+
+## Story v2/011, Version Release & Archive: Checkpoint 2 (release action, shortcuts, release animation)
+
+The Product Owner reported "Checkpoint 2 passed" on 2026-12-14; no browser or per-step detail was given. Synthetic projects written by `ongoing-fixture.mjs`, the fixture agent on `PATH`, Studio from the working tree (commit `2424863` with this Story's uncommitted changes).
+
+**The evidence on disk does not cover every step.** The steps that record a release, lock a status or remove a Skill need a file changed while Studio runs. When the report was received, every project's version hubs still read as written by the fixture, no successor version existed and the Release Skill was present; the fixture agent's log holds one start, `/rdd-release-version v2` on the single-version project. Those steps are therefore **not recorded as performed**, and the Product Owner was asked about them.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-001 (steps 1 to 7, without the tree and kite) | The pad rocket and satellite, one-flip arrival, no document opened, the same world after a restart | **Accepted** (reported by the Product Owner, 2026-12-14) |
+| SC-005 (step 1) | An unknown status: the permit, the caption and the satellite | **Accepted** (reported by the Product Owner, 2026-12-14) |
+| SC-006 (steps 1 and 2) | Keyboard reach and the still rocket under reduced motion | **Accepted** (reported by the Product Owner, 2026-12-14) |
+| SC-002, SC-003, SC-005 (steps 3 and 4), SC-006 (step 3) | A release recorded and confirmed, interruptions and simultaneous releases, refusals at dispatch | **Not recorded as performed**: no change was made on disk |
+
+**Checkpoint 2, continued (2026-12-14, 10:39).** With Studio on the single-version project, `v2` was recorded `Released` (2026-12-13) and `v3` created on disk. The Product Owner reported "It played".
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-002 (steps 1 to 3) | The letter and Send, then the release sequence on the recorded status | **Accepted** (the Product Owner's "It played", 2026-12-14; steps 4 and 5 not yet reported) |
+
+## Story v2/011, Version Release & Archive: Checkpoint 3 (review and discard, read-only archive, the steps left from Checkpoint 2)
+
+The Product Owner reported on 2026-12-14 that Part A passed, and then that they "passed everything". No browser or per-step detail was given. Synthetic projects in the session's scratch folder, Studio from the working tree (commit `2424863` with this Story's uncommitted changes).
+
+**The files do not show the changing steps.** When the report was received, the review-and-discard project was as built (no discard, no edit of step 4), and no lock file had been written in the other projects made for this checkpoint. The Product Owner was told and reaffirmed acceptance. The results below rest on the Product Owner's statement alone.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-007 (step 7's search check waits for Checkpoint 4) | The fruit tree, the review window, Discard Changes, Git absent | **Accepted** (stated by the Product Owner, 2026-12-14) |
+| SC-004 | An open document when its version is released, and Studio stopped | **Accepted** (stated by the Product Owner, 2026-12-14) |
+| SC-005 (steps 2 to 4), SC-006 (step 3), SC-002 (steps 4 and 5), SC-003 | No record contract, refusals, reduced motion, the confirmed release and simultaneous releases | **Accepted** (stated by the Product Owner, 2026-12-14) |
+
+## Story v2/011, Version Release & Archive: Checkpoint 4 (Knowledge Search, and the checks that needed every feature)
+
+Executed by the Product Owner on 2026-12-14 on macOS, on the synthetic project written by `ongoing-fixture.mjs --release=one --search`, Studio from the working tree (commit `2424863` with this Story's uncommitted changes). The Product Owner reported "search works": the browser was not stated and no per-step detail was given. The search writes nothing, so no file can confirm or contradict it.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-008 | The kite and sail, name and content search, going to a result | **Accepted** (reported by the Product Owner, 2026-12-14) |
+| SC-001 (step 1), SC-007 (step 7) | Ongoing's first level with every object; everything else without Git | **Accepted** (the Product Owner's "11–13 passed", 2026-12-14) |
+
+
+## Story v2/011, Version Release & Archive: polish after Implement
+
+The Product Owner tried the three changes in Studio and reported on 2026-12-14: "All three work". The browser was not stated. Studio from the working tree (commit `2424863` with this Story's uncommitted changes).
+
+| Check | Outcome |
+|---|---|
+| A closed terminal goes in a puff of its cloud | **Accepted** (the Product Owner, 2026-12-14) |
+| A prefilled letter has the cursor after its text | **Accepted** (the Product Owner, 2026-12-14) |
+| The search sail opens where the kite flies | **Accepted** (the Product Owner, 2026-12-14) |
+
+## Story v2/011, Version Release & Archive: Checkpoint 5 (ground and the specification's target)
+
+Executed by the Product Owner on 2026-12-14 on macOS, on a synthetic project, Studio from the working tree (commit `2424863` with this Story's uncommitted changes). The Product Owner reported "Checkpoint 5 passed": the browser was not stated and no per-step detail was given.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-001 (its added steps) | Every building wholly on the ground in both cities and a Story's level; the specification a round target that opens its document | **Accepted** (the Product Owner, 2026-12-14) |
+
+## Story v2/011, Version Release & Archive: Checkpoint 6 (the actions button and its board)
+
+Executed by the Product Owner on 2026-12-14 on macOS, on a synthetic project with the fixture agent, Studio from the working tree (commit `2424863` with this Story's uncommitted changes). The Product Owner reported "Checkpoint 6 passed": the browser was not stated and no per-step detail was given.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-010 | No standing board; the board comes out of the hub's `actions` button and folds back; Run opens the letter; keyboard | **Accepted** (the Product Owner, 2026-12-14) |
+
+## Story v2/011, Version Release & Archive: Checkpoint 7 (the pin and the detached windows)
+
+The Product Owner reported "Checkpoint 7 passed" on 2026-12-14: the browser was not stated and no per-step detail was given. Synthetic project, Studio from the working tree (commit `2424863` with this Story's uncommitted changes).
+
+**The files do not show the steps that needed an edit behind Studio** (SC-009's change of the plan on disk; SC-004's locked folder and release): when the report was received the plan was unchanged, the version still `In Development` and the folder writable. The results below rest on the Product Owner's statement. The release of every window of a version is verified automatically (VC-31).
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-009 | The pin, windows of their own, links, choosing a kept document again, reload | **Accepted** (stated by the Product Owner, 2026-12-14) |
+| SC-004 (its added detached window) | Unsaved text in a kept window when its version is released | **Accepted** (stated by the Product Owner, 2026-12-14) |

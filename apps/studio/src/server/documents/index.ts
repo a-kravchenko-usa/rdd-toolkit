@@ -5,9 +5,11 @@ import type { DocumentTransport } from "./connection.js";
 import { resolveDocumentLimits } from "./limits.js";
 import type { DocumentLimits, DocumentTuning } from "./limits.js";
 import { DocumentService } from "./service.js";
+import type { Archive } from "./service.js";
 import { Settings } from "./settings.js";
 
 export { DocumentService } from "./service.js";
+export type { Archive } from "./service.js";
 export type { DocumentLimits, DocumentTuning } from "./limits.js";
 
 /** Test seams of the documents (Story v2/005). The shipped command passes none. */
@@ -18,6 +20,8 @@ export interface DocumentHooks {
   tuning?: DocumentTuning;
   /** Gives a test the documents of the instance once they exist. */
   control?: (documents: Documents) => void;
+  /** Hold points around the archive's check of a write (never set by the shipped command). */
+  archive?: NonNullable<Archive["hold"]>;
 }
 
 /** The instance's document surface: the service, its bounds, and what ends with the instance (plan §2.4). */
@@ -30,7 +34,7 @@ export class Documents {
   readonly unavailable: string | undefined;
   readonly #core: ProjectDocuments | undefined;
 
-  constructor(root: string, hooks: DocumentHooks | undefined, onFault: (code: string) => void) {
+  constructor(root: string, hooks: DocumentHooks | undefined, onFault: (code: string) => void, released?: Archive["released"]) {
     this.limits = resolveDocumentLimits(hooks?.tuning);
     const core = createProjectDocuments(root, hooks?.core === undefined ? undefined : { hooks: hooks.core });
     core.onFault(onFault);
@@ -38,8 +42,14 @@ export class Documents {
     const held = core.holdRoot();
     this.unavailable = held.status === "held" ? undefined : held.status === "unsupported" ? "unsupported" : held.code;
     this.#core = held.status === "held" ? core : undefined;
-    this.service = new DocumentService(this.#core, this.limits);
+    const hold = hooks?.archive;
+    this.service = new DocumentService(this.#core, this.limits, released === undefined ? undefined : { released, ...(hold === undefined ? {} : { hold }) });
     this.settings = new Settings(this.#core, this.service.gate);
+  }
+
+  /** Core's contained reader of the project, when document access works here: the working tree's content identities are read through it. */
+  reader(): ProjectDocuments | undefined {
+    return this.#core;
   }
 
   /** One connection's handler, created when the connection proves the capability. */
@@ -66,6 +76,6 @@ export class Documents {
   }
 }
 
-export function createDocuments(options: { root: string; hooks?: DocumentHooks | undefined; onFault: (code: string) => void }): Documents {
-  return new Documents(options.root, options.hooks, options.onFault);
+export function createDocuments(options: { root: string; hooks?: DocumentHooks | undefined; onFault: (code: string) => void; released?: Archive["released"] }): Documents {
+  return new Documents(options.root, options.hooks, options.onFault, options.released);
 }

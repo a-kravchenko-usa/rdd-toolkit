@@ -449,3 +449,62 @@ describe("Send to terminal listed (VC-13, NFR-3)", () => {
     });
   });
 });
+
+// Story v2/011, slice 3 (VC-06; FR-004 to FR-006, PD-1, PD-2): the ninth command records a release, for a version that the disk says is In Development.
+describe("recording a release (rdd-release-version)", () => {
+  const V2 = "knowledge/ongoing/v2";
+  const release = (path = V2, text = "v2") => dispatch("rdd-release-version", { kind: "version", path }, text);
+
+  it("starts the adapter's own /rdd-release-version with the letter's text, and writes nothing itself", async () => {
+    await withInstance(async ({ client }) => {
+      const before = bench.agentRuns().length;
+      const files = snapshot(bench.root);
+      const message = release();
+      client.send(message);
+      expect(await answer(client, message.request)).toMatchObject({ outcome: "started", command: "rdd-release-version", continued: false });
+      expect((await lastRun(before)).arguments.at(-1)).toBe(findAgentAdapter("claude-code")?.invocation.commandPrompt("rdd-release-version", "v2"));
+      expect(snapshot(bench.root)).toEqual(files);
+    });
+  });
+
+  it("starts nothing for a version the disk says is Released or cannot be read, for a blank text, or for a version that is gone, whatever was delivered before", async () => {
+    await withInstance(
+      async (running) => {
+        await running.client.waitFor((c) => c.of("records").length > 0, "the first records");
+        const hub = `${V2}/v2.md`;
+        const original = readFileSync(path.join(bench.root, hub), "utf8");
+        const refused = async (message: Record<string, unknown> & { request: string }, reason: string): Promise<void> => {
+          const runs = bench.agentRuns().length;
+          const sessions = running.registry.size;
+          running.client.send(message);
+          expect(await answer(running.client, message.request), reason).toEqual({ type: "dispatch-result", request: message.request, outcome: "refused", reason });
+          await sleep(50);
+          expect(running.registry.size).toBe(sessions);
+          expect(bench.agentRuns().length).toBe(runs);
+        };
+        try {
+          await refused(release(V2, "  "), "blank");
+          await refused(release("knowledge/ongoing/v9", "v9"), "target-gone");
+          write(bench.root, hub, versionHub("Released"));
+          await refused(release(), "version-not-in-development");
+          write(bench.root, hub, versionHub("Paused"));
+          await refused(release(), "version-unreadable");
+        } finally {
+          write(bench.root, hub, original);
+        }
+      },
+      { hooks: { records: { periodMs: 3_600_000 } } },
+    );
+  });
+
+  it("closes the connection for a target of another shape, or a target kind the command does not take", async () => {
+    for (const target of [{ kind: "version", path: "knowledge/ongoing/v2/v2.md" }, { kind: "version", path: "knowledge/fundamental/product" }, { kind: "version", path: null }, { kind: "none", path: null }, { kind: "stories", path: STORIES }]) {
+      await withInstance(async ({ client }) => {
+        const runs = bench.agentRuns().length;
+        client.send(dispatch("rdd-release-version", target, "v2"));
+        await waitUntil(() => client.isClosed, 10_000, "the refusal of a malformed message");
+        expect(bench.agentRuns().length).toBe(runs);
+      });
+    }
+  });
+});

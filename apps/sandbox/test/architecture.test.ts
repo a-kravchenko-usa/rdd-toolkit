@@ -25,7 +25,7 @@ const placed = (over: Partial<Placed>): Placed => ({
 const html = (node: ReactNode): string => renderToStaticMarkup(createElement("svg", null, node));
 const story = (id: string, over: Partial<Placed> = {}, selected: string | null = null): string => {
   const b = placed({ id: `@ongoing/${id}`, name: id.split("/").at(-1)!, ...over });
-  return html(renderSymbol(classifyWorldEntry(b), b, ctx(selected), pastelIsometric, 0.85));
+  return html(renderSymbol(classifyWorldEntry(b), b, ctx(selected), pastelIsometric));
 };
 /** The state of every floor, bottom to top, as the drawing reports it. */
 const floorsOf = (markup: string): string[] => [...markup.matchAll(/data-floor="(\d)" data-state="([a-z-]+)"/g)].map((m) => m[2]!);
@@ -171,7 +171,7 @@ describe("the control console", () => {
 
   it("draws every lamp, the unused Sandbox as an empty socket", () => {
     const b = placed({ id: "@ongoing/v2/stories/006-agent-sessions/006-agent-sessions.md", name: "006-agent-sessions.md", kind: "file", length: 232, thickness: 34, parts: { pole: 36, panel: 196 } });
-    const out = html(renderSymbol({ kind: "story-hub", reserved: true }, b, ctx(), pastelIsometric, 0.85));
+    const out = html(renderSymbol({ kind: "story-hub", reserved: true }, b, ctx(), pastelIsometric));
     expect((out.match(/data-lamp="/g) ?? []).length).toBe(6);
     expect(out).toContain('data-lamp="2" data-state="unused"');
   });
@@ -180,7 +180,7 @@ describe("the control console", () => {
 // ---- the records, the registries and the mocked actions -----------------------------------------------------------------------------
 
 const file = (id: string, over: Partial<Placed> = {}): Placed => placed({ id, name: id.split("/").at(-1)!, kind: "file", length: 232, thickness: 34, parts: { pole: 36, panel: 196 }, ...over });
-const draw = (b: Placed, selected: string | null = null): string => html(renderSymbol(classifyWorldEntry(b), b, ctx(selected), pastelIsometric, 0.85));
+const draw = (b: Placed, selected: string | null = null): string => html(renderSymbol(classifyWorldEntry(b), b, ctx(selected), pastelIsometric));
 const S = "@ongoing/v2/stories/";
 
 describe("the registries", () => {

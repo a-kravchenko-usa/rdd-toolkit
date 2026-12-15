@@ -294,3 +294,69 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   [data-porthole] .ct-body .terminal-confirm button { margin: 0.375rem 0.375rem 0 0; padding: 0.25rem 0.5rem; font-size: 0.75rem; }
 }
 
+/* Story v2/011: the button over the release pill on a version's permit; the pill is drawn by the scene, and lights while the button is pointed at or focused. */
+.world-release { position: fixed; margin: 0; padding: 0; border: 0; border-radius: 999rem; background: transparent; cursor: pointer; pointer-events: auto; }
+.world-release:focus-visible { outline: 0.125rem solid var(--chip-text); outline-offset: 0.125rem; }
+/* Story v2/011: the buttons over the version shortcuts' drawings, and the short list when one stands for several versions. */
+.world-shortcut { position: fixed; margin: 0; padding: 0; border: 0; border-radius: 1rem; background: transparent; cursor: pointer; pointer-events: auto; z-index: 1; }
+.world-shortcut:focus-visible { outline: 0.125rem solid var(--chip-text); outline-offset: 0.125rem; }
+.world-shortcut-list { position: fixed; z-index: 1045; display: flex; flex-direction: column; gap: 0.2rem; padding: 0.35rem; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-bg); box-shadow: var(--chip-shadow); pointer-events: auto; }
+.world-shortcut-list button { border: 0; border-radius: 0.6rem; padding: 0.25rem 0.8rem; background: transparent; color: var(--chip-text); font: 600 0.8125rem/1.35 var(--chip-font); text-align: start; cursor: pointer; }
+.world-shortcut-list button:hover, .world-shortcut-list button:focus-visible { background: var(--chip-hover); }
+
+/* Story v2/011: the Working Tree Review window. The colours are the document window's own tokens. */
+.world-review-keys { display: contents; }
+.review { display: flex; flex-direction: column; gap: 0.6rem; min-height: 100%; }
+.review-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; font-weight: 600; }
+.review-buttons { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; }
+.review button { font: inherit; color: inherit; background: transparent; border: 0.0625rem solid var(--accent); border-radius: 0.35rem; padding: 0.25rem 0.6rem; cursor: pointer; }
+.review button:disabled { opacity: 0.55; cursor: default; }
+.review-notice { margin: 0; padding: 0.4rem 0.6rem; border-left: 0.25rem solid var(--accent); font-weight: 600; }
+.review-note, .review-empty, .review-foot { margin: 0; color: var(--muted); }
+.review-foot { margin-top: auto; font-size: 0.85em; }
+.review-confirm { border: 0.125rem solid var(--accent); border-radius: 0.5rem; padding: 0.75rem; max-height: 18rem; overflow: auto; }
+.review-confirm h2 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+.review-confirm h3 { margin: 0.5rem 0 0.2rem; font-size: 0.95rem; }
+.review-confirm ul { margin: 0; padding-left: 1.2rem; word-break: break-all; }
+.review-split { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-start; container-type: inline-size; }
+.review-files { flex: 1 1 14rem; min-width: 0; max-height: 26rem; overflow: auto; list-style: none; margin: 0; padding: 0; }
+.review .review-files button { display: flex; align-items: baseline; gap: 0.5rem; width: 100%; text-align: left; border-color: transparent; }
+.review .review-files button[aria-current="true"] { border-color: var(--accent); background: var(--w-control-hover); }
+.review-path { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.review-deleted { text-decoration: line-through; }
+.review-files em { font-size: 0.8em; color: var(--muted); }
+.review-mark { width: 1rem; text-align: center; }
+.review-diff { flex: 2 1 22rem; min-width: 0; }
+.review-name { margin: 0 0 0.3rem; font: 600 0.8rem ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.review-diff pre { margin: 0; max-height: 26rem; overflow: auto; padding: 0.4rem 0; font: 0.75rem/1.6 ui-monospace, Menlo, monospace; background: var(--code-background); border-radius: 0.35rem; }
+.review-diff pre div { padding: 0 0.6rem; white-space: pre; }
+.review-diff pre div[data-line="added"] { background: rgba(63, 157, 99, 0.2); }
+.review-diff pre div[data-line="removed"] { background: rgba(200, 70, 60, 0.2); }
+
+/* Story v2/011: the search kite, and what is written on the opened sail. The sail's colours arrive as variables from the drawing. */
+.search-kite-drawing, .search-sail-drawing { position: fixed; left: 0; top: 0; pointer-events: none; }
+.search-kite-drawing { z-index: 2; }
+.search-kite { position: fixed; z-index: 2; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.search-kite:focus-visible { outline: 0.1875rem solid var(--accent); outline-offset: 0.125rem; }
+.search-sail { position: fixed; box-sizing: border-box; padding: 3.875rem 2.125rem 3.125rem; display: flex; flex-direction: column; color: var(--sail-ink); font: 0.8125rem/1.45 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; pointer-events: none; }
+.search-sail[data-open="true"] { pointer-events: auto; }
+.search-close { position: absolute; right: 0.625rem; top: 0.625rem; width: 1.75rem; height: 1.75rem; padding: 0; border-radius: 0.875rem; border: 0.09375rem solid var(--sail-line); background: var(--sail-field); color: var(--sail-ink); cursor: pointer; font: 700 0.9375rem/1 system-ui; }
+.search-form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.search-field { display: block; width: 100%; height: 2.25rem; box-sizing: border-box; font: inherit; font-size: 0.875rem; padding: 0 1rem; border-radius: 62.4375rem; border: 0.09375rem solid var(--sail-line); background: var(--sail-field); color: var(--sail-ink); }
+.search-field::placeholder { color: var(--sail-muted); }
+.search-contents { display: flex; align-items: center; gap: 0.4375rem; margin-top: 1.375rem; font-size: 0.78125rem; cursor: pointer; }
+.search-contents input { width: 0.8125rem; height: 0.8125rem; margin: 0; accent-color: var(--sail-ink); }
+.search-count { margin-top: 1rem; min-height: 1.125rem; font-size: 0.78125rem; font-weight: 800; }
+.search-results { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; list-style: none; margin: 0.875rem 0 0; padding: 0; }
+.search-results li { border-top: 0.0625rem solid var(--sail-line); }
+.search-results button { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.625rem; width: 100%; box-sizing: border-box; text-align: left; padding: 0.5rem 0.125rem 0.625rem; border: 0; border-radius: 0.25rem; background: transparent; color: inherit; font: inherit; line-height: 1.4; cursor: pointer; }
+.search-results button:hover, .search-results button:focus-visible { background: rgba(147, 120, 111, 0.16); }
+.search-row { min-width: 0; }
+.search-head { display: flex; gap: 0.5rem; align-items: baseline; }
+.search-head b { flex: 1; min-width: 0; font-size: 0.8125rem; font-weight: 800; overflow-wrap: anywhere; }
+.search-head small { flex: none; font-size: 0.59375rem; font-weight: 800; text-transform: uppercase; color: var(--sail-muted); }
+.search-path { display: block; font-size: 0.6875rem; color: var(--sail-muted); overflow-wrap: anywhere; }
+.search-line { display: block; margin-top: 0.3125rem; font-size: 0.75rem; overflow-wrap: anywhere; }
+.search-line small { color: var(--sail-muted); }
+.search-form mark { background: rgba(224, 174, 76, 0.45); color: inherit; }
+.search-sail button:focus-visible, .search-sail input:focus-visible { outline: 0.15rem solid var(--sail-ink); outline-offset: 0.125rem; }

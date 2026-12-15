@@ -114,7 +114,6 @@ export default function VisualCommands() {
           skin={pastelIsometric}
           ctx={ctx}
           interactive
-          rocketUnit={approved.rocketUnit}
           objectOf={objectOf}
           roleOf={roleOf}
           onHover={(b) => setHovered(b.id)}

@@ -103,6 +103,11 @@ export class ObservationRuntime {
     this.#publishedStatus = this.#status;
   }
 
+  /** What is observed now, read only (Story v2/011: Knowledge Search takes its names from it). */
+  observed(): { readonly current: boolean; readonly areas: ReturnType<ObservationModel["snapshot"]> } {
+    return { current: this.#status.kind === "current", areas: this.#model.snapshot() };
+  }
+
   /** The status as the page shows it (PD-6, BR-9). */
   status(): ObservationStatus {
     return this.#status;

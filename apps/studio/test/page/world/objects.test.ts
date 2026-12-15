@@ -17,7 +17,7 @@ const placed = (over: Partial<Placed> = {}): Placed => ({
 });
 const file = (over: Partial<Placed> = {}): Placed => placed({ kind: "file", length: 232, thickness: 34, parts: { pole: 36, panel: 196 }, ...over });
 const html = (node: ReactNode): string => renderToStaticMarkup(createElement("svg", null, node));
-const draw = (object: WorldObject | undefined, b: Placed, c: SceneContext = ctx(), skin: WorldSkin = pastelIsometric): string => html(renderObject(object, b, c, skin, 0.85));
+const draw = (object: WorldObject | undefined, b: Placed, c: SceneContext = ctx(), skin: WorldSkin = pastelIsometric): string => html(renderObject(object, b, c, skin));
 
 beforeAll(() => {
   (globalThis as { document?: unknown }).document = { createElement: () => ({ getContext: () => null }) };

@@ -2,8 +2,8 @@ import { PRESENCE_WORDS } from "./observation";
 import type { AreaView, Entry, ObservationView } from "./observation";
 import { initialFacts } from "./facts";
 import type { Facts } from "./facts";
-import { ACTION_PREFIX, BOARD_PREFIX, ONGOING, ONGOING_NAME, ONGOING_PATH, ONGOING_SIGN_ID, entryAction, ongoingActions, ongoingCaptions, ongoingRecognizer, storyBoardOf } from "./ongoing";
-import type { ActionRequest, ActionSpec, Recognized, Recognizer } from "./ongoing";
+import { ACTION_PREFIX, BOARD_PREFIX, GROUND_PLACES, GROUND_PREFIX, ONGOING, ONGOING_NAME, ONGOING_PATH, ONGOING_SIGN_ID, RELEASE_PREFIX, entryAction, ongoingActions, ongoingCaptions, ongoingRecognizer, releaseOf, storyBoardOf , type BoardSpec } from "./ongoing";
+import type { ActionRequest, ActionSpec, Recognized, Recognizer, ReleaseSpec } from "./ongoing";
 import type { CityId, WorldFile, WorldFolder, WorldObject } from "./world/index.js";
 
 // THE CITY'S MAPPING (Story v2/008, plan §2.2; one implementation for both cities since Story v2/009, plan §2.6): what the observed project's `knowledge/fundamental/` and `knowledge/ongoing/` are to the visual world. Pure and total: it holds no state, reads nothing but
@@ -39,15 +39,19 @@ export interface CityConfig {
   readonly recognizer?: Recognizer;
   /** The actions that stand in a level (Story v2/010): no entry of any folder, and counted nowhere. */
   readonly actions?: (names: readonly string[], rec: Recognized | undefined) => readonly ActionSpec[];
-  /** The board a level holds, and where (Story v2/010). */
+  /** The board of a level (Story v2/010). */
   readonly board?: typeof storyBoardOf;
+  /** Bare places that stand before the sign in the root level: the consumer stands its own objects on them (Story v2/011). */
+  readonly places?: readonly string[];
+  /** The Release action a level offers on one of its documents (Story v2/011). */
+  readonly release?: ReturnType<typeof releaseOf>;
   /** The sentences that depend on what the city knows of its entries (Ongoing's records), given that knowledge by id; the city holds the answer as its own. */
   readonly captions?: (known: ReadonlyMap<string, { readonly name: string; readonly rec?: Recognized | undefined }>) => (path: readonly string[], selectedId: string | null) => string[];
 }
 
 export const FUNDAMENTAL_CITY: CityConfig = { id: "fundamental", directory: FUNDAMENTAL, path: FUNDAMENTAL_PATH, signId: SIGN_ID, name: CITY_NAME };
 /** Ongoing as the page draws it from the recorded facts it holds; with none (the default) every state-carrying object is in its neutral state. */
-export const ongoingCity = (facts: Facts = initialFacts()): CityConfig => ({ id: "ongoing", directory: ONGOING, path: ONGOING_PATH, signId: ONGOING_SIGN_ID, name: ONGOING_NAME, recognizer: ongoingRecognizer(facts), actions: ongoingActions(facts), board: storyBoardOf, captions: (known) => ongoingCaptions(facts, known) });
+export const ongoingCity = (facts: Facts = initialFacts()): CityConfig => ({ id: "ongoing", directory: ONGOING, path: ONGOING_PATH, signId: ONGOING_SIGN_ID, name: ONGOING_NAME, recognizer: ongoingRecognizer(facts), actions: ongoingActions(facts), places: GROUND_PLACES, board: storyBoardOf, release: releaseOf(facts), captions: (known) => ongoingCaptions(facts, known) });
 export const ONGOING_CITY: CityConfig = ongoingCity();
 export const cityConfigOf = (id: CityId): CityConfig => (id === "ongoing" ? ONGOING_CITY : FUNDAMENTAL_CITY);
 
@@ -66,7 +70,7 @@ export function displayName(name: string): string {
 type Marker = "file" | "link" | "other";
 
 interface Info {
-  kind: "sign" | "folder" | "markdown" | "marker" | "action" | "board";
+  kind: "sign" | "folder" | "markdown" | "marker" | "action" | "board" | "place";
   /** The real name (an id's last segment); never shown raw. */
   name: string;
   /** Folders: the names below the city's directory; the level this folder opens. */
@@ -83,8 +87,10 @@ interface Info {
   rec?: Recognized;
   /** An action: what stands there and what activating it asks for. */
   action?: ActionSpec;
-  /** A board's slot: the Story it is the board of. */
+  /** A board: the Story it is the board of. It stands in no level: its button is on one of the Story's documents. */
   story?: string;
+  /** A Release action: what activating it asks for. It stands in no level: it belongs to the document it is offered on. */
+  release?: ReleaseSpec;
   /** Folders: something beneath this folder (or the folder itself) is not known, so its volume counts only what was read. */
   partial?: boolean;
 }
@@ -96,6 +102,10 @@ export interface City {
   /** Every level that can be entered, keyed by its path below the city's directory ("" is the root). The root begins with the sign. */
   readonly levels: ReadonlyMap<string, readonly (WorldFolder | WorldFile)[]>;
   readonly info: ReadonlyMap<string, Info>;
+  /** The Release action of each level that offers one, by the level's key. */
+  readonly releases: ReadonlyMap<string, ReleaseSpec>;
+  /** The Story Actions Board of each level that has one, by the level's key. */
+  readonly boards: ReadonlyMap<string, OfferedBoard>;
   /** Names the observation counted at the root that cannot be shown. */
   readonly rootHidden: number;
   /** The root holds nothing at all. */
@@ -186,11 +196,14 @@ export function buildCity(node: Entry, config: CityConfig = FUNDAMENTAL_CITY): C
   const { entry } = visit(config, node, [], rootId, [], levels, info);
   info.delete(rootId); // the root is the city itself, not an object in it
   const rest = [...(entry.children as readonly WorldFolder[]), ...(entry.files as readonly WorldFile[])];
-  levels.set("", [sign, ...rest]);
+  const places = (config.places ?? []).map((id): WorldFile => ({ kind: "file", id, name: "" }));
+  for (const place of places) info.set(place.id, { kind: "place", name: "", path: [], tower: false, enterable: false, unknown: false, words: [] });
+  levels.set("", [...places, sign, ...rest]);
   addActions(config, levels, info);
-  addBoards(config, levels, info);
+  const boards = addBoards(config, levels, info);
+  const releases = addReleases(config, levels, info);
   const captions = config.captions?.(info);
-  return { config, levels, info, rootHidden: node.hidden ?? 0, empty: rest.length === 0, ...(captions === undefined ? {} : { captions }) };
+  return { config, levels, info, releases, boards, rootHidden: node.hidden ?? 0, empty: rest.length === 0, ...(captions === undefined ? {} : { captions }) };
 }
 
 /**
@@ -208,19 +221,50 @@ function addActions(config: CityConfig, levels: Map<string, readonly (WorldFolde
   }
 }
 
-/** What stands in the board's place: a slot the size of a small building, which the board draws itself. */
+/** Gives each level its Release action, where the document it belongs to is in the level. */
+function addReleases(config: CityConfig, levels: Map<string, readonly (WorldFolder | WorldFile)[]>, info: Map<string, Info>): Map<string, ReleaseSpec> {
+  const releases = new Map<string, ReleaseSpec>();
+  for (const [key, entries] of levels) {
+    if (key === "") continue;
+    const spec = config.release?.(key.split("/"));
+    if (spec === undefined || !entries.some((entry) => entry.id === spec.hub)) continue;
+    releases.set(key, spec);
+    info.set(spec.id, { kind: "action", name: spec.name, path: [], tower: false, enterable: false, unknown: false, words: [], release: spec });
+  }
+  return releases;
+}
+
+/** The Release action of the level at `path`, or `undefined`. */
+export const releaseAt = (state: CityState, path: readonly string[]): ReleaseSpec | undefined => (state.kind === "city" ? state.city.releases.get(path.join("/")) : undefined);
+
+/** What stands in an action's place: a slot the size of a small building, which the scene draws the action's object in. */
 const slot = (id: string, name: string): WorldFolder => ({ kind: "folder", id, name, docs: 0, children: [], files: [{ kind: "file", id: `${id}#`, name: "" }] });
 
-/** Gives each Story's level its board's slot, beside the hub's console. */
-function addBoards(config: CityConfig, levels: Map<string, readonly (WorldFolder | WorldFile)[]>, info: Map<string, Info>): void {
-  for (const [key, entries] of [...levels]) {
+/** A level's board and the document its button stands on. */
+export type OfferedBoard = BoardSpec & { readonly on: string };
+
+/**
+ * Gives each Story's level its board (FR-032): no entry of the folder and no place of its own. Its button stands on the Story's hub document; with no hub, on the first of its
+ * documents, the specification before any other. A level without a document offers none.
+ */
+function addBoards(config: CityConfig, levels: Map<string, readonly (WorldFolder | WorldFile)[]>, info: Map<string, Info>): Map<string, OfferedBoard> {
+  const boards = new Map<string, OfferedBoard>();
+  for (const [key, entries] of levels) {
     if (key === "") continue;
-    const found = config.board?.(key.split("/"), info.get(`${config.path}/${key}`)?.rec, entries.map((entry) => info.get(entry.id)?.rec?.kind));
-    if (found === undefined) continue;
-    info.set(found.board.id, { kind: "board", name: "Story actions", path: [], tower: false, enterable: false, unknown: false, words: [], story: found.board.story });
-    levels.set(key, [...entries.slice(0, found.at), slot(found.board.id, "Story actions"), ...entries.slice(found.at)]);
+    const board = config.board?.(key.split("/"), info.get(`${config.path}/${key}`)?.rec);
+    if (board === undefined) continue;
+    const documents = entries.filter((entry) => info.get(entry.id)?.kind === "markdown");
+    const kind = (wanted: string) => documents.find((entry) => info.get(entry.id)?.rec?.kind === wanted);
+    const on = kind("story-hub") ?? kind("spec") ?? documents[0];
+    if (on === undefined) continue;
+    boards.set(key, { ...board, on: on.id });
+    info.set(board.id, { kind: "board", name: "Story actions", path: [], tower: false, enterable: false, unknown: false, words: [], story: board.story });
   }
+  return boards;
 }
+
+/** The board of the level at `path`, or `undefined`. */
+export const boardAt = (state: CityState, path: readonly string[]): OfferedBoard | undefined => (state.kind === "city" ? state.city.boards.get(path.join("/")) : undefined);
 
 export type CityState =
   | { kind: "city"; city: City; incomplete: boolean }
@@ -252,18 +296,29 @@ export function cityOfArea(showTree: boolean, area: AreaView | undefined, config
 }
 
 /** Both cities as the page can draw them now (Story v2/009): each is decided from the same `knowledge` area, independently. */
+/** The observed version folders of a drawn Ongoing, in the order they stand. */
+export function versionsOf(state: CityState): { name: string; path: string }[] {
+  if (state.kind !== "city") return [];
+  return (state.city.levels.get("") ?? []).flatMap((entry) => {
+    const info = state.city.info.get(entry.id);
+    return info?.rec?.kind === "version" ? [{ name: info.name, path: entry.id }] : [];
+  });
+}
+
 export interface WorldState {
   readonly ongoing: CityState;
   readonly fundamental: CityState;
+  /** The recorded facts this state was drawn from: what a shortcut or a confirmation is judged by. */
+  readonly facts: Facts;
 }
 
 /** The two cities from what they read: whether the page shows a tree at all, and the `knowledge` area. The page memoizes on these two. */
 export function worldOfArea(showTree: boolean, area: AreaView | undefined, facts: Facts = initialFacts()): WorldState {
-  return { ongoing: cityOfArea(showTree, area, ongoingCity(facts)), fundamental: cityOfArea(showTree, area, FUNDAMENTAL_CITY) };
+  return { ongoing: cityOfArea(showTree, area, ongoingCity(facts)), fundamental: cityOfArea(showTree, area, FUNDAMENTAL_CITY), facts };
 }
 
 /** The city an object id belongs to: Ongoing's sign and paths, else Fundamental's (the ids of the two cities cannot collide). */
-export const cityOfId = (id: string): CityId => (id === ONGOING_SIGN_ID || id.startsWith(`${ONGOING_PATH}/`) || id.startsWith(ACTION_PREFIX) || id.startsWith(BOARD_PREFIX) ? "ongoing" : "fundamental");
+export const cityOfId = (id: string): CityId => (id === ONGOING_SIGN_ID || id.startsWith(`${ONGOING_PATH}/`) || id.startsWith(ACTION_PREFIX) || id.startsWith(BOARD_PREFIX) || id.startsWith(RELEASE_PREFIX) || id.startsWith(GROUND_PREFIX) ? "ongoing" : "fundamental");
 
 /** What stands at a level (the path is the names below the city's directory), or `undefined` when there is no such enterable folder. */
 export const levelOf = (state: CityState, path: readonly string[]): readonly (WorldFolder | WorldFile)[] | undefined =>
@@ -287,8 +342,9 @@ export function objectOf(state: CityState, id: string): WorldObject | undefined 
 }
 
 /** How an entry behaves in the scene. */
-export function roleOf(state: CityState, id: string): "sign" | "folder" | "file" | "action" {
+export function roleOf(state: CityState, id: string): "sign" | "folder" | "file" | "action" | "place" {
   const info = infoOf(state, id);
+  if (info?.kind === "place") return "place";
   if (info?.kind === "sign") return "sign";
   if (info?.kind === "action" || info?.kind === "board") return "action";
   return info?.kind === "folder" ? "folder" : "file";
@@ -296,7 +352,7 @@ export function roleOf(state: CityState, id: string): "sign" | "folder" | "file"
 
 export type Activation = { kind: "enter"; path: string[] } | { kind: "open"; path: string } | { kind: "action"; request: ActionRequest } | { kind: "board"; story: string } | { kind: "none" };
 
-/** The Story whose board stands in this slot, or `undefined` when the entry is no board's slot. */
+/** The Story of this board, or `undefined` when the id is no board's. */
 export const boardStory = (state: CityState, id: string): string | undefined => infoOf(state, id)?.story;
 
 /** The action an entry offers beside what activating it does (a real repair workshop's defect command), or `undefined`. */
@@ -307,6 +363,7 @@ export function activate(state: CityState, id: string): Activation {
   const info = infoOf(state, id);
   if (info === undefined) return { kind: "none" };
   if (info.action !== undefined) return { kind: "action", request: info.action.request };
+  if (info.release !== undefined) return { kind: "action", request: info.release.request };
   if (info.story !== undefined) return { kind: "board", story: info.story };
   if (info.kind === "folder" && info.enterable) return { kind: "enter", path: [...info.path] };
   if (info.kind === "markdown") return { kind: "open", path: id };
@@ -316,8 +373,8 @@ export function activate(state: CityState, id: string): Activation {
 /** Whether the scene may light an entry when it is selected: a folder that is empty or whose contents are unknown never lights, whatever object stands for it (FR-009, PD-9). */
 export function lightable(state: CityState, id: string): boolean {
   const info = infoOf(state, id);
-  // the board lights itself
-  if (info === undefined || info.kind === "sign" || info.kind === "board") return false;
+  // a board is no entry
+  if (info === undefined || info.kind === "sign" || info.kind === "board" || info.kind === "place") return false;
   return info.kind === "folder" ? info.enterable && info.bare !== true : true;
 }
 
@@ -455,6 +512,8 @@ export interface ListItem {
   command?: ActionRequest["command"];
   /** For a board's entry: the Story it is the board of. */
   board?: string;
+  /** For an action that belongs to a document: the document to select while it has the focus. */
+  on?: string;
 }
 
 /** The kind and the state of an entry in words (PD-7): "folder", "folder, empty", "folder, contents not readable", "folder, some contents unknown", "document", "document, open", "file", "link", "other". */
@@ -474,21 +533,29 @@ function kindWords(info: Info, open: boolean): string {
 export const actionLabel = (request: ActionRequest, name: string): string => `${name}: action, starts /${request.command}`;
 
 /** What the level in view holds, one item per object the user can reach (not the sign), in the level's order. `openPath` is the open document's path. */
-export function listOf(state: CityState, path: readonly string[], openPath: string | undefined): ListItem[] {
+export function listOf(state: CityState, path: readonly string[], openPath: string | undefined, boards = true): ListItem[] {
   try {
     const entries = levelOf(state, path);
     if (state.kind !== "city" || entries === undefined) return [];
     const items: ListItem[] = [];
     entries.forEach((entry, index) => {
       const info = state.city.info.get(entry.id);
-      if (info === undefined || info.kind === "sign") return;
+      if (info === undefined || info.kind === "sign" || info.kind === "place") return;
       const label = info.action !== undefined ? actionLabel(info.action.request, info.name) : `${displayName(info.name)}, ${kindWords(info, entry.id === openPath)}`;
-      items.push({ id: entry.id, index, label: info.story === undefined ? label : info.name, ...(info.action === undefined ? {} : { command: info.action.request.command }), ...(info.story === undefined ? {} : { board: info.story }) });
+      items.push({ id: entry.id, index, label, ...(info.action === undefined ? {} : { command: info.action.request.command }) });
     });
-    // the board's entry stands right after the console's in the list, on whichever side of it the slot is drawn
-    const at = items.findIndex((item) => item.board !== undefined);
-    const hub = items.findIndex((item) => state.city.info.get(item.id)?.rec?.kind === "story-hub");
-    if (at >= 0 && hub >= 0 && at < hub) items.splice(hub, 0, ...items.splice(at, 1));
+    // the board's entry follows the document its button stands on
+    // without terminals there is no board to open, so no row for it either (EC-23)
+    const board = boards ? state.city.boards.get(path.join("/")) : undefined;
+    const carrier = board === undefined ? -1 : items.findIndex((item) => item.id === board.on);
+    if (board !== undefined && carrier >= 0) items.splice(carrier + 1, 0, { id: board.id, index: items[carrier]!.index, label: "Story actions", board: board.story, on: board.on });
+    // the Release action's entry follows the hub it belongs to
+    const release = state.city.releases.get(path.join("/"));
+    const on = release === undefined ? -1 : items.findIndex((item) => item.id === release.hub);
+    if (release !== undefined && on >= 0) {
+      const label = `${actionLabel(release.request, displayName(release.name))}, records a release already performed`;
+      items.splice(on + 1, 0, { id: release.id, index: items[on]!.index, label, command: release.request.command, on: release.hub });
+    }
     return items;
   } catch {
     return [];

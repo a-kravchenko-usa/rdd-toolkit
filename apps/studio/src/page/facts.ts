@@ -13,6 +13,8 @@ export type RegistryFacts = { open: number; unknownRows?: Reason } | { no: Reaso
 
 export interface VersionFacts {
   status: Recorded<VersionStatus>;
+  /** The recorded release date (`YYYY-MM-DD`), `null` where the record says there is none, or why it cannot be read (Story v2/011). */
+  released: Recorded<string> | null;
   issues: RegistryFacts;
   blockers: RegistryFacts;
 }
@@ -41,6 +43,8 @@ const REASONS: ReadonlySet<string> = new Set(["missing", "unreadable", "invalid"
 const STAGE_TERMS: ReadonlySet<string> = new Set(["Not Started", "In Progress", "Awaiting Approval", "Completed"]);
 const VERSION_STATUSES: ReadonlySet<string> = new Set(["In Development", "Released"]);
 
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
 const reasonOf = (value: unknown): Reason | undefined => (typeof value === "string" && REASONS.has(value) ? (value as Reason) : undefined);
 
 function noOf(value: unknown): { no: Reason } | undefined {
@@ -51,6 +55,12 @@ function noOf(value: unknown): { no: Reason } | undefined {
 
 function recorded<T extends string>(value: unknown, terms: ReadonlySet<string>): Recorded<T> | undefined {
   if (typeof value === "string") return terms.has(value) ? (value as T) : undefined;
+  return noOf(value);
+}
+
+function releaseDate(value: unknown): Recorded<string> | null | undefined {
+  if (value === null) return null;
+  if (typeof value === "string") return DATE.test(value) ? value : undefined;
   return noOf(value);
 }
 
@@ -95,10 +105,11 @@ function parse(message: Record<string, unknown>): Facts | undefined {
     if (!isObject(item)) return undefined;
     const path = pathOf(item["path"]);
     const status = recorded<VersionStatus>(item["status"], VERSION_STATUSES);
+    const released = releaseDate(item["released"]);
     const issues = registry(item["issues"]);
     const blockers = registry(item["blockers"]);
-    if (path === undefined || status === undefined || issues === undefined || blockers === undefined) return undefined;
-    versions[path] = { status, issues, blockers };
+    if (path === undefined || status === undefined || released === undefined || issues === undefined || blockers === undefined) return undefined;
+    versions[path] = { status, released, issues, blockers };
   }
   const byStory: Record<string, StoryFacts> = {};
   for (const item of message["stories"] as unknown[]) {

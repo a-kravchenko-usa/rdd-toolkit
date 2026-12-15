@@ -1,5 +1,4 @@
 import { useState, type KeyboardEvent } from "react";
-import type { Standing } from "../layout/corner.js";
 import type { Planet } from "../layout/geometry.js";
 import { fitLabel } from "../primitives/text.js";
 import type { SceneContext } from "../look/skin.js";
@@ -7,37 +6,17 @@ import { paletteOf } from "../look/pastel/palette.js";
 import { measureText } from "../primitives/text.js";
 
 // "Back one level", in the symbolism of the world. A level that has a parent level has a ROAD on the planet: along the equator, from the
-// level's own meridian (where its buildings stand) toward the parent's, which runs off the left edge of the screen. A STREET SIGN stands
-// on its verge, pointing back, with the parent folder's name. The road and the sign are part of the PLANET: they are placed by the same
-// azimuth as the level's buildings (`az`), so when the planet flips they rise over the limb together with the buildings, or sink behind it,
-// and never move on their own. Tapping the sign goes up one level. At a city's root there is no road and no sign.
+// level's own meridian (where its buildings stand) toward the parent's, which runs off the left edge of the screen. The road is part of the
+// PLANET: it is placed by the same azimuth as the level's buildings (`az`), so when the planet flips it rises over the limb together with them.
+// The STREET SIGN that points back hangs from the screen's left edge on two poles (Story v2/011, FR-028), so it never stands on a surface that
+// scrolls under it: during a flip the sign of the level being left slides back into the edge and the new one slides out. At a city's root there
+// is no road and no sign.
 
 const font = "ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif";
 const ROAD_HALF = 17;
-/** The sign's size relative to its first design (the board, post and hit area scale together about the post's foot). */
-const SIGN_SCALE = 0.765;
-/** Gap (px) between the screen's left edge and the scaled board, where the planet stands at the left. */
-const SIGN_MARGIN = 8;
-/** How far the post's footing reaches below the point the post stands on (px, before scaling). */
-const FOOTING = 4.4;
 const DASH = 0.0042; // azimuth (rad) of a dash and of its gap, so the dashes ride the planet's turn
 
-/** Where the post stands: on the verge, just above the road (y on the left-standing planet). */
-const postY = (planet: Planet): number => planet.cy - ROAD_HALF - 5;
-
-/**
- * Where along the road (x on the left-standing planet) a sign carried into the corner stands, so that its board is as far from the screen's left side as its footing is from the bottom.
- * The carry is rigid, so the difference of the two gaps is linear in x.
- */
-function evenX(standing: Standing, y: number, half: number): number {
-  const difference = (x: number): number => {
-    const foot = standing.carry({ x, y });
-    return foot.x - half - (standing.height - foot.y - FOOTING * SIGN_SCALE);
-  };
-  return -difference(0) / (difference(1) - difference(0));
-}
-
-/** A level with a way back, standing on the planet at azimuth `az` (rad; 0 = on the limb, as at rest). */
+/** A level with a way back, whose road lies on the planet at azimuth `az` (rad; 0 = on the limb, as at rest). */
 export interface BackLevel {
   key: string;
   az: number;
@@ -92,33 +71,31 @@ export function BackRoads({ ctx, planet, levels }: Common) {
   );
 }
 
-interface SignsProps extends Common {
+/** The poles' length out of the screen's edge, the board's height, and how far above the bottom it hangs (px). */
+const POLE = 46;
+const BOARD = 56;
+const HANG = 128;
+
+/** How far a level's sign is out of the edge: 1 while it faces the user, 0 by the middle of the flip, the same for leaving and arriving. */
+export const signOut = (az: number, flip: number): number => Math.max(0, 1 - Math.abs(az) / Math.max(0.01, flip / 2));
+
+interface SignsProps {
+  ctx: Pick<SceneContext, "theme" | "sky" | "season">;
+  levels: readonly BackLevel[];
+  /** How far the planet turns for one level (rad). */
+  flip: number;
+  viewHeight: number;
   disabled: boolean;
   onBack: () => void;
-  /**
-   * Where the planet stands elsewhere than at the left (Story v2/010, UD-8): the signs are computed on the left-standing planet and carried with it, each still upright. `planet` is then
-   * not read. Left out, the signs stand on `planet`, as they always have.
-   */
-  standing?: Standing | undefined;
 }
 
-/** The street signs: each stands on its road's verge and turns with the planet (foreshortened toward the limb, hidden behind it). */
-export function BackSigns({ ctx, planet: given, levels, disabled, onBack, standing }: SignsProps) {
-  const planet = standing?.planet ?? given;
-  const limb = planet.cx + planet.r;
-  const W = Math.min(150, Math.max(84, limb - 16));
-  const half = (SIGN_SCALE * W) / 2;
-  // in the corner: as far from the left side as from the bottom; at the left: SIGN_MARGIN from the screen's left edge
-  const center = standing === undefined ? SIGN_MARGIN + half : evenX(standing, postY(planet), half);
-  const left = center - W / 2;
-  const restAz = Math.acos(Math.min(1, Math.max(-1, (center - planet.cx) / planet.r)));
+/** The street signs on the screen's left edge. A level's sign is a button. */
+export function BackSigns({ ctx, levels, flip, viewHeight, disabled, onBack }: SignsProps) {
   return (
     <>
       {levels.map((level) => {
-        const az = level.az + restAz;
-        if (az <= 0.002 || az >= Math.PI / 2) return null;
-        const sx = Math.min(1, Math.sin(az) / Math.sin(restAz));
-        return <BackSign key={level.key} ctx={ctx} planet={planet} name={level.name} W={W} left={left} dx={xAt(planet, az) - center} sx={sx} limb={limb} standing={standing} disabled={disabled || !level.active} onBack={onBack} />;
+        const out = signOut(level.az, flip);
+        return out <= 0.001 ? null : <BackSign key={level.key} ctx={ctx} name={level.name} out={out} top={viewHeight - HANG} disabled={disabled || !level.active} onBack={onBack} />;
       })}
     </>
   );
@@ -126,69 +103,58 @@ export function BackSigns({ ctx, planet: given, levels, disabled, onBack, standi
 
 interface SignProps {
   ctx: Pick<SceneContext, "theme" | "sky" | "season">;
-  planet: Planet;
   name: string;
-  W: number;
-  left: number;
-  /** Where the planet's turn has carried the sign horizontally, and how much it is foreshortened. */
-  dx: number;
-  sx: number;
-  limb: number;
-  standing: Standing | undefined;
+  out: number;
+  top: number;
   disabled: boolean;
   onBack: () => void;
 }
 
-/** A street sign: an arrow pointing back (left) and the name of the folder to return to. A button. */
-function BackSign({ ctx, planet, name, W, left, dx, sx, limb, standing, disabled, onBack }: SignProps) {
+/** A street sign: an arrow pointing back (left) and the name of the folder to return to, held by two poles that come out of the screen's edge. */
+function BackSign({ ctx, name, out, top, disabled, onBack }: SignProps) {
   const [hot, setHot] = useState(false);
   const P = paletteOf(ctx.theme, ctx.sky, ctx.season);
   const tone = P.tones[2]!; // sage: a street sign's green
-  const H = 56;
-  const baseY = postY(planet);
-  const top = baseY - 30 - H;
-  const center = left + W / 2;
+  const W = Math.min(190, Math.max(104, measureText(name, 14, 800, font) + 34));
   const label = fitLabel(name, Number.POSITIVE_INFINITY, W - 30, (t) => measureText(t, 14, 800, font));
+  const left = POLE;
   const activate = (): void => { if (!disabled) onBack(); };
   const onKey = (event: KeyboardEvent): void => {
     if (event.key === "Enter" || event.key === " ") { event.preventDefault(); activate(); }
   };
-  const lift = hot && !disabled ? -2 : 0;
-  // where the post's foot goes: along the left-standing planet by the turn and, where the planet stands elsewhere, carried with it (the sign itself stays upright)
-  const foot = standing?.carry({ x: center + dx, y: baseY });
-  const moved = foot === undefined ? { x: dx, y: 0 } : { x: foot.x - center, y: foot.y - baseY };
-  const clipId = "back-sign-clip";
+  const eased = out * out * (3 - 2 * out);
   return (
-    <g clipPath={`url(#${clipId})`}>
-      <clipPath id={clipId}><rect x="-300" y="0" width={limb + 300} height="20000" transform={standing?.matrix} /></clipPath>
-      <g
-        data-role="back-sign"
-        role="button"
-        tabIndex={disabled ? -1 : 0}
-        aria-label={`Back to ${name}`}
-        aria-disabled={disabled}
-        style={{ cursor: disabled ? "default" : "pointer", outline: "none", pointerEvents: disabled ? "none" : undefined }}
-        transform={`translate(${moved.x.toFixed(2)} ${standing === undefined ? lift : (moved.y + lift).toFixed(2)}) translate(${center} 0) scale(${sx.toFixed(4)} 1) translate(${-center} 0) translate(${center} ${baseY}) scale(${SIGN_SCALE}) translate(${-center} ${-baseY})`}
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={activate}
-        onKeyDown={onKey}
-        onPointerEnter={() => setHot(true)}
-        onPointerLeave={() => setHot(false)}
-      >
-        <title>{`Back to ${name}`}</title>
-        <rect x={left - 4} y={top - 4} width={W + 8} height={H + 42} fill="transparent" />
-        <ellipse cx={center} cy={baseY + 1} rx="11" ry="3.4" fill={tone.dim} opacity="0.55" />
-        <rect x={center - 3} y={top + H - 2} width="6" height={baseY - (top + H) + 2} fill={P.signs[2]!.pole} />
-        <rect x={left} y={top + 4} width={W} height={H} rx="7" fill={tone.dim} />
-        <rect x={left} y={top} width={W} height={H} rx="7" fill={tone.side} />
-        <rect x={left + 3.5} y={top + 3.5} width={W - 7} height={H - 7} rx="4.5" fill={tone.front} />
-        {/* hover: only a faint lightening of the face; the lettering keeps its contrast */}
-        <rect x={left + 3.5} y={top + 3.5} width={W - 7} height={H - 7} rx="4.5" fill="#ffffff" style={{ opacity: hot && !disabled ? 0.1 : 0 }} pointerEvents="none" />
-        <rect x={left + 6.5} y={top + 6.5} width={W - 13} height={H - 13} rx="3" fill="none" stroke={P.label.plate} strokeOpacity="0.8" strokeWidth="1.2" />
-        <path d={`M${left + 34} ${top + 17} L${left + 17} ${top + 17} M${left + 24} ${top + 10} L${left + 17} ${top + 17} L${left + 24} ${top + 24}`} fill="none" stroke={P.label.plate} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-        <text x={left + 41} y={top + 17} dominantBaseline="central" fontFamily={font} fontWeight="700" fontSize="9" letterSpacing="1.4" style={{ fill: P.label.plate, opacity: 0.9 }}>BACK</text>
-        <text x={left + 15} y={top + 40} dominantBaseline="central" fontFamily={font} fontWeight="800" fontSize="14" style={{ fill: P.label.plate }}>{label}</text>
-      </g>
+    <g
+      data-role="back-sign"
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-label={`Back to ${name}`}
+      aria-disabled={disabled}
+      transform={`translate(${((eased - 1) * (left + W + 12) + (hot && !disabled ? 3 : 0)).toFixed(2)} 0)`}
+      style={{ cursor: disabled ? "default" : "pointer", outline: "none", pointerEvents: disabled ? "none" : undefined }}
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={activate}
+      onKeyDown={onKey}
+      onPointerEnter={() => setHot(true)}
+      onPointerLeave={() => setHot(false)}
+    >
+      <title>{`Back to ${name}`}</title>
+      {/* the two poles, each with its footing on the screen's edge */}
+      {[top + 12, top + BOARD - 12].map((y) => (
+        <g key={y}>
+          <rect x="-6" y={y - 3} width={left + 10} height="6" rx="1" fill={P.signs[2]!.pole} />
+          <rect x="-6" y={y - 7} width="10" height="14" rx="3" fill={tone.dim} />
+        </g>
+      ))}
+      <rect x={left} y={top + 4} width={W} height={BOARD} rx="7" fill={tone.dim} />
+      <rect x={left} y={top} width={W} height={BOARD} rx="7" fill={tone.side} />
+      <rect x={left + 3.5} y={top + 3.5} width={W - 7} height={BOARD - 7} rx="4.5" fill={tone.front} />
+      {/* hover: only a faint lightening of the face; the lettering keeps its contrast */}
+      <rect x={left + 3.5} y={top + 3.5} width={W - 7} height={BOARD - 7} rx="4.5" fill="#ffffff" style={{ opacity: hot && !disabled ? 0.1 : 0 }} pointerEvents="none" />
+      <rect x={left + 6.5} y={top + 6.5} width={W - 13} height={BOARD - 13} rx="3" fill="none" stroke={P.label.plate} strokeOpacity="0.8" strokeWidth="1.2" />
+      <path d={`M${left + 34} ${top + 17} L${left + 17} ${top + 17} M${left + 24} ${top + 10} L${left + 17} ${top + 17} L${left + 24} ${top + 24}`} fill="none" stroke={P.label.plate} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+      <text x={left + 41} y={top + 17} dominantBaseline="central" fontFamily={font} fontWeight="700" fontSize="9" letterSpacing="1.4" style={{ fill: P.label.plate, opacity: 0.9 }}>BACK</text>
+      <text x={left + 15} y={top + 40} dominantBaseline="central" fontFamily={font} fontWeight="800" fontSize="14" style={{ fill: P.label.plate }}>{label}</text>
     </g>
   );
 }

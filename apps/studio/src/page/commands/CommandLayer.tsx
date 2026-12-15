@@ -1,5 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type RefObject } from "react";
+import type { Facts } from "../facts";
+import { releaseFacts } from "../versions.js";
 import type { DocumentStyle } from "../world/index.js";
+import { RELEASE_RECORDS_ONLY, releaseRecorded } from "./composer.js";
 import type { CommandsController, CommandsModel } from "./controller.js";
 import { useFlight } from "./flight.js";
 import { PaperComposer } from "./PaperComposer.js";
@@ -21,11 +24,15 @@ export interface CommandLayerProps {
   /** Gives the focus back to what opened the composer. */
   returnFocus: () => void;
   chips: CSSProperties;
+  /** The recorded facts: a release's letter says what they hold about its version. */
+  facts: Facts;
 }
 
-export function CommandLayer({ model, controller, doc, theme, view, origin, field, returnFocus, chips }: CommandLayerProps) {
+export function CommandLayer({ model, controller, doc, theme, view, origin, field, returnFocus, chips, facts }: CommandLayerProps) {
   const { flight, controller: movement } = useFlight();
   const draft = model.draft;
+  const path = draft?.command === "rdd-release-version" ? draft.target.path : null;
+  const notice = path === null ? undefined : [RELEASE_RECORDS_ONLY, releaseRecorded(path.slice(path.lastIndexOf("/") + 1), releaseFacts(facts, path))];
   const serial = draft === undefined ? undefined : model.serial;
   useLayoutEffect(() => {
     if (serial === undefined) movement.reset();
@@ -54,6 +61,7 @@ export function CommandLayer({ model, controller, doc, theme, view, origin, fiel
           draft={draft}
           commands={model.commands}
           connected={model.connected}
+          notice={notice}
           doc={doc}
           stage={{ flight, origin, theme, view, cx: composerMiddle(view.width) }}
           field={field}

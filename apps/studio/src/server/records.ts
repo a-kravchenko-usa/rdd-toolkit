@@ -16,6 +16,8 @@ import type { Scheduler } from "./observation/types.js";
 /** A reason a contracted value has no value (Core's `NonValueKind`). */
 export type ReasonClass = "missing" | "unreadable" | "invalid" | "ambiguous";
 export type Term = string | { readonly no: ReasonClass };
+/** A recorded date (`YYYY-MM-DD`), `null` for the contract's none mark, or why there is neither (Story v2/011, FR-013). */
+export type DateFact = string | null | { readonly no: ReasonClass };
 export type RegistryFact =
   | { readonly open: number; readonly unknownRows?: ReasonClass }
   | { readonly no: ReasonClass };
@@ -23,6 +25,8 @@ export type RegistryFact =
 export interface VersionFact {
   readonly path: string;
   readonly status: Term;
+  /** The date the version records as its release; never its annotation. */
+  readonly released: DateFact;
   readonly issues: RegistryFact;
   readonly blockers: RegistryFact;
 }
@@ -76,6 +80,10 @@ type AnyValue = { readonly kind: string; readonly value?: unknown };
 
 function termOf(value: AnyValue): Term {
   return value.kind === "value" && typeof value.value === "string" ? value.value : { no: reasonOf(value.kind === "value" ? "invalid" : value.kind) };
+}
+
+function dateOf(value: AnyValue): DateFact {
+  return value.kind === "value" && value.value === null ? null : termOf(value);
 }
 
 function registryOf(reading: VersionRecords["issueRegistry"]): RegistryFact {
@@ -148,7 +156,7 @@ export function messageOf(records: ProjectRecords, bundled: string | undefined):
   const versions: VersionFact[] = [];
   const stories: StoryFact[] = [];
   for (const version of records.versions) {
-    versions.push({ path: version.path, status: termOf(version.hub.status), issues: registryOf(version.issueRegistry), blockers: registryOf(version.releaseBlockerRegistry) });
+    versions.push({ path: version.path, status: termOf(version.hub.status), released: dateOf(version.hub.releasedOn), issues: registryOf(version.issueRegistry), blockers: registryOf(version.releaseBlockerRegistry) });
     // Story 000 (the migration) draws no state (SD-9): its record is dropped.
     for (const story of version.stories) if (story.kind === "story") stories.push(storyOf(story));
   }

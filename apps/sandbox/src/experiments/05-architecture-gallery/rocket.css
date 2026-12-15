@@ -1,0 +1,18 @@
+/* The life of the current version's rocket on its pad: a service arm at work, sparks, vented steam, a blinking beacon and a lit porthole. */
+.rocket-arm { animation: rocket-arm 7s ease-in-out infinite; }
+.rocket-spark { opacity: 0; transform-box: fill-box; transform-origin: center; animation: rocket-spark 1.75s steps(1, end) infinite; }
+.rocket-steam { opacity: 0; transform-box: fill-box; transform-origin: center; animation: rocket-steam 3.6s ease-out infinite; }
+.rocket-beacon { animation: rocket-beacon 1.6s ease-in-out infinite; }
+.rocket-porthole { animation: rocket-porthole 3.2s ease-in-out infinite; }
+
+/* the arm stops at three places up the hull, as if a job were done at each */
+/* none of the stops covers the porthole */
+@keyframes rocket-arm { 0%, 14% { transform: translateY(0); } 30%, 46% { transform: translateY(-10px); } 62%, 78% { transform: translateY(-38px); } 100% { transform: translateY(0); } }
+@keyframes rocket-spark { 0% { opacity: 1; transform: scale(1) rotate(0deg); } 8% { opacity: 0.2; transform: scale(0.5) rotate(20deg); } 14% { opacity: 1; transform: scale(1.15) rotate(45deg); } 24% { opacity: 0; } 34% { opacity: 1; transform: scale(0.8) rotate(10deg); } 42%, 100% { opacity: 0; } }
+@keyframes rocket-steam { 0% { opacity: 0; transform: translate(0, 0) scale(0.35); } 18% { opacity: 0.95; } 100% { opacity: 0; transform: translate(var(--drift), -9px) scale(1.5); } }
+@keyframes rocket-beacon { 0%, 100% { opacity: 0.25; } 45%, 55% { opacity: 1; } }
+@keyframes rocket-porthole { 0%, 100% { opacity: 0.05; } 50% { opacity: 0.85; } }
+
+/* asked for less motion: everything stands still; the sparks and the steam are simply not there */
+.rel-still .rocket-life * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .rocket-life * { animation: none !important; } }

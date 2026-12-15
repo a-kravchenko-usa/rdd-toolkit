@@ -5,10 +5,11 @@ import { createConnection } from "./connection";
 import type { ConnectionState, Scheduler } from "./connection";
 import { initialFacts, reduceFacts } from "./facts";
 import type { Facts } from "./facts";
+import { lifecycleOf } from "./versions.js";
+import { versionOfPath } from "../shared/targets.js";
 import { initialObservation, reduce, viewOf } from "./observation";
 import type { ObservationModel } from "./observation";
-import { DocumentController } from "./documents/controller.js";
-import type { WorkspaceModel } from "./documents/controller.js";
+import { DocumentWindows, type DocumentWindow } from "./documents/windows.js";
 import { Compare } from "./documents/Compare.js";
 import { applyTheme, browserThemeHost } from "./documents/theme.js";
 import type { Theme } from "./documents/theme.js";
@@ -23,6 +24,8 @@ import type { TerminalsModel } from "./terminal/terminals";
 import { TerminalView } from "./terminal/xterm-view";
 import { WorldLayout, type TerminalPart } from "./WorldLayout.js";
 import { daylightAt, useClock } from "./world/index.js";
+import { SearchController, initialSearch, type SearchModel } from "./search/controller.js";
+import { WorkingTreeController, initialWorkingTree, type WorkingTreeModel } from "./workingTree/controller.js";
 
 interface Identity {
   name: string;
@@ -48,8 +51,14 @@ export function App(props: { ticket?: string | undefined }) {
   // The command dispatch (Story v2/010): in page memory only, like everything it holds.
   const [commander, setCommander] = useState<CommandsController | undefined>();
   const [commandsModel, setCommandsModel] = useState<CommandsModel | undefined>();
-  const [documents, setDocuments] = useState<DocumentController | undefined>();
-  const [workspace, setWorkspace] = useState<WorkspaceModel | undefined>();
+  const [documents, setDocuments] = useState<DocumentWindows | undefined>();
+  const [windows, setWindows] = useState<readonly DocumentWindow[]>([]);
+  const [documentFront, setDocumentFront] = useState<{ readonly key: number; readonly serial: number }>({ key: 0, serial: 0 });
+  // Working Tree Review (Story v2/011): in page memory only; Git is asked by the server, and only on the reasons the controller knows.
+  const [tree, setTree] = useState<WorkingTreeController | undefined>();
+  const [treeModel, setTreeModel] = useState<WorkingTreeModel>(initialWorkingTree);
+  const [finder, setFinder] = useState<SearchController | undefined>();
+  const [searchModel, setSearchModel] = useState<SearchModel>(initialSearch);
   const themeHost = useRef(browserThemeHost());
   // The page is light by day and dark by night, by the user's own clock: there is no theme control and no stored theme (the server's setting is no longer read by the page). The same clock
   // is handed to the layout, which derives the world's sky from it.
@@ -96,18 +105,30 @@ export function App(props: { ticket?: string | undefined }) {
         });
         setCommander(command);
         setCommandsModel(command.model);
+        const working: WorkingTreeController = new WorkingTreeController({
+          send: (text) => channel.current?.send(text) ?? false,
+          now: () => Date.now(),
+          changed: () => setTreeModel(working.model),
+        });
+        setTree(working);
+        const finding: SearchController = new SearchController({ send: (text) => channel.current?.send(text) ?? false, scheduler, changed: () => setSearchModel(finding.model) });
+        setFinder(finding);
         const navigation = new Navigation(browserHistory(), value.instance);
-        const docs: DocumentController = new DocumentController({
+        // the document windows (Story v2/011, FR-033): the pinned one and those unpinned from it
+        const docs: DocumentWindows = new DocumentWindows({
           send: (text) => channel.current?.send(text) ?? false,
           sendBinary: (data) => channel.current?.sendBinary(data) ?? false,
           scheduler,
           now: () => Date.now(),
-          changed: () => setWorkspace(docs.model),
+          changed: () => {
+            setWindows(docs.list());
+            setDocumentFront(docs.front);
+          },
           navigation,
         });
         setDocuments(docs);
-        setWorkspace(docs.model);
-        const removePop = navigation.onPop((location) => void (location === undefined ? docs.close() : docs.open(location, { push: false })));
+        setWindows(docs.list());
+        const removePop = navigation.onPop((location) => void (location === undefined ? docs.leaveHistory() : docs.open(location, { push: false })));
         const connection = createConnection({
           instance: value.instance,
           scheduler,
@@ -116,13 +137,15 @@ export function App(props: { ticket?: string | undefined }) {
             if (next !== "connected" && next !== "connecting") {
               terminal.channelClosed(next === "stopped");
               command.setConnected(false);
+              working.setLive(false);
+              finding.setLive(false);
             }
             if (next !== "connected" && next !== "connecting") docs.channelClosed(next === "stopped");
             // A document address held by a reload or a history entry of this instance opens once the channel is live (PD-6e: a hand-typed one opens nothing).
             if (next === "connected") {
+              docs.channelOpened();
               const restored = navigation.current();
-              if (restored !== undefined && docs.model.phase === "none") void docs.open(restored, { push: false });
-              else docs.channelOpened();
+              if (restored !== undefined && docs.pinnedPath === undefined) void docs.open(restored, { push: false });
             }
           },
           onOpen: () => terminal.channelOpened(),
@@ -132,7 +155,11 @@ export function App(props: { ticket?: string | undefined }) {
             terminal.receive(message);
             // commands travel only for a page that holds the terminal capability
             command.setConnected(terminal.model.live);
+            working.setLive(terminal.model.live);
+            finding.setLive(terminal.model.live);
           },
+          onTreeMessage: (message) => working.receive(message),
+          onSearchMessage: (message) => finding.receive(message),
           onCommandMessage: (message) => command.receive(message),
           onBinary: (data) => terminal.receiveFrame(data),
           onMessage: (message) => {
@@ -167,14 +194,21 @@ export function App(props: { ticket?: string | undefined }) {
           event.returnValue = "";
         };
         const recheck = (): void => {
-          if (globalThis.document.visibilityState !== "hidden") docs.checkDisk();
+          if (globalThis.document.visibilityState === "hidden") return;
+          docs.checkDisk();
+        };
+        // the working tree is read again only when the page comes back into sight
+        const lookAgain = (): void => {
+          if (globalThis.document.visibilityState !== "hidden") working.changedOutside();
         };
         globalThis.addEventListener("beforeunload", beforeUnload);
+        globalThis.document.addEventListener("visibilitychange", lookAgain);
         globalThis.addEventListener("focus", recheck);
         globalThis.document.addEventListener("visibilitychange", recheck);
         stop = () => {
           removePop();
           globalThis.removeEventListener("beforeunload", beforeUnload);
+          globalThis.document.removeEventListener("visibilitychange", lookAgain);
           globalThis.removeEventListener("focus", recheck);
           globalThis.document.removeEventListener("visibilitychange", recheck);
           connection.stop();
@@ -196,6 +230,14 @@ export function App(props: { ticket?: string | undefined }) {
     if (terminals.access === "needs-restart") documents?.capabilityLost();
   }, [terminals.access, documents]);
 
+  // a program that ended in a terminal may have changed files (Story v2/011, PD-14)
+  const ended = terminals.sessions.filter((session) => session.state === "ended").length;
+  const endedBefore = useRef(0);
+  useEffect(() => {
+    if (ended > endedBefore.current) tree?.changedOutside();
+    endedBefore.current = ended;
+  }, [ended, tree]);
+
   const terminalPart: TerminalPart | undefined = controller === undefined ? undefined : {
     model: terminals,
     onNew: () => controller.newTerminal(),
@@ -214,26 +256,42 @@ export function App(props: { ticket?: string | undefined }) {
   // the observed view is computed once per change and shared by the Knowledge window and the city
   const observed = useMemo(() => viewOf(observation, state), [observation, state]);
   const openDocument = useCallback((path: string) => void documents?.open({ path }, { push: true }), [documents]);
+  // Story v2/011 (FR-019): each open document follows its version's recorded status; from the moment the page reads `Released` nothing of it is saved
+  const openPaths = windows.map((window) => window.model.path ?? "").join("\n");
+  useEffect(() => {
+    documents?.lifecycle((path) => {
+      const version = versionOfPath(path);
+      return version === undefined || version === path ? undefined : lifecycleOf(facts, version);
+    });
+  }, [documents, facts, openPaths]);
   const cityPart = useMemo(() => (documents === undefined ? undefined : { view: observed, facts, onOpen: openDocument }), [documents, observed, facts, openDocument]);
-  const documentPart = documents === undefined || workspace === undefined || workspace.phase === "none" ? undefined : (
-    <DocumentWorkspace
-      model={workspace}
-      actions={{
-        onMode: (mode, position) => documents.setMode(mode, position),
-        onEdit: (text) => documents.edit(text),
-        onSaveNow: () => documents.saveNow(),
-        onComposition: (composing) => documents.setComposing(composing),
-        onKeepMine: () => documents.keepMine(),
-        onUseDisk: () => documents.useDisk(),
-        onRecreate: () => documents.recreate(),
-        onCheck: () => documents.checkDisk(),
-        onDismissStay: () => documents.dismissStay(),
-        onClearDiscarded: () => documents.clearDiscarded(),
-        linkView: (target) => documents.linkView(target),
-        compare: (pageText, diskText) => <Compare pageText={pageText} diskText={diskText} />,
-      }}
-    />
-  );
+  /** The workspace of one window: what is done in it is done by its own controller. */
+  const workspaceOf = (window: DocumentWindow) => {
+    const of = () => documents?.of(window.key);
+    return (
+      <DocumentWorkspace
+        model={window.model}
+        actions={{
+          onMode: (mode, position) => of()?.setMode(mode, position),
+          onEdit: (text) => of()?.edit(text),
+          onSaveNow: () => of()?.saveNow(),
+          onComposition: (composing) => of()?.setComposing(composing),
+          onKeepMine: () => of()?.keepMine(),
+          onUseDisk: () => of()?.useDisk(),
+          onRecreate: () => of()?.recreate(),
+          onCheck: () => of()?.checkDisk(),
+          onDismissStay: () => of()?.dismissStay(),
+          onDiscardText: () => of()?.discardText(),
+          onConfirm: () => of()?.confirmAsking(),
+          onKeepText: () => of()?.keepText(),
+          onClearDiscarded: () => of()?.clearDiscarded(),
+          linkView: (target) => of()?.linkView(target) ?? { kind: "unchecked" },
+          compare: (pageText, diskText) => <Compare pageText={pageText} diskText={diskText} />,
+        }}
+      />
+    );
+  };
+  const documentViews = windows.map((window) => ({ key: window.key, pinned: window.pinned, path: window.model.path, canUnpin: window.pinned && window.model.phase === "open", body: workspaceOf(window) }));
 
   return (
     <main>
@@ -242,11 +300,17 @@ export function App(props: { ticket?: string | undefined }) {
         identity={identity === undefined ? <h1>{PRODUCT_NAME}</h1> : <ProjectIdentity name={identity.name} root={identity.root} />}
         connection={<ConnectionStatus state={state} />}
         observed={observed}
-        document={documentPart}
-        documentPath={workspace?.path}
-        onCloseDocument={() => void documents?.requestClose()}
+        documents={documentViews}
+        documentFront={documentFront}
+        onCloseDocument={(key) => void documents?.requestClose(key)}
+        onUnpinDocument={(key) => {
+          // the key is the pinned window's: the one the holder unpins
+          if (windows.find((window) => window.pinned)?.key === key) documents?.unpin();
+        }}
         terminal={terminalPart}
         city={cityPart}
+        workingTree={tree === undefined ? undefined : { model: treeModel, controller: tree }}
+        search={finder === undefined ? undefined : { model: searchModel, controller: finder }}
         commands={commander === undefined || commandsModel === undefined ? undefined : { model: commandsModel, controller: commander }}
       />
     </main>

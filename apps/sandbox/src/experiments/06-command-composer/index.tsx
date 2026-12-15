@@ -222,7 +222,6 @@ export default function CommandComposerExploration() {
           skin={defaultSkin}
           ctx={ctx}
           interactive
-          rocketUnit={approved.rocketUnit}
           objectOf={objectOf}
           roleOf={roleOf}
           onHover={(b) => setHovered(b.id)}

@@ -511,7 +511,7 @@ Specify release control when the authoritative methodology indicates all require
 **Specification prompt:**
 
 ``` text
-Specify integrated verification of CLI launch, local server security, filesystem observation, terminals, editor, visual navigation, command execution, release/archive and themes. Package prebuilt Studio with CLI, Core, methodology and adapters in one npm distribution. Exclude Sandbox and internal artifacts. Use isolated fixtures and real-agent smoke checks; no Clutchbook testing yet. Document supported platforms and known limitations.
+Specify integrated verification of CLI launch, local server security, filesystem observation, terminals, editor, visual navigation, command execution and release/archive. Package prebuilt Studio with CLI, Core, methodology and adapters in one npm distribution. Exclude Sandbox and internal artifacts. Use isolated fixtures and real-agent smoke checks; no Clutchbook testing yet. Document supported platforms and known limitations.
 ```
 
 **Expected outcome and acceptance gate:** Full Toolkit works from a clean local installation; integration tests pass; human accepts visual and functional experience.

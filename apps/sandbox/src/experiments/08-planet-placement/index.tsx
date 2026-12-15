@@ -113,7 +113,7 @@ export default function PlanetPlacement() {
           {celestial(skyContext)}
         </g>
         <g ref={world} transform={`translate(${spot.cx.toFixed(1)} ${spot.cy.toFixed(1)}) rotate(${degrees.toFixed(2)}) translate(${(-planet.cx).toFixed(1)} ${(-planet.cy).toFixed(1)})`}>
-          <Scene skin={worldOnly} ctx={context} interactive rocketUnit={approved.rocketUnit} objectOf={objectOf} roleOf={roleOfItem} onHover={(b) => setHovered(b.id)} onOpen={() => undefined} />
+          <Scene skin={worldOnly} ctx={context} interactive objectOf={objectOf} roleOf={roleOfItem} onHover={(b) => setHovered(b.id)} onOpen={() => undefined} />
         </g>
       </svg>
 

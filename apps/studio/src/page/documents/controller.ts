@@ -33,11 +33,19 @@ export interface WorkspaceModel {
   readonly stayed: string | undefined;
   /** What activating a broken or blocked link said (FR-033): a fixed sentence; the link never navigates and never creates anything. */
   readonly linkNote: string | undefined;
+  /** A question the page waits on before it drops held text (Story v2/011, EC-6): leaving the document, or reading the disk's version in its place. */
+  readonly asking: "leave" | "discard" | undefined;
 }
 
+/** The recorded lifecycle of the open document's version, or `undefined` when it has none or it cannot be read. */
+export type VersionLifecycle = "in-development" | "released" | undefined;
+
 export interface ControllerDeps {
-  readonly send: (text: string) => boolean;
-  readonly sendBinary: (data: Uint8Array) => boolean;
+  /** `id` is the request's, under which it will be answered. */
+  readonly send: (text: string, id: number) => boolean;
+  readonly sendBinary: (data: Uint8Array, id: number) => boolean;
+  /** The next request identifier, where several controllers share a channel; left out, this one counts its own. */
+  readonly nextId?: (() => number) | undefined;
   readonly scheduler: { set(callback: () => void, ms: number): unknown; clear(handle: unknown): void };
   readonly now: () => number;
   readonly changed: () => void;
@@ -47,13 +55,13 @@ export interface ControllerDeps {
 }
 
 type Pending =
-  | { readonly kind: "open"; readonly location: DocLocation; readonly push: boolean }
+  | { readonly kind: "open"; readonly location: DocLocation; readonly push: boolean; readonly remark?: string | undefined }
   | { readonly kind: "links"; readonly path: string; readonly targets: readonly string[] }
   | { readonly kind: "probe"; readonly path: string; readonly fragments: readonly string[] }
   | { readonly kind: "theme" }
   | { readonly kind: "load" | "check" | "save" | "recreate"; readonly session: DocumentSession };
 
-const EMPTY: WorkspaceModel = { phase: "none", path: undefined, refusal: undefined, session: undefined, mode: "preview", anchor: undefined, anchorMissing: false, position: undefined, stayed: undefined, linkNote: undefined };
+const EMPTY: WorkspaceModel = { phase: "none", path: undefined, refusal: undefined, session: undefined, mode: "preview", anchor: undefined, anchorMissing: false, position: undefined, stayed: undefined, linkNote: undefined, asking: undefined };
 
 /** What the page says when it stays on a document because the unsaved text could not be saved (opening another one, or closing the window). */
 export const STAY_UNSAVED = "Your unsaved text could not be saved, so this document stays open. Resolve its status first, or copy your text.";
@@ -63,6 +71,9 @@ export class DocumentController {
   #session: DocumentSession | undefined;
   #unsubscribe: (() => void) | undefined;
   #next = 1;
+  #navigation: Pick<Navigation, "push" | "replace" | "leave">;
+  /** Where a followed link to another document opens. */
+  #follow: (location: DocLocation) => void = (location) => void this.open(location, { push: true });
   readonly #pending = new Map<number, Pending>();
   #capabilityLost = false;
   #stopped = false;
@@ -70,8 +81,29 @@ export class DocumentController {
   #outcomes = new Map<string, LinkOutcome>();
   #missingSections = new Set<string>();
   #probeBytes = 0;
+  /** What leaving was for, while the page asks about held text. */
+  #after: (() => void) | undefined;
+  /** What the page last read about the version of the document at a path: the controller acts on a change of it, never on the same reading twice. */
+  #known: { path: string; state: VersionLifecycle } | undefined;
 
-  constructor(private readonly deps: ControllerDeps) {}
+  constructor(private readonly deps: ControllerDeps) {
+    this.#navigation = deps.navigation;
+  }
+
+  #id(): number {
+    return this.deps.nextId?.() ?? this.#next++;
+  }
+
+  /** This controller's window keeps its document from now on: it writes no history, and a link to another document is followed by `follow` (FR-033). */
+  detach(follow: (location: DocLocation) => void): void {
+    this.#navigation = { push: () => undefined, replace: () => undefined, leave: () => undefined };
+    this.#follow = follow;
+  }
+
+  /** Shows a section of the open document, as a link to it does. */
+  showAnchor(anchor: string): void {
+    this.#set({ anchor, anchorMissing: false, linkNote: undefined });
+  }
 
   get model(): WorkspaceModel {
     return this.#model;
@@ -86,7 +118,7 @@ export class DocumentController {
 
   #ports(session: () => DocumentSession): Ports {
     const register = (kind: "load" | "check" | "save" | "recreate", sent: (id: number) => boolean): number => {
-      const id = this.#next++;
+      const id = this.#id();
       this.#pending.set(id, { kind, session: session() });
       if (!sent(id)) this.#pending.delete(id);
       return id;
@@ -95,10 +127,10 @@ export class DocumentController {
       now: this.deps.now,
       set: (callback, ms) => this.deps.scheduler.set(callback, ms),
       clear: (handle) => this.deps.scheduler.clear(handle),
-      save: (path, base, bytes) => register("save", (id) => this.deps.sendBinary(encodeSave(id, path, base, bytes))),
-      recreate: (path, bytes) => register("recreate", (id) => this.deps.sendBinary(encodeRecreate(id, path, bytes))),
-      check: (path) => register("check", (id) => this.deps.send(encodeCheck(id, path))),
-      load: (path) => register("load", (id) => this.deps.send(encodeOpen(id, path))),
+      save: (path, base, bytes) => register("save", (id) => this.deps.sendBinary(encodeSave(id, path, base, bytes), id)),
+      recreate: (path, bytes) => register("recreate", (id) => this.deps.sendBinary(encodeRecreate(id, path, bytes), id)),
+      check: (path) => register("check", (id) => this.deps.send(encodeCheck(id, path), id)),
+      load: (path) => register("load", (id) => this.deps.send(encodeOpen(id, path), id)),
     };
   }
 
@@ -111,6 +143,7 @@ export class DocumentController {
   async open(location: DocLocation, options: { readonly push: boolean }): Promise<void> {
     if (this.#capabilityLost) return this.#set({ phase: "restart" });
     const current = this.#session;
+    if (current !== undefined && current.path !== location.path && current.held) return this.#askToLeave(() => void this.open(location, options));
     if (current !== undefined && current.path !== location.path) {
       const free = await current.flush();
       if (!free) {
@@ -118,11 +151,11 @@ export class DocumentController {
       }
     }
     this.#discard();
-    const id = this.#next++;
+    const id = this.#id();
     this.#pending.set(id, { kind: "open", location, push: options.push });
     this.#model = { ...EMPTY, phase: "loading", path: location.path, mode: location.mode ?? "preview", anchor: location.anchor, position: location.position };
     this.deps.changed();
-    if (!this.deps.send(encodeOpen(id, location.path))) this.#pending.delete(id);
+    if (!this.deps.send(encodeOpen(id, location.path), id)) this.#pending.delete(id);
   }
 
   #discard(): void {
@@ -140,19 +173,81 @@ export class DocumentController {
    */
   async requestClose(): Promise<boolean> {
     const current = this.#session;
+    if (current !== undefined && current.held) {
+      this.#askToLeave(() => {
+        this.close();
+        this.#navigation.leave();
+      });
+      return false;
+    }
     if (current !== undefined && !(await current.flush())) {
       this.#set({ stayed: STAY_UNSAVED });
       return false;
     }
     this.close();
-    this.deps.navigation.leave();
+    this.#navigation.leave();
     return true;
   }
 
   close(): void {
+    if (this.#session?.held === true) return this.#askToLeave(() => this.close());
     this.#discard();
     this.#model = EMPTY;
     this.deps.changed();
+  }
+
+  // ---- the release of the open document's version (Story v2/011, FR-019) ----------------------------------------------------------
+
+  /** The page's facts about the open document's version. A release stops every write; a document that was read-only for it and holds nothing follows the status back. */
+  lifecycle(path: string, state: VersionLifecycle): void {
+    if (this.#known?.path === path && this.#known.state === state) return;
+    this.#known = { path, state };
+    const session = this.#session;
+    if (session === undefined || session.path !== path) return;
+    if (state === "released") {
+      session.released();
+      this.#refresh();
+    } else if (state === "in-development" && session.view().readOnly === "released-version" && !session.held) this.#reopen();
+  }
+
+  /** Reads the open document again from disk, keeping where the user was. */
+  #reopen(remark?: string): void {
+    const session = this.#session;
+    if (session === undefined) return;
+    const location: DocLocation = { path: session.path, mode: this.#model.mode, anchor: this.#model.anchor, position: this.#model.position };
+    this.#discard();
+    const id = this.#id();
+    this.#pending.set(id, { kind: "open", location, push: false, ...(remark === undefined ? {} : { remark }) });
+    this.#model = { ...EMPTY, phase: "loading", path: location.path, mode: location.mode ?? "preview", anchor: location.anchor, position: location.position };
+    this.deps.changed();
+    if (!this.deps.send(encodeOpen(id, location.path), id)) this.#pending.delete(id);
+  }
+
+  #askToLeave(after: () => void): void {
+    this.#after = after;
+    this.#set({ asking: "leave" });
+  }
+
+  /** The user asks to drop the held text and see the file: it is asked once more. */
+  discardText(): void {
+    if (this.#session?.held === true) this.#set({ asking: "discard" });
+  }
+
+  /** The user's explicit yes to the question being asked: the held text is dropped. */
+  confirmAsking(): void {
+    const asking = this.#model.asking;
+    const after = this.#after;
+    this.#after = undefined;
+    if (asking === "discard") return this.#reopen();
+    if (asking !== "leave" || after === undefined) return;
+    this.#discard();
+    this.#model = EMPTY;
+    after();
+  }
+
+  keepText(): void {
+    this.#after = undefined;
+    this.#set({ asking: undefined });
   }
 
   // ---- what arrives ------------------------------------------------------------------------------------------------------------
@@ -184,17 +279,20 @@ export class DocumentController {
     const session = new DocumentSession(this.#ports(() => holder.session as DocumentSession), { header, text: textOfBytes(bytes, header.bom) });
     holder.session = session;
     this.#session = session;
+    // opened under a release the page already read: read-only at once, without reading it a second time
+    if (this.#known?.path === header.path && this.#known.state === "released") session.released(false);
     this.#unsubscribe = session.onChange(() => this.#refresh());
     const anchor = pending.location.anchor;
     // Markdown opens in Preview; anything else has only the source form (FR-014, FR-015).
     const mode: Mode = header.language === "markdown" ? (pending.location.mode ?? "preview") : "source";
     this.#model = { ...EMPTY, phase: "open", path: header.path, mode, anchor, position: pending.location.position };
-    if (pending.push) this.deps.navigation.push({ path: header.path, anchor, mode, position: pending.location.position });
-    else this.deps.navigation.replace({ path: header.path, anchor, mode, position: pending.location.position });
+    if (pending.push) this.#navigation.push({ path: header.path, anchor, mode, position: pending.location.position });
+    else this.#navigation.replace({ path: header.path, anchor, mode, position: pending.location.position });
     const model = header.language === "markdown" ? renderModel(textOfBytes(bytes, header.bom)) : undefined;
     const missing = anchor !== undefined && anchor !== "" && model !== undefined && !model.headings.some((heading) => heading.anchor === anchor);
     this.#outcomes = new Map();
     this.#missingSections = new Set();
+    if (pending.remark !== undefined) session.remark(pending.remark);
     this.#set({ anchorMissing: missing, ...(missing ? { anchor: undefined } : {}) });
     if (mode === "preview") this.requestLinks();
   }
@@ -208,7 +306,7 @@ export class DocumentController {
     if (pending.kind === "open") {
       if (reply.type === "doc-refused") {
         this.#model = { ...EMPTY, phase: "refused", path: pending.location.path, refusal: reply.reason };
-        this.deps.navigation.replace({ path: pending.location.path });
+        this.#navigation.replace({ path: pending.location.path });
         this.deps.changed();
       }
       return;
@@ -251,6 +349,9 @@ export class DocumentController {
 
   #refresh(): void {
     this.#set({});
+    // a release that found nothing to hold: the server's own read-only reading replaces the view
+    const reopen = this.#session?.view().reopen;
+    if (reopen !== undefined) this.#reopen(reopen === "saved" ? "Your last edits were saved." : undefined);
   }
 
   // ---- links (FR-032, FR-033, FR-034) ---------------------------------------------------------------------------------------------
@@ -266,9 +367,9 @@ export class DocumentController {
     const model = renderModel(session.view().text);
     const targets = internalPaths(model.blocks, path).slice(0, LINK_TARGETS_MAX);
     if (targets.length === 0) return this.#set({});
-    const id = this.#next++;
+    const id = this.#id();
     this.#pending.set(id, { kind: "links", path, targets });
-    if (!this.deps.send(encodeLinks(id, path, targets))) this.#pending.delete(id);
+    if (!this.deps.send(encodeLinks(id, path, targets), id)) this.#pending.delete(id);
   }
 
   #linked(pending: Extract<Pending, { kind: "links" }>, reply: DocumentReply): void {
@@ -289,9 +390,9 @@ export class DocumentController {
     const wanted = sectionsWanted(renderModel(session.view().text).blocks, path, this.#outcomes);
     this.#probeBytes = 0;
     for (const [target, fragments] of [...wanted].slice(0, ANCHOR_DOCUMENTS_MAX)) {
-      const id = this.#next++;
+      const id = this.#id();
       this.#pending.set(id, { kind: "probe", path: target, fragments: [...fragments] });
-      if (!this.deps.send(encodeOpen(id, target))) this.#pending.delete(id);
+      if (!this.deps.send(encodeOpen(id, target), id)) this.#pending.delete(id);
     }
   }
 
@@ -314,15 +415,15 @@ export class DocumentController {
     const open = link.open;
     const scrollTo = link.scrollTo;
     // Activation re-checks: it asks to open the target and never creates anything (EC-5); a broken or blocked link only says its fixed reason.
-    const activate = open !== undefined ? () => void this.open({ path: open.path, anchor: open.anchor }, { push: true }) : scrollTo !== undefined ? () => this.#set({ anchor: scrollTo, anchorMissing: false, linkNote: undefined }) : note !== undefined ? () => this.#set({ linkNote: note }) : undefined;
+    const activate = open !== undefined ? () => this.#follow({ path: open.path, anchor: open.anchor }) : scrollTo !== undefined ? () => this.#set({ anchor: scrollTo, anchorMissing: false, linkNote: undefined }) : note !== undefined ? () => this.#set({ linkNote: note }) : undefined;
     return { kind: "internal", state: link.state, label: link.label, activate };
   };
 
   /** The user's choice of theme: it is applied by the page at once; this tells the server so that it is remembered for the project (the only setting). */
   setTheme(theme: Theme): void {
-    const id = this.#next++;
+    const id = this.#id();
     this.#pending.set(id, { kind: "theme" });
-    if (!this.deps.send(encodeTheme(id, theme))) {
+    if (!this.deps.send(encodeTheme(id, theme), id)) {
       this.#pending.delete(id);
       this.deps.themeRemembered?.(false);
     }

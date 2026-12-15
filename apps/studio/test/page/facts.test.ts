@@ -9,7 +9,7 @@ const read = (extra: Record<string, unknown> = {}) => ({
   type: "records",
   status: "read",
   development: false,
-  versions: [{ path: "knowledge/ongoing/v2", status: "In Development", issues: { open: 2 }, blockers: { open: 1, unknownRows: "invalid" } }],
+  versions: [{ path: "knowledge/ongoing/v2", status: "In Development", released: null, issues: { open: 2 }, blockers: { open: 1, unknownRows: "invalid" } }],
   stories: [{ path: "knowledge/ongoing/v2/stories/001-a", stages: STAGES, slices: [true, false, true] }],
   ...extra,
 });
@@ -24,7 +24,7 @@ describe("the facts the page holds (FR-019, FR-021)", () => {
     expect(facts).toEqual({
       kind: "read",
       development: false,
-      versions: { "knowledge/ongoing/v2": { status: "In Development", issues: { open: 2 }, blockers: { open: 1, unknownRows: "invalid" } } },
+      versions: { "knowledge/ongoing/v2": { status: "In Development", released: null, issues: { open: 2 }, blockers: { open: 1, unknownRows: "invalid" } } },
       stories: { "knowledge/ongoing/v2/stories/001-a": { stages: STAGES, slices: [true, false, true] } },
     });
   });
@@ -42,9 +42,20 @@ describe("the facts the page holds (FR-019, FR-021)", () => {
   it("accepts the reason classes as the only non-values", () => {
     const facts = reduceFacts(
       initialFacts(),
-      read({ versions: [{ path: "v", status: { no: "unreadable" }, issues: { no: "ambiguous" }, blockers: { no: "missing" } }], stories: [{ path: "s", stages: Array(6).fill({ no: "invalid" }), slices: { no: "invalid" } }] }),
+      read({ versions: [{ path: "v", status: { no: "unreadable" }, released: { no: "invalid" }, issues: { no: "ambiguous" }, blockers: { no: "missing" } }], stories: [{ path: "s", stages: Array(6).fill({ no: "invalid" }), slices: { no: "invalid" } }] }),
     );
     expect(facts).toMatchObject({ kind: "read", versions: { v: { status: { no: "unreadable" } } }, stories: { s: { slices: { no: "invalid" } } } });
+  });
+
+  it("holds a release date only as `YYYY-MM-DD`, the none mark as `null`, or a reason class (Story v2/011, FR-013)", () => {
+    const released = (value: unknown) => {
+      const facts = reduceFacts(initialFacts(), read({ versions: [{ path: "v", status: "Released", released: value, issues: { open: 0 }, blockers: { open: 0 } }] }));
+      return facts.kind === "read" ? facts.versions["v"]?.released : facts.kind;
+    };
+    expect(released("2026-12-13")).toBe("2026-12-13");
+    expect(released(null)).toBeNull();
+    expect(released({ no: "missing" })).toEqual({ no: "missing" });
+    expect(released("today")).toBe("pending");
   });
 
   it("keeps the previous facts when a message does not fit, and adopts nothing partly", () => {
@@ -52,12 +63,17 @@ describe("the facts the page holds (FR-019, FR-021)", () => {
     const bad: unknown[] = [
       read({ status: "other" }),
       read({ development: "yes" }),
-      read({ versions: [{ path: "v", status: "Shipped", issues: { open: 0 }, blockers: { open: 0 } }] }),
-      read({ versions: [{ path: "v", status: "Released", issues: { open: -1 }, blockers: { open: 0 } }] }),
-      read({ versions: [{ path: "v", status: "Released", issues: { open: 1.5 }, blockers: { open: 0 } }] }),
-      read({ versions: [{ path: "v", status: "Released", issues: { open: 1, extra: true }, blockers: { open: 0 } }] }),
-      read({ versions: [{ path: "v", status: "Released", issues: { open: 1, unknownRows: "weird" }, blockers: { open: 0 } }] }),
-      read({ versions: [{ path: "", status: "Released", issues: { open: 1 }, blockers: { open: 0 } }] }),
+      read({ versions: [{ path: "v", status: "Shipped", released: null, issues: { open: 0 }, blockers: { open: 0 } }] }),
+      read({ versions: [{ path: "v", status: "Released", released: null, issues: { open: -1 }, blockers: { open: 0 } }] }),
+      read({ versions: [{ path: "v", status: "Released", released: null, issues: { open: 1.5 }, blockers: { open: 0 } }] }),
+      read({ versions: [{ path: "v", status: "Released", released: null, issues: { open: 1, extra: true }, blockers: { open: 0 } }] }),
+      read({ versions: [{ path: "v", status: "Released", released: null, issues: { open: 1, unknownRows: "weird" }, blockers: { open: 0 } }] }),
+      read({ versions: [{ path: "", status: "Released", released: null, issues: { open: 1 }, blockers: { open: 0 } }] }),
+      read({ versions: [{ path: "v", status: "Released", issues: { open: 0 }, blockers: { open: 0 } }] }),
+      read({ versions: [{ path: "v", status: "Released", released: "13-12-2026", issues: { open: 0 }, blockers: { open: 0 } }] }),
+      read({ versions: [{ path: "v", status: "Released", released: "2026-12-13 (early)", issues: { open: 0 }, blockers: { open: 0 } }] }),
+      read({ versions: [{ path: "v", status: "Released", released: 20261213, issues: { open: 0 }, blockers: { open: 0 } }] }),
+      read({ versions: [{ path: "v", status: "Released", released: { no: "unsupported" }, issues: { open: 0 }, blockers: { open: 0 } }] }),
       read({ stories: [{ path: "s", stages: ["Completed"], slices: [] }] }),
       read({ stories: [{ path: "s", stages: ["Skipped", "Completed", "Completed", "Completed", "Completed", "Completed"], slices: [] }] }),
       read({ stories: [{ path: "s", stages: Array(6).fill("Completed"), slices: [true, "yes"] }] }),

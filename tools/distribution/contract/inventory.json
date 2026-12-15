@@ -135,6 +135,7 @@
         {"path": "lib/studio/dist/server/observation/types.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/opener.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/records.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/search.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/registry.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/run.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/server.js", "type": "file", "executable": false},
@@ -153,12 +154,19 @@
         {"path": "lib/studio/dist/server/terminal/session.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/terminal/shell.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/ws-add-ons.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/workingTree/connection.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/workingTree/eligibility.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/workingTree/git.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/workingTree/service.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/workingTree/status.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/shared/command-contract.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/shared/documents.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/shared/languages.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/shared/search.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/shared/targets.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/shared/terminal-notice.js", "type": "file", "executable": false},
-        {"path": "lib/studio/dist/shared/theme.js", "type": "file", "executable": false}
+        {"path": "lib/studio/dist/shared/theme.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/shared/workingTree.js", "type": "file", "executable": false}
       ]
     },
     {

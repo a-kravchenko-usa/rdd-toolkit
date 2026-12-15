@@ -93,6 +93,16 @@ export class ContentGate {
   }
 }
 
+/**
+ * The read-only archive (Story v2/011, plan section 2.7, PD-6): what says whether a document stands beneath a version recorded `Released` NOW. It is given by the instance: these modules
+ * read no record. A status that cannot be read is not `Released`, so current work is never blocked by an unreadable hub.
+ */
+export interface Archive {
+  released(path: string): Promise<boolean>;
+  /** A test's hold points around the check of a write; the shipped command sets none. */
+  hold?(point: "before-archive-check" | "after-archive-check", path: string): Promise<void>;
+}
+
 export class DocumentService {
   readonly gate: ContentGate;
   #stopping = false;
@@ -105,6 +115,7 @@ export class DocumentService {
   constructor(
     readonly core: ProjectDocuments | undefined,
     readonly limits: DocumentLimits,
+    private readonly archive?: Archive,
   ) {
     this.gate = new ContentGate(limits);
   }
@@ -127,7 +138,9 @@ export class DocumentService {
     if (!analysis.valid) return { ok: false, reason: "not-text" };
     const kind = kindOf(segments);
     let readOnly: ReadOnlyReason | undefined;
-    if (kind === "knowledge-file") readOnly = "knowledge-file";
+    // released history first, whatever else would make it read-only
+    if (await this.#released(segments.join("/"))) readOnly = "released-version";
+    else if (kind === "knowledge-file") readOnly = "knowledge-file";
     else if (kind === "linked-file") readOnly = "linked-file";
     else if ((read.mode & 0o200) === 0) readOnly = "permission";
     else if (read.links > 1) readOnly = "links";
@@ -267,6 +280,8 @@ export class DocumentService {
       if (this.stopping) return { kind: "cannot-save", reason: "stopping" };
       const disk = await core.readExact(path, { maxBytes: this.limits.maxTextBytes });
       if (disk.status === "read" && disk.sha256 === base && this.#formChanged(disk, text)) return { kind: "cannot-save", reason: "text-changed-form" };
+      // the status is read from disk again, immediately before the write (PD-6): a release recorded since the document was opened writes nothing
+      if (await this.#releasedAtWrite(path)) return { kind: "cannot-save", reason: "released-version" };
       const result = await core.replaceIfUnchanged(path, text, base, { maxBytes: this.limits.maxTextBytes });
       switch (result.status) {
         case "replaced":
@@ -306,6 +321,7 @@ export class DocumentService {
     const path = segments.join("/");
     const outcome = await this.#queued(path, text.length, async (): Promise<WriteOutcome> => {
       if (this.stopping) return { kind: "cannot-save", reason: "stopping" };
+      if (await this.#releasedAtWrite(path)) return { kind: "cannot-save", reason: "released-version" };
       const result = await core.createIfAbsent(path, text);
       switch (result.status) {
         case "created":
@@ -327,6 +343,17 @@ export class DocumentService {
       }
     });
     return outcome === "busy" ? { kind: "cannot-save", reason: "busy" } : outcome;
+  }
+
+  async #released(path: string): Promise<boolean> {
+    return this.archive === undefined ? false : this.archive.released(path).catch(() => false);
+  }
+
+  async #releasedAtWrite(path: string): Promise<boolean> {
+    await this.archive?.hold?.("before-archive-check", path);
+    const released = await this.#released(path);
+    if (!released) await this.archive?.hold?.("after-archive-check", path);
+    return released;
   }
 
   async #read(wirePath: unknown): Promise<{ ok: true; segments: string[]; read: Extract<ExactReadResult, { status: "read" }> } | { ok: false; reason: RefusalReason }> {

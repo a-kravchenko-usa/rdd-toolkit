@@ -102,7 +102,7 @@ describe("what the message states (FR-019, FR-029, SD-9)", () => {
       type: "records",
       status: "read",
       development: true,
-      versions: [{ path: "knowledge/ongoing/v2", status: "In Development", issues: { open: 2 }, blockers: { open: 0 } }],
+      versions: [{ path: "knowledge/ongoing/v2", status: "In Development", released: null, issues: { open: 2 }, blockers: { open: 0 } }],
       stories: [{ path: "knowledge/ongoing/v2/stories/001-a", stages: ["Completed", "Completed", "Skipped", "In Progress", "Not Started", "Not Started"], slices: [true, false] }],
     });
   });
@@ -120,6 +120,18 @@ describe("what the message states (FR-019, FR-029, SD-9)", () => {
       versions: [{ status: { no: "invalid" }, issues: { no: "ambiguous" }, blockers: { open: 1, unknownRows: "invalid" } }],
       stories: [{ stages: ["Completed", { no: "missing" }, { no: "missing" }, { no: "missing" }, { no: "missing" }, { no: "missing" }], slices: { no: "missing" } }],
     });
+  });
+
+  it("carries the recorded release date, `null` for the none mark, and the reason class otherwise, never an annotation (Story v2/011, FR-013)", () => {
+    const released = (releasedOn: unknown) => {
+      const records = read();
+      (records as unknown as { versions: Array<{ hub: { releasedOn: unknown } }> }).versions[0]!.hub.releasedOn = releasedOn;
+      return (messageOf(records, "2.1.0") as unknown as { versions: Array<{ released: unknown }> }).versions[0]!.released;
+    };
+    expect(released(value("2026-12-13"))).toBe("2026-12-13");
+    expect(released(value(null))).toBeNull();
+    for (const kind of ["missing", "unreadable", "invalid", "ambiguous"] as const) expect(released(none(kind))).toEqual({ no: kind });
+    expect(released({ kind: "unsupported" })).toEqual({ no: "invalid" });
   });
 
   it("says `unsupported` exactly when Core does", () => {

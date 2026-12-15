@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 import { TREE_KINDS, environment, foreground, treesAt } from "../../../src/page/world/look/pastel/environment.js";
 import { GROUND_DEPTH } from "../../../src/page/world/look/pastel/terrain.js";
-import { SUNRISE, SUNSET, createAnimator, daylightAt, daylightWindow, defaultParams, hourOf, pastelIsometric, planetOf, seasonAt, skyAt, useClock, type Anchor, type SceneContext } from "../../../src/page/world/index.js";
+import { GROUND_MARGIN, SUNRISE, SUNSET, createAnimator, daylightAt, daylightWindow, defaultParams, hourOf, pastelIsometric, planetOf, seasonAt, skyAt, useClock, type Anchor, type SceneContext } from "../../../src/page/world/index.js";
 
 // The polish of 2026-12-11: the world follows the user's clock and calendar (the sun, the moon, the day's length, the season), the ground runs back under the buildings, and the trees
 // are planted by chance in six kinds. Pure logic and static markup, no browser.
@@ -154,7 +154,7 @@ describe("the ground runs back under the buildings", () => {
     expect(all).toHaveLength(9 + 4);
     const xs = sweep.map((c) => Number(/cx="([-\d.]+)"/.exec(c)?.[1]));
     expect(xs[8]! - planet.cx).toBeCloseTo(Math.cos(Math.PI / 6) * GROUND_DEPTH, 1);
-    expect(sweep.every((c) => c.includes(`r="${planet.r}"`))).toBe(true);
+    expect(sweep.every((c) => c.includes(`r="${planet.r + GROUND_MARGIN}"`))).toBe(true);
     // the slab's faces (the rim, the soil, the deep and the core) follow, centred on the planet itself
     expect(all.slice(9).every((c) => c.includes(`cx="${planet.cx}"`))).toBe(true);
   });

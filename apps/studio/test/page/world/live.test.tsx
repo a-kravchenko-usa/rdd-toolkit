@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll } from "vitest";
 import { describe, expect, it } from "vitest";
-import { MAX_LIVE_CHANGES, Scene, approved, growTransform, pastelIsometric, planetOf, balancedShift, defaultParams, defaultTransition, diffEntries, gapsOf, goingOf, isShowable, liveDurationOf, place, placePoses, posesAt, stableGaps, useLiveChanges, type Anchor, type LevelChange, type Placed, type WorldEntry } from "../../../src/page/world/index.js";
+import { MAX_LIVE_CHANGES, Scene, growTransform, pastelIsometric, planetOf, balancedShift, defaultParams, defaultTransition, diffEntries, gapsOf, goingOf, isShowable, liveDurationOf, place, placePoses, posesAt, stableGaps, useLiveChanges, type Anchor, type LevelChange, type Placed, type WorldEntry } from "../../../src/page/world/index.js";
 
 // The foundation's live changes (the animation of a level that changes, shared by Studio and the Sandbox): the pure poses, the placing of a pose at a fractional slot, the steady names
 // of the spots for trees, and the hook's first picture. Pure logic and static markup, no browser (the movement itself in a browser is the manual scenario).
@@ -238,7 +238,6 @@ describe("the scene draws a building grown from its base by how much of it stand
           skin={pastelIsometric}
           ctx={{ theme: "light", season: "summer", view, planet: planetOf(defaultParams, view), params: defaultParams, offset: 0, spin: 0, longitudeStep: 0, buildings: placed, gaps: [], selectedId: null, openFileId: null }}
           interactive={false}
-          rocketUnit={approved.rocketUnit}
           objectOf={() => undefined}
           roleOf={() => "folder"}
           onOpen={() => undefined}

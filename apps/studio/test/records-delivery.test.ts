@@ -60,7 +60,7 @@ describe("the records message of a project that declares 2.2.0 (FR-019, FR-029)"
       type: "records",
       status: "read",
       development: true,
-      versions: [{ path: "knowledge/ongoing/v2", status: "In Development", issues: { open: 2 }, blockers: { open: 1 } }],
+      versions: [{ path: "knowledge/ongoing/v2", status: "In Development", released: null, issues: { open: 2 }, blockers: { open: 1 } }],
       stories: [
         { path: "knowledge/ongoing/v2/stories/001-s", stages: ["Completed", "Completed", "Skipped", "In Progress", "Not Started", "Not Started"], slices: [true, false, true] },
         { path: "knowledge/ongoing/v2/stories/002-s", stages: ["Completed", "Completed", "Skipped", "In Progress", "Not Started", "Not Started"], slices: [true, false, true] },

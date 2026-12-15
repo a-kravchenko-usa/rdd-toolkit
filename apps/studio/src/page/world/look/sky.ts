@@ -1,3 +1,4 @@
+import { GROUND_MARGIN } from "../layout/corner.js";
 import type { Planet, Viewport } from "../layout/geometry.js";
 
 // A deliberately simple time of day. No astronomy, no seasons, no real clock: the hour (0..24) is just a number, 12 hours of day and
@@ -44,7 +45,8 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 /** Where the planet's limb is at height `y` (the left edge of the sky there). */
 function limbX(planet: Planet, y: number): number {
   const dy = y - planet.cy;
-  return planet.cx + Math.sqrt(Math.max(0, planet.r * planet.r - dy * dy));
+  const r = planet.r + GROUND_MARGIN; // the planet as drawn: the sun and the moon rise from the edge that is seen
+  return planet.cx + Math.sqrt(Math.max(0, r * r - dy * dy));
 }
 
 export const SUNRISE = 6;

@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { CommandId } from "../../shared/command-contract.js";
 import type { Facts, StageTerm } from "../facts";
-import { MARK_WORDS, StageMark, browserScheduler, createAnimator, storyActionsBoard, type Animator, type BoardMark, type DocumentStyle, type Placed, type SkyState } from "../world/index.js";
+import { MARK_WORDS, StageMark, browserScheduler, createAnimator, storyActionsBoard, type Animator, type BoardMark, type BoardOrigin, type DocumentStyle, type SkyState } from "../world/index.js";
 import { BoardController, FOLDED, type BoardState } from "./board.js";
 import { guide, guidedInput, type Guidance, type GuidedRow } from "./guided.js";
 import "./board.css";
 
-// Story v2/010 (FR-006, FR-023, FR-029): the Story Actions Board in a Story's level: the drawing (pointer-only; the keyboard reaches it through the entries' list), and the unfolded board,
+// Story v2/010 (FR-006, FR-023, FR-029), Story v2/011 (FR-032): the Story Actions Board: out of the button on the Story's hub (or its row in the entries' list) it unfolds into
 // a labelled dialog of the six stages with a Run each. Run folds the board and only then asks for the composer. While it is unfolded, the first press outside only folds it back and reaches
 // nothing beneath; Escape and moving the focus out of it fold it too. This is the one module that reads the guidance.
 
 /** The guidance for one Story as the records and the project's commands give it now. */
 export const guidanceFor = (facts: Facts, story: string, unavailable: (command: CommandId) => string | undefined): Guidance => guide(guidedInput(facts, story, unavailable));
 
-/** The board's entry in the entries' list: "Story actions for 003-export-reports; Plan suggested". */
+/** The name of the board's button and of its row in the entries' list: "Story actions for 003-export-reports; Plan suggested". */
 export function boardLabel(story: string, guidance: Guidance): string {
   const name = story.split("/").at(-1) ?? story;
   return `Story actions for ${name}${guidance.suggested.length === 0 ? "" : `; ${guidance.suggested.join(" and ")} suggested`}`;
@@ -67,29 +67,28 @@ export function BoardPanel({ story, guidance, theme, sky, onRun }: PanelProps) {
 }
 
 export interface StoryBoardProps {
-  /** The place the world keeps for the board. */
-  slot: Placed;
+  /** The button the board comes out of. */
+  from: BoardOrigin;
   view: { width: number; height: number };
   theme: "light" | "dark";
   sky?: SkyState | undefined;
   doc: DocumentStyle;
   story: string;
   guidance: Guidance;
-  /** Counts the activations of the board's entry in the list: each new one unfolds it. */
+  /** Counts the activations of the button and of its row in the list: each new one unfolds the board. */
   activation: number;
   /** A composer is out: the board does not unfold, and runs nothing. */
   composerOut: () => boolean;
   /** Gives the composer that is out the focus. */
   focusComposer: () => void;
-  /** Gives the focus back to the board's entry in the list. */
+  /** Gives the focus back to what opened the board. */
   returnFocus: () => void;
   /** Called once the board has folded after Run, with where the command comes from. */
   onRun: (command: CommandId, origin: { x: number; y: number }) => void;
 }
 
-export function StoryBoard({ slot, view, theme, sky, doc, story, guidance, activation, composerOut, focusComposer, returnFocus, onRun }: StoryBoardProps) {
+export function StoryBoard({ from, view, theme, sky, doc, story, guidance, activation, composerOut, focusComposer, returnFocus, onRun }: StoryBoardProps) {
   const [state, setState] = useState<BoardState>(FOLDED);
-  const [hover, setHover] = useState(false);
   const animator = useRef<Animator | null>(null);
   animator.current ??= createAnimator(browserScheduler);
   const board = useMemo(() => new BoardController(animator.current as Animator, setState), []);
@@ -103,10 +102,10 @@ export function StoryBoard({ slot, view, theme, sky, doc, story, guidance, activ
     returnFocus();
     board.fold();
   };
-  // the newest way back to the board's entry, for the key listener made once
+  // the newest way back to what opened the board, for the key listener made once
   const folding = useRef(fold);
   folding.current = fold;
-  // an activation of the list's entry that happened before this board was made is not one of its own
+  // an activation that happened before this board was made is not one of its own
   const seen = useRef(activation);
   useEffect(() => {
     if (activation === seen.current) return;
@@ -139,7 +138,7 @@ export function StoryBoard({ slot, view, theme, sky, doc, story, guidance, activ
     };
   }, [board]);
 
-  const drawing = storyActionsBoard(slot, { view, theme, p: state.p, hover, id: "story-actions" });
+  const drawing = storyActionsBoard(from, { view, theme, p: state.p, id: "story-actions" });
   const vars = { "--sab-line": doc.frameBorder, "--sab-field": doc.bodyBackground, "--sab-accent": doc.accent, "--sab-go": doc.activeControlBackground, "--sab-on-go": doc.activeControlText, "--sab-warn": theme === "dark" ? "#ffcf6a" : "#8a5606", "--sab-muted": doc.muted, color: doc.bodyText, colorScheme: theme } as CSSProperties;
   const run = (command: CommandId): void => {
     board.choose(() => onRun(command, drawing.middle), composerOut());
@@ -148,17 +147,12 @@ export function StoryBoard({ slot, view, theme, sky, doc, story, guidance, activ
     <div className="sab" style={vars}>
       {/* while unfolded, everything else is behind a light veil: the first press there only folds the board back; a second press does nothing more (EC-32) */}
       {shown ? <div className="sab-veil" data-veil onPointerDown={(event) => event.preventDefault()} onClick={fold} style={{ opacity: 0.16 * state.p }} /> : null}
-      <svg className={shown ? "sab-drawing sab-drawing-up" : "sab-drawing"} width={view.width} height={view.height} aria-hidden="true">
-        <g
-          className="sab-board"
-          onPointerEnter={() => setHover(true)}
-          onPointerLeave={() => setHover(false)}
-          onPointerDown={(event) => { event.stopPropagation(); if (shown) event.preventDefault(); }}
-          onClick={activate}
-        >
-          {drawing.board}
-        </g>
-      </svg>
+      {shown ? (
+        <svg className="sab-drawing sab-drawing-up" width={view.width} height={view.height} aria-hidden="true">
+          {/* a press on the board itself neither folds it nor moves the planet */}
+          <g className="sab-board" onPointerDown={(event) => { event.stopPropagation(); event.preventDefault(); }}>{drawing.board}</g>
+        </svg>
+      ) : null}
       {shown ? (
         <div
           ref={panel}

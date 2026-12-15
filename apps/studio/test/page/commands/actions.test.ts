@@ -16,7 +16,7 @@ const P = (...names: string[]): string => ["knowledge/ongoing", ...names].join("
 const read = (status: Record<string, string | { no: "missing" | "unreadable" | "invalid" | "ambiguous" }>): Facts => ({
   kind: "read",
   development: false,
-  versions: Object.fromEntries(Object.entries(status).map(([name, value]) => [P(name), { status: value as VersionFacts["status"], issues: { open: 0 }, blockers: { open: 0 } }])),
+  versions: Object.fromEntries(Object.entries(status).map(([name, value]) => [P(name), { status: value as VersionFacts["status"], released: null, issues: { open: 0 }, blockers: { open: 0 } }])),
   stories: {},
 });
 const FACTS = read({ v1: "Released", v2: "In Development", v3: { no: "ambiguous" } });

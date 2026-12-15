@@ -74,8 +74,19 @@ const VERSION_STATES: Readonly<Record<string, VersionState>> = {
 };
 
 export function versionStateOf(version: string): VersionState {
-  return Object.hasOwn(VERSION_STATES, version) && VERSION_STATES[version] === "released" ? "released" : "in-development";
+  return recorded.has(version) || (Object.hasOwn(VERSION_STATES, version) && VERSION_STATES[version] === "released") ? "released" : "in-development";
 }
+
+/** When each version released from the start has its release recorded (mock). */
+const RELEASE_DATES: Readonly<Record<string, string>> = { v1: "2026-09-14", "v1.1": "2026-11-02" };
+/** Releases recorded while a case plays, by version; forgotten when the case is left or reset. */
+const recorded = new Map<string, string>();
+
+/** Each release recorded here is dated a day after the one before it, so that the newest alone is the latest. */
+export const recordRelease = (version: string): void => { recorded.set(version, `2026-12-${String(13 + recorded.size)}`); };
+export const forgetReleases = (): void => { recorded.clear(); };
+/** The recorded release date of a released version, or `null`. */
+export const releaseDateOf = (version: string): string | null => recorded.get(version) ?? RELEASE_DATES[version] ?? null;
 
 /** The version a hub document's id belongs to (`@ongoing/<version>/<version>.md`), or undefined. */
 export function versionOfHub(id: string): string | undefined {
@@ -101,6 +112,9 @@ export const versionOfRegistry = versionOfHub;
 
 /** Known open Issues of a version, or undefined when the registry is unavailable (never a made-up zero). */
 export const openIssuesOf = (version: string | undefined): number | undefined => countOf(OPEN_ISSUES, version);
+
+/** Known open Release Blockers of a version, or undefined when the registry is unavailable. */
+export const openBlockersOf = (version: string | undefined): number | undefined => countOf(OPEN_BLOCKERS, version);
 
 /** What the emergency beacon should say: open Release Blockers known to exist, a valid registry with none, or no knowledge at all. */
 export function blockerStateOf(version: string | undefined): BlockerState {

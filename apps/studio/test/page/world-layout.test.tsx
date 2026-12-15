@@ -26,8 +26,8 @@ beforeAll(() => {
 const view = { width: 1440, height: 900 };
 /** A summer noon on the user's clock: the sky is day, the season is summer. */
 const NOON_IN_SUMMER = new Date(2026, 6, 15, 12, 0, 0);
-const open: WorkspaceModel = { phase: "loading", path: "knowledge/a.md", refusal: undefined, session: undefined, mode: "preview", anchor: undefined, anchorMissing: false, position: undefined, stayed: undefined, linkNote: undefined };
-const noActions = { onMode: () => undefined, onEdit: () => undefined, onSaveNow: () => undefined, onComposition: () => undefined, onKeepMine: () => undefined, onUseDisk: () => undefined, onRecreate: () => undefined, onCheck: () => undefined, onDismissStay: () => undefined, onClearDiscarded: () => undefined, linkView: () => ({ kind: "unchecked" as const }) };
+const open: WorkspaceModel = { phase: "loading", path: "knowledge/a.md", refusal: undefined, session: undefined, mode: "preview", anchor: undefined, anchorMissing: false, position: undefined, stayed: undefined, linkNote: undefined, asking: undefined };
+const noActions = { onMode: () => undefined, onEdit: () => undefined, onSaveNow: () => undefined, onComposition: () => undefined, onKeepMine: () => undefined, onUseDisk: () => undefined, onRecreate: () => undefined, onCheck: () => undefined, onDismissStay: () => undefined, onClearDiscarded: () => undefined, onDiscardText: () => undefined, onConfirm: () => undefined, onKeepText: () => undefined, linkView: () => ({ kind: "unchecked" as const }) };
 const idle = (): void => undefined;
 
 const layout = (over: Partial<WorldLayoutProps> & { state?: ConnectionState; terminals?: TerminalsModel; documentModel?: WorkspaceModel | undefined } = {}): string => {
@@ -39,9 +39,9 @@ const layout = (over: Partial<WorldLayoutProps> & { state?: ConnectionState; ter
       identity={<ProjectIdentity name="my project" root="/work/my project" />}
       connection={<ConnectionStatus state={over.state ?? "connected"} />}
       observed={viewOf(initialObservation(), over.state ?? "connected")}
-      document={documentModel === undefined ? undefined : <DocumentWorkspace model={documentModel} actions={noActions} />}
-      documentPath={documentModel?.path}
+      documents={documentModel === undefined ? [] : [{ key: 1, pinned: true, path: documentModel.path, canUnpin: documentModel.phase === "open", body: <DocumentWorkspace model={documentModel} actions={noActions} /> }]}
       onCloseDocument={idle}
+      onUnpinDocument={idle}
       terminal={{ model: terminals, bodyOf: (id) => `<BODY ${id}>`, onNew: idle, onClose: idle, onSelect: idle }}
       viewport={view}
       {...over}

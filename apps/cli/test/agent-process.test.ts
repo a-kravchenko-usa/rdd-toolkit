@@ -106,7 +106,7 @@ describe("interrupting `rdd agents` (FR-019, AC-015)", () => {
   function stubborn(): { path: string; pidFile: string } {
     const directory = tempDir("rdd-cli-ap-bin-");
     const pidFile = path.join(directory, "pid");
-    writeFileSync(path.join(directory, "claude"), `#!/bin/sh\necho $$ > '${pidFile}'\ntrap '' TERM\nsleep 30\n`);
+    writeFileSync(path.join(directory, "claude"), `#!/bin/sh\ntrap '' TERM\necho $$ > '${pidFile}'\nsleep 30\n`);
     chmodSync(path.join(directory, "claude"), 0o755);
     return { path: `${directory}:${SYSTEM_PATH}`, pidFile };
   }
@@ -115,9 +115,12 @@ describe("interrupting `rdd agents` (FR-019, AC-015)", () => {
     it(`${signal} while the query ignores SIGTERM: the query is ended at once, nothing remains, and the exit follows the CLI contract`, async () => {
       const [home, bin] = [canaryHome(), stubborn()];
       const child = start(binPath, ["agents"], { env: cleanEnv({ HOME: home, PATH: bin.path }) });
-      for (let i = 0; i < 400 && !existsSync(bin.pidFile); i++) await new Promise((r) => setTimeout(r, 25));
-      expect(existsSync(bin.pidFile)).toBe(true);
+      // Ready once the pid is written whole: the shell creates the file, empty, before it writes it
+      const written = (): boolean => existsSync(bin.pidFile) && readFileSync(bin.pidFile, "utf8").endsWith("\n");
+      for (let i = 0; i < 400 && !written(); i++) await new Promise((r) => setTimeout(r, 25));
+      expect(written()).toBe(true);
       const pid = Number(readFileSync(bin.pidFile, "utf8"));
+      expect(pid).toBeGreaterThan(1);
       child.kill(signal);
       const result = await finish(child);
       if (signal === "SIGINT") expect(result).toMatchObject({ code: 130, signal: null, stdout: "" });
@@ -130,6 +133,16 @@ describe("interrupting `rdd agents` (FR-019, AC-015)", () => {
         alive = false;
       }
       expect(alive, "the version query is gone").toBe(false);
+      // Nothing of its process group remains either (a killed process may take a moment to be reaped)
+      const group = (): boolean => {
+        try {
+          return process.kill(-pid, 0);
+        } catch {
+          return false;
+        }
+      };
+      for (let i = 0; i < 80 && group(); i++) await new Promise((r) => setTimeout(r, 25));
+      expect(group(), "nothing the query started remains").toBe(false);
     });
   }
 });

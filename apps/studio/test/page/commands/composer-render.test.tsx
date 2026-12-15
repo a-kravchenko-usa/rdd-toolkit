@@ -24,7 +24,7 @@ const placed: Placed = { id: "@action/fix", kind: "folder", index: 0, name: "Rep
 
 describe("the unbuilt repair workshop (the ghost shed)", () => {
   const shed = (theme: Theme, season: Season, selected: string | null = null): string =>
-    renderToStaticMarkup(createElement("svg", null, renderObject({ kind: "unbuilt-workshop" }, placed, ctx(theme, season, selected), pastelIsometric, 0.85)));
+    renderToStaticMarkup(createElement("svg", null, renderObject({ kind: "unbuilt-workshop" }, placed, ctx(theme, season, selected), pastelIsometric)));
 
   it("is drawn translucent and dashed, with its name, in both themes and every season, lit when selected, and with no forbidden object", () => {
     for (const theme of ["light", "dark"] as const) {

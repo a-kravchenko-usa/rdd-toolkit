@@ -53,7 +53,7 @@ Version lifecycle commands automate Knowledge organization, not strategic produc
 ## 6. Global Project Invariants
 
 - **Local-first:** The product operates on the local filesystem without requiring cloud services, databases, user accounts or remote infrastructure.
-- **Version control independence:** The product must not detect, depend on, integrate with or execute operations against Git or any other version control system.
+- **Version control independence:** The product must not detect, depend on, integrate with or execute operations against Git or any other version control system. Sole exception: RDD Studio's Working Tree Review may run the user's locally installed Git to read the status and differences of paths within the project and, after the user's explicit confirmation, to restore or delete exactly the changed files it has shown; it never commits, pushes, pulls, fetches, branches, merges, rebases, stashes, tags, rewrites history or changes Git configuration. Every other function of the product works identically without version control: Git being unavailable, the project not being a Git repository, or a Git operation failing never impairs any other Studio functionality.
 - **Methodology authority:** RDD workflow rules remain defined by the methodology. Application code must not duplicate or independently enforce methodological reasoning or workflow governance.
 - **Filesystem truth:** The product must reflect actual project state. Missing, incomplete or invalid artifacts must never be silently fabricated, repaired or represented as completed.
 - **Knowledge integrity:** User knowledge, customizations and historical snapshots must not be silently overwritten, deleted or modified.

@@ -39,7 +39,7 @@ const skill = (root: string, command: string): string => path.join(root, ".claud
 const unavailable = (message: CommandsMessage): string[] => (message.status === "available" ? message.commands.filter((item) => !item.available).map((item) => item.id) : ["(all)"]);
 
 describe("command availability (VC-02)", () => {
-  it("offers the eight commands, the adapter's choices and no conversation in a project with the integration and every Skill", async () => {
+  it("offers the nine commands, the adapter's choices and no conversation in a project with the integration and every Skill", async () => {
     const { latest } = await watching(await project());
     const message = latest();
     expect(message).toMatchObject({ type: "commands", status: "available", agent: { id: "claude-code", displayName: "Claude Code" }, conversations: [] });

@@ -11,10 +11,12 @@ export type DocumentKind = "knowledge-document" | "knowledge-file" | "linked-fil
 
 export type LineEnding = "lf" | "crlf" | "none";
 
-export type ReadOnlyReason = "knowledge-file" | "linked-file" | "permission" | "links" | "owner" | "line-endings";
+export type ReadOnlyReason = "released-version" | "knowledge-file" | "linked-file" | "permission" | "links" | "owner" | "line-endings";
 
 /** Why a save or a recreation did not happen (FR-021): plain classes the page words; none names a path, a size or anything outside the project. */
 export type CannotSaveReason =
+  /** The document stands beneath a version recorded `Released` (Story v2/011, FR-019): nothing was written. */
+  | "released-version"
   | "not-allowed"
   | "text-changed-form"
   | "folder-changed"

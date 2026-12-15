@@ -32,6 +32,8 @@ function sourcesIn(directory: string): Source[] {
 const server = (): Source[] => sourcesIn(path.join("src", "server"));
 const importsOf = (code: string): string[] => [...code.matchAll(/(?:from|import\(|require\()\s*["']([^"']+)["']/g)].map((m) => m[1] ?? "");
 
+const GIT_RUNNER = path.join("workingTree", "git.ts");
+
 describe("Studio server boundary (guard)", () => {
   it("finds the server sources", () => {
     expect(server().map((s) => s.name)).toEqual(expect.arrayContaining(["claim.ts", "run.ts", "server.ts", "registry.ts"]));
@@ -41,7 +43,8 @@ describe("Studio server boundary (guard)", () => {
     for (const { file, code, name } of server()) {
       const processModules = importsOf(code).filter((module) => /^(node:)?(child_process|cluster|worker_threads)$/.test(module));
       // Story v2/004: the terminal modules are held to their own, narrower guards below (`/bin/ps` in processes.ts, the one `spawn` in pty.ts).
-      if (name === "opener.ts" || file.includes(`${path.sep}terminal${path.sep}`)) continue;
+      // Story v2/011 (AGENTS.md section 6, amended 2026-12-14): Working Tree Review's one Git runner is held to its own, narrower guards below.
+      if (name === "opener.ts" || file.includes(`${path.sep}terminal${path.sep}`) || file.endsWith(GIT_RUNNER)) continue;
       expect(processModules, file).toEqual([]);
       expect(code, file).not.toMatch(/\b(spawn|spawnSync|exec|execSync|execFile|execFileSync|fork)\s*\(/);
     }
@@ -60,7 +63,8 @@ describe("Studio server boundary (guard)", () => {
     const page = sourcesIn(path.join("src", "page"));
     // Story v2/005 added the document workspace's modules (`documents/`); Story v2/004 had sixteen files.
     // Story v2/007 added the visual foundation (`world/`): its file names join this list (assertion change register: an added list of names, nothing removed or relaxed).
-    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "BackRoad.tsx", "Breadcrumbs.tsx", "CityWorld.tsx", "Cloud.tsx", "CommandLayer.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "FloatingWindow.tsx", "PaperComposer.tsx", "PaperFrame.tsx", "Preview.tsx", "Scene.tsx", "SeasonSwitch.tsx", "StoryBoard.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "TitleBar.tsx", "WorldBoundary.tsx", "WorldLayout.tsx", "actions.tsx", "animator.ts", "billboard.tsx", "board.ts", "box.ts", "browser-address.ts", "building.tsx", "capability-store.ts", "cargo.tsx", "catalog.tsx", "celestial.tsx", "chromeTokens.ts", "city.ts", "cloudShape.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "corner.ts", "defaults.ts", "diff.ts", "documents.tsx", "editor-config.ts", "env.tsx", "environment.tsx", "extras.ts", "factory.tsx", "facts.ts", "flight.ts", "flow.ts", "geometry.ts", "guided.ts", "headquarters.tsx", "highlight.ts", "index.ts", "index.ts", "kit.tsx", "label.tsx", "labels.ts", "lights.ts", "links.ts", "links.ts", "main.tsx", "markdown.ts", "materials.ts", "mix.ts", "navigation.ts", "observation.ts", "ongoing.ts", "palette.ts", "palette.ts", "paper.ts", "paperTiming.ts", "paths.ts", "pose.ts", "position.ts", "protocol.ts", "protocol.ts", "protocol.ts", "records.tsx", "rocket.tsx", "satellite.tsx", "season.ts", "session.ts", "sign.tsx", "site.tsx", "skin.ts", "sky.ts", "sky.tsx", "slimCloudShape.ts", "slug.ts", "source-editor.tsx", "states.ts", "status.tsx", "storyBoard.tsx", "style-sheets.ts", "tail.ts", "terminals.ts", "terrain.tsx", "text.ts", "theme.ts", "tokens.ts", "tower.tsx", "track.ts", "transition.ts", "useClock.ts", "useCloud.ts", "useLiveChanges.ts", "useNavigation.ts", "useResolvedTheme.ts", "useSeason.ts", "window.ts", "workshop.tsx", "xterm-view.tsx"]);
+    // Story v2/011 added `versions.ts`, then the flat documents, the planet's surface and its orientation, and removed `satellite.tsx` with the drawing it held (assertion change register).
+    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "BackRoad.tsx", "Breadcrumbs.tsx", "CityWorld.tsx", "Cloud.tsx", "CloudPuff.tsx", "CommandLayer.tsx", "Compare.tsx", "DocumentLayer.tsx", "DocumentWorkspace.tsx", "FloatingWindow.tsx", "KiteSearch.tsx", "PaperComposer.tsx", "PaperFrame.tsx", "Preview.tsx", "ReviewWindow.tsx", "Scene.tsx", "SearchForm.tsx", "SeasonSwitch.tsx", "ShortcutButton.tsx", "StoryBoard.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "TitleBar.tsx", "WorldBoundary.tsx", "WorldLayout.tsx", "actions.tsx", "animator.ts", "billboard.tsx", "blueprint.tsx", "board.ts", "box.ts", "browser-address.ts", "building.tsx", "capability-store.ts", "cargo.tsx", "catalog.tsx", "celestial.tsx", "chromeTokens.ts", "city.ts", "cloudShape.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "corner.ts", "defaults.ts", "diff.ts", "documents.tsx", "easel.tsx", "editor-config.ts", "env.tsx", "environment.tsx", "extras.ts", "factory.tsx", "facts.ts", "flight.ts", "flow.ts", "focusWrap.ts", "fruitTree.tsx", "gate.ts", "geometry.ts", "ground.ts", "guided.ts", "headquarters.tsx", "highlight.ts", "hubPermit.tsx", "index.ts", "index.ts", "kit.tsx", "label.tsx", "labels.ts", "lights.ts", "links.ts", "links.ts", "main.tsx", "markdown.ts", "materials.ts", "mix.ts", "navigation.ts", "observation.ts", "ongoing.ts", "padRocket.tsx", "palette.ts", "palette.ts", "paper.ts", "paper.tsx", "paperTiming.ts", "paths.ts", "planetTexture.tsx", "pose.ts", "position.ts", "protocol.ts", "protocol.ts", "protocol.ts", "quickJump.ts", "records.tsx", "releaseSequence.tsx", "releaseTab.tsx", "resultIcons.tsx", "rocket.tsx", "searchKite.tsx", "season.ts", "session.ts", "shortcuts.ts", "sign.tsx", "site.tsx", "skin.ts", "sky.ts", "sky.tsx", "skySatellite.tsx", "slimCloudShape.ts", "slug.ts", "source-editor.tsx", "squareSail.tsx", "states.ts", "status.tsx", "storyBoard.tsx", "storyCard.tsx", "style-sheets.ts", "tail.ts", "target.ts", "terminals.ts", "terrain.tsx", "text.ts", "theme.ts", "tokens.ts", "tower.tsx", "track.ts", "transition.ts", "useClock.ts", "useCloud.ts", "useLiveChanges.ts", "useNavigation.ts", "useOrientation.ts", "useReleaseSequence.ts", "useResolvedTheme.ts", "useSeason.ts", "versions.ts", "window.ts", "windows.ts", "words.ts", "words.ts", "workshop.tsx", "xterm-view.tsx"]);
     for (const { file, code, name } of page) {
       expect(code, file).not.toMatch(/serviceWorker/);
       expect(code, file).not.toMatch(/\beval\s*\(|\bnew\s+Function\b/);
@@ -82,7 +86,8 @@ describe("Studio server boundary (guard)", () => {
     for (const { file, code, name } of server()) {
       if (name === "claim.ts") continue;
       // The document modules name wire messages (`doc-link-outcomes`) in string literals; they hold no filesystem import (their own guard below), so literals are set aside here.
-      const scanned = file.includes(`${path.sep}documents${path.sep}`) ? code.replace(/"[^"\n]*"|'[^'\n]*'|`[^`]*`/g, '""') : code;
+      // Story v2/011: the working tree's modules say why a file is kept ("link") in string literals; what they import of the filesystem is guarded below.
+      const scanned = file.includes(`${path.sep}documents${path.sep}`) || file.includes(`${path.sep}workingTree${path.sep}`) ? code.replace(/"[^"\n]*"|'[^'\n]*'|`[^`]*`/g, '""') : code;
       expect(scanned, file).not.toMatch(writes);
     }
   });
@@ -165,6 +170,10 @@ describe("Studio server boundary (guard)", () => {
         // Story v2/004 (PD-7): the one terminal module that reads the environment (the process's own, to give it to the shell).
         expect(code.match(/process\s*\.\s*env/g)).toHaveLength(1);
         expect(code).toMatch(/environment: \(\) => process\.env,/);
+      } else if (file.endsWith(GIT_RUNNER)) {
+        // Story v2/011: the environment Git is run with is Studio's own, less every `GIT_*` variable; read in one place.
+        expect(code.match(/process\s*\.\s*env/g)).toHaveLength(1);
+        expect(code).toMatch(/return this\.host\.environment\?\.\(\) \?\? process\.env;/);
       } else expect(code, file).not.toMatch(/process\s*\.\s*env/);
       expect(code, file).not.toMatch(/["'`]\.rdd["'`/]|manifest\.json|studio\.lock/);
       // Story v2/003 (FR-001, plan §4.7): the one declaration of the observed areas is the single place a layout name may appear.
@@ -184,6 +193,15 @@ describe("Studio server boundary (guard)", () => {
     const users = server().filter(({ code, name }) => name !== "areas.ts" && /\bOBSERVED_AREAS\b/.test(code));
     // Story v2/005 (plan §2.2): the document paths take the Knowledge area's name from the same declaration (a second consumer, never a second declaration).
     for (const { file } of users) expect(file, "areas are used only by the observation modules and the document paths").toMatch(/observation[\\/]|documents[\\/]paths\.ts$/);
+  });
+
+  it("gives the document modules the archive's answer and no record: they import no records module and name no hub (Story v2/011, plan section 2.7)", () => {
+    const documents = server().filter(({ file }) => file.includes(`${path.sep}documents${path.sep}`));
+    expect(documents.length).toBeGreaterThan(4);
+    for (const { file, code } of documents) {
+      expect(importsOf(code).filter((module) => /(records|targets|archive)\.js$/.test(module)), file).toEqual([]);
+      expect(code, file).not.toMatch(/readProjectRecords|readVersionStatus/);
+    }
   });
 
   it("has no shipped producer of activity, and keeps activity and the filesystem state apart (Story v2/003, FR-024, FR-025, AC-023)", () => {
@@ -249,7 +267,8 @@ describe("Studio server boundary (guard)", () => {
         expect(code).not.toMatch(/simple-git|isomorphic-git|child_process|\bspawn\b|\bexec/);
         continue;
       }
-      expect(code, file).not.toMatch(/["'`/.]git["'`/]|simple-git|isomorphic-git/);
+      // Story v2/011: the Git runner names the program it runs; no other module does.
+      if (!file.endsWith(GIT_RUNNER)) expect(code, file).not.toMatch(/["'`/.]git["'`/]|simple-git|isomorphic-git/);
       for (const module of importsOf(code)) expect(module, file).not.toMatch(/(^|\/)(simple-git|isomorphic-git|nodegit|dugite)(\/|$)/);
     }
   });
@@ -366,7 +385,9 @@ describe("Studio page terminal boundary (guard, Story v2/004)", () => {
   it("sends terminal messages only from the controller and the connection, never from the markup; the markup and the emulator adapter never import the channel", () => {
     for (const { file, code, name } of pageTerminal()) {
       if (name === "controller.ts" || name === "connection.ts" || name === "App.tsx") continue;
-      expect(code, file).not.toMatch(/\.send\(|encodeClient\(/);
+      // Story v2/011 (FR-033): the document windows' gate and holder pass a controller's document message on; neither writes one (held below), and neither is the terminals'.
+      if (name === "gate.ts" || name === "windows.ts") expect(code, file).not.toMatch(/encodeClient\(/);
+      else expect(code, file).not.toMatch(/\.send\(|encodeClient\(/);
     }
     const controller = pageTerminal().find(({ file }) => file.endsWith(path.join("terminal", "controller.ts")))?.code ?? "";
     // Everything that reaches a session is input from the emulator's `onData` (the keyboard, a paste, and its answers to terminal queries).
@@ -394,7 +415,12 @@ describe("Studio page terminal boundary (guard, Story v2/004)", () => {
     for (const { file, code } of pageTerminal().filter(({ file }) => !file.includes(`${path.sep}documents${path.sep}`))) {
       // Story v2/010 (FR-010, BR-9): the command composer alone holds a text field and choices, in its one module; it is no chat and approves nothing.
       expect(code, file).not.toMatch(/\b(approve|deny|allow)Button|chat/i);
-      if (file !== path.join("src", "page", "commands", "PaperComposer.tsx")) expect(code, file).not.toMatch(/<textarea|<input\b/i);
+      // Story v2/011 (FR-025): the search sail holds the one other text field and its one checkbox, in its one module; what is typed there goes only to the search, never to a terminal.
+      const search = file === path.join("src", "page", "search", "SearchForm.tsx");
+      if (search) {
+        expect([...code.matchAll(/<input\b/g)], file).toHaveLength(2);
+        expect(code, file).not.toMatch(/<textarea|onSubmit|terminal/i);
+      } else if (file !== path.join("src", "page", "commands", "PaperComposer.tsx")) expect(code, file).not.toMatch(/<textarea|<input\b/i);
       expect(code, file).not.toMatch(/clipboard|navigator\.clipboard|ClipboardAddon|registerOscHandler|OSC\s*52/i);
       expect(code, file).not.toMatch(/\b(claude|codex|gemini|aider|copilot|opencode)\b/i);
       expect(code, file).not.toMatch(/onTitleChange|onBell|setTitle/);
@@ -455,14 +481,18 @@ describe("Studio page documents boundary (guard, Story v2/005, plan §2.3, E-1, 
     for (const { file, code } of documents()) {
       expect(code, file).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|dangerouslySetInnerHTML|\beval\s*\(|new\s+Function/);
       expect(code, file).not.toMatch(/<img\b|<iframe\b|<script\b|<object\b|<embed\b|<video\b|<link\b|<meta\b|<form\b|<style\b|<svg\b/);
-      expect(code, file).not.toMatch(/\bid=\{|\bname=\{(?!"doc-mode")/);
+      // Story v2/011 (FR-033): the view-mode group's name ends in a React identifier, one per window; it is never made from a document.
+      expect(code, file).not.toMatch(/\bid=\{|\bname=\{(?!`doc-mode-\$\{modeGroup\}`\})/);
+      if (/\bmodeGroup\b/.test(code)) expect(code, file).toContain("const modeGroup = useId();");
     }
   });
 
   it("touches no browser storage, cookie or network of its own, and sends document messages only from the controller (through the connection's own send)", () => {
     for (const { file, code, name } of documents()) {
       expect(code, file).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|\bfetch\s*\(|XMLHttpRequest|WebSocket|navigator\.sendBeacon/);
-      if (name !== "controller.ts") expect(code, file).not.toMatch(/\.send\(|\.sendBinary\(/);
+      // Story v2/011 (FR-033): every window's messages leave through one gate. The gate and the holder that owns it pass on exactly what a controller made: they make no message of their own.
+      if (name === "gate.ts" || name === "windows.ts") expect(code, file).not.toMatch(/\bencode[A-Z]\w*\(|JSON\.stringify|type: "doc-|doc-open|doc-save/);
+      else if (name !== "controller.ts") expect(code, file).not.toMatch(/\.send\(|\.sendBinary\(/);
     }
   });
 
@@ -599,7 +629,13 @@ describe("Studio page city boundary (guard, Story v2/008, BR-3, FR-017, NFR-1, N
   const NAMES_THE_CITY = /show-runners|\[\s*["']knowledge["']\s*,\s*["']fundamental["']\s*\]|knowledge\/fundamental/;
   /** What the city modules may import: React, the page's observed model and tree vocabulary, each other and the foundation's one entry. */
   const cityImportViolations = (code: string): string[] =>
-    importsOf(code).filter((module) => !(module === "react" || module === "./observation" || module === "../shared/targets.js" || module === "../shared/command-contract.js" || module === "./city.js" || module === "./CityWorld.js" || module === "./ongoing" || module === "./facts" || module === "./world/index.js"));
+    importsOf(code).filter((module) => !(module === "react" || module === "./observation" || module === "../shared/targets.js" || module === "../shared/command-contract.js" || module === "./city.js" || module === "./CityWorld.js" || module === "./ongoing" || module === "./facts" || module === "./world/index.js" || SHORTCUT_MODULES.has(module) || TREE_MODULES.has(module) || SEARCH_MODULES.has(module)));
+  /** Story v2/011: the shortcuts' pure words, the one-flip jump and the button over a shortcut, and the lifecycle questions they ask. Held to the same rule themselves. */
+  const SHORTCUT_MODULES: ReadonlySet<string> = new Set(["./quickJump.js", "./ShortcutButton.js", "./shortcuts.js", "./versions.js"]);
+  /** Story v2/011: the fruit tree's words and the type of the state they say. The words are held to the same rule: types of the shared shape only. */
+  const TREE_MODULES: ReadonlySet<string> = new Set(["./workingTree/words.js", "../shared/workingTree.js"]);
+  /** Story v2/011: where a chosen search result leads, pure, and the shape of a result. */
+  const SEARCH_MODULES: ReadonlySet<string> = new Set(["./search/target.js", "../shared/search.js"]);
   /** Ongoing's reserved names and its directory (Story v2/009, FR-007, BR-5): as the page writes them. */
   const NAMES_ONGOING = /knowledge\/ongoing|\[\s*["']knowledge["']\s*,\s*["']ongoing["']\s*\]|ISSUES\.md|RELEASE-BLOCKERS\.md|000-migration|02b-sandbox-notes/;
   /** The concepts of the abandoned design, and the objects that are actions: never in the page or the foundation (Story v2/009, BR-5, BR-12). */
@@ -609,6 +645,26 @@ describe("Studio page city boundary (guard, Story v2/008, BR-3, FR-017, NFR-1, N
 
   it("finds the city's three modules", () => {
     expect(city().map(({ name }) => name).sort()).toEqual(["CityWorld.tsx", "city.ts", "ongoing.ts"]);
+  });
+
+  it("holds the shortcuts' modules to the city's own import rule (Story v2/011)", () => {
+    const shortcuts = page().filter(({ name }) => ["quickJump.ts", "ShortcutButton.tsx", "shortcuts.ts", "versions.ts"].includes(name));
+    expect(shortcuts).toHaveLength(4);
+    for (const { file, code } of shortcuts) expect(cityImportViolations(code), file).toEqual([]);
+  });
+
+  it("lets where a search result leads import only types, the jump's and the words (Story v2/011)", () => {
+    const target = page().filter(({ file }) => file.endsWith(path.join("search", "target.ts")));
+    expect(target).toHaveLength(1);
+    expect(importsOf(target[0]!.code)).toEqual(["../../shared/search.js", "../quickJump.js", "../world/index.js", "./words.js"]);
+    for (const line of target[0]!.code.split("\n").filter((l) => l.startsWith("import ") && !l.includes("./words.js"))) expect(line).toMatch(/^import type /);
+  });
+
+  it("lets the fruit tree's words import the shared shape's types and nothing else (Story v2/011)", () => {
+    const words = page().filter(({ file }) => file.endsWith(path.join("workingTree", "words.ts")));
+    expect(words).toHaveLength(1);
+    expect(importsOf(words[0]!.code)).toEqual(["../../shared/workingTree.js"]);
+    expect(words[0]!.code).toMatch(/^import type /m);
   });
 
   it("names Ongoing's directory and reserved names in exactly one page source, and in no file of the foundation (Story v2/009, FR-007, AC-007)", () => {
@@ -715,5 +771,51 @@ describe("Studio command dispatch boundary (guard, Story v2/010)", () => {
   it("reads no Skill, parses no command text from output and writes nothing: availability is the file's presence (FR-002, FR-028)", () => {
     expect(commands().code).not.toMatch(/\b(readFile|readFileSync|open|readdir|createReadStream)\s*\(|\bonOutput\b|\bsnapshot\s*\(/);
     expect(commands().code).toMatch(/lstat\(file\)/);
+  });
+});
+
+// Story v2/011 (VC-24; FR-029, BR-4, AC-033, AC-034): where Git runs, what it may be asked, and that nothing else runs it.
+describe("Studio working tree boundary (guard, Story v2/011)", () => {
+  const all = (): Source[] => [...sourcesIn(path.join("src", "server")), ...sourcesIn(path.join("src", "shared")), ...sourcesIn(path.join("src", "page"))];
+  const runner = (): Source => all().find(({ file }) => file.endsWith(GIT_RUNNER))!;
+  const SEVEN = ["rev-parse", "config", "status", "check-attr", "diff", "restore", "clean"];
+  const FORBIDDEN = /["'`](commit|push|pull|fetch|checkout|switch|branch|merge|rebase|reset|stash|tag|remote|gc|add|rm|submodule|--staged|-d|-x|-X|--global|--system|--add|--unset|--replace-all)["'`]/;
+
+  it("runs it in one module, through one `execFile` without a shell", () => {
+    const code = runner().code;
+    expect([...code.matchAll(/\bexecFile\(/g)]).toHaveLength(1);
+    expect(code).not.toMatch(/\b(spawn|spawnSync|exec|execSync|execFileSync|fork)\s*\(/);
+    expect(code).toMatch(/shell: false/);
+    expect(code).not.toMatch(/shell:\s*true/);
+    for (const { file, code: other } of all()) if (!file.endsWith(GIT_RUNNER) && file.includes(`${path.sep}workingTree${path.sep}`)) expect(importsOf(other).filter((module) => /child_process|cluster|worker_threads/.test(module)), file).toEqual([]);
+  });
+
+  it("declares seven commands and no other: reads, one confirmed restore and one confirmed removal of untracked files", () => {
+    const declared = /export const COMMANDS = \{([\s\S]*?)\} as const;/.exec(runner().code)![1]!;
+    const firsts = [...declared.matchAll(/=> \["([a-z-]+)"/g)].map((match) => match[1]);
+    expect(firsts).toEqual(SEVEN);
+    expect(declared).not.toMatch(FORBIDDEN);
+    expect(declared).toContain('["config", "-z", "--name-only", "--get-regexp", CONFIGURED_NAMES]');
+    expect(declared).toContain('["restore", "--source=HEAD", "--worktree", "--", ...files]');
+    expect(declared).toContain('["clean", "-f", "-q", "--", ...files]');
+    for (const sample of ['["commit", "-m"]', '["restore", "--staged"]', '["clean", "-d"]', '["config", "--global"]']) expect(FORBIDDEN.test(sample), sample).toBe(true);
+  });
+
+  it("has Knowledge Search read contents only through Core's contained reader: it imports no filesystem, process or network module and writes nothing", () => {
+    const search = all().find(({ file }) => file.endsWith(path.join("server", "search.ts")))!;
+    expect(importsOf(search.code).filter((module) => /^node:/.test(module))).toEqual([]);
+    expect(search.code).toContain("core.readExact(entry.path, { maxBytes: DOCUMENT_BYTES_MAX })");
+    expect(search.code).not.toMatch(/replaceIfUnchanged|createIfAbsent|abandonPendingTemporaries/);
+  });
+
+  it("lets no other module name Git as a program or one of its arguments, and imports of the filesystem read only", () => {
+    for (const { file, code } of all()) {
+      if (file.endsWith(GIT_RUNNER) || file.endsWith(path.join("documents", "protected.ts"))) continue;
+      expect(code, file).not.toMatch(/["'`]git["'`]|\brev-parse\b|check-attr|--porcelain/);
+    }
+    for (const { file, code } of all().filter(({ file: f }) => f.includes(`${path.sep}workingTree${path.sep}`))) {
+      const fromFs = [...code.matchAll(/import \{([^}]*)\} from "node:fs(?:\/promises)?"/g)].flatMap((match) => match[1]!.split(",").map((name) => name.trim()));
+      expect(fromFs.filter((name) => !["accessSync", "constants", "existsSync", "realpathSync", "statSync"].includes(name)), file).toEqual([]);
+    }
   });
 });

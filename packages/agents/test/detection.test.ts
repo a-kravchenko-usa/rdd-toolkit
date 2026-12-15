@@ -1,6 +1,7 @@
 import { chmodSync, mkdirSync, readFileSync, symlinkSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import process from "node:process";
+import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_GRACE_MS, DEFAULT_TIME_LIMIT_MS, VERSION_TEXT_LIMIT, detectAgent, detectAgents, findAgentAdapter, versionText } from "../src/index.js";
 import { findExecutable } from "../src/process.js";
 import { alive, shellScript, tempDir, versionMock } from "./mocks.js";
@@ -249,6 +250,40 @@ describe("detecting one agent (FR-004 to FR-006, AC-002)", () => {
     expect((await detectAgent(claude, { searchPath: bin, ...fast, signal: controller.signal })).state).toBe("interrupted");
     expect(readFileSync(started, "utf8")).toBe(before);
   });
+
+  for (const [how, interrupted] of [["interrupted", true], ["out of time", false]] as const) {
+    it(`leaves nothing when the forced end misses a process being started (${how})`, async () => {
+      const bin = tempDir();
+      const pidFile = path.join(tempDir(), "pid");
+      // The shell starts a process that keeps the query's output open, then waits for it
+      shellScript(bin, "claude", `trap '' TERM; sleep 30 & echo $! > '${pidFile}'; wait`);
+      const written = () => existsSync(pidFile) && readFileSync(pidFile, "utf8").endsWith("\n");
+      // The first forced end of the group reaches the shell only, as when the other process joins the group at that instant
+      const real = process.kill.bind(process);
+      let missed = false;
+      const spy = vi.spyOn(process, "kill").mockImplementation((pid, signal) => {
+        if (missed || signal !== "SIGKILL" || pid >= 0) return real(pid, signal);
+        missed = true;
+        return real(-pid, signal);
+      });
+      try {
+        const controller = new AbortController();
+        const running = detectAgent(claude, { searchPath: bin, timeLimitMs: interrupted ? 20_000 : 2000, graceMs: 200, signal: controller.signal });
+        for (let i = 0; i < 500 && !written(); i++) await new Promise((r) => setTimeout(r, 10));
+        expect(written()).toBe(true);
+        const begun = Date.now();
+        if (interrupted) controller.abort();
+        expect((await running).state).toBe(interrupted ? "interrupted" : "not-usable");
+        expect(Date.now() - begun).toBeLessThan(5000);
+        expect(missed).toBe(true);
+        const left = Number(readFileSync(pidFile, "utf8"));
+        for (let i = 0; i < 80 && alive(left); i++) await new Promise((r) => setTimeout(r, 25));
+        expect(alive(left)).toBe(false);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+  }
 
   it("has the documented default limits", () => {
     expect([DEFAULT_TIME_LIMIT_MS, DEFAULT_GRACE_MS]).toEqual([5000, 1000]);

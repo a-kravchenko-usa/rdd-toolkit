@@ -62,7 +62,7 @@ export default function StoryActionsExploration() {
   return (
     <div style={{ position: "fixed", inset: 0, overflow: "hidden", fontFamily: "system-ui, sans-serif", color: doc.bodyText, colorScheme: theme }}>
       <svg width="100%" height="100%" style={{ display: "block" }}>
-        <Scene skin={defaultSkin} ctx={ctx} interactive rocketUnit={approved.rocketUnit} objectOf={objectOf} roleOf={roleOf}
+        <Scene skin={defaultSkin} ctx={ctx} interactive objectOf={objectOf} roleOf={roleOf}
           onHover={(b) => setHovered(b.id)} onOpen={(b) => setSaid(`${b.name} would open (mock).`)} />
       </svg>
 

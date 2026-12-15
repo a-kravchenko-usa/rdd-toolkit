@@ -6,6 +6,11 @@ import { HEARTBEAT_MS, createChannel } from "./channel.js";
 import { claimProject } from "./claim.js";
 import { CommandService } from "./commands.js";
 import { createDocuments } from "./documents/index.js";
+import { KnowledgeSearch } from "./search.js";
+import { Git } from "./workingTree/git.js";
+import { WorkingTree } from "./workingTree/service.js";
+import { readVersionStatus } from "./records.js";
+import { versionOfPath } from "../shared/targets.js";
 import { createSystemOpener } from "./opener.js";
 import { ActivityRegistry, createObservation, prepareObservation } from "./observation/index.js";
 import { RecordsDelivery } from "./records.js";
@@ -22,8 +27,19 @@ import type { OpenResult, StudioPausePoint, StudioRequest, StudioResult, StudioS
 export const SHUTDOWN_LIMIT_MS = 5_000;
 /** The same bound once the instance owns terminals: Story 002's 5 seconds plus the terminals' own budget, which overlap (Story v2/004, PD-11). */
 export const SHUTDOWN_LIMIT_WITH_TERMINALS_MS = 7_000;
+/** How long a Git that Working Tree Review has running is given to finish before the shutdown ends it (inside the shutdown bound). */
+const TREE_GRACE_MS = 1_000;
 /** How long a connection may keep an ending instance waiting before it is closed forcibly. */
 export const GRACE_MS = 2_000;
+
+/**
+ * The read-only archive's one question (Story v2/011, FR-019, PD-6): does this document stand beneath a version recorded `Released` now? Asked at each open and write of a document and
+ * read from the records on disk. A path that is not beneath a version reads nothing; a status that cannot be read is not `Released`, so current work is never blocked.
+ */
+export async function releasedDocument(root: string, path: string): Promise<boolean> {
+  const version = versionOfPath(path);
+  return version !== undefined && version !== path && (await readVersionStatus(root, version)) === "Released";
+}
 
 /** The signal that aborted the run; an abort without a name is taken as SIGINT. */
 export function signalName(signal: AbortSignal): StudioSignal {
@@ -142,6 +158,8 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
     root: request.root,
     hooks: request.hooks?.documents,
     onFault: () => fail(Object.assign(new Error("document access failed"), { code: "DOCUMENT_ACCESS_FAULT" })),
+    // Story v2/011 (FR-019): a document beneath a version recorded Released is read-only. The status is read from the records on disk, at each open and write.
+    released: (path) => releasedDocument(request.root, path),
   });
   await documents.settings.load();
   state.theme = () => documents.settings.theme;
@@ -207,7 +225,12 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
     resources.own("commands", () => service.dispose());
     service.start();
   }
-  state.channel.setTerminals((transport) => new TerminalConnection({ registry: terminals, capability: state.capability, limits: terminals.limits, transport, now, documents, commands }));
+  // Working Tree Review (Story v2/011): Git is found and run only when a page asks; nothing of it happens at Studio's start
+  const tree = new WorkingTree({ root: request.root, git: new Git(request.root, request.hooks?.git ?? {}), reader: () => documents.reader() });
+  resources.own("working-tree", () => tree.dispose(TREE_GRACE_MS));
+  // Knowledge Search (Story v2/011): names from the observation, contents through Core's reader, only when a page asks
+  const search = new KnowledgeSearch({ observed: () => observation.observed(), reader: () => documents.reader() });
+  state.channel.setTerminals((transport) => new TerminalConnection({ registry: terminals, capability: state.capability, limits: terminals.limits, transport, now, documents, commands, tree, search }));
   request.hooks?.terminal?.control?.(terminals);
 
   // B4: ask the system to open the browser, never waiting for it, and say what happened.

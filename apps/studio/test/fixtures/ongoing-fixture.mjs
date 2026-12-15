@@ -2,17 +2,21 @@
 // Story v2/009, plan §7.3: builds a DISPOSABLE SYNTHETIC project for the Product Owner's by-hand scenarios SC-001 to SC-006 (the Ongoing city, its recorded states and the removal of the
 // Knowledge window). Test-only: it is not shipped and no automated test runs it. Usage:
 //
-//   node apps/studio/test/fixtures/ongoing-fixture.mjs <new-or-empty-directory> [--no-contract] [--commands]
+//   node apps/studio/test/fixtures/ongoing-fixture.mjs <new-or-empty-directory> [--no-contract] [--commands] [--release=world|one|several|unknown] [--search]
 //
 // `--commands` writes, in place of Story v2/009's knowledge, the small project of Story v2/010's by-hand scenarios SC-001 to SC-006 (the board's Stories, a released version and one whose
 // status cannot be read).
+//
+// `--release=<shape>` writes the versions of Story v2/011's by-hand scenarios: `world` (SC-001: released versions whose latest has the middle number, and one in development),
+// `one` (SC-002: one version in development with an unclosed Story, an open Release Blocker and an unreadable Issue row), `several` (SC-003: one released, two in development) and
+// `unknown` (SC-005 a: a version with no status and a released one with no date). The integration is given in every shape.
 //
 // It initializes the directory with the built CLI (`rdd init`, so run `npm run build` first) and then writes the synthetic knowledge below. It REFUSES a directory that is not empty, so it can
 // never touch a real project. Unless `--no-contract` is given it ALSO sets this disposable project's manifest to the UNFROZEN methodology 2.2.0, for development only (Story v2/009, FR-029,
 // plan 2.4.5): Studio then reads the project's records under the 2.2.0 record contract and says so. Never do this in a real project: when 2.2.0 is frozen with other bytes its `rdd update`
 // would answer "already up to date" (plan 2.4.2). With `--no-contract` the project keeps the bundled methodology and Studio shows the structure with no recorded state (SC-006 a).
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, symlinkSync } from "node:fs";
 import console from "node:console";
 import os from "node:os";
 import path from "node:path";
@@ -23,6 +27,11 @@ import { installFixtureAgent } from "./agent/install.mjs";
 const args = process.argv.slice(2);
 const noContract = args.includes("--no-contract");
 const commands = args.includes("--commands");
+const release = args.find((arg) => arg.startsWith("--release="))?.slice("--release=".length);
+if (release !== undefined && !["world", "one", "several", "unknown"].includes(release)) {
+  console.error(`unknown release shape: ${release}`);
+  process.exit(2);
+}
 const target = args.find((arg) => !arg.startsWith("--"));
 if (target === undefined) {
   console.error("usage: node apps/studio/test/fixtures/ongoing-fixture.mjs <new-or-empty-directory> [--no-contract] [--commands]");
@@ -78,7 +87,45 @@ const story = (version, name, states, taskList) => {
   ongoing(`${base}/04-reconcile.md`, doc("Reconciliation"));
 };
 
-if (commands) {
+const OPEN = ["Completed", "Completed", "Skipped", "Completed", "In Progress", "Not Started"];
+const version = (name, status, released) => ongoing(`${name}/${name}.md`, versionHub(status, released));
+
+if (release === "world") {
+  // Story v2/011, SC-001: the latest release is v9, which has neither the highest number nor the lowest.
+  version("v1", "Released", "2026-11-02");
+  story("v1", "001-first", DONE, tasks([true, true]));
+  version("v9", "Released", "2026-12-01");
+  story("v9", "001-ninth", DONE, tasks([true]));
+  version("v10", "Released", "2026-11-20");
+  story("v10", "001-tenth", DONE, tasks([true]));
+  version("v11", "In Development", "—");
+  story("v11", "001-a", OPEN, tasks([true, false]));
+  // the redrawn objects (SC-001, step 2): every document and folder that has a drawing of its own
+  ongoing("v11/stories/001-a/02b-sandbox-notes.md", doc("Sandbox notes"));
+  ongoing("v11/ISSUES.md", registry("Q", [[1, "Open"], [2, "Open"], [3, "Open"], [4, "Resolved"]]));
+  ongoing("v11/RELEASE-BLOCKERS.md", registry("RB", [[1, "Open"], [2, "Open"], [3, "Resolved"]]));
+  story("v11", "002-a-very-long-story-name-that-keeps-going-past-the-fifty-limit", OPEN, tasks([true]));
+  story("v11", "003-fourteen-slices", ["Completed", "Completed", "Skipped", "Completed", "In Progress", "Not Started"], tasks(Array.from({ length: 14 }, (_, i) => i < 9)));
+  ongoing("v11/fixes/P-007-breadcrumb-overflow/01-problem.md", doc("Problem"));
+} else if (release === "one") {
+  version("v2", "In Development", "—");
+  story("v2", "001-finished", DONE, tasks([true, true]));
+  story("v2", "002-under-way", OPEN, tasks([true, false]));
+  ongoing("v2/RELEASE-BLOCKERS.md", registry("RB", [[1, "Open"], [2, "Resolved"]]));
+  ongoing("v2/ISSUES.md", registry("Q", [[1, "Open"], [2, "Open"], [3, "Nobody knows"]]));
+} else if (release === "several") {
+  version("v3", "Released", "2026-12-20");
+  story("v3", "001-third", DONE, tasks([true]));
+  for (const name of ["v4", "v5"]) {
+    version(name, "In Development", "—");
+    story(name, "001-x", OPEN, tasks([true, false]));
+  }
+} else if (release === "unknown") {
+  ongoing("v7/v7.md", versionHub("In Development", "—").replace("- **Status:** In Development\n", ""));
+  story("v7", "001-unrecorded", OPEN);
+  version("v8", "Released", "—");
+  story("v8", "001-eighth", DONE, tasks([true]));
+} else if (commands) {
   // Story v2/010: the Stories its by-hand scenarios name.
   const NOT_STARTED = ["Completed", "Not Started", "Not Started", "Not Started", "Not Started", "Not Started"];
   ongoing("v1/v1.md", versionHub("Released", "2026-11-30"));
@@ -139,7 +186,23 @@ if (commands) {
 write("knowledge/fundamental/README.md", doc("Fundamental"));
 for (let i = 0; i < 4; i++) write(`knowledge/fundamental/product/p${i}.md`, doc(`Product ${i}`));
 write("knowledge/fundamental/technical/t0.md", doc("Technical"));
+write("knowledge/fundamental/technical/studio/s0.md", doc("Studio"));
 write("knowledge/fundamental/show-runners/README.md", doc("Show-Runners"));
+
+// `--search` adds what Story v2/011's SC-008 searches for: a document outside both cities, a Story folder and a document with "export" in their names, the word inside a plan, equal names
+// in different folders, and what must never be found: a protected name, a link that leaves the project and a document over 1 MiB.
+if (args.includes("--search")) {
+  write("knowledge/GLOSSARY.md", "# Glossary\n\nTerms used across the project.\n");
+  write("knowledge/fundamental/product/export.md", "# Export\n\nWhat leaves the product.\n");
+  write("knowledge/fundamental/technical/export-reports/notes.md", "# Notes\n\nA second folder of the same name.\n");
+  write("knowledge/ongoing/v2/stories/010-export-reports/010-export-reports.md", "# Export reports\n");
+  write("knowledge/ongoing/v2/stories/010-export-reports/02-plan.md", "# Plan\n\nThe nightly job will export the ledger.\nAn export may be repeated.\n");
+  write("knowledge/.env", "NOTE=export\n");
+  write("knowledge/fundamental/huge.md", `export\n${"x".repeat(1024 * 1024)}`);
+  const beyond = mkdtempSync(path.join(os.tmpdir(), "rdd-search-outside-"));
+  writeFileSync(path.join(beyond, "outside.md"), "export, from outside the project\n");
+  symlinkSync(path.join(beyond, "outside.md"), path.join(root, "knowledge", "fundamental", "outside.md"));
+}
 
 const cliPath = cli;
 console.log(`\nSynthetic project written to ${root}${noContract ? " (bundled methodology, no record contract)" : " (declares the unfrozen 2.2.0)"}.`);

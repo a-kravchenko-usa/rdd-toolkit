@@ -51,11 +51,17 @@ export interface VersionQueryOptions {
   signal?: AbortSignal;
 }
 
-function killGroup(pid: number, signal: NodeJS.Signals): void {
+/** How often a forced end is sent again while the query has not closed. */
+const SWEEP_MS = 25;
+
+/** Signals the query's process group; `false` when there was nothing to signal. */
+function killGroup(pid: number, signal: NodeJS.Signals): boolean {
   try {
     process.kill(-pid, signal);
+    return true;
   } catch {
     // The group is already gone.
+    return false;
   }
 }
 
@@ -66,6 +72,8 @@ function killGroup(pid: number, signal: NodeJS.Signals): void {
  * full pipe). The query is its own process group, so a terminal interrupt never reaches it and
  * the Toolkit ends it deterministically: a graceful request at the time limit, a forced end
  * after the grace period, and a forced end at once on an interruption or when this process exits.
+ * One forced end can miss a process the query is forking at that instant, which would stay and
+ * hold the output open, so it is sent again until the query has closed, and once more then.
  * It resolves only after the query has ended.
  */
 export function runVersionQuery(executable: string, options: VersionQueryOptions): Promise<VersionQueryResult> {
@@ -83,21 +91,30 @@ export function runVersionQuery(executable: string, options: VersionQueryOptions
     let kept = 0;
     let verdict: "timeout" | "aborted" | undefined;
     let settled = false;
-    const timers: { limit?: NodeJS.Timeout; force?: NodeJS.Timeout } = {};
+    const timers: { limit?: NodeJS.Timeout; force?: NodeJS.Timeout; sweep?: NodeJS.Timeout } = {};
 
     const onProcessExit = (): void => {
       if (pid !== undefined) killGroup(pid, "SIGKILL");
     };
+    const forceEnd = (group: number): void => {
+      killGroup(group, "SIGKILL");
+      timers.sweep ??= setInterval(() => {
+        if (!killGroup(group, "SIGKILL")) clearInterval(timers.sweep);
+      }, SWEEP_MS);
+    };
     const onAbort = (): void => {
       if (settled || verdict !== undefined) return;
       verdict = "aborted";
-      if (pid !== undefined) killGroup(pid, "SIGKILL");
+      if (pid !== undefined) forceEnd(pid);
     };
     const finish = (result: VersionQueryResult): void => {
       if (settled) return;
       settled = true;
       clearTimeout(timers.limit);
       clearTimeout(timers.force);
+      clearInterval(timers.sweep);
+      // A process of an ended query that no longer holds its output is ended too
+      if (verdict !== undefined && pid !== undefined) killGroup(pid, "SIGKILL");
       process.off("exit", onProcessExit);
       options.signal?.removeEventListener("abort", onAbort);
       resolve(result);
@@ -123,7 +140,7 @@ export function runVersionQuery(executable: string, options: VersionQueryOptions
       if (settled || verdict !== undefined) return;
       verdict = "timeout";
       killGroup(pid, "SIGTERM");
-      timers.force = setTimeout(() => killGroup(pid, "SIGKILL"), options.graceMs);
+      timers.force = setTimeout(() => forceEnd(pid), options.graceMs);
     }, options.timeLimitMs);
   });
 }

@@ -55,3 +55,7 @@
 /* The sentence about what was started, said once, politely. */
 .paper-sentence { position: fixed; top: 0.625rem; left: 50%; transform: translateX(-50%); z-index: 5050; pointer-events: none; max-width: min(34rem, calc(100vw - 2rem)); margin: 0; font-size: 0.8125rem; line-height: 1.35; }
 .paper-sentence p { margin: 0; padding: 0.4rem 0.9rem; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-bg); color: var(--chip-text); box-shadow: var(--chip-shadow); font-family: var(--chip-font); }
+/* Story v2/011: what a release letter says before its text. */
+.paper-notice { margin-top: 10px; padding: 8px 12px; border-left: 2px solid var(--paper-warning); font-size: 12.5px; line-height: 1.45; color: var(--paper-text); }
+.paper-notice p { margin: 0; }
+.paper-notice p + p { margin-top: 4px; }

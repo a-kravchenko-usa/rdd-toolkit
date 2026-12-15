@@ -272,7 +272,18 @@ function documentHooks() {
       return undefined;
     };
   }
-  return { core, ...(spec.tuning === undefined ? {} : { tuning: spec.tuning }) };
+  // `archiveHold: { point, dir }` (Story v2/011): while `<dir>/arm-<point>` exists, a save waits at the archive's `point` until `<dir>/release-<point>` exists.
+  let archive;
+  if (spec.archiveHold !== undefined) {
+    const { point, dir } = spec.archiveHold;
+    archive = async (reached) => {
+      if (reached !== point || !existsSync(`${dir}/arm-${point}`)) return;
+      writeFileSync(`${dir}/held-${point}`, "held");
+      const end = Date.now() + 60_000;
+      while (!existsSync(`${dir}/release-${point}`) && Date.now() < end) await new Promise((resolve) => setTimeout(resolve, 5));
+    };
+  }
+  return { core, ...(archive === undefined ? {} : { archive }), ...(spec.tuning === undefined ? {} : { tuning: spec.tuning }) };
 }
 
 function studioHooks() {

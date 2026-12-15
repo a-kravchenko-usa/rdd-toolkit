@@ -171,7 +171,7 @@ describe("the symbols draw", () => {
       ["fixes", placed({ id: "@ongoing/v2/fixes", name: "fixes" }), null],
       ["fix-workspace", placed({ id: "@ongoing/v2/fixes/P-007-x", name: "P-007-x" }), null],
       ["show-runners", placed({ id: "show-runners", name: "show-runners" }), null],
-      ["story-hub", asFile({ id: `${S}/006-agent-sessions.md`, name: "006-agent-sessions.md" }), "006-agent-sessions.md"],
+      ["story-hub", asFile({ id: `${S}/006-agent-sessions.md`, name: "006-agent-sessions.md" }), "sessions"],
       ["spec-doc", asFile({ id: `${S}/01-spec.md`, name: "01-spec.md" }), "01-spec.md"],
       ["plan-doc", asFile({ id: `${S}/02-plan.md`, name: "02-plan.md" }), "02-plan.md"],
       ["sandbox-notes", asFile({ id: `${S}/02b-sandbox-notes.md`, name: "02b-sandbox-notes.md" }), "02b-sandbox-notes.md"],
@@ -189,7 +189,7 @@ describe("the symbols draw", () => {
     for (const [kind, b, text] of cases) {
       for (const theme of ["light", "dark"] as const) {
         for (const selected of [null, b.id]) {
-          const out = html(renderSymbol({ kind, reserved: true }, b, ctx(selected, theme), pastel, 0.85));
+          const out = html(renderSymbol({ kind, reserved: true }, b, ctx(selected, theme), pastel));
           expect(out.length, `${kind} ${theme}`).toBeGreaterThan(100);
           if (text !== null) expect(out).toContain(text);
         }
@@ -209,7 +209,7 @@ describe("the symbols draw", () => {
     ];
     const outs = new Set<string>();
     for (const [kind, b, marker] of folders) {
-      const out = html(renderSymbol({ kind, reserved: true }, b, ctx(), pastel, 0.85));
+      const out = html(renderSymbol({ kind, reserved: true }, b, ctx(), pastel));
       const inner = generic(b).slice("<svg>".length, -"</svg>".length);
       expect(out, kind).toContain(marker);
       expect(out.includes(inner), `${kind} does not contain the generic building`).toBe(false);
@@ -218,19 +218,18 @@ describe("the symbols draw", () => {
     expect(outs.size).toBe(folders.length); // every one a different object
   });
 
-  it("makes a version's hub a rocket in development and a satellite once released", () => {
-    const rocket = html(renderSymbol({ kind: "version-hub", reserved: true }, asFile({ id: "@ongoing/v2/v2.md", name: "v2.md" }), ctx(), pastel, 0.85));
-    const satellite = html(renderSymbol({ kind: "version-hub", reserved: true }, asFile({ id: "@ongoing/v1/v1.md", name: "v1.md" }), ctx(), pastel, 0.85));
-    expect(satellite).toContain('data-satellite="1"');
-    expect(rocket).not.toContain('data-satellite="1"');
-    expect(rocket).not.toBe(satellite);
-    // the rocket concept is unchanged: it is still the shared rocket on its command hall, whose band carries the version
-    expect(rocket).toContain(">v2<");
-    // a satellite has two solar wings: two panels either side of the body (four gridded panel boxes)
-    expect((satellite.match(/<rect[^>]*fill="#5d86d0"/g) ?? []).length).toBeGreaterThanOrEqual(4);
+  it("stamps a version's hub permit in development or released", () => {
+    const developing = html(renderSymbol({ kind: "version-hub", reserved: true }, asFile({ id: "@ongoing/v2/v2.md", name: "v2.md" }), ctx(), pastel));
+    const released = html(renderSymbol({ kind: "version-hub", reserved: true }, asFile({ id: "@ongoing/v1/v1.md", name: "v1.md" }), ctx(), pastel));
+    expect(developing).toContain('data-permit="in-development"');
+    expect(developing).toContain("IN DEVELOPMENT");
+    expect(developing).toContain(">v2<");
+    expect(released).toContain('data-permit="released"');
+    expect(released).toContain("RELEASED");
+    expect(released).not.toContain("IN DEVELOPMENT");
   });
 
-  it("draws the Story's documents as their own objects, with the filename on a plaque", () => {
+  it("draws the Story's documents as their own objects, each naming itself", () => {
     const S = "@ongoing/v2/stories/006-agent-sessions";
     const docs: Array<[SymbolKind, string, string]> = [
       ["story-hub", "006-agent-sessions.md", 'data-console="1"'],
@@ -245,9 +244,10 @@ describe("the symbols draw", () => {
     ];
     for (const [kind, name, marker] of docs) {
       const b = asFile({ id: kind === "issues" || kind === "blockers" ? `@ongoing/v2/${name}` : `${S}/${name}`, name });
-      const out = html(renderSymbol({ kind, reserved: true }, b, ctx(), pastel, 0.85));
+      const out = html(renderSymbol({ kind, reserved: true }, b, ctx(), pastel));
       expect(out, kind).toContain(marker);
-      expect(out, kind).toContain(name.length > 22 ? name.slice(0, 12) : name);
+      // the inspection card shows the Story's number and name; every other document shows its file name
+      expect(out, kind).toContain(kind === "story-hub" ? 'data-story-name="agent sessions"' : name.length > 22 ? name.slice(0, 12) : name);
       expect(out.includes(generic(b).slice("<svg>".length, -"</svg>".length)), kind).toBe(false);
       expect(out, kind).toContain('fill="transparent"'); // a hit area, so the Markdown opens from anywhere on it
     }
@@ -257,23 +257,23 @@ describe("the symbols draw", () => {
     const folder = placed({ id: "@ongoing/v2/scratch", name: "scratch" });
     const file = asFile({ id: "@ongoing/v2/scratch/idea.md", name: "idea.md" });
     for (const kind of ["folder", "markdown", "some-new-kind"] as const) {
-      expect(html(renderSymbol({ kind: kind as SymbolKind, reserved: false }, folder, ctx(), pastel, 0.85))).toBe(generic(folder));
-      expect(html(renderSymbol({ kind: kind as SymbolKind, reserved: false }, file, ctx(), pastel, 0.85))).toBe(generic(file));
+      expect(html(renderSymbol({ kind: kind as SymbolKind, reserved: false }, folder, ctx(), pastel))).toBe(generic(folder));
+      expect(html(renderSymbol({ kind: kind as SymbolKind, reserved: false }, file, ctx(), pastel))).toBe(generic(file));
     }
   });
 
   it("falls back to the generic symbol when a specialised one fails to draw", () => {
     const broken = placed({ id: "@ongoing/v2", name: "v2", base: undefined as never });
     const stub: WorldSkin = { ...pastel, building: () => createElement("g", { "data-generic": "building" }), billboard: () => createElement("g", { "data-generic": "billboard" }) };
-    expect(html(renderSymbol({ kind: "version", reserved: true }, broken, ctx(), stub, 0.85))).toContain('data-generic="building"');
+    expect(html(renderSymbol({ kind: "version", reserved: true }, broken, ctx(), stub))).toContain('data-generic="building"');
     const brokenFile = asFile({ id: "@ongoing/v2/ISSUES.md", name: "ISSUES.md", base: undefined as never });
-    expect(html(renderSymbol({ kind: "issues", reserved: true }, brokenFile, ctx(), stub, 0.85))).toContain('data-generic="billboard"');
+    expect(html(renderSymbol({ kind: "issues", reserved: true }, brokenFile, ctx(), stub))).toContain('data-generic="billboard"');
   });
 
   it("keeps Fundamental's entries and Ongoing's generic entries drawn by the skin alone", () => {
     for (const entry of everything().filter((e) => ["folder", "markdown"].includes(classifyWorldEntry(e).kind)).slice(0, 40)) {
       const b = entry.kind === "file" ? asFile({ id: entry.id, name: entry.name }) : placed({ id: entry.id, name: entry.name });
-      expect(html(renderSymbol(classifyWorldEntry(entry), b, ctx(), pastel, 0.85)), entry.id).toBe(generic(b));
+      expect(html(renderSymbol(classifyWorldEntry(entry), b, ctx(), pastel)), entry.id).toBe(generic(b));
     }
   });
 });

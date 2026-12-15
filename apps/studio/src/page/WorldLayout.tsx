@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CityWorld, OpenCountry } from "./CityWorld.js";
 import { CommandLayer } from "./commands/CommandLayer.js";
+import { keepFocusInside, firstControl } from "./focusWrap.js";
+import { DocumentLayer, type DocumentView } from "./DocumentLayer.js";
+import { KiteSearch, type SearchPart } from "./search/KiteSearch.js";
+import { ReviewWindow, type ReviewActions } from "./workingTree/ReviewWindow.js";
+import type { WorkingTreeController, WorkingTreeModel } from "./workingTree/controller.js";
 import { StoryBoard, boardLabel, guidanceFor } from "./commands/StoryBoard.js";
 import { initialFacts } from "./facts";
 import { unavailableWords, type ComposerRequest } from "./commands/composer.js";
@@ -10,11 +15,12 @@ import type { Facts } from "./facts";
 import type { Theme } from "./documents/theme.js";
 import type { ObservationView } from "./observation";
 import { ActivityNotes, ObservationStatusChip } from "./status.js";
+import { CloudPuff } from "./terminal/CloudPuff.js";
 import { TerminalCloud, headingOf, type BodyHooks } from "./terminal/TerminalCloud.js";
 import { RESTART_TEXT, unavailableText, type TerminalsModel } from "./terminal/terminals.js";
 import {
   Cloud, FloatingWindow, TitleBar, WorldBoundary, approved, clampRect, cloudStyleOf, cornerLayout, documentVars, pastelIsometric, terminalStyleOf, useWindowStack, daylightWindow, hourOf, seasonAt, skyAt,
-  type Placed, type Rect,
+  type BoardOrigin, type Box, type Rect,
 } from "./world/index.js";
 
 // The presentation of the Studio page (Story v2/007, plan §5.2): the visual foundation's world behind everything, and Studio's EXISTING capabilities in its windows. Since Story v2/009
@@ -60,21 +66,34 @@ export interface WorldLayoutProps {
   readonly connection: ReactNode;
   /** The observed view of the project: its status stands in words beside the connection, and the activity it reports, when it reports any, is shown (FR-024). */
   readonly observed?: ObservationView | undefined;
-  /** The document workspace, or `undefined` when no document is open. */
-  readonly document: ReactNode | undefined;
-  /** The open document's project-relative path (the title of its window). */
-  readonly documentPath: string | undefined;
-  /** The close control of the document window: saves first, and stays open (saying why) when it cannot. */
-  readonly onCloseDocument: () => void;
+  /** The document windows there are (Story v2/011, FR-033): the pinned one, when it holds something, and those unpinned from it. */
+  readonly documents: readonly DocumentView[];
+  /** The document window that last came forward. */
+  readonly documentFront?: { readonly key: number; readonly serial: number } | undefined;
+  /** A window's close control: saves first, and stays open (saying why) when it cannot. */
+  readonly onCloseDocument: (key: number) => void;
+  /** The pinned window's document is to be kept in a window of its own. */
+  readonly onUnpinDocument: (key: number) => void;
   readonly terminal: TerminalPart | undefined;
   /** The data the city is drawn from; left out, the world is the open country. */
   readonly city?: CityPart | undefined;
   /** The command dispatch; left out, nothing in the world opens a composer. */
   readonly commands?: CommandsPart | undefined;
+  /** Working Tree Review (Story v2/011); left out, no tree stands and no window opens. */
+  readonly workingTree?: WorkingTreePart | undefined;
+  /** Knowledge Search (Story v2/011); left out, no kite flies. */
+  readonly search?: SearchPart | undefined;
   /** The page's viewport; the page supplies it so a test can render at a size. */
   readonly viewport?: { readonly width: number; readonly height: number } | undefined;
 }
 
+/** What the page gives the world for Working Tree Review: the state the tree shows and the window it opens. */
+export interface WorkingTreePart {
+  readonly model: WorkingTreeModel;
+  readonly controller: ReviewActions & Pick<WorkingTreeController, "open" | "close" | "atRoot">;
+}
+
+const NOTHING_FORWARD = { key: 0, serial: 0 } as const;
 const DEFAULT_VIEWPORT = { width: 1280, height: 800 } as const;
 const NARROW = 900;
 const readViewport = (): { width: number; height: number } => ({ width: typeof globalThis.innerWidth === "number" ? globalThis.innerWidth : DEFAULT_VIEWPORT.width, height: typeof globalThis.innerHeight === "number" ? globalThis.innerHeight : DEFAULT_VIEWPORT.height });
@@ -100,8 +119,44 @@ export function WorldLayout(props: WorldLayoutProps) {
   const resolved: Theme = sky.daylight >= 0.5 ? "light" : "dark";
   const chrome = pastelIsometric.chrome[resolved];
   const document_ = chrome.document;
-  const stack = useWindowStack(["document", "terminal"]);
+  const stack = useWindowStack(["terminal", "review", "search"]);
+
+  // ---- Working Tree Review: the tree in the city, and the window over the world ----------------------------------------------------------
+  const working = props.workingTree;
+  const reviewing = working?.model.review !== undefined;
+  const controller = working?.controller;
+  const [reviewRect, setReviewRect] = useState<Rect | null>(null);
+  const reviewHome = useRef<() => void>(() => undefined);
+  const readState = working?.model.state;
+  const readAt = working?.model.at;
+  const treePart = useMemo(
+    () => (controller === undefined ? undefined : { state: readState, at: readAt, onOpen: (returnFocus: () => void) => { reviewHome.current = returnFocus; controller.open(); }, atRoot: (shown: boolean) => controller.atRoot(shown) }),
+    [controller, readState, readAt],
+  );
+  const { raise: raiseWindow } = stack;
+  const reviewKeys = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!reviewing) return;
+    raiseWindow("review");
+    firstControl(reviewKeys.current)?.focus({ preventScroll: true });
+  }, [reviewing, raiseWindow]);
+  // ---- Knowledge Search: what the sail chose, for the city to go to, and the words that come back ----------------------------------------
+  const finding = props.search;
+  const chosen = finding?.model.chosen;
+  const finder = finding?.controller;
+  const foundPart = useMemo(() => (finder === undefined ? undefined : { chosen, say: (words: string) => finder.say(words) }), [chosen, finder]);
+  const searching = finding?.model.open === true;
+  useEffect(() => {
+    if (searching) raiseWindow("search");
+  }, [searching, raiseWindow]);
+  const closeReview = (): void => {
+    controller?.close();
+    reviewHome.current();
+  };
   const narrow = view.width < NARROW;
+
+  // ---- what closed terminals leave behind -------------------------------------------------------------------------------------------------
+  const [puffs, setPuffs] = useState<readonly { key: string; box: Box; z: number }[]>([]);
 
   // ---- the composer: where it came from, and the control the focus goes back to ----------------------------------------------------------
   const commands = props.commands;
@@ -133,9 +188,9 @@ export function WorldLayout(props: WorldLayoutProps) {
     const guidance = (story: string) => guidanceFor(facts ?? initialFacts(), story, unavailable);
     return {
       label: (story: string): string => boardLabel(story, guidance(story)),
-      render: ({ slot, story, activation, returnFocus: back }: { slot: Placed; story: string; activation: number; returnFocus: () => void }): ReactNode => (
+      render: ({ from, story, activation, returnFocus: back }: { from: BoardOrigin; story: string; activation: number; returnFocus: () => void }): ReactNode => (
         <StoryBoard
-          slot={slot}
+          from={from}
           view={view}
           theme={resolved}
           sky={sky}
@@ -162,19 +217,7 @@ export function WorldLayout(props: WorldLayoutProps) {
   ), [resolved, season, sky, view]);
 
   // ---- the windows: the approved defaults, held in the page's memory only --------------------------------------------------------
-  const [documentRect, setDocumentRect] = useState<Rect | null>(null);
-  const top = 52;
-  const documentDefault: Rect = narrow
-    ? { x: 8, y: top, w: view.width - 16, h: Math.max(180, view.height - top - 56) }
-    : { w: Math.min(900, Math.max(approved.windows.documentLimits.minW, (view.width * approved.windows.documentWidthPercent) / 100)), h: view.height - top - 16, x: 0, y: top };
-  if (!narrow) documentDefault.x = view.width - 16 - documentDefault.w;
-  const documentNow = clampRect(documentRect ?? documentDefault, view, approved.windows.documentLimits);
-  const documentOpen = props.document !== undefined;
-  const previousPath = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    if (props.documentPath !== undefined && props.documentPath !== previousPath.current) stack.raise("document");
-    previousPath.current = props.documentPath;
-  }, [props.documentPath, stack]);
+  const pinnedPath = props.documents.find((document) => document.pinned)?.path;
   const vars = { ...documentVars(document_), "--background": document_.bodyBackground, "--foreground": document_.bodyText } as CSSProperties;
   const pageVars = {
     "--chip-bg": chrome.chipBackground, "--chip-text": chrome.chipText, "--chip-border": chrome.chipBorder, "--chip-shadow": chrome.shadow, "--chip-current-bg": chrome.currentBackground,
@@ -237,7 +280,7 @@ export function WorldLayout(props: WorldLayoutProps) {
       {props.city === undefined ? (
         <div className="world-layer" aria-hidden="true">{worldLayer}</div>
       ) : (
-        <CityWorld view={props.city.view} facts={props.city.facts} theme={resolved} season={season} sky={sky} viewport={view} chrome={chrome} openPath={props.documentPath} onOpen={props.city.onOpen} onAction={openComposer} unavailable={unavailable} storyBoard={storyBoard} />
+        <CityWorld view={props.city.view} facts={props.city.facts} theme={resolved} season={season} sky={sky} viewport={view} chrome={chrome} openPath={pinnedPath} onOpen={props.city.onOpen} onAction={openComposer} unavailable={unavailable} storyBoard={storyBoard} tree={treePart} found={foundPart} />
       )}
 
       <div className="world-chips">
@@ -251,26 +294,41 @@ export function WorldLayout(props: WorldLayoutProps) {
       </div>
       {props.observed === undefined ? null : <ActivityNotes items={props.observed.activity} />}
 
-      {documentOpen ? (
+      <DocumentLayer documents={props.documents} front={props.documentFront ?? NOTHING_FORWARD} view={view} narrow={narrow} style={document_} vars={vars} scheme={resolved} z={stack.z} raise={stack.raise} onClose={props.onCloseDocument} onUnpin={props.onUnpinDocument} />
+
+      {finding === undefined ? null : <KiteSearch view={view} theme={resolved} part={finding} layering={{ z: stack.z("search"), onRaise: () => stack.raise("search") }} />}
+
+      {working === undefined || !reviewing ? null : (
         <FloatingWindow
-          rect={documentNow}
-          onRect={setDocumentRect}
+          rect={clampRect(reviewRect ?? { w: Math.min(820, view.width - 16), h: Math.min(620, view.height - 60), x: Math.max(8, (view.width - 820) / 2), y: 52 }, view, approved.windows.documentLimits)}
+          onRect={setReviewRect}
           view={view}
           limits={approved.windows.documentLimits}
-          z={stack.z("document")}
-          onRaise={() => stack.raise("document")}
+          z={stack.z("review")}
+          onRaise={() => stack.raise("review")}
           frame={document_}
           scheme={resolved}
-          className="world-window world-document"
-          label="Document"
+          className="world-window world-review"
+          label="Working Tree Review"
         >
-          <TitleBar style={document_} title={props.documentPath ?? "Document"} closeLabel="Close document" onClose={props.onCloseDocument} />
-          <div className="world-window-body" style={vars}>{props.document}</div>
+          <div
+            className="world-review-keys"
+            ref={reviewKeys}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") closeReview();
+              keepFocusInside(event);
+            }}
+          >
+            <TitleBar style={document_} title="Working Tree Review" closeLabel="Close Working Tree Review" onClose={closeReview} />
+            <div className="world-window-body" style={vars}>
+              <ReviewWindow model={working.model} actions={working.controller} />
+            </div>
+          </div>
         </FloatingWindow>
-      ) : null}
+      )}
 
       {commands === undefined ? null : (
-        <CommandLayer model={commands.model} controller={commands.controller} doc={document_} theme={resolved} view={view} origin={origin.current} field={field} returnFocus={returnFocus.current} chips={pageVars} />
+        <CommandLayer model={commands.model} controller={commands.controller} doc={document_} theme={resolved} view={view} origin={origin.current} field={field} returnFocus={returnFocus.current} chips={pageVars} facts={props.city?.facts ?? initialFacts()} />
       )}
 
       {terminal === undefined ? null : (
@@ -306,11 +364,13 @@ export function WorldLayout(props: WorldLayoutProps) {
                 terminal.onSelect(session.id);
               }}
               onClose={() => terminal.onClose(session.id)}
+              onGone={(box) => setPuffs((list) => [...list, { key: session.id, box, z: stack.z(`terminal:${session.id}`) + 1 }])}
             >
               {(closeRef, hooks) => terminal.bodyOf(session.id, { visible: session.id === terminal.model.selected && !quiet && !hooks.wrapped, onFocusEscape: () => closeRef.current?.focus(), onTail: hooks.onTail, onSubmit: hooks.onSubmit })}
             </TerminalCloud>
             );
           })}
+          {puffs.map((puff) => <CloudPuff key={puff.key} box={puff.box} view={view} scheme={resolved} z={puff.z} onDone={() => setPuffs((list) => list.filter((item) => item.key !== puff.key))} />)}
           <Cloud
             cloud={cloudStyle}
             term={termStyle}

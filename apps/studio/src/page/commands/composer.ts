@@ -1,5 +1,6 @@
 import { DISPATCH_MESSAGE_BYTES, TEXT_BYTES, isBlank, needsText, textProblem, utf8Bytes } from "../../shared/command-contract.js";
 import type { CommandId } from "../../shared/command-contract.js";
+import type { Count, ReleaseFacts } from "../versions.js";
 import type { Commands, Conversation, Destination, DispatchResult, PreviewResult, Target } from "./protocol.js";
 
 // Story v2/010 (FR-010 to FR-014, FR-018, FR-020; plan §2.5): the composer's state and every word it says, as pure functions. It composes no
@@ -29,9 +30,10 @@ export interface Draft {
   readonly words?: string | undefined;
 }
 
-/** A Story's commands are offered its path, the identity the methodology uses; Specify in its registered-Story form. Nothing else is pre-filled. */
+/** A Story's commands are offered its path, the identity the methodology uses; Specify in its registered-Story form. A release is offered its version's name. Nothing else is pre-filled. */
 export function prefillOf(request: ComposerRequest): string {
   const { command, target } = request;
+  if (target.kind === "version" && target.path !== null) return target.path.slice(target.path.lastIndexOf("/") + 1);
   if (target.kind !== "story" || target.path === null) return "";
   return command === "rdd-specify" ? `--story ${target.path}` : target.path;
 }
@@ -70,6 +72,7 @@ const BLANK_WORDS: Partial<Readonly<Record<CommandId, string>>> = {
   "rdd-specify": "Describe the Story first",
   "rdd-fix": "Describe the defect first",
   "rdd-register-version": "Describe the version to register first",
+  "rdd-release-version": "Name the version first",
 };
 
 const UNAVAILABLE_WORDS: Readonly<Record<string, string>> = {
@@ -161,7 +164,7 @@ export function refusalWords(reason: string, draft: Draft, commands: Commands | 
     limit: "no more terminals can be opened: the limit is reached. Close one first",
     "shutting-down": "Studio is stopping",
     "command-unavailable": unavailableWords(draft.command, commands) ?? `/${draft.command} is not available in this project now`,
-    "target-gone": draft.target.kind === "story" ? "the Story is no longer there" : draft.target.kind === "stories" ? "the stories folder is no longer there" : "Ongoing is no longer there",
+    "target-gone": draft.target.kind === "story" ? "the Story is no longer there" : draft.target.kind === "stories" ? "the stories folder is no longer there" : draft.target.kind === "version" ? `${version} is no longer there` : "Ongoing is no longer there",
     "version-not-in-development": `${version} is not recorded In Development`,
     "version-unreadable": `${version}'s status cannot be read`,
     text: textWords(draft) ?? "the text cannot be sent",
@@ -214,4 +217,22 @@ export function conversationWords(conversation: Conversation, agent: string): st
 /** Characters that can reorder or hide text are shown in the preview as their code points; the text sent is unchanged (FR-012). */
 export function visibleText(text: string): string {
   return text.replace(/[\u00ad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g, (character) => `\u27e8U+${(character.codePointAt(0) as number).toString(16).toUpperCase().padStart(4, "0")}\u27e9`);
+}
+
+/** The first line at the head of a release's letter (Story v2/011, FR-006, BR-5). */
+export const RELEASE_RECORDS_ONLY = "This command records a release your team has already performed. Studio releases, deploys and publishes nothing.";
+
+const counted = (count: Count, one: string, many: string, unknown: string): string =>
+  count.kind === "known" ? `${count.count} ${count.count === 1 ? one : many}`
+  : count.kind === "at-least" && count.count > 0 ? `at least ${count.count} ${count.count === 1 ? one : many}, some not readable`
+  : `${unknown}: unknown`;
+
+/** What the records say about the version, in one sentence (FR-007): unknown is said as unknown, never as zero. It informs and disables nothing. */
+export function releaseRecorded(version: string, facts: ReleaseFacts): string {
+  const parts = [
+    counted(facts.unclosed, "Story not completed", "Stories not completed", "Stories not completed"),
+    counted(facts.blockers, "Release Blocker open", "Release Blockers open", "open Release Blockers"),
+    counted(facts.issues, "Issue open", "Issues open", "open Issues"),
+  ];
+  return `Recorded for ${version}: ${parts.join("; ")}.`;
 }

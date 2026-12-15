@@ -49,6 +49,10 @@ export interface ConnectionOptions {
   onTerminalMessage?(message: unknown): void;
   /** Takes every message of the command dispatch; each also proves the channel is alive. */
   onCommandMessage?(message: unknown): void;
+  /** Working Tree Review's answers (Story v2/011). */
+  onTreeMessage?(message: unknown): void;
+  /** Knowledge Search's answers (Story v2/011). */
+  onSearchMessage?(message: unknown): void;
   /** Takes every binary frame of terminal output (kind 1). */
   onBinary?(data: ArrayBuffer | Uint8Array): void;
   /** Takes every text message of the document surface (Story v2/005); each also proves the channel is alive. */
@@ -76,6 +80,9 @@ export interface Connection {
 const TERMINAL_TYPES: ReadonlySet<string> = new Set(["capability", "terminals", "snapshot", "create-result", "close-result", "input-refused", "refused"]);
 /** The messages of the command dispatch that the server sends (Story v2/010). */
 const COMMAND_TYPES: ReadonlySet<string> = new Set(["commands", "preview-result", "dispatch-result"]);
+
+/** The messages of Working Tree Review that the server sends (Story v2/011). */
+const TREE_TYPES: ReadonlySet<string> = new Set(["tree-state", "tree-diff-result", "tree-discard-result"]);
 
 /** The messages of the document surface that the server sends (Story v2/005). */
 const DOCUMENT_TYPES: ReadonlySet<string> = new Set(["doc-refused", "doc-version", "doc-saved", "doc-written-unconfirmed", "doc-unavailable", "doc-cannot-save", "doc-read-only", "doc-link-outcomes", "settings-result"]);
@@ -185,6 +192,12 @@ export function createConnection(options: ConnectionOptions): Connection {
         } else if (state === "connected" && typeof message?.type === "string" && COMMAND_TYPES.has(message.type)) {
           armSilence();
           options.onCommandMessage?.(message);
+        } else if (state === "connected" && typeof message?.type === "string" && TREE_TYPES.has(message.type)) {
+          armSilence();
+          options.onTreeMessage?.(message);
+        } else if (state === "connected" && message?.type === "search-result") {
+          armSilence();
+          options.onSearchMessage?.(message);
         }
       },
       close(code) {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { FOCUS_ESCAPE_HELP } from "../../shared/terminal-notice.js";
 import { targetSegments } from "../../shared/targets.js";
-import { Cloud, approved, browserScheduler, clampRect, useAnimator, useCloud, type Box, type CloudStyle, type Rect, type TerminalStyle } from "../world/index.js";
+import { Cloud, approved, browserScheduler, clampRect, slimCore, useAnimator, useCloud, wrappedBox, type Box, type CloudStyle, type Rect, type TerminalStyle } from "../world/index.js";
 import type { SessionItem } from "./protocol.js";
 
 // One terminal, one cloud (the terminal polish of 2026-12-11): the cloud of a spawned terminal grows out of the placeholder (or, for a terminal that was already running when the page
@@ -30,6 +30,8 @@ export interface Heading {
 /** Where a command applies, in words: from the shape of its target alone. */
 export function appliesTo(command: string, target: string | undefined): string {
   if (target === undefined) return command === "rdd-fix" ? "Defect" : command === "rdd-register-version" ? "New version" : "Project";
+  const version = targetSegments("version", target)?.at(-1);
+  if (version !== undefined) return `Version ${version}`;
   const story = targetSegments("story", target)?.at(-1);
   if (story !== undefined) return `Story ${story.slice(0, 3)}`;
   return targetSegments("stories", target) === undefined ? "Project" : "New Story";
@@ -84,6 +86,8 @@ export interface TerminalCloudProps {
   onRaise: () => void;
   /** The close key: the page asks the server, which says whether a confirmation is needed. */
   onClose: () => void;
+  /** The cloud was taken away, its terminal closed: where it was seen last, for the puff it leaves. */
+  onGone?: ((box: Box) => void) | undefined;
   /** The shape's and the text's timing and softness; left out, the approved values (the Sandbox tunes them). */
   durationMs?: number;
   fadeTop?: number;
@@ -100,7 +104,7 @@ const CASCADE = 30;
 /** How long a cloud takes to wrap or unwrap (ms). */
 const WRAP_MS = 260;
 
-export function TerminalCloud({ label, heading, effort, confirming = false, index, initial, box, from, top, view, scheme, cloud, term, z, durationMs, fadeTop, fadeBottom, masked = false, watermark, onRaise, onClose, children }: TerminalCloudProps) {
+export function TerminalCloud({ label, heading, effort, confirming = false, index, initial, box, from, top, view, scheme, cloud, term, z, durationMs, fadeTop, fadeBottom, masked = false, watermark, onRaise, onClose, onGone, children }: TerminalCloudProps) {
   const motion = useCloud(durationMs ?? approved.cloud.durationMs, undefined, initial);
   const [moved, setMoved] = useState<Rect | null>(null);
   const [wrapped, setWrapped] = useState(false);
@@ -117,6 +121,10 @@ export function TerminalCloud({ label, heading, effort, confirming = false, inde
   const start: Rect = { w, h, x: box.x + box.w / 2 - w / 2 + index * CASCADE, y: top + index * CASCADE };
   // a wrapped cloud may stand where the whole one would not fit; unwrapped, the whole one is brought back inside
   const rect = wrapped ? (moved ?? start) : clampRect(moved ?? start, view, approved.windows.cloudLimits);
+
+  const last = useRef<{ box: Box; gone: typeof onGone }>({ box, gone: onGone });
+  last.current = { box: wrapped ? wrappedBox(rect) : slimCore(rect), gone: onGone };
+  useEffect(() => () => last.current.gone?.(last.current.box), []);
 
   const shape = (next: boolean): void => {
     setMoved(clampNeeded(next));

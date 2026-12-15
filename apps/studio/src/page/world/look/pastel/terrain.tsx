@@ -1,4 +1,5 @@
-import { longitudes } from "../../layout/geometry.js";
+import { GROUND_MARGIN } from "../../layout/corner.js";
+import { longitudes, type Planet } from "../../layout/geometry.js";
 import { EXTRUDE } from "../../primitives/box.js";
 import { mixValue } from "../mix.js";
 import type { SceneContext } from "../skin.js";
@@ -9,6 +10,9 @@ import { paletteOf } from "./palette.js";
  * only the thin rim of the cut-away slab but a surface that runs back, up and to the right, beyond it; every building stands on that surface, never on the rim's edge alone.
  */
 export const GROUND_DEPTH = 44;
+
+/** The planet as it is drawn: past the circle the objects stand on, by the ground they need under them. */
+export const drawnPlanet = (planet: Planet): Planet => ({ ...planet, r: planet.r + GROUND_MARGIN });
 
 /** The grass-ground's circles, as offsets (0..1 of `reach`) along the camera's depth direction. */
 const SWEEP = Array.from({ length: 9 }, (_, i) => (i + 1) / 9);
@@ -22,7 +26,8 @@ const SINK = 100;
  */
 export function cover({ planet, surface = 0 }: SceneContext, reach: number) {
   const back = GROUND_DEPTH * (1 - surface) * reach;
-  const r = planet.r - SINK * (1 - reach);
+  // whole, it is the planet as drawn; sunk, it is as far under the circle the objects stand on as before the ground grew
+  const r = planet.r + GROUND_MARGIN * reach - SINK * (1 - reach);
   return (
     <>
       {back < 1 ? null : SWEEP.map((f) => <circle key={f} cx={planet.cx + EXTRUDE.x * back * f} cy={planet.cy + EXTRUDE.y * back * f} r={r} fill="#000" />)}
@@ -34,12 +39,13 @@ export function cover({ planet, surface = 0 }: SceneContext, reach: number) {
 // Terrain: the planet as a cut-away island, like the sample's slab. Concentric flat bands (grass, soil, deep, core) read as the
 // faces of the slab seen side-on. Pale longitude lines on the near hemisphere are the only thing that moves when the planet
 // turns: they sweep left (entering a folder) or right (going back), which is what makes the rotation readable on a plain sphere.
-export function terrain({ planet, params, view, spin, longitudeStep, theme, sky, season, surface = 0 }: SceneContext) {
+export function terrain({ planet: standing, params, view, spin, longitudeStep, theme, sky, season, surface = 0 }: SceneContext) {
+  const planet = drawnPlanet(standing);
   const { ground, meridian, sky: skyColors } = paletteOf(theme, sky, season);
   // With `surface` (Ongoing) the strata sink out of sight: the grass rim thickens until it covers the whole visible part of the planet.
   const sink = (inset: number, depth: number): number => inset + (depth * planet.r - inset) * surface;
   const bands: [number, string][] = [[0, ground.grass], [sink(18, 0.8), ground.soil], [sink(60, 0.86), ground.deep], [sink(150, 0.92), ground.core]];
-  const lines = longitudes(params, view, spin, longitudeStep, planet);
+  const lines = longitudes(params, view, spin, longitudeStep, standing);
   // The grass surface behind the rim: the planet's circle carried back along the camera's depth direction. Drawn first, so the slab's own faces stay in front of it; buildings, drawn
   // later, then grow from this ground. (Not with `surface`, Ongoing's view from above, where the grass already covers everything.)
   const top = String(mixValue(ground.grass, "#ffffff", 0.12));

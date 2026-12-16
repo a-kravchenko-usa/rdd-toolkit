@@ -215,7 +215,7 @@ Slices are numbered in execution order; a later slice never needs an earlier sli
   - **Verify (after full parent slice):** VC-01 and VC-02 on the rehearsal, VC-03, VC-04 (every new installed pass), VC-09 (the rehearsal's readiness figures, informational only) and, if authorized, VC-12 for the rehearsal; recorded in the implementation log as rehearsal results.
   - **Show-Runners (after tests pass):** None: no profile is configured and no user-facing change is made.
 
-- [ ] **12. Final candidate and its automated gates (plan §5.1 step 6, §5.3)**
+- [x] **12. Final candidate and its automated gates (plan §5.1 step 6, §5.3)**
   - **Scope:**
     - **Entry stops:** the Product Owner approves the statement text (plan §5.2); the Product Owner confirms the Git commit of PD-2 (the agent performs none); the Product Owner authorizes the gate sequence (estimated 20 to 30 minutes) and, again, the P-2 downloads.
     - The existing finalization procedure (`tests/README.md`): `gate statement-fingerprint`, `build`, `pack` (the direct command), then `lint`, `typecheck`, `npm-test` (full `npm test` with `RDD_DEVELOPMENT_COPY_ROOT=<repository>`, `RDD_DISTRIBUTION_TARBALL` and `RDD_DISTRIBUTION_SHA256`), `multi-node` (24.22.2 and, if authorized, 20.19.0 and 22.12.0), `linux` (full, partial or `record-not-run` with its reason), `studio` (every pass of slices 4 to 9, with this digest's readiness figures), `safeguard`; each with `--artifact-sha256` and its own observed exit status. Any failure or changed byte means a new candidate and every gate again.
@@ -224,13 +224,13 @@ Slices are numbered in execution order; a later slice never needs an earlier sli
   - **Requirements:** FR-001, FR-002, FR-003, FR-004 to FR-013 (candidate-bound), FR-011, FR-016, FR-017; AC-001, AC-002, AC-003, AC-004, AC-005 to AC-009, AC-010, AC-011, AC-013 (the candidate's figure), AC-017; BR-1, BR-2, BR-3.
   - **Data & Classifications:** raw gate output with home paths and the user name: local, unsanitized, outside the repository until slice 14; the digest and the figures are the evidence.
   - **Cross-Cutting:** claims never exceed evidence; a contradiction between the frozen statement and the evidence follows the replacement rules (a corrected statement, a new candidate and every gate again, plan §9.8); the Product Owner's Release Blocker authority (BR-5) is untouched.
-  - [ ] **12.1 Entry approvals and the frozen statement**
-  - [ ] **12.2 Build, pack and the candidate-bound gates**
-  - [ ] **12.3 Matrix and Linux runs, or their recorded reasons**
+  - [x] **12.1 Entry approvals and the frozen statement**
+  - [x] **12.2 Build, pack and the candidate-bound gates**
+  - [x] **12.3 Matrix and Linux runs, or their recorded reasons**
   - **Verify (after full parent slice):** VC-01, VC-02, VC-03, VC-04 (all passes on the final digest), VC-09 (final figures), VC-10 (the full `npm test` passes completely or each failure is recorded with the Product Owner's decision), VC-12 (each matrix run has a record for the digest or a recorded reason). Unlocks the automated halves of **SC-001 to SC-005** on the final digest.
   - **Show-Runners (after tests pass):** None: no profile is configured and no user-facing change is made.
 
-- [ ] **13. The Product Owner's browser journey and the real-agent checks on the final digest (SC-006, VC-13)**
+- [x] **13. The Product Owner's browser journey and the real-agent checks on the final digest (SC-006, VC-13)**
   - **Scope:**
     - **Stops for P-4 and P-3 before anything runs:** the by-hand session and the real-agent budget are the Product Owner's to authorize (BR-6).
     - The agent prepares the installation of the final candidate, a new synthetic project initialized from the installed tarball, the hostile fixture on disk, and the checklist; the **Product Owner walks BH-01 to BH-11 in Chrome**, and in Safari where practical; each browser is recorded with `record-browser --items` (browser, version, OS version, architecture; every item `passed`, `failed` or `not-checked`). Every other browser is unverified. The agent drives no browser.
@@ -241,12 +241,12 @@ Slices are numbered in execution order; a later slice never needs an earlier sli
   - **Requirements:** FR-012 (by hand), FR-014, FR-015; AC-012 (BH-10 in the browsers), AC-014, AC-015; BR-1, BR-3, BR-6.
   - **Data & Classifications:** real-agent transcripts and outputs: sensitive (account and machine details), kept outside the repository; only sanitized records (agent version, check, result, placeholders for home and user) are written (plan §4.2). Synthetic projects only.
   - **Cross-Cutting:** agent independence (the existing login, no credential handled by the Toolkit); no Show-Runner applies; the by-hand result is the Product Owner's, recorded faithfully; the statement's browser claims are accepted by `consistency` only with a fully passed record.
-  - [ ] **13.1 Preparation of the by-hand session and the real-agent checks**
-  - [ ] **13.2 Recording of the Chrome and Safari results and the real-agent results**
+  - [x] **13.1 Preparation of the by-hand session and the real-agent checks**
+  - [x] **13.2 Recording of the Chrome and Safari results and the real-agent results**
   - **Verify (after full parent slice):** **SC-006**; VC-13; VC-05 for each submitted record. No automated gate is rerun unless a correction changed a byte (then slice 12 repeats).
   - **Show-Runners (after tests pass):** None: no profile is configured. The by-hand journey is the Product Owner's own verification, not a Show-Runner review.
 
-- [ ] **14. Consistency gate, evidence bundle and readiness report (plan §5.1 step 7)**
+- [x] **14. Consistency gate, evidence bundle and readiness report (plan §5.1 step 7)**
   - **Scope:**
     - `gate consistency` for the final digest (every claim of `PLATFORMS.md` supported by this digest's evidence; the limitations of spec §11 listed), then `save-bundle` into `evidence/<sha256>/` (sanitized). The raw copy stays outside the repository until Reconcile.
     - `readiness-report.md` in the Story folder: **local-experiment readiness and public-distribution readiness stated separately**, each with its open blockers (`RB-003`, `RB-004`, `RB-005` and their Issues), unmet criteria, and unverified or not-run items (BR-3), each claim pointing to evidence for this digest. The report declares no public release readiness and publishes nothing.
@@ -255,8 +255,8 @@ Slices are numbered in execution order; a later slice never needs an earlier sli
   - **Requirements:** FR-016, FR-018, FR-011 (records complete); AC-011, AC-016, AC-018; BR-1, BR-3, BR-5.
   - **Data & Classifications:** the sanitized bundle (JSON and text, three declared substitutions, 5 MiB limit) is the only tracked evidence; no transcript, tarball or binary.
   - **Cross-Cutting:** readiness is the Product Owner's decision; the report never marks a Release Blocker settled or withdrawn (BR-5); every unmet or not-run item is stated, never rounded up (BR-3).
-  - [ ] **14.1 Consistency gate and the sanitized bundle**
-  - [ ] **14.2 The readiness report and the registry evidence**
+  - [x] **14.1 Consistency gate and the sanitized bundle**
+  - [x] **14.2 The readiness report and the registry evidence**
   - **Verify (after full parent slice):** VC-14, VC-15 (review of `readiness-report.md` by the Product Owner), VC-11 complete; no test is rerun. Unlocks AC-016 and AC-018.
   - **Show-Runners (after tests pass):** None: no profile is configured and no user-facing change is made.
 

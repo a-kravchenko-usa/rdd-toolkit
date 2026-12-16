@@ -13,7 +13,7 @@ The agent prepares these in slice 13 and gives you the exact paths, digest and c
    rdd --version
    ```
 2. **A new synthetic project** under your home directory (not under a temporary folder), initialized by the installed command: `rdd init --agent claude-code`. It holds two versions (`v1` `Released`, `v2` `In Development`), three Stories at different stages (one of them with a task list of checked and unchecked parent slices) and both registries per version. No real project, and never Clutchbook, is used.
-3. **The hostile fixture** on disk: `apps/studio/test/fixtures/terminal/hostile-output.mjs` of this repository (test data, not shipped in the package). `node <repository>/apps/studio/test/fixtures/terminal/hostile-output.mjs --list` prints its 28 cases.
+3. **The hostile fixture** on disk: `apps/studio/test/fixtures/terminal/hostile-output.mjs` of this repository (test data, not shipped in the package). `node <repository>/apps/studio/test/fixtures/terminal/hostile-output.mjs --list` prints its 22 cases.
 4. **Your clipboard:** copy a recognizable word (for example `CLIPBOARD-SENTINEL`) before BH-10.
 
 Start Studio with `rdd studio` inside the synthetic project, and keep that terminal visible: BH-06 uses it.

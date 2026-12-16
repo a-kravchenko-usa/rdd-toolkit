@@ -1,0 +1,282 @@
+{
+  "kind": "linux",
+  "artifactSha256": "9f44ccfdf7838771dfb90cb551aa624caa3321a574ea0fb5ad5b198de9e48b26",
+  "os": "linux",
+  "osVersion": "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"; VERSION_ID=\"12\"",
+  "arch": "aarch64",
+  "node": "24.22.2",
+  "npm": "11.19.1",
+  "result": "passed",
+  "outcome": "full",
+  "counts": {
+    "passed": 45,
+    "failed": 0,
+    "excluded": 0
+  },
+  "isolation": {
+    "evidence": "E4",
+    "positiveControl": true,
+    "observation": "container with --network none: interfaces: lo(unknown), tunl0(down), gre0(down), gretap0(down), erspan0(down), ip_vti0(down), ip6_vti0(down), sit0(down), ip6tnl0(down), ip6gre0(down); up other than loopback: none; a connection to a non-loopback address: error ENETUNREACH; no mounts"
+  },
+  "image": {
+    "tag": "node:24.22.2-slim",
+    "digest": "node@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9"
+  },
+  "kernel": "7.0.14-linuxkit",
+  "uname": "Linux fa1d435638d4 7.0.14-linuxkit #1 SMP PREEMPT Tue Nov 10 17:08:40 UTC 2026 aarch64 GNU/Linux",
+  "uid": 1000,
+  "mounts": [
+    "/",
+    "/proc",
+    "/dev",
+    "/dev/pts",
+    "/sys",
+    "/sys/fs/cgroup",
+    "/dev/mqueue",
+    "/dev/shm",
+    "/etc/hostname",
+    "/etc/hosts",
+    "/etc/resolv.conf",
+    "/proc/bus",
+    "/proc/fs",
+    "/proc/irq",
+    "/proc/sys",
+    "/proc/sysrq-trigger",
+    "/proc/interrupts",
+    "/proc/kcore",
+    "/proc/keys",
+    "/proc/scsi",
+    "/proc/timer_list",
+    "/sys/firmware"
+  ],
+  "dockerMounts": "[]",
+  "docker": "client 29.9.3 / server 29.9.3 (linux/arm64)",
+  "note": "The container shares the kernel of the host's Linux virtual machine.",
+  "checks": [
+    {
+      "id": "non-root-user",
+      "status": "passed",
+      "detail": "uid 1000"
+    },
+    {
+      "id": "only-loopback-interface",
+      "status": "passed",
+      "detail": "interfaces: lo(unknown), tunl0(down), gre0(down), gretap0(down), erspan0(down), ip_vti0(down), ip6_vti0(down), sit0(down), ip6tnl0(down), ip6gre0(down); up other than loopback: none"
+    },
+    {
+      "id": "non-loopback-connection-fails",
+      "status": "passed",
+      "detail": "a connection to a non-loopback address: error ENETUNREACH"
+    },
+    {
+      "id": "install-offline-from-tarball",
+      "status": "passed",
+      "detail": "global-style install with the registry unreachable"
+    },
+    {
+      "id": "installation-made-read-only",
+      "status": "passed",
+      "detail": "every command ran against a read-only installation"
+    },
+    {
+      "id": "case:help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:help-short",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:version",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:bare",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:unknown-command",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:unknown-option",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:cwd-missing",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:adopt-help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:adopt-bogus",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agent-help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agent-bogus",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agents-help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agents-bogus",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:init-help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:init-bogus",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:studio-help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:studio-bogus",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:update-help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:update-bogus",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:validate-help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:validate-bogus",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:init-empty",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:init-dry-run",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:init-claude-code",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:init-conflict",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:init-twice",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:adopt-report",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:adopt-confirm",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:adopt-empty-directory",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:validate-clean",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:validate-findings",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:validate-not-initialized",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:update-preview",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:update-confirm",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:update-from-2-0-0",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agents-none",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agents-stub",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agent-unavailable",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agent-mock",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agent-refused-prompt",
+      "status": "passed",
+      "detail": ""
+    }
+  ]
+}

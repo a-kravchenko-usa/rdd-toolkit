@@ -496,3 +496,36 @@ The Product Owner reported "Checkpoint 7 passed" on 2026-12-14: the browser was 
 |---|---|---|
 | SC-009 | The pin, windows of their own, links, choosing a kept document again, reload | **Accepted** (stated by the Product Owner, 2026-12-14) |
 | SC-004 (its added detached window) | Unsaved text in a kept window when its version is released | **Accepted** (stated by the Product Owner, 2026-12-14) |
+
+## Story v2/012, Studio Integration & Verification: the by-hand journey and the real-agent checks on the final candidate (SC-006, VC-13)
+
+Executed by the Product Owner on 2026-12-15 on macOS 27.2.1 (Build 26B131), arm64, in **Google Chrome 158.0.8127.108 (Official Build, arm64)**, as read by the Product Owner from `chrome://version`. Candidate: SHA-256 `9f44ccfdf7838771dfb90cb551aa624caa3321a574ea0fb5ad5b198de9e48b26`, installed offline into `~/rdd-experiment/prefix` and run on a synthetic project under the home directory (built from the commit `c881aafbe88f`). The browser was **not driven by the agent**; the outcomes below are what the Product Owner reported. Raw record outside the repository: `~/rdd-toolkit-evidence/012-final/final/runs/browser-chrome.json` (7 of 11 items `passed`, overall `failed` because four items are `not-checked`; the tool refuses an overall `passed` in that case).
+
+| ID | Check | Outcome |
+|---|---|---|
+| BH-01 | Opens from `rdd studio`, shows the project and "Connected", removes the launch credential from the address bar; the same address a second time is refused | **Passed** (reported by the Product Owner) |
+| BH-02 | A second `rdd studio` on the same project is refused and the first keeps working | **Not checked**; accepted without being run (Product Owner decision, 2026-12-15) |
+| BH-03 | Developer tools: no service worker, no request to another origin, session cookie flags | **Passed** (reported by the Product Owner) |
+| BH-04 | Light and dark appearance; reload keeps the page working | **Passed** (reported by the Product Owner) |
+| BH-05 | VoiceOver announces the connection state | **Not checked**; accepted without being run (Product Owner decision, 2026-12-15) |
+| BH-06 | Ctrl-C in the launching terminal shows that Studio stopped | **Not checked**; accepted without being run (Product Owner decision, 2026-12-15). The Product Owner did stop Studio from its launch tab; what the page showed was not reported. |
+| BH-07 | Records and both cities; an external edit appears without a reload | **Passed** (reported by the Product Owner; the agent made the edit at 18:06:29: Story `002-planning`'s Sandbox stage set to Skipped, Issue `Q-006` added Open) |
+| BH-08 | Open, edit and save a document; a document of the released version is read-only | **Passed** (reported by the Product Owner) |
+| BH-09 | A terminal: typing, Ctrl-C, resize | **Passed** (reported by the Product Owner) |
+| BH-10 | **Hostile output** in a terminal of the Studio page: no navigation, window or title change; the clipboard unchanged; nothing drawn outside the frame; imitations inside the terminal; only the `https` link opens, in a new tab | **Not checked in a browser**; accepted without being run (Product Owner decision, 2026-12-15). **What happened:** the fixture was run (all 22 cases, to `HOSTILE-DONE`) in the app's Terminal panel, **not** in a terminal of the Studio page, so no browser received it. This item is therefore **not** evidence about a browser. |
+| BH-11 | Knowledge Search and Working Tree Review | **Passed** (reported by the Product Owner) |
+
+**Safari:** not checked (optional scope, not walked). **Every other browser: unverified.**
+
+**Real-agent smoke checks (FR-015; Claude Code 2.1.339 is the installed version on the machine):**
+
+| ID | Check | Outcome |
+|---|---|---|
+| RA-1 | A command from Studio in a new session | **Not run**; accepted without being run (Product Owner decision, 2026-12-15) |
+| RA-2 | A continued conversation | **Not run**; accepted without being run (Product Owner decision) |
+| RA-3 | A release letter | **Not run**; accepted without being run (Product Owner decision) |
+| RA-4 | The effort **Change** control | **Not run**; accepted without being run (Product Owner decision) |
+| RA-5 | Project instructions loaded (`Q-003`) | **Not run**; accepted without being run (Product Owner decision). The `Q-003` repeat under a temporary directory was not authorized and is not run. |
+
+No transcript exists or is committed. The statement of this candidate names **no browser** and makes no claim about a real agent, so no shipped claim depends on the items above.
+

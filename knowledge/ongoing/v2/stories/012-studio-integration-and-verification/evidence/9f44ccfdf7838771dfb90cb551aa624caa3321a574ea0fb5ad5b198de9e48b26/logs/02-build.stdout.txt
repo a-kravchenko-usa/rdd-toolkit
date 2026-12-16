@@ -1,0 +1,100 @@
+
+> build
+> turbo run build
+
+
+   • turbo 2.11.13
+   • Packages in scope: @rdd-toolkit/agents, @rdd-toolkit/cli, @rdd-toolkit/core, @rdd-toolkit/distribution-tools, @rdd-toolkit/methodology, @rdd-toolkit/methodology-tools, @rdd-toolkit/migration-fixtures, @rdd-toolkit/sandbox, @rdd-toolkit/schemas, @rdd-toolkit/studio, @rdd-toolkit/test-reporter
+   • Running build in 11 packages
+   • Remote caching disabled
+
+@rdd-toolkit/sandbox:build: cache hit, replaying logs 265f1c952d7993a0
+@rdd-toolkit/sandbox:build: 
+@rdd-toolkit/sandbox:build: > @rdd-toolkit/sandbox@0.0.0 build
+@rdd-toolkit/sandbox:build: > vite build
+@rdd-toolkit/sandbox:build: 
+@rdd-toolkit/sandbox:build: vite v8.4.1 building client environment for production...
+@rdd-toolkit/sandbox:build: transforming...
+@rdd-toolkit/sandbox:build: ✓ 441 modules transformed.
+@rdd-toolkit/sandbox:build: rendering chunks...
+@rdd-toolkit/sandbox:build: computing gzip size...
+@rdd-toolkit/sandbox:build: dist/index.html                     0.39 kB │ gzip:   0.26 kB
+@rdd-toolkit/sandbox:build: dist/assets/index-CSkxXNCC.css     31.47 kB │ gzip:   6.90 kB
+@rdd-toolkit/sandbox:build: dist/assets/index-CspRXa-a.js   1,863.18 kB │ gzip: 584.35 kB
+@rdd-toolkit/sandbox:build: 
+@rdd-toolkit/sandbox:build: [plugin builtin:vite-reporter] 
+@rdd-toolkit/sandbox:build: (!) Some chunks are larger than 500 kB after minification. Consider:
+@rdd-toolkit/sandbox:build: - Using dynamic import() to code-split the application
+@rdd-toolkit/sandbox:build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+@rdd-toolkit/sandbox:build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+@rdd-toolkit/sandbox:build: ✓ built in 223ms
+@rdd-toolkit/test-reporter:build: cache hit, replaying logs 6f48fc4a586b635b
+@rdd-toolkit/migration-fixtures:build: cache hit, replaying logs 558ce3437fce5764
+@rdd-toolkit/methodology:build: cache hit, replaying logs ec98a189741d53be
+@rdd-toolkit/test-reporter:build: 
+@rdd-toolkit/test-reporter:build: > @rdd-toolkit/test-reporter@0.0.0 build
+@rdd-toolkit/test-reporter:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/test-reporter:build: 
+@rdd-toolkit/migration-fixtures:build: 
+@rdd-toolkit/migration-fixtures:build: > @rdd-toolkit/migration-fixtures@0.0.0 build
+@rdd-toolkit/migration-fixtures:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/migration-fixtures:build: 
+@rdd-toolkit/methodology:build: 
+@rdd-toolkit/methodology:build: > @rdd-toolkit/methodology@0.0.0 build
+@rdd-toolkit/methodology:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/methodology:build: 
+@rdd-toolkit/schemas:build: cache hit, replaying logs d1150a67e27588ea
+@rdd-toolkit/schemas:build: 
+@rdd-toolkit/schemas:build: > @rdd-toolkit/schemas@0.0.0 build
+@rdd-toolkit/schemas:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/schemas:build: 
+@rdd-toolkit/core:build: cache hit, replaying logs b8910d80352cea16
+@rdd-toolkit/core:build: 
+@rdd-toolkit/core:build: > @rdd-toolkit/core@0.0.0 build
+@rdd-toolkit/core:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/core:build: 
+@rdd-toolkit/methodology-tools:build: cache hit, replaying logs ac1d79fa3167716a
+@rdd-toolkit/agents:build: cache hit, replaying logs e2c1e1bb2712230d
+@rdd-toolkit/methodology-tools:build: 
+@rdd-toolkit/methodology-tools:build: > @rdd-toolkit/methodology-tools@0.0.0 build
+@rdd-toolkit/methodology-tools:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/methodology-tools:build: 
+@rdd-toolkit/agents:build: 
+@rdd-toolkit/agents:build: > @rdd-toolkit/agents@0.0.0 build
+@rdd-toolkit/agents:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/agents:build: 
+@rdd-toolkit/studio:build: cache hit, replaying logs bd5c0e43ac7ffd56
+@rdd-toolkit/studio:build: 
+@rdd-toolkit/studio:build: > @rdd-toolkit/studio@0.0.0 build
+@rdd-toolkit/studio:build: > node --eval "require('node:fs').rmSync('dist', { recursive: true, force: true })" && tsc -p tsconfig.build.json && vite build
+@rdd-toolkit/studio:build: 
+@rdd-toolkit/studio:build: vite v8.4.1 building client environment for production...
+@rdd-toolkit/studio:build: transforming...
+@rdd-toolkit/studio:build: ✓ 354 modules transformed.
+@rdd-toolkit/studio:build: rendering chunks...
+@rdd-toolkit/studio:build: computing gzip size...
+@rdd-toolkit/studio:build: dist/page/index.html             0.45 kB │ gzip:   0.27 kB
+@rdd-toolkit/studio:build: dist/page/assets/studio.css     40.28 kB │ gzip:   8.94 kB
+@rdd-toolkit/studio:build: dist/page/assets/studio.js   1,570.53 kB │ gzip: 500.95 kB
+@rdd-toolkit/studio:build: 
+@rdd-toolkit/studio:build: [plugin builtin:vite-reporter] 
+@rdd-toolkit/studio:build: (!) Some chunks are larger than 500 kB after minification. Consider:
+@rdd-toolkit/studio:build: - Using dynamic import() to code-split the application
+@rdd-toolkit/studio:build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+@rdd-toolkit/studio:build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+@rdd-toolkit/studio:build: ✓ built in 178ms
+@rdd-toolkit/cli:build: cache hit, replaying logs ed38ecb49a63d2e1
+@rdd-toolkit/cli:build: 
+@rdd-toolkit/cli:build: > @rdd-toolkit/cli@0.0.0 build
+@rdd-toolkit/cli:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/cli:build: 
+@rdd-toolkit/distribution-tools:build: cache hit, replaying logs f24df3e0cc01095f
+@rdd-toolkit/distribution-tools:build: 
+@rdd-toolkit/distribution-tools:build: > @rdd-toolkit/distribution-tools@0.0.0 build
+@rdd-toolkit/distribution-tools:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/distribution-tools:build: 
+
+ Tasks:    11 successful, 11 total
+Cached:    11 cached, 11 total
+  Time:    16ms >>> FULL TURBO
+

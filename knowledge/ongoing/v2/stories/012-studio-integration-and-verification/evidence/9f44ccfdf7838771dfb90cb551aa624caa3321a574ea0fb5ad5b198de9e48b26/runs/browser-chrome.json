@@ -1,0 +1,25 @@
+{
+  "kind": "browser",
+  "artifactSha256": "9f44ccfdf7838771dfb90cb551aa624caa3321a574ea0fb5ad5b198de9e48b26",
+  "os": "macOS",
+  "osVersion": "27.2.1",
+  "arch": "arm64",
+  "node": "none",
+  "npm": "none",
+  "result": "failed",
+  "browser": "Chrome",
+  "browserVersion": "158.0.8127.108",
+  "items": {
+    "BH-01": "passed",
+    "BH-02": "not-checked",
+    "BH-03": "passed",
+    "BH-04": "passed",
+    "BH-05": "not-checked",
+    "BH-06": "not-checked",
+    "BH-07": "passed",
+    "BH-08": "passed",
+    "BH-09": "passed",
+    "BH-10": "not-checked",
+    "BH-11": "passed"
+  }
+}

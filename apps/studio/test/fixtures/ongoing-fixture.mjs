@@ -16,7 +16,7 @@
 // plan 2.4.5): Studio then reads the project's records under the 2.2.0 record contract and says so. Never do this in a real project: when 2.2.0 is frozen with other bytes its `rdd update`
 // would answer "already up to date" (plan 2.4.2). With `--no-contract` the project keeps the bundled methodology and Studio shows the structure with no recorded state (SC-006 a).
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, symlinkSync } from "node:fs";
 import console from "node:console";
 import os from "node:os";
 import path from "node:path";
@@ -52,6 +52,8 @@ if (init.status !== 0) {
   console.error(`rdd init failed (exit ${init.status}); run \`npm run build\` first.\n${init.stdout}${init.stderr}`);
   process.exit(1);
 }
+// Every shape below writes its own versions, so the first version `rdd init` registers in an empty directory is removed.
+rmSync(path.join(root, "knowledge", "ongoing", "v1"), { recursive: true, force: true });
 if (!noContract) {
   const manifestPath = path.join(root, ".rdd", "manifest.json");
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { LOOPBACK_SANDBOX_PROFILE } from "./isolation.js";
 import { claim, launch } from "./document-run.js";
@@ -173,6 +173,8 @@ export function buildSyntheticProject(input: StudioChecksInput): SyntheticProjec
   mkdirSync(input.project, { recursive: true });
   const initialized = spawnSync(input.node ?? process.execPath, [input.script, "--cwd", input.project, "init", "--agent", "claude-code"], { cwd: input.unrelatedDirectory, env: environmentOf(input), encoding: "utf8" });
   if (initialized.status !== 0) throw new Error(`the installed rdd could not initialize the synthetic project: ${initialized.stderr.trim()}`);
+  // Every version of this project is written below: the one `rdd init` registers in an empty directory is removed first.
+  rmSync(path.join(input.project, ...ONGOING.split("/"), "v1"), { recursive: true, force: true });
   const versions = specification();
   for (const version of versions) {
     const base = `${ONGOING}/${version.name}`;

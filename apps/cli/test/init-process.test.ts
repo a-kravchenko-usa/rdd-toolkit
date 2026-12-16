@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { listMethodologyResources, readMethodologyResource } from "@rdd-toolkit/core";
-import { snapshot, tempDir, write } from "./init-helpers.js";
+import { maskCreatedDay, snapshot, tempDir, write } from "./init-helpers.js";
 import { binPath, cleanEnv, exec, finish, fsTracePath, startPausedInit } from "./process-helpers.js";
 import type { Finished } from "./process-helpers.js";
 
@@ -292,7 +292,8 @@ describe("interruption at four points, by SIGINT and SIGTERM (AC-011, FR-014.4, 
     for (const [label, rawPoint] of beforeCommit) {
       it(`${signal} ${label}: the interruption outcome, no manifest, nothing partial, and a rerun converges`, async () => {
         const resources = (await listMethodologyResources()).filter((r) => r.kind === "governing" || r.kind === "template");
-        const point = rawPoint.replace("MANIFEST", String(resources.length + 1));
+        // The manifest is the last file: it follows the resources and the three files of the first version.
+        const point = rawPoint.replace("MANIFEST", String(resources.length + 4));
         const { root, home: h, result } = await interrupted(point, signal);
 
         if (signal === "SIGINT") expect(result).toMatchObject({ code: 130, signal: null });
@@ -305,6 +306,7 @@ describe("interruption at four points, by SIGINT and SIGTERM (AC-011, FR-014.4, 
         const names = tree(root);
         expect(names.filter((n) => n.endsWith(".tmp")), "no temporary file").toEqual([]);
         expect(names.includes(path.join(".rdd", "manifest.json")), "no manifest").toBe(false);
+        if (rawPoint === "temp:MANIFEST") expect(names, "the pause is after the last file of the first version was published").toContain(path.join("knowledge", "ongoing", "v1", "v1.md"));
         for (const resource of await installedResources()) {
           const file = path.join(root, ...resource.path.split("/"));
           if (existsSync(file)) expect(Buffer.from(readFileSync(file)).equals(Buffer.from(resource.bytes)), `${resource.path} is complete`).toBe(true);
@@ -317,7 +319,7 @@ describe("interruption at four points, by SIGINT and SIGTERM (AC-011, FR-014.4, 
         expect(rerun.code).toBe(0);
         const clean = await reference(h);
         expect(tree(root)).toEqual(clean.names);
-        for (const [name, bytes] of clean.bytes) expect(readFileSync(path.join(root, name)).equals(bytes), name).toBe(true);
+        for (const [name, bytes] of clean.bytes) expect(maskCreatedDay(name, readFileSync(path.join(root, name))).equals(maskCreatedDay(name, bytes)), name).toBe(true);
       });
     }
 
@@ -476,7 +478,7 @@ describe("initialization with an integration (Story 004: FR-016, AC-012, NFR-6, 
           expect(names.includes(path.join(".rdd", "manifest.json")), "no manifest").toBe(false);
           for (const [name, bytes] of clean.bytes) {
             const file = path.join(root, name);
-            if (existsSync(file)) expect(readFileSync(file).equals(bytes), `${name} is complete`).toBe(true);
+            if (existsSync(file)) expect(maskCreatedDay(name, readFileSync(file)).equals(maskCreatedDay(name, bytes)), `${name} is complete`).toBe(true);
           }
           const listed = result.stderr.split("Created before the interruption:\n")[1]?.split("\nNo manifest")[0]?.split("\n").map((l) => l.trim().replace(/ \(claude-code\)$/, "").replace(/\/$/, "")) ?? [];
           for (const entry of listed.filter((l) => l !== "")) expect(names, entry).toContain(entry);
@@ -484,7 +486,7 @@ describe("initialization with an integration (Story 004: FR-016, AC-012, NFR-6, 
           const rerun = await rdd(["init", ...AGENT], { cwd: root, home: h });
           expect(rerun.code).toBe(0);
           expect(tree(root)).toEqual(clean.names);
-          for (const [name, bytes] of clean.bytes) expect(readFileSync(path.join(root, name)).equals(bytes), name).toBe(true);
+          for (const [name, bytes] of clean.bytes) expect(maskCreatedDay(name, readFileSync(path.join(root, name))).equals(maskCreatedDay(name, bytes)), name).toBe(true);
         });
       }
 

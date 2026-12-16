@@ -165,6 +165,8 @@ describe("what is opened and listed (AC-010)", () => {
   it("a manifest that records Knowledge, version-control and other paths leaves them out of the trace (C-10)", async () => {
     const h = home();
     const root = await project(h, { tree: false });
+    // This case needs a project with no versions: the one `rdd init` registers in an empty directory is removed.
+    rmSync(at(root, "knowledge/ongoing/v1"), { recursive: true });
     write(root, ".gitignore", "x");
     write(root, ".git/config", "[core]");
     write(root, "private/notes.txt", "private");

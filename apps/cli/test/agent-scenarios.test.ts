@@ -5,7 +5,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSy
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { listMethodologyResources, readMethodologyResource, readProjectManifest } from "@rdd-toolkit/core";
-import { snapshot, tempDir, write } from "./init-helpers.js";
+import { maskCreatedDay, snapshot, tempDir, write } from "./init-helpers.js";
 import { agentExecutable, agentRecords, alive, binPath, cleanEnv, exec, execWithInput, finish, fsTracePath, mockExecutable, runUnderPty, signalAgentExecutable, signalsReceived, startPausedInit, waitForFile } from "./process-helpers.js";
 import type { Finished } from "./process-helpers.js";
 
@@ -75,7 +75,7 @@ function planned(stdout: string): Array<[string, string, string | undefined]> {
 }
 
 function treeBytes(root: string): Map<string, string> {
-  return new Map(listing(root).filter((n) => !n.endsWith("/")).map((n) => [n, sha(readFileSync(path.join(root, ...n.split("/"))))]));
+  return new Map(listing(root).filter((n) => !n.endsWith("/")).map((n) => [n, sha(maskCreatedDay(n, readFileSync(path.join(root, ...n.split("/")))))]));
 }
 
 describe("SC-001: initialize with Claude Code on a machine without Claude Code, then rerun [Happy Path]", () => {

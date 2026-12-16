@@ -35,6 +35,8 @@ export function conflictText(conflict: InitializationConflict, type: Initializat
         : `an entry differing only by letter case exists: ${JSON.stringify(conflict.detail)}`;
     case "cannot-examine":
       return `cannot be examined (${conflict.detail ?? "UNKNOWN"})`;
+    case "incomplete-initial-version":
+      return 'it holds an incomplete initial version and the project is no longer empty; move or remove this folder, then run "rdd init" again';
   }
 }
 
@@ -61,6 +63,7 @@ export function renderPreview(result: Previewed, integrations: readonly string[]
     lines.push(`  ${entry.action.padEnd(9)}  ${attributed(label(entry), entry.integration)}${detail}`);
   }
   const count = (action: InitializationPlanEntry["action"]): number => result.plan.filter((e) => e.action === action).length;
+  if (result.initialVersion !== undefined) lines.push(`Version ${result.initialVersion} will be registered as In Development.`);
   const heading = integrations.length === 0 ? "Dry run" : `Dry run with ${integrationsPhrase(integrations)}`;
   lines.push(`${heading}: no changes were made (${count("create")} to create, ${count("unchanged")} unchanged, ${plural(count("conflict"), "conflict")}).`);
   return `${lines.join("\n")}\n`;
@@ -80,6 +83,7 @@ export function renderInitialized(result: Initialized, integrations: readonly st
   const lines = [`Project root: ${result.root}`];
   if (result.created.length > 0) lines.push("Created:", ...attributedList(result.created, result.integrationPaths));
   if (result.unchanged.length > 0) lines.push("Unchanged:", ...attributedList(result.unchanged, result.integrationPaths));
+  if (result.initialVersion !== undefined) lines.push(`Version ${result.initialVersion} is registered as In Development.`);
   const what = integrations.length === 0 ? `methodology ${result.methodologyVersion}` : `methodology ${result.methodologyVersion} and ${integrationsPhrase(integrations)}`;
   lines.push(`Initialized with ${what}: ${result.created.length} created, ${result.unchanged.length} unchanged.`);
   return `${lines.join("\n")}\n`;

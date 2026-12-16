@@ -53,8 +53,8 @@ function lastSegment(path: string): string {
 }
 
 
-/** Why an existing entry cannot be used as it is. The same reasons as an initialization conflict, minus a content difference. */
-export type ExaminationProblem = Exclude<ConflictReason, "different-content">;
+/** Why an existing entry cannot be used as it is. The same reasons as an initialization conflict, minus a content difference and the initial version's own refusal. */
+export type ExaminationProblem = Exclude<ConflictReason, "different-content" | "incomplete-initial-version">;
 
 export type EntryExamination =
   | { readonly kind: "absent" }

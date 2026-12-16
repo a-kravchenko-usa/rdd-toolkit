@@ -960,6 +960,8 @@ export async function verifyStudioTarball(input: StudioTarballInput): Promise<Ru
     mkdirSync(template);
     const initialized = spawnSync(process.execPath, [installation.script, "--cwd", template, "init"], { env: { HOME: home, PATH: [path.dirname(process.execPath), "/usr/bin", "/bin"].join(path.delimiter) }, encoding: "utf8" });
     if (initialized.status !== 0) throw new Error(`the installed rdd could not initialize a project: ${initialized.stderr.trim()}`);
+    // The checks that copy this template were written for a project with no versions.
+    rmSync(path.join(template, "knowledge", "ongoing", "v1"), { recursive: true, force: true });
     return await verifyStudioRun({ script: installation.script, projectTemplate: template, artifactSha256: input.sha256, ...(input.evidenceDirectory === undefined ? {} : { evidenceDirectory: input.evidenceDirectory }) });
   } finally {
     rmSync(root, { recursive: true, force: true });

@@ -44,6 +44,7 @@
         {"path": "lib/core/dist/initialization/engine.js", "type": "file", "executable": false},
         {"path": "lib/core/dist/initialization/entry-examination.js", "type": "file", "executable": false},
         {"path": "lib/core/dist/initialization/index.js", "type": "file", "executable": false},
+        {"path": "lib/core/dist/initialization/initial-version.js", "type": "file", "executable": false},
         {"path": "lib/core/dist/initialization/manifest-examination.js", "type": "file", "executable": false},
         {"path": "lib/core/dist/initialization/plan.js", "type": "file", "executable": false},
         {"path": "lib/core/dist/initialization/project-file-system.js", "type": "file", "executable": false},

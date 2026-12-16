@@ -3,7 +3,7 @@ import { lstatSync, mkdirSync, readFileSync, readdirSync, renameSync } from "nod
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { listMethodologyResources, readMethodologyResource } from "@rdd-toolkit/core";
-import { snapshot, tempDir, write } from "./init-helpers.js";
+import { maskCreatedDay, snapshot, tempDir, write } from "./init-helpers.js";
 import { binPath, cleanEnv, exec, finish, startPausedInit } from "./process-helpers.js";
 import type { Finished } from "./process-helpers.js";
 
@@ -45,6 +45,9 @@ function listing(root: string): string[] {
 
 const sha = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
 
+/** What `rdd init` adds to an empty directory besides the core entries: its first version. */
+const FIRST_VERSION = ["knowledge/ongoing/v1/", "knowledge/ongoing/v1/ISSUES.md", "knowledge/ongoing/v1/RELEASE-BLOCKERS.md", "knowledge/ongoing/v1/stories/", "knowledge/ongoing/v1/v1.md"];
+
 describe("SC-001: preview, initialize, rerun on an empty folder [Happy Path]", () => {
   it("previews without writing, initializes exactly the planned tree, then reports already initialized", async () => {
     const [target, sentinelParent, home] = [tempDir(), tempDir("rdd-cli-sc-sentinel-"), tempDir("rdd-cli-sc-home-")];
@@ -68,7 +71,7 @@ describe("SC-001: preview, initialize, rerun on an empty folder [Happy Path]", (
     const init = await rdd(["--cwd", target, "init"], home);
     expect(init.code).toBe(0);
     expect(init.stderr).toBe("");
-    expect(listing(target)).toEqual([".rdd/", ".rdd/manifest.json", ...resources.map((r) => r.path), "knowledge/", "knowledge/fundamental/", "knowledge/ongoing/"].sort());
+    expect(listing(target)).toEqual([".rdd/", ".rdd/manifest.json", ...resources.map((r) => r.path), "knowledge/", "knowledge/fundamental/", "knowledge/ongoing/", ...FIRST_VERSION].sort());
     for (const resource of resources) {
       expect(Buffer.from(readFileSync(path.join(target, ...resource.path.split("/")))).equals(Buffer.from(resource.bytes)), resource.path).toBe(true);
     }
@@ -78,8 +81,8 @@ describe("SC-001: preview, initialize, rerun on an empty folder [Happy Path]", (
     expect(manifest["integrations"]).toEqual([]);
     expect(manifest["methodologyVersion"]).toMatch(/^\d+\.\d+\.\d+$/);
     expect(manifest["resources"]).toEqual(resources.map((r) => ({ path: r.path, kind: r.kind, size: r.bytes.length, sha256: sha(r.bytes) })));
-    const createdBlock = init.stdout.split("Created:\n")[1]?.split("\nInitialized")[0]?.split("\n").map((l) => l.trim()) ?? [];
-    expect(createdBlock).toEqual([".rdd/", ".rdd/manifest.json", ...resources.map((r) => r.path), "knowledge/", "knowledge/fundamental/", "knowledge/ongoing/"].sort((a, b) => (a.replace(/\/$/, "") < b.replace(/\/$/, "") ? -1 : 1)));
+    const createdBlock = init.stdout.split("Created:\n")[1]?.split("\nVersion v1 is registered as In Development.\nInitialized")[0]?.split("\n").map((l) => l.trim()) ?? [];
+    expect(createdBlock).toEqual([".rdd/", ".rdd/manifest.json", ...resources.map((r) => r.path), "knowledge/", "knowledge/fundamental/", "knowledge/ongoing/", ...FIRST_VERSION].sort((a, b) => (a.replace(/\/$/, "") < b.replace(/\/$/, "") ? -1 : 1)));
 
     // Step 3
     const before = snapshot(target);
@@ -205,7 +208,7 @@ describe("SC-004: interrupted run, then recovery [Offline / Cross-Cutting]", () 
       expect((await rdd(["--cwd", clean, "init"], home)).code).toBe(0);
       expect(listing(target)).toEqual(listing(clean));
       for (const name of listing(clean).filter((n) => !n.endsWith("/"))) {
-        expect(readFileSync(path.join(target, name)).equals(readFileSync(path.join(clean, name))), name).toBe(true);
+        expect(maskCreatedDay(name, readFileSync(path.join(target, name))).equals(maskCreatedDay(name, readFileSync(path.join(clean, name)))), name).toBe(true);
       }
     });
   }

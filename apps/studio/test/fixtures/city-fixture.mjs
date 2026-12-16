@@ -10,7 +10,7 @@
 // model fixtures in `test/page/city.test.ts`, and the verification statement says which were checked on disk and which on models.
 import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import console from "node:console";
 import path from "node:path";
 import process from "node:process";
@@ -35,6 +35,9 @@ if (init.status !== 0) {
   console.error(`rdd init failed (exit ${init.status}); run \`npm run build\` first.\n${init.stdout}${init.stderr}`);
   process.exit(1);
 }
+
+// This fixture is about the Fundamental city: the first version `rdd init` registers in an empty directory is removed.
+rmSync(path.join(root, "knowledge", "ongoing", "v1"), { recursive: true, force: true });
 
 const fundamental = path.join(root, "knowledge", "fundamental");
 const write = (relative, text = "# A synthetic document\n\nNothing here is real.\n") => {

@@ -15,6 +15,14 @@ export interface InitDependencies {
   getToolkitVersion?: () => string;
   /** The registered agent adapters. Defaults to the shipped registry; only tests supply others (the test seam). */
   adapters?: readonly AgentAdapter[];
+  /** The local calendar day, `YYYY-MM-DD`, recorded as the creation day of a first version. Core reads no clock. */
+  getToday?: () => string;
+}
+
+function localToday(): string {
+  const now = new Date();
+  const two = (value: number): string => String(value).padStart(2, "0");
+  return `${String(now.getFullYear()).padStart(4, "0")}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
 function list(items: readonly string[]): string {
@@ -28,6 +36,8 @@ const description = (supported: readonly string[]): string => [
   `and records what was installed in ${PROJECT_MANIFEST_PATH}.`,
   "Existing files are never overwritten: if anything conflicts, nothing is changed.",
   "A project that is already initialized is left unchanged.",
+  "In a new empty project it also registers the first version, v1 (In Development).",
+  "In any other project, register the first version with /rdd-register-version.",
   "",
   `With --agent <ids> it also installs the files the listed AI agents need (supported: ${supported.join(", ")}).`,
   "Selection is explicit, and installing does not need the agent to be installed: rdd init never runs an agent.",
@@ -37,6 +47,7 @@ const description = (supported: readonly string[]): string => [
 export function createInitCommand(dependencies: InitDependencies = {}): CommandDefinition {
   const initialize = dependencies.initialize ?? initializeProject;
   const getToolkitVersion = dependencies.getToolkitVersion ?? readToolkitVersion;
+  const getToday = dependencies.getToday ?? localToday;
   const adapters = dependencies.adapters ?? AGENT_ADAPTERS;
   const supported = listAgentAdapters(adapters).map((a) => a.id);
   return {
@@ -69,6 +80,7 @@ export function createInitCommand(dependencies: InitDependencies = {}): CommandD
         root: context.cwd,
         toolkitVersion,
         dryRun: context.options["dry-run"] === true,
+        initialVersion: { created: getToday() },
         signal: context.signal,
         ...(selected.length === 0 ? {} : { integrationSources: agentIntegrationSources(selected, adapters) }),
       });

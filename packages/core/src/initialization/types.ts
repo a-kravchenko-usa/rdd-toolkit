@@ -56,6 +56,12 @@ export interface InitializationRequest {
   toolkitVersion: string;
   /** Plan and report only; write nothing. */
   dryRun?: boolean;
+  /**
+   * Register the first version when this turns out to be a new empty project (Story v2/013). `created`
+   * is the calendar day (`YYYY-MM-DD`) a new Version Control Hub records, supplied by the caller: Core
+   * reads no clock. Without it, initialization never examines or creates a version.
+   */
+  initialVersion?: { readonly created: string };
   /** The integrations the user selected. The shipped CLI passes none. */
   integrations?: readonly InitializationIntegration[];
   /**
@@ -70,7 +76,7 @@ export interface InitializationRequest {
   methodology?: MethodologyLocation;
 }
 
-export type ConflictReason = "different-content" | "symbolic" | "wrong-type" | "case-variant" | "cannot-examine";
+export type ConflictReason = "different-content" | "symbolic" | "wrong-type" | "case-variant" | "cannot-examine" | "incomplete-initial-version";
 
 export interface InitializationConflict {
   reason: ConflictReason;
@@ -103,7 +109,7 @@ export type InitializationResult =
   /** A valid manifest exists. Nothing else was examined and nothing was changed. */
   | { status: "already-initialized"; root: string; methodologyVersion: string }
   /** A dry run: the plan for the state at that moment. Conflicts, if any, are in the plan. */
-  | { status: "previewed"; root: string; methodologyVersion: string; plan: readonly InitializationPlanEntry[] }
+  | { status: "previewed"; root: string; methodologyVersion: string; plan: readonly InitializationPlanEntry[]; initialVersion?: string }
   /** The plan contains conflicts, so nothing was changed. */
   | { status: "refused"; root: string; plan: readonly InitializationPlanEntry[] }
   /**
@@ -118,6 +124,8 @@ export type InitializationResult =
       unchanged: readonly string[];
       leftovers: readonly InitializationLeftover[];
       integrationPaths: IntegrationPaths;
+      /** The name of the first version, present only when this run registered it. */
+      initialVersion?: string;
     }
   /**
    * The run stopped before publishing the manifest because a step failed. `created` lists what

@@ -74,6 +74,8 @@ export async function initializedProject(): Promise<string> {
     const home = persistent("rdd-studio-template-home-");
     const result = await exec(binPath, ["--cwd", source, "init"], { env: cleanEnv({ HOME: home, USERPROFILE: home }) });
     if (result.code !== 0) throw new Error(`the template project could not be initialized: ${result.stderr}`);
+    // These suites write their own versions: the template is an initialized project with none.
+    rmSync(path.join(source, "knowledge", "ongoing", "v1"), { recursive: true });
     template = source;
   }
   const copy = scratch("rdd-studio-project-");

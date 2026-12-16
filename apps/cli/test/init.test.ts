@@ -33,6 +33,8 @@ creates knowledge/, knowledge/fundamental/, knowledge/ongoing/ and .rdd/,
 and records what was installed in .rdd/manifest.json.
 Existing files are never overwritten: if anything conflicts, nothing is changed.
 A project that is already initialized is left unchanged.
+In a new empty project it also registers the first version, v1 (In Development).
+In any other project, register the first version with /rdd-register-version.
 
 With --agent <ids> it also installs the files the listed AI agents need (supported: claude-code).
 Selection is explicit, and installing does not need the agent to be installed: rdd init never runs an agent.
@@ -145,7 +147,7 @@ describe("preview and refusal", () => {
     expect(result.stdout).toMatch(/^Project root: .*\nPlan:\n/);
     expect(result.stdout).toContain("  create     .rdd/\n  create     .rdd/manifest.json\n");
     expect(result.stdout).toContain("  create     knowledge/\n  create     knowledge/fundamental/\n  create     knowledge/ongoing/\n");
-    expect(result.stdout).toMatch(/Dry run: no changes were made \(9 to create, 0 unchanged, 0 conflicts\)\.\n$/);
+    expect(result.stdout).toMatch(/Dry run: no changes were made \(14 to create, 0 unchanged, 0 conflicts\)\.\n$/);
     expect(snapshot(root)).toEqual([]);
   });
 
@@ -242,7 +244,7 @@ describe("a real run", () => {
     expect(first.code).toBe(0);
     expect(first.stderr).toBe("");
     expect(first.stdout).toMatch(/^Project root: .*\nCreated:\n {2}\.rdd\/\n {2}\.rdd\/manifest\.json\n/);
-    expect(first.stdout).toMatch(/Initialized with methodology \d+\.\d+\.\d+: 9 created, 0 unchanged\.\n$/);
+    expect(first.stdout).toMatch(/Initialized with methodology \d+\.\d+\.\d+: 14 created, 0 unchanged\.\n$/);
     expect(first.stdout).not.toContain("Unchanged:");
     const before = snapshot(root);
     const second = await runInit(["init"], { cwd: root });

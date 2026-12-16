@@ -117,7 +117,8 @@ const labels = (entries: readonly InitializationPlanEntry[]): string[] => labell
 /**
  * Plan §1.5: directories, then resources, then the manifest. The manifest's publication is the
  * commit point: before it a failure or an interruption ends the run without a manifest from
- * this run, and from it on the result is always `initialized` (plan §1.5.3).
+ * this run, and from it on the result is always `initialized` (plan §1.5.3). A directory named in
+ * `strictDirectories` is never accepted when something appears at its path after planning.
  */
 export async function apply(
   fileSystem: ProjectFileSystem,
@@ -126,6 +127,7 @@ export async function apply(
   methodologyVersion: string,
   plan: readonly InitializationPlanEntry[],
   bytesByPath: ReadonlyMap<string, Uint8Array | undefined>,
+  strictDirectories: ReadonlySet<string> = new Set(),
 ): Promise<InitializationResult> {
   const created: InitializationPlanEntry[] = [];
   const unchanged = plan.filter((e) => e.action === "unchanged");
@@ -144,7 +146,7 @@ export async function apply(
         await fileSystem.makeDirectory(entry.path);
         created.push(entry);
       } catch (error) {
-        if (codeOf(error) !== "EEXIST") throw error;
+        if (codeOf(error) !== "EEXIST" || strictDirectories.has(entry.path)) throw error;
         // Something appeared here after planning: a real directory is accepted as existing, never reported as created.
         if ((await fileSystem.inspect(entry.path))?.type !== "directory") throw new ApplyFault(entry.path, REASONS["EEXIST"] ?? "an entry appeared at this path after planning");
         unchanged.push(entry);

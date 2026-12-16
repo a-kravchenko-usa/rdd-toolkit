@@ -122,6 +122,10 @@ RDD is the methodology. RDD Toolkit is the software ecosystem designed to distri
 
 The methodology can be used independently of the Toolkit. The Toolkit makes its adoption and day-to-day operation more accessible, consistent, and manageable across projects.
 
+### Starting a new project
+
+Run `rdd init` in an empty folder (hidden entries such as `.git` do not count). Besides the methodology files it registers the first version, `v1`, as `In Development`, so the first Story can be specified right away. In a folder that already holds anything else, `rdd init` registers no version: create the first one with `/rdd-register-version`. Further versions are always registered with that command.
+
 ### Bringing an existing project into RDD
 
 A project that was never initialized by the Toolkit can adopt RDD in two ways. A project whose governing documents already match the bundled methodology, or that already has a Toolkit manifest on an earlier methodology, uses `rdd adopt` or `rdd update`. Adoption writes only a manifest recording the files that already match the bundled methodology: it installs no Skills, creates no `CLAUDE.md` or knowledge folders and installs no integration files, and `rdd update` applies only to a project whose manifest already records the integration. Any other project, with legacy instructions, an earlier methodology or its own knowledge folders, is first prepared with the AI-assisted procedure in [docs/preparing-an-existing-project.md](docs/preparing-an-existing-project.md) (also contained in the npm package), which relocates only what blocks `rdd init`, with your approval of every item, then initialized and migrated with the `/rdd-migrate` Skill. A compatible RDD project may also run `/rdd-migrate` directly when its prerequisites hold. Preparation never replaces a valid Toolkit manifest, and an integration cannot yet be added to an already initialized project.

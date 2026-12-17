@@ -1269,6 +1269,21 @@ The Product Owner accepted the final Landing compatibility evidence and the adju
 
 Recorded from the Product Owner's message of 2026-12-17; no word of the decision is changed, and its paragraphs are joined with single spaces.
 
+## Approval of the internal release presentation-7 (2026-12-17)
+
+The Product Owner accepted the Reconcile changes and the existing local commits, and approved the internal release `presentation-7` with Documentation `1.3.0` and the unchanged presentation artifact of `presentation-6`.
+
+### Approval PA-009: internal-release of presentation-7
+
+- **Type:** internal-release
+- **Release:** presentation-7
+- **Decided by:** Toolkit Product Owner
+- **Date:** 2026-12-17
+- **Decision:** "PO approves internal release presentation-7 with Documentation 1.3.0 and the unchanged presentation artifact from presentation-6. Execute the existing ordered release procedure, including the necessary approval record, commit, tag and release verification. Do not push, modify Landing, or produce presentation-8 yet."
+- **Scope:** "The internal release only: presentation-7, with no push and no public-presentation release."
+
+Recorded from the Product Owner's message of 2026-12-17; no word of the decision is changed.
+
 ## Failed attempts
 
 Counted against the circuit breaker (rule R-5). A new session, agent or model does not reset a count.

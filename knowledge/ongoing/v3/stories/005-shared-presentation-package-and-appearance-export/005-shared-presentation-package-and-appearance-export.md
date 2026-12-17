@@ -43,7 +43,7 @@ No explicit `+tag` was passed. All were discovered as affected:
 
 ### 2026-12-17: Reconcile, first part
 
-- **Result.** Fundamental reflects the shipped package; `Q-020` Resolved (audit, screen-reader check and Studio's SC 2.5.7 gap remain carried); six drifting Documentation pages, and the 15 further pages that this Reconcile's Fundamental edits touched, were checked and re-verified (`impact`: no drift); the handover and the bundle-size exception, regression evidence, review record and Landing compatibility evidence are preserved. Report: [04-reconcile.md](./04-reconcile.md).
+- **Result.** Fundamental reflects the shipped package; `Q-020` Resolved (audit, screen-reader check and Studio's SC 2.5.7 gap remain carried); six drifting Documentation pages, and the 13 further pages that this Reconcile's Fundamental edits touched, were checked and re-verified (`impact`: no drift); the handover and the bundle-size exception, regression evidence, review record and Landing compatibility evidence are preserved. Report: [04-reconcile.md](./04-reconcile.md).
 - **The Story is not closed** and stays `Not Completed` in the version hub, so that Slices 17 to 20 migrate with it.
 - **Public presentation: not ready.** The Documentation source now differs from `presentation-6`'s `1.2.0`; a new internal release (Documentation `1.3.0`) is needed first.
 

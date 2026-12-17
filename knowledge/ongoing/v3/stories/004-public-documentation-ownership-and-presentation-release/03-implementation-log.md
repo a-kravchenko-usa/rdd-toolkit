@@ -653,3 +653,46 @@ The Product Owner resolved D-CP6 (above), stated the internal-release approval, 
 Recorded verbatim at the Product Owner's instruction ("Record this decision verbatim as PA-004"); the three paragraphs are joined into one quoted line; no character is changed.
 
 **Before the commit** (verification re-established after correcting the records): both entries checked by the release tool's own `checkApproval` against the staged file (below); the public-gate inputs and `presentation-1`/`presentation-2` re-checked. The Onion of 9.2 stays applicable: since it ran, only this log, the approval request and the hub changed (records the tests do not read). The commit hash is recorded in the next update of this log, after the commit, so that the tree stays clean for CP-2.
+
+### CP-1 and CP-2 results for `presentation-3` (recorded at CP-3, after production, so that the tree stayed clean)
+
+- **CP-1.** Commit **`b714fd63d5a98f63dcf3ec8d6e22ec5d6ad966b2`** "docs: record public-presentation approval and presentation-3 source state", parent `7e689b0`: exactly the six authorized paths; nothing under `presentation-releases/`; `git diff --cached --check` clean. Before it, with the log staged, the release tool's `checkApproval` accepted PA-003 (public-presentation) and PA-004 (internal-release), each naming the exact described revision; after it, all four entries (PA-001 to PA-004) were accepted at `HEAD`; the tree clean; `presentation-1` and `presentation-2` unchanged since `7e689b0`.
+- **CP-2.** The Product Owner authorized exactly the tag `presentation-3` on `b714fd6`. Before: `HEAD` that commit; the tree clean; the tag absent; PA-003 and PA-004 valid at `b714fd6` and naming the exact revision; `presentation-1` (`75879de`) and `presentation-2` (`69ac0d9`) with their files and the two ledger lines unchanged; the `1.1.0` artifact eligible to carry (integrity equal to its ledger line, `producedBy` `presentation-2` at `69ac0d9`, not from the baseline). After: the lightweight tag resolves to `b714fd63d5a98f63dcf3ec8d6e22ec5d6ad966b2`; the other tags unchanged; the tree clean; both evidence references resolve at the tag.
+
+### 9.2 CP-3 — production of `presentation-3`
+
+**Authorization**, verbatim: "I explicitly authorize the production of presentation-3 using the exact command and arguments presented in your CP-2 completion report." With: "No Git commit, push, publication, promotion, actual deployment, public website launch, or Landing repository modification is authorized."
+
+**MV-01 re-established, with a fresh pre-publication source verification** (2026-12-16 23:09:29 CST, read only): `HEAD` and `refs/tags/presentation-3` `b714fd6…`, the other tags unchanged, the tree clean; the remote's `main` `b1ee83d…`, **no tags** (`git ls-remote`, no fetch); local 10 commits ahead, none pushed; methodology `2.2.0`; `RB-003`, `RB-004`, `RB-005` `Open`; the handover list and the evidence copy (43 of 43, `SHA256SUMS` all OK); PA-003 and PA-004 valid at the tag; no drift at the tag; no declared source changed between `f3c5281` and the tag; the label holds; the artifact to carry matches its integrity; `check` consistent. **No material change** in any evidence or approval condition. One external change, not a condition of this release: Landing committed its own work (`HEAD` `e997d94bd0a376b806e4dfd211b51e3d5464a45f`, "feat: integrate pinned Toolkit documentation and complete migration"); its `consumer.ts` now uses phase `documentation` and a `neverDeployable` list containing `presentation-1`.
+
+**Run** (23:09:50–23:09:58 CST):
+
+```text
+node tools/presentation/dist/cli.js produce --release presentation-3 --kind public-presentation --describes f3c528108ecea15966b6583c8732834ee32e2548 --label v3-development --approval knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/03-implementation-log.md#approval-pa-004-internal-release-of-presentation-3 --public-decision knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/03-implementation-log.md#approval-pa-003-public-presentation-of-presentation-3 --documentation carry:presentation-2 --currency knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#8-verification-record --pre-publication knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/approval-request.md#33-re-check-before-presentation-3-2026-12-16-2256-cst
+```
+
+Exit 0: "Produced presentation-3 (public-presentation)", `rdd-toolkit-public-documentation-1.1.0.tgz` `sha512-8oOHTKQ1…CfQ==` "(produced by presentation-2)". No interruption; `recover` not needed. No staging directory left; only `presentation-releases/presentation-3/` (two files) and one ledger line written; `HEAD` and the three tags unchanged. **The artifact was not rebuilt**: carry-forward copies the producing release's tarball and never compiles.
+
+### 9.2 Verification of `presentation-3`
+
+| Check | Result |
+|---|---|
+| `check`, `list` | consistent; three releases listed, `presentation-3` `public-presentation` |
+| Manifest | `kind: public-presentation`; `publicPresentationApproval` `{ by: "Toolkit Product Owner", date: "2026-12-16", record: <PA-003> }`; `productRelease` `v3-development@f3c5281…`; source `b714fd6…`/`presentation-3`, clean; contracts `manifest: 1`, `documentationFormat: 1` |
+| Ledger line | `baseline: false`; approvals internal PA-004, public PA-003; `currencyAssessment` `currency-assessment.md#8-verification-record`; `prePublicationVerification` `approval-request.md#33-…`; `freezeStart` null; `drift: []` (not proof of complete semantic accuracy) |
+| Three revisions | described `f3c5281…`; produced by `69ac0d9…` (the original producing revision of `presentation-2`); source `b714fd6…` — all three differ, as FR-046 expects for an approval-only carry-forward |
+| **Byte identity** | `cmp` of `presentation-2`'s and `presentation-3`'s `rdd-toolkit-public-documentation-1.1.0.tgz`: identical (SHA-256 `63af959a…515e`, 158,888 bytes) |
+| Version, integrity, identity | `1.1.0`; independent SHA-512 `sha512-8oOHTKQ1…CfQ==` equals the manifest's, the ledger's and `presentation-2`'s; `rdd-artifact.json` `producedBy` `presentation-2` at `69ac0d9…`, unchanged; content and media therefore unchanged |
+| Approval and evidence references | PA-003 and PA-004 accepted by the tool at the tag; the currency and pre-publication anchors resolve at the tag |
+| **The carried artifact installed offline and consumed** | temporary project outside the repository: `npm install --offline --ignore-scripts` (70 packages from the cache), lockfile integrity equal; installed `1.1.0`: `validate` `[]`, `assetInventory` 21 rows, 44 URLs; the project removed |
+| URL and section permanence | identical bytes to `presentation-2`, whose permanence against `presentation-1` was verified (44 URLs and 357 section identifiers kept, `#in-development` added) |
+| **Landing eligibility (gate functions only, read only, in a scratch directory)** | With Landing's `consumer.ts` at `e0f52e4` and at `e997d94`: gates 2, 5 (phase `documentation`), 6 and coherence rules 2, 4, 5 pass for all three releases. `checkEligibility("deployable")` **accepts `presentation-3`** and **refuses `presentation-1`** (at `e0f52e4` as kind `internal`; at `e997d94` also by its `neverDeployable` rule) and **refuses `presentation-2`** (kind `internal`). Coherence rule 3 (same identity, same bytes) holds by the byte identity above; it was not executed separately. **This is a verification of eligibility functions, not a deployable build, a promotion or a deployment, none of which was run** |
+| **Earlier releases preserved** | `presentation-1` (`259fc202…`, `5eb56a98…`) and `presentation-2` (`85c80bda…`, `63af959a…`) byte-identical before and after; the ledger begins with its previous bytes (3 lines, 1 added); tags `75879de`, `69ac0d9` unchanged |
+
+**Onion before CP-4.** Estimate recorded before the run (PL-7): ring 0 `npm run typecheck`, `npm run lint`, `npm test -- --workspace public-documentation --workspace tools/presentation --workspace tools/distribution --workspace tests/reporter`, under 10 minutes.
+- `npm run typecheck`: passed (21 tasks). `npm run lint`: passed (13 tasks).
+- **Onion run (23:11:03–23:16:25 CST): passed and recorded.** "Recorded 969 executed tests (969 passed, 0 failed) at b714fd63d5a9 / dirty:866c7dd48977." `public-documentation` 116, `tools/presentation` 148 (GT-R3 on the root that now holds the uncommitted `presentation-3`), `tools/distribution` 664, `tests/reporter` 41.
+
+### 9.2 ⛳ CP-4 for `presentation-3` — awaiting the Product Owner
+
+Files for the CP-4 commit: `presentation-releases/presentation-3/manifest.json`, `presentation-releases/presentation-3/rdd-toolkit-public-documentation-1.1.0.tgz`, `presentation-releases/ledger.jsonl` (one appended line), `tests/status/TEST-STATUS.md` (regenerated by the Onion), and this log and the Story hub with the checkpoint evidence.

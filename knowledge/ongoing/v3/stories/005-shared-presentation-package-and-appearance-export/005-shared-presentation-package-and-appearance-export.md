@@ -37,9 +37,14 @@ No explicit `+tag` was passed. All were discovered as affected:
 | 3. Sandbox | Completed (S1 approved by the Product Owner on 2026-12-17) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
 | 4. Tasks | Completed (24 parent slices, approved by the Product Owner on 2026-12-17) | [03-tasks.md](./03-tasks.md) |
 | 5. Implement | Completed (closed at the accepted release scope on 2026-12-17: 20 of 24 parent slices complete; Slices 17 to 20 are open and carried by the version transition; 24.3 done by the Product Owner's own exploratory review, VoiceOver and a real touch device not performed; next action: `/rdd-reconcile`, not started) | [03-implementation-log.md](./03-implementation-log.md) |
-| 6. Reconcile | In Progress (first part done 2026-12-17: Fundamental updated, Q-020 resolved, Documentation currency verified; the Story stays open for the unfinished Slices 17 to 20 and the public-presentation chain C4 to C6; next action: a new internal release with Documentation 1.3.0, then the Product Owner's public-presentation decision) | [04-reconcile.md](./04-reconcile.md) |
+| 6. Reconcile | In Progress (all audit, Fundamental, tracker, Documentation and delivery-chain work done at the accepted scope; `presentation-8` produced; the cell is left open so that Slices 17 to 20 migrate with the Story; closing it awaits the Product Owner's decision) | [04-reconcile.md](./04-reconcile.md) |
 
 ## Key Decisions / Open Questions
+
+### 2026-12-17: presentation-7 and presentation-8 produced; delivery chain complete at the accepted scope
+
+- `presentation-7` (internal, PA-009) and `presentation-8` (public-presentation, PA-010 verbatim and PA-011), local tags and commits only: no push, no npm publication, no change of visibility, Landing untouched. [Delivery-chain record](./03-implementation-log.md#delivery-chain-record-fr-060-ac-059-2026-12-17); [handover](./handover-landing-coordination.md#6-final-handover-2026-12-17).
+- **Open decision for the Product Owner:** whether `6. Reconcile` may be `Completed` now. Closing the Story hides Slices 17 to 20 from the version transition, which migrates by closure; left `In Progress` to keep them.
 
 ### 2026-12-17: Reconcile, first part
 

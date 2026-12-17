@@ -1306,6 +1306,18 @@ Recorded from the Product Owner's message of 2026-12-17; no word of the decision
 
 PA-010 is the Product Owner's verbatim approval. PA-011 is recorded from the same message's instruction to produce the release (the release procedure needs the internal approval entry beside the public decision, as for `presentation-5`); no word of either is changed. Pre-publication verification: [verification/pre-publication-presentation-8.md](./verification/pre-publication-presentation-8.md#pre-publication-verification); currency assessment: [04-reconcile.md](./04-reconcile.md#documentation-currency-check).
 
+## Delivery-chain record (FR-060, AC-059; 2026-12-17)
+
+| Step | What | Result |
+|---|---|---|
+| 1. Verified local artifact | `produce-local --presentation new`, provenance, full run, Landing's gates | Done (Slice 24; [evidence pack](./verification/c1-evidence.md)) |
+| 2. Internal release | `presentation-6` (PA-008), `presentation-7` (PA-009) | Done. `presentation-6`: Documentation 1.2.0 and presentation 1.0.0, source `a1bf7b2`; `presentation-7`: Documentation 1.3.0 new, presentation carried byte for byte, source `6b164d2` |
+| 3. Public-presentation decision | PA-010, verbatim, with the [currency assessment](./04-reconcile.md#documentation-currency-check), the [pre-publication verification](./verification/pre-publication-presentation-8.md#pre-publication-verification) and the editorial statement | Given 2026-12-17 |
+| 4. Public-presentation release | `presentation-8` (PA-010, PA-011), source `7172c2a`, carries both artifacts from `presentation-7` byte for byte (Documentation integrity `sha512-OphNB0GC…`, presentation `sha512-m+SkYlq9…`), `studioBuiltFrom` equal to the presentation artifact | **Produced and committed** (`check` consistent; both tarballs identical to `presentation-7`'s) |
+| 5. Final verification and handover | Read-only verification above; [handover](./handover-landing-coordination.md) finalized | Done at the accepted delivery scope |
+
+Not done, by decision: no push (the `presentation-*` tags are local-only; the remote lists none), no npm publication, no change of repository visibility, no change to Landing. The compatibility record ([final](./verification/landing-compat-final-2026-12-17.md)) was reused, not repeated; Landing's gates were run on fixtures of the same shape (internal, Documentation-only, public-presentation) and on the local artifact, not on `presentation-6` to `-8` themselves.
+
 ## Failed attempts
 
 Counted against the circuit breaker (rule R-5). A new session, agent or model does not reset a count.

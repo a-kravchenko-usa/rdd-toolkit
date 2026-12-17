@@ -1,0 +1,76 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { assetInventory, type Placeholder, validate } from "../src/index.js";
+import { availabilityProblems, blocksOf as blocks, calloutsOf as callouts, installCommand as install } from "../src/availability.js";
+import { loadInput, workspace } from "./support/load.js";
+
+// GT-D1 (Story v3/004, plan §6.2): the real content passes the validator, its asset inventory equals the recorded one,
+// and the availability guard holds (src/availability.ts, a port of Landing's GT-02; the release tool runs the same module).
+
+const real = loadInput();
+
+describe("the real Documentation (GT-D1)", () => {
+  it("passes the validator", () => {
+    const started = performance.now();
+    expect(validate(real)).toEqual([]);
+    // NFR-07: the duration is recorded in the test output, not asserted.
+    console.log(`validate on the real content: ${(performance.now() - started).toFixed(0)} ms`);
+  });
+
+  it("has the recorded asset inventory: 21 placeholders, VA-01 to VA-21", () => {
+    const recorded = JSON.parse(readFileSync(path.join(workspace, "test/fixtures/asset-inventory.json"), "utf8")) as Placeholder[];
+    const rows = assetInventory(real);
+    expect(rows).toEqual(recorded);
+    expect(rows).toHaveLength(21);
+    expect(rows.map((row) => row.id).sort()).toEqual(Array.from({ length: 21 }, (_, i) => `VA-${String(i + 1).padStart(2, "0")}`));
+  });
+});
+
+describe("availability guard (GT-D1, FR-044; port of Landing GT-02)", () => {
+  const files = Object.keys(real.files);
+  const read = (file: string) => real.files[`content/${file}`] ?? "";
+
+  it("scans the content files", () => {
+    expect(files.length).toBeGreaterThanOrEqual(33);
+  });
+
+  it("finds no installation command for the Toolkit package in any content file", () => {
+    expect(files.filter((file) => install.test(real.files[file]!))).toEqual([]);
+  });
+
+  it.each(["npm install -g rdd-toolkit", "npx rdd-toolkit init", "pnpm add -D rdd-toolkit", "npm i rdd-toolkit", "npx rdd init"])("detects %s", (command) => {
+    expect(install.test(command)).toBe(true);
+  });
+
+  it.each(["rdd init", "rdd validate .", "RDD Toolkit has not been published.", "installation is not yet publicly available"])("accepts %s", (text) => {
+    expect(install.test(text)).toBe(false);
+  });
+
+  it("Installation states that installation is not yet publicly available, and offers nothing to run", () => {
+    const page = read("getting-started/installation.md");
+    expect(callouts(page)).toContain("Installation is not yet publicly available");
+    expect(blocks(page)).toEqual([]);
+  });
+
+  it("Bring an existing project states that it is experimental and blocked, and offers nothing to run", () => {
+    const page = read("getting-started/existing-project.md");
+    expect(callouts(page)).toContain("currently experimental");
+    expect(callouts(page)).toContain("is still open");
+    expect(callouts(page)).not.toMatch(/\b(blocker|RB-005)\b[^.]*\b(is|was)\s+(now\s+)?resolved\b/i);
+    expect(blocks(page)).toEqual([]);
+  });
+
+  it("the guard's one entry point reports nothing on the real content, and a broken restriction when one is added", () => {
+    expect(availabilityProblems(real.files)).toEqual([]);
+    const broken = { ...real.files, "content/getting-started/installation.md": `${real.files["content/getting-started/installation.md"]}\n\n\`\`\`terminal\nnpm install -g rdd-toolkit\n\`\`\`\n` };
+    expect(availabilityProblems(broken)).toEqual([
+      "content/getting-started/installation.md: offers an installation command for the unpublished Toolkit package",
+      "content/getting-started/installation.md: offers something to run",
+    ]);
+  });
+
+  it("would see a terminal block if one were added", () => {
+    expect(blocks("```terminal\nrdd adopt\n```")).toEqual(["terminal"]);
+  });
+});

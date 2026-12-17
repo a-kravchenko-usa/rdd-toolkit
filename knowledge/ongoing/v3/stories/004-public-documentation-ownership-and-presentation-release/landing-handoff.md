@@ -1,0 +1,120 @@
+# Handoff to RDD Toolkit Landing — Toolkit Story v3/004 (T-1), at Specify
+
+**From:** RDD Toolkit, Story v3/004 (Public Documentation Ownership & Presentation Release), specification revision 2, 2026-12-16. **For:** Landing Story v1/006, relayed by the Product Owner.
+
+**Authority.** This note informs; it decides nothing in Landing. Landing keeps its authority over its own requirements, implementation and acceptance criteria. The Toolkit has not modified, and will not modify, the Landing repository.
+
+## 1. Migration equivalence versus later content updates (approved by the Toolkit Product Owner)
+
+- **`presentation-1` is the migration baseline:**
+  - Documentation `1.0.0`;
+  - the byte-identical import of Story 004's reconciled content, with its navigation converted mechanically;
+  - **permanently `internal`**, never eligible for public presentation.
+- **Landing's AC-042 should be evaluated against `presentation-1`.** Only the baseline guarantees that Story 004's release-dependent statements are "present unchanged". Landing's switch (its slice 7 freeze evidence, navigation equality and AC-040) uses the same release.
+- **`presentation-2` will intentionally change content:** Documentation `1.1.0`, the Toolkit's first content of its own.
+  - It changes release-dependent statements by design, including those under the "Integration added" triggers.
+  - OpenAI Codex and adding an agent integration to an initialized project are each described as **In development** until a release candidate is verified.
+  - Every changed release-dependent statement cites its trigger and evidence in the Toolkit's currency assessment.
+- **Promotion waits for a separate decision.** Because the baseline is internal, Landing's `promote` cannot use it. A deployable Landing build waits for a `public-presentation` release, which exists only after a separate, explicit decision of the Toolkit Product Owner. That decision is not granted at this stage. It is not npm publication, public repository authorization or product release authorization.
+
+## 2. Contract facts and differences known at Specify
+
+Compared with brief T-1 §5 and Landing's committed consumer code at `e0f52e4` (read, not executed).
+
+| # | Topic | Toolkit specification | Effect on Landing |
+|---|---|---|---|
+| 1 | Release identity | `presentation-<n>`, `n` = 1, 2, 3…, no leading zero, no suffix. The Git tag has the same name | Matches `compareReleases` (numeric collation). Landing's slice 4 assumption holds; no change needed |
+| 2 | `productRelease` | `<label>@<40-hex described revision>`, for example `v2@b1ee83d6d0448f24338e78cd1d661ecf8013a57a` for the baseline, or `v3-development@<revision>`. The label distinguishes released from development states | A non-empty string, as gate 2 requires. If Landing's tests or provenance pin the brief's example values, they would need the new form |
+| 3 | Three revisions | The described product revision (in `productRelease`), each artifact's `producedBy.commit`, and `source.commit` may all differ, for example in an approval-only carry-forward release | None. The fields are those of the brief. Landing should not assume they are equal |
+| 4 | Possible additive field | A structured `describedProduct { revision, version, versionStatus }` is **proposed, not emitted**. Landing's parser ignores unknown top-level fields, but the field would extend the approved contract | Landing decides whether to adopt it. The Toolkit emits it only after Landing records adoption |
+| 5 | Release directory | Exactly `manifest.json` and the named tarballs. The Toolkit's ledger, its record of identities, revisions and approvals, stays outside the release directory and is not handed over | Matches Landing's `adopt` pre-check |
+| 6 | Releases root | One subdirectory per release | Matches `status --source` |
+| 7 | Local integration artifacts | Kind `local`, identities in a separate `local-…` namespace, never ordered, approved or handed over as presentation candidates | Matches Landing's handling of `local` |
+| 8 | Internal approval | Recorded in the Toolkit's ledger only. The manifest carries `publicPresentationApproval` (`null`, or `{ by, date, record }`) exactly as Landing parses it | None |
+| 9 | Documentation package | `@rdd-toolkit/public-documentation`, `1.0.0` for the baseline. Minor versions for content changes, the major tied to `documentationFormat` | None expected |
+| 10 | Format version 1 | Closed: any change to the accepted inputs or their meaning is a new major. The validator enforces V-01 to V-37 | None expected |
+| 11 | `validate` and `assetInventory` interfaces | The Toolkit intends to accept Landing's current input form `{ documentation, files, media }`. The final `Problem` and `Placeholder` shapes are fixed during Plan and Implement | **To be confirmed in the final list (§3)** |
+
+## 3. What follows
+
+Before Landing adopts the baseline, the Toolkit hands over the **final list of format and manifest contract differences**, if any, as fixed by its implementation (Toolkit spec FR-052, AC-047). The source state of both repositories is re-established at that point.
+
+## 4. Additions at Plan (2026-12-16; plan revision 2, approved)
+
+These are planned, not implemented. The final list (§3) replaces them once implementation fixes the details.
+
+| # | Topic | Planned | Effect on Landing |
+|---|---|---|---|
+| 12 | Content paths | Package files are `content/<slug path>.md` and `content/<section path>/index.md`. The `docs/` segment of Landing's tree is not kept. `files[]` maps each to its page | Matches Landing's adapter (`filesOf`) and fixture builder |
+| 13 | Validator | A port of Landing's `markdown.ts`, `validate.ts`, `placeholders.ts` and the needed part of `model.ts` at `e0f52e4`, under MIT with provenance, authorized by the Toolkit Product Owner. Same parser versions: `unified` 11.0.5, `remark-parse` 11.0.0, `remark-gfm` 4.0.1, declared exactly, not bundled | Matches Landing's installed versions, so adoption installs nothing new |
+| 14 | `Problem` | `{ rule, file, line?, message }`, where `rule` is `V-01` to `V-37` or `S-01` to `S-06` | Landing already reads `message` |
+| 15 | Schema checks | New identifiers `S-01` to `S-06` for malformed `documentation.json`. Landing's TypeScript types enforced the same shape before | Reported as problems, not thrown |
+| 16 | `Placeholder` | Landing's current shape, with `file` relative to `content/` | None |
+| 17 | Artifact `package.json` | `private: true`; `exports` for `.` (`./dist/index.js`), `./package.json`, `./rdd-artifact.json` and `./documentation.json`; no scripts | `run-package.ts` resolves `.`. `private` does not affect a `file:` install |
+| 18 | Contract documents | `public-documentation/FORMAT.md` and `presentation-releases/MANIFEST.md` in the Toolkit repository, not inside the artifacts | Landing cites them by release |
+| 19 | Releases root | `presentation-releases/` also holds `ledger.jsonl` and `MANIFEST.md`, which are files, not release directories | `status --source` reads only subdirectories |
+| 20 | Delivery | `presentation-1` is produced at the end of the Toolkit's first delivery boundary, before the currency work, and handed over as files by the Product Owner | Landing's slice 7 can start then |
+| 21 | Build provenance | Each new Documentation artifact is compiled fresh from its producing revision, and its content files are compared byte for byte with that revision before packing. Carried-forward artifacts are never rebuilt | None. This strengthens `producedBy` |
+| 22 | Approvals | Each release's internal approval, and any public-presentation decision, is a typed record quoting the Toolkit Product Owner, committed in the tagged source. The manifest's `publicPresentationApproval.record` cites it | None. The `{ by, date, record }` shape is unchanged |
+| 23 | Releases after a correction | If the Toolkit's Reconcile changes page content, earlier releases and approvals are not reused for it. A new release follows, or a deferral is recorded, and the final handoff marks each release `current` or `superseded by presentation-<m>` | Landing should not assume a pinned release stays current after the Toolkit's closure |
+| 24 | Real-package check | Before handover, the Toolkit installs the actual `presentation-1` tarball offline, with its exact dependencies, and calls `validate` and `assetInventory` as Landing's runner does. Expected results: `[]` and 21 rows | None |
+| 25 | Freeze start | The freeze begins as soon as the Toolkit's import succeeds (its slice 2, when the post-import digest check passes). The import report records the time, and the later import commit records the event | From then on, Landing's Documentation content is read-only under its BR-02, and corrections go only to the Toolkit |
+
+## 5. Evidence tiers: what Landing can rely on, and when
+
+This separates the evidence needed to **adopt `presentation-1` and complete the migration switch** from the evidence needed for **full T-1 completion** and for **public presentation**. The Toolkit's delivery order is A0 to A4 (baseline), then B1 to B4, then Reconcile.
+
+| Tier | Purpose | Evidence (brief T-1 §7 items) | Available |
+|---|---|---|---|
+| **1. Adopt `presentation-1` and complete the switch** | Landing slice 7: freeze evidence, navigation equality, Landing AC-040, AC-042 and AC-044 | Item 1, import digests; item 2, navigation equality; item 3, the validator in the Toolkit gates, passing on the imported content and failing one fixture per rule; item 4, the `presentation-1` directory (`internal`, tagged, clean, `rdd-artifact.json`) with its ledger record; item 7, the source state. Also the final contract differences, the authoring guide diff and the real-package offline check | End of the Toolkit's baseline boundary (A4) |
+| **2. Full T-1 completion** | Closure of Toolkit Story v3/004 | Item 6 in full:<ul><li>Product Methodology obligations PM-1 and PM-2, **adopted at A0**, before `presentation-1`;</li><li>the impact-detection check, **pending after A4** (B1);</li><li>the Fundamental description, **pending after A4** (written at Reconcile).</li></ul>Also `presentation-2`, the currency assessment, the approval request, the final post-Reconcile verification and the final release list | End of the Toolkit's Reconcile |
+| **3. Public-presentation approval** | Landing's first deployable build | Item 5: a currency assessment, the pre-publication source verification, an approval request (stating the editorial status, the restrictions and that `RB-003`, `RB-004` and `RB-005` are open), the Toolkit Product Owner's separate decision, and a `public-presentation` release | Conditional, after `presentation-2` |
+
+**Pending after A4:** the impact-detection check, the Fundamental description, the currency update and its release, and everything in tier 3. `presentation-1` stays `internal` permanently and never becomes deployable.
+
+**A decision for Landing's Product Owner.** Brief T-1 §7 says Landing MV-07 checks the evidence "before its unit C". At A4, item 6 is only partly available: the Product Methodology obligations are present, but impact detection and the Fundamental description are pending. Landing's Product Owner decides whether Landing may adopt `presentation-1` and complete its switch with item 6 partial, completing item 6 later. Without that decision, Landing's slice 7 waits for the Toolkit's Reconcile. The Toolkit does not reinterpret or weaken Landing's acceptance requirements. Item 5 concerns only a deployable build and does not affect slice 7.
+
+### Landing's decision (relayed by the Product Owner, 2026-12-16)
+
+**Landing's Product Owner has authorized early adoption of `presentation-1` with exactly two items of brief §7 item 6 deferred:**
+
+- the impact-detection check, delivered in the Toolkit's slice 6;
+- the Fundamental description, written at the Toolkit's Reconcile.
+
+All other applicable baseline acceptance evidence **remains mandatory** at handover. That covers tier 1 in full, and the Product Methodology obligations PM-1 and PM-2, adopted in the Toolkit's slice 1. Landing's own acceptance criteria are otherwise unchanged, and the Toolkit has not reinterpreted them. The two deferred items are delivered to Landing in the tier-2 handoff.
+
+
+## 6. Final contract and tier-1 evidence (Implement, slice 5.1, MV-06; 2026-12-16)
+
+Compared, read only, with Landing's committed consumer at `e0f52e4` (`toolkit/consumer.ts`, `toolkit/documentation.ts`, `toolkit/run-package.ts`, `docs/artifact.ts`). The Toolkit's contract documents are [`public-documentation/FORMAT.md`](../../../../../public-documentation/FORMAT.md) (format version 1) and [`presentation-releases/MANIFEST.md`](../../../../../presentation-releases/MANIFEST.md) (manifest version 1).
+
+### 6.1 Final contract differences
+
+| # | Topic | Toolkit, as implemented | Effect on Landing |
+|---|---|---|---|
+| 12 | `validate` result | A list of `Problem` objects `{ rule, file, line?, message }` (`rule` is `S-01`…`S-06` or `V-01`…`V-37`), in a deterministic order: schema, navigation and files, then pages in reading order by line. `[]` when valid | Landing's `checkDocumentation` accepts it (an array) and prints each problem's `message`. **The file and line are then not shown**: navigation messages name their URL, but page messages do not name their file. Landing may print `rule`, `file` and `line` as well; its choice |
+| 13 | Message text | Landing's messages, except V-07, V-08 and V-20, which name `content/`, `documentation.json` and `media/` instead of `content/docs/`, `docs/hierarchy.ts` and `public/media/docs/` | Landing's own validator tests restated against the Toolkit's validator (its UT-C2) should compare `rule`, `file` and `line`, not Landing's former message strings |
+| 14 | Schema checks | S-01 to S-06 run first; content rules run only on well-formed data | No effect on well-formed data. Malformed navigation data is refused with `file: "documentation.json"` |
+| 15 | `assetInventory` | `Placeholder` is Landing's shape (`id`, `kind`, `purpose`, `shows`, `caption`, `alt`, `url`, `file` relative to `content/`, `line`, `section`); on the imported content it equals Landing's own result field for field (21 rows, VA-01 to VA-21). It throws on data that fails the schema checks | None |
+| 16 | Package `exports` | `.` → `./dist/index.js` (a string), plus `./package.json`, `./rdd-artifact.json` and `./documentation.json`. The entry exports `validate`, `assetInventory`, `formatVersion`, `buildModel`, `modelOf`, `hierarchyOf` and `root` | Landing's `run-package.ts` resolves a string `.` entry. Its availability guard module ships in `dist/` but is not exported |
+| 17 | Package files | `package.json`, `rdd-artifact.json`, `documentation.json`, `LICENSE`, `dist/*.js`, `dist/*.d.ts`, `content/**.md`, `media/**`. No source maps, tests, fixtures or `sources.json` | Landing's license-notice step finds `LICENSE` |
+| 18 | Dependencies | `unified` 11.0.5, `remark-parse` 11.0.0, `remark-gfm` 4.0.1, exact; not bundled | Landing's install resolves them like any dependency; the Toolkit's IT-R9 installs the real package offline from the local npm cache and consumes it (`[]`, 21 rows) |
+| 19 | `private: true` | Kept in the artifact (PL-4) | `npm install <tarball>` works; nothing is published |
+| 20 | Manifest fields | Exactly manifest version 1; nothing beyond Landing's approved contract. The proposed `describedProduct` (row 4) is **not emitted**, and `studioBuiltFrom` stays reserved | None |
+| 21 | Ledger `drift` | `[]` on `presentation-1`, because source declarations arrive with impact detection (slice 6). **By the Product Owner's decision this is not a verified absence of Documentation drift**: impact detection is pending until slice 6 | The ledger is not handed over; for information only. Landing should not read `presentation-1` as drift-checked |
+
+No difference requires a change to Landing's gates 2 to 7 or coherence rules 1 to 4.
+
+### 6.2 Brief T-1 §7 mapping (AC-042 against the baseline; FR-009)
+
+| Brief §7 item | Toolkit evidence | Tier 1 status |
+|---|---|---|
+| 1. The import | [import-report.md](./import-report.md): every page and the media file with its SHA-256, equal to the handover list (`61c3d078…8688`), checked before and after the import (MV-02); `public-documentation/test/fixtures/import-sha256.txt` | **Ready** |
+| 2. Navigation equality | The model from `documentation.json` equals the model from `hierarchy.ts` across 44 URLs, with a negative control (MV-03); `import-model.json`; GT-D5. Also checked against Landing's own modules at `e0f52e4` on the evidence content: equal field for field | **Ready** |
+| 3. The validator in the Toolkit gates | GT-D1 (real content `[]`), UT-D2 (one refusing fixture per rule V-01 to V-37, each yielding exactly that rule at its file and line), recorded in `tests/status/TEST-STATUS.md` | **Ready** |
+| 4. A release directory | `presentation-1`: `internal`, tagged, clean, with `rdd-artifact.json` and the ledger line | **After CP-1 to CP-4** |
+| 5. A public-presentation approval | Not for the baseline, which is permanently internal | Tier 3 |
+| 6. Governance | PM-1 and PM-2 adopted at CP-0 (2026-12-16; PM-1 activates in slice 6 under its bootstrap rule). Impact detection (slice 6) and the Fundamental description (Reconcile) are the two items Landing's decision defers | **Partial, as Landing decided** |
+| 7. Source state | The start record at Specify ([research notes §1–§2](./research-notes.md)) and again at Implement (implementation log, 1.2), re-established before production | **Ready**; re-established at CP-3 |
+
+**Freeze start:** 2026-12-16 21:00:09 CST (`2026-12-17T03:00:09.262Z`), when the import's post-import check passed. The commit that records the import is the `presentation-1` source commit; its hash is entered in the ledger as `freezeStart` at production.

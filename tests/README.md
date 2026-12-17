@@ -46,7 +46,12 @@ Each workspace's `test` script (`vitest run`) exists so the reporter can discove
 
 - Workspace dependencies are the declared `dependencies` between `@rdd-toolkit/*` packages (see `knowledge/fundamental/technical/workspace-architecture.md`). Workspaces resolve each other through built `dist` output, so tests always run after a build of their dependencies (`npm test` runs `turbo run build` first).
 - `--affected` delegates to Turborepo, which includes dependents of changed workspaces. Turborepo compares against its default base reference, so choose scope deliberately (for example run `--workspace` explicitly when comparing against another base).
-- Declared extra file-read dependencies (files outside a workspace that its tests read) are not defined yet. None exist today.
+- **Declared extra reads** (Story v3/004). A workspace whose tests read files outside it declares them in its `package.json`: `"rddTest": { "extraReads": ["<path>", ...] }`. Each entry is a repository-relative POSIX path; an entry ending in `/` is a directory prefix, and any other entry covers that file and anything under it. With `--affected`, every workspace with a declaration covering a changed path is added to Turborepo's result. The changed paths are the committed changes since the merge base with `TURBO_SCM_BASE` (default `main`, the base Turborepo uses) plus uncommitted tracked and untracked, non-ignored changes (`git diff --name-only`, `git status --porcelain`); both sides of a rename count. A malformed declaration aborts the affected run with a message naming the file. `--workspace` and full runs are unchanged. Declaring workspaces today:
+
+  | Workspace | Declared extra reads |
+  |---|---|
+  | `public-documentation` | `presentation-releases/`; from Story v3/004 slice 6 also every source path in `sources.json` |
+  | `tools/presentation` | `presentation-releases/` |
 
 ## Onion verification
 

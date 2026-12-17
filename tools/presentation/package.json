@@ -1,0 +1,26 @@
+{
+  "name": "@rdd-toolkit/presentation-tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Development tooling for the public Documentation and presentation releases: import, impact detection and release production (Story v3/004). Development infrastructure; never distributed. Reads Git, never writes it.",
+  "license": "MIT",
+  "type": "module",
+  "files": [],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@rdd-toolkit/core": "*",
+    "@rdd-toolkit/methodology": "*",
+    "@rdd-toolkit/public-documentation": "*",
+    "typescript": "~6.0.3"
+  },
+  "rddTest": {
+    "extraReads": [
+      "presentation-releases/"
+    ]
+  }
+}

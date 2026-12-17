@@ -4,6 +4,10 @@ dist/
 *.tsbuildinfo
 coverage/
 *.tgz
+# Story v3/004: committed, immutable presentation release archives are tracked.
+!presentation-releases/**/*.tgz
+# Story v3/004: the release tool's exclusive staging area (lock and work area).
+.presentation-release-staging/
 .env
 .env.*
 .DS_Store

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 216" width="372" height="216" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle">
+  <g fill-opacity="0.08">
+    <rect x="6" y="30" width="104" height="50" rx="12"/>
+    <rect x="134" y="30" width="104" height="50" rx="12"/>
+    <rect x="262" y="30" width="104" height="50" rx="12"/>
+    <rect x="262" y="140" width="104" height="50" rx="12"/>
+    <rect x="134" y="140" width="104" height="50" rx="12"/>
+    <rect x="6" y="140" width="104" height="50" rx="12"/>
+  </g>
+  <g font-weight="600">
+    <text x="58" y="60">1. Specify</text>
+    <text x="186" y="60">2. Plan</text>
+    <text x="314" y="54">3. Sandbox</text>
+    <text x="314" y="70" font-size="10" font-weight="400">optional</text>
+    <text x="314" y="170">4. Tasks</text>
+    <text x="186" y="170">5. Implement</text>
+    <text x="58" y="170">6. Reconcile</text>
+  </g>
+  <g fill-opacity="0.7">
+    <path d="M114 54h10v-4l7 5.5-7 5.5v-4h-10z"/>
+    <path d="M242 54h10v-4l7 5.5-7 5.5v-4h-10z"/>
+    <path d="M312.5 85v41h-4l5.500 9 5.500-9h-4V85z"/>
+    <path d="M258 164h-10v-4l-7 5.5 7 5.5v-4h10z"/>
+    <path d="M130 164h-10v-4l-7 5.5 7 5.5v-4h10z"/>
+  </g>
+  <text x="186" y="114" font-size="11">From an idea to verified knowledge</text>
+</svg>

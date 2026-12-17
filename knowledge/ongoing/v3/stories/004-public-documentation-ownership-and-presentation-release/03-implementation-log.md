@@ -1,0 +1,303 @@
+# 004-public-documentation-ownership-and-presentation-release — Implementation log
+
+Execution evidence for [03-tasks.md](./03-tasks.md), revision 2. Implementation was authorized by the Product Owner on 2026-12-16 by invoking `/rdd-implement`:
+
+> "Implement Story v3/004 according to the approved specification, plan, and tasks. Begin with CP-0 and proceed through the approved slices in order. Prioritize Phase A (slices 1–5), with presentation-1 and its complete mandatory handover evidence as the first delivery milestone. Preserve autonomous execution without routine per-slice approvals. Respect all mandatory Product Owner checkpoints and the standing test authorization of up to 15 minutes. Stop at H-1 to hand over the verified baseline release to Landing before continuing Phase B. Do not perform unauthorized Git mutations, publication, deployment, or modifications to the Landing repository."
+
+Failed verification attempts (two-strike rule): none so far.
+
+## Slice 1. Governance applied and workspaces in the gates
+
+### 1.1 CP-0 — governance
+
+**`AGENTS.md` (applied 2026-12-16).** The three approved texts of [architecture proposal §6.1](./architecture-proposal.md#61-agentsmd-constitutional-amendments-oq-10) were inserted verbatim, with no other change to the file:
+
+| Section | Where | Approval |
+|---|---|---|
+| §2 Project Identity | A paragraph after the product list | OQ-10 B, Specify review: §2 "approved as proposed" |
+| §3 Knowledge Architecture | A bullet after the tag-resolution bullet | OQ-10 B, Specify review: §3 "approved as proposed" |
+| §6 Global Project Invariants | *Presentation deliverables*, after *Distribution integrity* | Plan request: "I explicitly approve the exact revised wording of the Presentation deliverables invariant in architecture-proposal.md revision 2, section 6.1." Applied at Implement as directed ("Apply the amendment during Implement, not during Plan") |
+
+MV-14 for `AGENTS.md`: `git diff AGENTS.md` shows exactly three added blocks, each byte-equal to the approved text in the proposal (checked by extracting the quoted text from the proposal and searching for it in the file; 3 of 3 found, and the diff contains no deleted line).
+
+**`PRODUCT_METHODOLOGY.md` (not yet applied).** The Product Owner approved the *substance* of PM-1 and PM-2; CP-0 requires the Product Owner's approval of the **final text** through `/rdd-reconcile-methodology` (plan §5.5). The final text below is the [§6.2 draft](./architecture-proposal.md#62-product_methodologymd-through-rdd-reconcile-methodology-oq-11), normalized under that Skill's rules:
+
+- restatements of RDD Core rules are replaced by references (the recheck at stage handoffs and resumption; an unfulfilled obligation keeping its checkpoint open; direct changes needing no phase artifacts);
+- the content rule on development versus released functionality is moved out of the list of Product Owner decisions into its own bullet, since it directs content rather than reserving a decision;
+- the tool commands that will implement the checks are named.
+
+No obligation, trigger, activation condition or enforcement strength differs from the approved substance. **Status: awaiting the Product Owner's approval of this exact text.** Until then `PRODUCT_METHODOLOGY.md` is unchanged (heading only) and PM-1 and PM-2 impose nothing.
+
+<details open>
+<summary>Proposed final text of <code>PRODUCT_METHODOLOGY.md</code></summary>
+
+```markdown
+# Product Methodology
+
+## PM-1 Public Documentation currency
+
+- **Scope.** The public Documentation in `public-documentation/`: its pages, their declared sources (`public-documentation/sources.json`) and the Documentation validator.
+- **Activation.** Active once `public-documentation/` holds the imported pages, the Documentation validator runs in the test gates, and the impact check (`tools/presentation impact`) exists. Before that it requires nothing. Work underway at activation applies it from its next stage handoff or resumption, under the [RDD Core](DEVELOPMENT_METHODOLOGY.md#product-methodology-integration).
+- **Applies when** work changes any of:
+  - product behavior, or a user-visible statement or command;
+  - an availability term, its definition or a publication restriction;
+  - a verified platform or version fact;
+  - any file that a public page declares as a source.
+- **Story.**
+  - Specify runs the impact check and names the affected pages, or records "none" with the reason.
+  - Plan maps the page updates and their validation.
+  - Tasks assigns them to slices.
+  - Implement makes them and runs the Documentation validator at the parent-slice gate.
+  - Reconcile, **after it has updated Fundamental**, runs the impact check again, counting its own Fundamental changes as declared sources. It re-verifies every affected page and updates it where needed, runs the validator, and confirms the obligation against evidence before closure.
+- **Documented Fix.** The impact is assessed and recorded in the fix workspace. Updates are made and validated within the fix's own verification. `/rdd-reconcile-fix` confirms them, including after any Fundamental change it makes, before removing the workspace.
+- **Direct Fix and authorized direct change.** The impact is assessed, and any update is made and validated within the change. The outcome is recorded in its ordinary change record or handoff.
+- **Explicit verification.** A page's recorded source digests are refreshed only after its statements have been checked against the current sources and found accurate or corrected: page by page, citing the record of that check (`tools/presentation verify-page`), never as a bulk acceptance of changed bytes.
+- **Development and release.** The Documentation distinguishes functionality in the reconciled development state from functionality verified in a released or installable product.
+- **Product Owner decisions.**
+  - Changing an availability term, its definition or a publication restriction requires authoritative evidence and the Product Owner's decision. The restrictions cover installation, existing-project migration while `RB-005` is open, platform support and agent integrations.
+  - Removing or renaming a published page or section identifier requires the Product Owner's decision and coordination with presentation consumers.
+
+## PM-2 Presentation releases
+
+- **Scope.** Presentation releases in `presentation-releases/`, produced by `tools/presentation`.
+- **Activation.** Active on adoption.
+- **Non-local releases** (`internal`, `public-presentation`):
+  - are produced only with the release tool, from a committed, tagged, clean revision, after the Documentation validator passes, at the Product Owner's checkpoints: commit, tag, production, and committing the result;
+  - producing one is a separate operation that the Product Owner authorizes; no Story stage produces a release implicitly;
+  - an `internal` approval and a public-presentation decision are separate, recorded Product Owner decisions;
+  - a public-presentation decision requires a currency assessment against the release's described product revision, the inherited pre-publication source verification, and a statement of the content's editorial status;
+  - it authorizes showing the named artifacts on the public website only: it is not npm publication, public repository authorization or product release authorization.
+- **Local integration artifacts** (`local`) may be produced from any working state for development and integration. They are never ordered, approved, handed over as presentation candidates or presented publicly, and they need no checkpoint.
+```
+
+</details>
+
+Expected effect on the methodology check: `tools/methodology verify --development-copy --include-templates` will report a second informational difference (`PRODUCT_METHODOLOGY.md` against its heading-only template). Development-copy differences are informational by design (exit 0); the distributed methodology `2.2.0` does not change (*Independent versioning*). The Fundamental statements that `PRODUCT_METHODOLOGY.md` holds only its heading, and that `AGENTS.md` differs from its template only in §2 and §6, become out of date; Reconcile updates them (`methodology/installed-methodology.md`, `methodology/distributed-methodology.md`).
+
+### 1.2 Start record (MV-01), 2026-12-16 20:39 CST
+
+| Fact | Value |
+|---|---|
+| Toolkit `HEAD` | `9b495ade7fa9e3501573bebd8c93acf41009f527` (Reconcile Story v3/002), on `main` |
+| Remote `origin/main` (`git ls-remote`, read only) | `b1ee83d6d0448f24338e78cd1d661ecf8013a57a`; local `main` is 4 commits ahead, unpushed |
+| Tags | None |
+| Methodology | `2.2.0` (`packages/methodology/manifest.json`) |
+| Release Blockers | `RB-003`, `RB-004`, `RB-005` `Open`, rows unchanged |
+| v3 Stories | 001 `Not Completed`; 002 `Completed` (committed); 003 `Completed` in the working tree, **uncommitted** (its Studio, Fundamental and status edits are untouched by this Story); 004 `Not Completed` |
+| Working tree before Implement | Story v3/003's uncommitted work (14 modified, 5 untracked paths), and this Story's folder |
+| Landing `HEAD` | `e0f52e4c8646a86df7cbeab89f2922e80179ce61` (2026-12-16) |
+| Landing status | 3 modified paths, all Landing's own Story v1/006 records (hub, `03-implementation-log.md`, `03-tasks.md`); not written by this Story |
+| Handover digest list | `handover-documentation-sha256.txt`, SHA-256 `61c3d078d1df601a8e26104c816f30e98bbe129d528ede4a45e63ee541fc8688`, 43 lines, equal to the handover |
+| Evidence copy | `shasum -a 256 -c` of the list in `…/documentation/`: **43 of 43 OK**; in Landing's tree: **43 of 43 OK** |
+| Evidence `SHA256SUMS` | SHA-256 `3ac27536d97f495bff3b465d6e1822eb6f58c1b2be7603b86bb77fff3fe5b24e`; `shasum -a 256 -c SHA256SUMS`: no line other than `OK` |
+
+All facts agree with the Specify start record ([research notes §1–§2](./research-notes.md)), except Landing's status, which now shows Landing's own three Story-record edits.
+
+### 1.3 Workspaces and releases root
+
+- `public-documentation/` (`@rdd-toolkit/public-documentation`, `private`, `files: []`, `exports` `.` → `./dist/index.js`) and `tools/presentation/` (`@rdd-toolkit/presentation-tools`, `private`, `files: []`), each with the four standard scripts and a `tsconfig.json`/`tsconfig.build.json` pair. The package build of `public-documentation` compiles with `types: []`, so its sources cannot reach Node's types.
+- Root `workspaces` gains both. `npm install --offline --ignore-scripts` linked them; `package-lock.json` gained only the two workspace entries and links.
+- `.gitignore`: `!presentation-releases/**/*.tgz` after `*.tgz`, and `.presentation-release-staging/`.
+- `presentation-releases/` with an empty `ledger.jsonl` and a placeholder `MANIFEST.md` (completed in slice 4).
+- One scaffold test per workspace (`public-documentation/test/workspace.test.ts`: private, no files, the export, the declaration; `tools/presentation/test/cli.test.ts`: usage and refusal).
+
+### 1.4 Reporter: declared extra reads (plan §6.5)
+
+`tests/reporter/src/workspaces.ts`: `readExtraReads`, `coversPath`, `selectByExtraReads`, `changedPaths` (committed changes since the merge base with `TURBO_SCM_BASE`, default `main`, plus `git status --porcelain=v1 -z --untracked-files=all`, both sides of renames), `combineAffected`. `affectedWorkspaces` adds the declared selection to Turborepo's result. `--workspace` and full runs are unchanged. UT-T1: `tests/reporter/test/workspaces.test.ts`. `tests/README.md` documents the mechanism and the declaring workspaces.
+
+### 1.5 GT-X1
+
+`tools/distribution/test/presentation-boundary.test.ts`: no inventory path, `governedBy.source`, component source or contract file names the presentation deliverables; the descriptor's `files` list is unchanged.
+
+### Verification
+
+- `npm run typecheck`: passed (20 tasks). `npm run lint`: passed (13 tasks).
+- **Estimate recorded before the run (PL-7):** `npm test -- --workspace tests/reporter --workspace tools/distribution --workspace public-documentation --workspace tools/presentation`, under 10 minutes (`tools/distribution` dominates).
+- **Run 1 (20:43–20:48 CST): not recorded.** Every test passed (41, 664, 2 and 1), but the reporter refused to record because I edited the Story hub while the run was in progress ("The working tree changed while tests were running"). This is a reporter refusal caused by the edit, not a test failure; it is not counted as a failed attempt, and no file was edited during run 2.
+- **Run 2 (20:49–20:54 CST): passed and recorded.** "Recorded 708 executed tests (708 passed, 0 failed) at 9b495ade7fa9 / dirty:6a8fb9c1efd1." `tests/reporter` 41 (UT-T1: 7), `tools/distribution` 664 (GT-X1: 3), `public-documentation` 2, `tools/presentation` 1. Both new workspaces were discovered with no registration, as Testing Governance §1 requires. Duration about 5 minutes, within the estimate.
+- MV-01: recorded above (1.2). MV-14: `AGENTS.md` recorded above; `PRODUCT_METHODOLOGY.md` pending the Product Owner's approval of the final text.
+
+### CP-0 completed (2026-12-16)
+
+**Product Owner's approval, verbatim:**
+
+> "I explicitly approve the exact final PM-1 and PM-2 text presented in 03-implementation-log.md, slice 1.1. Apply PRODUCT_METHODOLOGY.md verbatim through the approved methodology reconciliation process. Complete MV-14 and the remaining slice 1 verification. The expected informational methodology-template differences are accepted. Record the identified Fundamental inconsistencies for correction at this Story's Reconcile. Preserve the bootstrap activation condition for PM-1."
+
+- **Applied under `/rdd-reconcile-methodology`'s rules:** only the root `PRODUCT_METHODOLOGY.md` was edited. Its content is now exactly the approved block above, followed by one newline (checked programmatically: the file without its final newline equals the block, 4,162 bytes). No other governing document changed in this step.
+- **MV-14 complete.** `AGENTS.md`: three added blocks, each byte-equal to the approved texts, no line removed. `PRODUCT_METHODOLOGY.md`: equal to the approved final text.
+- **Methodology check after adoption:** exit 0, "2 differences (informational)": `AGENTS.md` and `PRODUCT_METHODOLOGY.md` against their templates. Accepted by the Product Owner as expected. The distributed methodology `2.2.0` is unchanged.
+- **PM-1 is adopted but not active.** Its bootstrap condition is preserved: it activates only when `public-documentation/` holds the imported pages, the validator runs in the gates and `tools/presentation impact` exists (slice 6, logged there). **PM-2 is active** from adoption.
+- **Recorded for this Story's Reconcile** (Fundamental inconsistencies created by CP-0):
+  - `knowledge/fundamental/methodology/installed-methodology.md`: states that `PRODUCT_METHODOLOGY.md` holds only its heading (21 bytes).
+  - `knowledge/fundamental/methodology/distributed-methodology.md` (and the "Current state" line of `installed-methodology.md`): state that the development copy's `AGENTS.md` differs from its template only in §2 and §6, and that `verify --development-copy --include-templates` reports exactly one difference. It now differs in §2, §3 and §6, and the check reports two.
+- **Effect on the recorded gate:** none. No test in the gated workspaces reads the root `PRODUCT_METHODOLOGY.md` (the only occurrence is a string literal in `tools/distribution/test/matrix.test.ts`), so the 708-test run stays valid evidence.
+
+### Stage report (FR-053, MV-13), slice 1
+
+- **Slice 1 complete.** 1.1 to 1.5 done; typecheck, lint and the recorded gate pass; CP-0, MV-01 and MV-14 recorded. No Show-Runner applies (none configured).
+- **Record readers** (Core's readers, read-only, on this hub, `v3.md`, `ISSUES.md` and `03-tasks.md`): no record issue. C7 `Name`; C1 Specify, Plan and Tasks `Completed`, Sandbox `Skipped`, Implement `In Progress`, Reconcile `Not Started`; C9 row `Not Completed`; C3 `Q-033` and `Q-034` `Open` (27 Open, 1 Resolved, 0 undetermined); C5 0 of 10 parent slices checked.
+- **Methodology check:** `tools/methodology verify --development-copy --include-templates` exit 0, "2 differences (informational)" after adoption (`AGENTS.md`, `PRODUCT_METHODOLOGY.md`).
+- **Unverified:** `rdd validate` does not apply to this repository (no `.rdd/manifest.json`) and was not run; its structural rules are unverified.
+- **Next action:** slice 2.
+
+## Slice 2. Byte-identical import with navigation equivalence
+
+### 2.1 Model port and the `import` command
+
+- `public-documentation/src/model.ts`: Landing's `model.ts` at `e0f52e4`, **verbatim** below a provenance header (source SHA-256 `5373840a…bf0c`). The whole module is ported rather than a subset: navigation equivalence (FR-007) compares trails, neighbors, indexability and overviews, which only the full derivation yields.
+- `public-documentation/src/format.ts`: the format version 1 navigation types, `hierarchyOf` and `modelOf`. The package build now emits declarations.
+- `tools/presentation/src/import.ts` and the `import` command: checks the list's own digest, then every listed file; refuses an existing target; transpiles `hierarchy.ts` with the repository's TypeScript and imports its data; restates it as `documentation.json`; compares the two derived models as a whole and per URL in every FR-007 attribute; runs the negative control; only then copies, writes the fixtures and verifies the copies and the evidence again.
+- UT-R6: `tools/presentation/test/import.test.ts` (conversion of a fixture `hierarchy.ts`, equal models, the negative control reporting exactly the altered field, refusals).
+
+### 2.2 The real import (MV-02, MV-03), 2026-12-16 21:00 CST
+
+Command (the evidence path is given only here, as an argument):
+
+```text
+node tools/presentation/dist/cli.js import --evidence <evidence>/documentation --digests <Landing Story 006>/handover-documentation-sha256.txt --digest-of-list 61c3d078d1df601a8e26104c816f30e98bbe129d528ede4a45e63ee541fc8688 --into public-documentation --report <this Story>/import-report.md
+```
+
+Output: "Imported 42 files; 44 URLs derive equally; freeze start 2026-12-17T03:00:09.262Z." Exit 0. Afterwards the evidence's own `SHA256SUMS` still verifies (no line other than `OK`), and Landing's status is unchanged (its 3 own paths). Details, every digest and the negative control: [import-report.md](./import-report.md).
+
+**Freeze start (FR-038):** 2026-12-16 21:00:09 CST (2026-12-17T03:00:09.262Z), when the post-import check passed. From then on, Documentation corrections are made only in the Toolkit. The commit that later contains the import (slice 5, CP-1) records this event.
+
+### 2.3 Authoring guide, LICENSE and guards
+
+- The guide's location-dependent lines and the FR-005 authority statement (MV-04): listed with reasons in the [import report](./import-report.md#authoring-guide-mv-04-fr-008-fr-005).
+- `public-documentation/LICENSE`: copy of the root `LICENSE`.
+- GT-D5 (workspace mode) and GT-D6: `public-documentation/test/import-guards.test.ts`. GT-D6 walks the repository (skipping dependencies, build output and `.git`) for navigation data and for any `.md` or `.svg` file whose digest is an imported one outside `public-documentation/`. Note: it reads the whole repository, which no `extraReads` declaration can express; a stray copy elsewhere is caught by `--workspace` and full runs, not by `--affected`.
+
+### Verification
+
+- `npm run typecheck`: passed (21 tasks). `npm run lint`: passed (13 tasks).
+- **Estimate recorded before the run (PL-7):** `npm test -- --workspace public-documentation --workspace tools/presentation`, under 3 minutes.
+- **Run (21:01:44–21:01:45 CST): passed and recorded.** "Recorded 15 executed tests (15 passed, 0 failed) at 9b495ade7fa9 / dirty:d1a345d75c91." `public-documentation` 6 (GT-D5 1, GT-D6 3, scaffold 2), `tools/presentation` 9 (UT-R6 8, CLI 1).
+- MV-02, MV-03 and MV-04 recorded in the [import report](./import-report.md).
+
+### Stage report (FR-053, MV-13), slice 2
+
+- **Slice 2 complete.** 2.1 to 2.3 done; checks UT-R6, GT-D5 (workspace mode) and GT-D6 pass. No Show-Runner applies.
+- **Record readers** (after the checkbox and hub updates): no record issue; C1 Implement `In Progress`; C5 2 of 10 parent slices checked; C9 and C3 unchanged (`Q-033`, `Q-034` `Open`).
+- **Methodology check:** exit 0, "2 differences (informational)".
+- **Unverified:** `rdd validate` does not apply and was not run.
+
+## Slice 3. Format contract, validator and asset inventory in the gates
+
+### 3.1 Contract, validator, schema checks
+
+- `public-documentation/FORMAT.md`: format version 1 — files, content syntax, navigation data, S-01 to S-06, derived values, V-01 to V-37, interfaces and the deterministic order; version 1 is closed.
+- Exact dependencies `unified` 11.0.5, `remark-parse` 11.0.0, `remark-gfm` 4.0.1, installed with `npm install --offline --ignore-scripts` from the local npm cache. The lockfile gained the parser packages; on 56 shared transitive packages it dropped only the `"dev": true` flag, which is correct now that a runtime dependency uses them. No version of an existing package changed.
+- `src/markdown.ts`: Landing's module verbatim except one change of form: each `parsePlaceholder` problem carries its rule number (V-26 to V-32). Recorded in its header.
+- `src/validate.ts`: Landing's rules and messages, with the input adapter (`{ documentation, files, media }`, read the way Landing's consumer reads `files`), `Problem` objects, schema first, and the deterministic order. Three messages that named Landing's locations (V-07, V-08, V-20) name the workspace's.
+- `src/schema.ts`: S-01 to S-06 (PL-9).
+- `src/globals.d.ts`: declares `structuredClone`, the one runtime global the ported code uses, because the package compiles without Node or DOM types.
+- UT-D1 (`test/schema-model.test.ts`), UT-D2 (`test/validate.test.ts`: the accepting fixture, one refusing fixture per rule V-01 to V-37 each yielding exactly that rule at its file and line, a five-fault run in a fixed order, determinism, a real page copy with one fault).
+
+### 3.2 Inventory
+
+- `src/inventory.ts`: Landing's `placeholders.ts`, derivation unchanged, with the same input as `validate`. `src/index.ts` exports `validate`, `assetInventory`, `formatVersion`, `buildModel`, `modelOf`, `hierarchyOf` and the types.
+- UT-D3 (`test/inventory.test.ts`).
+
+### 3.3 Guards and the port cross-check
+
+- GT-D1 (`test/real-content.test.ts`): the real content validates to `[]`; the inventory equals `test/fixtures/asset-inventory.json` (21 rows, VA-01 to VA-21); the availability guard, a port of Landing's GT-02 (SHA-256 `de224887…5474` at `e0f52e4`).
+- GT-D3 (`test/module-guard.test.ts`): `src` imports only the three parser packages and relative modules, uses no `process`, `require`, `fetch` or `globalThis`, and the three dependencies are exact.
+- **Port cross-check (evidence for the fixture).** Landing's own `markdown.ts`, `model.ts`, `placeholders.ts` and `validate.ts` at `e0f52e4` and the evidence `hierarchy.ts` were run in a scratch directory outside both repositories (Node's type stripping, the Toolkit's parser packages) on the evidence content: 0 errors and 21 placeholders. The Toolkit's port on the imported workspace gives `[]`, and its inventory and derived model are **equal, field for field, to Landing's**. `asset-inventory.json` is the Toolkit port's output.
+
+### Verification
+
+- `npm run typecheck`: passed. `npm run lint`: passed.
+- **Estimate recorded before the run (PL-7):** `npm test -- --workspace public-documentation`, under 2 minutes.
+- **Run (21:07:49–21:07:51 CST): passed and recorded.** "Recorded 103 executed tests (103 passed, 0 failed) at 9b495ade7fa9 / dirty:edfdf7229c90." Checks UT-D1, UT-D2, UT-D3, GT-D1, GT-D3, GT-D5 and GT-D6 are among them.
+- **NFR-07:** `validate` on the real content took 281 ms (printed by GT-D1); the whole workspace run took about 2 seconds including the reporter's build step.
+- Local iterations before the gate (unrecorded direct `vitest` runs, not evidence) found three test-side mistakes, each fixed before the recorded run: a wrong page name in the real-page case, a purity pattern that matched a comment, and a reading-order count of 9 instead of 8 in the fixture. None was a product failure.
+
+### Stage report (FR-053, MV-13), slice 3
+
+- **Slice 3 complete.** 3.1 to 3.3 done. The publication restrictions (installation; existing-project while `RB-005` is open) are now enforced by GT-D1. No Show-Runner applies.
+- **Record readers:** no record issue; Implement `In Progress`; C5 3 of 10. **Methodology check:** exit 0, "2 differences (informational)". **Unverified:** `rdd validate` (not applicable, not run).
+
+## Slice 4. Release tool: fresh, verified, recoverable releases
+
+### 4.1 Contract, identities, manifest, version rule
+
+- `presentation-releases/MANIFEST.md`: manifest version 1 (layout, identities and kinds, `manifest.json`, the Documentation artifact, versions, the ledger, production and recovery).
+- `tools/presentation/src/identity.ts`: the identity grammar, Landing's comparator, the local namespace, and the label derivation. The label is read with **Core's own version-hub reader** on `git show <rev>:knowledge/ongoing/vN/vN.md`, with the contract set of the methodology version at that revision. Core exports its project reader but not this document reader, and this Story changes nothing under `packages/`, so the development tool loads the repository's built `packages/core/dist/records/documents.js` directly (stated in the module).
+- `src/manifest.ts`: gate 2, coherence rules 2 and 4, gate 6 (documentation phase) and gate 7, restated from Landing's `consumer.ts` at `e0f52e4`, collecting every problem. Version 1 emits no field beyond Landing's approved contract; `studioBuiltFrom` is refused as reserved.
+- `src/version.ts`: the FR-022 rule from content and code digests of the package files.
+- UT-R1 to UT-R4: `test/rules.test.ts`.
+
+### 4.2 Approval entries
+
+- `src/approval.ts`: parses `### Approval PA-NNN: <type> of <release>` entries and checks them **at the tag** (`git show <tag>:<path>`): exactly one entry at the anchor; type, release, `Decided by: Toolkit Product Owner`, a valid date no later than today, a non-empty quoted decision, no duplicate. A mention, a working-tree-only entry, another release or type, and a duplicate are refused.
+- UT-R7: in `test/rules.test.ts`. The test helper writes entries only inside temporary fixture repositories.
+
+### 4.3 to 4.5 Production, recovery, local artifacts
+
+- `src/git.ts`: the read-only allow-list (`rev-parse`, `show`, `status`, `cat-file`, `ls-files`, `ls-tree`, `diff`, `log`, `for-each-ref`, and `tag` for listing only), no network subcommand, `GIT_OPTIONAL_LOCKS=0` so that `status` cannot refresh the index.
+- `src/build.ts`: the fresh compile of the workspace sources in memory with the workspace's own build options (never its `dist`); a second, independent compile of the sources extracted from the revision; the binding check (data files equal `git show`, the revision holds no other data file, both compiles equal); the fresh package's validator and availability guard run in a separate Node process; `npm pack --ignore-scripts --offline` with the independent SHA-512 compared to npm's.
+- `src/produce.ts`: `produce` in the plan's seven steps (lock and `owner.json`; all pre-checks, reported together; fresh build, binding, version rule, manifest and every check rule on the staged release; `pending.json`; placement by one rename; the ledger by one rename as the commit point; cleanup). A refusal removes staging and consumes nothing. `produce-local` writes only to `--out`.
+- `src/check.ts` (§1.8, also on a copied directory), `src/recover.ts` (every state of the §1.7 table, idempotent, exclusive claim, busy refusals), `src/ledger.ts` (fixed key order), `src/safety.ts` (FR-019, FR-020, NFR-04), `src/tar.ts` (a strict archive reader), `src/sources.ts` (declarations and drift, used by the public gate; the `impact` and `verify-page` commands are slice 6).
+- `public-documentation/src/availability.ts`: the availability guard, moved out of the GT-D1 test into one pure module (not exported from the package entry), so that GT-D1 and the release tool use the same rules.
+- CLI: `produce`, `produce-local`, `check`, `recover`, `list`.
+- Tests: IT-R1, IT-R2, IT-R4, IT-R5 and IT-R8 (`test/produce.test.ts`); IT-R3 (`test/recover.test.ts`); IT-R6, IT-R7 and IT-R9 (`test/local.test.ts`); GT-R1, GT-R2 and GT-R3 (`test/guards.test.ts`). Fixture repositories are created only by `test/support/repo.ts`, under the OS temporary directory.
+
+### Decisions taken within the approved scope
+
+- **D-1 Illustrative home directory (NFR-04).** The imported pages show `/Users/you/projects/example` in eleven places and say "Paths such as `/Users/you/projects/example` are illustrative." The baseline must stay byte-identical. The privacy scan therefore allows exactly the home directory `/Users/you/`, refuses any other `/Users/<name>/` or `/home/<name>/` path, and also refuses by name the producing machine's own home directory and user name. GT-R1 covers both.
+- **D-2 Availability guard in the package's source, not its entry.** Plan §1.7 has the release tool run "the availability guard" on the fresh output. Rather than keep two copies of its rules, the guard is `public-documentation/src/availability.ts`; the package's `exports` still expose only `.` (`validate`, `assetInventory`, `formatVersion` and the model functions).
+- **D-3 `drift` before impact detection.** The ledger's `drift` lists declared sources that differ from their verified digests; it is `[]` where no `sources.json` exists, which is the case for `presentation-1` (declarations arrive in slice 6). `MANIFEST.md` states this.
+
+### Verification
+
+- Local iterations (unrecorded direct `vitest` runs, not evidence) found and fixed, before the recorded run: the independent compile treating extracted sources as CommonJS (it now gets the workspace's `"type": "module"` marker); the privacy scan refusing the illustrative home (D-1); GT-R2 matching its own pattern literals (it now looks for real path forms, built from parts); a duplicated block from a test-file edit; and two test-side mistakes in IT-R5.
+- `npm run typecheck`: passed (21 tasks). `npm run lint`: passed (13 tasks).
+- **Estimate recorded before the run (PL-7):** `npm test -- --workspace tools/presentation --workspace public-documentation`, under 5 minutes (local iterations took about 50 seconds for `tools/presentation`).
+- **Gate run 1 (21:23:58–21:24:25 CST): failed, not recorded — strike 1 of 2.** `public-documentation` 104 of 104 passed. `tools/presentation`: 132 passed, 1 failed (GT-R2: it matched the comment in `src/safety.ts` that explains D-1's illustrative `/Users/you/`), and the reporter refused to record because two `it.each` cases had the same title ("the Git helper refuses git tag"). **Classification:** both test-side defects, not product failures. **Fix:** GT-R2 allows `/Users/you/` exactly as D-1 does (with a check that it still sees any other home); the `it.each` titles now include every argument. A local check found 133 tests, 0 failed, no duplicate title. (That local check wrote a Vitest JSON report into `tools/presentation/.vitest/`; I removed it.)
+- **Gate run 2 (21:25:28–21:25:54 CST): passed and recorded.** "Recorded 237 executed tests (237 passed, 0 failed) at 9b495ade7fa9 / dirty:b8a7715d9dba." `tools/presentation` 133 (UT-R1 to UT-R4, UT-R6, UT-R7, IT-R1 to IT-R9, GT-R1 to GT-R3), `public-documentation` 104. The strike count for this gate ends at 1; no second failure occurred.
+
+### Stage report (FR-053, MV-13), slice 4
+
+- **Slice 4 complete.** 4.1 to 4.5 done; every planned check passes. GT-R3 holds on the committed, still empty releases root. No Show-Runner applies.
+- **Record readers:** no record issue; Implement `In Progress`; C5 4 of 10. **Methodology check:** exit 0, "2 differences (informational)". **Unverified:** `rdd validate` (not applicable, not run).
+
+## Slice 5. `presentation-1` produced, verified and handed over (H-1)
+
+### 5.1 MV-06, the brief mapping and the tier-1 handoff
+
+Recorded in [landing-handoff.md §6](./landing-handoff.md#6-final-contract-and-tier-1-evidence-implement-slice-51-mv-06-2026-12-16): ten final contract differences (rows 12 to 21), none requiring a change to Landing's gates; the brief §7 mapping with each item's tier-1 status; the freeze start. Read-only checks of the real production inputs with the built tool: `describe(b1ee83d…, v2)` gives `v2@b1ee83d6d0448f24338e78cd1d661ecf8013a57a` (the hub `knowledge/ongoing/v2/v2.md` reads `Released` there, read by Core's reader), `v2-development` is refused; the approval anchor is `approval-pa-001-internal-release-of-presentation-1`; `check` reports the committed root consistent; `list` reports no release.
+
+### 5.2 CP-1 preparation: the Onion
+
+- **Estimate recorded before the run (PL-7):** ring 0 `npm run typecheck`, `npm run lint`, `npm test -- --workspace public-documentation --workspace tools/presentation --workspace tools/distribution --workspace tests/reporter`; ring 2 sample `--workspace tools/methodology`, chosen because the governing documents changed. Under 10 minutes in all.
+- `npm run typecheck`: passed (21 tasks). `npm run lint`: passed (13 tasks).
+- **Onion run (21:27:26–21:32:59 CST): passed and recorded.** "Recorded 1228 executed tests (1228 passed, 0 failed) at 9b495ade7fa9 / dirty:72aa56298adf." `public-documentation` 104, `tools/presentation` 133, `tools/distribution` 664, `tests/reporter` 41, `tools/methodology` 286 passed and 7 skipped. The 7 are `record-contracts.test.ts`'s development-copy checks, which by design run only with an explicit methodology root (`explicitRoot === undefined`); unrelated to this Story, and their previous results are preserved.
+
+### 5.2 ⛳ CP-1 — awaiting the Product Owner (2026-12-16)
+
+Presented to the Product Owner: the required approval statement, the commit boundaries and the verification evidence (this log, slices 1 to 5.1, and the Onion above). Nothing is committed, tagged or produced. **No approval entry exists yet**: PA-001 is written only to record the Product Owner's own words for `presentation-1`, and becomes effective when the Product Owner commits it (CP-1) and tags that commit (CP-2).
+
+Proposed commit boundaries:
+
+1. **Story v3/003's work, first (the Product Owner's decision):** its Studio, test and Fundamental files, its Story files, the `Q-007` and `Q-032` changes in `ISSUES.md`, its row in `v3.md`, `tests/status/FLAKY.md` and `tests/status/TEST-STATUS-by-hand.md`.
+2. **The `presentation-1` source commit (this Story):** everything else, including PA-001, the `Q-033` and `Q-034` rows and this Story's row, and `tests/status/TEST-STATUS.md`. This commit records the import, and so the freeze start; it is tagged `presentation-1` at CP-2.
+
+After CP-2 the agent re-establishes MV-01 read-only, runs `produce` at CP-3 on the clean tagged tree, and writes this log only after the run, so that the tree is clean while the release is produced.
+
+### Approval PA-001: internal-release of presentation-1
+
+- **Type:** internal-release
+- **Release:** presentation-1
+- **Decided by:** Toolkit Product Owner
+- **Date:** 2026-12-16
+- **Decision:** "I explicitly approve presentation-1 as the internal-only, immutable Documentation migration baseline for RDD Toolkit Landing. This approval is limited to the byte-identical imported Documentation describing Toolkit v2 at revision b1ee83d6d0448f24338e78cd1d661ecf8013a57a. The baseline is permanently ineligible for public presentation. This approval does not authorize npm publication, public repository release, product release, deployment, or any push."
+- **Scope:** "This approval is limited to the byte-identical imported Documentation describing Toolkit v2 at revision b1ee83d6d0448f24338e78cd1d661ecf8013a57a."
+
+Recorded verbatim at the Product Owner's instruction ("Record this statement verbatim as PA-001"). The statement's four paragraphs are joined with single spaces so that the decision is one quoted line; no word is changed.
+
+### CP-1 decisions (2026-12-16)
+
+- **D-1, D-2 and D-3 approved:** "I approve D-1, D-2 and D-3."
+- **Empty drift:** "An empty drift array in presentation-1 must not be interpreted as verified absence of Documentation drift. Impact detection remains pending until slice 6." `MANIFEST.md` §5 and [landing-handoff.md](./landing-handoff.md) row 21 now say so.
+- **Git authorization**, verbatim: "I explicitly authorize you to create exactly two local Git commits: 1. Commit the completed Story v3/003 work, including its corresponding Studio, tests, Fundamental and Story records, and only its respective changes in shared records. 2. Commit the presentation-1 source state, including Story v3/004 implementation, approved governance changes, PA-001, the remaining Story records, and the generated TEST-STATUS.md." With: "Do not amend previous commits, rewrite history, stash changes, or push." The tag (CP-2) and production (CP-3) are not authorized yet.
+- The `presentation-1` source commit contains this log as it stands here. The two commit hashes are recorded in the next update of this log, after the commits, so that the tree stays clean for CP-2.

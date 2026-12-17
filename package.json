@@ -14,7 +14,9 @@
     "tests/reporter",
     "tools/methodology",
     "tools/migration-fixtures",
-    "tools/distribution"
+    "tools/distribution",
+    "tools/presentation",
+    "public-documentation"
   ],
   "scripts": {
     "build": "turbo run build",

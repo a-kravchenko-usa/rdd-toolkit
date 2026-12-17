@@ -1,0 +1,523 @@
+{
+  "formatVersion": 1,
+  "methodologyVersion": "2.2.0",
+  "navigation": {
+    "siteName": "RDD Toolkit",
+    "home": {
+      "title": "Documentation",
+      "description": "Learn Reconciliation-Driven Development, and look things up while you use it.",
+      "readers": [
+        {
+          "who": "I’m new to RDD",
+          "what": "What it is, what problem it addresses, and how the methodology and the Toolkit relate.",
+          "href": "/docs/introduction/"
+        },
+        {
+          "who": "I’m evaluating it",
+          "what": "The whole workflow, from an idea to a closed Story.",
+          "href": "/docs/story-lifecycle/"
+        },
+        {
+          "who": "I’m ready to start",
+          "what": "The path to a first Story, and what is available today.",
+          "href": "/docs/getting-started/"
+        },
+        {
+          "who": "I’m looking something up",
+          "what": "Commands, agent commands, files, record formats, platforms and errors.",
+          "href": "/docs/reference/"
+        }
+      ]
+    },
+    "groups": [
+      {
+        "kind": "section",
+        "slug": "introduction",
+        "title": "Introduction",
+        "description": "What Reconciliation-Driven Development is, and how the methodology and RDD Toolkit relate.",
+        "overview": {
+          "title": "What is RDD",
+          "written": true
+        },
+        "children": [
+          {
+            "kind": "page",
+            "slug": "why-rdd",
+            "title": "Why RDD",
+            "description": "The problems RDD addresses, when it fits and when it does not.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "principles",
+            "title": "Core principles",
+            "description": "Human authority, persistent knowledge, evidence and reconciliation.",
+            "written": true
+          }
+        ]
+      },
+      {
+        "kind": "section",
+        "slug": "getting-started",
+        "title": "Getting Started",
+        "description": "The path to a first Story with RDD, and what is available today.",
+        "overview": {
+          "title": "Overview",
+          "written": true
+        },
+        "children": [
+          {
+            "kind": "page",
+            "slug": "installation",
+            "title": "Installation",
+            "description": "What RDD Toolkit requires and what its package contains. Installation is not yet publicly available.",
+            "written": true,
+            "status": "Not yet publicly available"
+          },
+          {
+            "kind": "page",
+            "slug": "new-project",
+            "title": "Start a new project",
+            "description": "Initializing an empty project for RDD and connecting an agent.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "first-story",
+            "title": "Your first Story",
+            "description": "A tutorial: one small feature, from Specify to Reconcile.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "existing-project",
+            "title": "Bring an existing project",
+            "description": "Adopting RDD in a project that already exists: adoption, preparation and migration.",
+            "written": true,
+            "status": "Experimental"
+          }
+        ]
+      },
+      {
+        "kind": "section",
+        "slug": "concepts",
+        "title": "How RDD works",
+        "description": "The model behind RDD: knowledge, governing documents, versions and tracked problems.",
+        "children": [
+          {
+            "kind": "page",
+            "slug": "knowledge",
+            "title": "Fundamental and Ongoing knowledge",
+            "description": "The two knowledge layers, what belongs in each, tags and context loading.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "governing-documents",
+            "title": "The governing documents",
+            "description": "The four governing documents of an RDD project and who owns each.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "roles",
+            "title": "Roles and decisions",
+            "description": "Who decides what in an RDD project: the Product Owner, agents, the Orchestrator and Show-Runners.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "versions",
+            "title": "Versions and releases",
+            "description": "What a version is, how versions relate, and what carries over when one is released.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "issues-and-blockers",
+            "title": "Issues and Release Blockers",
+            "description": "Issues, Known Behavior and Release Blockers, and who may decide what.",
+            "written": true
+          }
+        ]
+      },
+      {
+        "kind": "section",
+        "slug": "story-lifecycle",
+        "title": "The Story lifecycle",
+        "description": "How a feature gets built with RDD: when work is a Story, its six stages, gates and loops.",
+        "overview": {
+          "title": "Overview",
+          "written": true
+        },
+        "children": [
+          {
+            "kind": "page",
+            "slug": "specify",
+            "title": "Specify",
+            "description": "The Specify stage: defining what is being built and why.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "plan",
+            "title": "Plan",
+            "description": "The Plan stage: how the feature will be built, and how it will be verified.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "sandbox",
+            "title": "Sandbox",
+            "description": "The optional Sandbox stage: prototyping, and iterating with Plan or after Implement.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "tasks",
+            "title": "Tasks",
+            "description": "The Tasks stage: breaking the plan into thin vertical slices.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "implement",
+            "title": "Implement",
+            "description": "The Implement stage: executing slices, verification gates and stopping rules.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "reconcile",
+            "title": "Reconcile",
+            "description": "The Reconcile stage: auditing what was built and updating Fundamental knowledge.",
+            "written": true
+          }
+        ]
+      },
+      {
+        "kind": "section",
+        "slug": "guides",
+        "title": "Guides",
+        "description": "How to do a particular thing with RDD, one task per guide.",
+        "children": [
+          {
+            "kind": "page",
+            "slug": "ai-agents",
+            "title": "Work with an AI agent",
+            "description": "Sessions, context, approvals, and what stays with the human.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "review-and-approve",
+            "title": "Review and approve work",
+            "description": "Reviewing a specification, plan, prototype or task list, and approving it or asking for changes.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "fix-a-bug",
+            "title": "Fix a bug",
+            "description": "Direct and Documented Fixes, and reconciling a fix.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "testing",
+            "title": "Test and verify",
+            "description": "Gates, failures, flaky tests, Nightly Net and recording test results.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "parallel-work",
+            "title": "Run work in parallel",
+            "description": "Working on several Stories, or with several agents or people, at once.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "versions",
+            "title": "Register and release versions",
+            "description": "Registering a version, and recording a release with what happens to its Stories and problems.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "product-methodology",
+            "title": "Add your own rules",
+            "description": "Extending RDD with a Product Methodology and Show-Runners.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "updating",
+            "title": "Update the methodology",
+            "description": "Moving a project to a newer version of the methodology safely.",
+            "written": true
+          }
+        ]
+      },
+      {
+        "kind": "section",
+        "slug": "studio",
+        "title": "RDD Studio",
+        "description": "What RDD Studio is, how it is started, and what it reads and writes.",
+        "overview": {
+          "title": "Overview",
+          "written": true
+        },
+        "children": [
+          {
+            "kind": "page",
+            "slug": "visual-world",
+            "title": "The visual world",
+            "description": "Studio’s two cities, what each object stands for, and how to move around them.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "knowledge",
+            "title": "Knowledge and documents",
+            "description": "Exploring a project in Studio: reading and editing documents, and search.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "terminals",
+            "title": "Terminals, commands and review",
+            "description": "Studio’s terminals, sending commands to an agent, and Working Tree Review.",
+            "written": true
+          }
+        ]
+      },
+      {
+        "kind": "section",
+        "slug": "reference",
+        "title": "Reference",
+        "description": "Exact answers: commands, files, platforms and terms.",
+        "children": [
+          {
+            "kind": "page",
+            "slug": "cli",
+            "title": "CLI commands",
+            "description": "The seven rdd commands: usage, options and exit codes.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "skills",
+            "title": "Agent commands",
+            "description": "The 13 /rdd-* agent commands: when to use each, and their arguments.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "agent-integrations",
+            "title": "Agent integrations",
+            "description": "The supported AI agent integrations: what each one installs, what it needs, and its limits.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "project-structure",
+            "title": "Project structure",
+            "description": "The files and folders of an RDD project.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "records",
+            "title": "Record formats",
+            "description": "The machine-readable formats of stage states, versions, registries and task progress.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "platforms",
+            "title": "Platforms and limitations",
+            "description": "Operating systems, Node.js versions, supported agents, and the status of every capability.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "troubleshooting",
+            "title": "Troubleshooting",
+            "description": "Errors and refusals: what each one means, its cause and how to resolve it.",
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "glossary",
+            "title": "Glossary",
+            "description": "Every RDD term, with one definition each and a link to the page that owns it.",
+            "written": true
+          }
+        ]
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "content/introduction/index.md",
+      "page": "introduction"
+    },
+    {
+      "path": "content/introduction/why-rdd.md",
+      "page": "introduction/why-rdd"
+    },
+    {
+      "path": "content/introduction/principles.md",
+      "page": "introduction/principles"
+    },
+    {
+      "path": "content/getting-started/index.md",
+      "page": "getting-started"
+    },
+    {
+      "path": "content/getting-started/installation.md",
+      "page": "getting-started/installation"
+    },
+    {
+      "path": "content/getting-started/new-project.md",
+      "page": "getting-started/new-project"
+    },
+    {
+      "path": "content/getting-started/first-story.md",
+      "page": "getting-started/first-story"
+    },
+    {
+      "path": "content/getting-started/existing-project.md",
+      "page": "getting-started/existing-project"
+    },
+    {
+      "path": "content/concepts/knowledge.md",
+      "page": "concepts/knowledge"
+    },
+    {
+      "path": "content/concepts/governing-documents.md",
+      "page": "concepts/governing-documents"
+    },
+    {
+      "path": "content/concepts/roles.md",
+      "page": "concepts/roles"
+    },
+    {
+      "path": "content/concepts/versions.md",
+      "page": "concepts/versions"
+    },
+    {
+      "path": "content/concepts/issues-and-blockers.md",
+      "page": "concepts/issues-and-blockers"
+    },
+    {
+      "path": "content/story-lifecycle/index.md",
+      "page": "story-lifecycle"
+    },
+    {
+      "path": "content/story-lifecycle/specify.md",
+      "page": "story-lifecycle/specify"
+    },
+    {
+      "path": "content/story-lifecycle/plan.md",
+      "page": "story-lifecycle/plan"
+    },
+    {
+      "path": "content/story-lifecycle/sandbox.md",
+      "page": "story-lifecycle/sandbox"
+    },
+    {
+      "path": "content/story-lifecycle/tasks.md",
+      "page": "story-lifecycle/tasks"
+    },
+    {
+      "path": "content/story-lifecycle/implement.md",
+      "page": "story-lifecycle/implement"
+    },
+    {
+      "path": "content/story-lifecycle/reconcile.md",
+      "page": "story-lifecycle/reconcile"
+    },
+    {
+      "path": "content/guides/ai-agents.md",
+      "page": "guides/ai-agents"
+    },
+    {
+      "path": "content/guides/review-and-approve.md",
+      "page": "guides/review-and-approve"
+    },
+    {
+      "path": "content/guides/fix-a-bug.md",
+      "page": "guides/fix-a-bug"
+    },
+    {
+      "path": "content/guides/testing.md",
+      "page": "guides/testing"
+    },
+    {
+      "path": "content/guides/parallel-work.md",
+      "page": "guides/parallel-work"
+    },
+    {
+      "path": "content/guides/versions.md",
+      "page": "guides/versions"
+    },
+    {
+      "path": "content/guides/product-methodology.md",
+      "page": "guides/product-methodology"
+    },
+    {
+      "path": "content/guides/updating.md",
+      "page": "guides/updating"
+    },
+    {
+      "path": "content/studio/index.md",
+      "page": "studio"
+    },
+    {
+      "path": "content/studio/visual-world.md",
+      "page": "studio/visual-world"
+    },
+    {
+      "path": "content/studio/knowledge.md",
+      "page": "studio/knowledge"
+    },
+    {
+      "path": "content/studio/terminals.md",
+      "page": "studio/terminals"
+    },
+    {
+      "path": "content/reference/cli.md",
+      "page": "reference/cli"
+    },
+    {
+      "path": "content/reference/skills.md",
+      "page": "reference/skills"
+    },
+    {
+      "path": "content/reference/agent-integrations.md",
+      "page": "reference/agent-integrations"
+    },
+    {
+      "path": "content/reference/project-structure.md",
+      "page": "reference/project-structure"
+    },
+    {
+      "path": "content/reference/records.md",
+      "page": "reference/records"
+    },
+    {
+      "path": "content/reference/platforms.md",
+      "page": "reference/platforms"
+    },
+    {
+      "path": "content/reference/troubleshooting.md",
+      "page": "reference/troubleshooting"
+    },
+    {
+      "path": "content/reference/glossary.md",
+      "page": "reference/glossary"
+    }
+  ]
+}

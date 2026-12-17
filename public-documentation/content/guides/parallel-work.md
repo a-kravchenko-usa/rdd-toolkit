@@ -1,0 +1,111 @@
+RDD allows several Stories and several versions to be in progress at the same time, worked on by several agents or several people. This guide describes how work stays separate: which session works on what, when separate Git worktrees are required, how identifiers are allocated when people work from separate copies of the repository, and how Stories that depend on each other are handled. What it says the agent does is what the methodology instructs it to do.
+
+## Before you begin {#before}
+
+- **A project under Git**, if more than one agent or person will change it. The Toolkit creates no branches, worktrees or commits; you make them with your own Git tools.
+- **For work shared by several people:** an agreed shared Git branch, and one person designated as the [Orchestrator](/docs/concepts/roles/#orchestrator).
+
+## Several Stories at once {#stories}
+
+Any number of Stories can be in progress at the same time. Each agent session works on one Story at a time: the one you name, or the one the session is already working on.
+
+1. Start a separate agent session for each Story you want to work on at the same time, as described in [Work with an AI agent](/docs/guides/ai-agents/#start).
+2. In each session, name its Story in your first request, for example by its folder `knowledge/ongoing/v1/stories/004-export-to-csv/`.
+3. If two sessions change the same working folder at the same time, give each its own worktree and development branch first; see [Several agents in one repository](#worktrees).
+
+Under the methodology:
+
+- **Starting or switching Stories changes nothing else.** Starting another Story does not pause or change an existing one. Pausing a Story is your decision, not a side effect.
+- **Fundamental knowledge is shared.** No session owns or freezes it. A Story can meet changes that another Story's reconciliation made to Fundamental knowledge in the meantime.
+- **Other people's changes are kept.** The methodology tells an agent to preserve changes that are not its own, including those of other agents or sessions.
+
+## Several versions at once {#versions}
+
+More than one version can be `In Development` at the same time, for example a hotfix version beside the development of the next one; see [Several versions at once](/docs/concepts/versions/#concurrent).
+
+1. Name the version in your request when you start new work, for example "in v1.1".
+2. Answer the agent's question when it asks which version you mean.
+
+A version is never chosen by its number. Without a name, new work goes into the only version `In Development`; if several are, the agent asks. Registering a hotfix version is described in [Register and release versions](/docs/guides/versions/#hotfix).
+
+## Several agents in one repository {#worktrees}
+
+The methodology's rules for separating the working folders of builders, the agents or people that change code:
+
+| Situation | What is required |
+|---|---|
+| One agent at a time | The existing working folder and branch. Git worktrees are not required |
+| Several agents one after another | The same working folder and branch can be reused |
+| Several builders at the same time, on separate computers or in separate clones of the repository | A separate development branch for each. Additional worktrees are not required |
+| Several builders at the same time, changing the same local repository | A separate Git worktree and a separate development branch for each |
+| An agent that only reads | No separate worktree, as long as what it reads does not change during its work |
+
+If the required separation cannot be set up, the work proceeds one builder after another.
+
+```visual
+id: VA-09
+kind: diagram
+purpose: Show when separate worktrees are required
+shows: Three cases side by side: one agent in the working folder; agents one after another in the same folder and branch; agents at the same time in one local repository, each in its own worktree on its own branch
+caption: When separate worktrees are required.
+alt: Three cases with their required isolation.
+```
+
+To run two agents at the same time in one local repository:
+
+1. In the original working folder, switch to a development branch of its own for the first agent, with your Git tools. That folder serves as the first agent's worktree.
+2. Create a second Git worktree, on a new development branch, with your Git tools.
+3. Start an agent session in that worktree's folder, beside the one in the original folder.
+4. Work on a different Story in each worktree.
+5. Integrate the branches when the work is ready, under your project's usual rules for integration.
+
+Each agent changes its own worktree on its own development branch, as the methodology requires, and the work of the two comes together when you integrate the branches.
+
+## Several people {#distributed}
+
+When several people work on the project from separate computers or clones, one of them is the Orchestrator. The Orchestrator serializes allocation against the agreed shared branch, so that two people never take the same number:
+
+- **Stories.** Only the Orchestrator allocates new Story numbers, with `/rdd-register-story` or `/rdd-specify`. Each reservation is published to the shared branch before it is handed to someone else.
+- **Versions.** Registering a version is serialized by the Orchestrator, and recording a release is coordinated with the Orchestrator, against the shared branch.
+- **Issues and Release Blockers.** New identifiers come from the Orchestrator, not from a participant's own copy of the registries.
+
+To hand a Story to another person:
+
+1. As the Orchestrator, bring your copy up to date with the shared branch.
+2. In the agent, reserve the Story. Replace `<title>` with a short title for it:
+
+   ```agent
+   /rdd-register-story <title>
+   ```
+
+3. Commit the reservation.
+4. Push the commit to the shared branch.
+5. Tell the other person the Story's folder.
+6. The other person pulls the shared branch.
+7. In their agent, the other person specifies the reserved Story with `/rdd-specify --story`, followed by the Story and the requirements. See [Agent commands](/docs/reference/skills/#rdd-specify).
+
+The agent does not pull, merge, commit or push for the reservation; steps 1, 3 and 4 are yours. If it cannot establish that your copy is current or that you may allocate, it stops and asks. On a solo project you are both roles, and no separate Orchestrator is needed.
+
+## Dependencies between Stories {#dependencies}
+
+The methodology has no mechanism that orders or blocks one Story behind another. A dependency is recorded and handled through the existing documents:
+
+- **In the specification.** Section 11 of `01-spec.md`, Dependencies, lists known dependencies on existing functionality, Stories in progress or Fundamental knowledge.
+- **In the plan.** The plan's risks name dependencies and unresolved decisions.
+- **Through Fundamental knowledge.** What one Story establishes reaches others when it is reconciled into Fundamental knowledge. A Story that is planned before another is reconciled works from the Fundamental knowledge of that moment.
+
+When one Story needs another's result, the order is yours to set: for example, finish and reconcile the first Story before you approve the second one's plan. Within one Story, the order of slices is declared in `03-tasks.md`; see [Tasks](/docs/story-lifecycle/tasks/#structure).
+
+## Git remains yours {#git}
+
+- **Integration is human.** Git operations and the integration of product changes stay under human control. No agent command commits, pushes or merges on its own; recording a release does not either.
+- **Merges change no Story.** Pulling or merging does not change any session's Story or any Story's status. Concurrent work never authorizes overwriting another participant's changes.
+- **Test results merge by rule.** Conflicts in `tests/status/TEST-STATUS.md` are resolved by keeping the later actual run of each test; see [Recording results](/docs/guides/testing/#status).
+
+## Next steps {#next}
+
+- [Roles and decisions](/docs/concepts/roles/#orchestrator): the Orchestrator's role.
+- [Versions and releases](/docs/concepts/versions/): how versions relate.
+- [Register and release versions](/docs/guides/versions/): registering a hotfix version.
+- [Work with an AI agent](/docs/guides/ai-agents/): sessions and resuming.
+- [Agent commands](/docs/reference/skills/#rdd-register-story): reserving a Story.

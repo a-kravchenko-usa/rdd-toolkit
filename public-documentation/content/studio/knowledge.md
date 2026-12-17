@@ -1,0 +1,188 @@
+This guide covers reading and editing the project's knowledge in RDD Studio: opening documents, switching between Preview and Source, how saving works, what happens when a file changes elsewhere, and searching.
+
+RDD Studio is **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#studio). The editor and the preview were tested on their output and their state; in a browser they were checked by hand only in part, and input methods and screen readers have not been checked.
+
+## Before you begin {#before}
+
+- **Studio is running** for the project, and its page is open in the browser it was started with. See [Starting Studio](/docs/studio/#start).
+- **The project has knowledge to show:** documents under `knowledge/ongoing/` or `knowledge/fundamental/`.
+- **You know your way around the world:** which object stands for which document is described in [The visual world](/docs/studio/visual-world/).
+
+## Opening a document {#open}
+
+1. In the world, go to the level where the document stands.
+2. Activate its billboard or document object, with a click or with Enter in the list of entries.
+
+   The document opens in the **pinned window** at the right, with its kind, its path in the project and its status.
+
+3. To keep the document open while you open another, press the pin beside the window's close button.
+
+   The document moves into a window of its own in the middle of the screen, unsaved text included, and the next document you choose opens in a new pinned window.
+
+A document opens from the world, from a link in a document you are viewing, or from a [search result](#search). Studio has no file tree, path field or open dialog. A document is in at most one window: choosing it again brings its window forward. There is no limit on the number of windows. Reloading the page reopens only the document in the pinned window.
+
+Studio opens three kinds of file:
+
+| Kind | Which files | What you can do |
+|---|---|---|
+| Knowledge document | A Markdown file, ending in `.md`, under `knowledge/` | Preview and Source; editable |
+| Knowledge file | Any other file under `knowledge/` that Studio can show, such as `.json` or `.txt` | Source only; read-only |
+| Linked project file | A file outside `knowledge/` that a document links to, such as `AGENTS.md` | Read-only; a Markdown one has Preview and Source |
+
+Studio shows a file only when it is a regular file reached without a symbolic link, is not [protected](#protected), is at most 2 MiB and is valid UTF-8 text without NUL bytes. Otherwise it shows a fixed sentence that names the reason, such as *too large*, *not text* or *a symbolic link*, and nothing of the file.
+
+A document that cannot be edited says that it is read-only and why: for example, its version is recorded `Released`, the file has no write permission for you, or it mixes line-ending styles, so that an edit could not leave the other bytes untouched.
+
+## Preview and Source {#preview}
+
+A Markdown document opens in **Preview**. Use the window's Preview and Source choice, by mouse or keyboard, to switch. Switching keeps the text, including unsaved edits, and keeps your place.
+
+- **Preview** renders standard Markdown (CommonMark) with tables, task lists, strikethrough and links of full web addresses. Other extensions, such as footnotes or front matter, appear as their literal text. It always shows the current text in the window, including edits not saved yet.
+- **Source** shows the exact text, with highlighting for Markdown and other common formats, and is where you edit.
+
+Nothing in a document runs or is fetched: HTML in it is shown as text, and an image shows its alternative text and address, marked as not loaded by Studio. Each link in Preview says in words and with an icon what it does:
+
+| Link outcome | Meaning |
+|---|---|
+| Opens in Studio | A file in the project that Studio can show; it opens in the pinned window, at the heading the link names |
+| Broken | The file, or the heading the link names, does not exist |
+| Blocked | The target is outside the project, behind a symbolic link, protected, too large, not text or not a regular file |
+| External | An `http` or `https` address. It opens in a new browser tab only when you click it; Studio makes no request to it before |
+| Unsupported or Not followed | A link Studio does not follow, such as a link with a query, or with a scheme other than `http` or `https` |
+| Not checked | Beyond the first 1,000 links of a document |
+
+A link that starts with `/` is read from the project's root folder; any other link without a scheme, from the document's own folder.
+
+## Editing and saving {#editing}
+
+1. Open a Knowledge document.
+2. Choose **Source**.
+3. Edit the text.
+
+   The status shows **Unsaved changes**, then **Saving**, then **Saved**. Studio saves 1 second after your last edit, and at the latest 5 seconds into continuous editing.
+
+4. To save at once, press **Save now** or Command-S.
+
+The status is always one of these, in words:
+
+| Status | Meaning |
+|---|---|
+| Saved | The text on disk is the text this window last saved or loaded |
+| Unsaved changes | You edited the text and it is not saved yet |
+| Saving | A save is under way |
+| Conflict | The file changed on disk while you had unsaved edits; see [When the file changes elsewhere](#conflicts) |
+| Cannot save | The save failed, with the reason, such as no permission or no space. Studio retries |
+| Read-only | The document cannot be edited, with the reason |
+| No longer on disk | The file was deleted, renamed, moved or replaced |
+| Studio has stopped | Studio is no longer running; the text stays visible so that you can copy it |
+
+What saving guarantees:
+
+- **The editor changes only what you type.** It does not indent beyond keeping the current line's leading whitespace, and it does not close brackets, continue lists, format or trim. Line endings, a byte-order mark, trailing spaces and the final newline are kept as they were. Opening and closing a document without an edit writes nothing. The Tab key is not captured, so the focus is never trapped in the editor.
+- **A save is all or nothing.** The file on disk is at every moment either the previous text or the new text.
+- **Nothing typed is lost silently.** Before a window opens another document or closes, it saves first; if it cannot, it stays open and says why. Closing or reloading the browser tab with unsaved text asks for confirmation.
+
+You can edit only an existing Markdown document under `knowledge/`. Studio does not create, rename, move or delete files; for that, use a terminal or another editor.
+
+## When the file changes elsewhere {#conflicts}
+
+Studio notices when an open document changes on disk, for example because the agent or another editor wrote it.
+
+- **Without unsaved edits,** the window shows the new text and says that it was updated from disk.
+- **With unsaved edits,** the window shows **Conflict**. Autosave stops for that document, and your text stays as you typed it. The window shows a comparison of the two texts at once: each line that differs says in words and with a sign whether it is only on disk or only in your version. When the texts differ throughout, it shows both texts instead.
+
+To resolve a conflict:
+
+1. Read the comparison in the window.
+2. Choose one:
+   - **Keep my version** replaces the text on disk with yours. If the file changed again in the meantime, a new conflict arises.
+   - **Use the disk version** replaces your unsaved text with the text on disk, then shows your text so that you can copy it.
+
+   The status returns to **Saved**.
+
+Or keep editing, as the window says: nothing is saved while the conflict remains, and it ends by itself when the two texts become equal. **Check disk** looks at the file again at once. Studio never overwrites a change it has detected unless you choose Keep my version.
+
+When the file is deleted, renamed or moved, the status is **No longer on disk**, and the last content is labeled as previous content, not current. Your unsaved text is kept. If the document's folder still exists, **Recreate with my version** writes it back under its old name.
+
+Two limits remain. A change that another program makes in the brief instant between Studio's last check and its save, measured once at about 0.4 milliseconds, is overwritten, and Studio keeps no copy of it. Studio keeps no history or backup of earlier versions of a document.
+
+```visual
+id: VA-15
+kind: screenshot
+purpose: Conflict handling
+shows: A document window showing the Conflict status, the comparison of the two texts and its actions
+caption: A conflict between your edits and a change on disk.
+alt: A document window showing Conflict, a comparison of the lines only on disk and only in your version, and the buttons Keep my version and Use the disk version.
+```
+
+## Released versions are read-only {#archive}
+
+Documents under a version whose hub records `Released` open read-only, with the message "Read-only: v2 is recorded Released. Studio does not change released history; a terminal or another editor can." for a version named `v2`. Studio reads the version's status again before every save.
+
+If a version becomes recorded `Released` while you have unsaved text in one of its documents, Studio stops saving it and holds the text on the screen, saying whether the earlier edits were saved. To let it go:
+
+1. Copy the text, if you want to keep it.
+2. Press **Discard my text**.
+3. Confirm.
+
+   The window shows the file as it is on disk, read-only.
+
+A save that started immediately before the release was recorded can still complete; the page then says that it was saved. Fundamental knowledge and files outside the version folders are not affected, and terminals and other editors are not restricted.
+
+## What Studio will not show {#protected}
+
+In its document windows, links, Knowledge Search and Working Tree Review, Studio never reads, shows, writes or reveals the existence of a file whose path contains a protected name, anywhere in the project. The names are compared without regard to letter case:
+
+- `.env` and every name beginning with `.env.`, including `.env.example`;
+- names ending in `.pem`, `.key`, `.p12`, `.pfx`, `.jks`, `.keystore`, `.p8` or `.ppk`, and names beginning with `id_rsa`, `id_dsa`, `id_ecdsa` or `id_ed25519`;
+- `.npmrc`, `.netrc`, `.pypirc`, `.git-credentials` and `.htpasswd`;
+- the folders `.ssh`, `.aws` and `.gnupg`, and `.rdd`, the Toolkit's own folder;
+- `.git`, `.hg`, `.svn` and `.bzr`;
+- the temporary file of a save, `.rdd-save-` followed by 16 hexadecimal characters and `.tmp`;
+
+and everything inside such a folder. A link to a protected file is shown as Blocked. `.gitignore` is not protected.
+
+The rule covers those four parts of Studio only. The visual world still shows the name of any file or folder under `knowledge/`, a protected name included, but never its content. Studio itself uses `.rdd/`: it reads the project's manifest there and keeps its lock file, `studio.lock`, in it.
+
+**This is a guard by name, not secret detection.** Studio does not look inside files for secrets. A file whose name is not on the list, such as a `config.json`, or a Knowledge document into which a token was pasted, is shown like any other. The list is closed: a file with a protected name cannot be shown even when it holds nothing secret.
+
+## Searching knowledge {#search}
+
+1. Press the kite in the top-left corner of the page, named "Search knowledge".
+
+   It opens into a square sail with a search field.
+
+2. Type what you are looking for, from 1 to 200 characters.
+
+   Results appear as you type: folders and Markdown documents whose names contain the text.
+
+3. To search the text of documents as well, tick **Also search inside Markdown documents**.
+
+   Each document whose text matches gives one result, with its first matching line and the number of matching lines.
+
+4. Choose a result.
+
+   The planet turns to it: into a folder, or to the level where a document stands, with the document selected. A document that stands in neither city opens in the pinned window.
+
+5. Press Escape, or the sail's close button, to fold the search back into the kite.
+
+The search covers `knowledge/` only. It matches your text as written, without regard to letter case, never as a pattern. Protected files are never found, and a document over 1 MiB or that is not valid text is found by its name only. Nothing is indexed or stored.
+
+A search reads at most 5,000 documents and 64 MiB, runs at most 2 seconds and returns at most 200 results, with the total counted. A search stopped by one of these limits, or made while what Studio shows is not up to date, says that its results are partial.
+
+```visual
+id: VA-16
+kind: screenshot
+purpose: Search
+shows: The search sail with a query and its results, with the option to search inside Markdown documents ticked
+caption: Searching knowledge.
+alt: The search panel with a query and a list of matching folders and documents.
+```
+
+## Next steps {#next}
+
+- [Terminals, commands and review](/docs/studio/terminals/): running the agent and reviewing changes.
+- [The visual world](/docs/studio/visual-world/): what each object stands for.
+- [Record formats](/docs/reference/records/): the formats of the records a document can hold.
+- [Fundamental and Ongoing knowledge](/docs/concepts/knowledge/): what belongs in each layer.
+- [Troubleshooting](/docs/reference/troubleshooting/): when Studio does not behave as described.

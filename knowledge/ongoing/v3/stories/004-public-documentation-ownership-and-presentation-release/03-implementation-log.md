@@ -301,3 +301,52 @@ Recorded verbatim at the Product Owner's instruction ("Record this statement ver
 - **Empty drift:** "An empty drift array in presentation-1 must not be interpreted as verified absence of Documentation drift. Impact detection remains pending until slice 6." `MANIFEST.md` §5 and [landing-handoff.md](./landing-handoff.md) row 21 now say so.
 - **Git authorization**, verbatim: "I explicitly authorize you to create exactly two local Git commits: 1. Commit the completed Story v3/003 work, including its corresponding Studio, tests, Fundamental and Story records, and only its respective changes in shared records. 2. Commit the presentation-1 source state, including Story v3/004 implementation, approved governance changes, PA-001, the remaining Story records, and the generated TEST-STATUS.md." With: "Do not amend previous commits, rewrite history, stash changes, or push." The tag (CP-2) and production (CP-3) are not authorized yet.
 - The `presentation-1` source commit contains this log as it stands here. The two commit hashes are recorded in the next update of this log, after the commits, so that the tree stays clean for CP-2.
+
+### CP-1 and CP-2 results (recorded at CP-3, after production, so that the tree stayed clean)
+
+- **CP-1 (2026-12-16).** Two local commits, as the Product Owner authorized, each after verifying the exact staged contents:
+  - `f3c528108ecea15966b6583c8732834ee32e2548` "Implement and reconcile Story v3/003: Markdown rendering": 20 paths. In the shared records only Story v3/003's changes (`Q-007`, `Q-032`, its `v3.md` row), put in the index without changing the working files.
+  - `75879de9ab4be597d50864b82a5a69b01ae2ca44` "Implement Story v3/004 slices 1-4: public Documentation and release tool": 122 paths, including PA-001 and `TEST-STATUS.md`. Before it: every new file listed (no build output, archive or report); the 41 staged content and media files byte-identical to `import-sha256.txt`; `git diff --cached --check` clean after removing a trailing blank line from `03-tasks.md` and `research-notes.md`. After it: the tree clean, no tag, `origin/main` still `b1ee83d`; the release tool's `checkApproval` accepted PA-001 at the commit.
+- **The freeze event** is recorded by `75879de`, the commit that contains the import.
+- **CP-2 (2026-12-16).** The Product Owner authorized exactly `git tag presentation-1 75879de9ab4be597d50864b82a5a69b01ae2ca44`. Before: `HEAD` was that commit, the tree clean, the tag absent. After: the lightweight tag resolves to `75879de9ab4be597d50864b82a5a69b01ae2ca44`, the tree clean. No push.
+
+### 5.2 CP-3 — production of `presentation-1`
+
+**Authorization**, verbatim: "I explicitly authorize the production of presentation-1 using the exact command and arguments presented in your CP-2 completion report." With: "Do not commit, push, publish, deploy, modify Landing, or begin Phase B."
+
+**MV-01 re-established before production** (2026-12-16 21:40:06 CST, read only): `HEAD` and `refs/tags/presentation-1` both `75879de9ab4be597d50864b82a5a69b01ae2ca44`; the only tag `presentation-1`; the tree clean (0 status lines); `origin/main` `b1ee83d6d0448f24338e78cd1d661ecf8013a57a` (`git ls-remote`); methodology `2.2.0`; `RB-003`, `RB-004`, `RB-005` `Open`; v3 Stories 001 `Not Completed`, 002 and 003 `Completed`, 004 `Not Completed`; Landing `e0f52e4c8646a86df7cbeab89f2922e80179ce61` with only its own 3 Story-record edits; the handover list `61c3d078…8688`; the evidence copy 43 of 43 OK and Landing's tree 43 of 43 OK; the evidence `SHA256SUMS` (`3ac27536…b24e`) with no line other than `OK`; the releases root empty and consistent. Equal to the earlier start records.
+
+**Run** (21:40:19–21:40:21 CST), after rebuilding the tool from the committed source (only ignored build output written) and confirming the tree clean:
+
+```text
+node tools/presentation/dist/cli.js produce --release presentation-1 --kind internal --baseline --describes b1ee83d6d0448f24338e78cd1d661ecf8013a57a --label v2 --approval knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/03-implementation-log.md#approval-pa-001-internal-release-of-presentation-1 --documentation new:1.0.0 --freeze-start 75879de9ab4be597d50864b82a5a69b01ae2ca44
+```
+
+Exit 0: "Produced presentation-1 (internal) at presentation-releases/presentation-1", with `rdd-toolkit-public-documentation-1.0.0.tgz`, integrity `sha512-dYIxp/uErg/zPlR0QzMIXXC/zkDASENta7FI2y1hAWIpMQnYMRj/Qt0+HCsWXrwLpSNeFM5vCMjS+WOy17eHyw==`. No interruption, so `recover` was not needed. Afterwards no staging directory exists, and the only changes are `presentation-releases/ledger.jsonl` (one line) and the two files of `presentation-releases/presentation-1/`. `HEAD`, the tag and the tag list are unchanged.
+
+### 5.3 MV-05 — verification of the produced release
+
+| Check | Result |
+|---|---|
+| `check` on the root, compared with `HEAD` | "check: consistent", exit 0 |
+| `list` | `presentation-1  internal (migration baseline)  v2@b1ee83d…  source 75879de9ab4b  @rdd-toolkit/public-documentation@1.0.0` |
+| Ledger line | `baseline: true`; `kind: internal`; `source` `75879de…`/`presentation-1`; `described` `b1ee83d…`/`v2`; `productRelease` `v2@b1ee83d6d0448f24338e78cd1d661ecf8013a57a`; methodology `2.2.0`; contracts `manifest: 1`, `documentationFormat: 1`; build TypeScript 6.0.3, Node 24.22.2, npm 11.19.1; `approvals.internal` PA-001's reference, `publicPresentation` null; `freezeStart` `75879de9ab4be597d50864b82a5a69b01ae2ca44`; `drift: []`, which by the Product Owner's decision is **not** a verified absence of drift (impact detection is pending until slice 6) |
+| Three revisions | Described `b1ee83d…`; produced by `75879de…`; source `75879de…` (the baseline's producing and source revisions coincide, as FR-046 expects) |
+| The source does not contain the release (FR-047) | `git ls-tree HEAD presentation-releases/presentation-1` is empty |
+| Integrity | The independent SHA-512 of the tarball (158,311 bytes, SHA-256 `5eb56a98b0044956e1e0b09b89d0e46953be84c527347e35241885558bda3fc5`) equals the manifest's and the ledger's |
+| Identity | `rdd-artifact.json` = `{ package, version 1.0.0, producedBy { presentation-1, 75879de… }, contracts { documentationFormat: 1 } }`, equal to the manifest entry |
+| Archive | 61 entries, all regular files under `package/`: `package.json`, `rdd-artifact.json`, `documentation.json`, `LICENSE`, `dist/` (8 modules with declarations), 40 pages and the media file |
+| Content equivalence (AC-008) | The 41 content and media files in the tarball equal `import-sha256.txt`; `documentation.json` and `LICENSE` equal `HEAD`'s; the model from the tarball's `documentation.json` equals `import-model.json` (44 URLs) |
+| **The actual tarball installed offline and consumed** | In a temporary project outside the repository: `npm install --offline --ignore-scripts ./rdd-toolkit-public-documentation-1.0.0.tgz` added 70 packages from the local cache; the lockfile records the same integrity; importing the installed package's `.` entry, `validate` on its own data returned `[]` and `assetInventory` 21 rows (VA-01 to VA-21). The project was removed afterwards |
+| Landing's consumer gates (read only) | Landing's `consumer.ts` at `e0f52e4`, run in a scratch directory on the produced manifest and identity: gate 2, gate 5 (phase `documentation`), gate 6, gate 7 (`verification`, `local`) and coherence rules 2, 4 and 5 pass; a `deployable` build is **refused** (kind `internal`), as the permanently internal baseline requires |
+
+GT-D2, GT-D5 and GT-R3 run against the committed release after CP-4, as the tasks state.
+
+### 5.2 ⛳ CP-4 — awaiting the Product Owner
+
+Files for the CP-4 commit: `presentation-releases/presentation-1/manifest.json`, `presentation-releases/presentation-1/rdd-toolkit-public-documentation-1.0.0.tgz`, `presentation-releases/ledger.jsonl` (one appended line), and the record updates of this checkpoint (this log and the Story hub).
+
+**Onion before CP-4.** Estimate recorded before the run (PL-7): ring 0 `npm run typecheck`, `npm run lint`, `npm test -- --workspace public-documentation --workspace tools/presentation --workspace tools/distribution`, under 10 minutes. Since the CP-1 Onion, only records and contract wording changed, plus the new release directory, which GT-R3 and the guards now read.
+- `npm run typecheck`: passed (21 tasks). `npm run lint`: passed (13 tasks).
+- **Onion run (21:41:41–21:46:51 CST): passed and recorded.** "Recorded 901 executed tests (901 passed, 0 failed) at 75879de9ab4b / dirty:724a1af3044a." `public-documentation` 104, `tools/presentation` 133 (including GT-R3 on the root that now holds the uncommitted `presentation-1`), `tools/distribution` 664 (including GT-X1).
+- The CP-4 commit therefore also includes `tests/status/TEST-STATUS.md`, which this run regenerated.

@@ -50,7 +50,7 @@ describe("the header's words", () => {
 });
 
 describe("the letter's earlier chats", () => {
-  const chat = (name: string, state: Conversation["state"]): Conversation => ({ id: name, label: name, started: "rdd-plan", state });
+  const chat = (name: string, state: Conversation["state"]): Conversation => ({ id: name, agent: "claude-code", label: name, started: "rdd-plan", state });
 
   it("lists the newest chat that ended by itself first, as suggested, then the others newest first", () => {
     const { listed, suggested } = listedConversations([chat("1", "ended-normally"), chat("2", "ended-normally"), chat("3", "ended-forcibly"), chat("4", "running")]);
@@ -65,15 +65,15 @@ describe("the letter's earlier chats", () => {
 
 describe("how a running session's effort is changed reaches the page only as a plain command name", () => {
   const message = (effortChange: unknown): unknown => ({
-    type: "commands", status: "available", agent: { id: "claude-code", displayName: "Claude Code" }, commands: [], choices: { models: [], efforts: [] }, conversations: [], effortChange,
+    type: "commands", status: "available", agents: [{ id: "claude-code", displayName: "Claude Code", commands: [], choices: { models: [], efforts: [] }, effortChange }], lastAgent: null, conversations: [],
   });
 
   it("takes the adapter's command and hint, and drops anything that could send itself or say more than a name", () => {
-    expect(parseServerMessage(message({ prompt: "/effort", hint: "Press Enter" }))).toMatchObject({ effortChange: { prompt: "/effort", hint: "Press Enter" } });
+    expect(parseServerMessage(message({ prompt: "/effort", hint: "Press Enter" }))).toMatchObject({ agents: [{ effortChange: { prompt: "/effort", hint: "Press Enter" } }] });
     for (const prompt of ["/effort\r", "/effort high", "effort", "/effort\n", "/", 7]) {
       const parsed = parseServerMessage(message({ prompt, hint: "h" }));
       expect(parsed, String(prompt)).toBeDefined();
-      expect(parsed, String(prompt)).not.toHaveProperty("effortChange");
+      expect(parsed, String(prompt)).not.toHaveProperty(["agents", "0", "effortChange"]);
     }
   });
 });

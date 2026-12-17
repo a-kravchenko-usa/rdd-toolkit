@@ -36,19 +36,21 @@ async function watching(root: string): Promise<{ service: CommandService; latest
 }
 
 const skill = (root: string, command: string): string => path.join(root, ".claude", "skills", command, "SKILL.md");
-const unavailable = (message: CommandsMessage): string[] => (message.status === "available" ? message.commands.filter((item) => !item.available).map((item) => item.id) : ["(all)"]);
+const unavailable = (message: CommandsMessage): string[] => (message.status === "available" ? (message.agents[0]?.commands ?? []).filter((item) => !item.available).map((item) => item.id) : ["(all)"]);
 
 describe("command availability (VC-02)", () => {
   it("offers the nine commands, the adapter's choices and no conversation in a project with the integration and every Skill", async () => {
     const { latest } = await watching(await project());
     const message = latest();
-    expect(message).toMatchObject({ type: "commands", status: "available", agent: { id: "claude-code", displayName: "Claude Code" }, conversations: [] });
+    expect(message).toMatchObject({ type: "commands", status: "available", agents: [{ id: "claude-code", displayName: "Claude Code" }], lastAgent: null, conversations: [] });
     if (message.status !== "available") return;
-    expect(message.commands).toEqual(COMMAND_IDS.map((id) => ({ id, available: true })));
-    expect(message.choices.models.map((c) => c.id)).toEqual(["opus", "sonnet", "haiku"]);
-    expect(message.choices.efforts.map((c) => c.id)).toEqual(["low", "medium", "high", "max"]);
+    const [agent] = message.agents;
+    if (agent === undefined) throw new Error("no agent is offered");
+    expect(agent.commands).toEqual(COMMAND_IDS.map((id) => ({ id, available: true })));
+    expect(agent.choices.models.map((c) => c.id)).toEqual(["opus", "sonnet", "haiku"]);
+    expect(agent.choices.efforts.map((c) => c.id)).toEqual(["low", "medium", "high", "max"]);
     // Only the id and the label are told: the arguments stay on the server.
-    expect(Object.keys(message.choices.models[0] ?? {})).toEqual(["id", "label"]);
+    expect(Object.keys(agent.choices.models[0] ?? {})).toEqual(["id", "label"]);
   });
 
   it("says not installed for a Skill that is removed, a link or a folder, and picks a restored file up again", async () => {

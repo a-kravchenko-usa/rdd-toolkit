@@ -26,7 +26,7 @@ describe("the preview is the server's answer for the current text (PD-4, FR-010)
   it("asks when the composer opens and, debounced, after each change, tagged by the text's revision", () => {
     const b = bench();
     expect(b.controller.open(planStory)).toBe("opened");
-    expect(b.sent).toEqual([{ type: "preview", request: expect.any(String), revision: 0, command: "rdd-plan", text: STORY }]);
+    expect(b.sent).toEqual([{ type: "preview", request: expect.any(String), revision: 0, agent: "claude-code", command: "rdd-plan", text: STORY }]);
     b.controller.edit(`${STORY} a`);
     b.controller.edit(`${STORY} ab`);
     expect(b.sent).toHaveLength(1);
@@ -57,13 +57,13 @@ describe("the preview is the server's answer for the current text (PD-4, FR-010)
   it("says the adapter's refusal in the preview's place", () => {
     const b = bench();
     b.controller.open(planStory);
-    b.controller.receive({ type: "preview-result", request: "0".repeat(32), revision: 0, outcome: "refused", reason: "refused by this adapter" });
+    b.controller.receive({ type: "preview-result", request: b.sent.at(-1)?.["request"], revision: 0, outcome: "refused", reason: "refused by this adapter" });
     expect(why(b)).toBe("refused by this adapter");
   });
 });
 
 describe("the text rules (FR-012)", () => {
-  const words = (text: string, request: Parameters<typeof openDraft>[0] = planStory) => textWords(edit(openDraft(request), text));
+  const words = (text: string, request: Parameters<typeof openDraft>[0] = planStory) => textWords(edit(openDraft(request, COMMANDS), text));
 
   it("refuses, never alters, a text over the bound, with a control character or a lone surrogate, and a blank one where it opens a prompt", () => {
     expect(words("a".repeat(TEXT_BYTES))).toBeUndefined();
@@ -76,7 +76,7 @@ describe("the text rules (FR-012)", () => {
     expect(words("", fix)).toBe("Describe the defect first");
     expect(words("", registerVersion)).toBe("Describe the version to register first");
     expect(words("", planStory)).toBeUndefined();
-    const draft = edit(openDraft(planStory), "  kept  \n");
+    const draft = edit(openDraft(planStory, COMMANDS), "  kept  \n");
     expect(draft.text).toBe("  kept  \n");
   });
 
@@ -116,7 +116,7 @@ describe("only Send sends, once (FR-011)", () => {
     b.controller.dispatch();
     b.controller.dispatch();
     expect(dispatches(b)).toEqual([
-      { type: "dispatch", request: expect.any(String), command: "rdd-plan", target: planStory.target, destination: { kind: "new", model: "opus", effort: "high" }, text: `${STORY} focus on tests`, cols: 100, rows: 30 },
+      { type: "dispatch", request: expect.any(String), agent: "claude-code", command: "rdd-plan", target: planStory.target, destination: { kind: "new", model: "opus", effort: "high" }, text: `${STORY} focus on tests`, cols: 100, rows: 30 },
     ]);
     expect(draftOf(b).phase).toBe("sending");
     expect(b.controller.cancel()).toBe(false);
@@ -138,7 +138,7 @@ describe("only Send sends, once (FR-011)", () => {
   });
 
   it("says why a command cannot be run, and sends nothing", () => {
-    const b = bench({ commands: { ...COMMANDS, commands: COMMANDS.commands.map((item) => (item.id === "rdd-plan" ? { ...item, available: false } : item)) } });
+    const b = bench({ commands: { ...COMMANDS, agents: COMMANDS.agents.map((agent) => ({ ...agent, commands: agent.commands.map((item) => (item.id === "rdd-plan" ? { ...item, available: false } : item)) })) } });
     b.controller.open(planStory);
     b.compose();
     expect(why(b)).toBe("/rdd-plan is not installed in this project");
@@ -159,7 +159,7 @@ describe("the Send states (FR-018; T-2)", () => {
     b.controller.dispatch();
     return { b, request: dispatches(b)[0]?.["request"] as string };
   };
-  const started = (request: string) => ({ type: "dispatch-result", request, outcome: "started", session: "a".repeat(32), label: "Terminal 5", command: "rdd-plan", model: "sonnet", continued: false });
+  const started = (request: string) => ({ type: "dispatch-result", request, outcome: "started", session: "a".repeat(32), label: "Terminal 5", agent: "claude-code", command: "rdd-plan", model: "sonnet", continued: false });
 
   it("returns to the sheet with the reason, the text and the choices after a confirmed refusal", () => {
     const { b, request } = readyToSend();
@@ -220,14 +220,14 @@ describe("the Send states (FR-018; T-2)", () => {
   });
 
   it("names both choices, or neither, and the continued conversation", () => {
-    const base = { type: "dispatch-result", request: "r", outcome: "started", session: "s", label: "Terminal 6", command: "rdd-tasks" } as const;
+    const base = { type: "dispatch-result", request: "r", outcome: "started", session: "s", label: "Terminal 6", agent: "claude-code", command: "rdd-tasks" } as const;
     expect(startedSentence({ ...base, model: "opus", effort: "high", continued: false }, COMMANDS, undefined)).toBe("Started Claude Code with /rdd-tasks in Terminal 6 (model requested: Opus, effort requested: high)");
     expect(startedSentence({ ...base, continued: false }, COMMANDS, undefined)).toBe("Started Claude Code with /rdd-tasks in Terminal 6");
     expect(startedSentence({ ...base, continued: true }, COMMANDS, "Terminal 3")).toBe("Continued Terminal 3's conversation in Terminal 6 with /rdd-tasks");
   });
 
   it("has words for every refusal class, none of which says a command failed or succeeded", () => {
-    const draft = openDraft(planStory);
+    const draft = openDraft(planStory, COMMANDS);
     const classes = ["terminals-unavailable", "limit", "shutting-down", "command-unavailable", "target-gone", "version-not-in-development", "version-unreadable", "text", "blank", "choice", "prompt-refused", "conversation-unknown", "conversation-running", "conversation-reserved", "agent-not-found", "agent-not-usable", "start-failed"];
     for (const reason of classes) {
       const words = refusalWords(reason, draft, COMMANDS);
@@ -235,11 +235,11 @@ describe("the Send states (FR-018; T-2)", () => {
       expect(words, reason).not.toMatch(/succe|finished|completed/i);
     }
     expect(refusalWords("agent-not-found", draft, COMMANDS)).toBe("Nothing was started: Claude Code is not available: not found on the search path.");
-    expect(refusalWords("version-not-in-development", openDraft(newStory), COMMANDS)).toBe("Nothing was started: v2 is not recorded In Development.");
+    expect(refusalWords("version-not-in-development", openDraft(newStory, COMMANDS), COMMANDS)).toBe("Nothing was started: v2 is not recorded In Development.");
   });
 
   it("words each state of a conversation (FR-013)", () => {
-    const c = { id: "a", label: "Terminal 5", started: "rdd-plan" } as const;
+    const c = { id: "a", agent: "claude-code", label: "Terminal 5", started: "rdd-plan" } as const;
     expect(conversationWords({ ...c, state: "running" }, "Claude Code")).toBe("Terminal 5 is still running Claude Code: end it first (for example with /exit), then continue its conversation");
     expect(conversationWords({ ...c, state: "reserved" }, "x")).toBe("Terminal 5 is already being continued");
     expect(conversationWords({ ...c, state: "ended-normally", exit: { code: 0 } }, "x")).toBe("ended by itself");
@@ -252,14 +252,14 @@ describe("the Send states (FR-018; T-2)", () => {
 describe("what the page accepts from the server", () => {
   it("accepts the three messages in their shapes and ignores anything else", () => {
     expect(parseServerMessage(COMMANDS)).toEqual(COMMANDS);
-    for (const bad of [null, "x", {}, { type: "commands" }, { ...COMMANDS, commands: [{ id: "rm", available: true }] }, { ...COMMANDS, conversations: [{ id: "a" }] }, { type: "dispatch-result", request: "r", outcome: "done" }, { type: "preview-result", request: "r", revision: "1", outcome: "composed", prompt: "p" }]) {
+    for (const bad of [null, "x", {}, { type: "commands" }, { ...COMMANDS, agents: [{ ...COMMANDS.agents[0], commands: [{ id: "rm", available: true }] }] }, { ...COMMANDS, agents: [] }, { ...COMMANDS, conversations: [{ id: "a" }] }, { type: "dispatch-result", request: "r", outcome: "done" }, { type: "preview-result", request: "r", revision: "1", outcome: "composed", prompt: "p" }]) {
       expect(parseServerMessage(bad), JSON.stringify(bad)).toBeUndefined();
     }
   });
 });
 
 describe("continuing a conversation in the composer (FR-013, slice 4)", () => {
-  const conversation = { id: "c".repeat(32), label: "Terminal 5", started: "rdd-specify", state: "ended-normally" } as const;
+  const conversation = { id: "c".repeat(32), agent: "claude-code", label: "Terminal 5", started: "rdd-specify", state: "ended-normally" } as const;
   const listed = (state: "running" | "reserved" | "ended-normally" | "ended-forcibly") => ({ ...COMMANDS, conversations: [{ ...conversation, state }] });
 
   it("sends the chosen conversation with no model or effort, and names it in the sentence", () => {
@@ -272,7 +272,7 @@ describe("continuing a conversation in the composer (FR-013, slice 4)", () => {
     b.controller.dispatch();
     expect(dispatches(b)[0]?.["destination"]).toEqual({ kind: "continue", conversation: conversation.id });
     const request = dispatches(b)[0]?.["request"] as string;
-    b.controller.receive({ type: "dispatch-result", request, outcome: "started", session: "a".repeat(32), label: "Terminal 6", command: "rdd-plan", continued: true });
+    b.controller.receive({ type: "dispatch-result", request, outcome: "started", session: "a".repeat(32), label: "Terminal 6", agent: "claude-code", command: "rdd-plan", continued: true });
     expect(b.controller.model.sentence).toBe("Continued Terminal 5's conversation in Terminal 6 with /rdd-plan");
   });
 
@@ -308,7 +308,7 @@ describe("the preview follows what composes it (PD-4)", () => {
     b.controller.receive({ ...COMMANDS, conversations: [] });
     expect(asked()).toBe(before + 1);
     expect(why(b)).toBeUndefined();
-    b.controller.receive({ ...COMMANDS, agent: { id: "another", displayName: "Another" } });
+    b.controller.receive({ ...COMMANDS, agents: COMMANDS.agents.map((agent) => ({ ...agent, id: "another", displayName: "Another" })) });
     expect(asked()).toBe(before + 2);
     expect(currentPreview(draftOf(b))).toBeUndefined();
   });

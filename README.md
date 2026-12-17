@@ -128,7 +128,18 @@ Run `rdd init` in an empty folder (hidden entries such as `.git` do not count). 
 
 ### Bringing an existing project into RDD
 
-A project that was never initialized by the Toolkit can adopt RDD in two ways. A project whose governing documents already match the bundled methodology, or that already has a Toolkit manifest on an earlier methodology, uses `rdd adopt` or `rdd update`. Adoption writes only a manifest recording the files that already match the bundled methodology: it installs no Skills, creates no `CLAUDE.md` or knowledge folders and installs no integration files, and `rdd update` applies only to a project whose manifest already records the integration. Any other project, with legacy instructions, an earlier methodology or its own knowledge folders, is first prepared with the AI-assisted procedure in [docs/preparing-an-existing-project.md](docs/preparing-an-existing-project.md) (also contained in the npm package), which relocates only what blocks `rdd init`, with your approval of every item, then initialized and migrated with the `/rdd-migrate` Skill. A compatible RDD project may also run `/rdd-migrate` directly when its prerequisites hold. Preparation never replaces a valid Toolkit manifest, and an integration cannot yet be added to an already initialized project.
+A project that was never initialized by the Toolkit can adopt RDD in two ways. A project whose governing documents already match the bundled methodology, or that already has a Toolkit manifest on an earlier methodology, uses `rdd adopt` or `rdd update`. Adoption writes only a manifest recording the files that already match the bundled methodology: it installs no Skills, creates no `CLAUDE.md` or knowledge folders and installs no integration files, and `rdd update` applies only to a project whose manifest already records the integration. Any other project, with legacy instructions, an earlier methodology or its own knowledge folders, is first prepared with the AI-assisted procedure in [docs/preparing-an-existing-project.md](docs/preparing-an-existing-project.md) (also contained in the npm package), which relocates only what blocks `rdd init`, with your approval of every item, then initialized and migrated with the `/rdd-migrate` Skill. A compatible RDD project may also run `/rdd-migrate` directly when its prerequisites hold. Preparation never replaces a valid Toolkit manifest. An agent integration can be added to an already initialized project with `rdd init --agent <id>`.
+
+### AI agents
+
+The Toolkit integrates two locally installed agents, with their own logins. A project can use either or both.
+
+| Agent | Set up with | Skills are installed in |
+|---|---|---|
+| Claude Code | `rdd init --agent claude-code` | `.claude/skills/` |
+| OpenAI Codex | `rdd init --agent codex` | `.agents/skills/` |
+
+`rdd agents` shows which are found on your machine. For Codex, read [Using RDD with OpenAI Codex](docs/openai-codex.md) first: it covers what has been verified against a real Codex and what has not, folder trust, and what closing a terminal does and does not stop.
 
 ## License
 

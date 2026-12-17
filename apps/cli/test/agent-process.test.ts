@@ -49,7 +49,7 @@ describe("the tripwire matrix: what runs the executable and what never does (FR-
       [["--cwd", clean, "init", "--agent", "claude-code"], 0],
       [["--cwd", conflicting, "init", "--agent", "claude-code"], 1],
       [["--cwd", conflicting, "init", "--agent", "claude-code", "--dry-run"], 1],
-      [["--cwd", initialized, "init", "--agent", "claude-code"], 1],
+      [["--cwd", initialized, "init", "--agent", "claude-code"], 0],
       [["--cwd", initialized, "init"], 0],
     ];
     for (const [args, code] of runs) {
@@ -59,7 +59,7 @@ describe("the tripwire matrix: what runs the executable and what never does (FR-
     }
 
     const agents = await rdd(["agents"], { home, path: searchPath });
-    expect(agents).toMatchObject({ code: 0, stdout: "claude-code  Claude Code  available    9.9.9 (Claude Code)\n", stderr: "" });
+    expect(agents).toMatchObject({ code: 0, stdout: "claude-code  Claude Code   available    9.9.9 (Claude Code)\ncodex        OpenAI Codex  not found\n", stderr: "" });
     expect(readFileSync(record, "utf8")).toBe("--version\n");
   });
 });
@@ -72,16 +72,16 @@ describe("`rdd agents` as a process (FR-007, AC-003)", () => {
     const record = path.join(tempDir("rdd-cli-ap-record-"), "log");
 
     const available = await rdd(["agents"], { home, cwd, path: `${mockExecutable("claude", record, { version: "1.2.3 (Claude Code)" })}:${SYSTEM_PATH}` });
-    expect(available).toMatchObject({ code: 0, stdout: "claude-code  Claude Code  available    1.2.3 (Claude Code)\n", stderr: "" });
+    expect(available).toMatchObject({ code: 0, stdout: "claude-code  Claude Code   available    1.2.3 (Claude Code)\ncodex        OpenAI Codex  not found\n", stderr: "" });
 
     const missing = await rdd(["agents"], { home, cwd, path: tempDir("rdd-cli-ap-empty-") });
-    expect(missing).toMatchObject({ code: 0, stdout: "claude-code  Claude Code  not found\n", stderr: "" });
+    expect(missing).toMatchObject({ code: 0, stdout: "claude-code  Claude Code   not found\ncodex        OpenAI Codex  not found\n", stderr: "" });
 
     const unset = await exec(process.execPath, [binPath, "agents"], { cwd, env: (() => { const e = cleanEnv({ HOME: home }); delete e.PATH; return e; })(), viaNode: false });
-    expect(unset).toMatchObject({ code: 0, stdout: "claude-code  Claude Code  not found\n" });
+    expect(unset).toMatchObject({ code: 0, stdout: "claude-code  Claude Code   not found\ncodex        OpenAI Codex  not found\n" });
 
     const failing = await rdd(["agents"], { home, cwd, path: `${mockExecutable("claude", path.join(tempDir("rdd-cli-ap-record-"), "log"), { status: 4 })}:${SYSTEM_PATH}` });
-    expect(failing).toMatchObject({ code: 0, stdout: "claude-code  Claude Code  not usable   the version query failed\n" });
+    expect(failing).toMatchObject({ code: 0, stdout: "claude-code  Claude Code   not usable   the version query failed\ncodex        OpenAI Codex  not found\n" });
 
     expect(snapshot(cwd)).toEqual(cwdBefore);
     expect(snapshot(home)).toEqual(homeBefore);

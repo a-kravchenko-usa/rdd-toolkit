@@ -13,6 +13,9 @@ import type { Instance } from "./studio-helpers.js";
 import { attachWire, authWire, bytesOf, claimWire, launchWire, openWire, pageHeaders, pageScreen } from "./terminal-wire.js";
 import type { Launch, Wire } from "./terminal-wire.js";
 
+/** Story v3/002: stand-ins for the supported agents' executables. They precede Node's own directory, which can hold a real agent. */
+const TRIPWIRE_DIRECTORY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../tests/support/agent-tripwire/bin");
+
 // Story v2/004: the process-level behavioral scenarios of plan §7.3 for terminals (SC-001 to SC-006; this file grows with the slices).
 // Conditions of all of them: the built Studio runs as a child process through the fixture command; the home is temporary and holds no
 // shell start-up files; the shell comes from the fixture seam; a tripwire `claude` and `git` sit first on PATH; no browser, no real agent and
@@ -58,12 +61,12 @@ async function setup(extra: Record<string, string> = {}): Promise<Setup> {
   const bin = path.join(work, "bin");
   mkdirSync(bin);
   const tripwire = path.join(work, "tripwire.log");
-  for (const name of ["claude", "git"]) {
+  for (const name of ["claude", "codex", "git"]) {
     const file = path.join(bin, name);
     writeFileSync(file, `#!/bin/sh\necho ${name} >> '${tripwire}'\nexit 97\n`);
     chmodSync(file, 0o755);
   }
-  const env = { ZDOTDIR: home, PATH: [bin, path.dirname(process.execPath), "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(":"), LANG: "en_US.UTF-8", RDD_FIXTURE_TERMINAL_SHELL: "/bin/zsh", ...extra };
+  const env = { ZDOTDIR: home, PATH: [bin, TRIPWIRE_DIRECTORY, path.dirname(process.execPath), "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(":"), LANG: "en_US.UTF-8", RDD_FIXTURE_TERMINAL_SHELL: "/bin/zsh", ...extra };
   return { root, home, work, tripwire, env };
 }
 

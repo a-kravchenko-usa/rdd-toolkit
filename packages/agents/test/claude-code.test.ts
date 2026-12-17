@@ -108,9 +108,9 @@ describe("the Claude Code invocation description (FR-017, AC-013)", () => {
   });
 
   it("writes a methodology command with text as /<command> <text>, and without text as /<command>", () => {
-    expect(adapter.invocation.commandPrompt("rdd-specify", "Add a login page")).toBe("/rdd-specify Add a login page");
-    expect(adapter.invocation.commandPrompt("rdd-plan", "")).toBe("/rdd-plan");
-    expect(adapter.invocation.commandPrompt("rdd-specify", " spaced  text ")).toBe("/rdd-specify  spaced  text ");
+    expect(adapter.invocation.commandPrompt?.("rdd-specify", "Add a login page")).toBe("/rdd-specify Add a login page");
+    expect(adapter.invocation.commandPrompt?.("rdd-plan", "")).toBe("/rdd-plan");
+    expect(adapter.invocation.commandPrompt?.("rdd-specify", " spaced  text ")).toBe("/rdd-specify  spaced  text ");
   });
 });
 

@@ -317,6 +317,6 @@ describe("detecting every adapter (FR-006, FR-007)", () => {
 
   it("detects the shipped registry by default", async () => {
     const { results } = await detectAgents({ searchPath: tempDir(), ...fast });
-    expect(results.map((r) => [r.id, r.state])).toEqual([["claude-code", "not-found"]]);
+    expect(results.map((r) => [r.id, r.state])).toEqual([["claude-code", "not-found"], ["codex", "not-found"]]);
   });
 });

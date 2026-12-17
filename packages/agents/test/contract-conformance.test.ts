@@ -101,10 +101,10 @@ function conformance(label: string, adapter: AgentAdapter, others: readonly Agen
 }
 
 describe("the shipped registry (FR-002, AC-001)", () => {
-  it("holds exactly claude-code, frozen, and is the default of every registry function", () => {
-    expect(AGENT_ADAPTERS.map((a) => a.id)).toEqual(["claude-code"]);
+  it("holds exactly claude-code and codex, frozen, and is the default of every registry function", () => {
+    expect(AGENT_ADAPTERS.map((a) => a.id)).toEqual(["claude-code", "codex"]);
     expect(Object.isFrozen(AGENT_ADAPTERS)).toBe(true);
-    expect(listAgentAdapters().map((a) => a.id)).toEqual(["claude-code"]);
+    expect(listAgentAdapters().map((a) => a.id)).toEqual(["claude-code", "codex"]);
     expect(findAgentAdapter("claude-code")?.executable).toBe("claude");
     expect(findAgentAdapter("test-agent")).toBeUndefined();
     expect(findAgentAdapter("Claude-Code")).toBeUndefined();
@@ -112,7 +112,7 @@ describe("the shipped registry (FR-002, AC-001)", () => {
 
   it("lists adapters sorted by id whatever the order given, and finds a supplied adapter through the seam only", () => {
     const supplied = [testAdapter("zeta"), testAdapter("alpha"), ...AGENT_ADAPTERS];
-    expect(listAgentAdapters(supplied).map((a) => a.id)).toEqual(["alpha", "claude-code", "zeta"]);
+    expect(listAgentAdapters(supplied).map((a) => a.id)).toEqual(["alpha", "claude-code", "codex", "zeta"]);
     expect(findAgentAdapter("alpha", supplied)?.id).toBe("alpha");
     expect(findAgentAdapter("alpha")).toBeUndefined();
   });
@@ -137,7 +137,8 @@ describe("the optional unmanaged-file note (Story 005, PD-3)", () => {
   it("is optional: the test-only adapter omits it and still conforms", () => {
     expect(testAdapter().unmanagedNote).toBeUndefined();
     expect(noted.unmanagedNote?.(".noted-agent/commands/one.md")).toBe("this file is yours to keep in step");
-    expect(AGENT_ADAPTERS.map((a) => typeof a.unmanagedNote)).toEqual(["function"]);
+    // Only an adapter that contributes a file of its own has such a file to explain: Claude Code has its pointer, Codex has none (Story v3/002).
+    expect(AGENT_ADAPTERS.map((a) => [a.id, typeof a.unmanagedNote])).toEqual([["claude-code", "function"], ["codex", "undefined"]]);
   });
 });
 
@@ -154,12 +155,17 @@ describe("the conformance suite detects a violation", () => {
 });
 
 describe("the optional update-admission rule (Story 007, plan PD-1)", () => {
-  it("is optional: the test-only adapter omits it, and the shipped adapter defines it", () => {
+  it("is optional: the test-only adapter omits it, and a shipped adapter defines it exactly when it contributes a file of its own", async () => {
     expect(testAdapter().admits).toBeUndefined();
-    expect(AGENT_ADAPTERS.map((a) => typeof a.admits)).toEqual(["function"]);
+    expect(AGENT_ADAPTERS.map((a) => [a.id, typeof a.admits])).toEqual([["claude-code", "function"], ["codex", "undefined"]]);
+    const resources = await distributed();
+    for (const adapter of AGENT_ADAPTERS) {
+      const own = adapter.contribute(resources).files.some((file) => file.kind !== "skill");
+      expect(adapter.admits !== undefined, adapter.id).toBe(own);
+    }
   });
 
-  for (const adapter of AGENT_ADAPTERS) {
+  for (const adapter of AGENT_ADAPTERS.filter((candidate) => candidate.admits !== undefined)) {
     it(`${adapter.id}: only narrows: it never admits a skill, a path outside its own contribution or a path that is not valid`, async () => {
       const resources = await distributed();
       const contribution = adapter.contribute(resources);

@@ -23,7 +23,11 @@
     "TEST_METHODOLOGY.md",
     "PRODUCT_METHODOLOGY.md",
     "CLAUDE.md",
-    ".claude/skills/rdd-fix/SKILL.md"
+    ".claude/skills/rdd-fix/SKILL.md",
+    ".agents/skills/rdd-fix/SKILL.md",
+    "lib/.agents/x.js",
+    ".codex/config.toml",
+    "dist/.codex/settings.json"
   ],
   "development-only-methodology-files": [
     "lib/methodology/version-ledger.json",

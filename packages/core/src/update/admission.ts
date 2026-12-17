@@ -87,6 +87,27 @@ function assertNoOverlap(files: readonly string[], directories: readonly string[
 }
 
 /**
+ * A skill contributed at a path the methodology does not distribute it at (Story v3/002, plan §3.2). It is admitted only as a copy of one
+ * bundled skill at a second location: the source declares a skills location that passes the global restrictions, the path is that location
+ * followed by the last two segments (name and file) of exactly one bundled skill, and the bytes are that skill's. So the paths an update can
+ * write grow by declared locations times bundled names, and the bytes it can write there are bytes it could already write. A source's own
+ * `admits` rule takes no part in this and can never admit a skill.
+ */
+function admitRelocatedSkill(bundled: readonly InstallableResource[], id: string, source: IntegrationSource | undefined, file: { path: string; content: Uint8Array }, where: string): TargetFile {
+  const root = source?.skillsRoot;
+  if (root === undefined) refuse(`${where} is a skill that the methodology does not bundle`);
+  const reason = restriction(root);
+  if (reason !== undefined) refuse(`integration ${quoted(id)}: the skills location ${quoted(root)} is not admitted: ${reason}`);
+  const inside = file.path.startsWith(`${root}/`) ? file.path.slice(root.length + 1) : "";
+  if (inside.split("/").length !== 2) refuse(`${where} is not at the integration's skills location`);
+  const origins = bundled.filter((candidate) => candidate.kind === "skill" && candidate.path.split("/").slice(-2).join("/") === inside);
+  const origin = origins.length === 1 ? origins[0] : undefined;
+  if (origin === undefined) refuse(`${where} is a skill that the methodology does not bundle`);
+  if (!sameBytes(origin.bytes, file.content)) refuse(`${where} differs from the bundled resource`);
+  return { path: file.path, kind: "skill", bytes: file.content, origin: "bundle", integration: id };
+}
+
+/**
  * Admits the locations of the bundled methodology and of the contributions of the recorded
  * integrations, or refuses the whole run as `the bundled methodology cannot be used`. Nothing is
  * read from the project.
@@ -129,7 +150,10 @@ export function admitTargets(
         files.push({ path: file.path, kind: file.kind as ResourceKind, bytes: file.content, origin: "bundle", integration: contribution.id });
         continue;
       }
-      if (file.kind === "skill") refuse(`${where} is a skill that the methodology does not bundle`);
+      if (file.kind === "skill") {
+        files.push(admitRelocatedSkill(bundled, contribution.id, source, file, where));
+        continue;
+      }
       if (source?.admits === undefined || source.admits(file.path, file.kind) !== true) refuse(`${where} is not admitted by the integration`);
       files.push({ path: file.path, kind: file.kind, bytes: file.content, origin: "adapter", integration: contribution.id });
     }

@@ -1,7 +1,7 @@
-import { DISPATCH_MESSAGE_BYTES, TEXT_BYTES, isBlank, needsText, textProblem, utf8Bytes } from "../../shared/command-contract.js";
+import { DISPATCH_MESSAGE_BYTES, TEXT_BYTES, TYPED_MODEL, isBlank, needsText, textProblem, utf8Bytes } from "../../shared/command-contract.js";
 import type { CommandId } from "../../shared/command-contract.js";
 import type { Count, ReleaseFacts } from "../versions.js";
-import type { Commands, Conversation, Destination, DispatchResult, PreviewResult, Target } from "./protocol.js";
+import type { Agent, Commands, Conversation, Destination, DispatchResult, PreviewResult, Target } from "./protocol.js";
 
 // Story v2/010 (FR-010 to FR-014, FR-018, FR-020; plan §2.5): the composer's state and every word it says, as pure functions. It composes no
 // command: the exact text shown is the server's answer for the current revision of the text (PD-4). It decides nothing about a Story's
@@ -20,8 +20,12 @@ export interface Draft {
   /** The text's revision: a preview is shown only for this one. */
   readonly revision: number;
   readonly preview?: PreviewResult | undefined;
+  /** The agent the command is for, by its integration id; `null` while there is a choice the user has not made (Story v3/002, FR-014). */
+  readonly agent: string | null;
   readonly destination: "new" | { readonly conversation: string };
   readonly model: string | null;
+  /** The model id as typed, for an agent that takes one. Empty means the agent's default. */
+  readonly modelId: string;
   readonly effort: string | null;
   /** `sending` until Studio answers or the connection goes; `started` once it confirmed, while the sheet leaves. */
   readonly phase: "editing" | "sending" | "started";
@@ -38,9 +42,29 @@ export function prefillOf(request: ComposerRequest): string {
   return command === "rdd-specify" ? `--story ${target.path}` : target.path;
 }
 
-export function openDraft(request: ComposerRequest): Draft {
-  return { command: request.command, target: request.target, text: prefillOf(request), revision: 0, destination: "new", model: null, effort: null, phase: "editing" };
+/** The agent a new letter is for before the user has chosen: the only one there is, or the one last sent to; otherwise none. */
+export function preselectedAgent(commands: Commands | undefined): string | null {
+  if (commands?.status !== "available") return null;
+  if (commands.agents.length === 1) return (commands.agents[0] as Agent).id;
+  return commands.agents.some((agent) => agent.id === commands.lastAgent) ? commands.lastAgent : null;
 }
+
+export function openDraft(request: ComposerRequest, commands?: Commands | undefined): Draft {
+  return { command: request.command, target: request.target, text: prefillOf(request), revision: 0, agent: preselectedAgent(commands), destination: "new", model: null, modelId: "", effort: null, phase: "editing" };
+}
+
+/** The agent the draft is for, as the project offers it now; `undefined` when none is chosen or the chosen one is not offered. */
+export function agentOf(draft: Draft, commands: Commands | undefined): Agent | undefined {
+  return commands?.status === "available" ? commands.agents.find((agent) => agent.id === draft.agent) : undefined;
+}
+
+/** Another agent: its choices, its conversations and its preview are others, so nothing chosen for the one before is kept. The text is. */
+export function chooseAgent(draft: Draft, agent: string): Draft {
+  if (draft.phase !== "editing" || agent === draft.agent) return draft;
+  return { ...draft, agent, destination: "new", model: null, modelId: "", effort: null, revision: draft.revision + 1, preview: undefined, words: undefined };
+}
+
+export const typeModel = (draft: Draft, modelId: string): Draft => (draft.phase !== "editing" ? draft : { ...draft, modelId, words: undefined });
 
 export const sameRequest = (draft: Draft, request: ComposerRequest): boolean => draft.command === request.command && draft.target.kind === request.target.kind && draft.target.path === request.target.path;
 
@@ -65,7 +89,9 @@ export function listedConversations(conversations: readonly Conversation[]): { r
 }
 
 export function destinationOf(draft: Draft): Destination {
-  return draft.destination === "new" ? { kind: "new", model: draft.model, effort: draft.effort } : { kind: "continue", conversation: draft.destination.conversation };
+  if (draft.destination !== "new") return { kind: "continue", conversation: draft.destination.conversation };
+  const modelId = draft.modelId.trim();
+  return { kind: "new", model: draft.model, effort: draft.effort, ...(modelId === "" ? {} : { modelId }) };
 }
 
 const BLANK_WORDS: Partial<Readonly<Record<CommandId, string>>> = {
@@ -82,18 +108,52 @@ const UNAVAILABLE_WORDS: Readonly<Record<string, string>> = {
   "integration-unregistered": "the project's agent integration is not one this Toolkit supports",
 };
 
-/** Why `command` cannot be run here, or `undefined` when it can (FR-002). */
+const notInstalled = (command: CommandId): string => `/${command} is not installed in this project`;
+const notSupported = (agent: Agent): string => `Studio cannot send a command to ${agent.displayName} yet`;
+const availableFor = (agent: Agent, command: CommandId): boolean => agent.commands.find((item) => item.id === command)?.available === true;
+/** The agent integration's own words, when it says it cannot be sent `command` where this project is (Story v3/002). */
+const limitationOf = (agent: Agent, command: CommandId): string | undefined => {
+  const item = agent.commands.find((candidate) => candidate.id === command);
+  return item?.reason === "limited" ? (item.explanation ?? `Studio cannot send /${command} to ${agent.displayName} in this project`) : undefined;
+};
+
+/** Why `command` cannot be run here at all, or `undefined` when at least one offered agent can be asked to run it (FR-002; Story v3/002, FR-013). */
 export function unavailableWords(command: CommandId, commands: Commands | undefined): string | undefined {
   if (commands === undefined) return "whether it can be run is not known yet";
   if (commands.status === "unavailable") return UNAVAILABLE_WORDS[commands.reason] ?? "the reason is unknown";
-  return commands.commands.find((item) => item.id === command)?.available === true ? undefined : `/${command} is not installed in this project`;
+  if (commands.agents.some((agent) => availableFor(agent, command))) return undefined;
+  for (const agent of commands.agents) {
+    const limitation = limitationOf(agent, command);
+    if (limitation !== undefined) return limitation;
+  }
+  const unsupported = commands.agents.find((agent) => agent.commands.find((item) => item.id === command)?.reason === "not-supported");
+  return unsupported === undefined ? notInstalled(command) : notSupported(unsupported);
 }
+
+/** Why this letter's command cannot go to this letter's agent, or `undefined`. Another agent is never suggested in its place. */
+export function draftUnavailableWords(draft: Draft, commands: Commands | undefined): string | undefined {
+  if (commands === undefined || commands.status === "unavailable") return unavailableWords(draft.command, commands);
+  const agent = agentOf(draft, commands);
+  if (agent === undefined) return draft.agent === null ? undefined : "the agent this letter is for is no longer offered in this project";
+  if (availableFor(agent, draft.command)) return undefined;
+  if (agent.commands.find((item) => item.id === draft.command)?.reason === "not-supported") return notSupported(agent);
+  const limitation = limitationOf(agent, draft.command);
+  if (limitation !== undefined) return limitation;
+  return commands.agents.length === 1 ? notInstalled(draft.command) : `/${draft.command} is not installed for ${agent.displayName}`;
+}
+
+/** How the effort of a terminal that runs `agent` is changed, when that agent's adapter says how. */
+export function effortChangeFor(commands: Commands | undefined, agent: string | undefined): Agent["effortChange"] {
+  return commands?.status === "available" ? commands.agents.find((offered) => offered.id === agent)?.effortChange : undefined;
+}
+
+export const CHOOSE_AGENT = "Choose an agent";
 
 export const NOT_CONNECTED = "Not connected: nothing was sent";
 
 /** The size of the message a Send would make: a text within its own bound can still exceed it once encoded, and is then refused here, never sent. */
 export function messageBytes(draft: Draft): number {
-  return utf8Bytes(JSON.stringify({ type: "dispatch", request: "0".repeat(32), command: draft.command, target: draft.target, destination: destinationOf(draft), text: draft.text, cols: 500, rows: 200 }));
+  return utf8Bytes(JSON.stringify({ type: "dispatch", request: "0".repeat(32), agent: draft.agent ?? "", command: draft.command, target: draft.target, destination: destinationOf(draft), text: draft.text, cols: 500, rows: 200 }));
 }
 
 /** Why the text cannot be sent as it is (FR-012), or `undefined`. It is never altered. */
@@ -123,13 +183,16 @@ export const AWAITING_PREVIEW = "Waiting for the preview of the current text";
 export function blocker(draft: Draft, commands: Commands | undefined, connected: boolean): string | undefined {
   if (draft.phase !== "editing") return "Sending";
   if (!connected) return NOT_CONNECTED;
-  const unavailable = unavailableWords(draft.command, commands);
+  const unavailable = draftUnavailableWords(draft, commands);
   if (unavailable !== undefined) return unavailable;
+  if (draft.agent === null) return CHOOSE_AGENT;
   if (draft.destination !== "new") {
     const id = draft.destination.conversation;
-    const found = commands?.status === "available" ? commands.conversations.find((item) => item.id === id) : undefined;
+    const found = commands?.status === "available" ? commands.conversations.find((item) => item.id === id && item.agent === draft.agent) : undefined;
     if (found === undefined || !continuable(found)) return "Choose a conversation that can be continued";
   }
+  const modelId = draft.destination === "new" ? draft.modelId.trim() : "";
+  if (modelId !== "" && !TYPED_MODEL.test(modelId)) return "A model id has no spaces and at most 256 characters";
   const text = textWords(draft);
   if (text !== undefined) return text;
   const preview = currentPreview(draft);
@@ -151,11 +214,11 @@ export function lost(draft: Draft): Draft {
   return draft.phase === "sending" ? { ...dropped, phase: "editing", request: undefined, words: UNKNOWN_OUTCOME } : dropped;
 }
 
-const nameOf = (commands: Commands | undefined): string => (commands?.status === "available" ? commands.agent.displayName : "The agent");
+const nameOf = (commands: Commands | undefined, agent: string | null): string => (commands?.status === "available" ? commands.agents.find((offered) => offered.id === agent)?.displayName : undefined) ?? "The agent";
 
 /** The words of a confirmed refusal (FR-018): nothing was started, and why. */
 export function refusalWords(reason: string, draft: Draft, commands: Commands | undefined): string {
-  const agent = nameOf(commands);
+  const agent = nameOf(commands, draft.agent);
   const version = draft.target.path?.split("/")[2] ?? "the version";
   const chosen = draft.destination === "new" || commands?.status !== "available" ? undefined : commands.conversations.find((item) => draft.destination !== "new" && item.id === draft.destination.conversation);
   const preview = currentPreview(draft);
@@ -163,13 +226,13 @@ export function refusalWords(reason: string, draft: Draft, commands: Commands | 
     "terminals-unavailable": "terminals are unavailable here",
     limit: "no more terminals can be opened: the limit is reached. Close one first",
     "shutting-down": "Studio is stopping",
-    "command-unavailable": unavailableWords(draft.command, commands) ?? `/${draft.command} is not available in this project now`,
+    "command-unavailable": draftUnavailableWords(draft, commands) ?? `/${draft.command} is not available in this project now`,
     "target-gone": draft.target.kind === "story" ? "the Story is no longer there" : draft.target.kind === "stories" ? "the stories folder is no longer there" : draft.target.kind === "version" ? `${version} is no longer there` : "Ongoing is no longer there",
     "version-not-in-development": `${version} is not recorded In Development`,
     "version-unreadable": `${version}'s status cannot be read`,
     text: textWords(draft) ?? "the text cannot be sent",
     blank: BLANK_WORDS[draft.command] ?? "the text is empty",
-    choice: "that model or effort is no longer offered",
+    choice: draft.modelId.trim() === "" ? "that model or effort is no longer offered" : `that model id cannot be passed to ${agent}, or that effort is no longer offered`,
     "prompt-refused": preview?.outcome === "refused" ? preview.reason : "the agent's integration refuses this prompt",
     "conversation-unknown": "that conversation is no longer known",
     "conversation-running": `${chosen?.label ?? "that terminal"} is still running ${agent}: end it first (for example with /exit), then continue its conversation`,
@@ -178,7 +241,9 @@ export function refusalWords(reason: string, draft: Draft, commands: Commands | 
     "agent-not-usable": `${agent} is not available: it did not answer its version query`,
     "start-failed": "the terminal could not be started",
   };
-  return `Nothing was started: ${words[reason] ?? "the reason is unknown"}.`;
+  const why = words[reason] ?? "the reason is unknown";
+  // An agent integration's own words are whole sentences already.
+  return `Nothing was started: ${why}${why.endsWith(".") ? "" : "."}`;
 }
 
 export function answered(draft: Draft, result: DispatchResult, commands: Commands | undefined): Draft {
@@ -190,12 +255,13 @@ export function answered(draft: Draft, result: DispatchResult, commands: Command
 /** The sentence of a confirmed start (FR-020): only what Studio did. */
 export function startedSentence(result: Extract<DispatchResult, { outcome: "started" }>, commands: Commands | undefined, continuedFrom: string | undefined): string {
   if (result.continued) return `Continued ${continuedFrom ?? "a"}'s conversation in ${result.label} with /${result.command}`;
-  const choices = commands?.status === "available" ? commands.choices : undefined;
+  const choices = commands?.status === "available" ? commands.agents.find((offered) => offered.id === result.agent)?.choices : undefined;
   const asked = [
     result.model === undefined ? undefined : `model requested: ${choices?.models.find((item) => item.id === result.model)?.label ?? result.model}`,
+    result.modelId === undefined ? undefined : `model requested: ${result.modelId}`,
     result.effort === undefined ? undefined : `effort requested: ${choices?.efforts.find((item) => item.id === result.effort)?.label ?? result.effort}`,
   ].filter((part) => part !== undefined);
-  return `Started ${nameOf(commands)} with /${result.command} in ${result.label}${asked.length === 0 ? "" : ` (${asked.join(", ")})`}`;
+  return `Started ${nameOf(commands, result.agent)} with /${result.command} in ${result.label}${asked.length === 0 ? "" : ` (${asked.join(", ")})`}`;
 }
 
 /** The state of a conversation in words (FR-013). */

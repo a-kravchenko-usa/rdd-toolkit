@@ -11,7 +11,7 @@
     { "id": "repository-methodology-files", "description": "The repository's own governing documents and agent folders (the distributed copies are stored inert under lib/methodology/resources).", "rules": [
       { "kind": "basename", "value": "AGENTS.md" }, { "kind": "basename", "value": "CLAUDE.md" },
       { "kind": "basename", "value": "DEVELOPMENT_METHODOLOGY.md" }, { "kind": "basename", "value": "TEST_METHODOLOGY.md" },
-      { "kind": "basename", "value": "PRODUCT_METHODOLOGY.md" }, { "kind": "segment", "value": ".claude" } ] },
+      { "kind": "basename", "value": "PRODUCT_METHODOLOGY.md" }, { "kind": "segment", "value": ".claude" }, { "kind": "segment", "value": ".agents" }, { "kind": "segment", "value": ".codex" } ] },
     { "id": "development-only-methodology-files", "description": "Development-only files of the methodology package: the version ledger and the update-location record.", "rules": [
       { "kind": "basename", "value": "version-ledger.json" }, { "kind": "basename", "value": "update-location-record.json" } ] },
     { "id": "roadmap", "description": "The roadmap and planning documents.", "rules": [

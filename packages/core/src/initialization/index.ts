@@ -5,6 +5,10 @@ import { runInitialization } from "./engine.js";
 import type { InitializationRequest, InitializationResult } from "./types.js";
 
 export type {
+  CompletionAction,
+  CompletionEntry,
+  CompletionRefusal,
+  NotRepairedFile,
   ConflictReason,
   InitializationConflict,
   InitializationIntegration,

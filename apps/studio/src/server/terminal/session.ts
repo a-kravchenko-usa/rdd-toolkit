@@ -58,6 +58,8 @@ export interface ProgramDetails {
   readonly target?: string;
   readonly effort?: string;
   readonly resumed?: boolean;
+  /** The integration whose agent was started: what a control for that terminal is looked up by (Story v3/002). */
+  readonly agent?: string;
 }
 
 export interface StartRequest {

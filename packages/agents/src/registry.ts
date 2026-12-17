@@ -1,9 +1,10 @@
 import type { IntegrationSource, ResourceKind } from "@rdd-toolkit/core";
 import { claudeCodeAdapter } from "./claude-code.js";
+import { codexAdapter } from "./codex.js";
 import type { AgentAdapter } from "./contract.js";
 
-/** FR-002: the shipped registry holds exactly Claude Code. No discovery, no plugin loading, no user configuration. */
-export const AGENT_ADAPTERS: readonly AgentAdapter[] = Object.freeze([claudeCodeAdapter]);
+/** FR-002, and Story v3/002 FR-001: the shipped registry holds exactly Claude Code and OpenAI Codex. No discovery, no plugin loading, no user configuration. */
+export const AGENT_ADAPTERS: readonly AgentAdapter[] = Object.freeze([claudeCodeAdapter, codexAdapter]);
 
 const byId = (a: AgentAdapter, b: AgentAdapter): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
@@ -30,6 +31,7 @@ export function agentIntegrationSources(ids: readonly string[], adapters: readon
     return {
       id: adapter.id,
       contribute: (resources) => adapter.contribute(resources),
+      ...(adapter.skillsRoot === undefined ? {} : { skillsRoot: adapter.skillsRoot }),
       ...(adapter.admits === undefined ? {} : { admits: (path: string, kind: ResourceKind) => adapter.admits?.(path, kind) === true }),
     };
   });

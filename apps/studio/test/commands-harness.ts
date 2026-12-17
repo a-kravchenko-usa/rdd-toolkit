@@ -63,7 +63,7 @@ let requests = 0;
 export const requestId = (): string => (++requests).toString(16).padStart(32, "0");
 
 export function dispatch(command: string, target: { kind: string; path: string | null }, text: string, destination: Record<string, unknown> = { kind: "new", model: null, effort: null }): Record<string, unknown> & { request: string } {
-  return { type: "dispatch", request: requestId(), command, target, destination, text, cols: 100, rows: 30 };
+  return { type: "dispatch", request: requestId(), agent: "claude-code", command, target, destination, text, cols: 100, rows: 30 };
 }
 export const planStory = (text = STORY, destination?: Record<string, unknown>): Record<string, unknown> & { request: string } =>
   dispatch("rdd-plan", { kind: "story", path: STORY }, text, destination);
@@ -75,10 +75,11 @@ export async function answer(client: TerminalClient, request: string): Promise<R
   return found() as Record<string, unknown>;
 }
 
-export async function createCommandsBench(): Promise<CommandsBench> {
+/** `folder` is the project folder's own name, for a test about what a path may hold (Story v3/002). */
+export async function createCommandsBench(folder = "project ü"): Promise<CommandsBench> {
   const harness = await createHarness();
   const work = realpathSync(mkdtempSync(path.join(os.tmpdir(), "rdd-commands-")));
-  const root = path.join(work, "project ü");
+  const root = path.join(work, folder);
   const bin = path.join(work, "agent bin");
   const empty = path.join(work, "empty");
   mkdirSync(root);

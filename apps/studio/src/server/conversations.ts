@@ -41,12 +41,12 @@ export class ConversationBook {
   constructor(private readonly changed: () => void) {}
 
   /** The list the page is told, in the order the conversations were started. */
-  items(agent: string): ConversationItem[] {
+  items(agents: readonly string[]): ConversationItem[] {
     return [...this.#entries.values()]
-      .filter((entry) => entry.agent === agent)
+      .filter((entry) => agents.includes(entry.agent))
       .map((entry) => {
         const state: ConversationState = entry.reserved ? "reserved" : entry.ending === undefined ? "running" : entry.ending.forced ? "ended-forcibly" : "ended-normally";
-        return { id: entry.id, label: entry.label, started: entry.command, state, ...(entry.ending === undefined ? {} : { exit: entry.ending.exit }) };
+        return { id: entry.id, agent: entry.agent, label: entry.label, started: entry.command, state, ...(entry.ending === undefined ? {} : { exit: entry.ending.exit }) };
       });
   }
 

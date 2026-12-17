@@ -139,7 +139,7 @@ describe("SC-001: pack once, install globally-style, use every command, remove [
     expect(mine.observations.map((observation) => observation.exit)).toEqual([0, 0, 0, 0]);
     expect(mine.observations[0]?.stdout).toBe("0.0.0\n");
     expect(mine.observations[2]?.stdout).toContain("No errors found.");
-    expect(mine.observations[3]?.stdout).toBe("claude-code  Claude Code  not found\n");
+    expect(mine.observations[3]?.stdout).toBe("claude-code  Claude Code   not found\ncodex        OpenAI Codex  not found\n");
     expect((JSON.parse(readFileSync(path.join(work, "sc-001", "installed", "project", ".rdd", "manifest.json"), "utf8")) as { toolkitVersion: string }).toolkitVersion).toBe("0.0.0");
 
     uninstallGlobalStyle(prefix, environment.env);

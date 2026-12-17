@@ -269,7 +269,7 @@ describe("initialized, failed and interrupted outcomes (FR-016, FR-019)", () => 
       expect(out).toMatchObject({ code: 0, stderr: "", stdout: "Project root: /p\nAlready initialized with methodology 2.0.0. Nothing was changed: rdd adopt does not update or verify an initialized project.\n" });
     }
     const refused = await invoke(["--agent", "claude-code"], result);
-    expect(refused).toMatchObject({ code: 1, stdout: "", stderr: "rdd: error: the project is already initialized; adding integrations to an initialized project is not supported. Nothing was changed.\n" });
+    expect(refused).toMatchObject({ code: 1, stdout: "", stderr: 'rdd: error: the project is already initialized; to add an integration to it, run "rdd init --agent <ids>". Nothing was changed.\n' });
   });
 
   it("a failure before the commit point: the error, what this run created, and the way to recover", async () => {

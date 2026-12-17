@@ -19,7 +19,7 @@ const DESCRIPTION = [
   "permissions and trust prompts: the Toolkit manages no credentials and passes no permission flags.",
   "With --prompt <text> the agent starts with that text as its first prompt, passed as one argument.",
   "A prompt that begins with '-' is written --prompt=<text>.",
-  "A prompt that is a single lowercase word is refused to protect against potential Claude Code subcommand dispatch.",
+  "An agent's integration can refuse a prompt, for example one that the agent could read as one of its own subcommands.",
   "The Toolkit writes nothing of its own on success, and reads nothing the agent prints.",
   "",
   "Interruption: the Toolkit waits for the agent and never ends it by force. An interrupt typed at the terminal",

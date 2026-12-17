@@ -33,10 +33,10 @@ describe("the refusal order and messages (FR-018, BR-8)", () => {
     const { bin, record } = setup();
     const root = tempDir(); // not initialized: a usage error must come first
     const common = { root, searchPath: bin, ...fast };
-    expect(await startAgentSession({ ...common, id: "nope" })).toEqual({ status: "usage", message: 'unknown integration id "nope"; supported: claude-code' });
+    expect(await startAgentSession({ ...common, id: "nope" })).toEqual({ status: "usage", message: 'unknown integration id "nope"; supported: claude-code, codex' });
     expect(await startAgentSession({ ...common, id: "nope", adapters: [...AGENT_ADAPTERS, testAdapter()] })).toEqual({
       status: "usage",
-      message: 'unknown integration id "nope"; supported: claude-code, test-agent',
+      message: 'unknown integration id "nope"; supported: claude-code, codex, test-agent',
     });
     expect(await startAgentSession({ ...common, id: "claude-code", prompt: "" })).toEqual({ status: "usage", message: 'option "--prompt" requires a non-empty prompt' });
     for (const prompt of ["update", "help", "hello"]) {

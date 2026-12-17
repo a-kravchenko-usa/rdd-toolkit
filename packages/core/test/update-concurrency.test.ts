@@ -399,7 +399,7 @@ describe("initialization and adoption never interleave writes with an update: th
     await confirm(s, applying(probe(), action), undefined, identifier);
   }
 
-  it("while the state is held, init (with and without an integration source) and adopt report the project initialized and write nothing", async () => {
+  it("while the state is held, init and adopt report the project initialized, init with an integration source is refused, and none writes anything", async () => {
     const s = scenario(unmodified());
     const results: string[] = [];
     let held: string[] = [];
@@ -411,9 +411,10 @@ describe("initialization and adoption never interleave writes with an update: th
       results.push((await adoptProject({ root: s.root, toolkitVersion: "0.0.0", methodology: s.methodology.location })).status);
       expect(snapshot(s.root)).toEqual(held);
     });
-    // The initialized project is reported as such (an integration selection is refused by the command, not by Core); nothing was written.
-    for (const status of results) expect(["already-initialized", "refused"]).toContain(status);
+    // The project is still at the earlier methodology version while the update applies, so adding an integration is refused for that reason
+    // (Story v3/002, FR-006) before anything else; nothing was written.
     expect(results[0]).toBe("already-initialized");
+    expect(results[1]).toBe("completion-refused");
     expect(results.slice(2)).toEqual(["already-initialized", "already-initialized"]);
   });
 

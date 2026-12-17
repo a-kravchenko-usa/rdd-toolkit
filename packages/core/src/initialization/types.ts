@@ -39,6 +39,12 @@ export interface IntegrationSource {
   id: string;
   contribute(resources: readonly InstallableResource[]): IntegrationContribution;
   /**
+   * Optional (Story v3/002, plan §3.2): the project directory to which this source copies the bundled skills unchanged, as
+   * `<skillsRoot>/<name>/<file>`. A methodology update admits a contributed skill at such a path, with the bundled bytes and only
+   * those. Initialization, adoption and validation ignore it.
+   */
+  skillsRoot?: string;
+  /**
    * Optional and pure (Story 007, plan PD-1): whether a file of this source's own contribution, one
    * that is not a bundled methodology resource, may be written by an update. It can only narrow:
    * Core applies every global restriction first and never admits a skill through it. A source
@@ -95,6 +101,40 @@ export interface InitializationPlanEntry {
   integration?: string;
 }
 
+/**
+ * What completing an integration does about one path (Story v3/002, plan §3.1). For a file the integration does not record:
+ * `create` it, `record` it as it is, or `conflict`. For a file the integration records: `recorded` (as recorded), `missing` or
+ * `changed`, and in none of the three is anything written. A directory is only ever `create` or `conflict`.
+ */
+export type CompletionAction = "create" | "record" | "recorded" | "missing" | "changed" | "conflict";
+
+export interface CompletionEntry {
+  /** Project-relative, `/` separators. */
+  path: string;
+  type: "directory" | "file";
+  action: CompletionAction;
+  /** Present only when `action` is `conflict` and the reason is known at this path. */
+  conflict?: InitializationConflict;
+  integration: string;
+}
+
+/** Why integrations were not added or completed. In every case nothing was changed. */
+export type CompletionRefusal =
+  | { kind: "methodology-version"; relation: "earlier" | "later"; projectVersion: string; bundledVersion: string }
+  /** The manifest records, for a selected integration, a file the integration does not install as recorded. */
+  | { kind: "record"; problems: readonly { integration: string; path: string; problem: "not-contributed" | "differs" }[] }
+  /** A path a selected integration installs is recorded for another owner; `owner` is `null` for the methodology's own resources. */
+  | { kind: "owned"; problems: readonly { integration: string; path: string; owner: string | null }[] }
+  | { kind: "conflicts"; plan: readonly CompletionEntry[] }
+  | { kind: "exclusivity"; reason: { kind: "present"; name: string } | { kind: "unavailable"; code: string } };
+
+/** A recorded file that is not as recorded. It is reported and left alone. */
+export interface NotRepairedFile {
+  path: string;
+  integration: string;
+  state: "missing" | "changed";
+}
+
 /** A temporary file this run created and could not safely remove. */
 export interface InitializationLeftover {
   /** Project-relative path of the temporary file. */
@@ -106,8 +146,43 @@ export interface InitializationLeftover {
 export type IntegrationPaths = Readonly<Record<string, string>>;
 
 export type InitializationResult =
-  /** A valid manifest exists. Nothing else was examined and nothing was changed. */
+  /** A valid manifest exists and no integration was selected. Nothing else was examined and nothing was changed. */
   | { status: "already-initialized"; root: string; methodologyVersion: string }
+  /** A dry run of adding or completing integrations. Conflicts, if any, are in the plan. */
+  | { status: "completion-previewed"; root: string; methodologyVersion: string; plan: readonly CompletionEntry[] }
+  /** Nothing in the project was changed. `leftovers` is present only when this run could not remove something of its own, such as its coordination state. */
+  | { status: "completion-refused"; root: string; refusal: CompletionRefusal; leftovers?: readonly InitializationLeftover[] }
+  /**
+   * The selected integrations need nothing more that this operation does. When `created` and `recorded` are both empty nothing was
+   * written; otherwise the manifest was replaced. `recorded` lists the files that were already present and identical.
+   */
+  | {
+      status: "completed";
+      root: string;
+      methodologyVersion: string;
+      created: readonly string[];
+      recorded: readonly string[];
+      notRepaired: readonly NotRepairedFile[];
+      leftovers: readonly InitializationLeftover[];
+      integrationPaths: IntegrationPaths;
+    }
+  /** Completing stopped before the manifest was replaced because a step failed. `created` lists what this run created. */
+  | {
+      status: "completion-failed";
+      root: string;
+      failure: { path: string; reason: string };
+      created: readonly string[];
+      leftovers: readonly InitializationLeftover[];
+      integrationPaths: IntegrationPaths;
+    }
+  /** Completing stopped before the manifest was replaced because of the request's signal. */
+  | {
+      status: "completion-interrupted";
+      root: string;
+      created: readonly string[];
+      leftovers: readonly InitializationLeftover[];
+      integrationPaths: IntegrationPaths;
+    }
   /** A dry run: the plan for the state at that moment. Conflicts, if any, are in the plan. */
   | { status: "previewed"; root: string; methodologyVersion: string; plan: readonly InitializationPlanEntry[]; initialVersion?: string }
   /** The plan contains conflicts, so nothing was changed. */

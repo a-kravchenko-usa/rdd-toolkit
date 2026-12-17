@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync, mkdirSync, symlinkSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { buildSyntheticProject, DEVELOPMENT_VERSION, READY_STORY } from "./records-run.js";
@@ -68,7 +68,11 @@ export interface CommandsChecksInput extends StudioChecksInput {
 
 /** The environment of an instance that starts the stand-in: the stand-in first on the search path, and what a terminal needs (it lists processes with `/bin/ps`). */
 export function commandEnvironment(input: StudioChecksInput, standIn: StandIn): NodeJS.ProcessEnv {
-  return { HOME: input.home, ZDOTDIR: input.home, PATH: [standIn.directory, path.dirname(input.node ?? process.execPath), "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(path.delimiter), LANG: "en_US.UTF-8" };
+  // Node by itself, through a link in the stand-in's own directory: Node's installation directory can hold a real agent (Story v3/002).
+  const nodeOnly = path.join(standIn.directory, "node-only");
+  mkdirSync(nodeOnly, { recursive: true });
+  if (!existsSync(path.join(nodeOnly, "node"))) symlinkSync(input.node ?? process.execPath, path.join(nodeOnly, "node"));
+  return { HOME: input.home, ZDOTDIR: input.home, PATH: [standIn.directory, nodeOnly, "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(path.delimiter), LANG: "en_US.UTF-8" };
 }
 
 let counter = 0;
@@ -85,7 +89,7 @@ export interface Target {
 /** Sends a `dispatch` as the page would, and returns the one `dispatch-result` of its request, or `undefined` when none arrives in time. */
 export async function dispatch(wire: Wire, command: string, target: Target, text: string, ms = 20_000): Promise<Json | undefined> {
   const request = nextRequest();
-  wire.send({ type: "dispatch", request, command, target, destination: { kind: "new", model: null, effort: null }, text, cols: 100, rows: 30 });
+  wire.send({ type: "dispatch", request, agent: "claude-code", command, target, destination: { kind: "new", model: null, effort: null }, text, cols: 100, rows: 30 });
   await wire.until(() => wire.texts.some((message) => message["type"] === "dispatch-result" && message["request"] === request), ms);
   return wire.texts.find((message) => message["type"] === "dispatch-result" && message["request"] === request);
 }
@@ -115,8 +119,8 @@ export async function checkInstalledCommands(input: CommandsChecksInput): Promis
     session = await claim(started);
     const wire = session.wire;
     await wire.until(() => wire.texts.some((message) => message["type"] === "commands"));
-    const commands = wire.texts.filter((message) => message["type"] === "commands").at(-1) as { status?: string; agent?: { id?: string }; commands?: Array<{ id: string; available: boolean }> } | undefined;
-    check("commands-available-for-the-recorded-integration", commands?.status === "available" && commands.agent?.id === "claude-code" && commands.commands?.find((item) => item.id === "rdd-plan")?.available === true, `the commands message names the recorded integration ${commands?.agent?.id ?? "none"} and the Plan command is ${commands?.commands?.find((item) => item.id === "rdd-plan")?.available === true ? "available" : "not available"}`);
+    const commands = wire.texts.filter((message) => message["type"] === "commands").at(-1) as { status?: string; agents?: Array<{ id?: string; commands?: Array<{ id: string; available: boolean }> }> } | undefined;
+    check("commands-available-for-the-recorded-integration", commands?.status === "available" && commands.agents?.[0]?.id === "claude-code" && commands.agents[0].commands?.find((item) => item.id === "rdd-plan")?.available === true, `the commands message names the recorded integration ${commands?.agents?.[0]?.id ?? "none"} and the Plan command is ${commands?.agents?.[0]?.commands?.find((item) => item.id === "rdd-plan")?.available === true ? "available" : "not available"}`);
     await wire.until(() => wire.texts.some((message) => message["type"] === "state" && (message["status"] as { kind?: string } | undefined)?.kind === "current") || wire.texts.some((message) => message["type"] === "changes" && (message["status"] as { kind?: string } | undefined)?.kind === "current"), 20_000);
 
     // 1. An accepted command (a Plan for a Story of the synthetic project) reaches the stand-in with the exact arguments and prompt, in the canonical project root.
@@ -178,7 +182,7 @@ export async function checkInstalledCommands(input: CommandsChecksInput): Promis
     // A connection that never proved the capability cannot dispatch.
     const bare = await openWire(started.port, headersOf(started.port, started.cookie));
     extra.push(bare);
-    bare.send({ type: "dispatch", request: nextRequest(), command: "rdd-plan", target: { kind: "story", path: READY_STORY }, destination: { kind: "new", model: null, effort: null }, text: "001-building", cols: 100, rows: 30 });
+    bare.send({ type: "dispatch", request: nextRequest(), agent: "claude-code", command: "rdd-plan", target: { kind: "story", path: READY_STORY }, destination: { kind: "new", model: null, effort: null }, text: "001-building", cols: 100, rows: 30 });
     await bare.until(() => bare.closed || bare.texts.some((message) => message["type"] === "dispatch-result"), 5000);
     const bareAnswered = bare.texts.some((message) => message["type"] === "dispatch-result" && message["outcome"] === "started");
     if (bareAnswered) refused = false;

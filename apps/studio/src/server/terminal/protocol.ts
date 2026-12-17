@@ -103,6 +103,7 @@ export interface SessionItem {
   readonly target?: string;
   readonly effort?: string;
   readonly resumed?: boolean;
+  readonly agent?: string;
 }
 
 export type ServerMessage =

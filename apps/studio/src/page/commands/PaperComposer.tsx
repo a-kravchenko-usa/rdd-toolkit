@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { DocumentStyle } from "../world/index.js";
-import { AWAITING_PREVIEW, blocker, continuable, conversationWords, currentPreview, listedConversations, shownPreview, textWords, unavailableWords, visibleText, NOT_CONNECTED } from "./composer.js";
+import { AWAITING_PREVIEW, agentOf, blocker, continuable, conversationWords, currentPreview, draftUnavailableWords, listedConversations, shownPreview, textWords, visibleText, NOT_CONNECTED } from "./composer.js";
 import type { Draft } from "./composer.js";
 import { PaperFrame, type Stage } from "./PaperFrame.js";
 import type { Commands } from "./protocol.js";
@@ -19,7 +19,9 @@ export interface PaperComposerProps {
   stage: Stage;
   field: RefObject<HTMLTextAreaElement | null>;
   onEdit: (text: string) => void;
+  onAgent: (agent: string) => void;
   onModel: (model: string | null) => void;
+  onModelId: (modelId: string) => void;
   onEffort: (effort: string | null) => void;
   onDestination: (destination: Draft["destination"]) => void;
   onCancel: () => void;
@@ -63,9 +65,11 @@ export function PaperComposer(props: PaperComposerProps) {
     if (draft.phase === "sending") sheet.focus({ preventScroll: true });
     else if (draft.phase === "editing") field.current?.focus({ preventScroll: true });
   }, [draft.phase, field]);
-  const agent = commands?.status === "available" ? commands.agent.displayName : undefined;
-  const choices = commands?.status === "available" ? commands.choices : undefined;
-  const conversations = commands?.status === "available" ? commands.conversations : [];
+  const offered = commands?.status === "available" ? commands.agents : [];
+  const chosenAgent = agentOf(draft, commands);
+  const agent = chosenAgent?.displayName;
+  const choices = chosenAgent?.choices;
+  const conversations = commands?.status === "available" ? commands.conversations.filter((item) => item.agent === draft.agent) : [];
   const past = listedConversations(conversations);
   const chosen = draft.destination === "new" ? undefined : draft.destination.conversation;
   const sending = draft.phase !== "editing";
@@ -74,7 +78,8 @@ export function PaperComposer(props: PaperComposerProps) {
   const blocked = blocker(draft, commands, connected);
   // between a letter typed and its preview, Send waits without changing its look
   const waiting = blocked === AWAITING_PREVIEW && shown?.outcome === "composed";
-  const unavailable = unavailableWords(draft.command, commands);
+  const unavailable = draftUnavailableWords(draft, commands);
+  const notice = shown?.outcome === "composed" ? shown.notice : undefined;
   const invalid = draft.text === "" ? undefined : textWords(draft);
   const reason = draft.words ?? (!connected ? NOT_CONNECTED : commands !== undefined ? (unavailable ?? invalid ?? (pressed && !sending ? blocked : undefined)) : pressed ? blocked : undefined);
   const theme = stage.theme;
@@ -101,6 +106,17 @@ export function PaperComposer(props: PaperComposerProps) {
         <label className="paper-label" htmlFor="paper-text">Your text</label>
         <textarea id="paper-text" className="paper-text" ref={field} value={draft.text} rows={6} readOnly={sending} onChange={(event) => props.onEdit(event.target.value)} />
         <div className="paper-hint">Enter adds a line; only Send sends.</div>
+        {offered.length < 2 && (draft.agent === null || chosenAgent !== undefined || offered.length === 0) ? null : (
+          <fieldset className="paper-where paper-agents" disabled={sending}>
+            <legend>Who runs it</legend>
+            {offered.map((item) => (
+              <label key={item.id} className="paper-option">
+                <input type="radio" name="paper-agent" checked={draft.agent === item.id} onChange={() => props.onAgent(item.id)} /> {item.displayName}
+              </label>
+            ))}
+          </fieldset>
+        )}
+        {(offered.length > 1 || draft.agent !== null) && offered.length > 0 && chosenAgent === undefined ? null : (
         <fieldset className="paper-where" disabled={sending}>
           <legend>Where it runs</legend>
           <label className="paper-option">
@@ -108,7 +124,11 @@ export function PaperComposer(props: PaperComposerProps) {
           </label>
           {draft.destination !== "new" || choices === undefined ? null : (
             <div className="paper-choices">
-              {choices.models.length === 0 ? <span className="paper-note">Model: the agent's default; {agent}'s model selection is not supported by this integration</span> : (
+              {chosenAgent?.modelInput === true ? (
+                <label>Model
+                  <input type="text" value={draft.modelId} placeholder="the agent's default" spellCheck={false} autoComplete="off" autoCapitalize="off" onChange={(event) => props.onModelId(event.target.value)} />
+                </label>
+              ) : choices.models.length === 0 ? <span className="paper-note">Model: the agent's default; {agent}'s model selection is not supported by this integration</span> : (
                 <label>Model
                   <select value={draft.model ?? ""} onChange={(event) => props.onModel(event.target.value === "" ? null : event.target.value)}>
                     <option value="">the agent's default</option>
@@ -126,7 +146,9 @@ export function PaperComposer(props: PaperComposerProps) {
               )}
             </div>
           )}
-          {conversations.length === 0 ? (
+          {chosenAgent?.continuationHint !== undefined ? (
+            <div className="paper-note">{chosenAgent.continuationHint}</div>
+          ) : conversations.length === 0 ? (
             <div className="paper-note">Continue a conversation: unavailable, Studio has started none that can be continued.</div>
           ) : (
             <>
@@ -153,8 +175,12 @@ export function PaperComposer(props: PaperComposerProps) {
             </>
           )}
         </fieldset>
+        )}
         <div className="paper-label">Exact command sent</div>
-        <pre className="paper-preview" data-current={preview !== undefined} data-empty={shown === undefined}>{shown === undefined ? "…composing" : shown.outcome === "composed" ? visibleText(shown.prompt) : shown.reason}</pre>
+        {/* a command that cannot be sent has no exact text: the reason is said once, below, and never in the place of a command */}
+        <pre className="paper-preview" data-current={preview !== undefined} data-empty={shown === undefined || shown.outcome === "refused"}>{shown?.outcome === "composed" ? visibleText(shown.prompt) : unavailable !== undefined ? "…no command can be sent" : shown === undefined ? (draft.agent === null && offered.length > 1 ? "…choose an agent to see the command" : "…composing") : shown.reason}</pre>
+        {notice === undefined ? null : <div className="paper-note paper-warning" role="status">{notice}</div>}
+        {chosenAgent?.notice === undefined || unavailable !== undefined || draft.destination !== "new" ? null : <div className="paper-note paper-agent-notice">{chosenAgent.notice}</div>}
         <div className="paper-reason" role="alert">{reason}</div>
         <div className="paper-actions">
           <button type="button" onClick={props.onCancel} disabled={sending}>Cancel</button>

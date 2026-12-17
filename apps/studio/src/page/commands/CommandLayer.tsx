@@ -66,7 +66,7 @@ export function CommandLayer({ model, controller, doc, theme, view, origin, fiel
           stage={{ flight, origin, theme, view, cx: composerMiddle(view.width) }}
           field={field}
           onEdit={(text) => controller.edit(text)}
-          onModel={(value) => controller.chooseModel(value)}
+          onAgent={(agent) => controller.chooseAgent(agent)} onModelId={(id) => controller.typeModel(id)} onModel={(value) => controller.chooseModel(value)}
           onEffort={(value) => controller.chooseEffort(value)}
           onDestination={(value) => controller.chooseDestination(value)}
           onCancel={cancel}

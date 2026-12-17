@@ -27,6 +27,24 @@ describe("exclusion categories (FR-009, AC-009)", () => {
     expect(checkExclusions(samples["allowed"] ?? [], contract.exclusions)).toEqual([]);
   });
 
+  // Story v3/002, task 6.1: the two agent folders that Codex uses are excluded as the Claude Code folder is, by whole segment.
+  it("excludes the folders named .agents and .codex by segment, and nothing that is merely named like them", () => {
+    const rules = contract.exclusions.find((category) => category.id === "repository-methodology-files")?.rules ?? [];
+    for (const value of [".claude", ".agents", ".codex"]) expect(rules).toContainEqual({ kind: "segment", value });
+    for (const kept of ["lib/agents/dist/codex.js", "lib/agents/dist/index.js", "lib/agents/dist/registry.js", "dist/codex/x.js", "dist/agents/x.js", "dist/.agents-note.js", "dist/.codex-note.js"]) {
+      expect(checkExclusions([kept], contract.exclusions), kept).toEqual([]);
+    }
+  });
+
+  it("excludes no distributed methodology resource and no file of the agents component, Codex's adapter included", () => {
+    const paths = inventoryEntries(contract.inventory).map((entry) => entry.path);
+    const resources = paths.filter((candidate) => candidate.startsWith("lib/methodology/"));
+    const agents = contract.inventory.components.find((component) => component.name === "agents")?.entries.map((entry) => entry.path) ?? [];
+    expect(resources.length).toBeGreaterThan(20);
+    expect(agents).toContain("lib/agents/dist/codex.js");
+    expect(checkExclusions([...resources, ...agents], contract.exclusions)).toEqual([]);
+  });
+
   it("targets the prohibited components and development-only content precisely: no rule rejects a file for its name prefix or for a generic folder name", () => {
     // The approved inventory is the primary allow-list (FR-007); these paths are not excluded by category.
     for (const path of ["dist/studio.js", "dist/sandbox.js", "dist/scripts/run.js", "dist/tools/x.js", "dist/reporter/x.js"]) {

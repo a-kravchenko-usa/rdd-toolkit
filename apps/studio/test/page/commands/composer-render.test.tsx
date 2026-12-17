@@ -67,6 +67,8 @@ function markup(draft: Draft, commands: Commands | undefined = COMMANDS, connect
       stage={{ flight: { phase: "open", p: 1 }, origin: { x: 0, y: 0 }, theme, view, cx: 792 }}
       field={createRef<HTMLTextAreaElement>()}
       onEdit={() => undefined}
+      onAgent={() => undefined}
+      onModelId={() => undefined}
       onModel={() => undefined}
       onEffort={() => undefined}
       onDestination={() => undefined}
@@ -80,7 +82,7 @@ describe("the composer (FR-010, FR-023)", () => {
   const composed = (draft: Draft): Draft => ({ ...draft, preview: { type: "preview-result", request: "r", revision: draft.revision, outcome: "composed", prompt: `/${draft.command} ${draft.text}` } });
 
   it("is a labelled dialog that names the command, the agent, the target, the text, where it runs and the exact command", () => {
-    const html = markup(composed(openDraft(planStory)));
+    const html = markup(composed(openDraft(planStory, COMMANDS)));
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-label="Send /rdd-plan"');
     expect(html).toContain("<span>To</span> Claude Code");
@@ -103,17 +105,17 @@ describe("the composer (FR-010, FR-023)", () => {
   });
 
   it("shows …composing until a first preview, and says why Send cannot send", () => {
-    const html = markup(openDraft(planStory));
+    const html = markup(openDraft(planStory, COMMANDS));
     expect(html).toContain('data-current="false" data-empty="true">…composing</pre>');
     expect(html).toContain('aria-disabled="true" data-waiting="false"');
-    expect(markup(composed(openDraft(planStory)), COMMANDS, false)).toContain(">Not connected: nothing was sent<");
-    expect(markup(openDraft(planStory), { type: "commands", status: "unavailable", reason: "no-integration" })).toContain(">the project records no agent integration<");
+    expect(markup(composed(openDraft(planStory, COMMANDS)), COMMANDS, false)).toContain(">Not connected: nothing was sent<");
+    expect(markup(openDraft(planStory, COMMANDS), { type: "commands", status: "unavailable", reason: "no-integration" })).toContain(">the project records no agent integration<");
     // a letter just opened does not begin with a complaint about its empty text
-    expect(markup(composed(openDraft(newStory)))).toContain('<div class="paper-reason" role="alert"></div>');
+    expect(markup(composed(openDraft(newStory, COMMANDS)))).toContain('<div class="paper-reason" role="alert"></div>');
   });
 
   it("keeps the last command on screen while the next is composed, and Send waits without changing its look", () => {
-    const before = composed(openDraft(planStory));
+    const before = composed(openDraft(planStory, COMMANDS));
     const html = markup(edit(before, "changed"));
     expect(html).toContain(`data-current="false" data-empty="false">/rdd-plan ${before.text}</pre>`);
     expect(html).not.toContain("…composing");
@@ -123,14 +125,14 @@ describe("the composer (FR-010, FR-023)", () => {
   });
 
   it("while sending, disables Send and Cancel and reads Sending…", () => {
-    const html = markup(sending(composed(openDraft(planStory)), "a".repeat(32)));
+    const html = markup(sending(composed(openDraft(planStory, COMMANDS)), "a".repeat(32)));
     expect(html).toContain('<button type="button" disabled="">Cancel</button>');
     expect(html).toMatch(/disabled="">Sending…<\/button>/);
     expect(html).toContain("<fieldset class=\"paper-where\" disabled=\"\">");
   });
 
   it("says an integration that declares no choice does not support it", () => {
-    const html = markup(openDraft(planStory), { ...COMMANDS, choices: { models: [], efforts: [] } });
+    const html = markup(openDraft(planStory, COMMANDS), { ...COMMANDS, agents: COMMANDS.agents.map((agent) => ({ ...agent, choices: { models: [], efforts: [] } })) });
     expect(html).not.toContain("<select");
     expect(html).toContain("model selection is not supported by this integration");
     expect(html).toContain("effort selection is not supported by this integration");
@@ -151,11 +153,11 @@ describe("the composer's words are readable on the paper (NFR-5)", () => {
 });
 
 describe("the list of conversations (FR-013, slice 4)", () => {
-  const item = (id: string, label: string, state: "running" | "ended-normally" | "ended-forcibly") => ({ id: id.repeat(32), label, started: "rdd-specify" as const, state });
+  const item = (id: string, label: string, state: "running" | "ended-normally" | "ended-forcibly") => ({ id: id.repeat(32), agent: "claude-code", label, started: "rdd-specify" as const, state });
   const commands: Commands = { ...COMMANDS, conversations: [item("1", "Terminal 2", "ended-normally"), item("2", "Terminal 3", "running"), item("3", "Terminal 4", "ended-forcibly")] };
 
   it("names each with its command and state, disables one that cannot be continued, and offers no model or effort for one that is chosen", () => {
-    const html = markup({ ...openDraft(planStory), destination: { conversation: "1".repeat(32) } }, commands);
+    const html = markup({ ...openDraft(planStory, COMMANDS), destination: { conversation: "1".repeat(32) } }, commands);
     expect(html).toContain("Or carry on an earlier conversation");
     expect(html).toContain("<b>/rdd-specify</b> <small>Terminal 2</small><em>Suggested</em>");
     expect(html).toContain(">ended by itself<");
@@ -171,7 +173,7 @@ describe("the list of conversations (FR-013, slice 4)", () => {
   });
 
   it("starts with a new session chosen, never with a conversation", () => {
-    const html = markup(openDraft(planStory), commands);
+    const html = markup(openDraft(planStory, COMMANDS), commands);
     const radios = html.match(/<input type="radio"[^>]*>/g) ?? [];
     expect(radios.filter((radio) => radio.includes('checked=""'))).toEqual([radios[0]]);
     expect(html).toContain("<select");

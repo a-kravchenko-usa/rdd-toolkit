@@ -6,6 +6,7 @@ import { CommandInterrupted } from "../command.js";
 import type { CommandDefinition } from "../command.js";
 import { readToolkitVersion } from "../version.js";
 import { parseAgentSelection } from "./agent-selection.js";
+import { completionFailureMessage, completionInterruptionMessage, completionRefusalMessage, renderCompleted, renderCompletionPreview } from "./completion-output.js";
 import { failureMessage, hasConflicts, interruptionMessage, leftoverWarnings, refusalMessage, renderAlreadyInitialized, renderInitialized, renderPreview } from "./init-output.js";
 
 export interface InitDependencies {
@@ -35,13 +36,14 @@ const description = (supported: readonly string[]): string => [
   `creates ${list(PROJECT_DIRECTORIES.map((d) => `${d}/`))},`,
   `and records what was installed in ${PROJECT_MANIFEST_PATH}.`,
   "Existing files are never overwritten: if anything conflicts, nothing is changed.",
-  "A project that is already initialized is left unchanged.",
+  "Without --agent, a project that is already initialized is left unchanged.",
   "In a new empty project it also registers the first version, v1 (In Development).",
   "In any other project, register the first version with /rdd-register-version.",
   "",
   `With --agent <ids> it also installs the files the listed AI agents need (supported: ${supported.join(", ")}).`,
   "Selection is explicit, and installing does not need the agent to be installed: rdd init never runs an agent.",
-  "An initialized project cannot receive an integration: adding one to it is not supported.",
+  "In an initialized project it adds the listed integrations, or completes one that is recorded in part: it creates the files",
+  "that are missing and not recorded, and records those already present and identical. It never repairs a recorded file.",
 ].join("\n");
 
 export function createInitCommand(dependencies: InitDependencies = {}): CommandDefinition {
@@ -86,14 +88,24 @@ export function createInitCommand(dependencies: InitDependencies = {}): CommandD
       });
       switch (result.status) {
         case "already-initialized":
-          if (selected.length > 0) {
-            throw new RddFailure(
-              "operational",
-              "the project is already initialized; adding integrations to an initialized project is not supported. Nothing was changed.",
-            );
-          }
           context.stdout.write(renderAlreadyInitialized(result));
           return;
+        case "completion-previewed":
+          context.stdout.write(renderCompletionPreview(result, selected));
+          if (result.plan.some((entry) => entry.action === "conflict")) throw new RddFailure("operational", completionRefusalMessage({ kind: "conflicts", plan: result.plan }));
+          return;
+        case "completion-refused":
+          if (result.leftovers !== undefined) context.stderr.write(leftoverWarnings(result.leftovers));
+          throw new RddFailure("operational", completionRefusalMessage(result.refusal));
+        case "completed":
+          // Either nothing needed writing or the manifest was replaced: a success even if a signal arrived or a temporary file remains.
+          context.stdout.write(renderCompleted(result, selected));
+          if (result.leftovers.length > 0) context.stderr.write(leftoverWarnings(result.leftovers));
+          return;
+        case "completion-failed":
+          throw new RddFailure("operational", completionFailureMessage(result));
+        case "completion-interrupted":
+          throw new CommandInterrupted(completionInterruptionMessage(result));
         case "previewed":
           context.stdout.write(renderPreview(result, selected));
           if (hasConflicts(result.plan)) throw new RddFailure("operational", refusalMessage(result.plan));

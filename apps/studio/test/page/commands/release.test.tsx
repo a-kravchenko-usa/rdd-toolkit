@@ -57,18 +57,18 @@ describe("the release pill", () => {
 describe("the release letter", () => {
   const none = (): void => undefined;
   const letter = (notice: readonly string[], text?: string): string => {
-    const draft = text === undefined ? openDraft(request) : edit(openDraft(request), text);
+    const draft = text === undefined ? openDraft(request, COMMANDS) : edit(openDraft(request, COMMANDS), text);
     return renderToStaticMarkup(
-      <PaperComposer draft={draft} commands={COMMANDS} connected doc={{} as never} stage={{ flight: { phase: "rest" } as never, origin: { x: 0, y: 0 }, theme: "light", view, cx: 600 }} field={createRef<HTMLTextAreaElement>()} notice={notice} onEdit={none} onModel={none} onEffort={none} onDestination={none} onCancel={none} onSend={none} />,
+      <PaperComposer draft={draft} commands={COMMANDS} onAgent={() => undefined} onModelId={() => undefined} connected doc={{} as never} stage={{ flight: { phase: "rest" } as never, origin: { x: 0, y: 0 }, theme: "light", view, cx: 600 }} field={createRef<HTMLTextAreaElement>()} notice={notice} onEdit={none} onModel={none} onEffort={none} onDestination={none} onCancel={none} onSend={none} />,
     );
   };
 
   it("holds the version's name as its text, and a blank one is refused (PD-1)", () => {
-    expect(openDraft(request).text).toBe("v2");
-    const blank = edit(openDraft(request), "  ");
+    expect(openDraft(request, COMMANDS).text).toBe("v2");
+    const blank = edit(openDraft(request, COMMANDS), "  ");
     expect(textWords(blank)).toBe("Name the version first");
     expect(blocker(blank, COMMANDS, true)).toBe("Name the version first");
-    expect(textWords(openDraft(request))).toBeUndefined();
+    expect(textWords(openDraft(request, COMMANDS))).toBeUndefined();
   });
 
   it("says what the records hold about the version, unknown as unknown and never as zero", () => {
@@ -88,11 +88,11 @@ describe("the release letter", () => {
     expect(markup).toContain("records a release your team has already performed. Studio releases, deploys and publishes nothing.");
     expect(markup).toContain("3 Stories not completed; 2 Release Blockers open; open Issues: unknown.");
     expect(markup.indexOf("paper-notice")).toBeLessThan(markup.indexOf("paper-text"));
-    expect(blocker({ ...openDraft(request), preview: { type: "preview-result", request: "0".repeat(32), revision: 0, outcome: "composed", prompt: "/rdd-release-version v2" } }, COMMANDS, true)).toBeUndefined();
+    expect(blocker({ ...openDraft(request, COMMANDS), preview: { type: "preview-result", request: "0".repeat(32), revision: 0, outcome: "composed", prompt: "/rdd-release-version v2" } }, COMMANDS, true)).toBeUndefined();
   });
 
   it("says why nothing was started, and names the version's terminal by its version", () => {
-    const sent = sending(openDraft(request), "a".repeat(32));
+    const sent = sending(openDraft(request, COMMANDS), "a".repeat(32));
     expect(refusalWords("target-gone", sent, COMMANDS)).toBe("Nothing was started: v2 is no longer there.");
     expect(refusalWords("version-not-in-development", sent, COMMANDS)).toBe("Nothing was started: v2 is not recorded In Development.");
     expect(appliesTo("rdd-release-version", "knowledge/ongoing/v2")).toBe("Version v2");

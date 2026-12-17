@@ -32,17 +32,18 @@ Installs the bundled methodology's governing documents and templates,
 creates knowledge/, knowledge/fundamental/, knowledge/ongoing/ and .rdd/,
 and records what was installed in .rdd/manifest.json.
 Existing files are never overwritten: if anything conflicts, nothing is changed.
-A project that is already initialized is left unchanged.
+Without --agent, a project that is already initialized is left unchanged.
 In a new empty project it also registers the first version, v1 (In Development).
 In any other project, register the first version with /rdd-register-version.
 
-With --agent <ids> it also installs the files the listed AI agents need (supported: claude-code).
+With --agent <ids> it also installs the files the listed AI agents need (supported: claude-code, codex).
 Selection is explicit, and installing does not need the agent to be installed: rdd init never runs an agent.
-An initialized project cannot receive an integration: adding one to it is not supported.
+In an initialized project it adds the listed integrations, or completes one that is recorded in part: it creates the files
+that are missing and not recorded, and records those already present and identical. It never repairs a recorded file.
 
 Options:
   --dry-run      Show the plan and any conflicts, then exit without changing anything
-  --agent <ids>  Install integration files for the listed agents (comma-separated; supported: claude-code)
+  --agent <ids>  Install integration files for the listed agents (comma-separated; supported: claude-code, codex)
 
 Global options:
   -h, --help    Show help and exit
@@ -67,13 +68,14 @@ describe("help and registration (AC-001)", () => {
     expect(renderGlobalHelp(registry)).toContain("  init      Initialize an RDD project in the working directory\n");
   });
 
-  it("describes --agent: the supported id, that selection is explicit, that the agent need not be installed, and that an initialized project cannot receive an integration (FR-025)", async () => {
+  it("describes --agent: the supported id, that selection is explicit, that the agent need not be installed, and that an initialized project can receive an integration without any repair (FR-025; Story v3/002, FR-005)", async () => {
     const help = (await runInit(["init", "--help"])).stdout;
     expect(help).toContain("--agent <ids>");
-    expect(help).toContain("supported: claude-code");
+    expect(help).toContain("supported: claude-code, codex");
     expect(help).toContain("Selection is explicit");
     expect(help).toContain("does not need the agent to be installed");
-    expect(help).toContain("An initialized project cannot receive an integration");
+    expect(help).toContain("In an initialized project it adds the listed integrations");
+    expect(help).toContain("It never repairs a recorded file.");
   });
 });
 
@@ -81,7 +83,7 @@ describe("usage errors change nothing (AC-001)", () => {
   const CASES: Array<[string[], string]> = [
     [["init", "extra"], 'unexpected argument "extra"'],
     [["init", "--unknown"], 'unknown option "--unknown"'],
-    [["init", "--agent", "x"], 'unknown integration id "x"; supported: claude-code'],
+    [["init", "--agent", "x"], 'unknown integration id "x"; supported: claude-code, codex'],
     [["init", "--dry-run", "--dry-run"], 'option "--dry-run" was specified more than once'],
     [["init", "--dry-run=yes"], 'option "--dry-run" does not take a value'],
   ];
@@ -397,18 +399,31 @@ describe("selecting an integration with --agent (FR-008 to FR-011, AC-006, AC-00
     expect(snapshot(root)).toEqual(before);
   });
 
-  it("refuses an initialized project, for a preview and a real run, and changes nothing; without --agent it still succeeds", async () => {
+  it("adds an integration to an initialized project: a preview changes nothing, a real run installs it, a repeat changes nothing (Story v3/002, FR-005)", async () => {
     const root = tempDir();
     expect((await runInit(["init"], { cwd: root })).code).toBe(0);
     const before = snapshot(root);
-    const message = "rdd: error: the project is already initialized; adding integrations to an initialized project is not supported. Nothing was changed.\n";
-    for (const args of [["init", "--agent", "claude-code"], ["init", "--agent", "claude-code", "--dry-run"]]) {
-      expect(await runInit(args, { cwd: root })).toEqual({ code: 1, stdout: "", stderr: message });
-    }
+    const preview = await runInit(["init", "--agent", "claude-code", "--dry-run"], { cwd: root });
+    expect(preview.code).toBe(0);
+    expect(preview.stdout).toContain("  create     CLAUDE.md (claude-code)\n");
+    expect(preview.stdout).toContain("Dry run with integration claude-code: no changes were made (");
     expect(snapshot(root)).toEqual(before);
-    const again = await runInit(["init"], { cwd: root });
-    expect(again.code).toBe(0);
-    expect(again.stdout).toContain("Already initialized with methodology");
+
+    const real = await runInit(["init", "--agent", "claude-code"], { cwd: root });
+    expect(real).toMatchObject({ code: 0, stderr: "" });
+    expect(real.stdout).toContain("Completed integration claude-code: ");
+    const installed = snapshot(root);
+    expect(installed).not.toEqual(before);
+
+    const repeat = await runInit(["init", "--agent", "claude-code"], { cwd: root });
+    expect(repeat).toMatchObject({ code: 0, stderr: "" });
+    expect(repeat.stdout).toContain("and integration claude-code. Nothing was changed.");
+    expect(snapshot(root)).toEqual(installed);
+
+    const plain = await runInit(["init"], { cwd: root });
+    expect(plain.code).toBe(0);
+    expect(plain.stdout).toContain("Already initialized with methodology");
+    expect(snapshot(root)).toEqual(installed);
   });
 
   it("rejects every invalid selection as a usage error naming its cause, before anything is read, run or written", async () => {
@@ -427,9 +442,9 @@ describe("selecting an integration with --agent (FR-008 to FR-011, AC-006, AC-00
       [["init", "--agent=a,,b"], 'option "--agent" contains an empty integration id'],
       [["init", "--agent=claude-code,"], 'option "--agent" contains an empty integration id'],
       [["init", "--agent", "claude-code,claude-code"], 'integration id "claude-code" was specified more than once'],
-      [["init", "--agent", "Claude-Code"], 'unknown integration id "Claude-Code"; supported: claude-code'],
-      [["init", "--agent= claude-code"], 'unknown integration id " claude-code"; supported: claude-code'],
-      [["init", "--agent", "unknown"], 'unknown integration id "unknown"; supported: claude-code'],
+      [["init", "--agent", "Claude-Code"], 'unknown integration id "Claude-Code"; supported: claude-code, codex'],
+      [["init", "--agent= claude-code"], 'unknown integration id " claude-code"; supported: claude-code, codex'],
+      [["init", "--agent", "unknown"], 'unknown integration id "unknown"; supported: claude-code, codex'],
       [["init", "--agent", "claude-code", "--agent", "claude-code"], 'option "--agent" was specified more than once'],
     ];
     for (const [args, message] of cases) {
@@ -450,6 +465,6 @@ describe("selecting an integration with --agent (FR-008 to FR-011, AC-006, AC-00
     expect(manifest.integrations.map((i) => [i.id, i.resources.map((r) => r.path)])).toEqual([["test-agent", [".test-agent/one.md"]]]);
     const shipped = await runInit(["init", "--agent", "test-agent", "--dry-run"], { cwd: tempDir() });
     expect(shipped.code).toBe(2);
-    expect(shipped.stderr).toContain('unknown integration id "test-agent"; supported: claude-code');
+    expect(shipped.stderr).toContain('unknown integration id "test-agent"; supported: claude-code, codex');
   });
 });

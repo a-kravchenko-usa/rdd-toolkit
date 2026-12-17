@@ -30,11 +30,11 @@ and customized files are left as they are and are not managed.
 A project that is already initialized is left unchanged.
 
 With --agent <ids> it also examines and records the files of the listed AI agents
-(supported: claude-code). Selection is explicit, and adoption never runs an agent.
+(supported: claude-code, codex). Selection is explicit, and adoption never runs an agent.
 
 Options:
   --confirm      Write the project manifest when nothing blocks adoption
-  --agent <ids>  Also examine the files of the listed agents (comma-separated; supported: claude-code)
+  --agent <ids>  Also examine the files of the listed agents (comma-separated; supported: claude-code, codex)
 
 Global options:
   -h, --help    Show help and exit
@@ -82,9 +82,9 @@ describe("usage errors are raised before Core is called (FR-001, FR-004, AC-001)
     [["adopt", "--agent", "claude-code,"], 'option "--agent" contains an empty integration id'],
     [["adopt", "--agent", ",claude-code"], 'option "--agent" contains an empty integration id'],
     [["adopt", "--agent", "claude-code,claude-code"], 'integration id "claude-code" was specified more than once'],
-    [["adopt", "--agent", "Claude-Code"], 'unknown integration id "Claude-Code"; supported: claude-code'],
-    [["adopt", "--agent", " claude-code"], 'unknown integration id " claude-code"; supported: claude-code'],
-    [["adopt", "--agent", "nope"], 'unknown integration id "nope"; supported: claude-code'],
+    [["adopt", "--agent", "Claude-Code"], 'unknown integration id "Claude-Code"; supported: claude-code, codex'],
+    [["adopt", "--agent", " claude-code"], 'unknown integration id " claude-code"; supported: claude-code, codex'],
+    [["adopt", "--agent", "nope"], 'unknown integration id "nope"; supported: claude-code, codex'],
   ];
 
   it.each(CASES)("%j exits 2 with the usage message and calls nothing", async (args, message) => {

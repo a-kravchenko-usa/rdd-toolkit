@@ -1,6 +1,7 @@
 import { PROJECT_DIRECTORIES, PROJECT_MANIFEST_FORMAT_VERSION, PROJECT_MANIFEST_PATH, isToolkitVersion, serializeProjectManifest } from "@rdd-toolkit/schemas";
 import path from "node:path";
 import { apply } from "./apply.js";
+import { runCompletion } from "./completion.js";
 import { manifestIntegrations, readBundled, resolveSources, resourceRecord, validateIntegrations } from "./bundled.js";
 import { INITIAL_VERSION_DIRECTORIES, INITIAL_VERSION_METHODOLOGY, INITIAL_VERSION_NAME, INITIAL_VERSION_PATH, decideInitialVersion, isCalendarDay } from "./initial-version.js";
 import type { InitialVersionDecision } from "./initial-version.js";
@@ -60,7 +61,11 @@ export async function runInitialization(request: InitializationRequest, fileSyst
   const listings = createListings(fileSystem);
 
   const recorded = await examineManifest(fileSystem, listings);
-  if (recorded !== undefined) return { status: "already-initialized", root, methodologyVersion: recorded.methodologyVersion };
+  if (recorded !== undefined) {
+    // Story v3/002: in an initialized project a selection of integrations is a request to add or complete them.
+    if (sources.length > 0 || (request.integrations ?? []).length > 0) return runCompletion(request, fileSystem, recorded);
+    return { status: "already-initialized", root, methodologyVersion: recorded.methodologyVersion };
+  }
 
   const everything = await readBundled(request.methodology, sources.length > 0);
   const bundled = { version: everything.version, resources: everything.resources.filter((r) => INSTALLED_RESOURCE_KINDS.includes(r.kind)) };

@@ -2,7 +2,7 @@ import { sha256Hex } from "@rdd-toolkit/methodology";
 import { PROJECT_MANIFEST_PATH } from "@rdd-toolkit/schemas";
 import { ApplyFault, REASONS, TEMPORARY_PARENT_CHECK, checkParents } from "../initialization/apply.js";
 import { codeOf } from "../initialization/plan.js";
-import type { PreparedTemporary } from "../initialization/project-file-system.js";
+import type { PreparedTemporary, ProjectFileSystem } from "../initialization/project-file-system.js";
 import type { ApplyContext, EngineResult } from "./engine.js";
 import { Interrupted } from "./interrupted.js";
 import type { ChangedList, PlanEntry } from "./types.js";
@@ -64,12 +64,7 @@ export async function applyUpdate(context: ApplyContext): Promise<EngineResult> 
     replacing = true;
     check();
     const manifestBytes = context.manifestBytes;
-    const manifestBefore = await fileSystem.inspectMetadata(PROJECT_MANIFEST_PATH);
-    if (manifestBefore === undefined || manifestBefore.type !== "file" || manifestBefore.size !== manifestBytes.length) throw new ApplyFault(PROJECT_MANIFEST_PATH, MANIFEST_CHANGED);
-    if ((manifestBefore.mode & SPECIAL_BITS) !== 0) throw new ApplyFault(PROJECT_MANIFEST_PATH, NOT_PRESERVABLE);
-    await checkParents(fileSystem, TEMPORARY_PARENT_CHECK, PROJECT_MANIFEST_PATH);
-    const manifestRecord = await fileSystem.writeTemporary(new TextEncoder().encode(plan.resulting.text), { mode: manifestBefore.mode });
-    if (manifestRecord.mode !== manifestBefore.mode) throw new ApplyFault(PROJECT_MANIFEST_PATH, NOT_PRESERVABLE);
+    const manifest = await prepareManifestReplacement(fileSystem, manifestBytes, plan.resulting.text);
 
     // Phase 2: the missing directories, parents first.
     for (const directory of plan.directories) {
@@ -124,13 +119,7 @@ export async function applyUpdate(context: ApplyContext): Promise<EngineResult> 
     current = PROJECT_MANIFEST_PATH;
     replacing = true;
     check();
-    await verifyBytes(context, PROJECT_MANIFEST_PATH, manifestBytes.length, sha256Hex(manifestBytes), MANIFEST_CHANGED);
-    const manifestNow = await fileSystem.inspectMetadata(PROJECT_MANIFEST_PATH);
-    if (manifestNow === undefined || manifestNow.type !== "file" || manifestNow.mode !== manifestBefore.mode) throw new ApplyFault(PROJECT_MANIFEST_PATH, MANIFEST_CHANGED);
-    await checkParents(fileSystem, PROJECT_MANIFEST_PATH);
-    await checkParents(fileSystem, manifestRecord.path, PROJECT_MANIFEST_PATH);
-    if ((await fileSystem.verifyTemporary(manifestRecord)) !== "intact") throw new ApplyFault(PROJECT_MANIFEST_PATH, TEMPORARY_CHANGED);
-    await fileSystem.replace(manifestRecord, PROJECT_MANIFEST_PATH);
+    await commitManifestReplacement(fileSystem, manifest, manifestBytes);
   } catch (error) {
     if (error instanceof Interrupted) return { status: "interrupted", root, changed: snapshot() };
     if (error instanceof ApplyFault) return { status: "failed", root, failure: { path: error.path, reason: error.reason }, changed: snapshot() };
@@ -154,10 +143,45 @@ async function verifyReplacement(context: ApplyContext, entry: PlanEntry, record
   await verifyBytes(context, entry.path, recorded.size, recorded.sha256, CHANGED_AFTER_VERIFIED);
 }
 
+/** A manifest text written to a temporary file with the manifest's own permission bits, ready to replace it. */
+export interface PreparedManifest {
+  readonly record: PreparedTemporary;
+  readonly mode: number;
+}
+
+/**
+ * Prepares the replacement of the project manifest, whose bytes the caller read as `before`, by `text`. Nothing in the project
+ * changes. Shared by a confirmed update and by the completion of an integration (Story v3/002), so that one function replaces the manifest.
+ */
+export async function prepareManifestReplacement(fileSystem: ProjectFileSystem, before: Uint8Array, text: string): Promise<PreparedManifest> {
+  const metadata = await fileSystem.inspectMetadata(PROJECT_MANIFEST_PATH);
+  if (metadata === undefined || metadata.type !== "file" || metadata.size !== before.length) throw new ApplyFault(PROJECT_MANIFEST_PATH, MANIFEST_CHANGED);
+  if ((metadata.mode & SPECIAL_BITS) !== 0) throw new ApplyFault(PROJECT_MANIFEST_PATH, NOT_PRESERVABLE);
+  await checkParents(fileSystem, TEMPORARY_PARENT_CHECK, PROJECT_MANIFEST_PATH);
+  const record = await fileSystem.writeTemporary(new TextEncoder().encode(text), { mode: metadata.mode });
+  if (record.mode !== metadata.mode) throw new ApplyFault(PROJECT_MANIFEST_PATH, NOT_PRESERVABLE);
+  return { record, mode: metadata.mode };
+}
+
+/** Rechecks that the manifest still holds `before` with the same bits, then replaces it. This is the commit point of its caller. */
+export async function commitManifestReplacement(fileSystem: ProjectFileSystem, prepared: PreparedManifest, before: Uint8Array): Promise<void> {
+  await verifyFileBytes(fileSystem, PROJECT_MANIFEST_PATH, before.length, sha256Hex(before), MANIFEST_CHANGED);
+  const now = await fileSystem.inspectMetadata(PROJECT_MANIFEST_PATH);
+  if (now === undefined || now.type !== "file" || now.mode !== prepared.mode) throw new ApplyFault(PROJECT_MANIFEST_PATH, MANIFEST_CHANGED);
+  await checkParents(fileSystem, PROJECT_MANIFEST_PATH);
+  await checkParents(fileSystem, prepared.record.path, PROJECT_MANIFEST_PATH);
+  if ((await fileSystem.verifyTemporary(prepared.record)) !== "intact") throw new ApplyFault(PROJECT_MANIFEST_PATH, TEMPORARY_CHANGED);
+  await fileSystem.replace(prepared.record, PROJECT_MANIFEST_PATH);
+}
+
 /** The file at `path` is a regular file of exactly `size` bytes with the checksum `sha256` and holds no byte beyond. */
-async function verifyBytes(context: ApplyContext, path: string, size: number, sha256: string, reason: string): Promise<void> {
-  const found = await context.fileSystem.inspect(path);
+export async function verifyFileBytes(fileSystem: ProjectFileSystem, path: string, size: number, sha256: string, reason: string): Promise<void> {
+  const found = await fileSystem.inspect(path);
   if (found === undefined || found.type !== "file" || found.size !== size) throw new ApplyFault(path, reason);
-  const digest = await context.fileSystem.digest(path, size);
+  const digest = await fileSystem.digest(path, size);
   if (digest.more || digest.bytes !== size || digest.sha256 !== sha256) throw new ApplyFault(path, reason);
+}
+
+async function verifyBytes(context: ApplyContext, path: string, size: number, sha256: string, reason: string): Promise<void> {
+  await verifyFileBytes(context.fileSystem, path, size, sha256, reason);
 }

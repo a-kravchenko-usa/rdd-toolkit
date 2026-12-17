@@ -162,6 +162,8 @@ export function execWithInput(file: string, args: string[], options: { cwd?: str
 }
 
 export interface AgentMockOptions {
+  /** The executable name the mock is installed under. Defaults to `claude`. */
+  name?: string;
   /** The first line printed for `--version`. */
   version?: string;
   /** File that receives one JSON line per start (not for `--version`). */
@@ -198,8 +200,8 @@ process.stdout.write("MARK-OUT\\n");
 process.stderr.write("MARK-ERR\\n");
 process.exit(${options.exit ?? 0});
 `;
-  writeFileSync(path.join(directory, "claude"), body);
-  chmodSync(path.join(directory, "claude"), 0o755);
+  writeFileSync(path.join(directory, options.name ?? "claude"), body);
+  chmodSync(path.join(directory, options.name ?? "claude"), 0o755);
   return directory;
 }
 

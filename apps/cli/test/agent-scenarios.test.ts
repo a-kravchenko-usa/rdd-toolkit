@@ -133,14 +133,14 @@ describe("SC-001: initialize with Claude Code on a machine without Claude Code, 
       }
     }
 
-    // Step 3: a plain rerun is "already initialized". Step 4: --agent on an initialized project is refused.
+    // Step 3: a plain rerun is "already initialized". Step 4: --agent for an integration that is already fully installed changes nothing (Story v3/002, FR-005).
     const again = await rdd(["--cwd", T, "init"], { home });
     expect(again.code).toBe(0);
     expect(again.stdout).toContain("Already initialized with methodology");
     const initialized = snapshot(T);
-    const refused = await rdd(["--cwd", T, "init", "--agent", "claude-code"], { home });
-    expect(refused).toMatchObject({ code: 1, stdout: "" });
-    expect(refused.stderr).toBe("rdd: error: the project is already initialized; adding integrations to an initialized project is not supported. Nothing was changed.\n");
+    const repeated = await rdd(["--cwd", T, "init", "--agent", "claude-code"], { home });
+    expect(repeated).toMatchObject({ code: 0, stderr: "" });
+    expect(repeated.stdout).toContain("and integration claude-code. Nothing was changed.");
     expect(snapshot(T)).toEqual(initialized);
 
     // Step 5: the same runs with a tripwire `claude` first on the search path give identical results and never run it.
@@ -158,7 +158,7 @@ describe("SC-001: initialize with Claude Code on a machine without Claude Code, 
     expect(existsSync(record), "the tripwire executable was run").toBe(false);
 
     expect(snapshot(home)).toEqual(homeBefore);
-    for (const text of [preview.stdout, real.stdout, again.stdout, refused.stderr]) expect(text).not.toMatch(/CANARY/);
+    for (const text of [preview.stdout, real.stdout, again.stdout, repeated.stdout]) expect(text).not.toMatch(/CANARY/);
   });
 });
 
@@ -315,7 +315,7 @@ describe("SC-002: check availability and start Claude Code with a methodology co
 
     // Step 1
     const agents = await exec(process.execPath, [binPath, "agents"], { env: env(okBin), viaNode: false });
-    expect(agents).toMatchObject({ code: 0, stdout: "claude-code  Claude Code  available    9.9.9 (Claude Code)\n", stderr: "" });
+    expect(agents).toMatchObject({ code: 0, stdout: "claude-code  Claude Code   available    9.9.9 (Claude Code)\ncodex        OpenAI Codex  not found\n", stderr: "" });
     expect(snapshot(P)).toEqual(projectBefore);
     expect(snapshot(home)).toEqual(homeBefore);
 
@@ -370,7 +370,7 @@ describe("SC-005: conflicts, invalid selections and blocked starts [Guard]", () 
 
     // Step 2
     for (const [value, message] of [
-      ["Claude-Code", 'unknown integration id "Claude-Code"; supported: claude-code'],
+      ["Claude-Code", 'unknown integration id "Claude-Code"; supported: claude-code, codex'],
       ["claude-code,claude-code", 'integration id "claude-code" was specified more than once'],
       ["", 'option "--agent" requires at least one integration id'],
     ] as const) {
@@ -398,7 +398,7 @@ describe("SC-005: conflicts, invalid selections and blocked starts [Guard]", () 
     expect(refusedPrompt.stderr).toContain("a prompt that is a single lowercase word is refused to protect against Claude Code subcommand dispatch");
     const unknown = await rdd(["--cwd", T, "agent", "nope"], { home, path: withTripwire });
     expect(unknown).toMatchObject({ code: 2, stdout: "" });
-    expect(unknown.stderr).toBe('rdd: error: unknown integration id "nope"; supported: claude-code\nRun "rdd agent --help" for usage.\n');
+    expect(unknown.stderr).toBe('rdd: error: unknown integration id "nope"; supported: claude-code, codex\nRun "rdd agent --help" for usage.\n');
     expect(existsSync(tripwire), "steps 1 to 5 ran the executable").toBe(false);
 
     // Step 6: an executable whose version query fails blocks the start; only the version query ever runs.

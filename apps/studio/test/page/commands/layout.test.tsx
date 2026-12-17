@@ -58,12 +58,12 @@ describe("the actions in the entries' list (FR-023)", () => {
 describe("the composer and the terminal it starts (FR-019)", () => {
   it("lays the composer over the world only while a draft is out, with one polite place for what was started", () => {
     expect(page()).not.toContain('role="dialog"');
-    expect(page({ draft: openDraft(planStory), serial: 1 })).toContain('aria-label="Send /rdd-plan"');
+    expect(page({ draft: openDraft(planStory, COMMANDS), serial: 1 })).toContain('aria-label="Send /rdd-plan"');
     expect(page({ sentence: "Started Claude Code with /rdd-plan in Terminal 2" })).toContain('role="status" aria-live="polite"><p>Started Claude Code with /rdd-plan in Terminal 2</p>');
   });
 
   it("does not show the terminal it started while its sheet is still leaving", () => {
-    const held = page({ held: "b".repeat(32), draft: { ...openDraft(planStory), phase: "started" }, serial: 1 });
+    const held = page({ held: "b".repeat(32), draft: { ...openDraft(planStory, COMMANDS), phase: "started" }, serial: 1 });
     expect(held).toContain('aria-label="Close terminal"');
     expect(held).toContain("&lt;BODY a true&gt;");
     expect(held).not.toContain("&lt;BODY b");

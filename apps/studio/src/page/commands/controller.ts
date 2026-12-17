@@ -1,6 +1,6 @@
 import type { Scheduler } from "../connection";
 import { DISPATCH_MESSAGE_BYTES, textProblem } from "../../shared/command-contract.js";
-import { answered, blocker, chooseDestination, chooseEffort, chooseModel, destinationOf, edit, lost, messageBytes, openDraft, previewed, sameRequest, sending, stale, startedSentence } from "./composer.js";
+import { agentOf, answered, blocker, chooseAgent, chooseDestination, chooseEffort, chooseModel, destinationOf, edit, lost, messageBytes, openDraft, preselectedAgent, previewed, sameRequest, sending, stale, startedSentence, typeModel } from "./composer.js";
 import type { ComposerRequest, Draft } from "./composer.js";
 import { encodeClient, parseServerMessage } from "./protocol.js";
 import type { Commands } from "./protocol.js";
@@ -46,6 +46,8 @@ export class CommandsController {
   #timer: unknown;
   /** The conversation a Send in flight continues, by the label it had. */
   #continuing: string | undefined;
+  /** The preview request last sent for the open letter: an answer to any other, of an earlier letter or an earlier agent, is not taken. */
+  #asked: string | undefined;
 
   constructor(private readonly deps: CommandsDeps) {}
 
@@ -77,16 +79,19 @@ export class CommandsController {
     if (message.type === "commands") {
       // The preview is the recorded adapter's: with the first reading, and whenever another adapter (or none) is what would compose it, the
       // open draft's preview is asked again.
-      const composer = (commands: Commands | undefined): string | undefined => (commands === undefined ? undefined : commands.status === "available" ? commands.agent.id : commands.reason);
-      const changed = composer(this.#model.commands) !== composer(message);
-      const draft = this.#model.draft;
-      this.#set({ commands: message, ...(changed && draft?.phase === "editing" ? { draft: stale(draft) } : {}) });
+      // A letter that has no agent yet takes the preselected one, if there is now one; a letter that has one keeps it, offered or not.
+      const current = this.#model.draft;
+      const draft = current !== undefined && current.phase === "editing" && current.agent === null ? { ...current, agent: preselectedAgent(message) } : current;
+      const composer = (commands: Commands | undefined, of: Draft | undefined): string | undefined =>
+        commands === undefined ? undefined : commands.status === "unavailable" ? commands.reason : of === undefined ? "" : (agentOf(of, commands)?.id ?? "none");
+      const changed = composer(this.#model.commands, current) !== composer(message, draft);
+      this.#set({ commands: message, ...(draft !== undefined && draft.phase === "editing" && (changed || draft !== current) ? { draft: changed ? stale(draft) : draft } : {}) });
       if (changed) this.#askPreview(0);
       return;
     }
     const draft = this.#model.draft;
     if (draft === undefined) return;
-    if (message.type === "preview-result") return this.#draft(previewed(draft, message));
+    if (message.type === "preview-result") return message.request === this.#asked ? this.#draft(previewed(draft, message)) : undefined;
     const next = answered(draft, message, this.#model.commands);
     if (next === draft) return;
     if (message.outcome === "started") {
@@ -104,7 +109,8 @@ export class CommandsController {
   open(request: ComposerRequest): "opened" | "same" | "busy" {
     const current = this.#model.draft;
     if (current !== undefined) return sameRequest(current, request) ? "same" : "busy";
-    this.#set({ draft: openDraft(request), serial: this.#model.serial + 1, sentence: undefined });
+    this.#asked = undefined;
+    this.#set({ draft: openDraft(request, this.#model.commands), serial: this.#model.serial + 1, sentence: undefined });
     this.#askPreview(0);
     return "opened";
   }
@@ -126,6 +132,19 @@ export class CommandsController {
     if (next !== draft) this.#askPreview(PREVIEW_DEBOUNCE_MS);
   }
 
+  /** The preview is the chosen agent's: it is asked for again, under a new revision, so that a late answer for the other agent is not taken. */
+  chooseAgent(agent: string): void {
+    const draft = this.#model.draft;
+    if (draft === undefined) return;
+    const next = chooseAgent(draft, agent);
+    this.#draft(next);
+    if (next !== draft) this.#askPreview(0);
+  }
+
+  typeModel(modelId: string): void {
+    if (this.#model.draft !== undefined) this.#draft(typeModel(this.#model.draft, modelId));
+  }
+
   chooseModel(model: string | null): void {
     if (this.#model.draft !== undefined) this.#draft(chooseModel(this.#model.draft, model));
   }
@@ -139,13 +158,13 @@ export class CommandsController {
   /** The one way a command is sent: a deliberate activation of Send, at most one in flight (FR-011). */
   dispatch(): void {
     const draft = this.#model.draft;
-    if (draft === undefined || draft.phase !== "editing" || blocker(draft, this.#model.commands, this.#model.connected) !== undefined) return;
+    if (draft === undefined || draft.phase !== "editing" || draft.agent === null || blocker(draft, this.#model.commands, this.#model.connected) !== undefined) return;
     const request = (this.deps.id ?? randomId)();
     const commands = this.#model.commands;
     const destination = destinationOf(draft);
     this.#continuing = destination.kind === "continue" && commands?.status === "available" ? commands.conversations.find((item) => item.id === destination.conversation)?.label : undefined;
     const { cols, rows } = this.deps.size();
-    if (!this.deps.send(encodeClient({ type: "dispatch", request, command: draft.command, target: draft.target, destination, text: draft.text, cols, rows }))) return;
+    if (!this.deps.send(encodeClient({ type: "dispatch", request, agent: draft.agent, command: draft.command, target: draft.target, destination, text: draft.text, cols, rows }))) return;
     this.#draft(sending(draft, request));
   }
 
@@ -169,8 +188,9 @@ export class CommandsController {
       this.#timer = undefined;
       const draft = this.#model.draft;
       // A text over its bound is refused here and never sent, not even to be previewed.
-      if (draft === undefined || !this.#model.connected || draft.phase !== "editing" || messageTooLong(draft)) return;
-      this.deps.send(encodeClient({ type: "preview", request: (this.deps.id ?? randomId)(), revision: draft.revision, command: draft.command, text: draft.text }));
+      if (draft === undefined || !this.#model.connected || draft.phase !== "editing" || draft.agent === null || messageTooLong(draft)) return;
+      const request = (this.deps.id ?? randomId)();
+      if (this.deps.send(encodeClient({ type: "preview", request, revision: draft.revision, agent: draft.agent, command: draft.command, text: draft.text }))) this.#asked = request;
     };
     if (after === 0) ask();
     else this.#timer = this.deps.scheduler.set(ask, after);

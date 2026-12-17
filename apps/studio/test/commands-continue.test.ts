@@ -87,7 +87,7 @@ describe("the book lists what Studio started, with states from its own facts (VC
       expect(conversations(client)).toEqual([]);
 
       const first = await conversation(running);
-      expect(conversations(client)).toEqual([{ id: first.id, label: "Terminal 2", started: "rdd-specify", state: "running" }]);
+      expect(conversations(client)).toEqual([{ id: first.id, agent: "claude-code", label: "Terminal 2", started: "rdd-specify", state: "running" }]);
       expect(first.id).toMatch(/^[0-9a-f]{32}$/);
       expect(first.id).not.toBe(first.identity.replaceAll("-", ""));
       expect(client.raw.join("\n")).not.toContain(first.identity);
@@ -171,7 +171,7 @@ describe("continuing (FR-017, AC-017)", () => {
       expect(bench.agentRuns().length).toBe(runs + 1);
       expect(bench.agentRuns()[runs]?.arguments).toEqual(["--resume", started.identity, "--", `/rdd-plan ${STORY} now plan`]);
       await client.waitFor((c) => stateOf(c, started.id) === "running", "running again");
-      expect(conversations(client)).toEqual([{ id: started.id, label: "Terminal 2", started: "rdd-plan", state: "running" }]);
+      expect(conversations(client)).toEqual([{ id: started.id, agent: "claude-code", label: "Terminal 2", started: "rdd-plan", state: "running" }]);
       // The page is told it carries on a conversation, so that it claims no model or effort of its own for it.
       const listed = client.of("terminals").at(-1)?.["items"] as Array<Record<string, unknown>>;
       expect(listed.find((item) => item["id"] === result["session"])).toMatchObject({ started: "rdd-plan", target: STORY, resumed: true });
@@ -290,19 +290,19 @@ describe("the book's bound (PD-7)", () => {
     terminals[0]?.end();
     terminals[1]?.end();
     terminals[2]?.end();
-    const first = book.items("agent")[0]?.id as string;
+    const first = book.items(["agent"])[0]?.id as string;
     expect(book.reserve(first, "agent").ok).toBe(true);
     book.add("agent", "identity-new", "rdd-plan", fake("Terminal 65").session);
-    const labels = book.items("agent").map((item) => item.label);
+    const labels = book.items(["agent"]).map((item) => item.label);
     expect(labels).toHaveLength(BOOK_LIMIT);
     expect(labels).toContain("Terminal 1");
     expect(labels).not.toContain("Terminal 2");
     expect(labels).toContain("Terminal 3");
-    expect(book.items("another-agent")).toEqual([]);
+    expect(book.items(["another-agent"])).toEqual([]);
     expect(book.reserve(first, "another-agent")).toEqual({ ok: false, reason: "conversation-unknown" });
     expect(book.reserve(first, "agent")).toEqual({ ok: false, reason: "conversation-reserved" });
     book.unreserve(first);
-    expect(book.items("agent")[0]?.state).toBe("ended-normally");
+    expect(book.items(["agent"])[0]?.state).toBe("ended-normally");
     expect(readFileSync(new URL("../src/server/conversations.ts", import.meta.url), "utf8")).not.toMatch(/node:fs/);
   });
 });

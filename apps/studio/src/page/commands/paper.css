@@ -30,7 +30,7 @@
 .paper-row-go { flex: none; font-size: 12px; font-weight: 700; color: var(--paper-accent); }
 .paper-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px 22px; font-size: 12px; }
 .paper-choices label { display: flex; flex-direction: column; gap: 2px; }
-.paper-form select, .paper-form button { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; padding: 6px 8px; border-radius: 2px; border: 1px solid var(--paper-line); background: var(--paper-control); color: var(--paper-text); }
+.paper-form select, .paper-form button, .paper-choices input[type="text"] { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; padding: 6px 8px; border-radius: 2px; border: 1px solid var(--paper-line); background: var(--paper-control); color: var(--paper-text); }
 .paper-note { margin: 4px 0 2px; font-size: 12px; color: var(--paper-muted); }
 .paper-warning { color: var(--paper-warning); }
 .paper-preview { margin: 0; max-height: 84px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; border: 1px solid var(--paper-line); border-radius: 2px; padding: 6px 8px; font: 13px/1.4 ui-monospace, Menlo, monospace; }

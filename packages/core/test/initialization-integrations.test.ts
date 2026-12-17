@@ -45,22 +45,13 @@ async function thrown(promise: Promise<unknown>): Promise<unknown> {
 }
 
 describe("source resolution order (plan §1.3, FR-011, FR-016)", () => {
-  it("calls no source and reads no methodology for an already-initialized project", async () => {
+  it("reads no methodology for an already-initialized project when no integration is selected", async () => {
     const root = tempDir();
     await initializeProject({ root, toolkitVersion: TOOLKIT });
     const before = snapshot(root);
-    let calls = 0;
-    const source: IntegrationSource = {
-      id: "test-agent",
-      contribute: () => {
-        calls++;
-        return { directories: [], files: [] };
-      },
-    };
     const missing = { resourceRoot: path.join(root, "no-such-resources"), manifestPath: path.join(root, "no-such-manifest.json") };
-    const result = await initializeProject({ root, toolkitVersion: TOOLKIT, integrationSources: [source], methodology: missing });
+    const result = await initializeProject({ root, toolkitVersion: TOOLKIT, integrationSources: [], methodology: missing });
     expect(result.status).toBe("already-initialized");
-    expect(calls).toBe(0);
     expect(snapshot(root)).toEqual(before);
   });
 

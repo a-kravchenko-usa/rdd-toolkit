@@ -2,14 +2,14 @@ import crypto from "node:crypto";
 import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
 import { AGENT_ADAPTERS, describeSessionInvocation, detectAgent, findAgentAdapter } from "@rdd-toolkit/agents";
-import type { AgentAdapter } from "@rdd-toolkit/agents";
+import type { AgentAdapter, CommandLocation } from "@rdd-toolkit/agents";
 import { readProjectManifest } from "@rdd-toolkit/core";
 import { COMMAND_IDS, isBlank, needsText, textProblem } from "../shared/command-contract.js";
 import type { CommandId } from "../shared/command-contract.js";
 import { ONGOING_SEGMENTS, STORIES_LEVEL, targetSegments } from "../shared/targets.js";
 import { ConversationBook } from "./conversations.js";
 import type { Conversation } from "./conversations.js";
-import type { CommandItem, CommandsMessage, DispatchMessage, DispatchResult, PreviewMessage, PreviewResult, RefusalClass, Target, UnavailableCommands } from "./commands-protocol.js";
+import type { AgentItem, CommandItem, CommandsMessage, DispatchMessage, DispatchResult, PreviewMessage, PreviewResult, RefusalClass, Target, UnavailableCommands } from "./commands-protocol.js";
 import { DEFAULT_INTERVALS } from "./observation/types.js";
 import type { Scheduler } from "./observation/types.js";
 import { readVersionStatus } from "./records.js";
@@ -50,8 +50,10 @@ export type Respond = (result: DispatchResult, session?: string) => void;
 
 interface Read {
   readonly message: CommandsMessage;
-  /** The recorded integration's adapter, when there is one. */
-  readonly adapter: AgentAdapter | undefined;
+  /** The adapters of the recorded integrations that have one, by id. Empty when no command can be offered at all. */
+  readonly adapters: ReadonlyMap<string, AgentAdapter>;
+  /** Per integration, the recorded project-relative path of each command's Skill file, whether or not the file is there now (Story v3/002). */
+  readonly skills: ReadonlyMap<string, ReadonlyMap<CommandId, string>>;
 }
 
 const defaultScheduler: Scheduler = {
@@ -81,7 +83,9 @@ export class CommandService {
   readonly #book = new ConversationBook(() => this.#republish());
   /** The last reading, and what was last told of it. */
   #reading: Read | undefined;
-  #last: { message: CommandsMessage; text: string; adapter: AgentAdapter | undefined } | undefined;
+  #last: { message: CommandsMessage; text: string; adapters: ReadonlyMap<string, AgentAdapter>; skills: Read["skills"] } | undefined;
+  /** The integration a command was last sent to: this instance's own fact, in memory only (Story v3/002, FR-014). */
+  #lastAgent: string | null = null;
   #first: Promise<void> | undefined;
   #refreshing = false;
   #again = false;
@@ -125,19 +129,31 @@ export class CommandService {
     if (this.#first !== undefined) void this.#refresh();
   }
 
-  /** FR-003: the command text the recorded adapter composes for `text`, or its reason to refuse it. Nothing else composes it. */
+  /** FR-003: the command text that the named agent's adapter composes for `text`, or its reason to refuse it. Nothing else composes it. */
   async preview(message: PreviewMessage): Promise<PreviewResult> {
     const { request, revision, command, text } = message;
     await this.#first;
-    const adapter = this.#last?.adapter;
     const answer = { type: "preview-result", request, revision } as const;
+    const adapter = this.#last?.adapters.get(message.agent);
     if (adapter === undefined) {
       const current = this.#last?.message;
-      return { ...answer, outcome: "refused", reason: current?.status === "unavailable" ? current.reason : "manifest-unreadable" };
+      return { ...answer, outcome: "refused", reason: current?.status === "unavailable" ? current.reason : current?.status === "available" ? "command-unavailable" : "manifest-unreadable" };
     }
-    const prompt = adapter.invocation.commandPrompt(command, text);
+    const location = this.#location(this.#last?.skills, message.agent, command);
+    const limitation = location === undefined ? undefined : adapter.invocation.commandLimitation?.(command, location);
+    if (limitation !== undefined) return { ...answer, outcome: "refused", reason: limitation };
+    const prompt = adapter.invocation.commandPrompt?.(command, text, location);
+    if (prompt === undefined) return { ...answer, outcome: "refused", reason: adapter.invocation.commandPrompt === undefined ? (adapter.invocation.refusePrompt(text) ?? "prompt-refused") : "command-unavailable" };
     const reason = adapter.invocation.refusePrompt(prompt);
-    return reason === undefined ? { ...answer, outcome: "composed", prompt } : { ...answer, outcome: "refused", reason };
+    if (reason !== undefined) return { ...answer, outcome: "refused", reason };
+    const notice = adapter.invocation.commandNotice?.(command, text);
+    return { ...answer, outcome: "composed", prompt, ...(notice === undefined ? {} : { notice }) };
+  }
+
+  /** Where `command`'s Skill is recorded for the integration `agent`, for an adapter whose command text names it. */
+  #location(skills: Read["skills"] | undefined, agent: string, command: CommandId): CommandLocation | undefined {
+    const skillPath = skills?.get(agent)?.get(command);
+    return skillPath === undefined ? undefined : { root: this.#root, skillPath };
   }
 
   /**
@@ -171,9 +187,8 @@ export class CommandService {
     if (!(await this.#observed(target))) return "target-gone";
     if (destination.kind === "new") return this.#checked(message, respond, undefined);
     // Reserved in one synchronous step, held through the remaining checks and the start, and released when nothing was started.
-    const agent = (await this.#refresh()).adapter?.id;
-    if (agent === undefined) return "command-unavailable";
-    const reservation = this.#book.reserve(destination.conversation, agent);
+    if (!(await this.#refresh()).adapters.has(message.agent)) return "command-unavailable";
+    const reservation = this.#book.reserve(destination.conversation, message.agent);
     if (!reservation.ok) return reservation.reason;
     let started = false;
     try {
@@ -195,16 +210,22 @@ export class CommandService {
       if (status !== IN_DEVELOPMENT) return status === undefined ? "version-unreadable" : "version-not-in-development";
     }
     const read = await this.#refresh();
-    const adapter = read.adapter;
-    if (adapter === undefined || read.message.status !== "available" || read.message.commands.find((item) => item.id === command)?.available !== true) return "command-unavailable";
+    // The agent the user named, and no other: one that is no longer offered is a refusal, never a substitution (Story v3/002, FR-014).
+    const adapter = read.adapters.get(message.agent);
+    const offered = read.message.status === "available" ? read.message.agents.find((item) => item.id === message.agent) : undefined;
+    if (adapter === undefined || offered === undefined) return "command-unavailable";
+    const item = offered.commands.find((candidate) => candidate.id === command);
+    if (item?.available !== true) return item?.reason === "not-supported" ? "prompt-refused" : "command-unavailable";
     if (textProblem(text) !== undefined) return "text";
     if (needsText(target.kind) && isBlank(text)) return "blank";
     // A continued conversation is given no model and no effort: it keeps the agent's own.
     const { model, effort } = destination.kind === "new" ? destination : { model: null, effort: null };
+    const modelId = destination.kind === "new" ? destination.modelId : undefined;
     const declared = adapter.invocation.sessionChoices;
     if ((model !== null && declared?.models.some((choice) => choice.id === model) !== true) || (effort !== null && declared?.efforts.some((choice) => choice.id === effort) !== true)) return "choice";
-    const prompt = adapter.invocation.commandPrompt(command, text);
-    if (adapter.invocation.refusePrompt(prompt) !== undefined) return "prompt-refused";
+    if (modelId !== undefined && (model !== null || adapter.invocation.modelInput?.arguments(modelId) === undefined)) return "choice";
+    const prompt = adapter.invocation.commandPrompt?.(command, text, this.#location(read.skills, message.agent, command));
+    if (prompt === undefined || adapter.invocation.refusePrompt(prompt) !== undefined) return "prompt-refused";
     const detection = await detectAgent(adapter, {
       signal: this.#disposal.signal,
       ...(this.#hooks.searchPath === undefined ? {} : { searchPath: this.#hooks.searchPath }),
@@ -215,9 +236,9 @@ export class CommandService {
     if (continued !== undefined && (continued.agent !== adapter.id || adapter.invocation.sessionIdentity === undefined)) return "conversation-unknown";
     const identity =
       adapter.invocation.sessionIdentity === undefined ? undefined : continued === undefined ? { mode: "start" as const, id: crypto.randomUUID() } : { mode: "resume" as const, id: continued.identity };
-    const invocation = describeSessionInvocation(adapter, { prompt, ...(identity === undefined ? {} : { identity }), ...(model === null ? {} : { model }), ...(effort === null ? {} : { effort }) });
+    const invocation = describeSessionInvocation(adapter, { prompt, ...(identity === undefined ? {} : { identity }), ...(model === null ? {} : { model }), ...(modelId === undefined ? {} : { modelId }), ...(effort === null ? {} : { effort }) });
     if (invocation === undefined) return "choice";
-    const outcome = await this.#registry.create(message.cols, message.rows, { executable: detection.executable, arguments: invocation.arguments, started: command, details: { ...(target.path === null ? {} : { target: target.path }), ...(effort === null ? {} : { effort }), ...(continued === undefined ? {} : { resumed: true }) } }, (session) => {
+    const outcome = await this.#registry.create(message.cols, message.rows, { executable: detection.executable, arguments: invocation.arguments, started: command, details: { agent: adapter.id, ...(target.path === null ? {} : { target: target.path }), ...(effort === null ? {} : { effort }), ...(continued === undefined ? {} : { resumed: true }) } }, (session) => {
       respond(
         {
           type: "dispatch-result",
@@ -225,8 +246,10 @@ export class CommandService {
           outcome: "started",
           session: session.id,
           label: session.label,
+          agent: adapter.id,
           command,
           ...(model === null ? {} : { model }),
+          ...(modelId === undefined ? {} : { modelId }),
           ...(effort === null ? {} : { effort }),
           continued: continued !== undefined,
         },
@@ -235,6 +258,10 @@ export class CommandService {
       // Recorded in the step that adds the terminal, so that no page can see it without its conversation.
       if (continued !== undefined) this.#book.continued(continued.id, command, session);
       else if (identity !== undefined) this.#book.add(adapter.id, identity.id, command, session);
+      if (this.#lastAgent !== adapter.id) {
+        this.#lastAgent = adapter.id;
+        this.#republish();
+      }
     });
     switch (outcome.outcome) {
       case "created":
@@ -268,11 +295,10 @@ export class CommandService {
 
   // Availability (FR-002) -----------------------------------------------------------------------------------------------------------------
 
-  /** Whether the integration's installed resources list the command's Skill and it is a regular file inside the project now. It is never opened. */
-  async #installed(resources: readonly { path: string; kind: string }[], command: CommandId): Promise<boolean> {
-    const resource = resources.find((entry) => entry.kind === "skill" && entry.path.endsWith(`/${command}/SKILL.md`));
-    if (resource === undefined) return false;
-    const file = path.join(this.#root, ...resource.path.split("/"));
+  /** Whether the recorded Skill file `recorded` is a regular file inside the project now. It is never opened. */
+  async #installed(recorded: string | undefined): Promise<boolean> {
+    if (recorded === undefined) return false;
+    const file = path.join(this.#root, ...recorded.split("/"));
     try {
       return (await lstat(file)).isFile() && (await realpath(file)).startsWith(this.#root + path.sep);
     } catch {
@@ -281,7 +307,7 @@ export class CommandService {
   }
 
   async #read(): Promise<Read> {
-    const unavailable = (reason: UnavailableCommands): Read => ({ message: { type: "commands", status: "unavailable", reason }, adapter: undefined });
+    const unavailable = (reason: UnavailableCommands): Read => ({ message: { type: "commands", status: "unavailable", reason }, adapters: new Map(), skills: new Map() });
     let reading;
     try {
       reading = await readProjectManifest(this.#root);
@@ -291,33 +317,62 @@ export class CommandService {
     if (reading.status === "absent") return unavailable("not-initialized");
     const { integrations } = reading.manifest;
     if (integrations.length === 0) return unavailable("no-integration");
-    const record = integrations.find((integration) => findAgentAdapter(integration.id, this.#adapters) !== undefined);
-    const adapter = record === undefined ? undefined : findAgentAdapter(record.id, this.#adapters);
-    if (record === undefined || adapter === undefined) return unavailable("integration-unregistered");
+    // Every recorded integration that has an adapter is offered, each with its own Skills and its own declarations (Story v3/002, FR-013).
+    const adapters = new Map<string, AgentAdapter>();
+    const agents: AgentItem[] = [];
+    const skills = new Map<string, ReadonlyMap<CommandId, string>>();
+    for (const record of integrations) {
+      const adapter = findAgentAdapter(record.id, this.#adapters);
+      if (adapter === undefined) continue;
+      adapters.set(adapter.id, adapter);
+      const recorded = new Map<CommandId, string>();
+      for (const id of COMMAND_IDS) {
+        const resource = record.resources.find((entry) => entry.kind === "skill" && entry.path.endsWith(`/${id}/SKILL.md`));
+        if (resource !== undefined) recorded.set(id, resource.path);
+      }
+      skills.set(adapter.id, recorded);
+      agents.push(await this.#offered(adapter, recorded));
+    }
+    if (agents.length === 0) return unavailable("integration-unregistered");
+    return { adapters, skills, message: { type: "commands", status: "available", agents, lastAgent: null, conversations: [] } };
+  }
+
+  /** What the page is told about one agent: each command from the integration's own installed Skills, and what the adapter declares. */
+  async #offered(adapter: AgentAdapter, recorded: ReadonlyMap<CommandId, string>): Promise<AgentItem> {
+    const { commandPrompt, commandLimitation, sendNotice, sessionChoices, sessionIdentity, modelInput, effortChange, continuationHint } = adapter.invocation;
     const commands: CommandItem[] = [];
-    for (const id of COMMAND_IDS) commands.push((await this.#installed(record.resources, id)) ? { id, available: true } : { id, available: false, reason: "not-installed" });
+    for (const id of COMMAND_IDS) {
+      const skillPath = recorded.get(id);
+      if (skillPath === undefined || !(await this.#installed(skillPath))) {
+        commands.push({ id, available: false, reason: "not-installed" });
+      } else if (commandPrompt === undefined) {
+        commands.push({ id, available: false, reason: "not-supported" });
+      } else {
+        const explanation = commandLimitation?.(id, { root: this.#root, skillPath });
+        commands.push(explanation === undefined ? { id, available: true } : { id, available: false, reason: "limited", explanation });
+      }
+    }
     const shown = (choices: readonly { id: string; label: string }[] = []): { id: string; label: string }[] => choices.map(({ id, label }) => ({ id, label }));
     return {
-      adapter,
-      message: {
-        type: "commands",
-        status: "available",
-        agent: { id: adapter.id, displayName: adapter.displayName },
-        commands,
-        choices: { models: shown(adapter.invocation.sessionChoices?.models), efforts: shown(adapter.invocation.sessionChoices?.efforts) },
-        ...(adapter.invocation.effortChange === undefined ? {} : { effortChange: { prompt: adapter.invocation.effortChange.prompt, hint: adapter.invocation.effortChange.hint } }),
-        conversations: [],
-      },
+      id: adapter.id,
+      displayName: adapter.displayName,
+      commands,
+      choices: { models: shown(sessionChoices?.models), efforts: shown(sessionChoices?.efforts) },
+      ...(modelInput === undefined ? {} : { modelInput: true as const }),
+      ...(effortChange === undefined ? {} : { effortChange: { prompt: effortChange.prompt, hint: effortChange.hint } }),
+      ...(continuationHint === undefined || sessionIdentity !== undefined ? {} : { continuationHint }),
+      ...(sendNotice === undefined ? {} : { notice: sendNotice }),
     };
   }
 
   /** Sends the message, with the book's conversations, when it differs from the last one. */
   #publish(read: Read): void {
     this.#reading = read;
-    const message = read.message.status === "available" ? { ...read.message, conversations: this.#book.items(read.message.agent.id) } : read.message;
+    const offered = [...read.adapters.keys()];
+    const message = read.message.status === "available" ? { ...read.message, lastAgent: this.#lastAgent !== null && offered.includes(this.#lastAgent) ? this.#lastAgent : null, conversations: this.#book.items(offered) } : read.message;
     const text = JSON.stringify(message);
     const changed = text !== this.#last?.text;
-    this.#last = { message, text, adapter: read.adapter };
+    this.#last = { message, text, adapters: read.adapters, skills: read.skills };
     if (changed && !this.#disposal.signal.aborted) for (const listener of [...this.#listeners]) listener(message);
   }
 

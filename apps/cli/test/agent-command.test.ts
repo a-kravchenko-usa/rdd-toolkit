@@ -88,7 +88,7 @@ describe("what the command passes to the session", () => {
     expect(result.seen).toHaveLength(1);
     expect(result.seen[0]).toMatchObject({ root: result.cwd, id: "claude-code" });
     expect("prompt" in (result.seen[0] ?? {})).toBe(false);
-    expect(result.seen[0]?.adapters?.map((a) => a.id)).toEqual(["claude-code"]);
+    expect(result.seen[0]?.adapters?.map((a) => a.id)).toEqual(["claude-code", "codex"]);
   });
 
   it("passes the prompt unchanged, in the separate and in the = form, including a dash-leading prompt (C-6)", async () => {
@@ -158,7 +158,7 @@ describe("help (FR-025, AC-021)", () => {
     expect(help).toContain("the Toolkit manages no credentials and passes no permission flags");
     expect(help).toContain("its own login");
     expect(help).toContain("A prompt that begins with '-' is written --prompt=<text>.");
-    expect(help).toContain("single lowercase word is refused to protect against potential Claude Code subcommand dispatch");
+    expect(help).toContain("An agent's integration can refuse a prompt, for example one that the agent could read as one of its own subcommands.");
     expect(help).toContain("  --prompt <text>");
     expect(help).toContain("never ends it by force");
     expect(help).toContain("SIGINT sent to the Toolkit alone while it has a terminal");

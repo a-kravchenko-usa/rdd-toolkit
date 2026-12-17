@@ -102,7 +102,7 @@ describe("side-effect freedom", () => {
       [clean, ["init", "--agent", "claude-code", "--agent", "claude-code"]],
       [userClaude, ["init", "--agent", "claude-code", "--dry-run"]],
       [userClaude, ["init", "--agent", "claude-code"]],
-      [initialized, ["init", "--agent", "claude-code"]],
+      // Adding an integration to an initialized project writes (Story v3/002); its preview does not.
       [initialized, ["init", "--agent", "claude-code", "--dry-run"]],
       [clean, ["init", "--dry-run", "--dry-run"]],
       [conflicting, ["init", "--dry-run"]],

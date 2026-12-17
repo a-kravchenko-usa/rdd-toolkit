@@ -21,6 +21,8 @@ export interface SessionItem {
   target?: string;
   effort?: string;
   resumed?: boolean;
+  /** The integration whose agent was started. */
+  agent?: string;
 }
 
 export type ServerMessage =
@@ -48,7 +50,7 @@ function item(value: unknown): SessionItem | undefined {
     else if (typeof exit["signal"] === "string") parsed = { signal: exit["signal"] };
   }
   const started = value["started"];
-  const { target, effort, resumed } = value;
+  const { target, effort, resumed, agent } = value;
   return {
     id: value["id"],
     label: value["label"],
@@ -58,6 +60,7 @@ function item(value: unknown): SessionItem | undefined {
     ...(typeof target === "string" ? { target } : {}),
     ...(typeof effort === "string" ? { effort } : {}),
     ...(resumed === true ? { resumed } : {}),
+    ...(typeof agent === "string" ? { agent } : {}),
   };
 }
 

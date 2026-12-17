@@ -75,12 +75,12 @@ describe("the command with mock executables (AC-003)", () => {
     const bin = tempDir();
     mock(bin, "claude", `echo '9.9.9 (Claude Code)'`);
     const command = createAgentsCommand({ detect: (options) => detectAgents({ ...options, searchPath: bin }) });
-    expect(await runAgents(["agents"], command)).toEqual({ code: 0, stdout: "claude-code  Claude Code  available    9.9.9 (Claude Code)\n", stderr: "" });
+    expect(await runAgents(["agents"], command)).toEqual({ code: 0, stdout: "claude-code  Claude Code   available    9.9.9 (Claude Code)\ncodex        OpenAI Codex  not found\n", stderr: "" });
   });
 
   it("exits 0 and says not found when nothing is available", async () => {
     const command = createAgentsCommand({ detect: (options) => detectAgents({ ...options, searchPath: tempDir() }) });
-    expect(await runAgents(["agents"], command)).toEqual({ code: 0, stdout: "claude-code  Claude Code  not found\n", stderr: "" });
+    expect(await runAgents(["agents"], command)).toEqual({ code: 0, stdout: "claude-code  Claude Code   not found\ncodex        OpenAI Codex  not found\n", stderr: "" });
   });
 
   it("shows every detection state, the test-only adapter included, sorted by id", async () => {
@@ -94,10 +94,11 @@ describe("the command with mock executables (AC-003)", () => {
     expect(result.code).toBe(0);
     expect(result.stdout).toBe(
       [
-        "absent-agent  Absent       not found",
-        "broken-agent  Broken       not usable   the version query failed",
-        "claude-code   Claude Code  available    1.0",
-        "slow-agent    Slow         not usable   the version query did not answer in time",
+        "absent-agent  Absent        not found",
+        "broken-agent  Broken        not usable   the version query failed",
+        "claude-code   Claude Code   available    1.0",
+        "codex         OpenAI Codex  not found",
+        "slow-agent    Slow          not usable   the version query did not answer in time",
       ]
         .map((l) => `${l}\n`)
         .join(""),

@@ -9,9 +9,15 @@ export const STORY = "knowledge/ongoing/v2/stories/003-export-reports";
 export const COMMANDS: Extract<Commands, { status: "available" }> = {
   type: "commands",
   status: "available",
-  agent: { id: "claude-code", displayName: "Claude Code" },
-  commands: ["rdd-specify", "rdd-plan", "rdd-sandbox", "rdd-tasks", "rdd-implement", "rdd-reconcile", "rdd-fix", "rdd-register-version", "rdd-release-version"].map((id) => ({ id: id as "rdd-plan", available: true })),
-  choices: { models: [{ id: "opus", label: "Opus" }, { id: "sonnet", label: "Sonnet" }], efforts: [{ id: "low", label: "low" }, { id: "high", label: "high" }] },
+  agents: [
+    {
+      id: "claude-code",
+      displayName: "Claude Code",
+      commands: ["rdd-specify", "rdd-plan", "rdd-sandbox", "rdd-tasks", "rdd-implement", "rdd-reconcile", "rdd-fix", "rdd-register-version", "rdd-release-version"].map((id) => ({ id: id as "rdd-plan", available: true })),
+      choices: { models: [{ id: "opus", label: "Opus" }, { id: "sonnet", label: "Sonnet" }], efforts: [{ id: "low", label: "low" }, { id: "high", label: "high" }] },
+    },
+  ],
+  lastAgent: null,
   conversations: [],
 };
 

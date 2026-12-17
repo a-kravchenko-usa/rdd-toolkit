@@ -21,6 +21,7 @@ export interface SessionSummary {
   readonly target?: string;
   readonly effort?: string;
   readonly resumed?: boolean;
+  readonly agent?: string;
 }
 
 export type Availability = { readonly available: true } | { readonly available: false; readonly reason: UnavailableReason };

@@ -1,10 +1,14 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PageClient } from "./document-wire.js";
 import { binPath, cleanEnv, exec } from "./process-helpers.js";
 import { cleanup, initializedProject, launchAddressOf, scratch, startStudio, treeSnapshot } from "./studio-helpers.js";
 import { claimWire, launchWire } from "./terminal-wire.js";
+
+/** Story v3/002: stand-ins for the supported agents' executables. They precede Node's own directory, which can hold a real agent. */
+const TRIPWIRE_DIRECTORY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../tests/support/agent-tripwire/bin");
 
 // Story v2/005, slice 12 (FR-044, AC-056; plan §9): project integrity across one run, the same with and without a `.git` directory. The shipped command runs against two copies of an
 // initialized project (one has a `.git` directory), with a tripwire `git` first on PATH. A document is opened, edited and saved and the theme is chosen; Studio is then ended
@@ -49,7 +53,7 @@ async function run(withGit: boolean): Promise<Outcome> {
   writeFileSync(script, `#!/bin/sh\necho git >> '${tripwire}'\nexit 97\n`);
   chmodSync(script, 0o755);
   const home = scratch("rdd-integrity-home-");
-  const env = cleanEnv({ HOME: home, PATH: [bin, path.dirname(process.execPath), "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(":") });
+  const env = cleanEnv({ HOME: home, PATH: [bin, TRIPWIRE_DIRECTORY, path.dirname(process.execPath), "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(":") });
   const validate = async () => {
     const result = await exec(binPath, ["--cwd", root, "validate"], { env });
     return { code: result.code, stdout: result.stdout };

@@ -601,13 +601,13 @@ describe("the integration extension point (FR-018, AC-015)", () => {
     expect(parseProjectManifest(readFileSync(path.join(root, PROJECT_MANIFEST_PATH), "utf8")).integrations[0]?.resources).toHaveLength(1);
   });
 
-  it("is ignored by an already-initialized project, which is not changed", async () => {
+  it("is added to an already-initialized project that does not record it (Story v3/002, FR-005)", async () => {
     const root = tempDir();
     await initializeProject({ root, toolkitVersion: TOOLKIT });
-    const before = snapshot(root);
     const result = await initializeProject({ root, toolkitVersion: TOOLKIT, integrations: [integration()] });
-    expect(result.status).toBe("already-initialized");
-    expect(snapshot(root)).toEqual(before);
+    expect(result.status).toBe("completed");
+    const manifest = parseProjectManifest(readFileSync(path.join(root, PROJECT_MANIFEST_PATH), "utf8"));
+    expect(manifest.integrations.map((i) => [i.id, i.resources.map((r) => r.path)])).toEqual([[integration().id, integration().files.map((f) => f.path)]]);
   });
 
   it("rejects a malformed integration as a programming error, before anything is read or written", async () => {

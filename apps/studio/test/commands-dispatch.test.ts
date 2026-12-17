@@ -55,12 +55,12 @@ describe("the preview (PD-4)", () => {
     await withInstance(async ({ client, instance, cookie, capability }) => {
       const other = await authenticated(instance, cookie, capability);
       const request = requestId();
-      client.send({ type: "preview", request, revision: 3, command: "rdd-specify", text: "Export to CSV\n$(x)" });
+      client.send({ type: "preview", request, revision: 3, agent: "claude-code", command: "rdd-specify", text: "Export to CSV\n$(x)" });
       await client.waitFor((c) => c.of("preview-result").length > 0, "the preview");
       expect(client.of("preview-result")).toEqual([{ type: "preview-result", request, revision: 3, outcome: "composed", prompt: "/rdd-specify Export to CSV\n$(x)" }]);
-      client.send({ type: "preview", request: requestId(), revision: 4, command: "rdd-plan", text: "" });
+      client.send({ type: "preview", request: requestId(), revision: 4, agent: "claude-code", command: "rdd-plan", text: "" });
       await client.waitFor((c) => c.of("preview-result").length > 1, "the second preview");
-      expect(client.of("preview-result")[1]?.["prompt"]).toBe(findAgentAdapter("claude-code")?.invocation.commandPrompt("rdd-plan", ""));
+      expect(client.of("preview-result")[1]?.["prompt"]).toBe(findAgentAdapter("claude-code")?.invocation.commandPrompt?.("rdd-plan", ""));
       expect(other.of("preview-result")).toEqual([]);
       expect(bench.agentRuns()).toEqual([]);
     });
@@ -92,7 +92,7 @@ describe("a new session (FR-016, AC-016, VC-10, VC-14)", () => {
       const order = client.texts.map((m) => (m["type"] === "terminals" && (m["items"] as unknown[]).length === 1 ? "listed" : m["type"]));
       expect(order.indexOf("dispatch-result")).toBeLessThan(order.indexOf("listed"));
       await other.waitFor((c) => c.of("terminals").some((m) => (m["items"] as unknown[]).length === 1), "the other page's list");
-      expect(other.of("terminals").at(-1)?.["items"]).toEqual([{ id: session, label: "Terminal 1", state: "running", started: "rdd-plan", target: STORY, effort: "high" }]);
+      expect(other.of("terminals").at(-1)?.["items"]).toEqual([{ id: session, label: "Terminal 1", state: "running", started: "rdd-plan", agent: "claude-code", target: STORY, effort: "high" }]);
       expect(other.of("dispatch-result")).toEqual([]);
 
       // The dispatching page is the session's active one: what it types reaches the agent.
@@ -235,7 +235,7 @@ describe("a refusal starts nothing (FR-018, AC-018, VC-04)", () => {
     await withInstance(
       async (running) => {
         await refused(running, planStory(), "prompt-refused");
-        running.client.send({ type: "preview", request: requestId(), revision: 1, command: "rdd-plan", text: "x" });
+        running.client.send({ type: "preview", request: requestId(), revision: 1, agent: "claude-code", command: "rdd-plan", text: "x" });
         await running.client.waitFor((c) => c.of("preview-result").length > 0, "the preview");
         expect(running.client.of("preview-result")[0]).toMatchObject({ outcome: "refused", reason: "refused by this adapter" });
       },
@@ -289,8 +289,8 @@ describe("a refusal starts nothing (FR-018, AC-018, VC-04)", () => {
         { ...good, text: "a".repeat(TEXT_BYTES + 1) },
         { ...good, text: "\n".repeat(TEXT_BYTES) },
         { ...good, cols: 0 },
-        { type: "preview", request: requestId(), revision: -1, command: "rdd-plan", text: "" },
-        { type: "preview", request: requestId(), revision: 1, command: "rm", text: "" },
+        { type: "preview", request: requestId(), revision: -1, agent: "claude-code", command: "rdd-plan", text: "" },
+        { type: "preview", request: requestId(), revision: 1, agent: "claude-code", command: "rm", text: "" },
       ];
       expect(JSON.stringify(bad[13]).length).toBeGreaterThan(DISPATCH_MESSAGE_BYTES);
       const runs = bench.agentRuns().length;
@@ -308,7 +308,7 @@ describe("a refusal starts nothing (FR-018, AC-018, VC-04)", () => {
   it("closes a connection that asks before it has proved the capability", async () => {
     await withInstance(async ({ instance, cookie, registry }) => {
       // The session cookie alone: the gate's session without the terminal capability.
-      for (const message of [planStory(), { type: "preview", request: requestId(), revision: 1, command: "rdd-plan", text: "" }]) {
+      for (const message of [planStory(), { type: "preview", request: requestId(), revision: 1, agent: "claude-code", command: "rdd-plan", text: "" }]) {
         const client = new TerminalClient(instance, cookie);
         await client.opened;
         client.send(message);
@@ -462,7 +462,7 @@ describe("recording a release (rdd-release-version)", () => {
       const message = release();
       client.send(message);
       expect(await answer(client, message.request)).toMatchObject({ outcome: "started", command: "rdd-release-version", continued: false });
-      expect((await lastRun(before)).arguments.at(-1)).toBe(findAgentAdapter("claude-code")?.invocation.commandPrompt("rdd-release-version", "v2"));
+      expect((await lastRun(before)).arguments.at(-1)).toBe(findAgentAdapter("claude-code")?.invocation.commandPrompt?.("rdd-release-version", "v2"));
       expect(snapshot(bench.root)).toEqual(files);
     });
   });

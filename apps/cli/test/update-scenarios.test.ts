@@ -401,7 +401,8 @@ describe("SC-004: concurrent confirmed updates, and init and adopt during an upd
       const outcome = await writesOf(args);
       expect(outcome.writes, args.join(" ")).toEqual([]);
       expect([0, 1], args.join(" ")).toContain(outcome.result.code);
-      expect(outcome.result.stdout + outcome.result.stderr, args.join(" ")).toMatch(/already initialized/i);
+      // Adding an integration while the project is still at the earlier methodology version is refused for that reason (Story v3/002, FR-006).
+      expect(outcome.result.stdout + outcome.result.stderr, args.join(" ")).toMatch(args.includes("--agent") ? /run "rdd update" first/ : /already initialized/i);
     }
     expect(stableSnapshot(project.root)).toEqual(snapshotDuring);
     expect(rddEntries(project.root)).toContain("update.lock");

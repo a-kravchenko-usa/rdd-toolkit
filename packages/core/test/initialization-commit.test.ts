@@ -19,6 +19,10 @@ const run = (root: string, fileSystem: ProjectFileSystem, signal?: AbortSignal):
   runInitialization({ root, toolkitVersion: TOOLKIT, integrationSources: SOURCES, ...(signal === undefined ? {} : { signal }) }, fileSystem);
 
 const initialize = (root: string): Promise<InitializationResult> => initializeProject({ root, toolkitVersion: TOOLKIT, integrationSources: SOURCES });
+/** What a rerun says of a fully installed project: with a selected integration it is a completion with nothing to do (Story v3/002, FR-005). */
+const expectInstalled = async (root: string): Promise<void> => {
+  expect(await initialize(root)).toMatchObject(SOURCES.length === 0 ? { status: "already-initialized" } : { status: "completed", created: [], recorded: [], notRepaired: [] });
+};
 
 /** Every file this run installs before the manifest, sorted by path (the order in which they are published). */
 async function installedFiles(): Promise<string[]> {
@@ -81,7 +85,7 @@ describe.each([
       expect(result.status === "initialized" && result.leftovers).toEqual([]);
       expect(() => parseProjectManifest(readFileSync(path.join(root, PROJECT_MANIFEST_PATH), "utf8"))).not.toThrow();
       expect(temporaries(root)).toEqual([]);
-      expect((await initialize(root)).status).toBe("already-initialized");
+      await expectInstalled(root);
     });
 
     it("a temporary file of the manifest that cannot be removed after the link: still initialized, one leftover, never deleted", async () => {
@@ -104,7 +108,7 @@ describe.each([
       expect(temporaries(root)).toEqual([result.leftovers[0]?.path.slice(".rdd/".length)]);
       expect(() => parseProjectManifest(readFileSync(path.join(root, PROJECT_MANIFEST_PATH), "utf8"))).not.toThrow();
       const leftover = temporaries(root);
-      expect((await initialize(root)).status).toBe("already-initialized");
+      await expectInstalled(root);
       expect(temporaries(root)).toEqual(leftover);
     });
 

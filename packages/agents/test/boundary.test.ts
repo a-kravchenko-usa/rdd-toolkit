@@ -37,8 +37,8 @@ describe("Agents boundary (guard, plan §1.8)", () => {
     expect(sources().length).toBeGreaterThan(0);
   });
 
-  it("ships exactly the claude-code adapter, and no source imports from test/", () => {
-    expect(AGENT_ADAPTERS.map((a) => a.id)).toEqual(["claude-code"]);
+  it("ships exactly the claude-code and codex adapters, and no source imports from test/", () => {
+    expect(AGENT_ADAPTERS.map((a) => a.id)).toEqual(["claude-code", "codex"]);
     for (const { file, code } of sources()) {
       for (const module of importedModules(code)) expect(module, `${file} imports ${module}`).not.toMatch(/(^|\/)test(\/|$)/);
     }
@@ -140,14 +140,18 @@ describe("Agents boundary (guard, plan §1.8)", () => {
     }
   });
 
-  it("names a flag only for the declared model, effort and conversation identity, and only in the Claude Code adapter (Story v2/010, FR-014, FR-016)", () => {
-    const DECLARED = ["--effort", "--model", "--resume", "--session-id"];
+  it("names a flag only for the declared model, effort and conversation identity, and only in the adapter that declares it (Story v2/010, FR-014, FR-016; Story v3/002, AC-026)", () => {
+    // One closed list per adapter module. Codex names one, `--no-daemon`, verified against a real Codex (Story v3/002, decision D15);
+    // its model option is built with the id as one value and its effort override with a declared level, and both are asserted in codex.test.ts.
+    const DECLARED: Readonly<Record<string, readonly string[]>> = {
+      [path.join("src", "claude-code.ts")]: ["--effort", "--model", "--resume", "--session-id"],
+      [path.join("src", "codex.ts")]: ["--no-daemon"],
+    };
     // Not an agent's arguments: the version query, and the Toolkit's own option named in a usage message.
     const OWN = ["--version", "--prompt"];
     for (const { file, code } of sources()) {
       const flags = [...code.matchAll(/["'`](--[a-z][a-z-]*)["'`]/g)].map((match) => match[1] ?? "").filter((flag) => !OWN.includes(flag));
-      if (file !== path.join("src", "claude-code.ts")) expect(flags, file).toEqual([]);
-      else expect([...new Set(flags)].sort(), file).toEqual(DECLARED);
+      expect([...new Set(flags)].sort(), file).toEqual(DECLARED[file] ?? []);
     }
   });
 

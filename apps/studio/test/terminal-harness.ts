@@ -13,6 +13,9 @@ import type { StartRequest, TerminalPorts } from "../src/server/terminal/session
 import { systemShellPorts } from "../src/server/terminal/shell.js";
 import type { ShellPorts } from "../src/server/terminal/shell.js";
 
+/** Story v3/002: stand-ins for the supported agents' executables. They precede Node's own directory, which can hold a real agent. */
+const TRIPWIRE_DIRECTORY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../tests/support/agent-tripwire/bin");
+
 // Story v2/004 (NFR-7, AC-033): the shared helper of the terminal tests. Every session started through it runs in a temporary home with
 // no shell start-up files, with a tripwire program on PATH that records any execution of a real agent's name, from fixture programs
 // written for the tests. The HARNESS GUARD fails (never skips) when the home is not the temporary one, a start-up file exists,
@@ -111,7 +114,7 @@ export async function createHarness(): Promise<Harness> {
   mkdirSync(project);
   mkdirSync(binDirectory);
   const tripwireFile = path.join(work, "tripwire.log");
-  for (const name of ["claude", "git"]) {
+  for (const name of ["claude", "codex", "git"]) {
     const file = path.join(binDirectory, name);
     writeFileSync(file, `#!/bin/sh\necho ${name} >> '${tripwireFile}'\nexit 97\n`);
     chmodSync(file, 0o755);
@@ -119,7 +122,7 @@ export async function createHarness(): Promise<Harness> {
   const environment: Record<string, string> = {
     HOME: home,
     ZDOTDIR: home,
-    PATH: [binDirectory, path.dirname(process.execPath), "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(":"),
+    PATH: [binDirectory, TRIPWIRE_DIRECTORY, path.dirname(process.execPath), "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(":"),
     LANG: "en_US.UTF-8",
     USER: os.userInfo().username,
     RDD_TERMINAL_SENTINEL: "sentinel-value-1",
@@ -138,7 +141,7 @@ export async function createHarness(): Promise<Harness> {
     if (!environment["HOME"]?.startsWith(realpathSync(os.tmpdir())) || environment["HOME"] !== home) throw new Error("harness guard: HOME is not the test's temporary directory");
     const present = readdirSync(home).filter((name) => STARTUP_FILES.includes(name));
     if (present.length > 0) throw new Error(`harness guard: a shell start-up file exists in the temporary home: ${present.join(", ")}`);
-    if (!environment["PATH"]?.startsWith(binDirectory) || !existsSync(path.join(binDirectory, "claude"))) throw new Error("harness guard: the tripwire is not first on PATH");
+    if (!environment["PATH"]?.startsWith(binDirectory) || !existsSync(path.join(binDirectory, "claude")) || !existsSync(path.join(binDirectory, "codex"))) throw new Error("harness guard: the tripwire is not first on PATH");
     if (existsSync(tripwireFile)) throw new Error(`harness guard: a tripwire program ran: ${readFileSync(tripwireFile, "utf8").trim()}`);
     if (!existsSync("/bin/ps")) throw new Error("harness guard: /bin/ps is missing");
   };

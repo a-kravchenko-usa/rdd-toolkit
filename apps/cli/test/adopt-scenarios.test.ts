@@ -283,7 +283,7 @@ describe("SC-005: refusals and invalid input change nothing [Guard]", () => {
     // Step 2
     for (const args of [["adopt", "--agent", "claude-code"], ["adopt", "--confirm", "--agent", "claude-code"]]) {
       const out = await rdd(["--cwd", initialized, ...args], { home });
-      expect(out).toMatchObject({ code: 1, stdout: "", stderr: "rdd: error: the project is already initialized; adding integrations to an initialized project is not supported. Nothing was changed.\n" });
+      expect(out).toMatchObject({ code: 1, stdout: "", stderr: 'rdd: error: the project is already initialized; to add an integration to it, run "rdd init --agent <ids>". Nothing was changed.\n' });
     }
 
     // Step 3
@@ -292,7 +292,7 @@ describe("SC-005: refusals and invalid input change nothing [Guard]", () => {
       [["adopt", "--confirm=x"], 'option "--confirm" does not take a value'],
       [["adopt", "--confirm", "--confirm"], 'option "--confirm" was specified more than once'],
       [["adopt", "--agent", ""], 'option "--agent" requires at least one integration id'],
-      [["adopt", "--agent", "Claude-Code"], 'unknown integration id "Claude-Code"; supported: claude-code'],
+      [["adopt", "--agent", "Claude-Code"], 'unknown integration id "Claude-Code"; supported: claude-code, codex'],
       [["adopt", "--bogus"], 'unknown option "--bogus"'],
     ] as const) {
       const out = await rdd(["--cwd", customized, ...args], { home });

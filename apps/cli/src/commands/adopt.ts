@@ -79,7 +79,7 @@ export function createAdoptCommand(dependencies: AdoptDependencies = {}): Comman
           if (selected.length > 0) {
             throw new RddFailure(
               "operational",
-              "the project is already initialized; adding integrations to an initialized project is not supported. Nothing was changed.",
+              'the project is already initialized; to add an integration to it, run "rdd init --agent <ids>". Nothing was changed.',
             );
           }
           context.stdout.write(renderAlreadyInitialized(result));

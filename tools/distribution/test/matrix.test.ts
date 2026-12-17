@@ -95,7 +95,7 @@ describe("exact oracles carried over from the earlier installation tests (I-2 to
   });
 
   it("I-10: the agents command and the agent refusal have their exact forms, and the help lists both commands", () => {
-    expect(result("agents-none").observations[0]).toMatchObject({ exit: 0, stdout: "claude-code  Claude Code  not found\n", stderr: "" });
+    expect(result("agents-none").observations[0]).toMatchObject({ exit: 0, stdout: "claude-code  Claude Code   not found\ncodex        OpenAI Codex  not found\n", stderr: "" });
     const help = result("help").observations[0]?.stdout ?? "";
     expect(help).toContain("  agent     Start an AI agent in this RDD project\n");
     expect(help).toContain("  agents    Show which supported AI agents are available\n");

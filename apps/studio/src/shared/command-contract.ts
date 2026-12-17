@@ -35,6 +35,10 @@ const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/;
 
 export const utf8Bytes = (text: string): number => new TextEncoder().encode(text).length;
 
+/** What a typed model id may look like in a `dispatch` message at all (Story v3/002); whether it is passed is the adapter's to say. The page checks it before sending, the server on receipt. */
+// eslint-disable-next-line no-control-regex
+export const TYPED_MODEL = /^[^\s\u0000-\u001f\u007f-\u009f]{1,256}$/u;
+
 export type TextProblem = "too-long" | "invalid" | "control";
 
 /** What makes a text one that is refused, never altered; `undefined` when it may be sent as it is. */

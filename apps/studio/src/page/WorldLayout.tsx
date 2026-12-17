@@ -8,7 +8,7 @@ import { ReviewWindow, type ReviewActions } from "./workingTree/ReviewWindow.js"
 import type { WorkingTreeController, WorkingTreeModel } from "./workingTree/controller.js";
 import { StoryBoard, boardLabel, guidanceFor } from "./commands/StoryBoard.js";
 import { initialFacts } from "./facts";
-import { unavailableWords, type ComposerRequest } from "./commands/composer.js";
+import { effortChangeFor, unavailableWords, type ComposerRequest } from "./commands/composer.js";
 import type { CommandsController, CommandsModel } from "./commands/controller.js";
 import { PAPER_TIMING, composerMiddle, vanishingPoint } from "./commands/paperTiming.js";
 import type { Facts } from "./facts";
@@ -245,9 +245,8 @@ export function WorldLayout(props: WorldLayoutProps) {
     }
   }, [sessionKey, stack]);
 
-  // how the agent's effort is changed, when its adapter says how
+  // how a terminal's effort is changed, when the adapter of the agent THAT terminal runs says how: never another agent's command
   const offered = commands?.model.commands;
-  const effortChange = offered?.status === "available" ? offered.effortChange : undefined;
 
   // the terminals of commands that the user has taken hold of since they appeared
   const taken = useRef(new Set<string>());
@@ -339,6 +338,7 @@ export function WorldLayout(props: WorldLayoutProps) {
             const arrived = commands?.model.arrived.has(session.id) === true;
             // one that a command started elsewhere, or whose answer never came, appears without taking the focus
             const quiet = session.started !== undefined && !arrived && baseline.current?.has(session.id) !== true && !taken.current.has(session.id);
+            const effortChange = effortChangeFor(offered, session.agent);
             return (
             <TerminalCloud
               key={session.id}

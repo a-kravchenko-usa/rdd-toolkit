@@ -1,0 +1,30 @@
+/* Review furniture of Sandbox S1. Not part of the package. */
+.s1-root { position: fixed; inset: 0; display: flex; flex-direction: column; background: #f6f4f2; color: #24222b; font: 0.8125rem/1.45 system-ui, -apple-system, sans-serif; }
+.s1-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 8px 76px; border-bottom: 1px solid #e0dbd6; }
+.s1-tabs button, .s1-controls button, .s1-readout button { font: inherit; padding: 6px 12px; border-radius: 999px; border: 1px solid #d5cec8; background: #fff; color: inherit; cursor: pointer; }
+.s1-tabs button[aria-current], .s1-controls button[aria-pressed="true"] { background: #3d405b; border-color: #3d405b; color: #fff; }
+.s1-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.s1-controls label { display: inline-flex; align-items: center; gap: 6px; }
+.s1-controls select { font: inherit; }
+.s1-bar { padding: 8px 12px; border-bottom: 1px solid #e0dbd6; }
+.s1-note { color: #5f5a66; margin: 0; max-width: 90ch; }
+.s1-divider { width: 1px; align-self: stretch; background: #d5cec8; }
+.s1-page { flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.s1-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; width: 100%; max-width: 980px; }
+.s1-card { background: #fff; border: 1px solid #e0dbd6; border-radius: 16px; padding: 12px; }
+.s1-card h3 { margin: 0 0 10px; font-size: 0.875rem; }
+.s1-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.s1-scroll .s1-host { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; background: #fff; }
+.s1-readout { position: absolute; left: 10px; top: 10px; z-index: 1000; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.92); color: #24222b; white-space: pre; font-size: 0.75rem; }
+.s1-readout b { display: inline-block; min-width: 13.5em; }
+
+/* The candidate way-back colours, laid over Studio's real sign without copying it. At M10 the sign reads these tokens itself and these rules go. */
+.s1-corrected [data-role="back-sign"] > rect:nth-of-type(1) { fill: var(--wb-drop); }
+.s1-corrected [data-role="back-sign"] > rect:nth-of-type(2) { fill: var(--wb-rim); }
+.s1-corrected [data-role="back-sign"] > rect:nth-of-type(3) { fill: var(--wb-face); }
+.s1-corrected [data-role="back-sign"]:hover > rect:nth-of-type(4) { opacity: var(--wb-hover) !important; }
+.s1-corrected [data-role="back-sign"] > rect:nth-of-type(5),
+.s1-corrected [data-role="back-sign"] > path { stroke: var(--wb-ink); }
+.s1-corrected [data-role="back-sign"] > text { fill: var(--wb-ink) !important; opacity: 1 !important; }
+.s1-signs [data-role="back-sign"][aria-disabled="false"] { pointer-events: auto; }
+[data-role="back-sign"]:focus-visible { outline: 2px solid #3d405b !important; outline-offset: 2px; }

@@ -1,0 +1,16 @@
+/* CANDIDATE for @rdd-toolkit/presentation (Story v3/005, Sandbox S1): the arrange pad and the cloud's arrange key. Every colour arrives as a custom property from the frame's existing tokens. */
+.rdd-arrange { position: absolute; box-sizing: border-box; width: 13rem; max-width: calc(100% - 8px); max-height: calc(100% - 8px); overflow: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; background: var(--ar-bg); border: 1px solid var(--ar-border); border-radius: 16px; box-shadow: var(--ar-shadow); color: var(--ar-text); font: 600 0.8125rem/1.2 var(--ar-font); }
+.rdd-arrange button { box-sizing: border-box; min-width: 32px; min-height: 32px; padding: 0; display: grid; place-items: center; border: 1px solid var(--ar-border); border-radius: 999px; background: var(--ar-control); color: var(--ar-text); font: 700 1rem/1 var(--ar-font); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: background 0.15s ease; }
+.rdd-arrange button:hover { background: var(--ar-hover); }
+.rdd-arrange button:focus-visible { outline: 2.5px solid var(--ar-accent); outline-offset: 2px; }
+.rdd-arrange-group { display: flex; flex-direction: column; gap: 6px; }
+.rdd-arrange-word { color: var(--ar-muted); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.rdd-arrange-cross { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-areas: ". u ." "l . r" ". d ."; gap: 4px; width: min(100%, 8rem); align-self: center; }
+.rdd-arrange-size { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; }
+.rdd-arrange-size button { min-width: 36px; }
+.rdd-arrange-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.rdd-arrange-foot [role="status"] { flex: 1; min-width: 0; min-height: 1.2em; color: var(--ar-muted); font-weight: 500; font-size: 0.75rem; }
+.rdd-arrange button.rdd-arrange-done { padding: 0 12px; font-size: 0.8125rem; }
+[data-porthole] .ct-keys .ct-key-arrange { color: var(--ct-ink); background: var(--ct-surface); --ct-edge: var(--ct-line); }
+[data-porthole] .ct-keys .ct-key-arrange[aria-expanded="true"] { color: var(--ct-surface); background: var(--ct-ink); }
+@media (prefers-reduced-motion: reduce) { .rdd-arrange button { transition: none; } }

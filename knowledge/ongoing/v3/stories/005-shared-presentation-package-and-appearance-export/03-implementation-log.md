@@ -1284,6 +1284,28 @@ The Product Owner accepted the Reconcile changes and the existing local commits,
 
 Recorded from the Product Owner's message of 2026-12-17; no word of the decision is changed.
 
+## Approval of the public-presentation release presentation-8 (2026-12-17)
+
+### Approval PA-010: public-presentation of presentation-8
+
+- **Type:** public-presentation
+- **Release:** presentation-8
+- **Decided by:** Toolkit Product Owner
+- **Date:** 2026-12-17
+- **Decision:** "I approve presentation-8 as a public-presentation release, carrying Documentation 1.3.0 and Presentation 1.0.0 from presentation-7 at the accepted delivery scope."
+- **Scope:** "This decision authorizes eligibility for presentation on the public website only. It is not npm publication, repository publication or product release authorization."
+
+### Approval PA-011: internal-release of presentation-8
+
+- **Type:** internal-release
+- **Release:** presentation-8
+- **Decided by:** Toolkit Product Owner
+- **Date:** 2026-12-17
+- **Decision:** "Produce presentation-8, verify the release, complete the delivery-chain record and finalize the Landing handover. Do not publish to npm, change repository visibility, modify Landing or push yet."
+- **Scope:** "The production of presentation-8 and its verification only, with no npm publication, no change of repository visibility, no change to Landing and no push."
+
+PA-010 is the Product Owner's verbatim approval. PA-011 is recorded from the same message's instruction to produce the release (the release procedure needs the internal approval entry beside the public decision, as for `presentation-5`); no word of either is changed. Pre-publication verification: [verification/pre-publication-presentation-8.md](./verification/pre-publication-presentation-8.md#pre-publication-verification); currency assessment: [04-reconcile.md](./04-reconcile.md#documentation-currency-check).
+
 ## Failed attempts
 
 Counted against the circuit breaker (rule R-5). A new session, agent or model does not reset a count.

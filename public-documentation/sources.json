@@ -5,7 +5,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "16f9e961c90d8585ebc145e738235b39644e5c705db565b04f88b69c0b1c74a6"
+          "sha256": "6de57fd8634f5cd9450d678dc5252c9b7234fe5819fd6e30350bc3f40f7f49e4"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -29,8 +29,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
+        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
       }
     },
     "introduction/why-rdd": {
@@ -89,7 +89,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "16f9e961c90d8585ebc145e738235b39644e5c705db565b04f88b69c0b1c74a6"
+          "sha256": "6de57fd8634f5cd9450d678dc5252c9b7234fe5819fd6e30350bc3f40f7f49e4"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -97,7 +97,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+          "sha256": "0d49ca4597e65b32b78fd48ce8dcab9d9985c083b39393920fa94645309abe71"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -117,8 +117,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
+        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
       }
     },
     "getting-started/installation": {
@@ -133,7 +133,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+          "sha256": "0d49ca4597e65b32b78fd48ce8dcab9d9985c083b39393920fa94645309abe71"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -157,8 +157,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
+        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
       }
     },
     "getting-started/new-project": {
@@ -173,7 +173,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+          "sha256": "0d49ca4597e65b32b78fd48ce8dcab9d9985c083b39393920fa94645309abe71"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -201,8 +201,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
+        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
       }
     },
     "getting-started/first-story": {
@@ -261,7 +261,7 @@
         },
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "16f9e961c90d8585ebc145e738235b39644e5c705db565b04f88b69c0b1c74a6"
+          "sha256": "6de57fd8634f5cd9450d678dc5252c9b7234fe5819fd6e30350bc3f40f7f49e4"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -281,8 +281,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
+        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
       }
     },
     "concepts/knowledge": {
@@ -309,7 +309,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "16f9e961c90d8585ebc145e738235b39644e5c705db565b04f88b69c0b1c74a6"
+          "sha256": "6de57fd8634f5cd9450d678dc5252c9b7234fe5819fd6e30350bc3f40f7f49e4"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -357,8 +357,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
+        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
       }
     },
     "concepts/roles": {
@@ -981,7 +981,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+          "sha256": "0d49ca4597e65b32b78fd48ce8dcab9d9985c083b39393920fa94645309abe71"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1001,8 +1001,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
+        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
       }
     },
     "studio": {
@@ -1065,7 +1065,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+          "sha256": "0d49ca4597e65b32b78fd48ce8dcab9d9985c083b39393920fa94645309abe71"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -1085,8 +1085,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
+        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
       }
     },
     "studio/visual-world": {
@@ -1233,7 +1233,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+          "sha256": "0d49ca4597e65b32b78fd48ce8dcab9d9985c083b39393920fa94645309abe71"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -1253,8 +1253,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
+        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
       }
     },
     "reference/cli": {
@@ -1341,7 +1341,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "16f9e961c90d8585ebc145e738235b39644e5c705db565b04f88b69c0b1c74a6"
+          "sha256": "6de57fd8634f5cd9450d678dc5252c9b7234fe5819fd6e30350bc3f40f7f49e4"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -1425,8 +1425,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
+        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
       }
     },
     "reference/agent-integrations": {
@@ -1473,7 +1473,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "16f9e961c90d8585ebc145e738235b39644e5c705db565b04f88b69c0b1c74a6"
+          "sha256": "6de57fd8634f5cd9450d678dc5252c9b7234fe5819fd6e30350bc3f40f7f49e4"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -1485,7 +1485,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+          "sha256": "0d49ca4597e65b32b78fd48ce8dcab9d9985c083b39393920fa94645309abe71"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1545,8 +1545,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
+        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
       }
     },
     "reference/records": {
@@ -1589,7 +1589,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "16f9e961c90d8585ebc145e738235b39644e5c705db565b04f88b69c0b1c74a6"
+          "sha256": "6de57fd8634f5cd9450d678dc5252c9b7234fe5819fd6e30350bc3f40f7f49e4"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -1601,7 +1601,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+          "sha256": "0d49ca4597e65b32b78fd48ce8dcab9d9985c083b39393920fa94645309abe71"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1633,8 +1633,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#83-terminology-clarification-at-cp-1-of-presentation-2-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
+        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
       }
     },
     "reference/troubleshooting": {

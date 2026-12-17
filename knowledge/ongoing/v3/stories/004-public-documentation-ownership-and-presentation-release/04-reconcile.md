@@ -109,3 +109,32 @@ Each step needs its own authorization.
 - CP-1 to CP-4 for `presentation-4` (PA-005 in the PO's words), then H-5.
 - After H-5: the pre-publication verification of `presentation-4`, the CP-6 request and decision, and `presentation-5` if approved. Whether Story completion waits for `presentation-5` is the Product Owner's decision. Recommended: close after H-5, recording the public step as outstanding, unless the PO wants the public release inside this Story.
 - The final FR/AC table, the hub's Relevant tags (adding `product/public-documentation.md` and `technical/public-documentation.md`), the Version Control Hub row, and the record-contract self-check. Then Reconcile Completed.
+
+## 10. Checkpoints of `presentation-4`
+
+The Product Owner's decisions of 2026-12-16 were: accept the Reconcile, complete `presentation-5` within this Story, authorize commit A, approve PA-005 (in [03-implementation-log.md](./03-implementation-log.md#approval-pa-005-internal-release-of-presentation-4)), and conditionally authorize CP-1 to CP-4 and the preparation of the handover. Each checkpoint is recorded on its own below.
+
+### 10.1 Commit A
+
+- Staged by name: exactly the 17 authorized paths (14 modified, 3 added). `git diff --cached --check` was clean, and nothing else was staged or left over.
+- Commit **`811650dcf3c1ac707fff4ee13e61640ef187f7c6`**, parent `4677a96`. The tree was clean after it.
+- Unchanged: the tags (`75879de`, `69ac0d9`, `b714fd6`), `presentation-releases/` and the ledger.
+
+### 10.2 Digest refresh (AC-046)
+
+- `verify-page` was run for each of the 12 pages, one at a time, citing `currency-assessment.md#93-per-page-verification`. Each was verified at `811650d`.
+- 16 digests were refreshed: exactly the page and source pairs that `impact` had reported.
+- The `sources.json` diff touches only those 12 pages' digests and records. The page set, the declared paths and `basis` are unchanged.
+- `impact`: exit 0, no drift.
+- The semantic assessment stays in [currency-assessment.md §9](./currency-assessment.md#9-final-assessment-at-reconcile-fr-051-ac-046). The refresh found no further content correction.
+
+### 10.3 Run R-2: estimate (PL-7, recorded before the run)
+
+- Command: `npm run test -- --workspace public-documentation --workspace tools/presentation`.
+- Reason: `sources.json` changed, and GT-D4 and GT-D8 read it.
+- Estimate: under 2 minutes (R-1 took 27 s).
+- **Result:** exit 0. "Recorded 264 executed tests (264 passed, 0 failed) at 811650dcf3c1 / dirty:da85df8128e6": `public-documentation` 116 (9 files), `tools/presentation` 148 (8 files).
+
+### 10.4 CP-1: commit B
+
+Scope: `public-documentation/sources.json`, `03-implementation-log.md` (PA-005), `04-reconcile.md` (this record) and `tests/status/TEST-STATUS.md` (R-2). The commit's hash is recorded at the next checkpoint, so that the tree stays clean for tagging.

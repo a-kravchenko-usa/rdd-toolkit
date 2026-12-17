@@ -870,3 +870,20 @@ All ten parent slices are complete. Three releases exist and are committed, each
 3. **MV15-F1:** the correction of `reference/troubleshooting.md:654` in that assessment — therefore outcome **F2**: a new Documentation version (`1.2.0` under the version rule), a new release through CP-1 to CP-4, and a separate public-presentation decision (CP-6) before it can be shown publicly; not deferred beyond Reconcile.
 4. **H-5:** the final handoff, with every release marked `current` or `superseded by presentation-<m>`, and the Fundamental description.
 5. Preserved throughout: PP-1 and the four product states, the editorial limitations, the placeholder visuals, the publication restrictions, the approval boundaries of PA-001 to PA-004 and PD-001, and the immutability of the three releases.
+
+## Reconcile: release of `presentation-4` (2026-12-16)
+
+The Product Owner accepted the Reconcile's Fundamental edits, the final currency assessment, the MV15-F1 correction and Documentation version 1.2.0. They decided that this Story completes `presentation-5`, the public-presentation release, before Reconcile completes, and that this step is not deferred to T-2. They authorized the checkpoints together and directed that each is recorded separately. The checkpoint records are in [04-reconcile.md §10](./04-reconcile.md#10-checkpoints-of-presentation-4).
+
+### Approval PA-005: internal-release of presentation-4
+
+- **Type:** internal-release
+- **Release:** presentation-4
+- **Decided by:** Toolkit Product Owner
+- **Date:** 2026-12-16
+- **Decision:** "I explicitly approve the creation of presentation-4, of kind internal, containing Documentation version 1.2.0, including the approved MV15-F1 correction and the final Reconcile currency verification. Its described revision must be the exact commit A produced under the authorization above, with the verified v3-development label. This approval authorizes internal integration, verification and authorized access-controlled review only. It does not authorize public presentation, actual deployment, publication, npm publication, public repository access or a Toolkit product release."
+- **Scope:** "This approval authorizes internal integration, verification and authorized access-controlled review only."
+
+Recorded verbatim, as the Product Owner instructed ("Record this decision verbatim as PA-005"). The decision's paragraphs are joined with single spaces so that it is one quoted line; no word is changed.
+
+**Supporting evidence (not part of the decision).** "Commit A" resolves to **`811650dcf3c1ac707fff4ee13e61640ef187f7c6`**, "docs: reconcile v3/004 into Fundamental and correct MV15-F1", parent `4677a96`. It holds exactly the 17 paths authorized at the Reconcile checkpoint. The approval contract (`tools/presentation/src/approval.ts`) checks the entry's type, release, decider, date and quoted decision. It does not require a literal revision in the decision, so the conditional wording is supported and no further confirmation was requested. At production, the release tool checks the label `v3-development` at that revision.

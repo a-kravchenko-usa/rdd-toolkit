@@ -54,11 +54,15 @@ It never creates, modifies, renames, replaces, deletes, repairs or reformats any
 
 ## Initialized projects and repetition
 
-Before anything else `.rdd/manifest.json` is examined as `rdd init` does. A valid manifest means the project is already initialized: nothing else is examined, the bundled methodology is not read, and with or without `--confirm` the command changes nothing and exits 0 with `Already initialized with methodology <v>. Nothing was changed: rdd adopt does not update or verify an initialized project.` With `--agent` it is refused instead (exit 1, `the project is already initialized; adding integrations to an initialized project is not supported. Nothing was changed.`). Consequently a repeated `rdd adopt --confirm` is harmless, `rdd adopt` after `rdd init` changes nothing, and `rdd init` after adoption reports that the project is already initialized.
+Before anything else `.rdd/manifest.json` is examined as `rdd init` does. A valid manifest means the project is already initialized: nothing else is examined, the bundled methodology is not read, and with or without `--confirm` the command changes nothing and exits 0 with `Already initialized with methodology <v>. Nothing was changed: rdd adopt does not update or verify an initialized project.` With `--agent` it is refused instead (exit 1, `the project is already initialized; to add an integration to it, run "rdd init --agent <ids>". Nothing was changed.`). Consequently a repeated `rdd adopt --confirm` is harmless, `rdd adopt` after `rdd init` changes nothing, and `rdd init` after adoption reports that the project is already initialized.
 
 ## Claude Code
 
 With `--agent claude-code` the integration's files (the distributed `skill` resources and the `CLAUDE.md` pointer, from the adapter's contribution, which can fail before anything is read exactly as in `rdd init`) are classified like any other file and the identical ones are recorded under `claude-code`. Skills the user keeps under other names, `.claude/commands/` and a user's `CLAUDE.md` of other content are never modified; a `CLAUDE.md` that is not the Toolkit's pointer is customized and not recorded, and the report adds, from the adapter's optional `unmanagedNote`, that the Toolkit's pointer is not in place, so whether Claude Code loads the project's `AGENTS.md` is the user's responsibility (see Issue `Q-003`). The note is printed for any non-identical file of the integration that the adapter has a note for (customized, absent or unverifiable). Adoption never runs a process and does not need Claude Code installed.
+
+## OpenAI Codex
+
+With `--agent codex` the integration's files (the distributed `skill` resources at `.agents/skills/<name>/SKILL.md`) are classified the same way and the identical ones are recorded under `codex`. The integration has no pointer file and no unmanaged-file note, and nothing under `.codex/` is examined. See [agent-integrations.md](agent-integrations.md).
 
 ## Output and exit codes
 

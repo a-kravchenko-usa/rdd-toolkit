@@ -1,0 +1,101 @@
+--- a/tools/distribution/contract/inventory.json
++++ b/tools/distribution/contract/inventory.json
+@@ -12,6 +12,7 @@
+         {"path": "dist/commands/agent-selection.js", "type": "file", "executable": false},
+         {"path": "dist/commands/agent.js", "type": "file", "executable": false},
+         {"path": "dist/commands/agents.js", "type": "file", "executable": false},
++        {"path": "dist/commands/completion-output.js", "type": "file", "executable": false},
+         {"path": "dist/commands/index.js", "type": "file", "executable": false},
+         {"path": "dist/commands/init-output.js", "type": "file", "executable": false},
+         {"path": "dist/commands/init.js", "type": "file", "executable": false},
+@@ -41,6 +42,7 @@
+         {"path": "lib/core/dist/initialization/adoption.js", "type": "file", "executable": false},
+         {"path": "lib/core/dist/initialization/apply.js", "type": "file", "executable": false},
+         {"path": "lib/core/dist/initialization/bundled.js", "type": "file", "executable": false},
++        {"path": "lib/core/dist/initialization/completion.js", "type": "file", "executable": false},
+         {"path": "lib/core/dist/initialization/engine.js", "type": "file", "executable": false},
+         {"path": "lib/core/dist/initialization/entry-examination.js", "type": "file", "executable": false},
+         {"path": "lib/core/dist/initialization/index.js", "type": "file", "executable": false},
+@@ -84,9 +86,10 @@
+     },
+     {
+       "name": "agents",
+-      "summary": "The agent adapter registry, with the Claude Code adapter only, vendored under lib/agents/dist.",
++      "summary": "The agent adapter registry, with the Claude Code and OpenAI Codex adapters, vendored under lib/agents/dist.",
+       "entries": [
+         {"path": "lib/agents/dist/claude-code.js", "type": "file", "executable": false},
++        {"path": "lib/agents/dist/codex.js", "type": "file", "executable": false},
+         {"path": "lib/agents/dist/contract.js", "type": "file", "executable": false},
+         {"path": "lib/agents/dist/detection.js", "type": "file", "executable": false},
+         {"path": "lib/agents/dist/index.js", "type": "file", "executable": false},
+--- a/tools/distribution/test/inventory.test.ts
++++ b/tools/distribution/test/inventory.test.ts
+@@ -21,10 +21,10 @@
+ describe("the inventory contract as authored (FR-007, plan §4.2 and F-9)", () => {
+   const entries = inventoryEntries(contract.inventory);
+ 
+-  it("declares the 206 entries the plans and the approved gates PA-1 derive (Story v2/003 adds nine observation modules; Story v2/004 adds nine vendored node-pty files, and at gate PA-1 fourteen first-party terminal modules and seven vendored xterm.js files; Story v2/005 at gate PA-1 adds thirteen first-party document modules: one in Core, nine in the Studio server and three shared with the page; Story v2/006 adds six first-party record-contract modules: four in Core and two in the methodology package; Story v2/010 adds five first-party modules of the command dispatch: three in the Studio server and two shared with the page; Story v2/011 adds six first-party modules of Working Tree Review: five in the Studio server and one shared with the page, and two of Knowledge Search: one in the Studio server and one shared; Story v2/013 adds one first-party module in Core, the initial version), by component", () => {
+-    expect(entries).toHaveLength(206);
++  it("declares the 209 entries the plans and the approved gates derive (Story v3/002 adds three: the Codex adapter, the completion of an integration in Core and its CLI output; Story v2/003 adds nine observation modules; Story v2/004 adds nine vendored node-pty files, and at gate PA-1 fourteen first-party terminal modules and seven vendored xterm.js files; Story v2/005 at gate PA-1 adds thirteen first-party document modules: one in Core, nine in the Studio server and three shared with the page; Story v2/006 adds six first-party record-contract modules: four in Core and two in the methodology package; Story v2/010 adds five first-party modules of the command dispatch: three in the Studio server and two shared with the page; Story v2/011 adds six first-party modules of Working Tree Review: five in the Studio server and one shared with the page, and two of Knowledge Search: one in the Studio server and one shared; Story v2/013 adds one first-party module in Core, the initial version), by component", () => {
++    expect(entries).toHaveLength(209);
+     const sizes = Object.fromEntries(contract.inventory.components.map((component) => [component.name, component.entries.length]));
+-    expect(sizes).toEqual({ cli: 23, core: 46, agents: 7, schemas: 2, studio: 61, ws: 17, "node-pty": 9, "xterm-headless": 2, "xterm-addon-serialize": 2, "xterm-addon-unicode11": 3, methodology: 29, documentation: 1, "package-metadata-and-legal": 4 });
++    expect(sizes).toEqual({ cli: 24, core: 47, agents: 8, schemas: 2, studio: 61, ws: 17, "node-pty": 9, "xterm-headless": 2, "xterm-addon-serialize": 2, "xterm-addon-unicode11": 3, methodology: 29, documentation: 1, "package-metadata-and-legal": 4 });
+   });
+ 
+   it("has one executable root, which is the descriptor's one bin target, and one admitted verification root with its reason", () => {
+--- a/tools/distribution/test/assembly.test.ts
++++ b/tools/distribution/test/assembly.test.ts
+@@ -216,15 +216,15 @@
+   const verify = (bytes: Buffer, sha256: string, overrides: Partial<Contract> = {}) =>
+     verifyTarball({ tarball: bytes, expectedSha256: sha256, contract: { ...contract, ...overrides }, source, scanContext: SYNTHETIC_SCAN_CONTEXT });
+ 
+-  it("assembles the 206 declared entries from the current sources and verifies them", async () => {
++  it("assembles the 209 declared entries from the current sources and verifies them", async () => {
+     const { candidate, bytes } = await stage();
+     expect(candidate.tarballName).toBe("rdd-toolkit-0.0.0.tgz");
+-    expect(candidate.files.size).toBe(206);
++    expect(candidate.files.size).toBe(209);
+     const report = verify(bytes, candidate.sha256);
+     expect(report.steps.filter((step) => step.status === "failed").map((step) => step.findings)).toEqual([]);
+     expect(report.ok).toBe(true);
+-    expect(report.entryCount).toBe(206);
+-    expect(candidate.closure?.runtime).toHaveLength(146);
++    expect(report.entryCount).toBe(209);
++    expect(candidate.closure?.runtime).toHaveLength(149);
+     expect(candidate.closure?.verificationAdmitted).toEqual(["dist/index.js"]);
+     expect(candidate.closure?.typeOnlyOmitted).toHaveLength(4);
+   });
+--- a/tools/distribution/test/publication.test.ts
++++ b/tools/distribution/test/publication.test.ts
+@@ -57,7 +57,7 @@
+     expect(sha256OfBytes(published)).toBe(digest);
+     expect(result.stdout).toContain(`sha256 ${digest}`);
+     expect(result.stdout).toContain(`size ${String(published.length)}`);
+-    expect(result.stdout).toContain("files 206");
++    expect(result.stdout).toContain("files 209");
+     expect(result.stdout).toContain("version 0.0.0");
+     expect(result.stdout).toContain("published and verified");
+     expect(stagingAreasIn(w.stagingRoot)).toEqual([]);
+--- a/tools/distribution/test/matrix.test.ts
++++ b/tools/distribution/test/matrix.test.ts
+@@ -95,7 +95,7 @@
+   });
+ 
+   it("I-10: the agents command and the agent refusal have their exact forms, and the help lists both commands", () => {
+-    expect(result("agents-none").observations[0]).toMatchObject({ exit: 0, stdout: "claude-code  Claude Code  not found\n", stderr: "" });
++    expect(result("agents-none").observations[0]).toMatchObject({ exit: 0, stdout: "claude-code  Claude Code   not found\ncodex        OpenAI Codex  not found\n", stderr: "" });
+     const help = result("help").observations[0]?.stdout ?? "";
+     expect(help).toContain("  agent     Start an AI agent in this RDD project\n");
+     expect(help).toContain("  agents    Show which supported AI agents are available\n");
+--- a/tools/distribution/test/scenarios.test.ts
++++ b/tools/distribution/test/scenarios.test.ts
+@@ -139,7 +139,7 @@
+     expect(mine.observations.map((observation) => observation.exit)).toEqual([0, 0, 0, 0]);
+     expect(mine.observations[0]?.stdout).toBe("0.0.0\n");
+     expect(mine.observations[2]?.stdout).toContain("No errors found.");
+-    expect(mine.observations[3]?.stdout).toBe("claude-code  Claude Code  not found\n");
++    expect(mine.observations[3]?.stdout).toBe("claude-code  Claude Code   not found\ncodex        OpenAI Codex  not found\n");
+     expect((JSON.parse(readFileSync(path.join(work, "sc-001", "installed", "project", ".rdd", "manifest.json"), "utf8")) as { toolkitVersion: string }).toolkitVersion).toBe("0.0.0");
+ 
+     uninstallGlobalStyle(prefix, environment.env);

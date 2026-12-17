@@ -148,7 +148,7 @@ Resolution never searches ancestor directories, never reads project markers such
 
 ## `rdd init`
 
-`rdd init [--dry-run] [--agent <ids>]` initializes the working directory as an RDD project, or previews doing so; in a new empty project it also registers the first version, `v1`, and its help says so. With `rdd adopt` it is one of the two commands that write, and with it the only place the CLI exposes the `Project root:` line and the `rdd: warning:` form. Its behavior, output, failure model and manifest are in [project-initialization.md](project-initialization.md). The CLI part (`apps/cli/src/commands/init.ts`, `agent-selection.ts`, `init-output.ts`) only parses, calls Core's `initializeProject` and formats the structured result; it contains no `.rdd` or manifest-file literal, and it never runs a process, with or without `--agent`.
+`rdd init [--dry-run] [--agent <ids>]` initializes the working directory as an RDD project, or previews doing so; in a new empty project it also registers the first version, `v1`, and its help says so. With `rdd adopt` it is one of the two commands that write, and with it the only place the CLI exposes the `Project root:` line and the `rdd: warning:` form. Its behavior, output, failure model and manifest are in [project-initialization.md](project-initialization.md). In a project that is already initialized, `--agent` adds or completes integrations. The CLI part (`apps/cli/src/commands/init.ts`, `agent-selection.ts`, `init-output.ts`, `completion-output.ts`) only parses, calls Core's `initializeProject` and formats the structured result; it contains no `.rdd` or manifest-file literal, and it never runs a process, with or without `--agent`.
 
 ## `rdd adopt`
 

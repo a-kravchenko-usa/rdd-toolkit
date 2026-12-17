@@ -1,0 +1,60 @@
+* { box-sizing: border-box; }
+html, body, #lab { height: 100%; margin: 0; }
+body { font: 13px/1.4 system-ui, -apple-system, sans-serif; color: #24252f; background: #e9e7ea; }
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+.lab header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 12px; background: #fff; border-bottom: 1px solid #d8d5da; }
+.lab main { min-width: 0; min-height: 0; overflow-x: auto; overflow-y: hidden; padding: 10px; background: #dedbe0; }
+.lab main.dark { background: #0f0e17; }
+.lab aside { min-height: 0; overflow-y: auto; background: #fff; border-left: 1px solid #d8d5da; padding: 4px 12px 24px; }
+.stage { position: relative; display: flex; gap: 10px; height: 100%; width: max-content; margin: 0 auto; }
+.pane { display: flex; flex-direction: column; height: 100%; }
+.pane.stacked { position: absolute; inset: 0; }
+.pane-label { font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: #6d6874; padding: 0 2px 5px; }
+.dark .pane-label { color: #a9a2bd; }
+.pane iframe { flex: 1; min-height: 0; border: 1px solid #c9c3cc; border-radius: 10px; background: #fff; }
+.dark .pane iframe { border-color: #3a3659; }
+.field { display: flex; align-items: center; gap: 6px; }
+select, input[type="text"], textarea { font: inherit; color: inherit; background: #fff; border: 1px solid #c9c3cc; border-radius: 6px; padding: 4px 6px; }
+button { font: inherit; color: inherit; background: #fff; border: 1px solid #c9c3cc; border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+button:hover { border-color: #8d8695; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.on { background: #3d405b; border-color: #3d405b; color: #fff; }
+button.plain { border-color: transparent; background: #f1eef2; }
+button.danger { color: #9b1c1c; border-color: #d9a3a3; }
+.seg { display: flex; }
+.seg button { border-radius: 0; margin-left: -1px; }
+.seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.seg button:last-child { border-radius: 0 6px 6px 0; }
+.width { display: flex; align-items: center; gap: 6px; }
+.width input { width: 8rem; }
+.width output { min-width: 3.6rem; font-variant-numeric: tabular-nums; }
+.check { display: flex; align-items: center; gap: 5px; }
+aside section { padding: 10px 0 12px; border-bottom: 1px solid #ece9ee; }
+aside h2 { margin: 0 0 8px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #6d6874; }
+.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.status { margin: 8px 0 0; color: #6d6874; }
+#undo { margin-top: 6px; }
+aside form { display: flex; gap: 6px; }
+aside form input { flex: 1; min-width: 0; }
+.variants { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.variants li { display: flex; align-items: center; gap: 5px; }
+.variants span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.hint { margin: 8px 0 0; color: #6d6874; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.transfer { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.message { margin: 8px 0 0; color: #3d405b; min-height: 1.4em; overflow-wrap: anywhere; }
+details { border-bottom: 1px solid #ece9ee; padding: 9px 0; }
+summary { cursor: pointer; font-weight: 600; }
+summary em { float: right; font-style: normal; font-weight: 600; font-size: 11px; color: #fff; background: #b4472f; border-radius: 999px; padding: 1px 7px; }
+.control { margin-top: 12px; }
+.control-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; min-height: 22px; }
+.control.changed label { color: #b4472f; }
+.control select { width: 100%; }
+.reset { padding: 0 6px; line-height: 20px; }
+.slider { display: flex; align-items: center; gap: 8px; }
+.slider input { flex: 1; min-width: 0; }
+.slider output { min-width: 4.6rem; text-align: right; font-variant-numeric: tabular-nums; color: #6d6874; }
+.contrast { margin-top: 3px; font-size: 11px; color: #2e6b43; }
+.contrast.low { color: #9b1c1c; }
+details .plain { margin-top: 12px; }
+aside footer { margin-top: 16px; font-size: 10px; color: #8d8695; overflow-wrap: anywhere; }

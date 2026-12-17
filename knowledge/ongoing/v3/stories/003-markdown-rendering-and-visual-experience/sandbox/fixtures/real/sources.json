@@ -1,0 +1,17 @@
+{
+  "comment": "Unmodified copies of released V2 documents, taken 2026-12-16 for the Story v3/003 Sandbox. The originals were only read.",
+  "copies": {
+    "tasks.md": {
+      "source": "knowledge/ongoing/v2/stories/012-studio-integration-and-verification/03-tasks.md",
+      "sha256": "e4c60d0a8c73d328d5479159d9451944e33082dbf46402b6a4ba31f0f1ced14b"
+    },
+    "specification.md": {
+      "source": "knowledge/ongoing/v2/stories/011-version-release-and-archive/01-spec.md",
+      "sha256": "eb626045f3028d2b1ffc50f9048bca91d47b661979484ea9d68c6cbdd7985c4f"
+    },
+    "plan.md": {
+      "source": "knowledge/ongoing/v2/stories/013-automatic-initial-version-registration/02-plan.md",
+      "sha256": "af71788a1c6844ffd6dc7bef507ef84067efad7261db33c1e692e2c9c9f33324"
+    }
+  }
+}

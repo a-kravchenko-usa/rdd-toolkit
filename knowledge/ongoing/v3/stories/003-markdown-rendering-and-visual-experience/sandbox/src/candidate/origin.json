@@ -1,0 +1,7 @@
+{
+  "comment": "SHA-256 of the production files that markdown.ts and Preview.tsx in this folder were copied from. build.mjs refuses to build if they differ.",
+  "copiedFrom": {
+    "documents/markdown.ts": "45a652ec58af86d2865151818745a16edd3e199027379478c1def5be9a4ddd5f",
+    "documents/Preview.tsx": "e7cb51ca5943bf1dc5c4eec5c04e033523964a3809f04ad4470c97164edb7b2d"
+  }
+}

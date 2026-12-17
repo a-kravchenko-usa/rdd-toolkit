@@ -149,7 +149,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
@@ -157,8 +157,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
-        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "getting-started/new-project": {
@@ -329,7 +329,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "packages/methodology/manifest.json",
@@ -357,8 +357,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
-        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "concepts/roles": {
@@ -369,7 +369,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -425,8 +425,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "concepts/versions": {
@@ -477,7 +477,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
@@ -513,8 +513,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "story-lifecycle/specify": {
@@ -701,7 +701,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -745,8 +745,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "guides/review-and-approve": {
@@ -865,7 +865,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -909,8 +909,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "guides/versions": {
@@ -993,7 +993,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -1001,8 +1001,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
-        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "studio": {
@@ -1013,35 +1013,35 @@
         },
         {
           "path": "packages/presentation/src/commands/PaperComposer.tsx",
-          "sha256": "da3e51983d28aa465fb8643416611f4a2ba41dfd273c4ba515a927fa07798eee"
+          "sha256": "4f1dda536bd3c65eb5e130e8af7a2c1f9fe1174fb08004037f91b82fd3b31289"
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
-          "sha256": "1df05cd93b4e4b9e3f147ebede4d814fc940fc3d4ba090a582b939bed8ba64e5"
+          "sha256": "7a9f7d701bb8306d49d603836ae77c10bf0f6458438bed4c52ccf7866ae1c52d"
         },
         {
           "path": "packages/presentation/src/commands/composer.ts",
-          "sha256": "40008e5de8d29d6082b4ac8107e866a9a9bc9e74d5a353d584a5e38992fa13fc"
+          "sha256": "e203eb678b1d51755bf3c6be5250c23ded4d9791cafecc313eb67336279d2eae"
         },
         {
           "path": "packages/presentation/src/commands/guided.ts",
-          "sha256": "58e28631cf5a74f766f7d372a925d72a84e8eeabbb7ac743b625b2eca06d2f97"
+          "sha256": "a36f33256b1737d1869513f8c16f7d822581249a9b618cb37336d08aa22e5f40"
         },
         {
           "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
-          "sha256": "60de5dc6b455e226949dd977142c5bf264466fb076ab44605267cf83097d5590"
+          "sha256": "48795307f29a049e6fad7a78a948b7c3dda856ed0dddc1243a4b1f734f0991ca"
         },
         {
           "path": "apps/studio/src/page/documents/editor-config.ts",
-          "sha256": "3776c176f718e06fd8ae26f9aed6c5f2e8a06c0f0ce9b89b4e6c7de3d5974bb2"
+          "sha256": "94a27e725d9d7ba047c4a2a7ee231dd7cff1392b0a59fe73576b4565881483a6"
         },
         {
           "path": "apps/studio/src/page/search/KiteSearch.tsx",
-          "sha256": "eedc39073fbead7cee098f42c2553e0eaa097f559770a97c314e98899caecb7d"
+          "sha256": "c4d9ffd314a747f57a877ff2d39c36f6a933edcae87024db5af432a667adf1a9"
         },
         {
           "path": "apps/studio/src/page/search/SearchForm.tsx",
-          "sha256": "aa291ed66d27b559f048419d5a7aca6be91a0b2519b3adcb7f0f36294fd45d2e"
+          "sha256": "53ed4c804c23ea576c6709e9f7a81f0702ed4ab72a37fff3c47a66d0b9636cc4"
         },
         {
           "path": "apps/studio/src/page/workingTree/ReviewWindow.tsx",
@@ -1049,11 +1049,11 @@
         },
         {
           "path": "apps/studio/src/page/workingTree/words.ts",
-          "sha256": "a43b259e901b13e65ac25c5e1c113fbd9a26eb685cc7469b5d2d161ce1d086b6"
+          "sha256": "691f977ed46c73d5353ec354de250a3dac4feae93ad02401be87705c411f56cd"
         },
         {
           "path": "packages/presentation/src/foundation/chrome/cloud/Cloud.tsx",
-          "sha256": "5bfe241b9fc8e50d1d2a3892361eb16dc7b522ca6333a622bd55cc0741c0db6a"
+          "sha256": "b8c95a4f708e8c20ce8d3aa4e144e74e76b27a8b26390d93532c039616eea38c"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -1069,15 +1069,15 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "35082c32efecda7bb5ac848761d1e53c5d7a29bd9c5ae2d244fe882728184e73"
+          "sha256": "20a335886316de09979684718f0b7a6aed94a0d1787a181f17d5265e6be732b2"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
-          "sha256": "df710d50cc7f12a616d66e301f8584b4bbfda40411a33044faede84f1b8012dc"
+          "sha256": "de8f1600647bb9852b99426dfa37b6c76e36d2ea4774d7b495e823879e9b94f2"
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
@@ -1085,19 +1085,19 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
-        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "studio/visual-world": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "35082c32efecda7bb5ac848761d1e53c5d7a29bd9c5ae2d244fe882728184e73"
+          "sha256": "20a335886316de09979684718f0b7a6aed94a0d1787a181f17d5265e6be732b2"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
@@ -1105,8 +1105,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "studio/knowledge": {
@@ -1117,35 +1117,35 @@
         },
         {
           "path": "packages/presentation/src/commands/PaperComposer.tsx",
-          "sha256": "da3e51983d28aa465fb8643416611f4a2ba41dfd273c4ba515a927fa07798eee"
+          "sha256": "4f1dda536bd3c65eb5e130e8af7a2c1f9fe1174fb08004037f91b82fd3b31289"
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
-          "sha256": "1df05cd93b4e4b9e3f147ebede4d814fc940fc3d4ba090a582b939bed8ba64e5"
+          "sha256": "7a9f7d701bb8306d49d603836ae77c10bf0f6458438bed4c52ccf7866ae1c52d"
         },
         {
           "path": "packages/presentation/src/commands/composer.ts",
-          "sha256": "40008e5de8d29d6082b4ac8107e866a9a9bc9e74d5a353d584a5e38992fa13fc"
+          "sha256": "e203eb678b1d51755bf3c6be5250c23ded4d9791cafecc313eb67336279d2eae"
         },
         {
           "path": "packages/presentation/src/commands/guided.ts",
-          "sha256": "58e28631cf5a74f766f7d372a925d72a84e8eeabbb7ac743b625b2eca06d2f97"
+          "sha256": "a36f33256b1737d1869513f8c16f7d822581249a9b618cb37336d08aa22e5f40"
         },
         {
           "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
-          "sha256": "60de5dc6b455e226949dd977142c5bf264466fb076ab44605267cf83097d5590"
+          "sha256": "48795307f29a049e6fad7a78a948b7c3dda856ed0dddc1243a4b1f734f0991ca"
         },
         {
           "path": "apps/studio/src/page/documents/editor-config.ts",
-          "sha256": "3776c176f718e06fd8ae26f9aed6c5f2e8a06c0f0ce9b89b4e6c7de3d5974bb2"
+          "sha256": "94a27e725d9d7ba047c4a2a7ee231dd7cff1392b0a59fe73576b4565881483a6"
         },
         {
           "path": "apps/studio/src/page/search/KiteSearch.tsx",
-          "sha256": "eedc39073fbead7cee098f42c2553e0eaa097f559770a97c314e98899caecb7d"
+          "sha256": "c4d9ffd314a747f57a877ff2d39c36f6a933edcae87024db5af432a667adf1a9"
         },
         {
           "path": "apps/studio/src/page/search/SearchForm.tsx",
-          "sha256": "aa291ed66d27b559f048419d5a7aca6be91a0b2519b3adcb7f0f36294fd45d2e"
+          "sha256": "53ed4c804c23ea576c6709e9f7a81f0702ed4ab72a37fff3c47a66d0b9636cc4"
         },
         {
           "path": "apps/studio/src/page/workingTree/ReviewWindow.tsx",
@@ -1153,28 +1153,28 @@
         },
         {
           "path": "apps/studio/src/page/workingTree/words.ts",
-          "sha256": "a43b259e901b13e65ac25c5e1c113fbd9a26eb685cc7469b5d2d161ce1d086b6"
+          "sha256": "691f977ed46c73d5353ec354de250a3dac4feae93ad02401be87705c411f56cd"
         },
         {
           "path": "packages/presentation/src/foundation/chrome/cloud/Cloud.tsx",
-          "sha256": "5bfe241b9fc8e50d1d2a3892361eb16dc7b522ca6333a622bd55cc0741c0db6a"
+          "sha256": "b8c95a4f708e8c20ce8d3aa4e144e74e76b27a8b26390d93532c039616eea38c"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "35082c32efecda7bb5ac848761d1e53c5d7a29bd9c5ae2d244fe882728184e73"
+          "sha256": "20a335886316de09979684718f0b7a6aed94a0d1787a181f17d5265e6be732b2"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
-          "sha256": "df710d50cc7f12a616d66e301f8584b4bbfda40411a33044faede84f1b8012dc"
+          "sha256": "de8f1600647bb9852b99426dfa37b6c76e36d2ea4774d7b495e823879e9b94f2"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "studio/terminals": {
@@ -1185,35 +1185,35 @@
         },
         {
           "path": "packages/presentation/src/commands/PaperComposer.tsx",
-          "sha256": "da3e51983d28aa465fb8643416611f4a2ba41dfd273c4ba515a927fa07798eee"
+          "sha256": "4f1dda536bd3c65eb5e130e8af7a2c1f9fe1174fb08004037f91b82fd3b31289"
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
-          "sha256": "1df05cd93b4e4b9e3f147ebede4d814fc940fc3d4ba090a582b939bed8ba64e5"
+          "sha256": "7a9f7d701bb8306d49d603836ae77c10bf0f6458438bed4c52ccf7866ae1c52d"
         },
         {
           "path": "packages/presentation/src/commands/composer.ts",
-          "sha256": "40008e5de8d29d6082b4ac8107e866a9a9bc9e74d5a353d584a5e38992fa13fc"
+          "sha256": "e203eb678b1d51755bf3c6be5250c23ded4d9791cafecc313eb67336279d2eae"
         },
         {
           "path": "packages/presentation/src/commands/guided.ts",
-          "sha256": "58e28631cf5a74f766f7d372a925d72a84e8eeabbb7ac743b625b2eca06d2f97"
+          "sha256": "a36f33256b1737d1869513f8c16f7d822581249a9b618cb37336d08aa22e5f40"
         },
         {
           "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
-          "sha256": "60de5dc6b455e226949dd977142c5bf264466fb076ab44605267cf83097d5590"
+          "sha256": "48795307f29a049e6fad7a78a948b7c3dda856ed0dddc1243a4b1f734f0991ca"
         },
         {
           "path": "apps/studio/src/page/documents/editor-config.ts",
-          "sha256": "3776c176f718e06fd8ae26f9aed6c5f2e8a06c0f0ce9b89b4e6c7de3d5974bb2"
+          "sha256": "94a27e725d9d7ba047c4a2a7ee231dd7cff1392b0a59fe73576b4565881483a6"
         },
         {
           "path": "apps/studio/src/page/search/KiteSearch.tsx",
-          "sha256": "eedc39073fbead7cee098f42c2553e0eaa097f559770a97c314e98899caecb7d"
+          "sha256": "c4d9ffd314a747f57a877ff2d39c36f6a933edcae87024db5af432a667adf1a9"
         },
         {
           "path": "apps/studio/src/page/search/SearchForm.tsx",
-          "sha256": "aa291ed66d27b559f048419d5a7aca6be91a0b2519b3adcb7f0f36294fd45d2e"
+          "sha256": "53ed4c804c23ea576c6709e9f7a81f0702ed4ab72a37fff3c47a66d0b9636cc4"
         },
         {
           "path": "apps/studio/src/page/workingTree/ReviewWindow.tsx",
@@ -1221,11 +1221,11 @@
         },
         {
           "path": "apps/studio/src/page/workingTree/words.ts",
-          "sha256": "a43b259e901b13e65ac25c5e1c113fbd9a26eb685cc7469b5d2d161ce1d086b6"
+          "sha256": "691f977ed46c73d5353ec354de250a3dac4feae93ad02401be87705c411f56cd"
         },
         {
           "path": "packages/presentation/src/foundation/chrome/cloud/Cloud.tsx",
-          "sha256": "5bfe241b9fc8e50d1d2a3892361eb16dc7b522ca6333a622bd55cc0741c0db6a"
+          "sha256": "b8c95a4f708e8c20ce8d3aa4e144e74e76b27a8b26390d93532c039616eea38c"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -1237,15 +1237,15 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "35082c32efecda7bb5ac848761d1e53c5d7a29bd9c5ae2d244fe882728184e73"
+          "sha256": "20a335886316de09979684718f0b7a6aed94a0d1787a181f17d5265e6be732b2"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
-          "sha256": "df710d50cc7f12a616d66e301f8584b4bbfda40411a33044faede84f1b8012dc"
+          "sha256": "de8f1600647bb9852b99426dfa37b6c76e36d2ea4774d7b495e823879e9b94f2"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
@@ -1253,8 +1253,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
-        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "reference/cli": {
@@ -1321,11 +1321,11 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
-          "sha256": "df710d50cc7f12a616d66e301f8584b4bbfda40411a33044faede84f1b8012dc"
+          "sha256": "de8f1600647bb9852b99426dfa37b6c76e36d2ea4774d7b495e823879e9b94f2"
         },
         {
           "path": "packages/methodology/manifest.json",
@@ -1333,8 +1333,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "reference/skills": {
@@ -1353,7 +1353,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "packages/methodology/manifest.json",
@@ -1425,8 +1425,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
-        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "reference/agent-integrations": {
@@ -1453,11 +1453,11 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
-          "sha256": "df710d50cc7f12a616d66e301f8584b4bbfda40411a33044faede84f1b8012dc"
+          "sha256": "de8f1600647bb9852b99426dfa37b6c76e36d2ea4774d7b495e823879e9b94f2"
         },
         {
           "path": "packages/methodology/manifest.json",
@@ -1465,8 +1465,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "reference/project-structure": {
@@ -1505,11 +1505,11 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "35082c32efecda7bb5ac848761d1e53c5d7a29bd9c5ae2d244fe882728184e73"
+          "sha256": "20a335886316de09979684718f0b7a6aed94a0d1787a181f17d5265e6be732b2"
         },
         {
           "path": "packages/methodology/manifest.json",
@@ -1545,8 +1545,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
-        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "reference/records": {
@@ -1557,7 +1557,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
@@ -1581,8 +1581,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "reference/platforms": {
@@ -1621,11 +1621,11 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "35082c32efecda7bb5ac848761d1e53c5d7a29bd9c5ae2d244fe882728184e73"
+          "sha256": "20a335886316de09979684718f0b7a6aed94a0d1787a181f17d5265e6be732b2"
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
@@ -1633,8 +1633,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#93-per-page-verification",
-        "revision": "811650dcf3c1ac707fff4ee13e61640ef187f7c6"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "reference/troubleshooting": {
@@ -1681,7 +1681,7 @@
         },
         {
           "path": "apps/studio/src/page/WorldLayout.tsx",
-          "sha256": "90c8e677b2ae4f271f2a30d681ab39008dbf9a5c3851e75201f946771ae79e70"
+          "sha256": "bdc2ea5c6df051c1b268a39fc56069e7717311d146e23d683e6412bd13135ae0"
         },
         {
           "path": "apps/studio/src/page/components.tsx",
@@ -1705,7 +1705,7 @@
         },
         {
           "path": "apps/studio/src/server/run.ts",
-          "sha256": "bcee657b70a5a2abeaf536e8ff61c7d5b4752853d3db9bd0910f10734db2fc69"
+          "sha256": "80d6dc0017ae9e7485cae7505e67f233bf246e0023f0aba43693fa106f7dcdb9"
         },
         {
           "path": "apps/studio/src/server/server.ts",
@@ -1741,11 +1741,11 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+          "sha256": "384791d04960444dbec6060017e60f9ca34405111e1227abc9a4730b3a165234"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
-          "sha256": "df710d50cc7f12a616d66e301f8584b4bbfda40411a33044faede84f1b8012dc"
+          "sha256": "de8f1600647bb9852b99426dfa37b6c76e36d2ea4774d7b495e823879e9b94f2"
         },
         {
           "path": "packages/agents/src/detection.ts",
@@ -1773,8 +1773,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     },
     "reference/glossary": {
@@ -1789,12 +1789,12 @@
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "35082c32efecda7bb5ac848761d1e53c5d7a29bd9c5ae2d244fe882728184e73"
+          "sha256": "20a335886316de09979684718f0b7a6aed94a0d1787a181f17d5265e6be732b2"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
-        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+        "record": "knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/04-reconcile.md#documentation-currency-check",
+        "revision": "5a13327d3c41799c8879139f0b63b1b2d1e90f5c"
       }
     }
   }

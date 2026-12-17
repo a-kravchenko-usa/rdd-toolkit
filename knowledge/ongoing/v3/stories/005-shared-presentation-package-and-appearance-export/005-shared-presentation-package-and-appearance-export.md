@@ -37,9 +37,15 @@ No explicit `+tag` was passed. All were discovered as affected:
 | 3. Sandbox | Completed (S1 approved by the Product Owner on 2026-12-17) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
 | 4. Tasks | Completed (24 parent slices, approved by the Product Owner on 2026-12-17) | [03-tasks.md](./03-tasks.md) |
 | 5. Implement | Completed (closed at the accepted release scope on 2026-12-17: 20 of 24 parent slices complete; Slices 17 to 20 are open and carried by the version transition; 24.3 done by the Product Owner's own exploratory review, VoiceOver and a real touch device not performed; next action: `/rdd-reconcile`, not started) | [03-implementation-log.md](./03-implementation-log.md) |
-| 6. Reconcile | Not Started | |
+| 6. Reconcile | In Progress (first part done 2026-12-17: Fundamental updated, Q-020 resolved, Documentation currency verified; the Story stays open for the unfinished Slices 17 to 20 and the public-presentation chain C4 to C6; next action: a new internal release with Documentation 1.3.0, then the Product Owner's public-presentation decision) | [04-reconcile.md](./04-reconcile.md) |
 
 ## Key Decisions / Open Questions
+
+### 2026-12-17: Reconcile, first part
+
+- **Result.** Fundamental reflects the shipped package; `Q-020` Resolved (audit, screen-reader check and Studio's SC 2.5.7 gap remain carried); six drifting Documentation pages, and the 15 further pages that this Reconcile's Fundamental edits touched, were checked and re-verified (`impact`: no drift); the handover and the bundle-size exception, regression evidence, review record and Landing compatibility evidence are preserved. Report: [04-reconcile.md](./04-reconcile.md).
+- **The Story is not closed** and stays `Not Completed` in the version hub, so that Slices 17 to 20 migrate with it.
+- **Public presentation: not ready.** The Documentation source now differs from `presentation-6`'s `1.2.0`; a new internal release (Documentation `1.3.0`) is needed first.
 
 ### 2026-12-17: Implement closed at the accepted release scope; internal release authorized
 

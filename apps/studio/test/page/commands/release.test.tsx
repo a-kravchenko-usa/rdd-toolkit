@@ -5,9 +5,9 @@ import { RELEASE_RECORDS_ONLY, blocker, edit, openDraft, refusalWords, releaseRe
 import { PaperComposer } from "../../../src/page/commands/PaperComposer.js";
 import { appliesTo } from "../../../src/page/terminal/TerminalCloud.js";
 import { contrast } from "../../../src/page/terminal/palette.js";
-import { defaultParams, palettes, planetOf, releaseTab, releaseTabFrame, type Placed, type SceneContext, type Theme } from "../../../src/page/world/index.js";
-import { releaseFacts } from "../../../src/page/versions.js";
-import { initialFacts } from "../../../src/page/facts.js";
+import { defaultParams, palettes, planetOf, releaseTab, releaseTabFrame, type Placed, type SceneContext, type Theme } from "@rdd-toolkit/presentation/foundation";
+import { releaseFacts } from "@rdd-toolkit/presentation/world";
+import { initialFacts } from "@rdd-toolkit/presentation/world";
 import { COMMANDS } from "./support.js";
 
 // Story v2/011, slice 3 (VC-07, VC-10; FR-004, FR-006, FR-007, AC-004, AC-006, AC-007, PD-1): the release pill, the release letter and its words. Static markup: the pill's button over it and

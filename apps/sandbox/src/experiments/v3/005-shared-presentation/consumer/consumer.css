@@ -1,0 +1,9 @@
+/* The consumer case's own page: a website's styles, not the package's. */
+.cc-page { max-width: 1040px; margin: 0 auto; padding: 16px; font: 0.9375rem/1.5 system-ui, sans-serif; color: #24222b; background: #fff; min-height: 100vh; box-sizing: border-box; }
+.cc-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.cc-controls button, .cc-modes button { font: inherit; padding: 4px 12px; border-radius: 999px; border: 1px solid #b9b2ac; background: #fff; color: inherit; cursor: pointer; }
+.cc-modes button[aria-pressed="true"] { background: #3d405b; color: #fff; border-color: #3d405b; }
+.cc-region { position: relative; outline: 1px solid #b9b2ac; border-radius: 12px; overflow: hidden; }
+.cc-body { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px 12px; }
+.cc-modes { display: flex; gap: 6px; margin-bottom: 8px; }
+.cc-log { max-height: 220px; overflow: auto; font: 0.75rem/1.4 ui-monospace, monospace; margin: 0; padding-left: 2em; }

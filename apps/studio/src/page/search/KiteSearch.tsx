@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { CLOSING_MS, OPENING_MS, SearchKite, SquareSail, TALL, formOpacity, sailInk, useAnimator, type Theme } from "../world/index.js";
-import { firstControl, keepFocusInside } from "../focusWrap.js";
+import { CLOSING_MS, OPENING_MS, SearchKite, SquareSail, TALL, formOpacity, sailInk, useAnimator, type Theme } from "@rdd-toolkit/presentation/foundation";
+import { firstControl, keepFocusInside } from "@rdd-toolkit/presentation/world";
 import type { SearchController, SearchModel } from "./controller.js";
 import { SearchForm, type SearchActions } from "./SearchForm.js";
 

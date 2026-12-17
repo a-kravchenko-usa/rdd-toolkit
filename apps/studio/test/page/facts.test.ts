@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { initialFacts, reduceFacts } from "../../src/page/facts.js";
-import type { Facts } from "../../src/page/facts.js";
+import { initialFacts } from "@rdd-toolkit/presentation/world";
+import { reduceFacts } from "../../src/page/facts.js";
+import type { Facts } from "@rdd-toolkit/presentation/world";
 
 // Story v2/009, slice 2 (VC-05): the page's reducer of the `records` message. Pure; no browser.
 

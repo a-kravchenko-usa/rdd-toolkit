@@ -18,9 +18,25 @@
     "@rdd-toolkit/public-documentation": "*",
     "typescript": "~6.0.3"
   },
+  "devDependencies": {
+    "@rdd-toolkit/distribution-tools": "*"
+  },
   "rddTest": {
     "extraReads": [
-      "presentation-releases/"
+      "presentation-releases/",
+      "packages/presentation/",
+      "packages/core/src/",
+      "packages/core/package.json",
+      "packages/methodology/src/",
+      "packages/methodology/package.json",
+      "packages/schemas/src/",
+      "packages/schemas/package.json",
+      "packages/agents/src/",
+      "packages/agents/package.json",
+      "apps/studio/",
+      "tools/distribution/src/",
+      "tools/distribution/package.json",
+      "tsconfig.base.json"
     ]
   }
 }

@@ -12,6 +12,7 @@
     "apps/*",
     "packages/*",
     "tests/reporter",
+    "tests/browser",
     "tools/methodology",
     "tools/migration-fixtures",
     "tools/distribution",

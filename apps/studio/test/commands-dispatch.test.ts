@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { findAgentAdapter } from "@rdd-toolkit/agents";
 import type { AgentAdapter } from "@rdd-toolkit/agents";
-import { DISPATCH_MESSAGE_BYTES, TEXT_BYTES } from "../src/shared/command-contract.js";
+import { DISPATCH_MESSAGE_BYTES, TEXT_BYTES } from "@rdd-toolkit/agents";
 import { cleanupRoots, sleep } from "./clients.js";
 import { STORIES, STORY, answer, createCommandsBench, dispatch, planStory, requestId, snapshot } from "./commands-harness.js";
 import type { CommandsBench, Running } from "./commands-harness.js";

@@ -1,8 +1,8 @@
 import { ANCHOR_BYTES_MAX, ANCHOR_DOCUMENTS_MAX, LINK_TARGETS_MAX } from "../../shared/documents.js";
 import type { ContentHeader, LinkOutcome, RefusalReason } from "../../shared/documents.js";
 import { classifyLink, internalPaths, sectionsWanted } from "./links.js";
-import { renderModel } from "./markdown.js";
-import type { LinkView } from "./Preview.js";
+import { renderModel } from "@rdd-toolkit/presentation/preview";
+import type { LinkView } from "@rdd-toolkit/presentation/preview";
 import { encodeLinks, encodeTheme } from "./protocol.js";
 import type { Theme } from "./theme.js";
 import { Navigation } from "./navigation.js";

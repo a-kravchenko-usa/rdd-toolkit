@@ -1,39 +1,18 @@
-import type { AreaPresence, IncompleteMarker, ObservedNode } from "@rdd-toolkit/core";
-import type { IncompleteWire, Operation, WireArea, WireNode } from "./types.js";
+import { toWire } from "@rdd-toolkit/core";
+import type { AreaPresence, AreaState, IncompleteMarker, ObservedNode } from "@rdd-toolkit/core";
+import type { IncompleteWire, Operation } from "./types.js";
+
+// The wire conversion (`toWire`, `areaToWire`) and `AreaState` are Core's (v3/005, plan-contracts §7.2), shared with the browser-safe
+// snapshot derivation; re-exported here for this module's importers.
+export { areaToWire, toWire } from "@rdd-toolkit/core";
+export type { AreaState } from "@rdd-toolkit/core";
 
 // The in-memory state of the observed areas and the operations that change it (Story v2/003, plan §4.3, PD-3).
 // The state is a function of the examinations only: an examination that did not complete changes nothing (BR-4),
 // a rename is the removal of a path and the appearance of another (FR-016), and nothing is ever synthesized (BR-2).
 // Nodes are immutable, so a snapshot of the model is only a copy of the area map.
 
-export interface AreaState {
-  readonly presence: AreaPresence;
-  readonly node?: ObservedNode;
-  readonly incomplete?: IncompleteMarker;
-}
-
 const byName = (a: ObservedNode, b: ObservedNode): number => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
-
-/** A node as a page receives it. */
-export function toWire(node: ObservedNode): WireNode {
-  return {
-    name: node.name,
-    type: node.type,
-    ...(node.size === undefined ? {} : { size: node.size }),
-    ...(node.indicator === undefined ? {} : { indicator: node.indicator }),
-    ...(node.unreadable === undefined ? {} : { unreadable: true as const }),
-    ...(node.hidden === undefined ? {} : { hidden: node.hidden }),
-    ...(node.children === undefined ? {} : { children: node.children.map(toWire) }),
-  };
-}
-
-export function areaToWire(state: AreaState): WireArea {
-  return {
-    presence: state.presence,
-    ...(state.node === undefined ? {} : { node: toWire(state.node) }),
-    ...(state.incomplete === undefined ? {} : { incomplete: { notRead: [...state.incomplete.notRead], more: state.incomplete.more } }),
-  };
-}
 
 const markerWire = (marker: IncompleteMarker | undefined): IncompleteWire | undefined => (marker === undefined ? undefined : { notRead: [...marker.notRead], more: marker.more });
 const sameMarker = (a: IncompleteMarker | undefined, b: IncompleteMarker | undefined): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);

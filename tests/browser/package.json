@@ -1,0 +1,21 @@
+{
+  "name": "@rdd-toolkit/browser-tests",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Real-browser verification of RDD Studio's page and the presentation package, in Playwright's Chromium and WebKit builds. Development only, never distributed.",
+  "files": [],
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@rdd-toolkit/cli": "*",
+    "@rdd-toolkit/presentation": "*",
+    "@rdd-toolkit/studio": "*",
+    "playwright-core": "1.63.0"
+  }
+}

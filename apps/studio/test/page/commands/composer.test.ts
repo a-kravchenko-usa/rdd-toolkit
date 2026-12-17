@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DISPATCH_MESSAGE_BYTES, TEXT_BYTES } from "../../../src/shared/command-contract.js";
+import { DISPATCH_MESSAGE_BYTES, TEXT_BYTES } from "@rdd-toolkit/presentation/commands";
 import { NOT_CONNECTED, UNKNOWN_OUTCOME, blocker, conversationWords, currentPreview, messageBytes, openDraft, prefillOf, refusalWords, startedSentence, textWords, visibleText, edit } from "../../../src/page/commands/composer.js";
 import { PREVIEW_DEBOUNCE_MS } from "../../../src/page/commands/controller.js";
 import { parseServerMessage } from "../../../src/page/commands/protocol.js";

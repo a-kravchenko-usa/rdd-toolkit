@@ -76,16 +76,17 @@ const basePalette: Readonly<Record<string, string>>;
 ```ts
 interface Snapshot {
   snapshot: 1;
-  methodology: { declared: string | null; bundled: string | null; development: boolean };
+  methodology: { declared: string | null; bundled: string | null; development: boolean | null };
   knowledge: AreaView;          // presence, node?, incomplete?  (Studio's page AreaView, indicator dropped)
   records: RecordsMessage;      // Studio's records message: unsupported | failed | pending | read{versions, stories, development}
 }
 function validateSnapshot(value: unknown): Problem[];      // { rule: "S1-…", path: string, message: string }, deterministic order
 function snapshotOf(observed: AreaView | undefined, records: RecordsMessage | "pending", methodology): Snapshot;
-function deriveSnapshot(files: ReadonlyArray<{ path: string; bytes: Uint8Array }>, options: { bundledMethodologyVersion: string }): Snapshot;
+function deriveSnapshot(files: ReadonlyArray<{ path: string; bytes: Uint8Array }>, options: { bundledMethodologyVersion: string }): Promise<Snapshot>;
 const SNAPSHOT_RULES: ReadonlyArray<{ id: string; text: string }>;
 ```
 
+- **`methodology.development`** has three values (Product Owner decision, 2026-12-17, at the Slice 2 acceptance): with `records.status` `read` it is the records message's own fact, `true` or `false`; with any other records status it is `null`, unknown. `false` is only ever a confirmed fact. Slice 2's derivation still answers `false` without records; Slice 7 brings it and the `S3` rules to this text.
 - **`AreaView`** is Studio's page `AreaView`:
   - `presence`: Studio's presence words' keys;
   - `node`: `{ name, type: "directory" | "file" | "symbolic" | "other", size?, unreadable?, hidden?, children? }`;
@@ -98,8 +99,9 @@ const SNAPSHOT_RULES: ReadonlyArray<{ id: string; text: string }>;
   - Every rule has a refusing fixture (AC-006).
 - **`deriveSnapshot`.**
   - Its input is the project's files as byte pairs, including `.rdd/manifest.json` and everything under `knowledge/`. Bytes are needed to reproduce Core's invalid-UTF-8 and byte-order-mark rules.
+  - It is **asynchronous** (Product Owner decision, 2026-12-17): Core's walker and reader are asynchronous over their port. There is no synchronous variant.
   - It runs Core's **own** observation walker and record reader over an in-memory read-only port (§7.2). The bundled methodology version is an explicit input.
-  - Entries that pairs cannot express (links, other types, unreadable directories, names Core hides) do not arise from pairs. The contract says so (Landing's sample project is plain files).
+  - Entries that pairs cannot express (links, other types, unreadable directories, names Core hides, and **empty directories**) do not arise from pairs: a folder exists in a derived snapshot only because some file lies under it, so a tree on disk with an empty folder has one more entry than the snapshot derived from its files. The contract says so (Landing's sample project is plain files).
 - **Never:** a default for a non-value, a repair, or a dropped field. `validateSnapshot` returns problems and changes nothing.
 
 ## 5. Contract `components` 1
@@ -198,7 +200,7 @@ Because shipped modules are listed file by file, the modules this section adds, 
 
 - `src/records/index.ts` re-exports `contracts.ts`, `format.ts` (`RECORD_CONTRACT_SETS`, `selectRecordContractSet`) and `paths.ts`.
 - `RESOURCE_KINDS` and `ResourceKind` move from `manifest.ts`, which imports `checksum.ts`, into a pure `resource-kinds.ts`. `manifest.ts` re-exports them, so nothing changes for importers.
-- `methodologyLocation` (`location.ts`, evaluated at load with `import.meta.url`) moves to Core, which is its only consumer (`core/methodology.ts:7`). `index.ts` keeps exporting it during migration only if another importer is found.
+- `methodologyLocation` (`location.ts`, evaluated at load with `import.meta.url`) **stays in the methodology package**, outside the closure of `./records` (Product Owner decision, 2026-12-17, at the Slice 2 acceptance). This replaces the move to Core this record first planned: it has other importers, and `./records` never reaches it ([log, D2-1](./03-implementation-log.md#decisions-and-deviations)).
 - The `"."` barrel is unchanged in names.
 
 ### 7.2 `@rdd-toolkit/core` → `./browser`

@@ -537,3 +537,14 @@ No transcript exists or is committed. The statement of this candidate names **no
 | ID | Check | Outcome |
 |---|---|---|
 | SC-001 | Reading and navigating a real Tasks document in Preview, with the approved style | **Accepted** (stated by the Product Owner, 2026-12-16) |
+
+## Story v3/005, Slice 24.3: the Product Owner's manual checks of the presentation package and Studio
+
+Prepared 2026-12-17 at the end of Slice 24's automated part; **none of these has been performed (BH1 and BH2 are waived for the first release, by the Product Owner's decision of 2026-12-17)**, and nothing here is inferred from an automated result. The Product Owner records each outcome here as performed (with the outcome) or not performed. Steps and what to compare: [verification/c1-evidence.md](../../knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/verification/c1-evidence.md#for-the-product-owner-the-manual-checks-243).
+
+| ID | Check | Outcome |
+|---|---|---|
+| S005-BH1 | Studio before and after on a synthetic project (AC-003): the baseline build of `5a4aeb0` against the working tree's, for no difference but the approved ones | **Not performed.** Waived by the Product Owner for this release, 2026-12-17 |
+| S005-BH2 | VoiceOver on the consumer case and Studio: entries list, frames' controls, board, letter, Preview (AC-061, assistive technology) | **Not performed.** The automated ARIA and contrast evidence is separate and is not this check; the accessibility audit (Slice 20) is not implemented in this release. Waived by the Product Owner for this release, 2026-12-17 |
+| S005-BH3 | A real touch device (optional) | **Not performed** |
+

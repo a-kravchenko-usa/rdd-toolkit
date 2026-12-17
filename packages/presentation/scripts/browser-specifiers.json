@@ -1,0 +1,8 @@
+{
+  "@rdd-toolkit/agents/invocation": "packages/agents/src/invocation.ts",
+  "@rdd-toolkit/core": "packages/core/src/browser.ts",
+  "@rdd-toolkit/core/browser": "packages/core/src/browser.ts",
+  "@rdd-toolkit/methodology": "packages/methodology/src/records/index.ts",
+  "@rdd-toolkit/methodology/records": "packages/methodology/src/records/index.ts",
+  "@rdd-toolkit/schemas": "packages/schemas/src/index.ts"
+}

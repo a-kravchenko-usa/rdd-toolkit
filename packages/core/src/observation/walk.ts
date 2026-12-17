@@ -1,4 +1,4 @@
-import type { DirectoryExamination, DirectoryIdentity, ProjectFileSystem } from "../initialization/project-file-system.js";
+import type { DirectoryExamination, DirectoryIdentity, ProjectExaminationPort } from "../initialization/project-file-system.js";
 import { DEFAULT_OBSERVATION_LIMITS } from "./types.js";
 import type {
   AreaExamination,
@@ -140,7 +140,7 @@ interface WalkResult {
  * that is not the one listed, or one that cannot be read, and builds every path only from names that listings
  * returned (FR-010).
  */
-async function walk(port: ProjectFileSystem, run: Run, top: Pending, signal: AbortSignal | undefined, known: ReadonlyMap<string, string> | undefined): Promise<WalkResult> {
+async function walk(port: Pick<ProjectExaminationPort, "examineDirectory">, run: Run, top: Pending, signal: AbortSignal | undefined, known: ReadonlyMap<string, string> | undefined): Promise<WalkResult> {
   const queue: Pending[] = [top];
   let topStatus: DirectoryExamination["status"] = "changed";
   for (let index = 0; index < queue.length; index++) {
@@ -155,7 +155,7 @@ async function walk(port: ProjectFileSystem, run: Run, top: Pending, signal: Abo
 }
 
 /** The root check of an examination: `ok`, `unsupported`, or `changed` (the root is not the directory it was at launch). */
-async function checkRoot(port: ProjectFileSystem, expected: DirectoryIdentity): Promise<"ok" | "unsupported" | "changed"> {
+async function checkRoot(port: Pick<ProjectExaminationPort, "rootIdentity">, expected: DirectoryIdentity): Promise<"ok" | "unsupported" | "changed"> {
   const now = await port.rootIdentity();
   if (now.status === "unsupported") return "unsupported";
   return now.status === "present" && sameIdentity(now.identity, expected) ? "ok" : "changed";
@@ -170,7 +170,7 @@ const PRESENCE: Partial<Record<DirectoryExamination["status"], AreaPresence>> = 
 };
 
 /** Examines one area completely, within the bounds (FR-004 to FR-010, plan PD-1 items 1 to 5). */
-export async function examineArea(port: ProjectFileSystem, area: string, options: ExaminationOptions): Promise<AreaExamination> {
+export async function examineArea(port: Pick<ProjectExaminationPort, "rootIdentity" | "examineDirectory">, area: string, options: ExaminationOptions): Promise<AreaExamination> {
   const run = new Run(limitsOf(options.limits));
   const before = await checkRoot(port, options.expectedRoot);
   if (before === "unsupported") return { status: "unsupported" };
@@ -196,7 +196,7 @@ export async function examineArea(port: ProjectFileSystem, area: string, options
 }
 
 /** Examines one directory the caller already knows, and every subdirectory that is new or whose identity differs from `known`. */
-export async function reexamineDirectory(port: ProjectFileSystem, directory: string, options: ReexaminationOptions): Promise<DirectoryReexamination> {
+export async function reexamineDirectory(port: Pick<ProjectExaminationPort, "rootIdentity" | "examineDirectory">, directory: string, options: ReexaminationOptions): Promise<DirectoryReexamination> {
   const run = new Run(limitsOf(options.limits));
   const before = await checkRoot(port, options.expectedRoot);
   if (before === "unsupported") return { status: "unsupported" };

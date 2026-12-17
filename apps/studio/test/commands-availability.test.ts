@@ -6,7 +6,7 @@ import { agentIntegrationSources } from "@rdd-toolkit/agents";
 import { initializeProject } from "@rdd-toolkit/core";
 import { CommandService } from "../src/server/commands.js";
 import type { CommandsMessage } from "../src/server/commands-protocol.js";
-import { COMMAND_IDS } from "../src/shared/command-contract.js";
+import { COMMAND_IDS } from "@rdd-toolkit/agents";
 import { waitUntil } from "./terminal-harness.js";
 
 // Story v2/010 (VC-02, FR-002, FR-028): which commands are available, from the manifest's installed resources and the presence of each Skill

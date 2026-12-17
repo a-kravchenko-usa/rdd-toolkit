@@ -3,10 +3,10 @@ import { ConnectionStatus, PRODUCT_NAME, ProjectIdentity, titleOf } from "./comp
 import { CommandsController, type CommandsModel } from "./commands/controller.js";
 import { createConnection } from "./connection";
 import type { ConnectionState, Scheduler } from "./connection";
-import { initialFacts, reduceFacts } from "./facts";
-import type { Facts } from "./facts";
-import { lifecycleOf } from "./versions.js";
-import { versionOfPath } from "../shared/targets.js";
+import { initialRecords, pageSnapshot, reduceRecords } from "./facts";
+import type { HeldRecords } from "./facts";
+import { factsOf, lifecycleOf } from "@rdd-toolkit/presentation/world";
+import { versionOfPath } from "@rdd-toolkit/presentation/commands";
 import { initialObservation, reduce, viewOf } from "./observation";
 import type { ObservationModel } from "./observation";
 import { DocumentWindows, type DocumentWindow } from "./documents/windows.js";
@@ -23,7 +23,8 @@ import { initialTerminals } from "./terminal/terminals";
 import type { TerminalsModel } from "./terminal/terminals";
 import { TerminalView } from "./terminal/xterm-view";
 import { WorldLayout, type TerminalPart } from "./WorldLayout.js";
-import { daylightAt, useClock } from "./world/index.js";
+import { environmentAt } from "@rdd-toolkit/presentation/appearance";
+import { useClock } from "@rdd-toolkit/presentation/foundation";
 import { SearchController, initialSearch, type SearchModel } from "./search/controller.js";
 import { WorkingTreeController, initialWorkingTree, type WorkingTreeModel } from "./workingTree/controller.js";
 
@@ -63,12 +64,13 @@ export function App(props: { ticket?: string | undefined }) {
   // The page is light by day and dark by night, by the user's own clock: there is no theme control and no stored theme (the server's setting is no longer read by the page). The same clock
   // is handed to the layout, which derives the world's sky from it.
   const now = useClock();
-  const theme: Theme = daylightAt(now) >= 0.5 ? "light" : "dark";
+  const theme: Theme = environmentAt(now).ui === "day" ? "light" : "dark";
   useLayoutEffect(() => applyTheme(themeHost.current, theme), [theme]);
   const [state, setState] = useState<ConnectionState>("connecting");
   const [observation, setObservation] = useState<ObservationModel>(initialObservation);
-  // The project's recorded facts (Story v2/009): page memory only; a later `records` message replaces them wholly, a lost connection keeps them (SD-11).
-  const [facts, setFacts] = useState<Facts>(initialFacts);
+  // The project's records (Story v2/009): page memory only; a later `records` message replaces them wholly, a lost connection keeps them (SD-11).
+  const [records, setRecords] = useState<HeldRecords>(initialRecords);
+  const facts = factsOf(records);
   // The model is reduced outside React's updater so that a resynchronization can be requested from the same step.
   const held = useRef<ObservationModel>(initialObservation());
 
@@ -166,7 +168,7 @@ export function App(props: { ticket?: string | undefined }) {
             // Observation serves TIMELINESS only (FR-028): a change in the project makes the page re-check the open document; correctness rests on the conditional save.
             // The recorded facts are their own message; the observation's model never sees it.
             if (typeof message === "object" && message !== null && (message as { type?: unknown }).type === "records") {
-              setFacts((previous) => reduceFacts(previous, message));
+              setRecords((previous) => reduceRecords(previous, message));
               return;
             }
             docs.checkDisk();
@@ -264,7 +266,12 @@ export function App(props: { ticket?: string | undefined }) {
       return version === undefined || version === path ? undefined : lifecycleOf(facts, version);
     });
   }, [documents, facts, openPaths]);
-  const cityPart = useMemo(() => (documents === undefined ? undefined : { view: observed, facts, onOpen: openDocument }), [documents, observed, facts, openDocument]);
+  // the world is drawn from the snapshot of what the page holds (Story v3/005, FR-011); before any `knowledge` area there is none, and nothing of a project to draw
+  const cityPart = useMemo(() => {
+    if (documents === undefined) return undefined;
+    const snapshot = pageSnapshot(observed, records);
+    return { view: observed, snapshot, onOpen: openDocument };
+  }, [documents, observed, records, openDocument]);
   /** The workspace of one window: what is done in it is done by its own controller. */
   const workspaceOf = (window: DocumentWindow) => {
     const of = () => documents?.of(window.key);

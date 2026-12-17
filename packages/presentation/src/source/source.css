@@ -1,0 +1,5 @@
+/* The read-only Source view (Story v3/005, Slice 15), with the look Studio's Source view has. Every rule is confined to the view's own element. */
+.source-view { border: 0.0625rem solid var(--muted, currentColor); }
+.source-view .cm-editor { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; max-height: 70vh; }
+.source-view .cm-scroller { overflow: auto; }
+.source-view .cm-content:focus-visible { outline: 0.15rem solid var(--accent, currentColor); outline-offset: 0.125rem; }

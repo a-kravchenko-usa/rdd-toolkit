@@ -1,6 +1,6 @@
 import type { SearchResult } from "../../shared/search.js";
 import { QUERY_MAX } from "../../shared/search.js";
-import { ResultIcon } from "../world/index.js";
+import { ResultIcon } from "@rdd-toolkit/presentation/foundation";
 import type { SearchController, SearchModel } from "./controller.js";
 import { NOT_CONNECTED, SEARCHING, countWords } from "./words.js";
 

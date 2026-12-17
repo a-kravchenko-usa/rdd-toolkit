@@ -107,20 +107,21 @@ describe("refusals (IT-R2)", () => {
 });
 
 describe("carry-forward and three revisions (IT-R4)", () => {
-  it("carries the Documentation and a fixture artifact of a second kind byte for byte into an approval-only release", async () => {
+  // Story v3/005, Slice 9 (assertion change register): this test carried a hand-made "@rdd-toolkit/fixture-presentation" of the presentation kind as
+  // its second kind. Under D8-1 as the Product Owner accepted it, the presentation kind is `@rdd-toolkit/presentation` alone, and a carried presentation
+  // artifact passes the provenance step (plan §3.2), so that stand-in is now refused, as the second case shows. A real presentation artifact carried
+  // byte for byte is in presentation-release.test.ts and presentation-version.test.ts. The Documentation's carry-forward and the three revisions stand.
+  it("carries the Documentation byte for byte into an approval-only release", async () => {
     repo = new FixtureRepo();
     const described = repo.git("rev-parse", "HEAD");
     await baseline(repo);
-    // presentation-2: a content change (1.1.0) and a fixture presentation artifact.
+    // presentation-2: a content change (1.1.0).
     repo.write("public-documentation/content/introduction/index.md", Buffer.concat([repo.read("public-documentation/content/introduction/index.md"), Buffer.from("\nUpdated.\n")]));
-    const fixtureTarball = path.join(repo.root, "..", `${path.basename(repo.root)}-fixture-presentation-0.1.0.tgz`);
-    const presentationIdentity = { package: "@rdd-toolkit/fixture-presentation", version: "0.1.0", producedBy: { release: "presentation-2", commit: "c".repeat(40) }, contracts: { appearance: 1 } };
-    writeFileSync(fixtureTarball, makeTarball([{ path: "package/package.json", data: JSON.stringify({ name: "@rdd-toolkit/fixture-presentation", version: "0.1.0", private: true }) }, { path: "package/rdd-artifact.json", data: JSON.stringify(presentationIdentity) }]));
     const two = repo.ready("presentation-2");
-    const second = await produce(internal(repo, "presentation-2", two.approval, { describes: described, documentation: { mode: "new", version: "1.1.0" }, seams: { introduce: [{ kind: "presentation", tarball: fixtureTarball }] } }));
-    expect(second.line.contracts).toEqual({ manifest: 1, appearance: 1, documentationFormat: 1 });
+    const second = await produce(internal(repo, "presentation-2", two.approval, { describes: described, documentation: { mode: "new", version: "1.1.0" } }));
+    expect(second.line.contracts).toEqual({ manifest: 1, documentationFormat: 1 });
     repo.commit("commit presentation-2");
-    // presentation-3: approval only, carrying both.
+    // presentation-3: approval only, carrying it.
     const three = repo.ready("presentation-3");
     const third = await produce(internal(repo, "presentation-3", three.approval, { describes: described, documentation: { mode: "carry", release: "presentation-2" }, carryArtifacts: ["presentation-2"] }));
     expect(third.line.artifacts).toEqual(second.line.artifacts);
@@ -131,12 +132,27 @@ describe("carry-forward and three revisions (IT-R4)", () => {
     expect(new Set([third.line.described.revision, doc.producedBy.commit, third.line.source.commit]).size).toBe(3);
     expect(doc.producedBy).toEqual({ release: "presentation-2", commit: two.commit });
     expect(third.line.source.commit).toBe(three.commit);
+    expect("studioBuiltFrom" in third.line).toBe(false);
     expect(checkReleases(path.join(repo.root, "presentation-releases"))).toEqual([]);
     // A modified copy is refused.
     repo.commit("commit presentation-3");
     const copy = path.join(repo.root, "presentation-releases/presentation-3", doc.file);
     writeFileSync(copy, Buffer.concat([readFileSync(copy), Buffer.from([0])]));
     expect(checkReleases(path.join(repo.root, "presentation-releases")).join("\n")).toMatch(/integrity .* differs from the ledger/);
+  }, T);
+
+  it("refuses the former stand-in, an artifact of the presentation kind under another package name, placing nothing", async () => {
+    repo = new FixtureRepo();
+    const described = repo.git("rev-parse", "HEAD");
+    await baseline(repo);
+    const fixtureTarball = path.join(repo.root, "..", `${path.basename(repo.root)}-fixture-presentation-0.1.0.tgz`);
+    const presentationIdentity = { package: "@rdd-toolkit/fixture-presentation", version: "0.1.0", producedBy: { release: "presentation-2", commit: "c".repeat(40) }, contracts: { appearance: 1 } };
+    writeFileSync(fixtureTarball, makeTarball([{ path: "package/package.json", data: JSON.stringify({ name: "@rdd-toolkit/fixture-presentation", version: "0.1.0", private: true }) }, { path: "package/rdd-artifact.json", data: JSON.stringify(presentationIdentity) }]));
+    const two = repo.ready("presentation-2");
+    const before = snapshot(repo);
+    const problems = await refusal(produce(internal(repo, "presentation-2", two.approval, { describes: described, documentation: { mode: "carry", release: "presentation-1" }, seams: { introduce: [{ kind: "presentation", tarball: fixtureTarball }] } })));
+    expect(problems.join("\n")).toMatch(/an artifact of the presentation kind is @rdd-toolkit\/presentation, not @rdd-toolkit\/fixture-presentation/);
+    expect(snapshot(repo)).toEqual(before);
   }, T);
 });
 

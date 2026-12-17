@@ -1,19 +1,23 @@
 import crypto from "node:crypto";
 import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
-import { AGENT_ADAPTERS, describeSessionInvocation, detectAgent, findAgentAdapter } from "@rdd-toolkit/agents";
+import { AGENT_ADAPTERS, composeCommand, describeSessionInvocation, detectAgent, findAgentAdapter, offeredAgent } from "@rdd-toolkit/agents";
 import type { AgentAdapter, CommandLocation } from "@rdd-toolkit/agents";
 import { readProjectManifest } from "@rdd-toolkit/core";
-import { COMMAND_IDS, isBlank, needsText, textProblem } from "../shared/command-contract.js";
-import type { CommandId } from "../shared/command-contract.js";
-import { ONGOING_SEGMENTS, STORIES_LEVEL, targetSegments } from "../shared/targets.js";
+import { COMMAND_IDS, isBlank, needsText, textProblem } from "@rdd-toolkit/agents";
+import type { CommandId } from "@rdd-toolkit/agents";
+import { ONGOING_SEGMENTS, STORIES_LEVEL, targetSegments } from "@rdd-toolkit/core";
 import { ConversationBook } from "./conversations.js";
 import type { Conversation } from "./conversations.js";
-import type { AgentItem, CommandItem, CommandsMessage, DispatchMessage, DispatchResult, PreviewMessage, PreviewResult, RefusalClass, Target, UnavailableCommands } from "./commands-protocol.js";
+import type { AgentItem, CommandsMessage, DispatchMessage, DispatchResult, PreviewMessage, PreviewResult, RefusalClass, Target, UnavailableCommands } from "./commands-protocol.js";
 import { DEFAULT_INTERVALS } from "./observation/types.js";
 import type { Scheduler } from "./observation/types.js";
 import { readVersionStatus } from "./records.js";
 import type { TerminalRegistry } from "./terminal/registry.js";
+
+// What the protocol and the conversation book need of the command contract, through this module, which alone imports the Agents package.
+export { COMMAND_TARGETS, DISPATCH_MESSAGE_BYTES, TEXT_BYTES, TYPED_MODEL, isCommandId, utf8Bytes } from "@rdd-toolkit/agents";
+export type { CommandId } from "@rdd-toolkit/agents";
 
 // The command dispatch (Story v2/010, plan section 2.3): which of this Story's commands the project's recorded agent integration can be
 // asked to run, what a command's text becomes, and the start of that agent in a terminal of its own. It is the ONE Studio module that
@@ -139,15 +143,7 @@ export class CommandService {
       const current = this.#last?.message;
       return { ...answer, outcome: "refused", reason: current?.status === "unavailable" ? current.reason : current?.status === "available" ? "command-unavailable" : "manifest-unreadable" };
     }
-    const location = this.#location(this.#last?.skills, message.agent, command);
-    const limitation = location === undefined ? undefined : adapter.invocation.commandLimitation?.(command, location);
-    if (limitation !== undefined) return { ...answer, outcome: "refused", reason: limitation };
-    const prompt = adapter.invocation.commandPrompt?.(command, text, location);
-    if (prompt === undefined) return { ...answer, outcome: "refused", reason: adapter.invocation.commandPrompt === undefined ? (adapter.invocation.refusePrompt(text) ?? "prompt-refused") : "command-unavailable" };
-    const reason = adapter.invocation.refusePrompt(prompt);
-    if (reason !== undefined) return { ...answer, outcome: "refused", reason };
-    const notice = adapter.invocation.commandNotice?.(command, text);
-    return { ...answer, outcome: "composed", prompt, ...(notice === undefined ? {} : { notice }) };
+    return { ...answer, ...composeCommand(adapter.invocation, command, text, this.#location(this.#last?.skills, message.agent, command)) };
   }
 
   /** Where `command`'s Skill is recorded for the integration `agent`, for an adapter whose command text names it. */
@@ -339,30 +335,12 @@ export class CommandService {
 
   /** What the page is told about one agent: each command from the integration's own installed Skills, and what the adapter declares. */
   async #offered(adapter: AgentAdapter, recorded: ReadonlyMap<CommandId, string>): Promise<AgentItem> {
-    const { commandPrompt, commandLimitation, sendNotice, sessionChoices, sessionIdentity, modelInput, effortChange, continuationHint } = adapter.invocation;
-    const commands: CommandItem[] = [];
+    const commands: { id: CommandId; location: CommandLocation | undefined }[] = [];
     for (const id of COMMAND_IDS) {
       const skillPath = recorded.get(id);
-      if (skillPath === undefined || !(await this.#installed(skillPath))) {
-        commands.push({ id, available: false, reason: "not-installed" });
-      } else if (commandPrompt === undefined) {
-        commands.push({ id, available: false, reason: "not-supported" });
-      } else {
-        const explanation = commandLimitation?.(id, { root: this.#root, skillPath });
-        commands.push(explanation === undefined ? { id, available: true } : { id, available: false, reason: "limited", explanation });
-      }
+      commands.push({ id, location: skillPath !== undefined && (await this.#installed(skillPath)) ? { root: this.#root, skillPath } : undefined });
     }
-    const shown = (choices: readonly { id: string; label: string }[] = []): { id: string; label: string }[] => choices.map(({ id, label }) => ({ id, label }));
-    return {
-      id: adapter.id,
-      displayName: adapter.displayName,
-      commands,
-      choices: { models: shown(sessionChoices?.models), efforts: shown(sessionChoices?.efforts) },
-      ...(modelInput === undefined ? {} : { modelInput: true as const }),
-      ...(effortChange === undefined ? {} : { effortChange: { prompt: effortChange.prompt, hint: effortChange.hint } }),
-      ...(continuationHint === undefined || sessionIdentity !== undefined ? {} : { continuationHint }),
-      ...(sendNotice === undefined ? {} : { notice: sendNotice }),
-    };
+    return offeredAgent(adapter, commands);
   }
 
   /** Sends the message, with the book's conversations, when it differs from the last one. */

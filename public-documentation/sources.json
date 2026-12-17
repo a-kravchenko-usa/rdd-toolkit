@@ -1012,19 +1012,19 @@
           "sha256": "dc32141b3a0edc859e2746ae07dacf4885cb7a16d3da1add75c4f48e89a039d9"
         },
         {
-          "path": "apps/studio/src/page/commands/PaperComposer.tsx",
+          "path": "packages/presentation/src/commands/PaperComposer.tsx",
           "sha256": "da3e51983d28aa465fb8643416611f4a2ba41dfd273c4ba515a927fa07798eee"
         },
         {
-          "path": "apps/studio/src/page/commands/StoryBoard.tsx",
+          "path": "packages/presentation/src/commands/StoryBoard.tsx",
           "sha256": "1df05cd93b4e4b9e3f147ebede4d814fc940fc3d4ba090a582b939bed8ba64e5"
         },
         {
-          "path": "apps/studio/src/page/commands/composer.ts",
+          "path": "packages/presentation/src/commands/composer.ts",
           "sha256": "40008e5de8d29d6082b4ac8107e866a9a9bc9e74d5a353d584a5e38992fa13fc"
         },
         {
-          "path": "apps/studio/src/page/commands/guided.ts",
+          "path": "packages/presentation/src/commands/guided.ts",
           "sha256": "58e28631cf5a74f766f7d372a925d72a84e8eeabbb7ac743b625b2eca06d2f97"
         },
         {
@@ -1052,7 +1052,7 @@
           "sha256": "a43b259e901b13e65ac25c5e1c113fbd9a26eb685cc7469b5d2d161ce1d086b6"
         },
         {
-          "path": "apps/studio/src/page/world/chrome/cloud/Cloud.tsx",
+          "path": "packages/presentation/src/foundation/chrome/cloud/Cloud.tsx",
           "sha256": "5bfe241b9fc8e50d1d2a3892361eb16dc7b522ca6333a622bd55cc0741c0db6a"
         },
         {
@@ -1116,19 +1116,19 @@
           "sha256": "dc32141b3a0edc859e2746ae07dacf4885cb7a16d3da1add75c4f48e89a039d9"
         },
         {
-          "path": "apps/studio/src/page/commands/PaperComposer.tsx",
+          "path": "packages/presentation/src/commands/PaperComposer.tsx",
           "sha256": "da3e51983d28aa465fb8643416611f4a2ba41dfd273c4ba515a927fa07798eee"
         },
         {
-          "path": "apps/studio/src/page/commands/StoryBoard.tsx",
+          "path": "packages/presentation/src/commands/StoryBoard.tsx",
           "sha256": "1df05cd93b4e4b9e3f147ebede4d814fc940fc3d4ba090a582b939bed8ba64e5"
         },
         {
-          "path": "apps/studio/src/page/commands/composer.ts",
+          "path": "packages/presentation/src/commands/composer.ts",
           "sha256": "40008e5de8d29d6082b4ac8107e866a9a9bc9e74d5a353d584a5e38992fa13fc"
         },
         {
-          "path": "apps/studio/src/page/commands/guided.ts",
+          "path": "packages/presentation/src/commands/guided.ts",
           "sha256": "58e28631cf5a74f766f7d372a925d72a84e8eeabbb7ac743b625b2eca06d2f97"
         },
         {
@@ -1156,7 +1156,7 @@
           "sha256": "a43b259e901b13e65ac25c5e1c113fbd9a26eb685cc7469b5d2d161ce1d086b6"
         },
         {
-          "path": "apps/studio/src/page/world/chrome/cloud/Cloud.tsx",
+          "path": "packages/presentation/src/foundation/chrome/cloud/Cloud.tsx",
           "sha256": "5bfe241b9fc8e50d1d2a3892361eb16dc7b522ca6333a622bd55cc0741c0db6a"
         },
         {
@@ -1184,19 +1184,19 @@
           "sha256": "dc32141b3a0edc859e2746ae07dacf4885cb7a16d3da1add75c4f48e89a039d9"
         },
         {
-          "path": "apps/studio/src/page/commands/PaperComposer.tsx",
+          "path": "packages/presentation/src/commands/PaperComposer.tsx",
           "sha256": "da3e51983d28aa465fb8643416611f4a2ba41dfd273c4ba515a927fa07798eee"
         },
         {
-          "path": "apps/studio/src/page/commands/StoryBoard.tsx",
+          "path": "packages/presentation/src/commands/StoryBoard.tsx",
           "sha256": "1df05cd93b4e4b9e3f147ebede4d814fc940fc3d4ba090a582b939bed8ba64e5"
         },
         {
-          "path": "apps/studio/src/page/commands/composer.ts",
+          "path": "packages/presentation/src/commands/composer.ts",
           "sha256": "40008e5de8d29d6082b4ac8107e866a9a9bc9e74d5a353d584a5e38992fa13fc"
         },
         {
-          "path": "apps/studio/src/page/commands/guided.ts",
+          "path": "packages/presentation/src/commands/guided.ts",
           "sha256": "58e28631cf5a74f766f7d372a925d72a84e8eeabbb7ac743b625b2eca06d2f97"
         },
         {
@@ -1224,7 +1224,7 @@
           "sha256": "a43b259e901b13e65ac25c5e1c113fbd9a26eb685cc7469b5d2d161ce1d086b6"
         },
         {
-          "path": "apps/studio/src/page/world/chrome/cloud/Cloud.tsx",
+          "path": "packages/presentation/src/foundation/chrome/cloud/Cloud.tsx",
           "sha256": "5bfe241b9fc8e50d1d2a3892361eb16dc7b522ca6333a622bd55cc0741c0db6a"
         },
         {

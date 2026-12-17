@@ -20,10 +20,13 @@ export const USAGE = `Usage: node tools/presentation/dist/cli.js <command> [opti
       One-time, byte-identical import of the handed-over Documentation (Story v3/004 slice 2).
   produce --release presentation-<n> --kind internal|public-presentation --describes <rev> --label <vN|vN-development>
           --approval <path#anchor> --documentation new:<version>|carry:<release> [--carry-artifacts <release>]
+          [--presentation new|carry:<release> [--compatibility <path#anchor>]]
           [--baseline --freeze-start <rev>] [--public-decision <ref> --currency <ref> --pre-publication <ref>]
-      Produces a release from the tagged, clean HEAD. Reads Git; never writes it.
-  produce-local --out <dir>
-      A local integration artifact from any working state, written only to <dir>.
+      Produces a release from the tagged, clean HEAD. Reads Git; never writes it. A release that holds the presentation artifact,
+      built or carried, passes the provenance step and records studioBuiltFrom; the first such release cites a compatibility record.
+  produce-local --out <dir> [--presentation new]
+      A local integration artifact from any working state, written only to <dir>. With --presentation new it also
+      holds a freshly built presentation artifact.
   impact [--json]
       Lists every page whose declared sources changed since its last verification. Read-only.
       Exit status: 0 no drift, 1 drift, 2 invalid declarations.
@@ -86,11 +89,14 @@ export async function main(argv: readonly string[]): Promise<number> {
         return 0;
       }
       case "produce": {
-        const options = parseOptions(rest, ["release", "kind", "describes", "label", "approval", "documentation", "carry-artifacts", "freeze-start", "public-decision", "currency", "pre-publication"], ["baseline"]);
+        const options = parseOptions(rest, ["release", "kind", "describes", "label", "approval", "documentation", "presentation", "compatibility", "carry-artifacts", "freeze-start", "public-decision", "currency", "pre-publication"], ["baseline"]);
         const o = required(options, ["release", "kind", "describes", "label", "approval", "documentation"]);
         if (o["kind"] !== "internal" && o["kind"] !== "public-presentation") throw new UsageError("--kind is internal or public-presentation");
         const documentation = /^new:(.+)$/.exec(o["documentation"]!) ? { mode: "new" as const, version: o["documentation"]!.slice(4) } : /^carry:(.+)$/.exec(o["documentation"]!) ? { mode: "carry" as const, release: o["documentation"]!.slice(6) } : null;
         if (!documentation) throw new UsageError("--documentation is new:<version> or carry:<release>");
+        const presentationOption = options["presentation"];
+        const presentation = presentationOption === undefined ? undefined : presentationOption === "new" ? { mode: "new" as const } : typeof presentationOption === "string" && /^carry:.+$/.test(presentationOption) ? { mode: "carry" as const, release: presentationOption.slice(6) } : null;
+        if (presentation === null) throw new UsageError("--presentation is new or carry:<release>");
         const result = await produce({
           root: repositoryRoot,
           release: o["release"]!,
@@ -99,6 +105,8 @@ export async function main(argv: readonly string[]): Promise<number> {
           label: o["label"]!,
           approval: o["approval"]!,
           documentation,
+          ...(presentation === undefined ? {} : { presentation }),
+          ...(typeof options["compatibility"] === "string" ? { compatibility: options["compatibility"] } : {}),
           ...(typeof options["carry-artifacts"] === "string" ? { carryArtifacts: [options["carry-artifacts"]] } : {}),
           ...(options["baseline"] === true ? { baseline: true } : {}),
           ...(typeof options["freeze-start"] === "string" ? { freezeStart: options["freeze-start"] } : {}),
@@ -108,12 +116,15 @@ export async function main(argv: readonly string[]): Promise<number> {
         });
         console.log(`Produced ${result.release} (${result.line.kind}) at ${path.relative(repositoryRoot, result.directory)}:`);
         for (const artifact of result.line.artifacts) console.log(`  ${artifact.file} ${artifact.integrity} (produced by ${artifact.producedBy.release})`);
+        if (result.line.studioBuiltFrom) console.log(`  studioBuiltFrom ${result.line.studioBuiltFrom.package} ${result.line.studioBuiltFrom.integrity}; ${result.line.studioBuild!.inputs} package modules`);
         console.log(`  productRelease ${result.line.productRelease}; source ${result.line.source.commit}`);
         return 0;
       }
       case "produce-local": {
-        const o = required(parseOptions(rest, ["out"]), ["out"]);
-        const result = await produceLocal({ root: repositoryRoot, out: path.resolve(o["out"]!) });
+        const options = parseOptions(rest, ["out", "presentation"]);
+        const o = required(options, ["out"]);
+        if (options["presentation"] !== undefined && options["presentation"] !== "new") throw new UsageError("--presentation is new");
+        const result = await produceLocal({ root: repositoryRoot, out: path.resolve(o["out"]!), ...(options["presentation"] === "new" ? { presentation: "new" as const } : {}) });
         console.log(`Produced the local integration artifact ${result.identity} at ${result.directory}`);
         return 0;
       }

@@ -1,79 +1,42 @@
-import { useEffect, useLayoutEffect, useRef, type CSSProperties, type RefObject } from "react";
-import type { Facts } from "../facts";
-import { releaseFacts } from "../versions.js";
-import type { DocumentStyle } from "../world/index.js";
-import { RELEASE_RECORDS_ONLY, releaseRecorded } from "./composer.js";
+import type { CSSProperties, RefObject } from "react";
+import { releaseFacts, type Facts } from "@rdd-toolkit/presentation/world";
+import { Letter } from "@rdd-toolkit/presentation/commands";
+import type { DocumentStyle } from "@rdd-toolkit/presentation/foundation";
+import { RELEASE_RECORDS_ONLY, SEND_LIMIT, releaseRecorded } from "./composer.js";
 import type { CommandsController, CommandsModel } from "./controller.js";
-import { useFlight } from "./flight.js";
-import { PaperComposer } from "./PaperComposer.js";
-import { composerMiddle } from "./paperTiming.js";
 
-// Story v2/010 (plan §2.8): the composer as the page lays it over the world: the sheet with its movements, and the sentence of what was
-// started. One composer at a time; nothing here sends but the sheet's own Send.
+// The Paper composer over the world (Story v2/010, PD-8): the presentation package's letter (Story v3/005, Slice 13) with Studio's controller behind its handlers. The letter flies in when a
+// draft opens, folds away when it is cancelled, and flies off only when Studio has confirmed a start. A polite sentence says what was started. It is a sibling of the world's boundary.
 
 export interface CommandLayerProps {
-  model: CommandsModel;
-  controller: CommandsController;
-  doc: DocumentStyle;
-  theme: "light" | "dark";
-  view: { width: number; height: number };
-  /** Where the sheet comes from, as the entry point that opened it says. */
-  origin: { x: number; y: number };
-  /** The sheet's text field, so that another entry point can give the composer that is out the focus. */
-  field: RefObject<HTMLTextAreaElement | null>;
-  /** Gives the focus back to what opened the composer. */
-  returnFocus: () => void;
-  chips: CSSProperties;
-  /** The recorded facts: a release's letter says what they hold about its version. */
-  facts: Facts;
+  readonly model: CommandsModel;
+  readonly controller: CommandsController;
+  readonly doc: DocumentStyle;
+  readonly theme: "light" | "dark";
+  readonly view: { readonly width: number; readonly height: number };
+  readonly origin: { readonly x: number; readonly y: number };
+  readonly field: RefObject<HTMLTextAreaElement | null>;
+  readonly returnFocus: () => void;
+  readonly chips: CSSProperties;
+  /** What the records say of the versions, for the release sheet's words (Story v2/011). */
+  readonly facts: Facts;
 }
 
 export function CommandLayer({ model, controller, doc, theme, view, origin, field, returnFocus, chips, facts }: CommandLayerProps) {
-  const { flight, controller: movement } = useFlight();
   const draft = model.draft;
   const path = draft?.command === "rdd-release-version" ? draft.target.path : null;
   const notice = path === null ? undefined : [RELEASE_RECORDS_ONLY, releaseRecorded(path.slice(path.lastIndexOf("/") + 1), releaseFacts(facts, path))];
-  const serial = draft === undefined ? undefined : model.serial;
-  useLayoutEffect(() => {
-    if (serial === undefined) movement.reset();
-    else movement.play("opening");
-  }, [serial, movement]);
-  // No movement starts before Studio's answer: the sheet folds and flies only once the start is confirmed.
-  const started = draft?.phase === "started";
-  useEffect(() => {
-    if (started) movement.play("sending", () => controller.sent());
-  }, [started, movement, controller]);
-  const closing = useRef(false);
-  const cancel = (): void => {
-    if (closing.current || draft?.phase !== "editing") return;
-    closing.current = true;
-    returnFocus();
-    movement.play("closing", () => {
-      closing.current = false;
-      controller.cancel();
-    });
-  };
   return (
-    <>
-      {draft === undefined ? null : (
-        <PaperComposer
-          key={model.serial}
-          draft={draft}
-          commands={model.commands}
-          connected={model.connected}
-          notice={notice}
-          doc={doc}
-          stage={{ flight, origin, theme, view, cx: composerMiddle(view.width) }}
-          field={field}
-          onEdit={(text) => controller.edit(text)}
-          onAgent={(agent) => controller.chooseAgent(agent)} onModelId={(id) => controller.typeModel(id)} onModel={(value) => controller.chooseModel(value)}
-          onEffort={(value) => controller.chooseEffort(value)}
-          onDestination={(value) => controller.chooseDestination(value)}
-          onCancel={cancel}
-          onSend={() => { if (!closing.current) controller.dispatch(); }}
-        />
-      )}
-      <div className="paper-sentence" style={chips} role="status" aria-live="polite">{model.sentence === undefined ? null : <p>{model.sentence}</p>}</div>
-    </>
+    <Letter
+      draft={draft} serial={model.serial} commands={model.commands} connected={model.connected} limit={SEND_LIMIT} notice={notice}
+      doc={doc} theme={theme} view={view} origin={origin} field={field} returnFocus={returnFocus} sentence={model.sentence} chips={chips}
+      onEdit={(text) => controller.edit(text)}
+      onAgent={(agent) => controller.chooseAgent(agent)} onModelId={(id) => controller.typeModel(id)} onModel={(value) => controller.chooseModel(value)}
+      onEffort={(value) => controller.chooseEffort(value)}
+      onDestination={(value) => controller.chooseDestination(value)}
+      onSend={() => controller.dispatch()}
+      onCancel={() => controller.cancel()}
+      onSent={() => controller.sent()}
+    />
   );
 }

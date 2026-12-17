@@ -1,5 +1,5 @@
 import type { LinkOutcome } from "../../shared/documents.js";
-import type { Block, Inline } from "./markdown.js";
+import type { Block, Inline } from "@rdd-toolkit/presentation/preview";
 import { resolveLink } from "./paths.js";
 import { REFUSAL_WORDS } from "./protocol.js";
 

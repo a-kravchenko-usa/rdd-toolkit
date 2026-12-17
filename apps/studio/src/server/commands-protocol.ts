@@ -1,7 +1,7 @@
-import { DISPATCH_MESSAGE_BYTES, TEXT_BYTES, TYPED_MODEL, COMMAND_TARGETS, isCommandId, utf8Bytes } from "../shared/command-contract.js";
-import type { CommandId } from "../shared/command-contract.js";
-import { STORIES_LEVEL, targetSegments } from "../shared/targets.js";
-import type { TargetKind } from "../shared/targets.js";
+import { STORIES_LEVEL, targetSegments } from "@rdd-toolkit/core";
+import type { TargetKind } from "@rdd-toolkit/core";
+import { COMMAND_TARGETS, DISPATCH_MESSAGE_BYTES, TEXT_BYTES, TYPED_MODEL, isCommandId, utf8Bytes } from "./commands.js";
+import type { CommandId } from "./commands.js";
 import type { TerminalLimits } from "./terminal/limits.js";
 import { isValidSize } from "./terminal/limits.js";
 

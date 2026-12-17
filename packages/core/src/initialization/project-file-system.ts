@@ -286,6 +286,16 @@ export interface ProjectFileSystem {
   releaseCoordination(record: CoordinationRecord): Promise<ReleaseOutcome>;
 }
 
+/**
+ * The read-only part of the port that the record reader and the manifest gate use (v3/005, plan-contracts §7.2). A narrowing of
+ * {@link ProjectFileSystem}, not a second contract: the filesystem port is one implementation of it, the in-memory port of
+ * `snapshot/memory-port.ts` the other, and both run the same reading code.
+ */
+export type ProjectReadPort = Pick<ProjectFileSystem, "inspect" | "listNames" | "readPrefix">;
+
+/** {@link ProjectReadPort} and what the observation's walker uses (v3/005). */
+export type ProjectExaminationPort = ProjectReadPort & Pick<ProjectFileSystem, "rootIdentity" | "examineDirectory">;
+
 function fault(code: string, message: string): Error {
   return Object.assign(new Error(message), { code });
 }

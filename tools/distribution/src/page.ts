@@ -25,7 +25,7 @@ export function packageOfModule(id: string): string | undefined {
  * the shared `dist/` is never touched, and the third-party packages that went into the bundle are
  * reported, so that the policy can compare them with what the contract allows.
  */
-export async function buildPage(studioDirectory: string, packedPage: string): Promise<BuiltPage> {
+export async function buildPage(studioDirectory: string, packedPage: string, observers: readonly Plugin[] = []): Promise<BuiltPage> {
   const packages = new Set<string>();
   const collector: Plugin = {
     name: "rdd-collect-bundled-packages",
@@ -53,7 +53,9 @@ export async function buildPage(studioDirectory: string, packedPage: string): Pr
       logLevel: "silent",
       define: { "process.env.NODE_ENV": '"production"' },
       build: { write: false, emptyOutDir: false },
-      plugins: [collector],
+      // `observers` are plugins of a caller that records what the build reads, such as the presentation release tool's provenance step (Story v3/005,
+      // Slice 9). They are added after the collector and never change the build's configuration.
+      plugins: [collector, ...observers],
     });
   } catch (error) {
     throw new ToolFailure(`Studio's page cannot be built: ${error instanceof Error ? error.message.split("\n")[0] ?? "error" : "error"}`);

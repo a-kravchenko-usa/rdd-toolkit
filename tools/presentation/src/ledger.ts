@@ -2,6 +2,7 @@
 // append-only, with a fixed key order. Earlier lines never change.
 import { existsSync, readFileSync } from "node:fs";
 import type { ManifestArtifact, ReleaseKind } from "./manifest.js";
+import type { StudioBuild } from "./provenance.js";
 
 export interface ProducedLine {
   release: string;
@@ -14,6 +15,10 @@ export interface ProducedLine {
   methodologyVersion: string;
   contracts: Record<string, number>;
   artifacts: ManifestArtifact[];
+  /** Story v3/005 (FR-051, plan §6.2): present exactly when the release holds the presentation artifact, after `artifacts`. */
+  studioBuiltFrom?: { package: string; integrity: string };
+  /** The provenance step's evidence: the page's digests and the package modules it is built from. With `studioBuiltFrom` only. */
+  studioBuild?: StudioBuild;
   build: { typescript: string; node: string; npm: string };
   approvals: { internal: string; publicPresentation: string | null };
   currencyAssessment: string | null;
@@ -44,6 +49,11 @@ export function serialize(line: LedgerLine): string {
     methodologyVersion: line.methodologyVersion,
     contracts: line.contracts,
     artifacts: line.artifacts.map((a) => ({ kind: a.kind, package: a.package, version: a.version, file: a.file, integrity: a.integrity, producedBy: { release: a.producedBy.release, commit: a.producedBy.commit } })),
+    // Optional keys are written only when present, so that every line written before them re-serializes byte for byte.
+    ...(line.studioBuiltFrom === undefined ? {} : { studioBuiltFrom: { package: line.studioBuiltFrom.package, integrity: line.studioBuiltFrom.integrity } }),
+    ...(line.studioBuild === undefined
+      ? {}
+      : { studioBuild: { page: { "index.html": line.studioBuild.page["index.html"], "assets/studio.js": line.studioBuild.page["assets/studio.js"], "assets/studio.css": line.studioBuild.page["assets/studio.css"] }, inputs: line.studioBuild.inputs, inputsDigest: line.studioBuild.inputsDigest } }),
     build: { typescript: line.build.typescript, node: line.build.node, npm: line.build.npm },
     approvals: { internal: line.approvals.internal, publicPresentation: line.approvals.publicPresentation },
     currencyAssessment: line.currencyAssessment,

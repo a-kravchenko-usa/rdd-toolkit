@@ -1,0 +1,1802 @@
+{
+ "engine": "chromium",
+ "now": "2026-06-21T19:00:00.000Z",
+ "viewports": {
+  "1280x800": {
+   "ongoing": {
+    "boxes": {
+     "world layer 1": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+     },
+     "world drawing 1": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+     },
+     "chips 1": {
+      "x": 12,
+      "y": 10,
+      "width": 443.22,
+      "height": 30.78
+     },
+     "chip 1": {
+      "x": 12,
+      "y": 10,
+      "width": 237.5,
+      "height": 30.78
+     },
+     "chip 2": {
+      "x": 255.89,
+      "y": 10,
+      "width": 103.34,
+      "height": 30.78
+     },
+     "chip 3": {
+      "x": 365.63,
+      "y": 10,
+      "width": 89.59,
+      "height": 30.78
+     },
+     "trail 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "breadcrumb 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "notes 1": {
+      "x": 566.17,
+      "y": 747.69,
+      "width": 147.66,
+      "height": 37.92
+     },
+     "caption 1": {
+      "x": 566.17,
+      "y": 747.69,
+      "width": 147.66,
+      "height": 32.33
+     },
+     "entries list 1": {
+      "x": 640,
+      "y": 785.61,
+      "width": 0,
+      "height": 0
+     },
+     "shortcut 1": {
+      "x": 127.01,
+      "y": 62.29,
+      "width": 169.71,
+      "height": 159.7
+     },
+     "shortcut 2": {
+      "x": 198.57,
+      "y": 190.1,
+      "width": 120.81,
+      "height": 110.33
+     },
+     "search kite 1": {
+      "x": 50,
+      "y": 156,
+      "width": 68,
+      "height": 88
+     },
+     "cloud button 1": {
+      "x": 510,
+      "y": 47,
+      "width": 132,
+      "height": 66
+     }
+    },
+    "order": [
+     "world layer 1",
+     "world drawing 1",
+     "shortcut 1",
+     "shortcut 2",
+     "search kite 1",
+     "notes 1",
+     "caption 1",
+     "entries list 1",
+     "cloud button 1",
+     "trail 1",
+     "breadcrumb 1",
+     "chips 1",
+     "chip 1",
+     "chip 2",
+     "chip 3"
+    ]
+   },
+   "version": {
+    "boxes": {
+     "world layer 1": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+     },
+     "world drawing 1": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+     },
+     "chips 1": {
+      "x": 12,
+      "y": 10,
+      "width": 443.22,
+      "height": 30.78
+     },
+     "chip 1": {
+      "x": 12,
+      "y": 10,
+      "width": 237.5,
+      "height": 30.78
+     },
+     "chip 2": {
+      "x": 255.89,
+      "y": 10,
+      "width": 103.34,
+      "height": 30.78
+     },
+     "chip 3": {
+      "x": 365.63,
+      "y": 10,
+      "width": 89.59,
+      "height": 30.78
+     },
+     "trail 1": {
+      "x": 12,
+      "y": 48,
+      "width": 135.11,
+      "height": 26
+     },
+     "breadcrumb 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "breadcrumb 2": {
+      "x": 107.41,
+      "y": 48,
+      "width": 39.7,
+      "height": 26
+     },
+     "notes 1": {
+      "x": 640,
+      "y": 785.61,
+      "width": 0,
+      "height": 0
+     },
+     "entries list 1": {
+      "x": 640,
+      "y": 785.61,
+      "width": 0,
+      "height": 0
+     },
+     "release pill 1": {
+      "x": 412.03,
+      "y": 230.91,
+      "width": 64.47,
+      "height": 86.59
+     },
+     "search kite 1": {
+      "x": 50,
+      "y": 156,
+      "width": 68,
+      "height": 88
+     },
+     "cloud button 1": {
+      "x": 510,
+      "y": 47,
+      "width": 132,
+      "height": 66
+     }
+    },
+    "order": [
+     "world layer 1",
+     "world drawing 1",
+     "release pill 1",
+     "search kite 1",
+     "notes 1",
+     "entries list 1",
+     "cloud button 1",
+     "trail 1",
+     "breadcrumb 1",
+     "breadcrumb 2",
+     "chips 1",
+     "chip 1",
+     "chip 2",
+     "chip 3"
+    ]
+   },
+   "stories": {
+    "boxes": {
+     "world layer 1": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+     },
+     "world drawing 1": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+     },
+     "chips 1": {
+      "x": 12,
+      "y": 10,
+      "width": 443.22,
+      "height": 30.78
+     },
+     "chip 1": {
+      "x": 12,
+      "y": 10,
+      "width": 237.5,
+      "height": 30.78
+     },
+     "chip 2": {
+      "x": 255.89,
+      "y": 10,
+      "width": 103.34,
+      "height": 30.78
+     },
+     "chip 3": {
+      "x": 365.63,
+      "y": 10,
+      "width": 89.59,
+      "height": 30.78
+     },
+     "trail 1": {
+      "x": 12,
+      "y": 48,
+      "width": 220.47,
+      "height": 26
+     },
+     "breadcrumb 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "breadcrumb 2": {
+      "x": 107.41,
+      "y": 48,
+      "width": 39.7,
+      "height": 26
+     },
+     "breadcrumb 3": {
+      "x": 163,
+      "y": 48,
+      "width": 69.47,
+      "height": 26
+     },
+     "notes 1": {
+      "x": 428.21,
+      "y": 747.69,
+      "width": 423.58,
+      "height": 37.92
+     },
+     "caption 1": {
+      "x": 428.21,
+      "y": 747.69,
+      "width": 423.58,
+      "height": 32.33
+     },
+     "entries list 1": {
+      "x": 639.99,
+      "y": 785.61,
+      "width": 0,
+      "height": 0
+     },
+     "search kite 1": {
+      "x": 50,
+      "y": 156,
+      "width": 68,
+      "height": 88
+     },
+     "cloud button 1": {
+      "x": 510,
+      "y": 47,
+      "width": 132,
+      "height": 66
+     }
+    },
+    "order": [
+     "world layer 1",
+     "world drawing 1",
+     "search kite 1",
+     "notes 1",
+     "caption 1",
+     "entries list 1",
+     "cloud button 1",
+     "trail 1",
+     "breadcrumb 1",
+     "breadcrumb 2",
+     "breadcrumb 3",
+     "chips 1",
+     "chip 1",
+     "chip 2",
+     "chip 3"
+    ]
+   },
+   "story": {
+    "boxes": {
+     "world layer 1": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+     },
+     "world drawing 1": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+     },
+     "chips 1": {
+      "x": 12,
+      "y": 10,
+      "width": 443.22,
+      "height": 30.78
+     },
+     "chip 1": {
+      "x": 12,
+      "y": 10,
+      "width": 237.5,
+      "height": 30.78
+     },
+     "chip 2": {
+      "x": 255.89,
+      "y": 10,
+      "width": 103.34,
+      "height": 30.78
+     },
+     "chip 3": {
+      "x": 365.63,
+      "y": 10,
+      "width": 89.59,
+      "height": 30.78
+     },
+     "trail 1": {
+      "x": 12,
+      "y": 48,
+      "width": 376.72,
+      "height": 26
+     },
+     "breadcrumb 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "breadcrumb 2": {
+      "x": 107.41,
+      "y": 48,
+      "width": 39.7,
+      "height": 26
+     },
+     "breadcrumb 3": {
+      "x": 163,
+      "y": 48,
+      "width": 69.47,
+      "height": 26
+     },
+     "breadcrumb 4": {
+      "x": 248.36,
+      "y": 48,
+      "width": 140.36,
+      "height": 26
+     },
+     "notes 1": {
+      "x": 640,
+      "y": 785.61,
+      "width": 0,
+      "height": 0
+     },
+     "entries list 1": {
+      "x": 640,
+      "y": 785.61,
+      "width": 0,
+      "height": 0
+     },
+     "actions pill 1": {
+      "x": 412.03,
+      "y": 230.91,
+      "width": 64.47,
+      "height": 86.59
+     },
+     "search kite 1": {
+      "x": 50,
+      "y": 156,
+      "width": 68,
+      "height": 88
+     },
+     "cloud button 1": {
+      "x": 510,
+      "y": 47,
+      "width": 132,
+      "height": 66
+     }
+    },
+    "order": [
+     "world layer 1",
+     "world drawing 1",
+     "actions pill 1",
+     "search kite 1",
+     "notes 1",
+     "entries list 1",
+     "cloud button 1",
+     "trail 1",
+     "breadcrumb 1",
+     "breadcrumb 2",
+     "breadcrumb 3",
+     "breadcrumb 4",
+     "chips 1",
+     "chip 1",
+     "chip 2",
+     "chip 3"
+    ]
+   },
+   "story, entry focused": {
+    "boxes": {
+     "world layer 1": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+     },
+     "world drawing 1": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+     },
+     "chips 1": {
+      "x": 12,
+      "y": 10,
+      "width": 443.22,
+      "height": 30.78
+     },
+     "chip 1": {
+      "x": 12,
+      "y": 10,
+      "width": 237.5,
+      "height": 30.78
+     },
+     "chip 2": {
+      "x": 255.89,
+      "y": 10,
+      "width": 103.34,
+      "height": 30.78
+     },
+     "chip 3": {
+      "x": 365.63,
+      "y": 10,
+      "width": 89.59,
+      "height": 30.78
+     },
+     "trail 1": {
+      "x": 12,
+      "y": 48,
+      "width": 376.72,
+      "height": 26
+     },
+     "breadcrumb 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "breadcrumb 2": {
+      "x": 107.41,
+      "y": 48,
+      "width": 39.7,
+      "height": 26
+     },
+     "breadcrumb 3": {
+      "x": 163,
+      "y": 48,
+      "width": 69.47,
+      "height": 26
+     },
+     "breadcrumb 4": {
+      "x": 248.36,
+      "y": 48,
+      "width": 140.36,
+      "height": 26
+     },
+     "notes 1": {
+      "x": 542.23,
+      "y": 756.47,
+      "width": 195.55,
+      "height": 29.14
+     },
+     "entries list 1": {
+      "x": 542.23,
+      "y": 756.47,
+      "width": 195.55,
+      "height": 29.14
+     },
+     "focused entry 1": {
+      "x": 542.23,
+      "y": 756.47,
+      "width": 195.55,
+      "height": 29.14
+     },
+     "actions pill 1": {
+      "x": 412.03,
+      "y": 230.91,
+      "width": 64.47,
+      "height": 86.59
+     },
+     "search kite 1": {
+      "x": 50,
+      "y": 156,
+      "width": 68,
+      "height": 88
+     },
+     "cloud button 1": {
+      "x": 510,
+      "y": 47,
+      "width": 132,
+      "height": 66
+     }
+    },
+    "order": [
+     "world layer 1",
+     "world drawing 1",
+     "actions pill 1",
+     "search kite 1",
+     "notes 1",
+     "entries list 1",
+     "focused entry 1",
+     "cloud button 1",
+     "trail 1",
+     "breadcrumb 1",
+     "breadcrumb 2",
+     "breadcrumb 3",
+     "breadcrumb 4",
+     "chips 1",
+     "chip 1",
+     "chip 2",
+     "chip 3"
+    ]
+   },
+   "document window": {
+    "boxes": {
+     "world layer 1": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+     },
+     "world drawing 1": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+     },
+     "chips 1": {
+      "x": 12,
+      "y": 10,
+      "width": 443.22,
+      "height": 30.78
+     },
+     "chip 1": {
+      "x": 12,
+      "y": 10,
+      "width": 237.5,
+      "height": 30.78
+     },
+     "chip 2": {
+      "x": 255.89,
+      "y": 10,
+      "width": 103.34,
+      "height": 30.78
+     },
+     "chip 3": {
+      "x": 365.63,
+      "y": 10,
+      "width": 89.59,
+      "height": 30.78
+     },
+     "trail 1": {
+      "x": 12,
+      "y": 48,
+      "width": 376.72,
+      "height": 26
+     },
+     "breadcrumb 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "breadcrumb 2": {
+      "x": 107.41,
+      "y": 48,
+      "width": 39.7,
+      "height": 26
+     },
+     "breadcrumb 3": {
+      "x": 163,
+      "y": 48,
+      "width": 69.47,
+      "height": 26
+     },
+     "breadcrumb 4": {
+      "x": 248.36,
+      "y": 48,
+      "width": 140.36,
+      "height": 26
+     },
+     "notes 1": {
+      "x": 640,
+      "y": 785.61,
+      "width": 0,
+      "height": 0
+     },
+     "entries list 1": {
+      "x": 640,
+      "y": 785.61,
+      "width": 0,
+      "height": 0
+     },
+     "actions pill 1": {
+      "x": 412.03,
+      "y": 230.91,
+      "width": 64.47,
+      "height": 86.59
+     },
+     "search kite 1": {
+      "x": 50,
+      "y": 156,
+      "width": 68,
+      "height": 88
+     },
+     "window 1": {
+      "x": 726.39,
+      "y": 52,
+      "width": 537.59,
+      "height": 732
+     },
+     "window frame 1": {
+      "x": 726.39,
+      "y": 52,
+      "width": 537.59,
+      "height": 732
+     },
+     "window title bar 1": {
+      "x": 727.39,
+      "y": 53,
+      "width": 535.59,
+      "height": 42
+     },
+     "window body 1": {
+      "x": 727.39,
+      "y": 95,
+      "width": 535.59,
+      "height": 688
+     },
+     "cloud button 1": {
+      "x": 510,
+      "y": 47,
+      "width": 132,
+      "height": 66
+     }
+    },
+    "order": [
+     "world layer 1",
+     "world drawing 1",
+     "actions pill 1",
+     "search kite 1",
+     "notes 1",
+     "entries list 1",
+     "cloud button 1",
+     "trail 1",
+     "breadcrumb 1",
+     "breadcrumb 2",
+     "breadcrumb 3",
+     "breadcrumb 4",
+     "chips 1",
+     "chip 1",
+     "chip 2",
+     "chip 3",
+     "window 1",
+     "window frame 1",
+     "window title bar 1",
+     "window body 1"
+    ]
+   },
+   "terminal cloud": {
+    "boxes": {
+     "world layer 1": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+     },
+     "world drawing 1": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 800
+     },
+     "chips 1": {
+      "x": 12,
+      "y": 10,
+      "width": 443.22,
+      "height": 30.78
+     },
+     "chip 1": {
+      "x": 12,
+      "y": 10,
+      "width": 237.5,
+      "height": 30.78
+     },
+     "chip 2": {
+      "x": 255.89,
+      "y": 10,
+      "width": 103.34,
+      "height": 30.78
+     },
+     "chip 3": {
+      "x": 365.63,
+      "y": 10,
+      "width": 89.59,
+      "height": 30.78
+     },
+     "trail 1": {
+      "x": 12,
+      "y": 48,
+      "width": 376.72,
+      "height": 26
+     },
+     "breadcrumb 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "breadcrumb 2": {
+      "x": 107.41,
+      "y": 48,
+      "width": 39.7,
+      "height": 26
+     },
+     "breadcrumb 3": {
+      "x": 163,
+      "y": 48,
+      "width": 69.47,
+      "height": 26
+     },
+     "breadcrumb 4": {
+      "x": 248.36,
+      "y": 48,
+      "width": 140.36,
+      "height": 26
+     },
+     "notes 1": {
+      "x": 640,
+      "y": 785.61,
+      "width": 0,
+      "height": 0
+     },
+     "entries list 1": {
+      "x": 640,
+      "y": 785.61,
+      "width": 0,
+      "height": 0
+     },
+     "actions pill 1": {
+      "x": 412.03,
+      "y": 230.91,
+      "width": 64.47,
+      "height": 86.59
+     },
+     "search kite 1": {
+      "x": 50,
+      "y": 156,
+      "width": 68,
+      "height": 88
+     },
+     "window 1": {
+      "x": 726.39,
+      "y": 52,
+      "width": 537.59,
+      "height": 732
+     },
+     "window frame 1": {
+      "x": 726.39,
+      "y": 52,
+      "width": 537.59,
+      "height": 732
+     },
+     "window title bar 1": {
+      "x": 727.39,
+      "y": 53,
+      "width": 535.59,
+      "height": 42
+     },
+     "window body 1": {
+      "x": 727.39,
+      "y": 95,
+      "width": 535.59,
+      "height": 688
+     },
+     "cloud button 1": {
+      "x": 510,
+      "y": 47,
+      "width": 132,
+      "height": 66
+     },
+     "cloud 1": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+     },
+     "cloud header 1": {
+      "x": 272,
+      "y": 314,
+      "width": 608,
+      "height": 34
+     },
+     "cloud body 1": {
+      "x": 270,
+      "y": 358,
+      "width": 612,
+      "height": 329
+     },
+     "cloud close 1": {
+      "x": 850,
+      "y": 316,
+      "width": 30,
+      "height": 30
+     },
+     "cloud wrap 1": {
+      "x": 812,
+      "y": 316,
+      "width": 30,
+      "height": 30
+     }
+    },
+    "order": [
+     "world layer 1",
+     "world drawing 1",
+     "actions pill 1",
+     "search kite 1",
+     "notes 1",
+     "entries list 1",
+     "cloud button 1",
+     "trail 1",
+     "breadcrumb 1",
+     "breadcrumb 2",
+     "breadcrumb 3",
+     "breadcrumb 4",
+     "chips 1",
+     "chip 1",
+     "chip 2",
+     "chip 3",
+     "window 1",
+     "window frame 1",
+     "window title bar 1",
+     "window body 1",
+     "cloud 1",
+     "cloud body 1",
+     "cloud header 1",
+     "cloud wrap 1",
+     "cloud close 1"
+    ]
+   }
+  },
+  "800x600": {
+   "ongoing": {
+    "boxes": {
+     "world layer 1": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600
+     },
+     "world drawing 1": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600
+     },
+     "chips 1": {
+      "x": 12,
+      "y": 10,
+      "width": 443.22,
+      "height": 30.78
+     },
+     "chip 1": {
+      "x": 12,
+      "y": 10,
+      "width": 237.5,
+      "height": 30.78
+     },
+     "chip 2": {
+      "x": 255.89,
+      "y": 10,
+      "width": 103.34,
+      "height": 30.78
+     },
+     "chip 3": {
+      "x": 365.63,
+      "y": 10,
+      "width": 89.59,
+      "height": 30.78
+     },
+     "trail 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "breadcrumb 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "notes 1": {
+      "x": 326.17,
+      "y": 504.48,
+      "width": 147.66,
+      "height": 37.92
+     },
+     "caption 1": {
+      "x": 326.17,
+      "y": 504.48,
+      "width": 147.66,
+      "height": 32.33
+     },
+     "entries list 1": {
+      "x": 400,
+      "y": 542.41,
+      "width": 0,
+      "height": 0
+     },
+     "shortcut 1": {
+      "x": 127.01,
+      "y": -137.69,
+      "width": 169.71,
+      "height": 159.7
+     },
+     "shortcut 2": {
+      "x": 198.57,
+      "y": -9.89,
+      "width": 120.81,
+      "height": 110.33
+     },
+     "search kite 1": {
+      "x": 50,
+      "y": 86,
+      "width": 68,
+      "height": 88
+     },
+     "cloud button 1": {
+      "x": 294,
+      "y": 44,
+      "width": 132,
+      "height": 66
+     }
+    },
+    "order": [
+     "world layer 1",
+     "world drawing 1",
+     "shortcut 1",
+     "shortcut 2",
+     "search kite 1",
+     "notes 1",
+     "caption 1",
+     "entries list 1",
+     "cloud button 1",
+     "trail 1",
+     "breadcrumb 1",
+     "chips 1",
+     "chip 1",
+     "chip 2",
+     "chip 3"
+    ]
+   },
+   "version": {
+    "boxes": {
+     "world layer 1": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600
+     },
+     "world drawing 1": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600
+     },
+     "chips 1": {
+      "x": 12,
+      "y": 10,
+      "width": 443.22,
+      "height": 30.78
+     },
+     "chip 1": {
+      "x": 12,
+      "y": 10,
+      "width": 237.5,
+      "height": 30.78
+     },
+     "chip 2": {
+      "x": 255.89,
+      "y": 10,
+      "width": 103.34,
+      "height": 30.78
+     },
+     "chip 3": {
+      "x": 365.63,
+      "y": 10,
+      "width": 89.59,
+      "height": 30.78
+     },
+     "trail 1": {
+      "x": 12,
+      "y": 48,
+      "width": 135.11,
+      "height": 26
+     },
+     "breadcrumb 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "breadcrumb 2": {
+      "x": 107.41,
+      "y": 48,
+      "width": 39.7,
+      "height": 26
+     },
+     "notes 1": {
+      "x": 400,
+      "y": 542.41,
+      "width": 0,
+      "height": 0
+     },
+     "entries list 1": {
+      "x": 400,
+      "y": 542.41,
+      "width": 0,
+      "height": 0
+     },
+     "release pill 1": {
+      "x": 412.03,
+      "y": 30.91,
+      "width": 64.47,
+      "height": 86.59
+     },
+     "search kite 1": {
+      "x": 50,
+      "y": 86,
+      "width": 68,
+      "height": 88
+     },
+     "cloud button 1": {
+      "x": 294,
+      "y": 44,
+      "width": 132,
+      "height": 66
+     }
+    },
+    "order": [
+     "world layer 1",
+     "world drawing 1",
+     "release pill 1",
+     "search kite 1",
+     "notes 1",
+     "entries list 1",
+     "cloud button 1",
+     "trail 1",
+     "breadcrumb 1",
+     "breadcrumb 2",
+     "chips 1",
+     "chip 1",
+     "chip 2",
+     "chip 3"
+    ]
+   },
+   "stories": {
+    "boxes": {
+     "world layer 1": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600
+     },
+     "world drawing 1": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600
+     },
+     "chips 1": {
+      "x": 12,
+      "y": 10,
+      "width": 443.22,
+      "height": 30.78
+     },
+     "chip 1": {
+      "x": 12,
+      "y": 10,
+      "width": 237.5,
+      "height": 30.78
+     },
+     "chip 2": {
+      "x": 255.89,
+      "y": 10,
+      "width": 103.34,
+      "height": 30.78
+     },
+     "chip 3": {
+      "x": 365.63,
+      "y": 10,
+      "width": 89.59,
+      "height": 30.78
+     },
+     "trail 1": {
+      "x": 12,
+      "y": 48,
+      "width": 220.47,
+      "height": 26
+     },
+     "breadcrumb 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "breadcrumb 2": {
+      "x": 107.41,
+      "y": 48,
+      "width": 39.7,
+      "height": 26
+     },
+     "breadcrumb 3": {
+      "x": 163,
+      "y": 48,
+      "width": 69.47,
+      "height": 26
+     },
+     "notes 1": {
+      "x": 188.21,
+      "y": 504.48,
+      "width": 423.58,
+      "height": 37.92
+     },
+     "caption 1": {
+      "x": 188.21,
+      "y": 504.48,
+      "width": 423.58,
+      "height": 32.33
+     },
+     "entries list 1": {
+      "x": 399.99,
+      "y": 542.41,
+      "width": 0,
+      "height": 0
+     },
+     "search kite 1": {
+      "x": 50,
+      "y": 86,
+      "width": 68,
+      "height": 88
+     },
+     "cloud button 1": {
+      "x": 294,
+      "y": 44,
+      "width": 132,
+      "height": 66
+     }
+    },
+    "order": [
+     "world layer 1",
+     "world drawing 1",
+     "search kite 1",
+     "notes 1",
+     "caption 1",
+     "entries list 1",
+     "cloud button 1",
+     "trail 1",
+     "breadcrumb 1",
+     "breadcrumb 2",
+     "breadcrumb 3",
+     "chips 1",
+     "chip 1",
+     "chip 2",
+     "chip 3"
+    ]
+   },
+   "story": {
+    "boxes": {
+     "world layer 1": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600
+     },
+     "world drawing 1": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600
+     },
+     "chips 1": {
+      "x": 12,
+      "y": 10,
+      "width": 443.22,
+      "height": 30.78
+     },
+     "chip 1": {
+      "x": 12,
+      "y": 10,
+      "width": 237.5,
+      "height": 30.78
+     },
+     "chip 2": {
+      "x": 255.89,
+      "y": 10,
+      "width": 103.34,
+      "height": 30.78
+     },
+     "chip 3": {
+      "x": 365.63,
+      "y": 10,
+      "width": 89.59,
+      "height": 30.78
+     },
+     "trail 1": {
+      "x": 12,
+      "y": 48,
+      "width": 376.72,
+      "height": 26
+     },
+     "breadcrumb 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "breadcrumb 2": {
+      "x": 107.41,
+      "y": 48,
+      "width": 39.7,
+      "height": 26
+     },
+     "breadcrumb 3": {
+      "x": 163,
+      "y": 48,
+      "width": 69.47,
+      "height": 26
+     },
+     "breadcrumb 4": {
+      "x": 248.36,
+      "y": 48,
+      "width": 140.36,
+      "height": 26
+     },
+     "notes 1": {
+      "x": 400,
+      "y": 542.41,
+      "width": 0,
+      "height": 0
+     },
+     "entries list 1": {
+      "x": 400,
+      "y": 542.41,
+      "width": 0,
+      "height": 0
+     },
+     "actions pill 1": {
+      "x": 412.03,
+      "y": 30.91,
+      "width": 64.47,
+      "height": 86.59
+     },
+     "search kite 1": {
+      "x": 50,
+      "y": 86,
+      "width": 68,
+      "height": 88
+     },
+     "cloud button 1": {
+      "x": 294,
+      "y": 44,
+      "width": 132,
+      "height": 66
+     }
+    },
+    "order": [
+     "world layer 1",
+     "world drawing 1",
+     "actions pill 1",
+     "search kite 1",
+     "notes 1",
+     "entries list 1",
+     "cloud button 1",
+     "trail 1",
+     "breadcrumb 1",
+     "breadcrumb 2",
+     "breadcrumb 3",
+     "breadcrumb 4",
+     "chips 1",
+     "chip 1",
+     "chip 2",
+     "chip 3"
+    ]
+   },
+   "story, entry focused": {
+    "boxes": {
+     "world layer 1": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600
+     },
+     "world drawing 1": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600
+     },
+     "chips 1": {
+      "x": 12,
+      "y": 10,
+      "width": 443.22,
+      "height": 30.78
+     },
+     "chip 1": {
+      "x": 12,
+      "y": 10,
+      "width": 237.5,
+      "height": 30.78
+     },
+     "chip 2": {
+      "x": 255.89,
+      "y": 10,
+      "width": 103.34,
+      "height": 30.78
+     },
+     "chip 3": {
+      "x": 365.63,
+      "y": 10,
+      "width": 89.59,
+      "height": 30.78
+     },
+     "trail 1": {
+      "x": 12,
+      "y": 48,
+      "width": 376.72,
+      "height": 26
+     },
+     "breadcrumb 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "breadcrumb 2": {
+      "x": 107.41,
+      "y": 48,
+      "width": 39.7,
+      "height": 26
+     },
+     "breadcrumb 3": {
+      "x": 163,
+      "y": 48,
+      "width": 69.47,
+      "height": 26
+     },
+     "breadcrumb 4": {
+      "x": 248.36,
+      "y": 48,
+      "width": 140.36,
+      "height": 26
+     },
+     "notes 1": {
+      "x": 302.23,
+      "y": 513.27,
+      "width": 195.55,
+      "height": 29.14
+     },
+     "entries list 1": {
+      "x": 302.23,
+      "y": 513.27,
+      "width": 195.55,
+      "height": 29.14
+     },
+     "focused entry 1": {
+      "x": 302.23,
+      "y": 513.27,
+      "width": 195.55,
+      "height": 29.14
+     },
+     "actions pill 1": {
+      "x": 412.03,
+      "y": 30.91,
+      "width": 64.47,
+      "height": 86.59
+     },
+     "search kite 1": {
+      "x": 50,
+      "y": 86,
+      "width": 68,
+      "height": 88
+     },
+     "cloud button 1": {
+      "x": 294,
+      "y": 44,
+      "width": 132,
+      "height": 66
+     }
+    },
+    "order": [
+     "world layer 1",
+     "world drawing 1",
+     "actions pill 1",
+     "search kite 1",
+     "notes 1",
+     "entries list 1",
+     "focused entry 1",
+     "cloud button 1",
+     "trail 1",
+     "breadcrumb 1",
+     "breadcrumb 2",
+     "breadcrumb 3",
+     "breadcrumb 4",
+     "chips 1",
+     "chip 1",
+     "chip 2",
+     "chip 3"
+    ]
+   },
+   "document window": {
+    "boxes": {
+     "world layer 1": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600
+     },
+     "world drawing 1": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600
+     },
+     "chips 1": {
+      "x": 12,
+      "y": 10,
+      "width": 443.22,
+      "height": 30.78
+     },
+     "chip 1": {
+      "x": 12,
+      "y": 10,
+      "width": 237.5,
+      "height": 30.78
+     },
+     "chip 2": {
+      "x": 255.89,
+      "y": 10,
+      "width": 103.34,
+      "height": 30.78
+     },
+     "chip 3": {
+      "x": 365.63,
+      "y": 10,
+      "width": 89.59,
+      "height": 30.78
+     },
+     "trail 1": {
+      "x": 12,
+      "y": 48,
+      "width": 376.72,
+      "height": 26
+     },
+     "breadcrumb 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "breadcrumb 2": {
+      "x": 107.41,
+      "y": 48,
+      "width": 39.7,
+      "height": 26
+     },
+     "breadcrumb 3": {
+      "x": 163,
+      "y": 48,
+      "width": 69.47,
+      "height": 26
+     },
+     "breadcrumb 4": {
+      "x": 248.36,
+      "y": 48,
+      "width": 140.36,
+      "height": 26
+     },
+     "notes 1": {
+      "x": 400,
+      "y": 542.41,
+      "width": 0,
+      "height": 0
+     },
+     "entries list 1": {
+      "x": 400,
+      "y": 542.41,
+      "width": 0,
+      "height": 0
+     },
+     "actions pill 1": {
+      "x": 412.03,
+      "y": 30.91,
+      "width": 64.47,
+      "height": 86.59
+     },
+     "search kite 1": {
+      "x": 50,
+      "y": 86,
+      "width": 68,
+      "height": 88
+     },
+     "window 1": {
+      "x": 8,
+      "y": 52,
+      "width": 784,
+      "height": 492
+     },
+     "window frame 1": {
+      "x": 8,
+      "y": 52,
+      "width": 784,
+      "height": 492
+     },
+     "window title bar 1": {
+      "x": 9,
+      "y": 53,
+      "width": 782,
+      "height": 42
+     },
+     "window body 1": {
+      "x": 9,
+      "y": 95,
+      "width": 782,
+      "height": 448
+     },
+     "cloud button 1": {
+      "x": 294,
+      "y": 44,
+      "width": 132,
+      "height": 66
+     }
+    },
+    "order": [
+     "world layer 1",
+     "world drawing 1",
+     "actions pill 1",
+     "search kite 1",
+     "notes 1",
+     "entries list 1",
+     "cloud button 1",
+     "trail 1",
+     "breadcrumb 1",
+     "breadcrumb 2",
+     "breadcrumb 3",
+     "breadcrumb 4",
+     "chips 1",
+     "chip 1",
+     "chip 2",
+     "chip 3",
+     "window 1",
+     "window frame 1",
+     "window title bar 1",
+     "window body 1"
+    ]
+   },
+   "terminal cloud": {
+    "boxes": {
+     "world layer 1": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600
+     },
+     "world drawing 1": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600
+     },
+     "chips 1": {
+      "x": 12,
+      "y": 10,
+      "width": 443.22,
+      "height": 30.78
+     },
+     "chip 1": {
+      "x": 12,
+      "y": 10,
+      "width": 237.5,
+      "height": 30.78
+     },
+     "chip 2": {
+      "x": 255.89,
+      "y": 10,
+      "width": 103.34,
+      "height": 30.78
+     },
+     "chip 3": {
+      "x": 365.63,
+      "y": 10,
+      "width": 89.59,
+      "height": 30.78
+     },
+     "trail 1": {
+      "x": 12,
+      "y": 48,
+      "width": 376.72,
+      "height": 26
+     },
+     "breadcrumb 1": {
+      "x": 12,
+      "y": 48,
+      "width": 79.52,
+      "height": 26
+     },
+     "breadcrumb 2": {
+      "x": 107.41,
+      "y": 48,
+      "width": 39.7,
+      "height": 26
+     },
+     "breadcrumb 3": {
+      "x": 163,
+      "y": 48,
+      "width": 69.47,
+      "height": 26
+     },
+     "breadcrumb 4": {
+      "x": 248.36,
+      "y": 48,
+      "width": 140.36,
+      "height": 26
+     },
+     "notes 1": {
+      "x": 400,
+      "y": 542.41,
+      "width": 0,
+      "height": 0
+     },
+     "entries list 1": {
+      "x": 400,
+      "y": 542.41,
+      "width": 0,
+      "height": 0
+     },
+     "actions pill 1": {
+      "x": 412.03,
+      "y": 30.91,
+      "width": 64.47,
+      "height": 86.59
+     },
+     "search kite 1": {
+      "x": 50,
+      "y": 86,
+      "width": 68,
+      "height": 88
+     },
+     "window 1": {
+      "x": 8,
+      "y": 52,
+      "width": 784,
+      "height": 492
+     },
+     "window frame 1": {
+      "x": 8,
+      "y": 52,
+      "width": 784,
+      "height": 492
+     },
+     "window title bar 1": {
+      "x": 9,
+      "y": 53,
+      "width": 782,
+      "height": 42
+     },
+     "window body 1": {
+      "x": 9,
+      "y": 95,
+      "width": 782,
+      "height": 448
+     },
+     "cloud button 1": {
+      "x": 294,
+      "y": 44,
+      "width": 132,
+      "height": 66
+     },
+     "cloud 1": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+     },
+     "cloud header 1": {
+      "x": 56,
+      "y": 197,
+      "width": 608,
+      "height": 34
+     },
+     "cloud body 1": {
+      "x": 54,
+      "y": 241,
+      "width": 612,
+      "height": 329
+     },
+     "cloud close 1": {
+      "x": 634,
+      "y": 199,
+      "width": 30,
+      "height": 30
+     },
+     "cloud wrap 1": {
+      "x": 596,
+      "y": 199,
+      "width": 30,
+      "height": 30
+     }
+    },
+    "order": [
+     "world layer 1",
+     "world drawing 1",
+     "actions pill 1",
+     "search kite 1",
+     "notes 1",
+     "entries list 1",
+     "cloud button 1",
+     "trail 1",
+     "breadcrumb 1",
+     "breadcrumb 2",
+     "breadcrumb 3",
+     "breadcrumb 4",
+     "chips 1",
+     "chip 1",
+     "chip 2",
+     "chip 3",
+     "window 1",
+     "window frame 1",
+     "window title bar 1",
+     "window body 1",
+     "cloud 1",
+     "cloud body 1",
+     "cloud header 1",
+     "cloud wrap 1",
+     "cloud close 1"
+    ]
+   }
+  }
+ }
+}

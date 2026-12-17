@@ -1,5 +1,5 @@
 import type { Scheduler } from "../connection";
-import { DISPATCH_MESSAGE_BYTES, textProblem } from "../../shared/command-contract.js";
+import { DISPATCH_MESSAGE_BYTES, textProblem } from "@rdd-toolkit/presentation/commands";
 import { agentOf, answered, blocker, chooseAgent, chooseDestination, chooseEffort, chooseModel, destinationOf, edit, lost, messageBytes, openDraft, preselectedAgent, previewed, sameRequest, sending, stale, startedSentence, typeModel } from "./composer.js";
 import type { ComposerRequest, Draft } from "./composer.js";
 import { encodeClient, parseServerMessage } from "./protocol.js";

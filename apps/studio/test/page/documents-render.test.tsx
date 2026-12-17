@@ -5,9 +5,9 @@ import type { ContentHeader } from "../../src/shared/documents";
 import { DocumentWorkspace, KIND_LABELS, statusWords } from "../../src/page/documents/DocumentWorkspace";
 import type { WorkspaceActions } from "../../src/page/documents/DocumentWorkspace";
 import type { WorkspaceModel } from "../../src/page/documents/controller";
-import { Preview, internalLinkProps } from "../../src/page/documents/Preview";
-import type { LinkView } from "../../src/page/documents/Preview";
-import { renderModel } from "../../src/page/documents/markdown";
+import { Preview, internalLinkProps } from "@rdd-toolkit/presentation/preview";
+import type { LinkView } from "@rdd-toolkit/presentation/preview";
+import { renderModel } from "@rdd-toolkit/presentation/preview";
 import { REFUSAL_WORDS } from "../../src/page/documents/protocol";
 import type { Status } from "../../src/page/documents/session";
 

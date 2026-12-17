@@ -71,6 +71,31 @@ export type {
   VersionStoryRow,
 } from "./records/documents.js";
 export type { MigrationClosure, NonValueKind, Value } from "./records/values.js";
+// The browser-safe surface (v3/005, plan-contracts §7.2): the records message, the wire and snapshot forms, the in-memory port
+// and the derivation. Re-exported from `./browser.js` itself, so that the one implementation is what Node code imports too.
+export { ProjectFilesError, areaToView, areaToWire, createMemoryProjectPort, deriveSnapshot, deriveSnapshotFrom, messageOf, toWire } from "./browser.js";
+export type {
+  AreaState,
+  AreaView,
+  AreaViewNode,
+  DateFact,
+  DeriveSnapshotOptions,
+  IncompleteWire,
+  ProjectExaminationPort,
+  ProjectFile,
+  ProjectReadPort,
+  ReasonClass,
+  RecordsMessage,
+  RegistryFact,
+  Snapshot,
+  StoryFact,
+  Term,
+  VersionFact,
+  WireArea,
+  WireNode,
+  WirePresence,
+  WireType,
+} from "./browser.js";
 export { updateProject } from "./update/index.js";
 /** Where a confirmed update keeps its coordination state (a stable contract, spec FR-015): reported to the user, never written by callers. */
 export { UPDATE_LOCK_PATH as COORDINATION_STATE_PATH, STUDIO_LOCK_PATH } from "./initialization/project-file-system.js";
@@ -128,3 +153,9 @@ export type {
   ReplaceResult,
   WriteStep,
 } from "./documents/access.js";
+
+// The target shapes and the language table that Studio's server and the presentation package share (v3/005).
+export { LANGUAGES, languageOf } from "./shared/languages.js";
+export type { Language } from "./shared/languages.js";
+export { ONGOING_SEGMENTS, STORIES_FOLDER, STORIES_LEVEL, STORY_FOLDER_NAME, targetSegments, versionOfPath } from "./shared/targets.js";
+export type { TargetKind } from "./shared/targets.js";

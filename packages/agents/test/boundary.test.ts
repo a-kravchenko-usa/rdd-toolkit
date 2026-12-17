@@ -144,8 +144,8 @@ describe("Agents boundary (guard, plan §1.8)", () => {
     // One closed list per adapter module. Codex names one, `--no-daemon`, verified against a real Codex (Story v3/002, decision D15);
     // its model option is built with the id as one value and its effort override with a declared level, and both are asserted in codex.test.ts.
     const DECLARED: Readonly<Record<string, readonly string[]>> = {
-      [path.join("src", "claude-code.ts")]: ["--effort", "--model", "--resume", "--session-id"],
-      [path.join("src", "codex.ts")]: ["--no-daemon"],
+      [path.join("src", "claude-code-invocation.ts")]: ["--effort", "--model", "--resume", "--session-id"],
+      [path.join("src", "codex-invocation.ts")]: ["--no-daemon"],
     };
     // Not an agent's arguments: the version query, and the Toolkit's own option named in a usage message.
     const OWN = ["--version", "--prompt"];

@@ -1,5 +1,5 @@
 import type { ConflictReason } from "./types.js";
-import type { ProjectFileSystem } from "./project-file-system.js";
+import type { ProjectReadPort } from "./project-file-system.js";
 
 // The shared, read-only examination of one path: the names-only listings, the case-variant rule,
 // the link and type checks and the Q-002 refresh. It reads no file content. Used by the
@@ -14,7 +14,7 @@ export interface Listings {
   refresh(relativePath: string): Promise<ListingResult>;
 }
 
-export function createListings(fileSystem: ProjectFileSystem): Listings {
+export function createListings(fileSystem: Pick<ProjectReadPort, "listNames">): Listings {
   const cache = new Map<string, Promise<ListingResult>>();
   const list = (relativePath: string): Promise<ListingResult> =>
     fileSystem.listNames(relativePath).then(
@@ -72,7 +72,7 @@ const problem = (reason: ExaminationProblem, detail?: string): EntryExamination 
  * reported here.
  */
 export async function examineEntry(
-  fileSystem: ProjectFileSystem,
+  fileSystem: Pick<ProjectReadPort, "inspect">,
   listings: Listings,
   path: string,
   type: "directory" | "file",

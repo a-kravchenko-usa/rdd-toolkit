@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { diffLines } from "../../studio/src/page/documents/diff.js";
 import { Navigation } from "../../studio/src/page/documents/navigation.js";
 import type { HistoryEnvironment } from "../../studio/src/page/documents/navigation.js";
-import { renderModel } from "../../studio/src/page/documents/markdown.js";
+import { renderModel } from "@rdd-toolkit/presentation/preview";
 import { PageClient } from "./document-wire.js";
 import { binPath, cleanEnv, exec } from "./process-helpers.js";
 import { cleanup, initializedProject, launchAddressOf, scratch, startStudio, waitFor } from "./studio-helpers.js";

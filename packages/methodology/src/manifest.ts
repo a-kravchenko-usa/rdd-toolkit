@@ -1,8 +1,10 @@
 import { sha256Hex } from "./checksum.js";
 import { isMethodologyVersion, isValidLogicalPath } from "./paths.js";
+import { RESOURCE_KINDS } from "./resource-kinds.js";
+import type { ResourceKind } from "./resource-kinds.js";
 
-export const RESOURCE_KINDS = ["governing", "skill", "template"] as const;
-export type ResourceKind = (typeof RESOURCE_KINDS)[number];
+export { RESOURCE_KINDS } from "./resource-kinds.js";
+export type { ResourceKind } from "./resource-kinds.js";
 
 export interface ManifestEntry {
   readonly path: string;

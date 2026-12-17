@@ -1,32 +1,10 @@
 import type { ObservationLimits, ProjectObservation, RootWatchHandlers } from "@rdd-toolkit/core";
 import type { ActivityRegistry } from "./activity.js";
 
-/** The type of an entry on the wire: Core's vocabulary, `symbolic` meaning a link (never followed). */
-export type WireType = "directory" | "file" | "symbolic" | "other";
-
-/** One entry as a page receives it: facts only (FR-002). No identity token, no content, no target, no absolute path. */
-export interface WireNode {
-  readonly name: string;
-  readonly type: WireType;
-  readonly size?: number;
-  readonly indicator?: string;
-  readonly unreadable?: true;
-  readonly hidden?: number;
-  readonly children?: readonly WireNode[];
-}
-
-export type Presence = "present" | "absent" | "symbolic" | "not-directory";
-
-export interface IncompleteWire {
-  readonly notRead: readonly string[];
-  readonly more: number;
-}
-
-export interface WireArea {
-  readonly presence: Presence;
-  readonly node?: WireNode;
-  readonly incomplete?: IncompleteWire;
-}
+// The wire form of the observed state is Core's (v3/005, plan-contracts §7.2), so that Studio's server and the browser-safe snapshot
+// derivation share it. `Presence` is Core's `WirePresence`.
+import type { IncompleteWire, WireArea, WireNode, WirePresence as Presence } from "@rdd-toolkit/core";
+export type { IncompleteWire, WireArea, WireNode, WirePresence as Presence, WireType } from "@rdd-toolkit/core";
 
 /** Why observation cannot be relied on (PD-6): words chosen by Studio, never an error message, a name or a path (FR-027). */
 export type NotCurrentReason = "watch-unavailable" | "resources" | "recovering" | "stale";

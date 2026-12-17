@@ -1,7 +1,9 @@
 // Manifest version 1 (presentation-releases/MANIFEST.md; Story v3/004, FR-023). The checks restate Landing's consumer
 // at e0f52e4 (apps/landing/toolkit/consumer.ts): gate 2 (format), coherence rules 2, 4 and 5 (gate 4), gate 6
-// (compatibility for the documentation phase) and gate 7 (eligibility). They collect every problem instead of
-// stopping at the first.
+// (compatibility of the contracts a release provides) and gate 7 (eligibility). They collect every problem instead of
+// stopping at the first. Story v3/005 (Slice 9, FR-052, D-3) activates the presentation artifact, its contracts
+// `appearance`, `snapshot` and `components`, and `studioBuiltFrom` within version 1; the Toolkit's own rules stay
+// stricter than a consumer's (extra fields refused; `studioBuiltFrom` required with a presentation artifact).
 
 export type ReleaseKind = "local" | "internal" | "public-presentation";
 export type ArtifactKind = "documentation" | "presentation";
@@ -31,7 +33,12 @@ export interface Manifest {
   methodologyVersion: string;
   contracts: Record<string, number>;
   artifacts: ManifestArtifact[];
+  /** What RDD Studio's page is built from: the release's presentation artifact, by package and integrity (FR-051). Only with that artifact. */
+  studioBuiltFrom?: { package: string; integrity: string };
 }
+
+/** The contracts a presentation artifact provides, each at the one major a consumer supports (gate 6). */
+export const PRESENTATION_CONTRACTS = ["appearance", "snapshot", "components"] as const;
 
 /** `rdd-artifact.json`. */
 export interface ArtifactIdentity {
@@ -108,8 +115,16 @@ export function formatProblems(value: unknown): string[] {
       seen.add(key);
     }
   });
-  if (m["studioBuiltFrom"] !== undefined) fail("studioBuiltFrom", "absent: reserved by name only in manifest version 1 (FR-033)", m["studioBuiltFrom"]);
-  const allowed = new Set(["manifestVersion", "release", "kind", "publicPresentationApproval", "productRelease", "source", "methodologyVersion", "contracts", "artifacts"]);
+  // Story v3/005 (FR-051, FR-052): `studioBuiltFrom` names the presentation artifact, with its keys in this order, because a consumer compares it as text.
+  const built = m["studioBuiltFrom"];
+  const presentation = (m["artifacts"] as unknown[]).some((artifact) => isRecord(artifact) && artifact["kind"] === "presentation");
+  if (built !== undefined) {
+    if (!isRecord(built) || JSON.stringify(Object.keys(built)) !== JSON.stringify(["package", "integrity"]) || typeof built["package"] !== "string" || !packageName.test(built["package"]) || typeof built["integrity"] !== "string" || !sha512.test(built["integrity"])) {
+      fail("studioBuiltFrom", "{ package, integrity }, in that order", built);
+    }
+    if (!presentation) fail("studioBuiltFrom", "absent for a release without a presentation artifact (FR-051)", built);
+  } else if (presentation) fail("studioBuiltFrom", "what RDD Studio's page is built from, for a release with a presentation artifact (FR-051)", built);
+  const allowed = new Set(["manifestVersion", "release", "kind", "publicPresentationApproval", "productRelease", "source", "methodologyVersion", "contracts", "artifacts", "studioBuiltFrom"]);
   for (const key of Object.keys(m)) if (!allowed.has(key)) fail(key, "no field beyond manifest version 1 (FR-023)", m[key]);
   return problems;
 }
@@ -141,14 +156,23 @@ export function coherenceProblems(manifest: Manifest, identities: ReadonlyMap<st
   if (own !== undefined && own !== manifest.manifestVersion) problems.push(`gate 4, manifest contracts.manifest: expected manifestVersion ${manifest.manifestVersion}; found ${own}`);
   if (own === undefined) problems.push("gate 4, manifest contracts.manifest: expected 1 (the union plus manifest, FR-023); found nothing");
   if (!sameContracts(Object.fromEntries(union), declared)) problems.push(`gate 4, manifest contracts: expected the union of the artifacts' contracts ${JSON.stringify(Object.fromEntries([...union].sort()))}; found ${JSON.stringify(declared)}`);
+  // Rule 5: Studio was built from the presentation artifact this release names.
+  if (manifest.studioBuiltFrom !== undefined) {
+    const presentation = manifest.artifacts.find((artifact) => artifact.kind === "presentation");
+    const expected = presentation ? { package: presentation.package, integrity: presentation.integrity } : null;
+    if (JSON.stringify(manifest.studioBuiltFrom) !== JSON.stringify(expected)) problems.push(`gate 4, manifest studioBuiltFrom: expected ${JSON.stringify(expected)}; found ${JSON.stringify(manifest.studioBuiltFrom)}`);
+  }
   return problems;
 }
 
-/** Gate 6 for the documentation phase, and gate 7's source rule. */
+/** Gate 6 for the contracts each kind of artifact provides, and gate 7's source rule. */
 export function eligibilityProblems(manifest: Manifest): string[] {
   const problems: string[] = [];
   if (manifest.artifacts.some((artifact) => artifact.kind === "documentation") && manifest.contracts["documentationFormat"] !== 1) {
     problems.push(`gate 6, manifest contracts.documentationFormat: expected a supported major (1); found ${show(manifest.contracts["documentationFormat"])}`);
+  }
+  if (manifest.artifacts.some((artifact) => artifact.kind === "presentation")) {
+    for (const contract of PRESENTATION_CONTRACTS) if (manifest.contracts[contract] !== 1) problems.push(`gate 6, manifest contracts.${contract}: expected a supported major (1); found ${show(manifest.contracts[contract])}`);
   }
   if (manifest.kind !== "local" && (manifest.source.tag === null || !manifest.source.clean)) {
     problems.push(`gate 7, manifest source: expected a tagged, clean source for a ${manifest.kind} release; found ${JSON.stringify(manifest.source)}`);

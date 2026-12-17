@@ -2,12 +2,12 @@ import { readFileSync } from "node:fs";
 import { createElement, createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { PuffDrawing } from "../../../src/page/terminal/CloudPuff.js";
+import { PuffDrawing } from "@rdd-toolkit/presentation/windows";
 import { TerminalCloud } from "../../../src/page/terminal/TerminalCloud.js";
 import {
   Cloud, DEFAULT_BAND, HEADER, OUTLINE_POINTS, SLIM_CORNER, approved, blendOutlines, cloudOutline, cloudStyleOf, inside, outlinePath, paletteOf, slimCore, slimOutline, slimTextBox, terminalStyleOf, textBox,
   type Box, type CloudPhase, type Pt, type Theme,
-} from "../../../src/page/world/index.js";
+} from "@rdd-toolkit/presentation/foundation";
 
 // Story v2/010, slice 1 (plan VC-17, the slim terminal cloud; UD-7, FR-031, AC-032): the approved frame's shape and values, its growth from the placeholder or from a given box, and the open
 // cloud's text box and close control. Static markup and pure geometry; moving, resizing and the growth's timing in a browser are not covered here.
@@ -55,7 +55,7 @@ describe("the slim outline", () => {
       expect(core).toEqual({ x: box.x + 8, y: box.y + 13, w: box.w - 16, h: box.h - 19 });
       expect(text).toEqual({ x: core.x + 16, y: core.y + HEADER, w: core.w - 32, h: core.h - HEADER - 16 });
       // the emulator keeps its own padding inside the text box (world.css): what it draws is inside the rim, though the box's transparent lower corners pass the rounded one
-      expect(readFileSync(new URL("../../../src/page/world/world.css", import.meta.url), "utf8")).toContain(".ct-body .xterm { height: 100%; padding: 8px 6px 14px;");
+      expect(readFileSync(new URL("../../../../../packages/presentation/src/foundation/world.css", import.meta.url), "utf8")).toContain(".ct-body .xterm { height: 100%; padding: 8px 6px 14px;");
       for (const x of [text.x + 6, text.x + text.w - 6]) for (const y of [text.y + 8, text.y + text.h - 14]) expect(inside({ x, y }, slimOutline(box))).toBe(true);
       expect(text.w * text.h).toBeGreaterThan(textBox(box).w * textBox(box).h);
     }
@@ -155,7 +155,8 @@ describe("Studio's terminal cloud", () => {
   it("shows a terminal that was already running as the open slim cloud at once, without replaying its growth, cascaded by its place", () => {
     for (const index of [0, 2]) {
       const markup = terminal("open", { index });
-      expect(new Set(paths(markup))).toEqual(new Set([outlinePath(slimOutline(start(index)))]));
+      // the cloud's outline is the one path it draws, besides the mark of the move and resize key that stands in its header (Story v3/005, Slice 17)
+      expect(new Set(paths(markup.replace(/<button[^>]*class="ct-key-arrange"[\s\S]*?<\/button>/, "")))).toEqual(new Set([outlinePath(slimOutline(start(index)))]));
       const text = slimTextBox(start(index));
       expect(bodyStyle(markup)).toContain(`left:${text.x}px;top:${text.y}px;width:${text.w}px;height:${text.h}px`);
       expect(markup).toContain("body");

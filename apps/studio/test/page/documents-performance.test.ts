@@ -6,8 +6,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { createEditorState } from "../../src/page/documents/editor-config.js";
-import { renderModel } from "../../src/page/documents/markdown.js";
-import { Preview } from "../../src/page/documents/Preview.js";
+import { renderModel } from "@rdd-toolkit/presentation/preview";
+import { Preview } from "@rdd-toolkit/presentation/preview";
 
 // Story v2/005, slice 12 (NFR-4, AC-061; plan §7): ONE recorded measurement of Preview, the mode switch and typing on the reference document, and the check that the values of the plan
 // hold. Honest scope: no browser is driven. Preview's time is the render model plus the static render of the page's own Preview component in Node (it excludes the browser's layout and

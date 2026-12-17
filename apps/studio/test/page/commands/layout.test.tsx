@@ -3,8 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { ProjectIdentity } from "../../../src/page/components";
 import type { CommandsController, CommandsModel } from "../../../src/page/commands/controller.js";
 import { openDraft } from "../../../src/page/commands/composer.js";
-import { ongoingCity } from "../../../src/page/city.js";
-import { initialFacts } from "../../../src/page/facts";
+import { snapshotOf } from "@rdd-toolkit/presentation/snapshot";
 import type { Entry, ObservationView } from "../../../src/page/observation";
 import { initialTerminals, type TerminalsModel } from "../../../src/page/terminal/terminals.js";
 import { WorldLayout } from "../../../src/page/WorldLayout.js";
@@ -17,7 +16,8 @@ beforeAll(() => {
 });
 
 const file = (name: string): Entry => ({ name, type: "file", size: 10 });
-const dir = (name: string, ...children: Entry[]): Entry => ({ name, type: "directory", children });
+// the fixtures' folders are listed in the snapshot contract's order (Story v3/005, Slice 10)
+const dir = (name: string, ...children: Entry[]): Entry => ({ name, type: "directory", children: [...children].sort((a, b) => (a.name < b.name ? -1 : 1)) });
 const view: ObservationView = {
   status: "Current", possiblyOutOfDate: undefined, showTree: true, activity: [],
   areas: [{ name: "knowledge", view: { presence: "present", node: dir("knowledge", dir("ongoing", dir("v2", file("v2.md"), dir("stories")))) } }],
@@ -38,7 +38,7 @@ function page(model: Partial<CommandsModel> = {}): string {
       onCloseDocument={idle}
       onUnpinDocument={idle}
       terminal={{ model: terminals, bodyOf: (id, options) => `<BODY ${id.slice(0, 1)} ${String(options.visible)}>`, onNew: idle, onClose: idle, onSelect: idle }}
-      city={{ view, facts: initialFacts(), onOpen: idle }}
+      city={{ view, snapshot: snapshotOf(view.areas[0]!.view, "pending", { declared: null, bundled: null }), onOpen: idle }}
       commands={{ model: full, controller: {} as CommandsController }}
       viewport={{ width: 1440, height: 900 }}
     />,
@@ -47,7 +47,6 @@ function page(model: Partial<CommandsModel> = {}): string {
 
 describe("the actions in the entries' list (FR-023)", () => {
   it("names each with its command, and with why it cannot be run when it cannot", () => {
-    expect(ongoingCity().actions?.([], undefined)).toHaveLength(2);
     expect(page()).toContain(">New Version: action, starts /rdd-register-version</button>");
     expect(page()).toContain(">Report a defect: action, starts /rdd-fix</button>");
     const none = page({ commands: { type: "commands", status: "unavailable", reason: "no-integration" } });

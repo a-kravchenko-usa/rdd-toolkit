@@ -31,6 +31,8 @@ The package owns contained component behavior. Landing owns its website layout a
 | Suspension while hidden | No ambient animation or tween while hidden | — |
 | Ambient pause | The pause and resume mechanism | **The visible pause control and its placement** (SC 2.2.2) |
 
+**Status at the end of Implement (2026-12-17).** By the Toolkit Product Owner's decision of 2026-12-17 the first release is prioritized over further accessibility functionality. Of the rows above, this release's package provides **only**: components that work in a container (they lay out against the container's size, and are not scaled below 640 px); pointer-event handling that the world already had (the carousel drag and the journey were exercised with synthesized touch pointers in two browser engines, no device); and the move and resize key of frames and clouds (Studio's too). It does **not** provide, and Landing must not plan against: the non-drag carousel option (`carouselControls`), the ambient pause (`motion.ambient`), suspension while the document is hidden, the narrow-container layout and its 320 px and 200 % verification, or the accessibility audit. They stay approved and open in the Story and are carried by the version transition. The right-hand cells "Enable it in the demo" and "The visible pause control" therefore cannot be acted on against this release. The list is in `packages/presentation/CONTRACTS.md`, "Not provided in this version".
+
 ## 3. Landing-side obligations and blocking effects
 
 | Item | Obligation on Landing | Blocks S005 | Blocks S006 |
@@ -58,3 +60,11 @@ The package owns contained component behavior. Landing owns its website layout a
 - The Toolkit has releases `presentation-2` to `presentation-5`. `presentation-5` is the preferred public-presentation release: Documentation `1.2.0`, no presentation artifact. Landing still pins `presentation-1`.
 - The `presentation-*` tags exist only in the Toolkit's local repository. The remote lists none. Evidence of a "tagged revision" checked from the remote will not find them until the Toolkit Product Owner synchronizes the tags.
 - The addendum's handover to the Toolkit is confirmed and recorded on the Toolkit side (2026-12-17).
+
+## Consumer-side validation gap: peer dependencies (recorded 2026-12-17)
+
+Recorded at the Product Owner's direction on the acceptance of Slice 9, for the Story 006 coordination. Landing's artifact gates and pre-check have no rule on peer dependencies: in the compatibility run of 2026-12-17 (negative `n4` of [the record](./verification/landing-compat-2026-12-17.md)) an artifact with a peer dependency outside React passed them. The Toolkit refuses to produce such an artifact. Whether Landing adds a rule of its own is Landing's decision. Nothing was changed in Landing.
+
+## 5. Entries as built (2026-12-17, Implement, Slice 24)
+
+The contract entries, with the exact names each exports listed in the package's `CONTRACTS.md` (held equal by a test): `./appearance` and `./appearance/base-palette.css` (contract `appearance` 1), `./snapshot` (`snapshot` 1), and `./world`, `./windows`, `./commands`, `./preview` and `./source` (`components` 1). `./foundation` is internal, outside every contract and **not for Landing**. The local artifact of this state holds the Documentation artifact and the presentation artifact (338 files, 244,443 bytes) with `studioBuiltFrom`; it is a local integration artifact, not a release. No ordered release, tag or approval exists for it. The Toolkit's compatibility check against Landing's gates is [complete and compatible](./verification/landing-compat-final-2026-12-17.md): the committed releases keep their results, and fixture releases with the presentation artifact (internal, Documentation-only, public-presentation) and the local artifact pass every gate Landing applies, install offline by Landing's process and pass `prepare` in the `documentation` and `visual` phases. `presentation-6` and `presentation-7` remain expected identities only. Landing's records were not read for write and not changed.

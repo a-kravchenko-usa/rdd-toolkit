@@ -3,7 +3,7 @@ import { levelEntries, nodeIn } from "../src/experiments/04-two-cities/cities.js
 import { addFolder, freshName, removeEntry } from "../src/experiments/04-two-cities/liveTree.js";
 
 // The Sandbox's half of the live changes of the two-cities experiment (the two buttons of the sky): the mock tree changes in place. How a change is SHOWN is the foundation's
-// `useLiveChanges` (apps/studio/test/page/world/live.test.tsx), the same code Studio uses.
+// `useLiveChanges` (packages/presentation/test/foundation/live.test.tsx), the same code Studio uses.
 
 describe("the live changes to the tree", () => {
   it("adds a folder among the folders at the place asked, with a few documents, and a larger size for the folders above it; the removal undoes both", () => {

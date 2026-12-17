@@ -1,14 +1,25 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { contrast } from "../../src/page/terminal/palette.js";
-import { paletteOf, type Theme } from "../../src/page/world/index.js";
+import { paletteOf, type Theme } from "@rdd-toolkit/presentation/foundation";
 
 // Story v3/003, plan §4.3 and §6.2 (BR-007, FR-008, FR-015, NFR-001 to NFR-003; AC-015, AC-021, AC-023): the Preview's stylesheet. It is the one the Product Owner
-// approved, shipped byte for byte in a file of its own (the Story's implementation log, D-1) and bundled after `studio.css`. A change to how Preview looks is a
-// product decision: it is made by approving a new stylesheet and replacing the fixture with it, never by editing the shipped file to make a test pass.
+// approved. Since Story v3/005 (Slice 14, FR-032) it ships from the presentation package as one mechanical rewrite of that approved file, which keeps every selector's
+// specificity and names no page root; the byte-for-byte pin is replaced by a test of that rewrite (assertion change register), and the computed styles are compared in
+// both engines by `tests/browser/test/bc-09.test.ts`. A change to how Preview looks is a product decision: it is made by approving a new stylesheet and replacing the
+// fixture with it, never by editing the shipped file to make a test pass.
 
 const read = (relative: string): string => readFileSync(new URL(relative, import.meta.url), "utf8");
-const shipped = read("../../src/page/documents/preview.css");
+const shipped = read("../../../../packages/presentation/src/preview/preview.css");
+/** The approved rewrite of the approved stylesheet, stated here independently of the file it checks. */
+const rewritten = (css: string): string =>
+  css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replaceAll(":is(:root):root .preview", ":is(.preview).preview.preview")
+    .replaceAll(":root:root .preview", ".preview.preview.preview")
+    .replaceAll(":is(:root) .preview", ":is(.preview).preview")
+    .replaceAll(":root .preview", ".preview.preview")
+    .trim();
 const rules = shipped.replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** The selectors of a selector list, split on the commas that are not inside parentheses. */
@@ -29,12 +40,14 @@ function selectorsOf(list: string): string[] {
 }
 
 describe("the approved Preview stylesheet (BR-007; AC-023)", () => {
-  it("is shipped byte for byte as approved", () => {
-    expect(readFileSync(new URL("../../src/page/documents/preview.css", import.meta.url)).equals(readFileSync(new URL("./fixtures/approved-preview.css", import.meta.url)))).toBe(true);
+  it("is shipped as exactly the approved rewrite of the approved file", () => {
+    expect(rules.trim()).toBe(rewritten(read("./fixtures/approved-preview.css")));
+    expect(rules).not.toContain(":root");
   });
 
-  it("is imported by the page directly after studio.css, whose `.preview` rules it completes", () => {
-    expect(read("../../src/page/main.tsx")).toContain('import "./studio.css";\nimport "./documents/preview.css";');
+  it("is delivered by the package's entry, directly after the rules it completes", () => {
+    expect(read("../../../../packages/presentation/src/preview/browser.ts")).toContain('import "./base.css";\nimport "./preview.css";');
+    expect(read("../../src/page/main.tsx")).not.toContain("preview.css");
   });
 
   it("follows the existing `.preview` rules in the one built stylesheet", () => {

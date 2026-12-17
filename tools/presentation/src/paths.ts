@@ -13,6 +13,9 @@ export const WORKSPACE = "public-documentation";
 export const RELEASES = "presentation-releases";
 export const STAGING = ".presentation-release-staging";
 export const DOCUMENTATION_PACKAGE = "@rdd-toolkit/public-documentation";
+/** The workspace and the package of the presentation artifact (Story v3/005). */
+export const PRESENTATION_WORKSPACE = "packages/presentation";
+export const PRESENTATION_PACKAGE = "@rdd-toolkit/presentation";
 
 export function layoutOf(root: string): Layout {
   const releases = path.join(root, RELEASES);

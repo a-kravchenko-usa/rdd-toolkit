@@ -1,0 +1,13 @@
+/* What a Preview's elements have before the approved stylesheet completes them (Story v2/005; in the presentation package since Story v3/005, Slice 14). Each rule is confined to a Preview
+   through `:where`, which adds no specificity, so that every rule weighs what it weighed. The colours are variables the consumer's body gives. */
+.preview { overflow-wrap: anywhere; }
+.preview table { border-collapse: collapse; }
+.preview th, .preview td { border: 0.0625rem solid var(--muted); padding: 0.25rem 0.5rem; }
+.preview [data-align="right"] { text-align: right; }
+.preview [data-align="center"] { text-align: center; }
+.preview blockquote { margin: 0.5rem 0; padding-left: 1rem; border-left: 0.25rem solid var(--muted); }
+:where(.preview) .code-block, :where(.preview) .literal { overflow-x: auto; padding: 0.5rem; background: var(--code-background); }
+:where(.preview) .image-marker { color: var(--muted); font-style: italic; }
+:where(.preview) .link .outcome { color: var(--muted); font-size: 0.9em; }
+:where(.preview) .link { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
+:where(.preview) .link.broken, :where(.preview) .link.blocked { text-decoration: line-through; }

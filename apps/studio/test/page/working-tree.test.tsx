@@ -2,10 +2,11 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AT_REST_MS, WorkingTreeController, initialWorkingTree, type WorkingTreeModel } from "../../src/page/workingTree/controller.js";
-import { wrapTarget } from "../../src/page/focusWrap.js";
+import { wrapTarget } from "@rdd-toolkit/presentation/world";
 import { ReviewWindow, type ReviewActions } from "../../src/page/workingTree/ReviewWindow.js";
-import { LOST_WORDS, PARTIAL_WORDS, REFUSED, UNKNOWN_WORDS, treeLabel, treeName } from "../../src/page/workingTree/words.js";
-import { FRUIT_MAX, FruitTree } from "../../src/page/world/index.js";
+import { treeLabel, treeName } from "@rdd-toolkit/presentation/world";
+import { LOST_WORDS, PARTIAL_WORDS, REFUSED, UNKNOWN_WORDS } from "../../src/page/workingTree/words.js";
+import { FRUIT_MAX, FruitTree } from "@rdd-toolkit/presentation/foundation";
 import type { TreeFile, TreeState } from "../../src/shared/workingTree.js";
 
 // Story v2/011, slice 8 (VC-21; FR-022, FR-023, NFR-2, NFR-3, AC-021, AC-022, AC-034, AC-035, PD-14): the fruit tree, the review window and the page's side of the messages, without a

@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { CommandId } from "../shared/command-contract.js";
+import type { CommandId } from "./commands.js";
 import type { ConversationItem, ConversationState } from "./commands-protocol.js";
 import type { ExitInfo, TerminalSession } from "./terminal/session.js";
 

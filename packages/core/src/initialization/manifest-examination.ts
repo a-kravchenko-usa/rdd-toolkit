@@ -3,7 +3,7 @@ import { PROJECT_MANIFEST_PATH, ProjectManifestFormatError, parseProjectManifest
 import type { ProjectManifest } from "@rdd-toolkit/schemas";
 import { codeOf } from "./plan.js";
 import type { Listings } from "./plan.js";
-import type { ProjectFileSystem } from "./project-file-system.js";
+import type { ProjectFileSystem, ProjectReadPort } from "./project-file-system.js";
 
 const MAX_MANIFEST_BYTES = 1024 * 1024;
 export const MANIFEST_DIRECTORY = ".rdd";
@@ -52,7 +52,7 @@ export type ManifestFileReading =
  * reason strings are the single source of the reasons `rdd init`, `rdd adopt` and `rdd validate`
  * report; read-only.
  */
-export async function readManifestFile(fileSystem: ProjectFileSystem): Promise<ManifestFileReading> {
+export async function readManifestFile(fileSystem: Pick<ProjectReadPort, "inspect" | "readPrefix">): Promise<ManifestFileReading> {
   let info;
   try {
     info = await fileSystem.inspect(PROJECT_MANIFEST_PATH);

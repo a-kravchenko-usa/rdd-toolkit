@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
-import { BoardController, FOLDED, FOLD_MS, UNFOLD_MS, type BoardState } from "../../../src/page/commands/board.js";
-import { BoardPanel, boardLabel, guidanceFor, runName } from "../../../src/page/commands/StoryBoard.js";
-import type { Facts, StageTerm } from "../../../src/page/facts";
+import { BoardController, FOLDED, FOLD_MS, UNFOLD_MS, type BoardState } from "@rdd-toolkit/presentation/commands";
+import { BoardPanel, boardLabel, guidanceFor, runName } from "@rdd-toolkit/presentation/commands";
+import type { Facts, StageTerm } from "@rdd-toolkit/presentation/world";
 import { contrast } from "../../../src/page/terminal/palette.js";
-import { createAnimator, pastelIsometric, storyActionsBoard, type Scheduler, type Theme } from "../../../src/page/world/index.js";
+import { createAnimator, pastelIsometric, storyActionsBoard, type Scheduler, type Theme } from "@rdd-toolkit/presentation/foundation";
 import { STORY } from "./support.js";
 
 // Story v2/010, slice 5 (VC-09, VC-12, VC-16; FR-006, FR-023, FR-029, FR-030): the board's sequencing on a fake clock, its drawing at the
@@ -210,7 +210,7 @@ describe("the expanded board (VC-12)", () => {
 
 describe("the layers", () => {
   it("keeps the veil, the board and the composer above every floating window, however many were opened", () => {
-    const read = (name: string): string => readFileSync(new URL(`../../../src/page/commands/${name}`, import.meta.url), "utf8");
+    const read = (name: string): string => readFileSync(new URL(`../../../../../packages/presentation/src/commands/${name}`, import.meta.url), "utf8");
     const layers = [...`${read("board.css")}${read("paper.css")}${read("PaperFrame.tsx")}`.matchAll(/(?:z-index: |zIndex: )(\d+)/g)].map((match) => Number(match[1]));
     // windows stack from 1060, two more for each one ever opened; the compact board (2) is scenery and stays under them
     expect(layers.filter((layer) => layer > 2).length).toBeGreaterThanOrEqual(6);

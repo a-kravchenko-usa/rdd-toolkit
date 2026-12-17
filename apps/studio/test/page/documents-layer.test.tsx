@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { WorkspaceModel } from "../../src/page/documents/controller.js";
 import { DocumentWorkspace, type WorkspaceActions } from "../../src/page/documents/DocumentWorkspace.js";
 import { DocumentSession } from "../../src/page/documents/session.js";
-import { DocumentLayer, ownPlace, pinnedPlace, type DocumentView } from "../../src/page/DocumentLayer.js";
-import { approved, documentVars, pastelIsometric } from "../../src/page/world/index.js";
+import { DocumentWindows as DocumentLayer, unpinnedPlace as ownPlace, pinnedPlace, type DocumentView } from "@rdd-toolkit/presentation/windows";
+import { approved, documentVars, pastelIsometric } from "@rdd-toolkit/presentation/foundation";
 
 // Story v2/011, slice 13 (plan VC-32; FR-033, AC-039, AC-040, EC-22): the document windows' markup and places. Static markup and pure geometry; the pin's press, the movement and the
 // focus in a browser are the Product Owner's checkpoint.

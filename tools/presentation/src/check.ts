@@ -1,7 +1,8 @@
 // `check`: the consistency of a releases root (Story v3/004, plan §1.8). Read-only; also runs on a copied directory.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { sriOf } from "./build.js";
+import { BuildRefusal, sriOf } from "./build.js";
+import { contractTable } from "./builders/presentation-checks.js";
 import { gitText, showFile } from "./git.js";
 import { readLedger, type LedgerLine, type ProducedLine, serialize } from "./ledger.js";
 import { type ArtifactIdentity, type Manifest, manifestProblems } from "./manifest.js";
@@ -35,7 +36,37 @@ export function manifestOf(line: ProducedLine, approvalDate: string | null): Man
     methodologyVersion: line.methodologyVersion,
     contracts: line.contracts,
     artifacts: line.artifacts,
+    ...(line.studioBuiltFrom === undefined ? {} : { studioBuiltFrom: { package: line.studioBuiltFrom.package, integrity: line.studioBuiltFrom.integrity } }),
   };
+}
+
+/** Problems of an ordered release's presentation artifact and its provenance record (Story v3/005, Slice 9; FR-051, FR-053). */
+export function presentationLineProblems(line: ProducedLine, tarballs: ReadonlyMap<string, Buffer>): string[] {
+  const problems: string[] = [];
+  const name = line.release;
+  const presentation = line.artifacts.find((artifact) => artifact.kind === "presentation");
+  if (!presentation) {
+    if (line.studioBuiltFrom !== undefined || line.studioBuild !== undefined) problems.push(`${name}: records what Studio is built from, and holds no presentation artifact`);
+    return problems;
+  }
+  if (line.studioBuiltFrom === undefined || line.studioBuild === undefined) problems.push(`${name}: holds a presentation artifact without the provenance record studioBuiltFrom and studioBuild`);
+  else if (line.studioBuiltFrom.package !== presentation.package || line.studioBuiltFrom.integrity !== presentation.integrity) problems.push(`${name}: studioBuiltFrom ${JSON.stringify(line.studioBuiltFrom)} is not the presentation artifact ${presentation.package} ${presentation.integrity}`);
+  const bytes = tarballs.get(presentation.file);
+  if (bytes) problems.push(...incompleteEntries(bytes).map((entry) => `${name}/${presentation.file}: ${entry} is not yet provided; an ordered release holds only a complete presentation artifact (FR-053)`));
+  return problems;
+}
+
+/** The entries a presentation tarball's contract document marks "Not yet provided", or that are missing from it. */
+export function incompleteEntries(tarball: Buffer): string[] {
+  const contracts = readTarball(tarball).find((entry) => entry.type === "file" && entry.path === "package/CONTRACTS.md");
+  if (!contracts) return ["CONTRACTS.md"];
+  try {
+    return contractTable(contracts.data.toString("utf8"))
+      .filter((row) => !row.provided)
+      .map((row) => row.entry);
+  } catch (error) {
+    return error instanceof BuildRefusal ? error.problems : [String(error)];
+  }
 }
 
 /** Problems of one release directory against its ledger line. */
@@ -53,10 +84,12 @@ export function releaseProblems(directory: string, line: ProducedLine): string[]
     return [...problems, `${name}/manifest.json: not JSON`];
   }
   const identities = new Map<string, ArtifactIdentity>();
+  const tarballs = new Map<string, Buffer>();
   for (const artifact of line.artifacts) {
     const file = path.join(directory, artifact.file);
     if (!existsSync(file)) continue;
     const bytes = readFileSync(file);
+    tarballs.set(artifact.file, bytes);
     const integrity = sriOf(bytes);
     if (integrity !== artifact.integrity) problems.push(`${name}/${artifact.file}: integrity ${integrity} differs from the ledger's ${artifact.integrity}`);
     try {
@@ -69,6 +102,7 @@ export function releaseProblems(directory: string, line: ProducedLine): string[]
     }
   }
   problems.push(...manifestProblems(manifest, identities).map((problem) => `${name}/manifest.json: ${problem}`));
+  problems.push(...presentationLineProblems(line, tarballs));
   const m = manifest as Manifest;
   const approvalDate = m?.publicPresentationApproval?.date ?? null;
   if (JSON.stringify(m) !== JSON.stringify(manifestOf(line, approvalDate))) problems.push(`${name}/manifest.json: differs from its ledger line`);

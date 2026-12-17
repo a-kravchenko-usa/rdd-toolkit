@@ -7,17 +7,25 @@ import os from "node:os";
 import path from "node:path";
 import ts from "typescript";
 import { checkApproval } from "./approval.js";
-import { BuildRefusal, bindingProblems, dataFiles, freshBuild, listFiles, npmVersion, pack, runFreshChecks, writePackage } from "./build.js";
-import { checkReleases, identityOf, manifestOf } from "./check.js";
+import { BuildRefusal, npmVersion } from "./build.js";
+import { buildArtifact, tarballFiles } from "./builder.js";
+import { documentationBuilder } from "./builders/documentation.js";
+import { presentationBuilder } from "./builders/presentation.js";
+import { checkReleases, identityOf, incompleteEntries, manifestOf } from "./check.js";
+import { compatibilityProblems } from "./compatibility.js";
 import { commitOf, dirtyPaths, gitText, showFile } from "./git.js";
 import { describe, localIdentity, releaseNumber } from "./identity.js";
 import { readLedger, type ProducedLine, serialize } from "./ledger.js";
 import { type ArtifactIdentity, type Manifest, type ManifestArtifact, manifestProblems, PRODUCT_OWNER } from "./manifest.js";
-import { DOCUMENTATION_PACKAGE, layoutOf, RELEASES, tarballName, WORKSPACE } from "./paths.js";
+import { DOCUMENTATION_PACKAGE, layoutOf, PRESENTATION_PACKAGE, RELEASES, WORKSPACE } from "./paths.js";
+import { decidePresentationVersion, latestPresentation, presentationStateOf } from "./presentation-version.js";
+import { verifyProvenance } from "./provenance.js";
 import { packageProblems } from "./safety.js";
 import { changedBetween, declarationsAt, driftAt } from "./sources.js";
 import { readTarball } from "./tar.js";
 import { checkVersion, digestsOf } from "./version.js";
+
+export { tarballFiles };
 
 export class Refusal extends Error {
   constructor(readonly problems: string[]) {
@@ -34,7 +42,14 @@ export interface ProduceOptions {
   /** The internal-release approval entry, `path#anchor`. */
   approval: string;
   documentation: { mode: "new"; version: string } | { mode: "carry"; release: string };
-  /** Releases whose other (non-documentation) artifacts are carried forward byte for byte. */
+  /**
+   * The presentation artifact (Story v3/005, Slice 9): built fresh, its version decided by the version rule, or carried from a release. Either way
+   * the release passes the provenance step and records `studioBuiltFrom`.
+   */
+  presentation?: { mode: "new" } | { mode: "carry"; release: string };
+  /** The compatibility record `path#anchor`, required when this release is the first to hold the presentation artifact (D-3, plan §6.4). */
+  compatibility?: string;
+  /** Releases whose other (non-documentation) artifacts are carried forward byte for byte; a presentation artifact among them passes provenance. */
   carryArtifacts?: string[];
   baseline?: boolean;
   freezeStart?: string;
@@ -54,11 +69,6 @@ export interface Produced {
 
 const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
 
-/** The files of a package tarball, by their path inside `package/`. */
-export function tarballFiles(bytes: Buffer): Map<string, Buffer> {
-  return new Map(readTarball(bytes).filter((entry) => entry.type === "file").map((entry) => [entry.path.slice("package/".length), entry.data]));
-}
-
 /** A reference `path#anchor` that resolves at a revision to a file holding a heading with that anchor. */
 function referenceProblem(root: string, revision: string, reference: string | undefined, what: string): string | null {
   if (!reference) return `${what} is required`;
@@ -76,60 +86,6 @@ function referenceProblem(root: string, revision: string, reference: string | un
     if (!anchors.includes(anchor)) return `${what} ${reference}: no heading with that anchor at ${revision}`;
   }
   return null;
-}
-
-/** The generated `package.json` of the Documentation artifact (plan §1.5). */
-function packageJson(version: string, dependencies: Record<string, string>): Buffer {
-  const pkg = {
-    name: DOCUMENTATION_PACKAGE,
-    version,
-    description: "The public Documentation of RDD and RDD Toolkit, in Documentation format version 1, with its validator and asset inventory.",
-    license: "MIT",
-    type: "module",
-    private: true,
-    exports: { ".": "./dist/index.js", "./package.json": "./package.json", "./rdd-artifact.json": "./rdd-artifact.json", "./documentation.json": "./documentation.json" },
-    dependencies,
-  };
-  return Buffer.from(`${JSON.stringify(pkg, null, 2)}\n`);
-}
-
-interface Built {
-  files: Map<string, Buffer>;
-  tarball: string;
-  integrity: string;
-}
-
-/** Assembles, checks and packs a fresh Documentation artifact in `scratch`. */
-function buildArtifact(root: string, revision: string | null, scratch: string, version: string, producedBy: { release: string; commit: string }, staged?: (dir: string) => void): Built {
-  const { dist, second } = freshBuild(root, revision, path.join(scratch, "build"));
-  const workspacePackage = JSON.parse(readFileSync(path.join(root, WORKSPACE, "package.json"), "utf8")) as { dependencies?: Record<string, string> };
-  const files = new Map<string, Buffer>();
-  for (const [file, bytes] of dist) files.set(`dist/${file}`, bytes);
-  for (const [file, bytes] of dataFiles(root)) files.set(file, bytes);
-  files.set("package.json", packageJson(version, workspacePackage.dependencies ?? {}));
-  const identity: ArtifactIdentity = { package: DOCUMENTATION_PACKAGE, version, producedBy, contracts: { documentationFormat: 1 } };
-  files.set("rdd-artifact.json", Buffer.from(`${JSON.stringify(identity, null, 2)}\n`));
-  const packageDirectory = path.join(scratch, "package");
-  writePackage(packageDirectory, files);
-  staged?.(packageDirectory);
-  const onDisk = new Map(listFiles(packageDirectory).map((file) => [file, readFileSync(path.join(packageDirectory, file))]));
-  if (revision !== null && second !== null) {
-    const binding = bindingProblems(root, revision, onDisk, second);
-    if (binding.length > 0) throw new BuildRefusal(binding);
-  }
-  const fresh = runFreshChecks(packageDirectory);
-  const problems = [
-    ...fresh.problems.map((problem) => `validator: ${JSON.stringify(problem)}`),
-    ...fresh.availability.map((problem) => `availability guard: ${problem}`),
-  ];
-  if (problems.length > 0) throw new BuildRefusal(problems);
-  const packed = pack(packageDirectory, path.join(scratch, "out"));
-  if (path.basename(packed.file) !== tarballName(DOCUMENTATION_PACKAGE, version)) throw new BuildRefusal([`npm pack wrote ${path.basename(packed.file)}`]);
-  const inTarball = tarballFiles(readFileSync(packed.file));
-  if (JSON.stringify([...inTarball.keys()].sort()) !== JSON.stringify([...onDisk.keys()].sort()) || [...onDisk].some(([file, bytes]) => !inTarball.get(file)?.equals(bytes))) {
-    throw new BuildRefusal(["the packed tarball differs from the checked package directory"]);
-  }
-  return { files: onDisk, tarball: packed.file, integrity: packed.integrity };
 }
 
 /** Removes the staging directory, which is also the lock. */
@@ -218,10 +174,30 @@ export async function produce(options: ProduceOptions): Promise<Produced> {
       }
     };
     if (options.documentation.mode === "carry") carry(options.documentation.release, (artifact) => artifact.kind === "documentation");
+    if (options.presentation?.mode === "carry") {
+      const [before, reported] = [carried.length, problems.length];
+      carry(options.presentation.release, (artifact) => artifact.kind === "presentation");
+      if (carried.length === before && problems.length === reported) problems.push(`cannot carry a presentation artifact from ${options.presentation.release}: it holds none`);
+    }
     for (const from of options.carryArtifacts ?? []) carry(from, (artifact) => artifact.kind !== "documentation");
+    if (options.presentation?.mode === "new" && carried.some(({ artifact }) => artifact.kind === "presentation")) problems.push("--presentation new and a carried presentation artifact exclude each other");
     if (options.kind === "public-presentation") {
       for (const { artifact } of carried) if (baselines.has(artifact.producedBy.release)) problems.push(`${artifact.file} was produced by the migration baseline ${artifact.producedBy.release}, which is never eligible for public presentation`);
     }
+    // An artifact that comes into the release from elsewhere is held to its kind's safety rules, its kind and package together (D8-1, as accepted),
+    // before anything is built.
+    for (const { artifact, bytes } of carried) problems.push(...packageProblems(artifact.file, readTarball(bytes), { name: artifact.package, version: artifact.version, kind: artifact.kind }));
+    for (const introduced of options.seams?.introduce ?? []) {
+      const bytes = readFileSync(introduced.tarball);
+      const identity = identityOf(bytes);
+      const file = path.basename(introduced.tarball);
+      if (identity) problems.push(...packageProblems(file, readTarball(bytes), { name: identity.package, version: identity.version, kind: introduced.kind }));
+      else problems.push(`${file}: no package/rdd-artifact.json`);
+    }
+    // The first release that holds the presentation artifact cites a passing compatibility record made with this tool (D-3, plan §6.4).
+    const holdsPresentation = options.presentation !== undefined || carried.some(({ artifact }) => artifact.kind === "presentation") || (options.seams?.introduce ?? []).some((introduced) => introduced.kind === "presentation");
+    const introducesPresentation = holdsPresentation && !produced.some((line) => line.artifacts.some((artifact) => artifact.kind === "presentation"));
+    if (introducesPresentation && tagged) problems.push(...compatibilityProblems(root, tag, options.compatibility));
     if (problems.length > 0) throw new Refusal(problems);
 
     // 3. Fresh build and binding; then the manifest and every check rule on the staged release.
@@ -231,7 +207,7 @@ export async function produce(options: ProduceOptions): Promise<Produced> {
     if (options.documentation.mode === "new") {
       const version = options.documentation.version;
       symlinkSync(path.join(root, "node_modules"), path.join(layout.staging, "node_modules"));
-      const built = buildArtifact(root, commit, path.join(layout.staging, "work"), version, { release, commit }, options.seams?.staged);
+      const built = buildArtifact(documentationBuilder, root, commit, path.join(layout.staging, "work"), version, { release, commit }, options.seams?.staged);
       const previousLine = [...produced].reverse().find((line) => line.artifacts.some((artifact) => artifact.kind === "documentation"));
       const previousArtifact = previousLine?.artifacts.find((artifact) => artifact.kind === "documentation");
       const previous = previousArtifact ? { version: previousArtifact.version, digests: digestsOf(tarballFiles(readFileSync(path.join(layout.releases, previousLine!.release, previousArtifact.file)))) } : null;
@@ -239,6 +215,17 @@ export async function produce(options: ProduceOptions): Promise<Produced> {
       if (!decision.ok) throw new Refusal([decision.problem]);
       const file = path.basename(built.tarball);
       artifacts.push({ kind: "documentation", package: DOCUMENTATION_PACKAGE, version, file, integrity: built.integrity, producedBy: { release, commit } });
+      tarballs.set(file, readFileSync(built.tarball));
+    }
+    if (options.presentation?.mode === "new") {
+      // A first build answers what changed since the latest presentation artifact; the artifact is then built at the version the rule gives.
+      const probe = buildArtifact(presentationBuilder, root, commit, path.join(layout.staging, "presentation-probe"), "0.0.0", { release, commit });
+      const latest = latestPresentation(layout.releases);
+      const decision = decidePresentationVersion(latest, presentationStateOf(probe.files));
+      if (decision.action === "carry") throw new Refusal([`the presentation package does not differ from ${PRESENTATION_PACKAGE}@${latest!.version} of ${latest!.release}: carry it with --presentation carry:${latest!.release}`]);
+      const built = buildArtifact(presentationBuilder, root, commit, path.join(layout.staging, "presentation"), decision.version, { release, commit }, options.seams?.staged);
+      const file = path.basename(built.tarball);
+      artifacts.push({ kind: "presentation", package: PRESENTATION_PACKAGE, version: decision.version, file, integrity: built.integrity, producedBy: { release, commit } });
       tarballs.set(file, readFileSync(built.tarball));
     }
     for (const introduced of options.seams?.introduce ?? []) {
@@ -261,6 +248,25 @@ export async function produce(options: ProduceOptions): Promise<Produced> {
         for (const [name, major] of Object.entries(identity.contracts)) contracts[name] = major;
       }
     }
+    // Each artifact's safety, and no version reused for other bytes, before anything is built from it.
+    const unsafe: string[] = [];
+    for (const artifact of artifacts) unsafe.push(...packageProblems(artifact.file, readTarball(tarballs.get(artifact.file)!), { name: artifact.package, version: artifact.version, kind: artifact.kind }));
+    for (const artifact of artifacts) {
+      for (const other of produced.flatMap((p) => p.artifacts)) {
+        if (other.package === artifact.package && other.version === artifact.version && other.integrity !== artifact.integrity) unsafe.push(`${artifact.package}@${artifact.version} would be reused with different bytes`);
+      }
+    }
+    if (unsafe.length > 0) throw new Refusal(unsafe);
+    // The provenance step (FR-051, plan §6.2), after packing and before placement: Studio's page at the source revision is built from exactly this
+    // presentation artifact, whether it was built now or carried. An ordered release holds only a complete artifact (FR-053).
+    let provenance: Awaited<ReturnType<typeof verifyProvenance>> | null = null;
+    const presentationArtifact = artifacts.find((artifact) => artifact.kind === "presentation");
+    if (presentationArtifact) {
+      const bytes = tarballs.get(presentationArtifact.file)!;
+      const incomplete = incompleteEntries(bytes);
+      if (incomplete.length > 0) throw new Refusal(incomplete.map((entry) => `${presentationArtifact.file}: ${entry} is not yet provided; an ordered release holds only a complete presentation artifact (FR-053)`));
+      provenance = await verifyProvenance({ root, revision: commit, tarball: bytes, artifact: { package: presentationArtifact.package, integrity: presentationArtifact.integrity }, scratch: path.join(layout.staging, "provenance"), carried: presentationArtifact.producedBy.release !== release });
+    }
     const declarations = declarationsAt(root, commit);
     const line: ProducedLine = {
       release,
@@ -273,6 +279,7 @@ export async function produce(options: ProduceOptions): Promise<Produced> {
       methodologyVersion: (JSON.parse(readFileSync(path.join(root, WORKSPACE, "documentation.json"), "utf8")) as { methodologyVersion: string }).methodologyVersion,
       contracts: Object.fromEntries(Object.entries(contracts).sort(([a], [b]) => (a === "manifest" ? -1 : b === "manifest" ? 1 : a.localeCompare(b)))),
       artifacts,
+      ...(provenance === null ? {} : { studioBuiltFrom: provenance.studioBuiltFrom, studioBuild: provenance.studioBuild }),
       build: { typescript: ts.version, node: process.versions.node, npm: npmVersion() },
       approvals: { internal: options.approval, publicPresentation: publicApproval?.record ?? null },
       currencyAssessment: options.kind === "public-presentation" ? options.currency ?? null : null,
@@ -287,12 +294,6 @@ export async function produce(options: ProduceOptions): Promise<Produced> {
     writeFileSync(path.join(stagedRelease, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
     for (const [file, bytes] of tarballs) writeFileSync(path.join(stagedRelease, file), bytes);
     const staged = [...manifestProblems(manifest, identities)];
-    for (const artifact of artifacts) staged.push(...packageProblems(artifact.file, readTarball(tarballs.get(artifact.file)!), { name: artifact.package, version: artifact.version, kind: artifact.kind }));
-    for (const artifact of artifacts) {
-      for (const other of produced.flatMap((p) => p.artifacts)) {
-        if (other.package === artifact.package && other.version === artifact.version && other.integrity !== artifact.integrity) staged.push(`${artifact.package}@${artifact.version} would be reused with different bytes`);
-      }
-    }
     if (staged.length > 0) throw new Refusal(staged);
     options.seams?.after?.(3);
 
@@ -328,6 +329,8 @@ export interface LocalOptions {
   root: string;
   out: string;
   now?: () => Date;
+  /** Also builds the presentation artifact from the working state (Story v3/005, Slice 8). */
+  presentation?: "new";
 }
 
 /** A local integration artifact from any working state, written only to `out`; never ordered or entered in the ledger. */
@@ -340,11 +343,24 @@ export async function produceLocal(options: LocalOptions): Promise<{ identity: s
   try {
     symlinkSync(path.join(options.root, "node_modules"), path.join(scratch, "node_modules"));
     const version = `1.0.0-${identity}`;
-    const built = buildArtifact(options.root, null, scratch, version, { release: identity, commit });
-    const directory = path.join(options.out, identity);
-    mkdirSync(directory, { recursive: false });
-    const file = path.basename(built.tarball);
-    copyFileSync(built.tarball, path.join(directory, file));
+    const producedBy = { release: identity, commit };
+    const tarballs = new Map<string, string>();
+    const artifacts: ManifestArtifact[] = [];
+    const builders = [documentationBuilder, ...(options.presentation === "new" ? [presentationBuilder] : [])];
+    try {
+      for (const builder of builders) {
+        const built = buildArtifact(builder, options.root, null, builder.kind === "documentation" ? scratch : path.join(scratch, builder.kind), version, producedBy);
+        const file = path.basename(built.tarball);
+        tarballs.set(file, built.tarball);
+        artifacts.push({ kind: builder.kind, package: builder.package, version, file, integrity: built.integrity, producedBy });
+      }
+    } catch (error) {
+      if (error instanceof BuildRefusal) throw new Refusal(error.problems);
+      throw error;
+    }
+    const identities = new Map([...tarballs].map(([file, source]) => [file, identityOf(readFileSync(source))!]));
+    const contracts: Record<string, number> = {};
+    for (const read of identities.values()) Object.assign(contracts, read.contracts);
     const manifest: Manifest = {
       manifestVersion: 1,
       release: identity,
@@ -353,9 +369,26 @@ export async function produceLocal(options: LocalOptions): Promise<{ identity: s
       productRelease: `local@${commit}`,
       source: { commit, tag: null, clean },
       methodologyVersion: (JSON.parse(readFileSync(path.join(options.root, WORKSPACE, "documentation.json"), "utf8")) as { methodologyVersion: string }).methodologyVersion,
-      contracts: { manifest: 1, documentationFormat: 1 },
-      artifacts: [{ kind: "documentation", package: DOCUMENTATION_PACKAGE, version, file, integrity: built.integrity, producedBy: { release: identity, commit } }],
+      contracts: { manifest: 1, ...Object.fromEntries(Object.entries(contracts).sort(([a], [b]) => a.localeCompare(b))) },
+      artifacts,
     };
+    // A presentation artifact is written only after its safety rules, the provenance step against the working tree and the manifest's rules hold for
+    // it; a refusal leaves nothing in `out`. A local artifact may still have entries that are not yet provided.
+    if (options.presentation === "new") {
+      const presentation = artifacts.find((artifact) => artifact.kind === "presentation")!;
+      try {
+        const evidence = await verifyProvenance({ root: options.root, revision: null, tarball: readFileSync(tarballs.get(presentation.file)!), artifact: { package: presentation.package, integrity: presentation.integrity }, scratch: path.join(scratch, "provenance") });
+        manifest.studioBuiltFrom = evidence.studioBuiltFrom;
+      } catch (error) {
+        if (error instanceof BuildRefusal) throw new Refusal(error.problems);
+        throw error;
+      }
+      const problems = [...manifestProblems(manifest, identities), ...artifacts.flatMap((artifact) => packageProblems(artifact.file, readTarball(readFileSync(tarballs.get(artifact.file)!)), { name: artifact.package, version: artifact.version, kind: artifact.kind }))];
+      if (problems.length > 0) throw new Refusal(problems);
+    }
+    const directory = path.join(options.out, identity);
+    mkdirSync(directory, { recursive: false });
+    for (const [file, source] of tarballs) copyFileSync(source, path.join(directory, file));
     writeFileSync(path.join(directory, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
     return { identity, directory, manifest };
   } finally {

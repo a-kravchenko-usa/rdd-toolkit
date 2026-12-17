@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { languageOf } from "../src/shared/languages.js";
+import { languageOf } from "@rdd-toolkit/core";
 import { analyzeText } from "../src/server/documents/text.js";
 
 // Story v2/005, slice 4 (FR-002, FR-016, EC-18): the analysis of the bytes a read returned.

@@ -10,7 +10,7 @@ import { KnowledgeSearch } from "./search.js";
 import { Git } from "./workingTree/git.js";
 import { WorkingTree } from "./workingTree/service.js";
 import { readVersionStatus } from "./records.js";
-import { versionOfPath } from "../shared/targets.js";
+import { versionOfPath } from "@rdd-toolkit/core";
 import { createSystemOpener } from "./opener.js";
 import { ActivityRegistry, createObservation, prepareObservation } from "./observation/index.js";
 import { RecordsDelivery } from "./records.js";

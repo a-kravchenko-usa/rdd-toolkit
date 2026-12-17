@@ -1,0 +1,55 @@
+{
+ "measured": "Story v3/005, Slice 23, 2026-12-17",
+ "method": "a page that imports one entry whole, built with Studio's bundler, minified; bytes of its JavaScript and CSS, raw and gzip level 9; React and React DOM are included only where the entry imports them",
+ "tolerance": 0.1,
+ "react": {
+  "js": 217978,
+  "jsGzip": 67137,
+  "css": 0,
+  "cssGzip": 0
+ },
+ "entries": {
+  "appearance": {
+   "js": 34510,
+   "jsGzip": 3448,
+   "css": 0,
+   "cssGzip": 0
+  },
+  "snapshot": {
+   "js": 38231,
+   "jsGzip": 12457,
+   "css": 0,
+   "cssGzip": 0
+  },
+  "world": {
+   "js": 191436,
+   "jsGzip": 62760,
+   "css": 13781,
+   "cssGzip": 3508
+  },
+  "windows": {
+   "js": 77434,
+   "jsGzip": 26570,
+   "css": 12796,
+   "cssGzip": 3428
+  },
+  "commands": {
+   "js": 56225,
+   "jsGzip": 20546,
+   "css": 17725,
+   "cssGzip": 4635
+  },
+  "preview": {
+   "js": 543567,
+   "jsGzip": 182199,
+   "css": 9436,
+   "cssGzip": 2270
+  },
+  "source": {
+   "js": 535011,
+   "jsGzip": 184127,
+   "css": 2573,
+   "cssGzip": 514
+  }
+ }
+}

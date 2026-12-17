@@ -1,6 +1,6 @@
 import { classifyLink, internalPaths, sectionsWanted } from "../../studio/src/page/documents/links.js";
 import type { LinkClass } from "../../studio/src/page/documents/links.js";
-import { renderModel } from "../../studio/src/page/documents/markdown.js";
+import { renderModel } from "@rdd-toolkit/presentation/preview";
 import { targetsOf } from "../../studio/src/page/documents/links.js";
 import { decodeDocumentFrame, encodeCheck, encodeLinks, encodeOpen, encodeRecreate, encodeSave, parseDocumentReply } from "../../studio/src/page/documents/protocol.js";
 import type { DocumentReply } from "../../studio/src/page/documents/protocol.js";

@@ -374,22 +374,24 @@ describe("Core boundary (guard)", () => {
     });
 
     const PROJECT_READER = path.join("src", "records", "project.ts");
+    // v3/005: the file-level reader is split in two, the reading over a port (`read.ts`) and its filesystem binding (`project.ts`).
+    const READER_FILES = new Set([PROJECT_READER, path.join("src", "records", "read.ts")]);
     // The pure modules import only the methodology package and each other; only the file-level reader reaches the existing port.
     const PORT_IMPORTS = new Set(["../initialization/entry-examination.js", "../initialization/project-file-system.js", "../validation/manifest.js"]);
 
-    it("import no filesystem module and nothing but the methodology package and their own modules; only project.ts adds the project port and the manifest reading", () => {
+    it("import no filesystem module and nothing but the methodology package and their own modules; only the file-level reader (project.ts, read.ts) adds the project port and the manifest reading", () => {
       for (const { file, code } of records()) {
         for (const module of importedModules(code)) {
           const own = /^(\.\/[a-z-]+\.js|@rdd-toolkit\/methodology)$/.test(module);
-          expect(own || (file === PROJECT_READER && PORT_IMPORTS.has(module)), `${file} imports ${module}`).toBe(true);
+          expect(own || (READER_FILES.has(file) && PORT_IMPORTS.has(module)), `${file} imports ${module}`).toBe(true);
         }
       }
     });
 
-    it("keep the pure modules independent of the file-level reader (nothing imports project.ts inside src/records)", () => {
+    it("keep the pure modules independent of the file-level reader (nothing imports project.ts or read.ts inside src/records, but the reader itself)", () => {
       for (const { file, code } of records()) {
-        if (file === PROJECT_READER) continue;
-        for (const module of importedModules(code)) expect(module, `${file} imports ${module}`).not.toMatch(/(^|\/)project\.js$/);
+        if (READER_FILES.has(file)) continue;
+        for (const module of importedModules(code)) expect(module, `${file} imports ${module}`).not.toMatch(/(^|\/)(project|read)\.js$/);
       }
     });
 

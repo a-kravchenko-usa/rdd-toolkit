@@ -1,0 +1,64 @@
+/* Story v2/010 (FR-024): the Paper Flight composer: a letter written on the sheet. Ported from the approved Sandbox case (`paper.css`), with
+   the form's own parts, which the case set inline. */
+.paper-form { position: fixed; z-index: 5101; box-sizing: border-box; overflow: auto; scrollbar-width: thin; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--paper-text); }
+.paper-body { padding: 10px 20px 16px; }
+.paper-head > div { display: flex; gap: 8px; align-items: baseline; border-bottom: 1px solid var(--paper-line); padding: 2px 0; font-size: 12.5px; }
+.paper-head > div > span { width: 22px; flex: none; font: italic 12px ui-serif, "New York", Georgia, serif; opacity: 0.7; }
+.paper-head h2 { margin: 0; font: 700 16px/1.3 ui-serif, "New York", Georgia, serif; }
+.paper-target { color: var(--paper-muted); overflow-wrap: anywhere; }
+.paper-label { display: block; margin: 12px 0 6px; font: italic 13px/1 ui-serif, "New York", Georgia, serif; color: var(--paper-muted); }
+.paper-text { width: 100%; box-sizing: border-box; resize: vertical; border: none; border-left: 2px solid var(--paper-accent); border-radius: 0; padding: 0 0 0 12px; font: 13px/24px ui-monospace, Menlo, monospace; color: var(--paper-text); background: repeating-linear-gradient(to bottom, transparent 0 23px, var(--paper-line) 23px 24px); background-attachment: local; }
+.paper-hint { margin-top: 4px; font-size: 11.5px; color: var(--paper-muted); }
+/* "Where it runs" stands as far below the text as the command stands below the conversations (a legend's own top margin is not applied inside its fieldset). */
+.paper-where { border: none; padding: 0; margin: 12px 0 0; }
+.paper-where legend { padding: 0; margin: 12px 0 6px; font: italic 13px/1 ui-serif, "New York", Georgia, serif; color: var(--paper-muted); }
+.paper-option { display: block; margin: 4px 0; }
+/* The earlier conversations: each a card that says whether it can be carried on; the one chosen is ringed on its own edge, so that the scrolling list cuts none of the ring. */
+.paper-past-head { margin: 8px 0 6px; font: italic 13px/1 ui-serif, "New York", Georgia, serif; color: var(--paper-muted); }
+.paper-past { list-style: none; margin: 0; padding: 2px; max-height: 136px; overflow: auto; display: flex; flex-direction: column; gap: 6px; scrollbar-width: thin; }
+.paper-row { position: relative; display: flex; align-items: center; gap: 10px; box-sizing: border-box; padding: 6px 11px; border: 1px solid var(--paper-line); border-radius: 12px; background: var(--paper-control); box-shadow: 0 2px 0 var(--paper-line); cursor: pointer; }
+.paper-row[data-on="true"] { border-color: var(--paper-accent); box-shadow: inset 0 0 0 1px var(--paper-accent), 0 2px 0 var(--paper-line); }
+.paper-row[data-off="true"] { cursor: default; background: transparent; box-shadow: none; }
+.paper-row input { position: absolute; opacity: 0; pointer-events: none; }
+.paper-row:has(input:focus-visible) { outline: 2px dashed var(--paper-accent); outline-offset: -5px; }
+.paper-row-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #9a92a6; }
+.paper-row[data-state="running"] .paper-row-dot, .paper-row[data-state="reserved"] .paper-row-dot { background: #3f9d63; box-shadow: 0 0 0 3px rgba(63, 157, 99, 0.18); }
+.paper-row[data-state="ended-forcibly"] .paper-row-dot { background: #d9863f; }
+.paper-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; line-height: 1.3; color: var(--paper-muted); }
+.paper-row-text b { font: 700 12.5px/1 ui-monospace, Menlo, monospace; color: var(--paper-text); }
+.paper-row-text em { margin-left: 8px; padding: 1px 7px; border: 1px solid var(--paper-accent); border-radius: 999px; font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--paper-accent); }
+.paper-row-go { flex: none; font-size: 12px; font-weight: 700; color: var(--paper-accent); }
+.paper-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px 22px; font-size: 12px; }
+.paper-choices label { display: flex; flex-direction: column; gap: 2px; }
+.paper-form select, .paper-form button, .paper-choices input[type="text"] { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; padding: 6px 8px; border-radius: 2px; border: 1px solid var(--paper-line); background: var(--paper-control); color: var(--paper-text); }
+.paper-note { margin: 4px 0 2px; font-size: 12px; color: var(--paper-muted); }
+.paper-warning { color: var(--paper-warning); }
+.paper-preview { margin: 0; max-height: 84px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; border: 1px solid var(--paper-line); border-radius: 2px; padding: 6px 8px; font: 13px/1.4 ui-monospace, Menlo, monospace; }
+.paper-preview[data-empty="true"] { opacity: 0.5; }
+.paper-reason { min-height: 18px; margin-top: 8px; color: var(--paper-warning); }
+.paper-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.paper-form .paper-actions button { padding: 7px 24px; cursor: pointer; }
+.paper-form .paper-actions button:disabled { cursor: default; opacity: 0.55; }
+.paper-form .paper-send { font-weight: 700; background: var(--paper-send); color: var(--paper-send-text); }
+.paper-form .paper-send[aria-disabled="true"]:not([data-waiting="true"]) { cursor: not-allowed; background: var(--paper-control); color: var(--paper-muted); }
+.paper-send::after { content: ""; display: inline-block; width: 13px; height: 12px; margin-left: 8px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%, 24% 50%); }
+/* Below 820 px of height the letter is set tighter, so that Send stays in view without scrolling. */
+@media (max-height: 51.25em) {
+  .paper-body { padding: 4px 16px 10px; }
+  .paper-label, .paper-where legend { margin: 7px 0 3px; }
+  .paper-where { margin-top: 7px; }
+  .paper-option { margin: 2px 0; }
+  .paper-preview { max-height: 44px; }
+  .paper-reason { min-height: 0; margin-top: 3px; }
+  .paper-actions { margin-top: 4px; }
+}
+/* The sentence about what was started, said once, politely. */
+.paper-sentence { position: fixed; top: 0.625rem; left: 50%; transform: translateX(-50%); z-index: 5050; pointer-events: none; max-width: min(34rem, calc(100vw - 2rem)); margin: 0; font-size: 0.8125rem; line-height: 1.35; }
+.paper-sentence p { margin: 0; padding: 0.4rem 0.9rem; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-bg); color: var(--chip-text); box-shadow: var(--chip-shadow); font-family: var(--chip-font); }
+/* Story v2/011: what a release letter says before its text. */
+.paper-notice { margin-top: 10px; padding: 8px 12px; border-left: 2px solid var(--paper-warning); font-size: 12.5px; line-height: 1.45; color: var(--paper-text); }
+.paper-notice p { margin: 0; }
+.paper-notice p + p { margin-top: 4px; }
+/* In a contained region the letter stands against the region (Story v3/005, FR-033). */
+.rdd-region[data-layout="contained"] :is(.paper-form, .paper-sentence) { position: absolute; }
+.rdd-region[data-layout="contained"] .paper-sentence { max-width: min(34rem, calc(100% - 2rem)); }

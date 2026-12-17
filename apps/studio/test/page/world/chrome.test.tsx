@@ -1,7 +1,7 @@
 import { createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Breadcrumbs, Cloud, DRAG_HANDLE, FloatingWindow, SeasonSwitch, TitleBar, clampRect, cloudStyleOf, dragHandleOf, moveRect, paletteOf, terminalStyleOf, type Theme } from "../../../src/page/world/index.js";
+import { Breadcrumbs, Cloud, DRAG_HANDLE, FloatingWindow, SeasonSwitch, TitleBar, clampRect, cloudStyleOf, dragHandleOf, moveRect, paletteOf, terminalStyleOf, type Theme } from "@rdd-toolkit/presentation/foundation";
 import { contrast } from "../../../src/page/terminal/palette.js";
 import { DARK, LIGHT } from "../../../src/page/terminal/palette.js";
 

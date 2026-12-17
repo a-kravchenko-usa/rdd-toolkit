@@ -16,6 +16,4 @@ export function countWords(query: string, total: number, shown: number, partial:
   return partial === undefined ? count : `${count} ${PARTIAL_WORDS[partial]}`;
 }
 
-export const goneWords = (name: string): string => `${name} is no longer there.`;
-export const NEITHER_CITY = "It stands in neither city.";
-export const NOT_DRAWN = (name: string): string => `${name} cannot be shown: its city is not drawn now.`;
+

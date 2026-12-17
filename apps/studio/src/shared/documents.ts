@@ -1,4 +1,4 @@
-import type { Language } from "./languages.js";
+import type { Language } from "@rdd-toolkit/core";
 
 // Story v2/005 (plan §4): the vocabulary the server and the page share about documents: the fixed classes of reason, the kinds, the shape of a content header
 // and the binary frame kinds. Types and constants only; no behavior, so the page and the server cannot drift apart.

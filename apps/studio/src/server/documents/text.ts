@@ -1,5 +1,5 @@
-import { languageOf } from "../../shared/languages.js";
-import type { Language } from "../../shared/languages.js";
+import { languageOf } from "@rdd-toolkit/core";
+import type { Language } from "@rdd-toolkit/core";
 
 // Story v2/005, plan §2.2: pure analysis of the bytes a read returned. Nothing is changed: the bytes are delivered exactly as they are.
 

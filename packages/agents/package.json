@@ -7,6 +7,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./invocation": {
+      "types": "./dist/invocation.d.ts",
+      "default": "./dist/invocation.js"
     }
   },
   "files": ["dist"],

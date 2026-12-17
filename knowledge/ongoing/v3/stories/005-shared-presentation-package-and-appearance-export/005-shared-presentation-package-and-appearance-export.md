@@ -36,10 +36,116 @@ No explicit `+tag` was passed. All were discovered as affected:
 | 2. Plan | Completed (Revision 3: the targeted TD-1 refinement approved by the Product Owner on 2026-12-17) | [02-plan.md](./02-plan.md) |
 | 3. Sandbox | Completed (S1 approved by the Product Owner on 2026-12-17) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
 | 4. Tasks | Completed (24 parent slices, approved by the Product Owner on 2026-12-17) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | Not Started | |
+| 5. Implement | Completed (closed at the accepted release scope on 2026-12-17: 19 of 24 parent slices complete; Slices 17 to 20 and 24.3 are open and carried by the version transition, and the manual Studio comparison and VoiceOver are waived for this release and recorded as not performed; next action: `/rdd-reconcile`, not started) | [03-implementation-log.md](./03-implementation-log.md) |
 | 6. Reconcile | Not Started | |
 
 ## Key Decisions / Open Questions
+
+### 2026-12-17: Implement closed at the accepted release scope; internal release authorized
+
+- **Product Owner's decision.** Accepted the final Landing compatibility evidence and the adjusted-scope implementation; closed Implement at that scope; Slices 17 to 20 stay open for the version transition; the manual Studio comparison and VoiceOver are **waived for this release and remain recorded as not performed** (`tests/status/TEST-STATUS-by-hand.md`); approved the **internal** release only (**PA-008**, [log](./03-implementation-log.md#approval-pa-008-internal-release-of-presentation-6)); no public-presentation release, no push.
+- **Next stage.** `/rdd-reconcile`, not started. Reconcile owns the Documentation currency work (six pages with drift), the Fundamental updates listed in the log, `Q-020`'s proposed resolution and the decisions on what Slices 17 to 20 leave open.
+
+### 2026-12-17: first-release priority; Slices 21 to 24 at an adjusted scope, Implement Awaiting Approval
+
+- **Product Owner's decision.** The first product release is prioritized over additional accessibility functionality. Slices 1 to 16 stay; Slice 17's implementation stays, unoptimized and without further coverage; **Slices 18, 19 and 20 are not implemented**; the `studio.js` overrun is accepted for this release; the SC-002 failure evidence is preserved. The unfinished work and its requirements stay in these records for the existing version-transition mechanism: [the carried-forward table](./03-implementation-log.md#carried-forward-work-for-the-version-transition), the unchecked slices, and the package's contract document ("Not provided in this version"). Nothing unfinished is marked complete.
+- **Slices 21 to 23 completed at the adjusted scope** ([scope](./03-tasks.md#scope-adjustment-of-2026-12-17)): the Sandbox consumer case on contract entries only; SC-001 and SC-003 to SC-006; the completed isolation, style and identifier guards; the final contract document with its equality test, the size record and its +10 % guards, and the inventory delta (12 added, 3 relocated, equal to the actual difference). Gates: 987, 2,484 and 1,945 tests, each passing at its first run of the gate.
+- **Slice 24, automated part done:** the full run, 17 min 57 s: **6,610 executed, 6,603 passed, 7 failed**: SC-002 in both engines (the preserved F17-2 evidence) and five load timeouts that passed in isolation (registered in `FLAKY.md`). A local artifact from the working tree, provenance (i) and (ii), Landing's actual gates, installation and `prepare` read-only over it, the committed releases and three fixture releases: compatible ([evidence pack](./verification/c1-evidence.md)).
+- **For the Product Owner:**
+  - **The manual comparison (24.3)** is required for Implement to complete (AC-003); steps are in the evidence pack, three entries are "not performed" in `tests/status/TEST-STATUS-by-hand.md`.
+  - **The Landing compatibility run is complete: compatible** ([record](./verification/landing-compat-final-2026-12-17.md)), at your direction after the adjusted-scope results were accepted. It binds to the release tool's sources: a change to `tools/presentation/src` before the tag makes it inapplicable.
+  - **`studio.js` is 1,607,754 bytes, +2.03 %**, 400 over the tolerance, accepted and recorded; `studio.css` is inside.
+  - **Process disclosure:** while writing SC-001, a new test, three direct runs failed before it first passed, past the two-attempt rule, for defects of the test and of the case's page ([failed attempts](./03-implementation-log.md#failed-attempts)). The slice's gate passed at its first run.
+- **Not done, not authorized:** commit, tag, publication, any ordered release, any change to Landing.
+
+### 2026-12-17: Slice 16 completed; Slice 17 held, Implement Awaiting Approval
+
+- **Authorization.** The Product Owner accepted Slices 10 to 15 and F15-1 (the highlighter and its dependencies stay; the plan's sentence is corrected and the Preview's actual payload recorded at Slice 23; AC-068 is not weakened), kept the size budgets (to be measured after every slice, never raised, no speculative optimization), left `Q-035` separate, required the Landing compatibility evidence to be refreshed at Slice 24, and authorized Slices 16 to 20 autonomously, to stop after Slice 20. The repeated-failure rule covers mandatory gates and additional regression verification alike.
+- **Slice 16** (the way back's colors): complete. Lowest contrast over every blend, season and state 4.54:1; both engines; the Documentation page's sentence on the contrast corrected. [Log](./03-implementation-log.md#slice-16-the-way-backs-approved-colors-2026-12-17).
+- **Slice 17 (move and resize without dragging): held.** Code and BC-02 (both engines) are done; two stops apply: **[F17-1](./03-implementation-log.md#decisions-deviations-and-findings-1): `studio.js` is 1,607,754 bytes, 400 over the approved +2 % (1,607,354); `studio.css` 52,012, 772 inside**. Causes and remedies are in the log; the plan's remaining Slices 18 and 19 are estimated to need more of both. **[F17-2](./03-implementation-log.md#decisions-deviations-and-findings-1): SC-002 failed twice** and is stopped by the circuit breaker, with a hypothesis for the Product Owner. No tolerance was changed and no code was trimmed.
+- **For the Product Owner's notice, D17-1:** the foundation now imports `react-dom` (for the pad's portal), a declared peer; the build and two guards were widened, the sentence "React" in plan-contracts §2 is to read "React and React DOM".
+- **Slices 18 to 20 were not started.**
+
+### 2026-12-17: Slices 10 to 15 completed, checkpoints CP-S2 and C
+
+- **Authorization.** The Product Owner accepted Slice 9 and CP-A and authorized Slices 10 to 15 as one sequential batch, stopping before Slice 16. Landing's missing rule on peer dependencies is recorded as a consumer-side validation gap for the coordination handover.
+- **Outcome.** Every contract entry exists and Studio is built from them: `./world` with its consumer interface and contained mode, `./windows`, `./commands`, `./preview`, `./source`. Evidence per slice: [03-implementation-log.md](./03-implementation-log.md#slice-10-two-city-composition-moves-to-world-2026-12-17).
+- **Gates:** 2,089, 2,166 (attempt 2), 2,196, 2,236, 2,256 and 2,953 tests. Failed attempts, the additional release-tool runs included, are in the [log](./03-implementation-log.md#failed-attempts); two new flaky rows in `FLAKY.md`.
+- **CP-S2:** no Sandbox S2 was ordered; implementation continued without it.
+- **For the Product Owner:**
+  - [F15-1](./03-implementation-log.md#decisions-deviations-and-findings): a page that uses `./preview` is also sent `@codemirror/view` code, against a sentence of plan §11. The spec's AC-068 is met. Due before Slice 23.
+  - `studio.js` is at +1.58 % of its +2 % budget, about 6.6 KB of room before Slices 16 to 20 ([sizes](./verification/sizes.md)).
+- **Issue registered:** [Q-035](../../ISSUES.md), a pre-existing missing hover highlight, found by Slice 10's planned investigation. Not fixed.
+
+### 2026-12-17: Slice 9 completed, checkpoint CP-A
+
+- **Authorization.** The Product Owner accepted Slices 7 and 8: D7-2 with the explicit limitation of AC-008's equality, D7-4 as a temporary state until Slice 10, and D8-1 provided that production safety cannot be bypassed by another package name. It authorized Slice 9 alone, with F8-1 resolved by conditional exports: "Approve conditional exports with a Node-compatible entry that does not import CSS. Do not weaken the approved Node import-safety contract."
+- **F8-1.** `./foundation` resolves in Node to a module that imports no stylesheet and in bundlers to a browser module that imports it and re-exports exactly the same names. This is the pattern for every later entry, held by guards in the package and the release tool. Plain Node, with no loader, imports every entry and renders the foundation without a DOM, on the installed artifact too. Chromium and WebKit receive the stylesheet and find the same 211 names. Studio's page is byte-identical. The Slice 6 limitation is corrected in the log (D9-2).
+- **Slice 9.** The release tool builds Studio's page twice, at the source revision and from the tarball, and records `studioBuiltFrom` only when both builds load the same package bytes and give the same page. The new manifest fields are defined in version 1. An ordered release refuses incomplete artifacts, another package name for the kind, and a first release without a compatibility record of this tool. Evidence: [03-implementation-log.md](./03-implementation-log.md#slice-9-provenance-manifest-activation-and-the-first-compatibility-record-2026-12-17).
+- **Compatibility with Landing's actual code: compatible** ([record](./verification/landing-compat-2026-12-17.md)). Landing was at `e01ba4f` and unchanged across the run. Two later changes in Landing's own Story records (13:10 and 13:23) come from other work there, not from this session; they were left untouched.
+  - Existing releases keep their results.
+  - Fixture releases with the artifact (internal, Documentation-only, public-presentation) pass every gate in both phases, Landing's offline installation and `prepare` included.
+  - Seven of eight negatives are refused by Landing.
+- **Gate: 730 of 730 at attempt 2.** Attempt 1 failed one foundation file-listing guard that did not yet name `browser.ts` (extended under R-2). Regression runs:
+  - Studio and Sandbox: 1,723, with one real-terminal timing failure that passed in isolation, now registered in `FLAKY.md`;
+  - distribution and repository guards: 951;
+  - Documentation validator: 116;
+  - typecheck and lint pass.
+- **Changes for the Product Owner's attention:**
+  - IT-R4, a v3/004 test, and Slice 8's carry tests changed, because the condition on D8-1 and plan §3.2 now refuse their stand-in. Recorded in the register.
+  - One lockfile record gained a workspace development dependency; nothing was installed (D9-6).
+- **For the Product Owner:** Landing has no rule on peer dependencies. An artifact with a peer outside React passes its gates; the Toolkit refuses one.
+- **No Issue registered.**
+
+### 2026-12-17: Slices 7 and 8 completed
+
+- **Authorization.** The Product Owner accepted Slice 6, including D6-1, D6-2, D6-4, D6-6 and the validator path repair, and authorized Slices 7 and 8 as one sequence with separate gates, stopping before Slice 9.
+- **Slice 7.** `./snapshot` with 36 rules; Studio's page draws from a snapshot and accepts records through the same rules; the derivation equals Studio's production on seven synthetic projects. `methodology.development` is `null` without records. Studio's snapshot names neither methodology version, because the page is not told them (D7-2). Evidence: [03-implementation-log.md](./03-implementation-log.md#slice-7-snapshot-contract-2026-12-17).
+- **Slice 8.** The release tool builds, binds, checks and packs a presentation artifact; `produce-local --presentation new`. Production is deterministic, and the Documentation artifact is byte-identical to before the refactor. No ordered production exists for the new kind yet. Evidence: [03-implementation-log.md](./03-implementation-log.md#slice-8-release-tool-build-pack-and-safety-of-a-presentation-artifact-2026-12-17).
+- **Gates:** 3,239 of 3,239 (Slice 7, second attempt: the first was not recorded because of a duplicate test title and hit the registered flaky test of `Q-012`) and 761 of 761 (Slice 8, first attempt).
+- **For Slice 9:** F8-1, plain Node does not import an entry that imports its stylesheet, while plan-contracts §5.5 declares those entries import-safe in Node.
+- **No Issue registered.**
+
+### 2026-12-17: Slice 6 completed
+
+- **Authorization.** The Product Owner accepted Slices 3–5 with their decisions and limitations and authorized Slice 6 alone. Retained obligations: the `methodology.development` null semantics in Slice 7; the public appearance contract kept distinct from its internal extensions; the Documentation source relocations verified for currency at Reconcile; the macOS browser-baseline limitations kept on record.
+- **Scope.** The foundation (80 files, byte-identical) is now `packages/presentation/src/foundation/` behind the internal `./foundation` entry. Studio's page and the Sandbox's bridge draw through it. 193 tests moved with it, and its guards were split from Studio's. It imports in Node without a DOM; the keyboard target is a parameter; `Region` has its viewport mode. Evidence: [03-implementation-log.md](./03-implementation-log.md#slice-6-foundation-moves-into-the-package-2026-12-17).
+- **Gate: passing at its first attempt.** 1,996 of 1,996 in 74 s, with BC-01 within 0.5 px in Chromium and WebKit at both sizes.
+  - The Documentation validator failed once on an uncovered moved source (GT-D8), was repaired with the PM-1 path repair, and passed at its rerun.
+  - Typecheck and lint pass.
+  - Additionally, the distribution suites (665) and the repository guards (286) pass.
+- **Studio's page:** `index.html` is byte-identical to Slice 1. `studio.css` is identical but for one 73-byte region rule. `studio.js` is +0.38 % against Slice 1. Inventory unchanged.
+- **For the Product Owner:**
+  - D6-1: the foundation imports two appearance modules, not only React as plan-contracts §2 lists; the contracts document should say so at Slice 23.
+  - D6-2: the default key target is the global object, today's listener, where plan §1.3 says `document`.
+  - D6-4: a stylesheet lost in the first build was found and guarded.
+- **No Issue registered.**
+
+### 2026-12-17: Slices 3, 4 and 5 completed
+
+- **Authorization.** The Product Owner accepted Slice 2 and authorized Slices 3–5 as one batch with separate gates, stopping before Slice 6. The Slice 3 gate re-estimated above 10 minutes and ran on a separate authorization (one run, 15-minute cap).
+- **Scope.** `@rdd-toolkit/agents/invocation`; the new `@rdd-toolkit/presentation` workspace with `./appearance`, which Studio now takes its environment rules and base colors from; the `tests/browser` workspace with the BC-01 layout baseline. Evidence: [03-implementation-log.md](./03-implementation-log.md#execution-batch-slices-3-4-and-5-2026-12-17).
+- **Gates: each passing at its first run.** 3,588 in 11 min 0 s; 4,155 in 6 min 7 s; 679 in 5 min 5 s. Records: [inventory delta](./verification/inventory-delta.md), [palette coverage](./verification/palette-coverage.md), [sizes](./verification/sizes.md).
+- **Slice 2 decisions recorded** in [plan-contracts.md](./plan-contracts.md): async `deriveSnapshot`, empty directories, `methodologyLocation` in place, and `methodology.development` as `boolean | null` (its code follows in Slice 7).
+- **No Issue registered.**
+
+### 2026-12-17: Slice 2 completed
+
+- **Scope:** `@rdd-toolkit/methodology/records` and `@rdd-toolkit/core/browser`. The record reader is split from its filesystem binding, and the records message and wire conversion move from Studio's server into Core. The in-memory port and `deriveSnapshot` are new. Seven inventory entries are added, each with a delta line ([inventory delta](./verification/inventory-delta.md)). Evidence: [03-implementation-log.md](./03-implementation-log.md#slice-2-browser-safe-record-reading-and-snapshot-derivation-2026-12-17).
+- **Gate: passing.** Attempt 1 had one failure, in an existing Core guard that listed only `records/project.ts`. It was re-pointed under R-2 and passed at the one rerun. Final: methodology 247, schemas 27, Core 1,209, Studio 1,796, distribution 664, Documentation 116; typecheck and lint pass. Studio's page is byte-identical to Slice 1.
+- **Deviations, recorded in the log:** `methodologyLocation` stays in the methodology package (D2-1); shipped modules keep the `"."` specifiers, with the browser closure defined under one resolution (D2-2).
+- **For the Product Owner (contract text, Slice 7):**
+  - `deriveSnapshot` returns a `Promise` (D2-3);
+  - `methodology.development` is `false` when no records were read (D2-4);
+  - empty folders cannot be expressed as file pairs (D2-5).
+- **No Issue registered.**
+
+### 2026-12-17: Implement started, Slice 1 completed
+
+- **Baseline commit:** `5a4aeb0732108e4dd2272c1ebbeb2c462ab05516`, the Product Owner-authorized local preparatory commit. Not pushed.
+- **Slice 1:** build digests, starting inventory, golden appearance values, reproduction steps and the full baseline run are in [03-implementation-log.md](./03-implementation-log.md#slice-1-baseline-and-source-state-record-2026-12-17).
+- **Baseline gate: passing.** The first full run had one reproducible environment-dependent failure (the UTF-8 locale of the launching wrapper). A second full run, authorized at the Product Owner's review and made in the normal environment, passed in full: 5,737 of 5,737, 12 min 17 s. No test or code was changed.
+- **Next:** Slice 2, not started and not authorized.
 
 ### 2026-12-17: TD-1 resolved, Tasks approved; Plan and Tasks completed
 

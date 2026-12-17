@@ -2,7 +2,7 @@
 
 The contract of the releases in this directory: what each release directory holds, its `manifest.json`, the artifacts, the release identities and the ledger. It is versioned on its own; this document defines version 1 (`manifestVersion: 1`, the contract `manifest: 1`). The tool `tools/presentation` produces and checks releases under it (`produce`, `produce-local`, `check`, `recover`, `list`). Releases are produced only at the Product Owner's checkpoints: commit, tag, production, and committing the result.
 
-**Compatibility.** Version 1 is closed. Version 1 emits exactly the fields below and no other; an addition is proposed to presentation consumers first and emitted only after they adopt it.
+**Compatibility.** Version 1 is closed. Version 1 emits exactly the fields below and no other; an addition is proposed to presentation consumers first and emitted only after they adopt it. The presentation artifact, its contracts and `studioBuiltFrom`, reserved by name when version 1 was defined, are defined within version 1 (Story v3/005, decision D-3): a consumer that reads version 1 already accepts them, every existing manifest and release stays valid and unchanged, and the first release that holds the presentation artifact cites a recorded compatibility run against the consumer's actual parser and gates (section 6).
 
 ## 1. Layout
 
@@ -36,11 +36,12 @@ A release is handed over by copying its directory as files. No registry, network
 | `methodologyVersion` | That of the Documentation's `documentation.json` |
 | `contracts` | `{ manifest: 1 }` plus the union of the artifacts' contracts |
 | `artifacts[]` | `{ kind, package, version, file, integrity, producedBy: { release, commit } }` |
+| `studioBuiltFrom` | Only in a release that holds the presentation artifact, and then always: `{ package, integrity }`, in this key order, equal to that artifact's `package` and `integrity`. It states that RDD Studio's page at the release's source revision is built from exactly that artifact's content (section 4b). A release without the presentation artifact has no such field |
 
-- `kind` of an artifact is `documentation` (defined by this Story) or `presentation` (reserved by name). The contracts `appearance`, `snapshot` and `components`, and the field `studioBuiltFrom`, are reserved by name only and not emitted.
+- `kind` of an artifact is `documentation` (section 4) or `presentation` (section 4b). A release holds at most one artifact of each kind. The presentation artifact provides the contracts `appearance`, `snapshot` and `components`, each at major 1.
 - `integrity` is npm's `sha512-<base64>` of the exact tarball bytes; it equals what npm records when it installs the tarball.
 - Each artifact's `rdd-artifact.json` equals its entry: `package`, `version` and `producedBy`, plus its `contracts`.
-- A consumer checks a manifest by its gates 2 to 7 and coherence rules 1 to 4; `tools/presentation check` restates gate 2, coherence rules 2 and 4, gate 6 and gate 7.
+- A consumer checks a manifest by its gates 2 to 7 and coherence rules 1 to 5; `tools/presentation check` restates gate 2, coherence rules 2, 4 and 5, gate 6 and gate 7. Rule 5: `studioBuiltFrom`, when present, equals the presentation artifact's `{ package, integrity }`. Gate 6: a release with the Documentation artifact provides `documentationFormat` 1, and one with the presentation artifact provides `appearance`, `snapshot` and `components` at 1. The tool is stricter than a consumer: it refuses a field this section does not define, and requires `studioBuiltFrom` whenever a presentation artifact is present.
 
 ## 4. The Documentation artifact
 
@@ -55,21 +56,43 @@ Nothing else: no tests, fixtures, source declarations, local paths, user names, 
 
 **Versions.** Major is the format version. Minor follows any change to `content/`, `media/` or `documentation.json` since the latest produced Documentation artifact; patch follows a packaging-only change. When nothing differs, no new artifact is produced: the previous one is carried forward. A version is never reused for different bytes. A carried artifact is copied byte for byte from the release that holds it and keeps its `version`, `file`, `integrity` and `producedBy`.
 
+## 4b. The presentation artifact
+
+`@rdd-toolkit/presentation`, file `rdd-toolkit-presentation-<version>.tgz`: the appearance rules, the project snapshot contract and the components that draw a project, as `packages/presentation/CONTRACTS.md` in the archive defines them. An artifact of the `presentation` kind is this package and no other. The archive holds, under `package/`, only regular files and directories:
+
+- `package.json`: `name`, `version`, `description`, `license: "MIT"`, `type: "module"`, `private: true`, `sideEffects`, `exports` for the entries, `./package.json` and `./rdd-artifact.json`, `peerDependencies` on `react` and `react-dom` only, and `dependencies` at exact versions, limited to the Markdown, CodeMirror and Lezer packages that `./preview` and `./source` use. No `scripts`, `bin` or `bundleDependencies`.
+- `dist/**` (`.js`, `.d.ts`, `.css`) from a fresh compile of the producing revision by the package's own build script, bound to an independent compile of that revision; `CONTRACTS.md`, `LICENSE` and `THIRD-PARTY-NOTICES.md`, byte-identical to the producing revision.
+- `rdd-artifact.json`: `{ package, version, producedBy, contracts: { appearance, snapshot, components } }`, written once.
+
+Nothing else: no tests, fixtures, sources, source maps, local paths, user names, e-mail addresses, credentials or Landing records.
+
+**Complete entries.** An ordered release holds only a presentation artifact whose contract document marks every entry provided. A `local` artifact may hold entries marked "Not yet provided".
+
+**Versions.** The first artifact is `1.0.0`. A change of a contract's major gives the next major; any other change of `dist/**`, `CONTRACTS.md`, `THIRD-PARTY-NOTICES.md` or a dependency's version the next minor; a change of the rest of `package.json` the next patch. When nothing differs, the previous artifact is carried forward byte for byte. A version is never reused for different bytes.
+
+**Provenance.** Before a release that holds the presentation artifact is placed, whether the artifact was built for it or carried into it, the tool builds RDD Studio's page twice at the release's source revision: as shipped, with the package compiled from that revision, and with the package taken from the artifact's tarball. Every package module the first build loads must be in the tarball with identical bytes, the second build must load exactly those modules from the tarball, and the two pages must be byte-identical. Otherwise production is refused; a carried artifact that no longer passes is replaced by producing a new one. `studioBuiltFrom` records the result in the manifest and `studioBuild` in the ledger.
+
 ## 5. Ledger
 
 One JSON object per line, with this fixed key order:
 
 ```text
 { release, status: "produced", kind, baseline, source { commit, tag }, described { revision, label }, productRelease,
-  methodologyVersion, contracts, artifacts[], build { typescript, node, npm },
-  approvals { internal, publicPresentation }, currencyAssessment, prePublicationVerification, freezeStart, drift[] }
+  methodologyVersion, contracts, artifacts[], [studioBuiltFrom { package, integrity },
+  studioBuild { page { "index.html", "assets/studio.js", "assets/studio.css" }, inputs, inputsDigest },]
+  build { typescript, node, npm }, approvals { internal, publicPresentation }, currencyAssessment,
+  prePublicationVerification, freezeStart, drift[] }
 { release, status: "abandoned", reason }
 ```
+
+- `studioBuiltFrom` and `studioBuild` are written only for a release that holds the presentation artifact, so that every line written without them keeps its bytes. `studioBuild.page` holds the SHA-256 of each file of RDD Studio's page built at the source revision; `inputs` counts the package modules the page is built from, and `inputsDigest` is the SHA-256 over those modules, each as `<path in the package>\0<SHA-256 of its bytes>\n` in path order.
 
 - Three revisions are recorded separately: `described.revision` (the product state the content was verified against), each artifact's `producedBy.commit` (the revision it was built from), and `source.commit` (the revision the release was assembled and approved from). A release's source revision never contains the release itself.
 - `approvals` hold the references of the Product Owner's approval entries. `freezeStart` is the commit that records the Documentation import, on the migration baseline only. `drift` lists the declared sources that differ from their last verified digest at the source revision, as `<page>: <path>`, and is empty where no declarations exist. An empty list where no declarations exist is **not** a verified absence of drift: it means impact detection did not yet apply to that release (the case of `presentation-1`).
 - An identity's line is the commit point of its production. Earlier lines never change.
 
 ## 6. Production and recovery
+
+**The first release with the presentation artifact.** It is produced only with `--compatibility <path#anchor>`, naming a section at the tagged revision that records a run of the consumer's actual manifest parser and gates on the existing releases and on fixture releases with and without the presentation artifact. The section holds `- **Result:** compatible` and `- **Tool sources:** <digest>`, the SHA-256 over `tools/presentation/src/` (each file as `<path>\0<SHA-256>\n` in path order) of the tool that produced the fixtures, which must equal that of the tool at the tag.
 
 `produce` takes an exclusive staging directory (`.presentation-release-staging/`, ignored by Git) as lock and work area, runs every check before anything is placed, places the release with one rename, and appends the ledger line with a second rename, its commit point. A refusal reports every reason at once and consumes nothing. After an interruption, `recover` resolves the state it finds: it removes an unplaced staging area; for a placed release without a ledger line it completes against the pending entry (`--complete`) or records the identity as abandoned (`--abandon --reason`); a committed release is never abandoned or modified. A second `recover` reports `nothing-to-recover`.

@@ -19,7 +19,7 @@ A terminal in Studio is an ordinary terminal: your own login shell, started in t
 
 2. Type in the terminal as in any other.
 
-Each terminal cloud has a header with its state, such as "Running" or "Exited · 0", its name, and two round keys: **wrap**, which folds it into a small cloud showing its name, its state and the last three rows of its screen, and **close**. Move a cloud by its header or body, and resize it from its rim. In a terminal, Tab goes to the program; to leave the terminal with the keyboard, press Control+Shift+Escape, which moves the focus to the cloud's close key.
+Each terminal cloud has a header with its state, such as "Running" or "Exited · 0", its name, and three round keys: **move and resize**, **wrap**, which folds it into a small cloud showing its name, its state and the last three rows of its screen, and **close**. Move a cloud by its header or body, and resize it from its rim; or use the move and resize key, which opens a small pad that moves the cloud, or changes its width or height, by 24 pixels at a press. With the pad open, the arrow keys move the cloud, Shift with an arrow resizes it, and Escape closes the pad. A wrapped cloud has the same key beside its unwrap mark, and its pad only moves it. Document windows have the same key in their title bar. In a terminal, Tab goes to the program; to leave the terminal with the keyboard, press Control+Shift+Escape, which moves the focus to the cloud's close key.
 
 - **Limits.** At most 16 terminals can run at once. Each keeps 1,000 lines of scrollback.
 - **Closing.** Closing a terminal ends its shell and the programs in it. If a program may still be running, Studio asks first. A terminal whose program ended stays readable and says how it ended, until you close it.

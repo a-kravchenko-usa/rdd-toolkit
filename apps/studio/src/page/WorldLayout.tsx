@@ -1,27 +1,22 @@
+import { environmentAt } from "@rdd-toolkit/presentation/appearance";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { CityWorld, OpenCountry } from "./CityWorld.js";
+import { ActivityNotes, ObservationStatusChip, OpenCountry, World, factsOf, firstControl, initialFacts, keepFocusInside, type WorldHandlers } from "@rdd-toolkit/presentation/world";
+import type { Snapshot } from "@rdd-toolkit/presentation/snapshot";
 import { CommandLayer } from "./commands/CommandLayer.js";
-import { keepFocusInside, firstControl } from "./focusWrap.js";
-import { DocumentLayer, type DocumentView } from "./DocumentLayer.js";
+import { CloudPuff, DocumentWindows, FloatingWindow, PlaceholderCloud, TitleBar, WindowRegion, clampRect, cloudsTop as cloudsTopOf, documentLimits, isNarrow, placeholderPlace, useWindowStack, type Box, type DocumentView, type Rect } from "@rdd-toolkit/presentation/windows";
 import { KiteSearch, type SearchPart } from "./search/KiteSearch.js";
 import { ReviewWindow, type ReviewActions } from "./workingTree/ReviewWindow.js";
 import type { WorkingTreeController, WorkingTreeModel } from "./workingTree/controller.js";
-import { StoryBoard, boardLabel, guidanceFor } from "./commands/StoryBoard.js";
-import { initialFacts } from "./facts";
-import { effortChangeFor, unavailableWords, type ComposerRequest } from "./commands/composer.js";
+import { PAPER_TIMING, StoryBoard, boardLabel, composerMiddle, effortChangeFor, guidanceFor, unavailableWords, vanishingPoint, type ComposerRequest } from "@rdd-toolkit/presentation/commands";
 import type { CommandsController, CommandsModel } from "./commands/controller.js";
-import { PAPER_TIMING, composerMiddle, vanishingPoint } from "./commands/paperTiming.js";
-import type { Facts } from "./facts";
 import type { Theme } from "./documents/theme.js";
 import type { ObservationView } from "./observation";
-import { ActivityNotes, ObservationStatusChip } from "./status.js";
-import { CloudPuff } from "./terminal/CloudPuff.js";
 import { TerminalCloud, headingOf, type BodyHooks } from "./terminal/TerminalCloud.js";
 import { RESTART_TEXT, unavailableText, type TerminalsModel } from "./terminal/terminals.js";
 import {
-  Cloud, FloatingWindow, TitleBar, WorldBoundary, approved, clampRect, cloudStyleOf, cornerLayout, documentVars, pastelIsometric, terminalStyleOf, useWindowStack, daylightWindow, hourOf, seasonAt, skyAt,
-  type BoardOrigin, type Box, type Rect,
-} from "./world/index.js";
+  WorldBoundary, approved, cloudStyleOf, cornerLayout, documentVars, pastelIsometric, terminalStyleOf, useViewportSize, daylightWindow, hourOf, seasonAt, skyAt,
+  type BoardOrigin,
+} from "@rdd-toolkit/presentation/foundation";
 
 // The presentation of the Studio page (Story v2/007, plan §5.2): the visual foundation's world behind everything, and Studio's EXISTING capabilities in its windows. Since Story v2/009
 // the arrangement is settled: the world is the way to the project's knowledge (the provisional Knowledge window is gone), the observation's status stands beside the identity and
@@ -31,10 +26,10 @@ import {
 
 /** What the page gives the world to draw the city from (Story v2/008). */
 export interface CityPart {
-  /** The observed view of the project. */
+  /** The observed view of the project: its words about the observation and the connection. */
   readonly view: ObservationView;
-  /** The project's recorded facts (Story v2/009); their states reach the objects only through the page's mapping. */
-  readonly facts?: Facts | undefined;
+  /** The snapshot the world draws (Story v3/005, FR-011): the observed `knowledge` area and the recorded facts; `undefined` before the observation has given the page that area. */
+  readonly snapshot: Snapshot | undefined;
   /** Open a Markdown document by its project-relative path (the call a billboard or a document object makes). */
   readonly onOpen: (path: string) => void;
 }
@@ -94,29 +89,17 @@ export interface WorkingTreePart {
 }
 
 const NOTHING_FORWARD = { key: 0, serial: 0 } as const;
-const DEFAULT_VIEWPORT = { width: 1280, height: 800 } as const;
-const NARROW = 900;
-const readViewport = (): { width: number; height: number } => ({ width: typeof globalThis.innerWidth === "number" ? globalThis.innerWidth : DEFAULT_VIEWPORT.width, height: typeof globalThis.innerHeight === "number" ? globalThis.innerHeight : DEFAULT_VIEWPORT.height });
-
-function useViewport(given: WorldLayoutProps["viewport"]): { width: number; height: number } {
-  const [view, setView] = useState(readViewport);
-  useEffect(() => {
-    if (given !== undefined) return;
-    const update = (): void => setView(readViewport());
-    globalThis.addEventListener("resize", update);
-    return () => globalThis.removeEventListener("resize", update);
-  }, [given]);
-  return given ?? view;
-}
 
 export function WorldLayout(props: WorldLayoutProps) {
-  const view = useViewport(props.viewport);
+  // Story v3/005 (FR-033): the page is the foundation's region in viewport mode, and its size is the region's.
+  const view = useViewportSize(props.viewport);
   // The time of day and the time of year come from the user's clock and calendar (no switch): the day is as long as the date makes it, the sun and the moon stand where the hour puts
   // them, the season is the calendar's, and the page is light by day and dark by night.
   const { now } = props;
   const sky = useMemo(() => skyAt(hourOf(now), view, cornerLayout.planetOf(approved.layout, view), daylightWindow(now)), [now, view]);
   const season = useMemo(() => seasonAt(now), [now]);
-  const resolved: Theme = sky.daylight >= 0.5 ? "light" : "dark";
+  const time = useMemo(() => ({ now }), [now]);
+  const resolved: Theme = environmentAt(now).ui === "day" ? "light" : "dark";
   const chrome = pastelIsometric.chrome[resolved];
   const document_ = chrome.document;
   const stack = useWindowStack(["terminal", "review", "search"]);
@@ -153,7 +136,7 @@ export function WorldLayout(props: WorldLayoutProps) {
     controller?.close();
     reviewHome.current();
   };
-  const narrow = view.width < NARROW;
+  const narrow = isNarrow(view);
 
   // ---- what closed terminals leave behind -------------------------------------------------------------------------------------------------
   const [puffs, setPuffs] = useState<readonly { key: string; box: Box; z: number }[]>([]);
@@ -181,7 +164,8 @@ export function WorldLayout(props: WorldLayoutProps) {
   const commandsSaid = commands?.model.commands;
   const unavailable = useCallback((command: ComposerRequest["command"]) => (commandsSaid === undefined ? undefined : unavailableWords(command, commandsSaid)), [commandsSaid]);
   // ---- the Story Actions Board: the records as last delivered and the installed commands, drawn in its slot ---------------------------------
-  const facts = props.city?.facts;
+  const records = props.city?.snapshot?.records;
+  const facts = records === undefined ? undefined : factsOf(records);
   const storyBoard = useMemo(() => {
     if (commands === undefined) return undefined;
     const controller = commands.controller;
@@ -207,6 +191,13 @@ export function WorldLayout(props: WorldLayoutProps) {
     };
   }, [commands?.controller, facts, unavailable, view, resolved, sky, document_, openComposer]);
 
+  // ---- the world's handlers: Studio's controllers behind the package's `World` (Story v3/005, Slice 10) -----------------------------
+  const city = props.city;
+  const onOpen = city?.onOpen;
+  const handlers = useMemo((): WorldHandlers => ({ openDocument: onOpen, action: openComposer, actionUnavailable: unavailable, board: storyBoard, tree: treePart }), [onOpen, openComposer, unavailable, storyBoard, treePart]);
+  const cityView = city?.view;
+  const observation = useMemo(() => (cityView === undefined ? undefined : { status: cityView.status, possiblyOutOfDate: cityView.possiblyOutOfDate, showTree: cityView.showTree }), [cityView]);
+
   // ---- the world without a city: the baseline's open country, at rest ----------------------------------------------------------------
   const worldLayer = useMemo(() => (
     <svg width="100%" height="100%" style={{ display: "block" }}>
@@ -219,6 +210,7 @@ export function WorldLayout(props: WorldLayoutProps) {
   // ---- the windows: the approved defaults, held in the page's memory only --------------------------------------------------------
   const pinnedPath = props.documents.find((document) => document.pinned)?.path;
   const vars = { ...documentVars(document_), "--background": document_.bodyBackground, "--foreground": document_.bodyText } as CSSProperties;
+  // the chips' colours, for what the composer lays over the world
   const pageVars = {
     "--chip-bg": chrome.chipBackground, "--chip-text": chrome.chipText, "--chip-border": chrome.chipBorder, "--chip-shadow": chrome.shadow, "--chip-current-bg": chrome.currentBackground,
     "--chip-current-text": chrome.currentText, "--chip-font": chrome.font,
@@ -229,7 +221,6 @@ export function WorldLayout(props: WorldLayoutProps) {
   const cloudStyle = cloudStyleOf(chrome);
   const termStyle = terminalStyleOf(chrome);
   const placeholderButton = useRef<HTMLButtonElement | null>(null);
-  const placeholderClose = useRef<HTMLButtonElement | null>(null);
   // the terminals that were running when the page connected are simply there; one spawned after that grows out of the placeholder
   const baseline = useRef<ReadonlySet<string> | null>(null);
   if (terminal !== undefined && terminal.model.live && baseline.current === null) baseline.current = new Set(terminal.model.sessions.map((session) => session.id));
@@ -260,9 +251,7 @@ export function WorldLayout(props: WorldLayoutProps) {
     if (arrivedKey !== undefined) raise(`terminal:${arrivedKey}`);
   }, [arrivedKey, raise]);
 
-  const cloudBox = { w: approved.cloud.width, h: approved.cloud.width * 0.5, x: 0, y: 0 };
-  cloudBox.x = Math.min(Math.max(8, (view.width * approved.cloud.x) / 100 - cloudBox.w / 2), Math.max(8, view.width - 8 - cloudBox.w));
-  cloudBox.y = Math.min(Math.max(44, (view.height * approved.cloud.y) / 100 - cloudBox.h / 2), Math.max(44, view.height - 8 - cloudBox.h));
+  const cloudBox = placeholderPlace(view);
 
   const access = terminal?.model.access;
   const canOpen = access === "ready" || access === "unknown";
@@ -271,15 +260,14 @@ export function WorldLayout(props: WorldLayoutProps) {
   const statusText = terminal?.model.status !== undefined && terminal.model.status !== captionText ? terminal.model.status : undefined;
   const captionWidth = Math.min(view.width - 16, 30 * 16);
   const captionLeft = Math.min(Math.max(8, cloudBox.x + cloudBox.w / 2 - captionWidth / 2), Math.max(8, view.width - 8 - captionWidth));
-  /** Where the first terminal's cloud starts: below the placeholder and the words under it, so that the placeholder is never covered. */
-  const cloudsTop = cloudBox.y + cloudBox.h + 6 + 170;
+  const cloudsTop = cloudsTopOf(cloudBox);
 
   return (
-    <div className="world-page" data-narrow={narrow ? "true" : "false"} style={pageVars}>
+    <WindowRegion layout="viewport" size={view} scheme={resolved} className="world-page">
       {props.city === undefined ? (
         <div className="world-layer" aria-hidden="true">{worldLayer}</div>
       ) : (
-        <CityWorld view={props.city.view} facts={props.city.facts} theme={resolved} season={season} sky={sky} viewport={view} chrome={chrome} openPath={pinnedPath} onOpen={props.city.onOpen} onAction={openComposer} unavailable={unavailable} storyBoard={storyBoard} tree={treePart} found={foundPart} />
+        <World snapshot={props.city.snapshot} observation={observation} handlers={handlers} time={time} size={view} openPath={pinnedPath} found={foundPart} />
       )}
 
       <div className="world-chips">
@@ -293,16 +281,15 @@ export function WorldLayout(props: WorldLayoutProps) {
       </div>
       {props.observed === undefined ? null : <ActivityNotes items={props.observed.activity} />}
 
-      <DocumentLayer documents={props.documents} front={props.documentFront ?? NOTHING_FORWARD} view={view} narrow={narrow} style={document_} vars={vars} scheme={resolved} z={stack.z} raise={stack.raise} onClose={props.onCloseDocument} onUnpin={props.onUnpinDocument} />
+      <DocumentWindows documents={props.documents} front={props.documentFront ?? NOTHING_FORWARD} view={view} narrow={narrow} style={document_} vars={vars} scheme={resolved} z={stack.z} raise={stack.raise} onClose={props.onCloseDocument} onUnpin={props.onUnpinDocument} />
 
       {finding === undefined ? null : <KiteSearch view={view} theme={resolved} part={finding} layering={{ z: stack.z("search"), onRaise: () => stack.raise("search") }} />}
 
       {working === undefined || !reviewing ? null : (
         <FloatingWindow
-          rect={clampRect(reviewRect ?? { w: Math.min(820, view.width - 16), h: Math.min(620, view.height - 60), x: Math.max(8, (view.width - 820) / 2), y: 52 }, view, approved.windows.documentLimits)}
-          onRect={setReviewRect}
+          rect={clampRect(reviewRect ?? { w: Math.min(820, view.width - 16), h: Math.min(620, view.height - 60), x: Math.max(8, (view.width - 820) / 2), y: 52 }, view, documentLimits)}
+          onRectChange={setReviewRect}
           view={view}
-          limits={approved.windows.documentLimits}
           z={stack.z("review")}
           onRaise={() => stack.raise("review")}
           frame={document_}
@@ -327,7 +314,7 @@ export function WorldLayout(props: WorldLayoutProps) {
       )}
 
       {commands === undefined ? null : (
-        <CommandLayer model={commands.model} controller={commands.controller} doc={document_} theme={resolved} view={view} origin={origin.current} field={field} returnFocus={returnFocus.current} chips={pageVars} facts={props.city?.facts ?? initialFacts()} />
+        <CommandLayer model={commands.model} controller={commands.controller} doc={document_} theme={resolved} view={view} origin={origin.current} field={field} returnFocus={returnFocus.current} chips={pageVars} facts={facts ?? initialFacts()} />
       )}
 
       {terminal === undefined ? null : (
@@ -371,30 +358,7 @@ export function WorldLayout(props: WorldLayoutProps) {
             );
           })}
           {puffs.map((puff) => <CloudPuff key={puff.key} box={puff.box} view={view} scheme={resolved} z={puff.z} onDone={() => setPuffs((list) => list.filter((item) => item.key !== puff.key))} />)}
-          <Cloud
-            cloud={cloudStyle}
-            term={termStyle}
-            box={cloudBox}
-            rect={cloudBox}
-            onRect={() => undefined}
-            phase="idle"
-            p={0}
-            view={view}
-            limits={approved.windows.cloudLimits}
-            scheme={resolved}
-            z={1040}
-            fadeTop={approved.cloud.fadeTop}
-            fadeBottom={approved.cloud.fadeBottom}
-            label="Terminals"
-            closeRef={placeholderClose}
-            onOpen={() => { if (canOpen) terminal.onNew(); }}
-            onClose={() => undefined}
-            onRaise={() => undefined}
-            buttonRef={placeholderButton}
-            disabled={!canOpen}
-          >
-            {null}
-          </Cloud>
+          <PlaceholderCloud view={view} scheme={resolved} box={cloudBox} label="Terminals" onOpen={() => { if (canOpen) terminal.onNew(); }} buttonRef={placeholderButton} disabled={!canOpen} />
           {captionText === undefined && statusText === undefined ? null : (
             <div className="cloud-caption" data-notice={canOpen ? "terminal" : "unavailable"} style={{ left: captionLeft, top: cloudBox.y + cloudBox.h + 6, width: captionWidth }}>
               {captionText === undefined ? null : <p>{captionText}</p>}
@@ -403,6 +367,6 @@ export function WorldLayout(props: WorldLayoutProps) {
           )}
         </>
       )}
-    </div>
+    </WindowRegion>
   );
 }

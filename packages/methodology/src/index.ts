@@ -15,9 +15,9 @@ export {
 } from "./structure/format.js";
 export type { StructureDirectoryRule, StructureEntryRule, StructureFileRule, StructureRuleSet } from "./structure/format.js";
 export { STRUCTURE_RULE_SETS } from "./structure/rule-sets.js";
-export { RECORD_CONTRACT_SETS } from "./records/contracts.js";
-export { selectRecordContractSet } from "./records/format.js";
-export type { HeadingAnchor, RecordContractSet, RegistryContract, StateTableContract } from "./records/format.js";
+// Through the browser-safe entry, which re-exports the same bindings (v3/005).
+export { RECORD_CONTRACT_SETS, selectRecordContractSet } from "./records/index.js";
+export type { HeadingAnchor, RecordContractSet, RegistryContract, StateTableContract } from "./records/index.js";
 export { ACCEPTED_UPDATE_LOCATION_SETS } from "./update/accepted-locations.js";
 export { updateLocationSetIdentity } from "./update/locations.js";
 export type { UpdateLocation } from "./update/locations.js";

@@ -3,7 +3,7 @@ import { examineEntry } from "../initialization/entry-examination.js";
 import type { EntryExamination } from "../initialization/entry-examination.js";
 import type { Listings } from "../initialization/entry-examination.js";
 import { MANIFEST_DIRECTORY, readManifestFile } from "../initialization/manifest-examination.js";
-import type { ProjectFileSystem } from "../initialization/project-file-system.js";
+import type { ProjectReadPort } from "../initialization/project-file-system.js";
 import { reasonOf } from "./reason.js";
 import type { ValidationFinding, ValidationReason } from "./types.js";
 
@@ -37,7 +37,7 @@ function manifestReason(found: Extract<EntryExamination, { kind: "problem" }>): 
  * listing. Absence (nothing at the name and no case-only variant) is distinguished from a path
  * that exists, or cannot be shown to be absent, and cannot be used.
  */
-export async function examineProjectManifest(fileSystem: ProjectFileSystem, listings: Listings, rootNames: readonly string[]): Promise<ManifestExamination> {
+export async function examineProjectManifest(fileSystem: ProjectReadPort, listings: Listings, rootNames: readonly string[]): Promise<ManifestExamination> {
   const directory = await examineEntry(fileSystem, listings, MANIFEST_DIRECTORY, "directory", rootNames, true);
   if (directory.kind === "absent") return { kind: "not-initialized" };
   if (directory.kind === "problem") return unusable({ path: MANIFEST_DIRECTORY, type: "directory", reason: reasonOf(directory) });

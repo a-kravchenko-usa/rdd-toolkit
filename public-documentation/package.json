@@ -27,6 +27,7 @@
       "apps/cli/src/commands/",
       "apps/cli/src/parse.ts",
       "apps/studio/src/page/",
+      "packages/presentation/src/commands/",
       "apps/studio/src/server/",
       "docs/preparing-an-existing-project.md",
       "knowledge/fundamental/methodology/distributed-methodology.md",
@@ -37,6 +38,7 @@
       "packages/core/src/working-directory.ts",
       "packages/methodology/manifest.json",
       "packages/methodology/resources/",
+      "packages/presentation/src/foundation/chrome/cloud/Cloud.tsx",
       "packages/schemas/src/project.ts",
       "tools/distribution/contract/PLATFORMS.md"
     ]

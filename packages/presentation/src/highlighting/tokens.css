@@ -1,0 +1,13 @@
+/* The colours of highlighted code (Story v2/005; in the presentation package since Story v3/005), for a Preview's code blocks and for the Source view: the classes are the highlighter's, and the
+   colours are the `--tok-*` variables the consumer gives. */
+:where(.preview, .source-editor, .source-view) .tok-keyword, :where(.preview, .source-editor, .source-view) .tok-operatorKeyword, :where(.preview, .source-editor, .source-view) .tok-controlKeyword, :where(.preview, .source-editor, .source-view) .tok-definitionKeyword, :where(.preview, .source-editor, .source-view) .tok-moduleKeyword { color: var(--tok-keyword); }
+:where(.preview, .source-editor, .source-view) .tok-string, :where(.preview, .source-editor, .source-view) .tok-string2, :where(.preview, .source-editor, .source-view) .tok-character { color: var(--tok-string); }
+:where(.preview, .source-editor, .source-view) .tok-number, :where(.preview, .source-editor, .source-view) .tok-bool, :where(.preview, .source-editor, .source-view) .tok-atom, :where(.preview, .source-editor, .source-view) .tok-integer, :where(.preview, .source-editor, .source-view) .tok-float { color: var(--tok-number); }
+:where(.preview, .source-editor, .source-view) .tok-comment, :where(.preview, .source-editor, .source-view) .tok-lineComment, :where(.preview, .source-editor, .source-view) .tok-blockComment { color: var(--tok-comment); font-style: italic; }
+:where(.preview, .source-editor, .source-view) .tok-heading, :where(.preview, .source-editor, .source-view) .tok-heading1, :where(.preview, .source-editor, .source-view) .tok-heading2, :where(.preview, .source-editor, .source-view) .tok-heading3, :where(.preview, .source-editor, .source-view) .tok-heading4, :where(.preview, .source-editor, .source-view) .tok-heading5, :where(.preview, .source-editor, .source-view) .tok-heading6 { color: var(--tok-heading); font-weight: 600; }
+:where(.preview, .source-editor, .source-view) .tok-link, :where(.preview, .source-editor, .source-view) .tok-url { color: var(--tok-link); }
+:where(.preview, .source-editor, .source-view) .tok-meta, :where(.preview, .source-editor, .source-view) .tok-typeName, :where(.preview, .source-editor, .source-view) .tok-className, :where(.preview, .source-editor, .source-view) .tok-propertyName { color: var(--tok-meta); }
+:where(.preview, .source-editor, .source-view) .tok-inserted { color: var(--tok-inserted); }
+:where(.preview, .source-editor, .source-view) .tok-deleted { color: var(--tok-deleted); }
+:where(.preview, .source-editor, .source-view) .tok-strong { font-weight: 700; }
+:where(.preview, .source-editor, .source-view) .tok-emphasis { font-style: italic; }

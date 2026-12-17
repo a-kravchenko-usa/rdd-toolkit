@@ -1,16 +1,16 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DARK, LIGHT, contrast } from "../../src/page/terminal/palette";
-import { pastelIsometric, terminalStyleOf } from "../../src/page/world/index.js";
+import { pastelIsometric, terminalStyleOf } from "@rdd-toolkit/presentation/foundation";
 
 // Story v2/010 (FR-024, AC-024), the Porthole cloud: the contrast of its text and controls, and of the letter's conversation rows, in both themes. The colours are read from the stylesheets,
 // and each rule is held to the colour it names, so that a changed colour or a changed rule is measured again. Thresholds as for the terminal palettes: 4.5 to 1 for text, 3 to 1 for what is
 // not text (a key's mark, a focus ring) and for the 16 standard terminal colours.
 
 const sheet = (name: string): string => readFileSync(new URL(`../../src/page/${name}`, import.meta.url), "utf8");
-const world = sheet("world/world.css");
-const styles = sheet("studio.css") + world;
-const paper = sheet("commands/paper.css");
+const world = sheet("../../../../packages/presentation/src/foundation/world.css");
+const styles = sheet("../../../../packages/presentation/src/windows/windows.css") + sheet("studio.css") + world;
+const paper = sheet("../../../../packages/presentation/src/commands/paper.css");
 
 /** The declarations of every rule written with exactly this selector at the start of a line, one after another. */
 function rule(css: string, selector: string): string {

@@ -21,10 +21,10 @@ const found = (specs: readonly EntrySpec[], code: string) => compare(specs).filt
 describe("the inventory contract as authored (FR-007, plan §4.2 and F-9)", () => {
   const entries = inventoryEntries(contract.inventory);
 
-  it("declares the 209 entries the plans and the approved gates derive (Story v3/002 adds three: the Codex adapter, the completion of an integration in Core and its CLI output; Story v2/003 adds nine observation modules; Story v2/004 adds nine vendored node-pty files, and at gate PA-1 fourteen first-party terminal modules and seven vendored xterm.js files; Story v2/005 at gate PA-1 adds thirteen first-party document modules: one in Core, nine in the Studio server and three shared with the page; Story v2/006 adds six first-party record-contract modules: four in Core and two in the methodology package; Story v2/010 adds five first-party modules of the command dispatch: three in the Studio server and two shared with the page; Story v2/011 adds six first-party modules of Working Tree Review: five in the Studio server and one shared with the page, and two of Knowledge Search: one in the Studio server and one shared; Story v2/013 adds one first-party module in Core, the initial version), by component", () => {
-    expect(entries).toHaveLength(209);
+  it("declares the 221 entries the plans and the approved gates derive (Story v3/002 adds three: the Codex adapter, the completion of an integration in Core and its CLI output; Story v2/003 adds nine observation modules; Story v2/004 adds nine vendored node-pty files, and at gate PA-1 fourteen first-party terminal modules and seven vendored xterm.js files; Story v2/005 at gate PA-1 adds thirteen first-party document modules: one in Core, nine in the Studio server and three shared with the page; Story v2/006 adds six first-party record-contract modules: four in Core and two in the methodology package; Story v2/010 adds five first-party modules of the command dispatch: three in the Studio server and two shared with the page; Story v2/011 adds six first-party modules of Working Tree Review: five in the Studio server and one shared with the page, and two of Knowledge Search: one in the Studio server and one shared; Story v2/013 adds one first-party module in Core, the initial version; Story v3/005 (TD-1) adds the first-party modules of the browser-safe entries: five in Core, two in the methodology package and five in the agents package, and relocates three shared modules from the Studio server, two to Core and one to the agents package), by component", () => {
+    expect(entries).toHaveLength(221);
     const sizes = Object.fromEntries(contract.inventory.components.map((component) => [component.name, component.entries.length]));
-    expect(sizes).toEqual({ cli: 24, core: 47, agents: 8, schemas: 2, studio: 61, ws: 17, "node-pty": 9, "xterm-headless": 2, "xterm-addon-serialize": 2, "xterm-addon-unicode11": 3, methodology: 29, documentation: 1, "package-metadata-and-legal": 4 });
+    expect(sizes).toEqual({ cli: 24, core: 54, agents: 14, schemas: 2, studio: 58, ws: 17, "node-pty": 9, "xterm-headless": 2, "xterm-addon-serialize": 2, "xterm-addon-unicode11": 3, methodology: 31, documentation: 1, "package-metadata-and-legal": 4 });
   });
 
   it("has one executable root, which is the descriptor's one bin target, and one admitted verification root with its reason", () => {
@@ -35,6 +35,12 @@ describe("the inventory contract as authored (FR-007, plan §4.2 and F-9)", () =
     expect(verification.map((entry) => entry.path)).toEqual(["dist/index.js"]);
     expect(verification[0]?.reason).toMatch(/runMain/);
     expect(entries.filter((entry) => entry.executable).map((entry) => entry.path)).toEqual(["bin/rdd.js", "lib/node-pty/prebuilds/darwin-arm64/spawn-helper"]);
+  });
+
+  it("holds no path of the presentation package, which is bundled into the page and never shipped beside it (Story v3/005, FR-001, FR-054)", () => {
+    const paths = entries.map((entry) => entry.path);
+    expect(paths.filter((candidate) => /presentation/i.test(candidate))).toEqual([]);
+    expect(JSON.stringify(contract.inventory)).not.toContain("@rdd-toolkit/presentation");
   });
 
   it("omits exactly the four type-only modules and declares none of them", () => {

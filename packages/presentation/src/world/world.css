@@ -1,0 +1,51 @@
+/* The styles of the two-city composition (Story v2/008 to v2/011; in the presentation package since Story v3/005, Slice 10). Every rule is confined to the composition's own classes; the chips'
+   colours arrive as `--chip-*` variables from the page or the region that holds the world. */
+.world-layer { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+/* Story v2/009: the observation's status stands in words beside the identity and the connection (a chip), and the activity the instance reports, when it reports any, at the bottom right. */
+.world-observation-status { margin: 0; font-size: 0.8125rem; }
+.world-activity { position: fixed; right: 0.75rem; bottom: 0.9rem; z-index: 1040; max-width: min(24rem, calc(100vw - 1.5rem)); overflow-wrap: anywhere; font-size: 0.8125rem; }
+.world-activity ul { margin: 0; padding: 0 0 0 1rem; }
+/* Story v2/008: the city. The world layer takes the pointer and the wheel while a city is drawn (the windows and the chips stay above it); the breadcrumbs sit under the identity chips;
+   the caption is the baseline's notice chip, shown only while the level has something to say (it never carries meaning by colour alone). */
+.world-layer-live { pointer-events: auto; }
+.world-trail { position: fixed; top: 3rem; left: 0.75rem; z-index: 1050; max-width: calc(100vw - 21rem); pointer-events: none; }
+.world-notes { position: fixed; left: 50%; bottom: 0.9rem; transform: translateX(-50%); z-index: 1040; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; max-width: min(36rem, calc(100vw - 1rem)); pointer-events: none; }
+.world-levels { margin: 0; padding: 0; list-style: none; }
+.world-levels li { margin: 0; padding: 0; }
+/* the list is for the keyboard and for assistive technology: every entry is hidden but for the focused one, which shows as a chip with its complete name and state (DEP-2) */
+.world-level { position: absolute; width: 0.0625rem; height: 0.0625rem; margin: -0.0625rem; padding: 0; overflow: hidden; border: 0; clip-path: inset(50%); white-space: nowrap; }
+.world-level:focus { position: static; width: auto; height: auto; max-width: min(36rem, calc(100vw - 1rem)); margin: 0; padding: 0.3rem 0.9rem; overflow: hidden; text-overflow: ellipsis; clip-path: none; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-bg); color: var(--chip-text); box-shadow: var(--chip-shadow); font: 600 0.8125rem/1.35 var(--chip-font); outline: 0.125rem solid var(--chip-text); outline-offset: 0.125rem; pointer-events: auto; }
+.world-caption { box-sizing: border-box; width: max-content; max-width: 100%; padding: 0.4rem 0.9rem; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-bg); color: var(--chip-text); box-shadow: var(--chip-shadow); font-family: var(--chip-font); font-size: 0.8125rem; line-height: 1.35; pointer-events: none; }
+/* Story v2/010: the command beside a focused entry (a repair workshop's) shows with the entry's chip while either has the focus. */
+.world-levels li:focus-within .world-level-beside { position: static; width: auto; height: auto; margin: 0.35rem 0 0; padding: 0.3rem 0.9rem; clip-path: none; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-bg); color: var(--chip-text); box-shadow: var(--chip-shadow); font: 600 0.8125rem/1.35 var(--chip-font); cursor: pointer; pointer-events: auto; }
+.world-levels li:focus-within { display: flex; flex-direction: column; align-items: center; }
+.world-caption p { margin: 0; }
+.world-caption p + p { margin-top: 0.25rem; }
+@media (max-width: 56.25em) {
+  .world-trail { max-width: calc(100vw - 1.5rem); }
+  .world-notes { bottom: 3.6rem; }
+}
+/* Story v2/011: the button over the release pill on a version's permit; the pill is drawn by the scene, and lights while the button is pointed at or focused. */
+.world-release { position: fixed; margin: 0; padding: 0; border: 0; border-radius: 999rem; background: transparent; cursor: pointer; pointer-events: auto; }
+.world-release:focus-visible { outline: 0.125rem solid var(--chip-text); outline-offset: 0.125rem; }
+/* Story v2/011: the buttons over the version shortcuts' drawings, and the short list when one stands for several versions. */
+.world-shortcut { position: fixed; margin: 0; padding: 0; border: 0; border-radius: 1rem; background: transparent; cursor: pointer; pointer-events: auto; z-index: 1; }
+.world-shortcut:focus-visible { outline: 0.125rem solid var(--chip-text); outline-offset: 0.125rem; }
+.world-shortcut-list { position: fixed; z-index: 1045; display: flex; flex-direction: column; gap: 0.2rem; padding: 0.35rem; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-bg); box-shadow: var(--chip-shadow); pointer-events: auto; }
+.world-shortcut-list button { border: 0; border-radius: 0.6rem; padding: 0.25rem 0.8rem; background: transparent; color: var(--chip-text); font: 600 0.8125rem/1.35 var(--chip-font); text-align: start; cursor: pointer; }
+.world-shortcut-list button:hover, .world-shortcut-list button:focus-visible { background: var(--chip-hover); }
+
+/* Contained mode (Story v3/005, FR-033, FR-066): the world stands in a region of the consumer's page. Its layers are positioned in that region and measure themselves against it, not against
+   the viewport; in viewport mode none of these rules applies. */
+.rdd-world[data-layout="contained"] { container-type: size; color: var(--chip-text); }
+.rdd-world[data-layout="contained"] :is(.world-layer, .world-trail, .world-notes, .world-release, .world-shortcut, .world-shortcut-list, .world-activity) { position: absolute; }
+.rdd-world[data-layout="contained"] .world-trail { top: 0.625rem; max-width: calc(100% - 1.5rem); }
+.rdd-world[data-layout="contained"] .world-notes { bottom: 0.9rem; max-width: min(36rem, calc(100% - 1rem)); }
+.rdd-world[data-layout="contained"] .world-level:focus { max-width: min(36rem, calc(100cqw - 1rem)); }
+.rdd-world[data-layout="contained"] .world-activity { max-width: min(24rem, calc(100% - 1.5rem)); }
+.rdd-world[data-layout="contained"] .world-shortcut-list button { max-width: calc(100cqw - 1rem); }
+@container (max-width: 56.25em) {
+  .rdd-world[data-layout="contained"] .world-notes { bottom: 3.6rem; }
+}
+/* Reduced motion forced by the consumer (FR-020): as under the user's own preference. */
+.rdd-world[data-motion="reduced"] * { animation: none !important; transition: none !important; }

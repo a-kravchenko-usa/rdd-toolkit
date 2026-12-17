@@ -3,10 +3,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 import { edit, openDraft, sending, type Draft } from "../../../src/page/commands/composer.js";
 import { PaperComposer, startWriting } from "../../../src/page/commands/PaperComposer.js";
-import { crumpleOf, dartOf, draw, heading, quartersOf } from "../../../src/page/commands/paper.js";
+import { crumpleOf, dartOf, draw, heading, quartersOf } from "@rdd-toolkit/presentation/commands";
 import type { Commands } from "../../../src/page/commands/protocol.js";
 import { contrast } from "../../../src/page/terminal/palette.js";
-import { defaultParams, pastelIsometric, planetOf, renderObject, type Placed, type SceneContext, type Season, type Theme } from "../../../src/page/world/index.js";
+import { defaultParams, pastelIsometric, planetOf, renderObject, type Placed, type SceneContext, type Season, type Theme } from "@rdd-toolkit/presentation/foundation";
 import { COMMANDS, STORY, newStory, planStory } from "./support.js";
 
 // Story v2/010, slice 3 (VC-09, VC-12; FR-007, FR-010, FR-023, FR-024): the ghost shed, the paper's states and the composer's markup, rendered

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { CommandId } from "../../../src/shared/command-contract.js";
-import { STAGES, UNREADABLE, UNRECOGNIZABLE, guide, guidedInput, type Guidance, type GuidedInput, type Stage } from "../../../src/page/commands/guided.js";
-import { initialFacts, type Facts, type StageTerm } from "../../../src/page/facts";
+import type { CommandId } from "@rdd-toolkit/presentation/commands";
+import { STAGES, UNREADABLE, UNRECOGNIZABLE, guide, guidedInput, type Guidance, type GuidedInput, type GuidedStage as Stage } from "@rdd-toolkit/presentation/commands";
+import { initialFacts, type Facts, type StageTerm } from "@rdd-toolkit/presentation/world";
 import { STORY } from "./support.js";
 
 // Story v2/010, slice 5 (VC-07, VC-15; FR-004, FR-029; AC-004, AC-030): the board's matrix and suggestion. The invariants run over every

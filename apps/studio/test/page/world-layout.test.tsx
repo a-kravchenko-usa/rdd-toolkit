@@ -10,9 +10,10 @@ import { DocumentWorkspace, EMPTY_WORKSPACE_TEXT } from "../../src/page/document
 import type { WorkspaceModel } from "../../src/page/documents/controller.js";
 import { STATUS_WORDS, initialObservation, reduce, viewOf, type Entry, type ObservationView } from "../../src/page/observation";
 import { RESTART_TEXT, initialTerminals, unavailableText, type TerminalsModel } from "../../src/page/terminal/terminals.js";
-import { ActivityNotes } from "../../src/page/status";
+import { ActivityNotes } from "@rdd-toolkit/presentation/world";
+import { snapshotOf } from "@rdd-toolkit/presentation/snapshot";
 import { WorldLayout, type WorldLayoutProps } from "../../src/page/WorldLayout.js";
-import { WorldBoundary, approved, cloudStyleOf, pastelIsometric, paletteOf, type Theme } from "../../src/page/world/index.js";
+import { WorldBoundary, approved, cloudStyleOf, pastelIsometric, paletteOf, type Theme } from "@rdd-toolkit/presentation/foundation";
 import { contrast } from "../../src/page/terminal/palette.js";
 
 // Story v2/007, slice 2 (VC-10 to VC-13; FR-012 to FR-019, FR-024; AC-011 to AC-018, AC-024): the Studio page's composition, rendered statically with fixtures. This checks
@@ -247,16 +248,18 @@ describe("nothing new is stored (VC-13; FR-017, BR-8)", () => {
 // Owner's scenarios SC-001 and SC-002.
 
 const viewport = { width: 1280, height: 800 };
-const dirEntry = (name: string, ...children: Entry[]): Entry => ({ name, type: "directory", children });
+const dirEntry = (name: string, ...children: Entry[]): Entry => ({ name, type: "directory", children: [...children].sort((a, b) => (a.name < b.name ? -1 : 1)) });
 const fileEntry = (name: string): Entry => ({ name, type: "file", size: 5 });
+// Story v3/005 (Slice 10): the layout's city is a view and the snapshot of its `knowledge` area, as the page gives it (the fixtures' folders are listed in the snapshot contract's order).
+const cityOf = (view: ObservationView) => ({ view, snapshot: snapshotOf(view.areas[0]!.view, "pending", { declared: null, bundled: null }), onOpen: idle });
 const cityView = (fundamental: Entry | undefined, showTree = true): ObservationView => ({
   status: "Current", possiblyOutOfDate: undefined, showTree, activity: [],
   areas: [{ name: "knowledge", view: { presence: "present", node: dirEntry("knowledge", ...(fundamental === undefined ? [] : [fundamental])) } }],
 });
 const todays = (): Entry => dirEntry("fundamental", fileEntry("README.md"), dirEntry("methodology", fileEntry("a.md")), dirEntry("product", fileEntry("b.md")), dirEntry("technical", fileEntry("c.md")), dirEntry("testing", fileEntry("d.md")));
 const cityLayout = (fundamental: Entry | undefined, over: NonNullable<Parameters<typeof layout>[0]> = {}, showTree = true): string =>
-  layout({ viewport, city: { view: cityView(fundamental, showTree), onOpen: idle }, ...over });
-const sceneOf = (markup: string): string => /<div class="world-layer world-layer-live">([\s\S]*?)<\/svg><\/div>/.exec(markup)?.[1] ?? "";
+  layout({ viewport, city: cityOf(cityView(fundamental, showTree)), ...over });
+const sceneOf = (markup: string): string => /<div class="world-layer world-layer-live"[^>]*>([\s\S]*?)<\/svg><\/div>/.exec(markup)?.[1] ?? "";
 const namesIn = (scene: string): string[] => [...scene.matchAll(/data-role="(?:folder|file)"[^>]*data-name="([^"]*)"/g)].map((m) => m[1]!);
 
 describe("the city in the world (Story v2/008, VC-06)", () => {
@@ -320,7 +323,7 @@ describe("the city in the world (Story v2/008, VC-06)", () => {
 // ---- Story v2/008, slice 2 (plan VC-06, the status parts: FR-021, FR-022, FR-025; AC-022, AC-023, AC-026) ---------------------------------------------------------------------------
 
 const withStatus = (over: Partial<ObservationView>, fundamental: Entry | null = todays()): string =>
-  layout({ viewport, city: { view: { ...cityView(fundamental ?? undefined), ...over }, onOpen: idle } });
+  layout({ viewport, city: cityOf({ ...cityView(fundamental ?? undefined), ...over }) });
 const captionOf = (markup: string): string => /<div class="world-caption"[^>]*>([\s\S]*?)<\/div>/.exec(markup)?.[1]?.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim() ?? "";
 
 describe("the world says what it knows about the project and the connection (Story v2/008, VC-06 status)", () => {
@@ -401,7 +404,7 @@ describe("every way to operate: the level list and its focused-entry chip (Story
   });
 
   it("styles the caption and the focused chip with the chip tokens already checked at 4.5 to 1 in both themes, hides every other entry, and gives the chip a visible outline", () => {
-    const css = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src/page/studio.css"), "utf8");
+    const css = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../packages/presentation/src/world/world.css"), "utf8");
     const rule = (selector: string): string => new RegExp(`^${selector.replace(/[.:]/g, "\\$&")} \\{([^}]*)\\}`, "m").exec(css)?.[1] ?? "";
     for (const selector of [".world-caption", ".world-level:focus"]) {
       expect(rule(selector), selector).toContain("var(--chip-bg)");

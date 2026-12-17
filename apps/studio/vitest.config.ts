@@ -6,5 +6,6 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   oxc: { jsx: { runtime: "automatic" } },
   // Story v2/012 (`Q-018`): after a run, a global teardown fails when the run left a process running under this workspace (it reports, never stops).
-  test: { maxWorkers: 4, globalSetup: ["./test/global-teardown.ts"] },
+  // Story v3/002: no test of this workspace can reach an AI agent installed on the machine.
+  test: { maxWorkers: 4, globalSetup: ["./test/global-teardown.ts"], setupFiles: ["../../tests/support/no-real-agents.mjs"] },
 });

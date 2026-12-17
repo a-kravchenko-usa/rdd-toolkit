@@ -1,0 +1,6 @@
+#!/bin/sh
+# A stand-in that shadows a real AI agent's executable name during the automated tests (Story v3/002, task 1.1).
+# A test that needs an agent supplies its own fixture on its own search path. Reaching this file means a test
+# would otherwise have run the agent installed on this machine.
+echo "blocked: an automated test tried to run the agent \"codex\" from the inherited search path" >&2
+exit 97

@@ -138,3 +138,51 @@ The Product Owner's decisions of 2026-12-16 were: accept the Reconcile, complete
 ### 10.4 CP-1: commit B
 
 Scope: `public-documentation/sources.json`, `03-implementation-log.md` (PA-005), `04-reconcile.md` (this record) and `tests/status/TEST-STATUS.md` (R-2). The commit's hash is recorded at the next checkpoint, so that the tree stays clean for tagging.
+
+### 10.5 CP-1 and CP-2 results (recorded after production, so that the tree stayed clean)
+
+- **CP-1:** commit **`f217cbd9a83b936e5724d2609e3228076393a1ad`**, "docs: record the v3/004 final currency verification and PA-005 for presentation-4", parent `811650d`.
+  - It holds exactly 4 modified paths, staged by name, and `git diff --cached --check` was clean.
+  - After it the tree was clean. The tool's `checkApproval` accepted PA-005 at `f217cbd`, and `check` reported consistent.
+- **CP-2:** the local lightweight tag `presentation-4` resolves to `f217cbd9a83b936e5724d2609e3228076393a1ad`.
+  - Before it: the tag was absent and the tree clean.
+  - After it: `presentation-1` → `75879de`, `presentation-2` → `69ac0d9` and `presentation-3` → `b714fd6`, all unchanged. No push.
+
+### 10.6 CP-3: production
+
+`node tools/presentation/dist/cli.js produce --release presentation-4 --kind internal --describes 811650dcf3c1ac707fff4ee13e61640ef187f7c6 --label v3-development --approval knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/03-implementation-log.md#approval-pa-005-internal-release-of-presentation-4 --documentation new:1.2.0`
+
+- Exit 0 in 4.4 s.
+- Artifact `rdd-toolkit-public-documentation-1.2.0.tgz`, integrity **`sha512-QRlhDXjZ7h5zKftZ6jZb7cBS7z+UiaqH5fTsD/wCWitH7u/UvvwVGE9Z/BNfbDFVeGerKpsfKex84tyzt/tzGw==`**.
+- No interruption, and `recover` was not needed.
+- Afterwards there was no staging directory. The only changes were `presentation-releases/presentation-4/` (two files) and one appended ledger line. `HEAD` and the tags were unchanged.
+
+### 10.7 Release verification
+
+| Check | Result |
+|---|---|
+| `check` (root, compared with `HEAD`) | consistent |
+| `list` | Four releases; `presentation-4` is `internal`, `v3-development@811650d…`, source `f217cbd…`, 1.2.0 |
+| Manifest | `kind` `internal`; `publicPresentationApproval` null; `productRelease` `v3-development@811650dcf3c1…`; source `f217cbd…`, tag `presentation-4`, `clean: true`; methodology `2.2.0`; contracts manifest 1 and documentationFormat 1 |
+| Ledger | Append-only: the previous 3 lines (3,927 bytes) are byte-identical, and 1 line is added. That line has `baseline: false`; described `811650d…`/`v3-development`; PA-005's reference; `publicPresentation` null; build TypeScript 6.0.3, Node 24.22.2, npm 11.19.1; `drift: []` |
+| `drift: []` | Necessary, not sufficient: accuracy rests on the semantic assessment, [currency-assessment.md §9](./currency-assessment.md#9-final-assessment-at-reconcile-fr-051-ac-046) |
+| Three revisions | Described `811650d…` (commit A), produced by `f217cbd…`, source `f217cbd…` |
+| Integrity and provenance | The independent SHA-512 of the tarball equals the manifest's and the ledger's (158,909 bytes, SHA-256 `3d4cb7f79dba1842994af1b2e0a7ff417ebf46cae4b0c79f00ddf1c90f82e823`). `rdd-artifact.json` (`1.2.0`, produced by `presentation-4` at `f217cbd…`, documentationFormat 1) equals its entry |
+| Content binding | All 43 data files equal `git show f217cbd:public-documentation/<path>`, with none missing |
+| Against `presentation-3`'s artifact (1.1.0) | Only `content/reference/troubleshooting.md` (line 654, the MV15-F1 sentence), `package.json` (`version` only) and `rdd-artifact.json` differ. `documentation.json`, the other 39 pages, the media and `LICENSE` are byte-identical |
+| URL and section permanence | `documentation.json` is unchanged, so all 44 URLs are kept. 358 section identifiers before and after, none removed and none added |
+| **The actual tarball installed offline and consumed** | In a temporary project outside the repository, `npm install --offline --ignore-scripts` added 70 packages, and the lockfile records the same integrity. The installed `1.2.0` returned `validate` `[]` and `assetInventory` 21 rows (VA-01 to VA-21). The project was removed. (A first attempt failed in the ad-hoc consumer script, which passed `media` in the wrong shape; it was corrected to the declared input of IT-R9. The artifact was not involved.) |
+| Landing's consumer gates (read-only, scratch) | Landing's `consumer.ts` at its HEAD `6bab007`, transpiled in a scratch directory: gates 5, 6 and 7 (`verification`, `local`) pass, as do coherence rules 1, 2, 4 and 5. Rule 3 (carry-forward) passes against Landing's current pin `presentation-1`. A `deployable` build is **refused** (kind `internal`), as PA-005's scope requires. Landing's working tree is unchanged |
+| **Earlier releases preserved** | `git diff HEAD -- presentation-releases/presentation-1 presentation-2 presentation-3` is empty; the tags are unchanged |
+
+### 10.8 Run R-3: estimate (PL-7, recorded before the run)
+
+- Command: `npm run test -- --workspace public-documentation --workspace tools/presentation`.
+- Reason: `presentation-releases/` changed, and GT-R3, GT-D2, GT-D5 and GT-D7 read it.
+- Estimate: under 2 minutes.
+- The full suite is not repeated: no source, configuration or contract changed after the full run of slice 10.
+- **Result:** exit 0. "Recorded 264 executed tests (264 passed, 0 failed) at f217cbd9a83b / dirty:cb5c806d9b30": `public-documentation` 116 and `tools/presentation` 148.
+
+### 10.9 CP-4: the release commit
+
+Scope: `presentation-releases/presentation-4/manifest.json`, `presentation-releases/presentation-4/rdd-toolkit-public-documentation-1.2.0.tgz`, `presentation-releases/ledger.jsonl` (one appended line), this record, and `tests/status/TEST-STATUS.md` (R-3). The commit's hash is recorded with the handover (§11).

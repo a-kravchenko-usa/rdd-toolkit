@@ -1,20 +1,75 @@
-# 004 — Reconcile (in progress)
+# 004 — Reconcile
 
-Stage state: **In Progress**, since 2026-12-16. Closure is **not** declared here. §9 lists what remains before Reconcile can complete.
+Stage state: **Completed** on 2026-12-17, after the completion checks in §14. Reconcile was In Progress from 2026-12-16. §9 and §12 record what remained at earlier checkpoints, and all of it was done.
 
 ## 1. Entry gate
 
 Specify, Plan and Tasks are Completed, Sandbox is Skipped and Implement is Completed. All 10 parent slices are checked, and the Product Owner accepted them on 2026-12-16 together with MV-15, AC-012 and AC-029. No implementation iteration is open. The Reconcile carries two obligations: the MV15-F1 correction, and the final currency assessment of FR-051.
 
-## 2. Requirement audit (current, not final)
+## 2. Requirement audit (final, 2026-12-17)
 
-The per-requirement evidence is in [03-implementation-log.md](./03-implementation-log.md), slices 1 to 10. The final FR/AC table is written when Reconcile closes. Its present state:
+Every FR of the specification (FR-001 to FR-053) is covered by at least one AC below. Every AC is **Implemented**: none is Changed without approval, Partial, Deferred or Dropped. Approved decisions that shaped how an AC was met are named in its row. The evidence for each slice is in [03-implementation-log.md](./03-implementation-log.md); the Reconcile evidence is in §3 to §14 of this record.
 
-- **Implemented and accepted in Implement:** every FR and AC except those listed below, with the PO acceptances recorded in the implementation log.
-- **FR-042 / AC-039: implemented in this Reconcile (§3).** The tag `product/public-documentation.md` resolves, and the Fundamental index lists it with `technical/public-documentation.md`.
-- **FR-051 / AC-046: in progress.** The impact check after the Fundamental edits flagged 12 pages. Each was assessed against the changed facts with a cited record ([currency-assessment.md §9](./currency-assessment.md#9-final-assessment-at-reconcile-fr-051-ac-046)). Their digests can be refreshed only after the edits are committed (§8). Until then AC-046 is **not met**: no affected page may be left unverified when Reconcile completes.
-- **AC-041:** this Reconcile changes no file under `apps/` or `packages/`, and the distributed methodology resources are untouched.
-- **AC-048:** the repository-native checks are named in §5. `rdd validate` does not apply (this repository has no `.rdd/manifest.json`) and was not run.
+| AC | Requirements | Slices | Outcome |
+|---|---|---|---|
+| AC-001 | FR-001 | 1 | Implemented |
+| AC-002 | FR-002 | 4, 10 | Implemented |
+| AC-003 | FR-003, FR-005 | 2 | Implemented |
+| AC-004 | FR-004, FR-043 | 1, 10 | Implemented |
+| AC-005 | FR-006, FR-009 | 2 | Implemented |
+| AC-006 | FR-007, FR-009 | 2 | Implemented |
+| AC-007 | FR-008 | 2 | Implemented |
+| AC-008 | FR-010, FR-034 | 5 | Implemented |
+| AC-009 | FR-011 | 3, 5 | Implemented |
+| AC-010 | FR-012, FR-013 | 3 | Implemented; D-2 approved (the availability guard in the package's source, not its entry) |
+| AC-011 | FR-012, FR-020 | 3 | Implemented; D-1 approved (the illustrative `/Users/you/` path allowed by the privacy rule) |
+| AC-012 | FR-013 | 3 | Implemented; executed in a disposable copy with a broken page, accepted by the PO (slice 10) |
+| AC-013 | FR-014 | 3 | Implemented |
+| AC-014 | FR-015, FR-018 | 4, 6 | Implemented |
+| AC-015 | FR-016 | 6, 7 | Implemented |
+| AC-016 | FR-017 | 6 | Implemented |
+| AC-017 | FR-019, FR-020 | 4 | Implemented |
+| AC-018 | FR-021 | 4 | Implemented |
+| AC-019 | FR-022 | 4, 5, 8 | Implemented: `1.0.0`, `1.1.0` and, at Reconcile, `1.2.0` (content change) |
+| AC-020 | FR-023 | 4 | Implemented |
+| AC-021 | FR-024 | 4 | Implemented |
+| AC-022 | FR-025, BR-04, BR-10 | 4 | Implemented |
+| AC-023 | FR-026, FR-046 | 4 | Implemented |
+| AC-024 | FR-027 | 4 | Implemented |
+| AC-025 | FR-028 | 4 | Implemented |
+| AC-026 | FR-029 | 4 | Implemented |
+| AC-027 | FR-030 | 4 | Implemented |
+| AC-028 | FR-031 | 4 | Implemented; D-3 approved (`drift` before impact detection) |
+| AC-029 | FR-032, BR-12 | 4 | Implemented; production with external network blocked, executed in a disposable copy, accepted by the PO (slice 10) |
+| AC-030 | FR-033 | 4 | Implemented |
+| AC-031 | FR-034, BR-06 | 4, 5 | Implemented |
+| AC-032 | FR-035 | 7 | Implemented |
+| AC-033 | FR-036 | 7, 8 | Implemented |
+| AC-034 | FR-037 | 7 | Implemented |
+| AC-035 | FR-038, FR-039 | 5, 7 | Implemented |
+| AC-036 | FR-050, BR-05, BR-11 | 4, 8, 9 | Implemented twice: `presentation-3` (PA-003) and, at Reconcile, `presentation-5` (PA-006); a decision for one artifact never extended to another |
+| AC-037 | FR-040 | 1 | Implemented |
+| AC-038 | FR-041 | 1, 6 | Implemented |
+| AC-039 | FR-042 | Reconcile | **Implemented at Reconcile**: §3 and §14; the tag resolves and the index lists it |
+| AC-040 | FR-044 | 3, 10 | Implemented; the Release Blocker rows unchanged to the end of Reconcile |
+| AC-041 | FR-045 | 10 | Implemented |
+| AC-042 | FR-009 | 5 | Implemented |
+| AC-043 | FR-047 | 5, 8 | Implemented |
+| AC-044 | FR-048 | 4 | Implemented |
+| AC-045 | FR-049 | 7 | Implemented; the In-development wording revised and approved by the PO at CP-W (W-1) |
+| AC-046 | FR-051 | Reconcile | **Implemented at Reconcile**: currency assessment §9, 12 pages re-verified with `verify-page` citing §9.3 at `811650d`; `impact` no drift at every later checkpoint; no page left unverified |
+| AC-047 | FR-052 | 5 | Implemented; handoffs H-1 to H-5 and the final handover (§13 of the handoff) |
+| AC-048 | FR-053 | 1, 10 | Implemented; every stage report names its repository-native checks; no `rdd validate` claimed |
+
+- **FR-042 / AC-039 (Fundamental):** complete (§3 and §14).
+- **FR-051 / AC-046 (final assessment):** complete:
+  - the impact check after the Fundamental edits ([currency-assessment.md §9.1](./currency-assessment.md#91-impact-result));
+  - the semantic assessment of all 12 affected pages (§9.2 and §9.3);
+  - the validator, run by GT-D1 in runs R-1 to R-4;
+  - the per-page refresh with a cited record (§10.2);
+  - `impact` with no drift at commit B, at each production and after the final Fundamental edits (§14).
+- **AC-041:** no file under `apps/` or `packages/` changed in this Story. The distributed methodology resources are byte-identical to `2.2.0`.
+- **AC-048:** `rdd validate` does not apply to this repository and was never run. The repository-native checks are named in §5, §10, §13 and §14.
 
 ## 3. Fundamental Knowledge
 
@@ -265,3 +320,66 @@ Scope (exactly 5 paths): `03-implementation-log.md` (PA-006, PA-007, PD-002, H-5
 ### 13.6 CP-4: the release commit
 
 Scope: `presentation-releases/presentation-5/manifest.json`, `presentation-releases/presentation-5/rdd-toolkit-public-documentation-1.2.0.tgz`, `presentation-releases/ledger.jsonl` (one appended line), this record, and `tests/status/TEST-STATUS.md` (R-4). The commit's hash is recorded in §14.
+
+## 14. Final reconciliation and closure (2026-12-17)
+
+### 14.1 CP-4 result for `presentation-5`
+
+- Commit **`3257fb154e423ab7bde80617d2707e68654f3f03`**, "release: produce presentation-5 (public-presentation, Documentation 1.2.0)", parent `362517c`.
+- It holds exactly 5 paths: 2 added (the release directory), and 3 modified (the ledger, this record and `TEST-STATUS.md`).
+- After it the tree was clean and `check` reported consistent. No push.
+
+### 14.2 Final Fundamental edits
+
+- `product/public-documentation.md`:
+  - The release table now lists all five releases with their current status: the **permanently internal migration baseline** (`presentation-1`, also Landing's current pin), the **superseded** releases (`presentation-2`'s content, and `presentation-3` as the preferred public release, still eligible under PA-003), the internal producer of `1.2.0` (`presentation-4`), and the **current preferred public-presentation release** (`presentation-5`, PD-002).
+  - It keeps preference apart from **actual consumer adoption**: Landing pins `presentation-1`, re-observed read-only on 2026-12-17 at `6bab007`, with integrity equal to its ledger line. Landing has adopted none of the later releases.
+  - Supersession is stated as a decision, never written into a release.
+- `README.md` (the index): the Story's *Last verified* entry names the five releases and the date of the last check.
+- **Drift:** none. No page declares either file, and `impact` reports no drift after the edits.
+- **Index and tags:** the hub's Relevant tags add `product/public-documentation.md` and `technical/public-documentation.md`, and both resolve.
+
+### 14.3 Completion verification (executed 2026-12-17, after the edits above)
+
+| Check | Result |
+|---|---|
+| Release consistency | `check`: consistent |
+| Append-only ledger | The ledger at each release commit (`9e8e00c`, `7e689b0`, `4677a96`, `01b149f`, `3257fb1`) extends the previous one byte for byte (1 to 5 lines), and the working tree equals `HEAD` |
+| Immutability | Each release directory is unchanged since its own release commit; the tags `presentation-1` to `presentation-5` resolve to `75879de`, `69ac0d9`, `b714fd6`, `f217cbd` and `362517c` |
+| `presentation-4` and `presentation-5` | `cmp`: tarballs byte-identical; the manifest artifact entries are equal (integrity, version and `producedBy`) |
+| Approval and provenance integrity | The tool's `checkApproval` accepts PA-001 to PA-007, each at its own release tag |
+| Declared source drift | `impact`: none |
+| Story records | The Core record readers (methodology `2.2.0` contract set): stages C1 valid, with Reconcile `Completed`; the version hub row C9 `Completed`; tasks 10 of 10; registries valid; `Q-033` and `Q-034` `Open` |
+| Trackers | `ISSUES.md` and `RELEASE-BLOCKERS.md` unchanged by this Reconcile (no diff since `4677a96`); `RB-003`, `RB-004` and `RB-005` Open |
+| Product untouched | No diff under `apps/`, `packages/` or `docs/` since `f3c5281`, and no uncommitted change there |
+| Links | Every relative link and anchor in the records and Fundamental files changed by this Reconcile resolves. The exceptions are quotations of page text and of PM-1, which keep their original targets |
+| Tests | Runs R-1 to R-4 (264 of 264 each). There was no run after the last release commit: the closure changes only records and Fundamental files that no test reads and no page declares. The full `npm test` of slice 10 is inherited evidence |
+
+### 14.4 Traceability of the Reconcile obligations
+
+| Obligation (PO direction) | Where met |
+|---|---|
+| FR-042 / AC-039: the Fundamental tag, technical, workspace, testing, distribution, the index and the two CP-0 corrections | §3, §14.2 |
+| PM-1 / FR-051 / AC-046: the final impact check and per-page re-verification, with no mechanical refresh | currency assessment §9; §10.2 |
+| MV15-F1 correction within Reconcile, no new instructions, classification unchanged | currency assessment §9.4; released in `1.2.0` |
+| PM-2: earlier releases preserved byte for byte; `1.2.0` and a new release sequence | §10, §13, §14.3 |
+| PA-003 not extended; a separate CP-6 | [approval-request-presentation-5.md](./approval-request-presentation-5.md); PA-006 |
+| `presentation-5` completed inside this Story | §13 |
+| H-5 accepted; final handover extended to `presentation-5`; no adoption claimed | [landing-handoff.md §12 and §13](./landing-handoff.md#13-final-t-1-handover-presentation-5-the-preferred-public-presentation-release-prepared-2026-12-17) |
+| Fundamental reflects the final release state, without drift and with no extra release | §14.2 |
+| Preserved: PP-1, MV15-F2, the editorial limitations, the deferred visuals, `Q-033`, `Q-034`, `RB-003` to `RB-005`, the publication restrictions | §6; the tag's limitations |
+| Executed verification, inherited evidence, limitations and outstanding checks kept apart | §5, §13.4, §14.3 |
+
+### 14.5 Closure
+
+All closure gates are met, so Reconcile and Story `v3/004` are **Completed**. Closing the Story is not release readiness: no launch, deployment, publication or push has happened.
+
+**Outstanding beyond this Story**, none of which blocks T-1:
+- Landing's adoption of a later release, owned by Landing.
+- The pre-launch verification and the publication authorization (PA-006).
+- Q-033 and Q-034.
+- RB-003, RB-004 and RB-005.
+- PP-1, which resolves only if the source is published.
+- The comprehensive editorial and VoiceOver review.
+- The 21 visuals.
+- T-2.

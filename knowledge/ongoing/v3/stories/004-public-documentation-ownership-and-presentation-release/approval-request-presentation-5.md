@@ -19,8 +19,8 @@ Prepared on 2026-12-16 under the Product Owner's Reconcile authorization. **Not 
 Compared byte for byte, the `1.2.0` artifact differs from `presentation-3`'s `1.1.0` artifact in exactly three files:
 
 - `content/reference/troubleshooting.md`: one sentence, line 654 (MV15-F1, accepted by the Product Owner):
-  - **1.1.0:** "A project whose manifest does not record the Claude Code integration cannot gain it later; see [Adding an integration is refused](#add-integration)."
-  - **1.2.0:** "With the verified package, a project whose manifest does not record the Claude Code integration cannot gain it later (adding an integration is **In development**); see [Adding an integration is refused](#add-integration)."
+  - **1.1.0:** `A project whose manifest does not record the Claude Code integration cannot gain it later; see [Adding an integration is refused](#add-integration).`
+  - **1.2.0:** `With the verified package, a project whose manifest does not record the Claude Code integration cannot gain it later (adding an integration is **In development**); see [Adding an integration is refused](#add-integration).`
 - `package.json`: `version` `1.1.0` → `1.2.0` only.
 - `rdd-artifact.json`: the version and the producing release (`presentation-4` at `f217cbd…`).
 

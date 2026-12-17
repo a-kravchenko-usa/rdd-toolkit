@@ -49,19 +49,24 @@ Contract: `presentation-releases/MANIFEST.md`, manifest version 1.
 - **Immutable:** a produced directory holds exactly `manifest.json` and its tarballs and is never changed; the ledger `presentation-releases/ledger.jsonl` is append-only; a carried artifact is copied byte for byte and keeps its version, integrity and `producedBy`.
 - **Three revisions** are recorded per release: the described product revision (`productRelease`, `<label>@<40-hex>`, the label `vN` or `vN-development`), each artifact's producing revision, and the source revision.
 
-### The releases (2026-12-16)
+### The releases (as of 2026-12-17)
 
-| Release | Kind | Documentation | Describes | Source | Approvals | Status |
+| Release | Kind | Documentation | Describes | Source | Approvals | Current status |
 |---|---|---|---|---|---|---|
-| `presentation-1` | `internal`, the **migration baseline** | `1.0.0` (the import, byte for byte) | `v2@b1ee83d…` | `75879de` | PA-001; PD-001 permits private, password-protected Product Owner review | Permanently internal; never eligible for public presentation; no artifact of it may enter a public-presentation release |
-| `presentation-2` | `internal` | `1.1.0` (the first currency update) | `v3-development@f3c5281…` | `69ac0d9` | PA-002 (internal integration, verification and authorized access-controlled review only) | — |
-| `presentation-3` | `public-presentation` | `1.1.0`, carried from `presentation-2` byte for byte | `v3-development@f3c5281…` | `b714fd6` | PA-003 (public-presentation), PA-004 | Eligible for presentation on the public website; Landing adoption deferred; no launch |
+| `presentation-1` | `internal`, the **migration baseline** | `1.0.0` (the import, byte for byte) | `v2@b1ee83d…` | `75879de` | PA-001; PD-001 permits private, password-protected Product Owner review | **Permanently internal**; never eligible for public presentation; no artifact of it may enter a public-presentation release. **Landing's current pin** |
+| `presentation-2` | `internal` | `1.1.0` (the first currency update) | `v3-development@f3c5281…` | `69ac0d9` | PA-002 (internal integration, verification and authorized access-controlled review only) | Superseded: its content was corrected in `1.2.0` |
+| `presentation-3` | `public-presentation` | `1.1.0`, carried from `presentation-2` | `v3-development@f3c5281…` | `b714fd6` | PA-003 (public-presentation), PA-004 | Still eligible for presentation on the public website (PA-003 is not withdrawn). **Superseded by `presentation-5` as the preferred public-presentation release** (PD-002) |
+| `presentation-4` | `internal` | `1.2.0` (the Reconcile currency update, with the MV15-F1 correction) | `v3-development@811650d…` | `f217cbd` | PA-005 (internal integration, verification and authorized access-controlled review only) | Internal; the producer of the `1.2.0` artifact |
+| `presentation-5` | `public-presentation` | `1.2.0`, carried from `presentation-4` | `v3-development@811650d…` | `362517c` | PA-006 (public-presentation), PA-007 | **The current preferred public-presentation release** for future Landing integration (PD-002: a preference, not an adoption instruction) |
 
-Landing pins `presentation-1` in its repository (observed read only on 2026-12-16: release, kind and integrity equal to this repository's). `presentation-2` and `presentation-3` were handed over to the Product Owner; Landing's adoption of them is deferred. Landing's own eligibility gates accept `presentation-3` for a deployable build and refuse the two internal releases; that was verified by calling Landing's gate functions, not by a build or deployment.
+- **Releases are never edited.** Supersession and preference are recorded only as the Product Owner's decisions in Story `v3/004`. No manifest, tarball, tag or ledger line expresses them.
+- **What a public-presentation approval covers:** eligibility for presentation on the public website only. Each one states that a public launch, deployment, publication, npm publication, public repository access and a product release are **not** authorized, and that separate pre-launch verification and explicit publication authorization remain mandatory. No launch has taken place.
+- **Actual consumer adoption.** Landing pins `presentation-1` (observed read-only on 2026-12-17 at Landing's `6bab007`: release, kind and integrity equal to this repository's). `presentation-2` to `presentation-5` were handed over to the Product Owner, and Landing's adoption of them is deferred: Landing has built, promoted and deployed none of them.
+- **Landing's gates**, checked by calling its gate functions, not by a build or deployment, accept `presentation-3` and `presentation-5` for a deployable build and refuse the internal releases.
 
 ## Verification state and limitations
 
-- Verified: the import's digests and navigation equality; the validator on the content and on one refusing fixture per rule; every release's integrity, provenance and offline installation and consumption; recovery after interruption; production with external network blocked (in a disposable copy); the product package without any presentation path; the full `npm test` of 2026-12-16 (5,737 of 5,737, 7 skipped).
+- Verified: the import's digests and navigation equality; the validator on the content and on one refusing fixture per rule; every release's integrity, provenance and offline installation and consumption (for a carried artifact, through its byte identity with the producing release); recovery after interruption; production with external network blocked (in a disposable copy); the product package without any presentation path; the full `npm test` of 2026-12-16 (5,737 of 5,737, 7 skipped), and the Documentation and presentation suites on each later change (264 of 264 each).
 - **Editorial:** the content was accepted on a selective review only; no comprehensive editorial review; screen-reader (VoiceOver) use not verified; Landing's 15 handed-off Toolkit inconsistencies (Issue `Q-033`) are open.
 - **PP-1:** the In-development statements rest on committed evidence held only locally while the remote lags.
 - `RB-003`, `RB-004` and `RB-005` stay open; the Documentation names `RB-004` and `RB-005` and does not name `RB-003`, as accepted by the Product Owner (MV15-F2).

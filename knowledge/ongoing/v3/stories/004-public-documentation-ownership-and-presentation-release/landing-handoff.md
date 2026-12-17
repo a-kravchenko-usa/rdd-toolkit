@@ -298,3 +298,47 @@ The release verification is in [04-reconcile.md §10.7](./04-reconcile.md#107-re
 
 - **H-5 accepted** by the Toolkit Product Owner as received. Landing adoption of `presentation-4` is **deferred**: Landing's pin remains `presentation-1`, and no Landing build, promotion or deployment took place.
 - `presentation-5` (the public-presentation release of the same `1.2.0` artifact) was approved at CP-6 (PA-006, PA-007). After its production and verification, this handover is extended to it in §13.
+
+## 13. Final T-1 handover: `presentation-5`, the preferred public-presentation release (prepared 2026-12-17)
+
+This extends H-5, as the Product Owner directed. The Toolkit Product Owner copies the files; the Toolkit writes nothing into Landing.
+
+### 13.1 What is handed over
+
+| Item | Value |
+|---|---|
+| Release directory (absolute path) | `/Users/you/Desktop/products/rdd_toolkit/presentation-releases/presentation-5/` |
+| `manifest.json` | 1132 bytes, SHA-256 `b3ddae11364d7afd41450bdb89add573937ce93f3417fb81f6163b28af525494` |
+| `rdd-toolkit-public-documentation-1.2.0.tgz` | Byte-identical to `presentation-4`'s: 158,909 bytes, SHA-256 `3d4cb7f79dba1842994af1b2e0a7ff417ebf46cae4b0c79f00ddf1c90f82e823`, integrity `sha512-QRlhDXjZ7h5zKftZ6jZb7cBS7z+UiaqH5fTsD/wCWitH7u/UvvwVGE9Z/BNfbDFVeGerKpsfKex84tyzt/tzGw==` |
+| Release | `presentation-5`, kind **`public-presentation`** |
+| Artifact | `@rdd-toolkit/public-documentation` `1.2.0`, carried forward and never rebuilt; `producedBy` `presentation-4` at `f217cbd9a83b936e5724d2609e3228076393a1ad` |
+| `productRelease` | `v3-development@811650dcf3c1ac707fff4ee13e61640ef187f7c6` |
+| Source | Commit `362517cc48a573f2c60c067e593fde91c46130c3`, tag `presentation-5`, clean |
+| Committed in the Toolkit | `3257fb154e423ab7bde80617d2707e68654f3f03` (local, not pushed) |
+| `publicPresentationApproval` | `{ by: "Toolkit Product Owner", date: "2026-12-17", record: "…/03-implementation-log.md#approval-pa-006-public-presentation-of-presentation-5" }` |
+
+### 13.2 Approvals, preference and what they authorize
+
+- **PA-006 (public-presentation)** authorizes **eligibility for presentation on the public website only**. It is not a public launch, deployment, publication, npm publication, public repository access or a Toolkit product release. Separate pre-launch verification and explicit publication authorization remain mandatory, and every limitation, availability classification, Release Blocker and pre-publication restriction stays in force.
+- **PA-007 (internal-release):** release production, internal integration, verification and authorized access-controlled review.
+- **PD-002:** `presentation-5` supersedes `presentation-3` as the **preferred** public-presentation Documentation release for future Landing integration. This is a preference, **not an adoption instruction**. Landing's pin (`presentation-1`) is preserved, and future integration uses the latest appropriate compatible release, respecting T-2 and Story 006's coordination boundaries. `presentation-3` is not withdrawn and stays immutable.
+
+### 13.3 Verification results
+
+The full set is in [04-reconcile.md §13.4](./04-reconcile.md#134-release-verification).
+- The artifact is byte-identical to `presentation-4`'s, and `presentation-4`'s tarball was installed offline and consumed.
+- `check` reports consistent, and the ledger is append-only.
+- Landing's gates, checked read-only at Landing `6bab007`: 5, 6, 7 (`verification`, `local`, `deployable`) and coherence 1 to 5 pass. That is eligibility only, not a Landing build.
+
+### 13.4 Outstanding limitations (all preserved)
+
+- PP-1: the In-development statements rest on local, unpushed evidence; the remote is `b1ee83d`.
+- MV15-F2.
+- The editorial limitations: selective review only; VoiceOver not verified.
+- The 21 deferred visuals.
+- `Q-033` and `Q-034` Open; `RB-003`, `RB-004` and `RB-005` Open.
+- The publication restrictions: Installation Not available; migration Experimental.
+
+### 13.5 Status
+
+Prepared. Landing has adopted neither `presentation-4` nor `presentation-5`, and no Landing build, promotion or deployment took place.

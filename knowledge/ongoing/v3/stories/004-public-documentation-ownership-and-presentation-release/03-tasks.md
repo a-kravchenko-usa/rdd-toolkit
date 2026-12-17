@@ -254,7 +254,7 @@ Test identifiers (UT, IT, GT, MV) and checkpoints (CP) are those of [plan §5.5 
     - No `SC-*`.
   - **Show-Runners (after tests pass):** None. No profiles are configured.
 
-- [ ] **9. Public-presentation decision (conditional, H-4)**
+- [x] **9. Public-presentation decision (conditional, H-4)**
   - **Scope:**
     - ⛳ **CP-6**: the Product Owner's separate, explicit decision on the approval request.
     - **If approved:** the decision is recorded verbatim as a `public-presentation` approval entry, then ⛳ CP-1 to ⛳ CP-4 produce `presentation-3` as `public-presentation`, carrying `presentation-2`'s artifact forward byte for byte. Then `check`, and ⛳ CP-5 hands it to Landing (H-4).
@@ -266,15 +266,15 @@ Test identifiers (UT, IT, GT, MV) and checkpoints (CP) are those of [plan §5.5 
     - BR-05: never automatic.
     - BR-11: the scope of the approval.
     - The baseline artifact can never be included (IT-R5).
-  - [ ] **9.1** ⛳ CP-6, recorded.
-  - [ ] **9.2** If approved: ⛳ CP-1 to ⛳ CP-5 for `presentation-3`.
+  - [x] **9.1** ⛳ CP-6, recorded.
+  - [x] **9.2** If approved: ⛳ CP-1 to ⛳ CP-5 for `presentation-3`.
   - **Verify (after full parent slice):**
     - If a release was produced: the Onion before CP-1 and CP-4, then GT-R3 on the committed root.
     - Otherwise: the recorded outcome.
     - No `SC-*`.
   - **Show-Runners (after tests pass):** None. No profiles are configured.
 
-- [ ] **10. Pre-Reconcile verification of the whole Story**
+- [x] **10. Pre-Reconcile verification of the whole Story**
   - **Scope:**
     - **One** successful full `npm test`, with its estimate (10 to 15 minutes, within PL-7) recorded beforehand. It is not repeated unless a relevant change follows it; an unrelated record-only edit does not count.
     - MV-11: `distribution:pack` into a temporary directory and the existing `verify`, with the package still `private`; `tools/methodology verify --development-copy`; no diff under `apps/` or `packages/` for this Story.

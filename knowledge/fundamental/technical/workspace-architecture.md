@@ -2,7 +2,7 @@
 
 ## Layout
 
-The repository is an npm-workspaces monorepo (`apps/*`, `packages/*`, `tests/reporter`, `tools/methodology` and `tools/distribution`). The root package is named **`rdd-toolkit-repository`**, is private and has no `version` (so a stray root `npm pack` cannot produce a second `rdd-toolkit-<version>.tgz`; the distributed package `rdd-toolkit` is built by `tools/distribution`, see [distribution.md](distribution.md)). All workspace packages are private, versioned `0.0.0`, ESM (`"type": "module"`) and scoped `@rdd-toolkit/*`.
+The repository is an npm-workspaces monorepo (`apps/*`, `packages/*`, `tests/reporter`, `tools/methodology`, `tools/distribution`, `tools/presentation` and `public-documentation`). The root package is named **`rdd-toolkit-repository`**, is private and has no `version` (so a stray root `npm pack` cannot produce a second `rdd-toolkit-<version>.tgz`; the distributed package `rdd-toolkit` is built by `tools/distribution`, see [distribution.md](distribution.md)). All workspace packages are private, versioned `0.0.0`, ESM (`"type": "module"`) and scoped `@rdd-toolkit/*`.
 
 | Workspace | Package | Kind | Current content |
 |-----------|---------|------|-----------------|
@@ -16,6 +16,8 @@ The repository is an npm-workspaces monorepo (`apps/*`, `packages/*`, `tests/rep
 | `tests/reporter` | `@rdd-toolkit/test-reporter` | TypeScript build with a CLI (`dist/cli.js`) | Test execution reporter and its tests. Development infrastructure only; see [test-infrastructure.md](../testing/test-infrastructure.md). |
 | `tools/methodology` | `@rdd-toolkit/methodology-tools` | TypeScript build with a CLI (`dist/cli.js`) | Development commands for the distributed methodology (`regenerate`, `verify`, `locations`), the permanent gate and anchor tests on the distributed copy, (its former packaged-install test is replaced by the distribution tests). Development infrastructure only; no npm script or task invokes it. See [distributed-methodology.md](../methodology/distributed-methodology.md). |
 | `tools/distribution` | `@rdd-toolkit/distribution-tools` | TypeScript build with a CLI (`dist/cli.js`) and a separate acquisition entry (`dist/acquire.js`) | Builds, verifies and records the Toolkit's one distribution tarball: the packing command, the contract files, the content verification, the installed-package harness, the gates, the evidence and consistency tooling, the npm refusal probe, the multi-Node and Linux runs. Development infrastructure only (`files: []`); the package it builds contains no part of it. See [distribution.md](distribution.md). |
+| `tools/presentation` | `@rdd-toolkit/presentation-tools` | TypeScript build with a CLI (`dist/cli.js`) | Development tooling for the public Documentation and presentation releases (Story `v3/004`): import, impact detection and per-page verification, release production, checking and recovery. Reads Git, never writes it; never distributed. See [public-documentation.md](public-documentation.md) |
+| `public-documentation` | `@rdd-toolkit/public-documentation` | TypeScript library build with data | The public Documentation (Story `v3/004`): pages, navigation data, media, authoring guide, `FORMAT.md`, source declarations, and the pure validator and asset inventory. `private`, `files: []`; delivered only in presentation releases, never in the product package. See [public-documentation.md](public-documentation.md) |
 
 Every library workspace still exports `packageName`, a placeholder string constant used by smoke tests. Only `cli`, `core`, `methodology`, `schemas`, `agents` and `studio` implement product behavior (the CLI with project initialization and the agent commands, the distributed methodology, the project data contract and the agent integrations). `studio` holds the foundation, the observation of the project's `knowledge/` area (names, types and sizes, never content), the user's terminals (an ordinary shell), the dispatch of a methodology command the user sends to the project's recorded agent and the viewing of documents (Knowledge Markdown documents and files, and read-only linked project files) and the editing and saving of Knowledge Markdown documents, with the theme setting. `tests/reporter` and `tools/methodology` are development tooling, not product functionality.
 
@@ -33,6 +35,8 @@ Declared in each `package.json` (`"*"` workspace ranges):
 - `sandbox` → no declared dependency. It is independent and no other workspace depends on it (a guard in `apps/studio/test/boundary.test.ts` fails if any production source, manifest or configuration names it). Its **sources** import Studio's page code, never the reverse: the visual foundation `apps/studio/src/page/world/` through the one bridge `apps/sandbox/src/world.ts`, and the viewer and terminal adapter through two older ones. `AGENTS.md` designates `apps/sandbox/` as the project's isolated Sandbox root.
 - `test-reporter` → none, and no workspace depends on it.
 - `methodology-tools` → `methodology` (runtime) and `core` (development only, so its tests read the distributed copy through Core's public interface). No workspace depends on it.
+- `presentation-tools` → `public-documentation`, `core`, `methodology` and `typescript` (runtime of the development tool). No workspace depends on it.
+- `public-documentation` → no workspace; its runtime dependencies are `unified` 11.0.5, `remark-parse` 11.0.0 and `remark-gfm` 4.0.1, exact. Its tests import the reporter's selection functions by relative path (declared as an extra read). Only `presentation-tools` depends on it.
 - `distribution-tools` → `methodology` (runtime) and, for affected-scope selection and tests, `cli`, `core`, `agents`, `schemas`, `methodology-tools` and `typescript` (development only). No workspace depends on it.
 
 `methodology` has no workspace dependencies. The CLI does not depend on `methodology` or `schemas`.
@@ -62,6 +66,7 @@ Public interfaces:
 
 - `.claude/skills/`: twelve installed RDD Skills (see [installed-methodology.md](../methodology/installed-methodology.md)).
 - `knowledge/fundamental/`: this knowledge.
+- `presentation-releases/`: the committed presentation releases, their ledger and `MANIFEST.md` (Story `v3/004`; [public-documentation.md](public-documentation.md)); `.presentation-release-staging/` is the release tool's Git-ignored lock and work area.
 - `tests/`: `README.md` (testing entry point), `status/` (generated results in `TEST-STATUS.md` and recorded manual verification in `TEST-STATUS-by-hand.md`) and `reporter/` (the workspace above).
 - `.gitattributes`: marks the distributed methodology's resources, manifest and ledger `-text`.
-- Root documents: `AGENTS.md`, `DEVELOPMENT_METHODOLOGY.md`, `TEST_METHODOLOGY.md`, `PRODUCT_METHODOLOGY.md` (heading only), `README.md`, `LICENSE` (MIT), `RDD-TOOLKIT-ROADMAP.md` (planning input, not system state).
+- Root documents: `AGENTS.md`, `DEVELOPMENT_METHODOLOGY.md`, `TEST_METHODOLOGY.md`, `PRODUCT_METHODOLOGY.md` (PM-1 Public Documentation currency and PM-2 Presentation releases, since Story `v3/004`), `README.md`, `LICENSE` (MIT), `RDD-TOOLKIT-ROADMAP.md` (planning input, not system state).

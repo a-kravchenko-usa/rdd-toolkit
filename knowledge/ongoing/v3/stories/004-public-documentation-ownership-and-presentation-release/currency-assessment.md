@@ -214,3 +214,59 @@ The Product Owner: "Preserve the distinction between a verified development pack
 - **The one change**, in the Platforms introduction only: "…unless a statement says otherwise; these pages call it the verified package. It is a development package, not a released one. A capability that the Toolkit's development state already has, but that is not part of the verified package and has not yet been verified in a released package, is **In development**."
 - **Unchanged:** the approved W-1 definition in the terms table, word for word, and every "verified package" on the other pages, which now has its definition. No mechanical replacement was made.
 - **Verification:** `reference/platforms` re-checked against its declared sources (unchanged since §8.1) and re-recorded with `verify-page`, citing this section; the validator, the availability guard and GT-D7 run again on the changed page.
+
+## 9. Final assessment at Reconcile (FR-051, AC-046)
+
+Run on 2026-12-16, after the Reconcile's Fundamental edits. Those edits are uncommitted at this point.
+
+### 9.1 Impact result
+
+`node tools/presentation/dist/cli.js impact` exits 1 and reports **12 pages** whose declared sources changed. Only two changed files are declared sources:
+
+- `knowledge/fundamental/product/distribution.md`: one bullet added. It states that the presentation deliverables are never in the package, and that GT-X1 guards this, with the 209-file pack of 2026-12-16. Nothing in it was removed or reworded.
+- `knowledge/fundamental/methodology/distributed-methodology.md`: one sentence changed. The development-copy check reported one difference at the `2.2.0` freeze and now reports two: `AGENTS.md` §2, §3 and §6, and `PRODUCT_METHODOLOGY.md` with PM-1 and PM-2. The distributed `2.2.0` is unchanged. The sentence describes repository development tooling, not the product.
+
+The other five Fundamental files changed or created by this Reconcile are declared by no page.
+
+### 9.2 Changed facts against the pages
+
+The impact check sees only declared sources (§8.2), so every page was also searched for these facts and the statements they bear on.
+
+| Changed fact | Statements searched for | Result |
+|---|---|---|
+| Presentation deliverables never in the package | Package contents, exclusions, entry or file counts, `public-documentation`, presentation releases | Installation lists what the package contains (the `rdd` command, the methodology 2.2.0 resources and RDD Studio). It claims no exclusion and gives no count, so it stays accurate. No page names a presentation path. |
+| Development-copy check reports two differences | `verify --`, "development copy", the template's sections, "only its heading" | No page describes the repository's development-copy check. Governing documents and Project structure say a project's `PRODUCT_METHODOLOGY.md` "starts with only its heading". That is re-verified against the distributed resource `packages/methodology/resources/PRODUCT_METHODOLOGY.md.resource`: 21 bytes, `# Product Methodology`. It still holds. |
+
+### 9.3 Per-page verification
+
+All 12 pages were read for the facts above. The re-verification covers only the changed facts. The rest of each page carries forward its verification in §8.1.
+
+| Page | Changed sources | Statements bearing on them | Verdict |
+|---|---|---|---|
+| `introduction` | distributed-methodology | Methodology 2.2.0 resources as installed | Accurate, no change |
+| `getting-started` | both | Package and methodology overview | Accurate, no change |
+| `getting-started/installation` | distribution | Contents of the package, "not yet publicly available" | Accurate, no change |
+| `getting-started/new-project` | distribution | What `rdd init` installs from the package | Accurate, no change |
+| `getting-started/existing-project` | distributed-methodology | Adoption against the bundled methodology; `RB-005` restriction | Accurate, no change |
+| `concepts/governing-documents` | distributed-methodology | `PRODUCT_METHODOLOGY.md` starts with only its heading | Accurate (resource re-checked), no change |
+| `guides/updating` | distribution | Updating against the bundled methodology | Accurate, no change |
+| `studio` | distribution | Studio in the package, Available with limitations | Accurate, no change |
+| `studio/terminals` | distribution | Vendored terminal components | Accurate, no change |
+| `reference/skills` | distributed-methodology | The 13 Skills of 2.2.0 | Accurate, no change |
+| `reference/project-structure` | both | Templates; `PRODUCT_METHODOLOGY.md` heading only | Accurate (resource re-checked), no change |
+| `reference/platforms` | both | Availability terms, verified package, four states | Accurate, no change |
+
+No page needs a content change because of the Reconcile's Fundamental edits. The impact check's drift is cleared only by `verify-page` for each of the 12 pages, citing this section. That command refuses while a declared source has uncommitted changes, so the refresh is deferred until the first commit (`04-reconcile.md` §8). Until then the 12 pages are **assessed but not yet re-verified by record**.
+
+### 9.4 MV15-F1 correction (content change)
+
+`reference/troubleshooting.md`, the "What to do" paragraph under the agent-unavailable entry (line 654).
+
+- **Was:** "A project whose manifest does not record the Claude Code integration cannot gain it later; …"
+- **Now:** "With the verified package, a project whose manifest does not record the Claude Code integration cannot gain it later (adding an integration is **In development**); …"
+
+The wording matches the page's own existing section `#add-integration`: "not part of the verified package; it is **In development**". It adds no instruction, and no availability term or classification changes. A search of all 40 pages for "cannot gain", "gain it later" and "added later", and for similar phrasing about adding an integration later, found no other unqualified statement. This is a further case of the text-search limitation in §8.2: the original assessment missed this sentence.
+
+### 9.5 Validator and guards
+
+Run R-1 (`04-reconcile.md` §5) ran on the corrected content: GT-D1 (the content validates with no problem, the inventory equals the recorded 21 placeholders, and the availability guard passes) and every other Documentation and presentation suite. Everything passed.

@@ -212,3 +212,50 @@ The ledger's empty `drift` for `presentation-2` means only that every declared s
 ### 10.4 Status (CP-5, 2026-12-16)
 
 **H-3 delivered to and received by the Toolkit Product Owner; Landing adoption pending.** The Product Owner: "I acknowledge receipt of the H-3 release directory and its supporting evidence. Landing adoption is deliberately deferred. Landing will retain presentation-1 for its current integration and protected deployment preparation." Landing has **not** installed or independently verified `presentation-2`; the compatibility results in §10.2 are the Toolkit's read-only checks against Landing's committed consumer code.
+
+## 11. H-4 handover: `presentation-3`, the public-presentation release (prepared 2026-12-16; handed over by the Toolkit Product Owner at CP-5)
+
+### 11.1 What is handed over
+
+| Item | Value |
+|---|---|
+| Release directory (absolute path) | `/Users/you/Desktop/products/rdd_toolkit/presentation-releases/presentation-3/` |
+| How | Copied as files, exactly the two below, by the Toolkit Product Owner; the Toolkit writes nothing into Landing; the ledger is not handed over |
+| `manifest.json` | 1,132 bytes, SHA-256 `d506793f7569fa6d888c5f53cbb1dc8d52c9e41a96bbbb3c198fae29c1fdd515` |
+| `rdd-toolkit-public-documentation-1.1.0.tgz` | 158,888 bytes, SHA-256 `63af959aa7d60568ecf17bef47164f748ec64f816fc36776c9435f4baeca515e`, integrity `sha512-8oOHTKQ1rfvjMnyFqmh8ACQSKfGLJHXBSOKT9v3T4V7Ig8YNyzvzn6rRxD54Rvlxnrhh76TYNR23lPqsparCfQ==`; **byte-identical to `presentation-2`'s** |
+| Release | `presentation-3`, kind **`public-presentation`** |
+| Artifact | `@rdd-toolkit/public-documentation` `1.1.0`, carried forward, never rebuilt; `producedBy` `presentation-2` at `69ac0d9f302a6817a932e5f6ff05e653fbb7d69e` |
+| `productRelease` | `v3-development@f3c528108ecea15966b6583c8732834ee32e2548` (the Toolkit's local, committed development state) |
+| Source | commit `b714fd63d5a98f63dcf3ec8d6e22ec5d6ad966b2`, tag `presentation-3`, clean |
+| Committed in the Toolkit | `4677a96d4d6441e44e92297424a9576ff9d41049` (local; not pushed) |
+| `publicPresentationApproval` | `{ by: "Toolkit Product Owner", date: "2026-12-16", record: "…/03-implementation-log.md#approval-pa-003-public-presentation-of-presentation-3" }` |
+
+### 11.2 Approvals and what they authorize
+
+- **PA-003** (public-presentation): Documentation `1.1.0` of `presentation-2`, carried byte for byte into `presentation-3`; "eligibility for presentation on the public website" only. Not an actual public website launch, deployment, npm publication, public repository access or a Toolkit product release. Restated with the correct revision after discrepancy D-CP6 (audit record in the Toolkit's implementation log).
+- **PA-004** (internal-release): the required release-process approval for `presentation-3`; it changes neither the kind nor authorizes publication or deployment.
+- **Before an actual public launch**, the currency, editorial, availability-wording, accessibility and publication checks are to be assessed separately (the Product Owner at CP-6).
+
+### 11.3 Verification results
+
+| Evidence | Result |
+|---|---|
+| Release consistency | `check` consistent on the committed root (three releases); the ledger append-only |
+| Byte identity and provenance | `cmp` identical to `presentation-2`'s tarball; integrity, version and `producedBy` unchanged; three distinct revisions recorded (described `f3c5281`, produced `69ac0d9`, source `b714fd6`) |
+| Offline install and consumption | the tarball installed with `npm install --offline --ignore-scripts` in a temporary project; lockfile integrity equal; `validate` `[]`, `assetInventory` 21 rows, 44 URLs |
+| Permanence | identical to `presentation-2`: all 44 URLs and 357 section identifiers of `presentation-1` kept; `#in-development` added |
+| **Landing eligibility — gate functions only** | Landing's own `consumer.ts` at `e0f52e4` and at `e997d94`, called read-only in a scratch directory: gates 2, 5 (phase `documentation`), 6 and coherence rules 2, 4, 5 pass; `checkEligibility("deployable")` **accepts `presentation-3`** and **refuses `presentation-1` and `presentation-2`**. **No deployable build, promotion or deployment was run**; those are Landing's own operations and checkpoints |
+| Currency and pre-publication evidence | [currency-assessment.md](./currency-assessment.md) §8; [approval-request.md](./approval-request.md) §3.1 and §3.3 |
+
+### 11.4 Outstanding limitations (all preserved)
+
+- **PP-1:** the In-development statements (OpenAI Codex; adding an integration) rest on committed development-state evidence held only locally; the Toolkit's remote is at `b1ee83d`. The four states stay distinct: verified released functionality (none), verified development-package functionality, local committed development-state functionality, remotely available source.
+- **Editorial:** selective acceptance only (Landing Story v1/004); no comprehensive editorial review; VoiceOver not verified; the 10 changed pages carry the Product Owner's CP-W wording with no separate editorial review.
+- **Visuals:** the 21 placeholders VA-01 to VA-21 remain placeholders.
+- **Open:** Issues `Q-033`, `Q-034`; Release Blockers `RB-003`, `RB-004`, `RB-005`. Publication restrictions (Installation **Not available**; migration **Experimental**) enforced.
+- **Semantic accuracy:** an empty `drift` is not proof of complete semantic accuracy (currency assessment §8.2).
+- **Reconcile boundary:** if the Toolkit's final Reconcile currency assessment requires any Documentation content change, a new artifact and a new public-presentation approval are needed; `presentation-3` then covers only its own content.
+
+### 11.5 Status (CP-5, 2026-12-16)
+
+**H-4 delivered to and received by the Toolkit Product Owner; Landing adoption deferred.** The Product Owner accepted "the committed presentation-3 release at 4677a96d4d6441e44e92297424a9576ff9d41049, and the complete H-4 handover". Landing has **not** adopted `presentation-3`, completed a deployable build, promoted an artifact or performed a deployment; nothing here claims otherwise.

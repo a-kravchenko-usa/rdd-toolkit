@@ -651,7 +651,7 @@ Other reasons include that the project records no agent integration, that an age
 
 **Cause.** A command is sent only when terminals are available, the project records the Claude Code integration, the agent command's file is installed under `.claude/skills/`, and Claude Code is available on your search path.
 
-**What to do.** Resolve the reason given: see [Terminals are unavailable](#terminals-unavailable) and [Claude Code is not found](#claude-not-found). A project whose manifest does not record the Claude Code integration cannot gain it later; see [Adding an integration is refused](#add-integration). Sending commands is described in [Sending a command to the agent](/docs/studio/terminals/#commands).
+**What to do.** Resolve the reason given: see [Terminals are unavailable](#terminals-unavailable) and [Claude Code is not found](#claude-not-found). With the verified package, a project whose manifest does not record the Claude Code integration cannot gain it later (adding an integration is **In development**); see [Adding an integration is refused](#add-integration). Sending commands is described in [Sending a command to the agent](/docs/studio/terminals/#commands).
 
 ## Studio cannot be opened in another browser {#studio-browser}
 

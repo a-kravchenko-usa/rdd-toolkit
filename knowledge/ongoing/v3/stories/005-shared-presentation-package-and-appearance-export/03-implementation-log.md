@@ -27,7 +27,7 @@ Execution record of [03-tasks.md](./03-tasks.md). A fresh session reads this aft
 | 21. Sandbox consumer case and the consumer journeys | Complete at the adjusted scope, 2026-12-17 | None |
 | 22. Remaining browser scenarios | Complete at the adjusted scope, 2026-12-17 | None |
 | 23. Contracts document, size budgets and distribution integrity | Complete at the adjusted scope, 2026-12-17; `studio.js` tolerance exceeded and accepted by the Product Owner | None |
-| 24. Verified local presentation artifact and Studio comparison | **Open at the accepted scope:** 24.1 and 24.2 done; 24.3 not performed, the comparison and VoiceOver waived for this release by the Product Owner (2026-12-17) | Carried by the version transition with Slices 17 to 20 |
+| 24. Verified local presentation artifact and Studio comparison | Complete, 2026-12-17: 24.1 and 24.2 done; 24.3 done by the Product Owner's exploratory review of Studio (no scripted comparison; VoiceOver and a real device not performed) | None |
 
 ## Product Owner decision 2026-12-17: first-release priority
 
@@ -50,7 +50,7 @@ Open at the end of this Implement, by that decision. Every item is also unchecke
 | Slice 18: carousel option, the contained world's approved layout (`worldFit`, way-back offset) | FR-062 (container and carousel rows), FR-064, FR-066 (world part); AC-064; BC-03 |
 | Slice 19: ambient pause, suspension while hidden, touch | FR-021, FR-062 (touch, hidden and pause rows), FR-063, FR-065; AC-019, AC-063, AC-065; BC-04, BC-10, BC-11; the pause, hidden and 320 px / 200 % parts of SC-004 |
 | Slice 20: accessibility audit of the shared entries | FR-045, FR-046 (audit part), FR-061 (accessibility evidence), FR-062; AC-041, AC-042 (audit part), AC-061, AC-062; BC-06, BC-07; `verification/accessibility.md`; the dispositions of Studio's carousel SC 2.5.7 gap |
-| Slice 24, 24.3: the Product Owner's manual Studio comparison and VoiceOver | AC-003, AC-061 (assistive-technology part) |
+| Slice 24, 24.3: VoiceOver and a real touch device (the Product Owner's exploratory Studio review is done) | AC-061 (assistive-technology part) |
 | The Sandbox S1 candidates for the unfinished slices (`candidate/CarouselControls.tsx`, `carousel.css`, `region.tsx`) | Retained in the case folder as the package-ready source for Slices 18 and 19 |
 
 ## Per-slice evidence
@@ -1224,7 +1224,7 @@ The Documentation validator was last run at Slice 22 (116 of 116); this slice ch
 |---|---|---|
 | 24.1 Full recorded suite | `npm test`, the whole repository, authorized to 20 minutes: **6,610 executed, 6,603 passed, 7 failed** in 17 min 57 s (below). Recorded in `tests/status/TEST-STATUS.md` by the reporter | `tests/status/TEST-STATUS.md` (generated) |
 | 24.2 `produce-local`, provenance and final compatibility run; evidence pack | A local artifact from the working tree, provenance (i) and (ii) run by the same command, integrity checked independently, privacy scan clean; Landing's actual gates, installation and `prepare` run read-only over it, the committed releases and three fixture releases (compatible: see the record); the evidence pack, the by-hand record and the coordination handover written | `verification/{c1-evidence.md, landing-compat-c1-2026-12-17.md}`, `handover-landing-coordination.md`, `tests/status/TEST-STATUS-by-hand.md`, `tests/status/FLAKY.md` |
-| 24.3 The Product Owner compares Studio before and after; VoiceOver if wanted | **Not performed.** Steps in the evidence pack; the by-hand record holds three entries, each "not performed" | `tests/status/TEST-STATUS-by-hand.md` |
+| 24.3 The Product Owner compares Studio before and after; VoiceOver if wanted | **Done at the Product Owner's chosen scope (2026-12-17):** an exploratory review, not the scripted comparison; VoiceOver and a real device not performed | `tests/status/TEST-STATUS-by-hand.md` |
 
 #### Decisions, deviations and findings
 
@@ -1252,7 +1252,7 @@ The Documentation validator was last run at Slice 22 (116 of 116); this slice ch
 
 #### Completion
 
-The automated part of Slice 24 is done. 24.3 is not performed; the Product Owner waived it for this release and it stays recorded as not performed. Implement was closed at the accepted release scope on 2026-12-17 (hub: `Completed`).
+The automated part of Slice 24 is done. 24.3 was first waived, then performed by the Product Owner on 2026-12-17 as their own exploratory review of the running Studio, and closed as done on their word; a side-by-side comparison with the baseline, VoiceOver and a real touch device were not performed. Implement was closed at the accepted release scope on 2026-12-17 (hub: `Completed`).
 
 ## Implement closure and the internal release approval (2026-12-17)
 

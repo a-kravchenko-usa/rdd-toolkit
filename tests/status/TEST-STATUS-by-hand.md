@@ -538,13 +538,12 @@ No transcript exists or is committed. The statement of this candidate names **no
 |---|---|---|
 | SC-001 | Reading and navigating a real Tasks document in Preview, with the approved style | **Accepted** (stated by the Product Owner, 2026-12-16) |
 
-## Story v3/005, Slice 24.3: the Product Owner's manual checks of the presentation package and Studio
+## Story v3/005, Slice 24.3: the Product Owner's manual review of Studio
 
-Prepared 2026-12-17 at the end of Slice 24's automated part; **none of these has been performed (BH1 and BH2 are waived for the first release, by the Product Owner's decision of 2026-12-17)**, and nothing here is inferred from an automated result. The Product Owner records each outcome here as performed (with the outcome) or not performed. Steps and what to compare: [verification/c1-evidence.md](../../knowledge/ongoing/v3/stories/005-shared-presentation-package-and-appearance-export/verification/c1-evidence.md#for-the-product-owner-the-manual-checks-243).
+Recorded 2026-12-17 from the Product Owner's own statement. The Product Owner declined the scripted comparison and reviewed the running product instead: Studio of the final working tree (the source of `presentation-6`), launched on a synthetic project, explored by hand in a browser, with no checklist. The Product Owner reported that they liked it and approved task 24.3 as done. No finding was reported. What was looked at, and in which browser, was not recorded by the Product Owner and is not inferred here.
 
 | ID | Check | Outcome |
 |---|---|---|
-| S005-BH1 | Studio before and after on a synthetic project (AC-003): the baseline build of `5a4aeb0` against the working tree's, for no difference but the approved ones | **Not performed.** Waived by the Product Owner for this release, 2026-12-17 |
-| S005-BH2 | VoiceOver on the consumer case and Studio: entries list, frames' controls, board, letter, Preview (AC-061, assistive technology) | **Not performed.** The automated ARIA and contrast evidence is separate and is not this check; the accessibility audit (Slice 20) is not implemented in this release. Waived by the Product Owner for this release, 2026-12-17 |
+| S005-BH1 | Manual exploratory review of Studio on a synthetic project (AC-003's manual part, at the Product Owner's chosen scope) | **Performed**, by the Product Owner: satisfied, approved. **Not a side-by-side comparison with the baseline build** `5a4aeb0`: that was not made, and no layout equality is claimed from it (the automated BC-01 is separate) |
+| S005-BH2 | VoiceOver on the consumer case and Studio (AC-061, assistive technology) | **Not performed.** The accessibility audit (Slice 20) is not implemented in this release |
 | S005-BH3 | A real touch device (optional) | **Not performed** |
-

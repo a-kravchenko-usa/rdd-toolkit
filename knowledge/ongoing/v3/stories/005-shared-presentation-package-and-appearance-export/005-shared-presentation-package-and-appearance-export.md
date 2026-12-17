@@ -36,14 +36,14 @@ No explicit `+tag` was passed. All were discovered as affected:
 | 2. Plan | Completed (Revision 3: the targeted TD-1 refinement approved by the Product Owner on 2026-12-17) | [02-plan.md](./02-plan.md) |
 | 3. Sandbox | Completed (S1 approved by the Product Owner on 2026-12-17) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
 | 4. Tasks | Completed (24 parent slices, approved by the Product Owner on 2026-12-17) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | Completed (closed at the accepted release scope on 2026-12-17: 19 of 24 parent slices complete; Slices 17 to 20 and 24.3 are open and carried by the version transition, and the manual Studio comparison and VoiceOver are waived for this release and recorded as not performed; next action: `/rdd-reconcile`, not started) | [03-implementation-log.md](./03-implementation-log.md) |
+| 5. Implement | Completed (closed at the accepted release scope on 2026-12-17: 20 of 24 parent slices complete; Slices 17 to 20 are open and carried by the version transition; 24.3 done by the Product Owner's own exploratory review, VoiceOver and a real touch device not performed; next action: `/rdd-reconcile`, not started) | [03-implementation-log.md](./03-implementation-log.md) |
 | 6. Reconcile | Not Started | |
 
 ## Key Decisions / Open Questions
 
 ### 2026-12-17: Implement closed at the accepted release scope; internal release authorized
 
-- **Product Owner's decision.** Accepted the final Landing compatibility evidence and the adjusted-scope implementation; closed Implement at that scope; Slices 17 to 20 stay open for the version transition; the manual Studio comparison and VoiceOver are **waived for this release and remain recorded as not performed** (`tests/status/TEST-STATUS-by-hand.md`); approved the **internal** release only (**PA-008**, [log](./03-implementation-log.md#approval-pa-008-internal-release-of-presentation-6)); no public-presentation release, no push.
+- **Product Owner's decision.** Accepted the final Landing compatibility evidence and the adjusted-scope implementation; closed Implement at that scope; Slices 17 to 20 stay open for the version transition; the manual Studio review was first waived and then **performed by the Product Owner as an exploratory review of the running product** (24.3 done; VoiceOver and a real device not performed; `tests/status/TEST-STATUS-by-hand.md`); approved the **internal** release only (**PA-008**, [log](./03-implementation-log.md#approval-pa-008-internal-release-of-presentation-6)); no public-presentation release, no push.
 - **Next stage.** `/rdd-reconcile`, not started. Reconcile owns the Documentation currency work (six pages with drift), the Fundamental updates listed in the log, `Q-020`'s proposed resolution and the decisions on what Slices 17 to 20 leave open.
 
 ### 2026-12-17: first-release priority; Slices 21 to 24 at an adjusted scope, Implement Awaiting Approval

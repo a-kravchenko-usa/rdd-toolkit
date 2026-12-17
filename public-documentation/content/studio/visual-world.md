@@ -144,7 +144,7 @@ The drawing of the world is hidden from assistive technology. In its place, the 
 
 The breadcrumbs, the way back, the windows' controls and the button that opens a terminal are controls named in words, and the caption at the bottom of the page is read as text. Studio honors the reduced-motion setting: every movement then reaches its end in one step.
 
-What was checked: the keyboard behavior and the list were exercised by hand and through the page's logic and markup, not by an automated test in a browser. **No screen reader, such as VoiceOver, has been checked with Studio.** The lettering of the way back is drawn with a contrast of at least 4.5 to 1 against its sign, at every time of day and in every season.
+What was checked: the keyboard behavior and the list were exercised by hand, through the page's logic and markup, and, for the world's keys and focus, by automated tests in two browser engines (Chromium and WebKit). **No screen reader, such as VoiceOver, has been checked with Studio.** The lettering of the way back is drawn with a contrast of at least 4.5 to 1 against its sign, at every time of day and in every season.
 
 ## Time of day and seasons {#appearance}
 

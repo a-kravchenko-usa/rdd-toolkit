@@ -61,3 +61,7 @@ The distributable package `rdd-toolkit` is built by the packing command of `tool
 ## Not present
 
 No CI configuration, no pre-commit hooks, no formatter. No publication configuration: the package is `private` and nothing in the tooling publishes, logs in, creates an account or contacts a registry for writing. The per-workspace `files` allow-lists remain (`["dist"]`, plus `bin` for `apps/cli`, and `resources` and `manifest.json` for `packages/methodology`; `[]` for `tools/distribution`). The only `bin` mapping of a workspace is `rdd` in `apps/cli` (see workspace-architecture.md); the distributed package has its own single `rdd` mapping.
+
+## Story `v3/005`: the presentation package's build
+
+`packages/presentation` builds with its own `scripts/build.mjs` (TypeScript emit of the entries listed in `package.json` `exports`, a stylesheet copy, the compiled-in browser-safe modules under `dist/internal/`, and a generated reference-values file). Studio's page is built by the same Vite configuration as before and resolves the package through its `exports` conditions. Size evidence: per entry (a consumer's minified page: `./appearance` 34.5 KB, `./snapshot` 38 KB, `./world` 191 KB, `./windows` 77 KB, `./commands` 56 KB, `./preview` 544 KB, `./source` 535 KB, raw) in `tests/browser/baselines/sizes.json`, guarded at +10 %; `environmentAt.toString()` is 1,266 bytes against 2,048. The Sandbox's tsconfig is unchanged.

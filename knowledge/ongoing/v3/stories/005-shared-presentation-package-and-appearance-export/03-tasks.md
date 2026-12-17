@@ -538,7 +538,7 @@ Groups may be authorized singly or chained (G1–G2, G3–G4, G5–G6 are natura
   - **Done when:** every entry, export and rule in the contract document matches the build, sizes are inside tolerance, and the distribution differs from its starting state only as TD-1 permits, with nothing unexplained by the inventory delta. **Stop instead** if a tolerance is exceeded or a distribution change falls outside TD-1.
   - **Show-Runners (after tests pass):** None; no profile is configured.
 
-- [ ] **24. Verified local presentation artifact and Studio comparison** (M12, checkpoint C1)
+- [x] **24. Verified local presentation artifact and Studio comparison** (M12, checkpoint C1)
   - **Scope:** No new feature. Produce the complete artifact with `produce-local`, run provenance (i) and (ii) and the compatibility run on it, run the full suite, assemble the brief T-2 §7 evidence draft and the delivery-chain record for step 1, and prepare the Product Owner's before-and-after comparison of Studio on a synthetic project with exact steps.
   - **Inputs:** plan §6.2, §6.4, §6.5 C1, §8.5, §8.6; Slice 1's baseline; the whole implementation log.
   - **Dependencies:** 23
@@ -548,7 +548,7 @@ Groups may be authorized singly or chained (G1–G2, G3–G4, G5–G6 are natura
   - **Execution:** Sonnet, high effort, plus **manual Product Owner work** (24.3)
   - [x] **24.1 Full recorded suite**
   - [x] **24.2 `produce-local`, provenance and final compatibility run; evidence pack**
-  - [ ] **24.3 Product Owner: compare Studio before and after; VoiceOver if wanted. Outcomes recorded in `tests/status/TEST-STATUS-by-hand.md`, each as performed or not performed**
+  - [x] **24.3 Product Owner: compare Studio before and after; VoiceOver if wanted. Outcomes recorded in `tests/status/TEST-STATUS-by-hand.md`, each as performed or not performed**
   - **Verify (after full parent slice):**
     - Automated and regression: `npm test` (full, all workspaces including the browser suite).
     - New evidence: artifact identity and integrity, provenance result, compatibility record, evidence pack.

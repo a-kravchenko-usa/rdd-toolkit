@@ -56,3 +56,7 @@ All in `packages/core/test/`, against real temporary trees, a pausing port wrapp
 ## Not established
 
 Behavior on Linux, Windows, network, removable or virtual volumes, or under Node.js 20 and 22 (the macOS probes ran with Node.js 24.22.2 only); a path longer than the operating system's limit (1,024 bytes on macOS) makes that directory `unreadable`; containment for content access or writes, which the observation does not provide (none is claimed here; Core's document access establishes its own, verified on macOS with Node.js 24.22.2 only).
+
+## Story `v3/005`: derivation in a browser
+
+The record reader is split from its filesystem binding and runs over an in-memory read port; `deriveSnapshot(files, options)` (asynchronous) derives the same `Snapshot` as Studio's observation and records from path and byte pairs, and Core's records message and wire conversion are shared by Studio's server and the package (`@rdd-toolkit/core/browser`). Empty folders cannot be expressed in file pairs.

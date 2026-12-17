@@ -70,3 +70,7 @@ Contract: `presentation-releases/MANIFEST.md`, manifest version 1.
 - **Editorial:** the content was accepted on a selective review only; no comprehensive editorial review; screen-reader (VoiceOver) use not verified; Landing's 15 handed-off Toolkit inconsistencies (Issue `Q-033`) are open.
 - **PP-1:** the In-development statements rest on committed evidence held only locally while the remote lags.
 - `RB-003`, `RB-004` and `RB-005` stay open; the Documentation names `RB-004` and `RB-005` and does not name `RB-003`, as accepted by the Product Owner (MV15-F2).
+
+## Story `v3/005`
+
+Releases may now also carry the **presentation package** (`@rdd-toolkit/presentation`, appearance, snapshot and components for a website to draw RDD Toolkit's world). It is a Toolkit deliverable outside the product package and outside this Documentation. `presentation-6` (internal) is the first release that holds it; no public-presentation release holds it yet. The Documentation's own content is unchanged in kind; PM-1 currency applies as before.

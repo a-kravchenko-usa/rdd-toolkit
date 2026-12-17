@@ -70,3 +70,10 @@ Public interfaces:
 - `tests/`: `README.md` (testing entry point), `status/` (generated results in `TEST-STATUS.md` and recorded manual verification in `TEST-STATUS-by-hand.md`) and `reporter/` (the workspace above).
 - `.gitattributes`: marks the distributed methodology's resources, manifest and ledger `-text`.
 - Root documents: `AGENTS.md`, `DEVELOPMENT_METHODOLOGY.md`, `TEST_METHODOLOGY.md`, `PRODUCT_METHODOLOGY.md` (PM-1 Public Documentation currency and PM-2 Presentation releases, since Story `v3/004`), `README.md`, `LICENSE` (MIT), `RDD-TOOLKIT-ROADMAP.md` (planning input, not system state).
+
+## Story `v3/005`: the presentation workspaces
+
+- `presentation` (`packages/presentation`, `@rdd-toolkit/presentation`): private, never distributed in the product package; development dependency of `studio` (page) and `sandbox`; compiles the browser-safe subpaths of `core`, `methodology` and `agents` into itself. Studio's page may import no workspace but it.
+- `tests/browser` (`@rdd-toolkit/browser-tests`): private development workspace; Chromium and WebKit through `playwright-core` 1.63.0 (the cached engine builds; no download); builds consumer pages with Studio's bundler.
+- `tools/presentation` gained the provenance step, the `presentation` artifact kind, manifest fields (`studioBuiltFrom`) within manifest version 1, and the compatibility gate, as development tooling.
+- Browser-safe subpath entries: `@rdd-toolkit/core/browser`, `@rdd-toolkit/methodology/records`, `@rdd-toolkit/agents/invocation`. Shipped code still uses only the `"."` specifiers.

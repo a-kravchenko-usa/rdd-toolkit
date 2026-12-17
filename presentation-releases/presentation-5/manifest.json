@@ -1,0 +1,34 @@
+{
+  "manifestVersion": 1,
+  "release": "presentation-5",
+  "kind": "public-presentation",
+  "publicPresentationApproval": {
+    "by": "Toolkit Product Owner",
+    "date": "2026-12-17",
+    "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/03-implementation-log.md#approval-pa-006-public-presentation-of-presentation-5"
+  },
+  "productRelease": "v3-development@811650dcf3c1ac707fff4ee13e61640ef187f7c6",
+  "source": {
+    "commit": "362517cc48a573f2c60c067e593fde91c46130c3",
+    "tag": "presentation-5",
+    "clean": true
+  },
+  "methodologyVersion": "2.2.0",
+  "contracts": {
+    "manifest": 1,
+    "documentationFormat": 1
+  },
+  "artifacts": [
+    {
+      "kind": "documentation",
+      "package": "@rdd-toolkit/public-documentation",
+      "version": "1.2.0",
+      "file": "rdd-toolkit-public-documentation-1.2.0.tgz",
+      "integrity": "sha512-QRlhDXjZ7h5zKftZ6jZb7cBS7z+UiaqH5fTsD/wCWitH7u/UvvwVGE9Z/BNfbDFVeGerKpsfKex84tyzt/tzGw==",
+      "producedBy": {
+        "release": "presentation-4",
+        "commit": "f217cbd9a83b936e5724d2609e3228076393a1ad"
+      }
+    }
+  ]
+}

@@ -219,3 +219,49 @@ On 2026-12-17 the Product Owner:
 ### 13.1 CP-1: source commit
 
 Scope (exactly 5 paths): `03-implementation-log.md` (PA-006, PA-007, PD-002, H-5 acceptance), `approval-request-presentation-5.md` (new: the request, the §4.3 re-check and the outcome), `landing-handoff.md` (§12 and its status), this record, and the Story hub. The commit's hash is recorded after production, so that the tree stays clean.
+
+### 13.2 CP-1 and CP-2 results (recorded after production, so that the tree stayed clean)
+
+- **CP-1:** commit **`362517cc48a573f2c60c067e593fde91c46130c3`**, "docs: record CP-6 approvals PA-006 and PA-007 for presentation-5", parent `01b149f`.
+  - It holds exactly 5 paths (4 modified, 1 added), staged by name, and `--check` was clean.
+  - After it the tree was clean, and the tool's `checkApproval` accepted PA-006 (public-presentation) and PA-007 (internal-release) at `362517c`.
+- **CP-2:** the local lightweight tag `presentation-5` resolves to `362517cc48a573f2c60c067e593fde91c46130c3`. The tags `presentation-1` to `presentation-4` are unchanged.
+
+### 13.3 CP-3: production
+
+- **Pre-publication re-check immediately before production** (07:46 CST, read-only):
+  - The remote's `main` is `b1ee83d`, with no tags.
+  - Local `HEAD` is 15 commits ahead, none pushed.
+  - No declared source differs between `811650d` and `HEAD`, `impact` reports no drift, and the tree is clean.
+  - PP-1 stands.
+- **Command:**
+
+  `node tools/presentation/dist/cli.js produce --release presentation-5 --kind public-presentation --describes 811650dcf3c1ac707fff4ee13e61640ef187f7c6 --label v3-development --approval …/03-implementation-log.md#approval-pa-007-internal-release-of-presentation-5 --public-decision …/03-implementation-log.md#approval-pa-006-public-presentation-of-presentation-5 --documentation carry:presentation-4 --currency …/currency-assessment.md#9-final-assessment-at-reconcile-fr-051-ac-046 --pre-publication …/approval-request-presentation-5.md#43-re-check-before-presentation-5-2026-12-17-0745-cst`
+
+  (`…` stands for this Story's folder.)
+- **Result:** exit 0. Carried forward, never rebuilt. No interruption, and `recover` was not needed.
+
+### 13.4 Release verification
+
+| Check | Result |
+|---|---|
+| `check` | consistent |
+| `list` | Five releases; `presentation-5` is `public-presentation`, `v3-development@811650d…`, source `362517c…`, 1.2.0 |
+| Exact artifact identity | `cmp` shows the tarball byte-identical to `presentation-4`'s. The manifest's artifact entry equals `presentation-4`'s: version `1.2.0`, integrity `sha512-QRlh…tzGw==`, `producedBy` `presentation-4`@`f217cbd…`. This matches PA-006 character for character |
+| Manifest | `publicPresentationApproval` `{ by: Toolkit Product Owner, date: 2026-12-17, record: …#approval-pa-006-… }`; source `362517c…`, tag `presentation-5`, `clean: true` |
+| Ledger | Append-only: the 4 previous lines are byte-identical, and 1 line is added. Internal approval PA-007, public PA-006; `currencyAssessment` §9; `prePublicationVerification` §4.3; `drift: []` (necessary, not sufficient) |
+| Three revisions | Described `811650d…`, produced by `f217cbd…` (`presentation-4`), source `362517c…` |
+| Earlier releases | `git diff HEAD -- presentation-releases/presentation-1 … presentation-4` is empty; the tags are unchanged |
+| Landing's consumer gates (read-only, scratch, Landing HEAD `6bab007`) | Gates 5 and 6, gate 7 for `verification`, `local` and **`deployable`**, and coherence rules 1 to 5 all pass. Rule 3 passes against Landing's current pin `presentation-1`. That is eligibility only: Landing's tree is unchanged, and nothing was built, promoted or deployed |
+| Offline installation and consumption | Inherited from `presentation-4` (§10.7): the tarball is byte-identical, so the same bytes were installed and consumed |
+
+### 13.5 Run R-4: estimate (PL-7, recorded before the run)
+
+- Command: `npm run test -- --workspace public-documentation --workspace tools/presentation`.
+- Reason: `presentation-releases/` changed.
+- Estimate: under 2 minutes.
+- **Result:** exit 0. "Recorded 264 executed tests (264 passed, 0 failed) at 362517cc48a5 / dirty:00a547c27bd1".
+
+### 13.6 CP-4: the release commit
+
+Scope: `presentation-releases/presentation-5/manifest.json`, `presentation-releases/presentation-5/rdd-toolkit-public-documentation-1.2.0.tgz`, `presentation-releases/ledger.jsonl` (one appended line), this record, and `tests/status/TEST-STATUS.md` (R-4). The commit's hash is recorded in §14.

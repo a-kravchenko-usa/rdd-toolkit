@@ -18,11 +18,12 @@
 | 2. Plan | Completed (Revision 1 approved by the Product Owner 2026-12-16; Revision 2 is the post-Sandbox update directed with the Sandbox approval) | [02-plan.md](./02-plan.md) |
 | 3. Sandbox | Completed (approved by the Product Owner 2026-12-16: Notion preset with the Hairline nesting guide) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
 | 4. Tasks | Completed (approved without changes by the Product Owner 2026-12-16) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | Not Started | |
-| 6. Reconcile | Not Started | |
+| 5. Implement | Completed (7 of 7 parent slices complete; accepted by the Product Owner 2026-12-16; ready for Reconcile) | [03-implementation-log.md](./03-implementation-log.md) |
+| 6. Reconcile | Completed (authorized by the Product Owner 2026-12-16; all requirements implemented, one new non-blocking Issue Q-032) | [04-reconcile.md](./04-reconcile.md) |
 
 ## Key Decisions / Open Questions
 
+- **2026-12-16: implementation authorized by the Product Owner** for all slices, continuing without pause unless a Product Owner decision is needed. All 7 slices are complete and the Product Owner accepted the new Preview on 2026-12-16. One deviation from the Plan's wording, with no effect on appearance: the approved stylesheet ships in a file of its own ([D-1](./03-implementation-log.md#16-decisions-taken)). Evidence: [03-implementation-log.md](./03-implementation-log.md).
 - **2026-12-16: Tasks approved without changes by the Product Owner** ([03-tasks.md](./03-tasks.md)). The Story is awaiting implementation authorization. Implementation, including Slice 1, is not authorized: [v3/002](../002-openai-codex-integration/002-openai-codex-integration.md) must first be completed and reconciled, and even then implementation waits for the Product Owner's explicit authorization.
 - **2026-12-16: task breakdown written, awaiting the Product Owner's approval** ([03-tasks.md](./03-tasks.md)). Seven parent slices. Slice 1 is a readiness gate that blocks all implementation until v3/002 is completed and reconciled and this Story has been reviewed against the result. No open decision. Implement is not started.
 - **2026-12-16: visual direction approved by the Product Owner and Sandbox completed.** Notion preset with the Hairline nesting guide, all other settings unchanged ([configuration and frozen artifacts](./02b-sandbox-notes.md#approved-configuration)). On the Product Owner's instruction, Plan Revision 2 adds the production visual requirements ([section 4.6](./02-plan.md#46-approved-visual-requirements)) and Specification Revision 3 adds BR-007 and AC-023. Next stage: Tasks, not started, waiting for the Product Owner's instruction.

@@ -529,3 +529,11 @@ Executed by the Product Owner on 2026-12-15 on macOS 27.2.1 (Build 26B131), arm6
 
 No transcript exists or is committed. The statement of this candidate names **no browser** and makes no claim about a real agent, so no shipped claim depends on the items above.
 
+
+## Story v3/003, Markdown Rendering & Visual Experience: SC-001 and visual acceptance
+
+2026-12-16. Synthetic project outside the repository, Studio run from this checkout's build (base commit `9b495ade7fa9` with this Story's uncommitted changes), macOS. The Product Owner was given the steps of SC-001 for Safari and answered **"Accepted"** to "After you try it in Safari, do you accept the new Preview?". **The browser was not restated and no per-step detail was given.** The steps were given in the evening, when Studio is dark; the Product Owner then stated separately, the same day, **"the light look is checked"**. The browser was not driven by the agent. The agent checked afterwards that the previewed document still had its original SHA-256 (`89355847…094d`). VoiceOver was not part of the check.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-001 | Reading and navigating a real Tasks document in Preview, with the approved style | **Accepted** (stated by the Product Owner, 2026-12-16) |

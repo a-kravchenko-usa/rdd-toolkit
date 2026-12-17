@@ -26,6 +26,25 @@ export interface PreviewProps {
 const ICONS: Record<string, string> = { opens: "→", broken: "✕", blocked: "⊘", "not-checked": "?", unsupported: "∅", inert: "∅" };
 const WORDS: Record<string, string> = { opens: "Opens in Studio", broken: "Broken", blocked: "Blocked", "not-checked": "Not checked", unsupported: "Unsupported", inert: "Not followed" };
 
+/**
+ * What makes an internal link operable (Story v3/003, FR-012). It is an inline element and not a `<button>`, which a browser always lays out as a box, so that it
+ * wraps with its sentence. It has no `href`: activation is the page's own callback, by click or by Enter as for any link, and by nothing else.
+ */
+export function internalLinkProps(activate: () => void) {
+  return {
+    role: "link",
+    tabIndex: 0,
+    onClick: () => {
+      activate();
+    },
+    onKeyDown: (event: { readonly key: string; preventDefault: () => void }) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      activate();
+    },
+  };
+}
+
 function Inlines(props: { items: readonly Inline[]; linkView: PreviewProps["linkView"] }): ReactNode {
   return props.items.map((item, index): ReactNode => {
     switch (item.t) {
@@ -71,10 +90,23 @@ function Inlines(props: { items: readonly Inline[]; linkView: PreviewProps["link
         return view.activate === undefined ? (
           <span key={index} className={`link ${view.state}`}>{content}</span>
         ) : (
-          <button key={index} type="button" className={`link ${view.state}`} onClick={view.activate}>{content}</button>
+          <span key={index} {...internalLinkProps(view.activate)} className={`link ${view.state}`}>{content}</span>
         );
       }
     }
+  });
+}
+
+/**
+ * The blocks of one list item (Story v3/003, FR-002, FR-003). A tight list's paragraphs are drawn without `<p>`, so they carry no paragraph spacing. The item's
+ * first paragraph is marked `item-text`: the stylesheet styles an item's own line (a parent's weight, a completed task) by it, without touching its children.
+ */
+function ItemBlocks(props: { items: readonly Block[]; tight: boolean; linkView: PreviewProps["linkView"] }): ReactNode {
+  return props.items.map((block, index): ReactNode => {
+    if (block.t !== "p") return <Blocks key={index} items={[block]} linkView={props.linkView} />;
+    const text = <Inlines items={block.c} linkView={props.linkView} />;
+    if (!props.tight) return <p key={index} className={index === 0 ? "item-text" : undefined}>{text}</p>;
+    return index === 0 ? <span key={index} className="item-text">{text}</span> : <div key={index}>{text}</div>;
   });
 }
 
@@ -91,14 +123,33 @@ function Blocks(props: { items: readonly Block[]; linkView: PreviewProps["linkVi
         return <blockquote key={index}><Blocks items={item.c} linkView={props.linkView} /></blockquote>;
       case "list": {
         const Tag = item.ordered ? "ol" : "ul";
+        // The gutter of an ordered list is sized from the digits of its largest number (FR-006).
+        const digits = String((item.start ?? 1) + item.items.length - 1).length;
+        // A list whose markers the stylesheet removes states its role: Safari drops list semantics with the markers (NFR-003).
+        const tasks = item.items.some((entry) => entry.checked !== undefined);
         return (
-          <Tag key={index} {...(item.ordered && item.start !== undefined ? { start: item.start } : {})}>
-            {item.items.map((entry, position) => (
-              <li key={position}>
-                {entry.checked === undefined ? null : <input type="checkbox" checked={entry.checked} disabled readOnly aria-label={entry.checked ? "done" : "not done"} />}
-                <Blocks items={entry.c} linkView={props.linkView} />
-              </li>
-            ))}
+          <Tag
+            key={index}
+            {...(item.ordered && item.start !== undefined ? { start: item.start } : {})}
+            {...(item.ordered ? { "data-digits": Math.min(4, digits) } : {})}
+            {...(tasks ? { role: "list", "data-tasks": "" } : {})}
+            {...(item.tight ? {} : { "data-loose": "" })}
+          >
+            {item.items.map((entry, position) => {
+              const content = <ItemBlocks items={entry.c} tight={item.tight} linkView={props.linkView} />;
+              if (entry.checked === undefined) return <li key={position}>{content}</li>;
+              // A task item is its checkbox beside its content (FR-001, FR-002). The checkbox stays a disabled native input; the stylesheet draws over it (BR-005).
+              return (
+                <li key={position} className="task" data-checked={String(entry.checked)}>
+                  <div className="task-row">
+                    <span className="task-mark">
+                      <input type="checkbox" checked={entry.checked} disabled readOnly aria-label={entry.checked ? "done" : "not done"} />
+                    </span>
+                    <div className="task-body">{content}</div>
+                  </div>
+                </li>
+              );
+            })}
           </Tag>
         );
       }
@@ -120,8 +171,10 @@ function Blocks(props: { items: readonly Block[]; linkView: PreviewProps["linkVi
       case "hr":
         return <hr key={index} />;
       case "table":
+        // A wide table scrolls in its own area, which the keyboard can reach (Story v3/003, FR-010).
         return (
-          <table key={index}>
+          <div key={index} className="table-scroll" role="region" aria-label="Table" tabIndex={0}>
+          <table>
             <thead>
               <tr>{item.head.map((cell, c) => <th key={c} data-align={item.align[c] ?? undefined}><Inlines items={cell} linkView={props.linkView} /></th>)}</tr>
             </thead>
@@ -131,6 +184,7 @@ function Blocks(props: { items: readonly Block[]; linkView: PreviewProps["linkVi
               ))}
             </tbody>
           </table>
+          </div>
         );
       case "literal":
         return <pre key={index} className="literal">{item.v}</pre>;

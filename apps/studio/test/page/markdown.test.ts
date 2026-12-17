@@ -136,3 +136,48 @@ describe("anchors (FR-011, AC-012)", () => {
     expect(Object.keys(heading ?? {})).not.toContain("id");
   });
 });
+
+describe("tight and loose lists, as CommonMark decides them (Story v3/003, FR-003; AC-003)", () => {
+  type List = Extract<Block, { t: "list" }>;
+  const listOf = (block: Block | undefined): List => {
+    if (block?.t !== "list") throw new Error(`expected a list, got ${String(block?.t)}`);
+    return block;
+  };
+  const tight = (source: string): boolean => listOf(blocks(source)[0]).tight;
+  const nested = (source: string): List => {
+    const found = listOf(blocks(source)[0]).items.flatMap((item) => item.c).find((block) => block.t === "list");
+    return listOf(found);
+  };
+
+  it.each([
+    ["no blank lines", "- a\n- b\n- c", true],
+    ["one item", "- a", true],
+    ["blank lines between items", "- a\n\n- b\n\n- c", false],
+    ["one blank line between two of three items", "- a\n- b\n\n- c", false],
+    ["a blank line inside one item", "- a\n\n  more\n- b", false],
+    ["a blank line after the list", "- a\n- b\n\nafter", true],
+    ["a blank line inside a code block of an item", "- a\n  ```\n  x\n\n  y\n  ```\n- b", true],
+    ["an ordered list without blank lines", "1. a\n2. b", true],
+    ["an ordered list with blank lines", "1. a\n\n2. b", false],
+    ["a task list without blank lines", "- [ ] a\n- [x] b", true],
+    ["a task list with blank lines", "- [ ] a\n\n- [x] b", false],
+  ])("%s: tight is %s", (_name, source, expected) => {
+    expect(tight(source)).toBe(expected);
+  });
+
+  it("decides a loose list nested in a tight one independently", () => {
+    const source = "- parent\n  - child one\n\n  - child two\n- sibling";
+    expect(nested(source).tight).toBe(false);
+  });
+
+  it("decides a tight list nested in a loose one independently", () => {
+    const source = "- parent\n\n  - child one\n  - child two\n\n- sibling";
+    expect(tight(source)).toBe(false);
+    expect(nested(source).tight).toBe(true);
+  });
+
+  it("decides a list inside a blockquote", () => {
+    const quote = blocks("> - a\n> - b")[0];
+    expect(quote?.t === "quote" && listOf(quote.c[0]).tight).toBe(true);
+  });
+});

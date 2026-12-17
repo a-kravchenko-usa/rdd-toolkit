@@ -1,6 +1,6 @@
 # 003-markdown-rendering-and-visual-experience — Tasks (Vertical Slices)
 
-Breakdown of [02-plan.md](./02-plan.md) Revision 2 against [01-spec.md](./01-spec.md) Revision 3 and the completed Sandbox ([02b-sandbox-notes.md](./02b-sandbox-notes.md)). Approved without changes by the Product Owner on 2026-12-16. Implementation has not started and is not authorized: it requires v3/002 to be completed and reconciled and, after that, the Product Owner's explicit authorization, including for Slice 1.
+Breakdown of [02-plan.md](./02-plan.md) Revision 2 against [01-spec.md](./01-spec.md) Revision 3 and the completed Sandbox ([02b-sandbox-notes.md](./02b-sandbox-notes.md)). Approved without changes by the Product Owner on 2026-12-16. Implementation was authorized by the Product Owner on 2026-12-16, after v3/002 was reconciled; evidence is in [03-implementation-log.md](./03-implementation-log.md).
 
 ## What can run when
 
@@ -47,99 +47,99 @@ Slices 2, 4 and 5 have no logical dependency on each other. All three edit `Prev
 
 ## Slice List
 
-- [ ] **1. Readiness gate and baselines**
+- [x] **1. Readiness gate and baselines**
   - **Scope:** Establish that this Story can be implemented as approved on the codebase that exists after Codex Integration, and record what "before" looks like. No production source, stylesheet, dependency or configuration change. Spec [section 11](./01-spec.md#11-dependencies), plan [section 7](./02-plan.md#7-delivery-boundaries-and-dependencies).
   - **Dependencies:** None. External: Story [v3/002](../002-openai-codex-integration/002-openai-codex-integration.md) is completed and reconciled.
   - **Requirements:** BR-001, BR-007; AC-017 (confirmation), AC-018 (baseline)
   - **Data & Classifications:** None.
   - **Cross-Cutting:** Readiness gate. Product obligations: none defined. Fundamental is read, not changed.
-  - [ ] **1.1 Confirm the preconditions.** v3/002's `6. Reconcile` reads `Completed`; this Story's Specify, Plan, Sandbox and Tasks read `Completed`; the three files in `sandbox/approved/` match the SHA-256 values recorded in the [Sandbox notes](./02b-sandbox-notes.md#frozen-artifacts).
-  - [ ] **1.2 Review the Plan and these Tasks** against the updated Fundamental (`+product/studio.md`, `+product/visual-world.md`, `+technical/studio.md`, `+technical/visual-world.md`) and the updated production code. Record every assumption that no longer holds.
-  - [ ] **1.3 Review the renderer assumptions.** Compare production `markdown.ts` and `Preview.tsx` with the versions the candidate was copied from ([origin.json](./sandbox/src/candidate/origin.json)); confirm the CSP, the Preview guards, the existing `.preview` rules, the document tokens and the world's key handling inside document windows.
-  - [ ] **1.4 Review stylesheet compatibility.** Render the nine reference documents with the then-current built stylesheet bundle plus `preview.css` and the candidate markup, and compare with the approved rendering using the method of [plan section 6.3](./02-plan.md#63-comparison-with-the-approved-rendering).
-  - [ ] **1.5 Record baselines before any change.** The Preview text of a fixture covering all constructs (the reference for T-6), and a recorded run of the Studio workspace's tests.
-  - [ ] **1.6 Report.** Record the findings in `03-implementation-log.md`. If there is any incompatibility, **stop and report it to the Product Owner before Slice 2**, routing Plan or Tasks changes through their gates. Check this slice only when the result is "compatible" or the Product Owner has decided each finding.
+  - [x] **1.1 Confirm the preconditions.** v3/002's `6. Reconcile` reads `Completed`; this Story's Specify, Plan, Sandbox and Tasks read `Completed`; the three files in `sandbox/approved/` match the SHA-256 values recorded in the [Sandbox notes](./02b-sandbox-notes.md#frozen-artifacts).
+  - [x] **1.2 Review the Plan and these Tasks** against the updated Fundamental (`+product/studio.md`, `+product/visual-world.md`, `+technical/studio.md`, `+technical/visual-world.md`) and the updated production code. Record every assumption that no longer holds.
+  - [x] **1.3 Review the renderer assumptions.** Compare production `markdown.ts` and `Preview.tsx` with the versions the candidate was copied from ([origin.json](./sandbox/src/candidate/origin.json)); confirm the CSP, the Preview guards, the existing `.preview` rules, the document tokens and the world's key handling inside document windows.
+  - [x] **1.4 Review stylesheet compatibility.** Render the nine reference documents with the then-current built stylesheet bundle plus `preview.css` and the candidate markup, and compare with the approved rendering using the method of [plan section 6.3](./02-plan.md#63-comparison-with-the-approved-rendering).
+  - [x] **1.5 Record baselines before any change.** The Preview text of a fixture covering all constructs (the reference for T-6), and a recorded run of the Studio workspace's tests.
+  - [x] **1.6 Report.** Record the findings in `03-implementation-log.md`. If there is any incompatibility, **stop and report it to the Product Owner before Slice 2**, routing Plan or Tasks changes through their gates. Check this slice only when the result is "compatible" or the Product Owner has decided each finding.
   - **Verify (after full parent slice):** `npm run typecheck`, `npm run lint`, `npm test -- --workspace apps/studio` on the unmodified code; the 1.4 comparison result recorded. `SC-*`: none, because no behavior changes.
   - **Show-Runners (after tests pass):** None. No profiles are configured in this project.
 
-- [ ] **2. Tight and loose lists**
+- [x] **2. Tight and loose lists**
   - **Scope:** `tight` on the list block in `markdown.ts`, and list-item rendering in `Preview.tsx`: no `<p>` in tight items, `<p>` in loose ones, `item-text`, `data-loose`, and `data-digits` on ordered lists ([plan section 4.1, 4.2](./02-plan.md#41-render-model-tight-lists)). Task items keep their current markup until Slice 3.
   - **Dependencies:** 1
   - **Requirements:** FR-003, FR-006, FR-007, BR-002, BR-006; AC-003, AC-006, AC-007, AC-018
   - **Data & Classifications:** None. Rendering only; no file is written.
   - **Cross-Cutting:** Markdown semantics unchanged; no new parser extension. Document security guards unchanged. Product obligations: none defined.
-  - [ ] **2.1 Render model: tight and loose.** CommonMark's rule, each nested list decided independently. Unit tests for no blank lines, blank lines between items, a blank line inside one item, loose in tight, tight in loose, ordered and task lists (T-1).
-  - [ ] **2.2 Tight and loose item markup.** First-line `item-text`, later paragraphs of a tight item, `data-loose` on loose lists. Accepting and refusing assertions for each (T-2).
-  - [ ] **2.3 Ordered numbering.** Source start number preserved; `data-digits` from the largest number, capped at 4; cases starting at 0, 8 and 120 (T-2).
-  - [ ] **2.4 Nested and block content in items.** Code blocks, blockquotes, headings, tables and nested lists stay inside their item, in tight and loose lists, including mixed ordered and unordered nesting (T-2).
+  - [x] **2.1 Render model: tight and loose.** CommonMark's rule, each nested list decided independently. Unit tests for no blank lines, blank lines between items, a blank line inside one item, loose in tight, tight in loose, ordered and task lists (T-1).
+  - [x] **2.2 Tight and loose item markup.** First-line `item-text`, later paragraphs of a tight item, `data-loose` on loose lists. Accepting and refusing assertions for each (T-2).
+  - [x] **2.3 Ordered numbering.** Source start number preserved; `data-digits` from the largest number, capped at 4; cases starting at 0, 8 and 120 (T-2).
+  - [x] **2.4 Nested and block content in items.** Code blocks, blockquotes, headings, tables and nested lists stay inside their item, in tight and loose lists, including mixed ordered and unordered nesting (T-2).
   - **Verify (after full parent slice):** `npm run typecheck`, `npm run lint`, `npm test -- --workspace apps/studio --workspace apps/cli` (the CLI's document scenarios import the page's `markdown.ts`), covering T-1, the list part of T-2, T-5 and T-6 against the Slice 1 baseline. `SC-*`: none unlocked; SC-001 needs the styles and runs in Slice 7.
   - **Show-Runners (after tests pass):** None. No profiles are configured in this project.
 
-- [ ] **3. Task items**
+- [x] **3. Task items**
   - **Scope:** Task-item markup in `Preview.tsx`: `li.task` with `data-checked`, `.task-row` holding `.task-mark` and `.task-body`, and `data-tasks` with `role="list"` on any list that contains a task item ([plan section 4.3, markup contract](./02-plan.md#markup-contract)).
   - **Dependencies:** 2
   - **Requirements:** FR-001, FR-002, FR-004, FR-005, FR-007, BR-004, BR-005, NFR-003; AC-001, AC-002, AC-004, AC-005, AC-019, AC-020
   - **Data & Classifications:** None.
   - **Cross-Cutting:** Accessibility: list semantics kept in Safari, state kept in words for assistive technology. Methodology authority: nothing keys on words or file names. Product obligations: none defined.
-  - [ ] **3.1 Unordered and ordered task items.** Checked and unchecked. An unordered task item carries what the stylesheet needs to drop its bullet; an ordered task item stays in its `<ol>` with its number. A task with no text, and one whose first content is a code block or a nested list.
-  - [ ] **3.2 Nested and mixed task lists.** Parent tasks with sub-tasks and ordinary bullets as children, tasks under numbered items, numbered items under tasks, tasks and ordinary bullets in one list, task items in a loose list and inside a blockquote.
-  - [ ] **3.3 Structure for alignment and completed state.** The wrapper the checkbox is drawn and aligned in, and the `item-text` boundary that lets a completed task's own line be styled without its children.
-  - [ ] **3.4 Checkbox semantics.** The native `<input>` stays, disabled, with `aria-label` `done` or `not done`; `role="list"` on affected lists. Refusal assertions: no enabled checkbox, no handler.
-  - [ ] **3.5 Structure decides.** The same fixture with its `Scope:` and `Verify:` labels replaced and under another file name yields identical markup apart from the text (T-7).
+  - [x] **3.1 Unordered and ordered task items.** Checked and unchecked. An unordered task item carries what the stylesheet needs to drop its bullet; an ordered task item stays in its `<ol>` with its number. A task with no text, and one whose first content is a code block or a nested list.
+  - [x] **3.2 Nested and mixed task lists.** Parent tasks with sub-tasks and ordinary bullets as children, tasks under numbered items, numbered items under tasks, tasks and ordinary bullets in one list, task items in a loose list and inside a blockquote.
+  - [x] **3.3 Structure for alignment and completed state.** The wrapper the checkbox is drawn and aligned in, and the `item-text` boundary that lets a completed task's own line be styled without its children.
+  - [x] **3.4 Checkbox semantics.** The native `<input>` stays, disabled, with `aria-label` `done` or `not done`; `role="list"` on affected lists. Refusal assertions: no enabled checkbox, no handler.
+  - [x] **3.5 Structure decides.** The same fixture with its `Scope:` and `Verify:` labels replaced and under another file name yields identical markup apart from the text (T-7).
   - **Verify (after full parent slice):** `npm run typecheck`, `npm run lint`, `npm test -- --workspace apps/studio`, covering the task part of T-2, T-5, T-6 and T-7. `SC-*`: none unlocked.
   - **Show-Runners (after tests pass):** None. No profiles are configured in this project.
 
-- [ ] **4. Scrollable tables**
+- [x] **4. Scrollable tables**
   - **Scope:** Every rendered table wrapped in `.table-scroll` with `role="region"`, `aria-label="Table"` and `tabindex="0"`. Code blocks are already focusable `<pre>` elements and get no markup change.
   - **Dependencies:** 1
   - **Requirements:** FR-009, FR-010, NFR-003; AC-009, AC-010
   - **Data & Classifications:** None.
   - **Cross-Cutting:** Keyboard operability; hostile-document guards unchanged. Product obligations: none defined.
-  - [ ] **4.1 Table region.** Wrapper on every table, including tables inside list items; header cells, rows and source column alignment unchanged (T-3).
-  - [ ] **4.2 Code block contract.** Assert that a code block stays one focusable `<pre class="code-block">` with its highlighting classes, at top level and inside a list item, since the approved horizontal scrolling depends on it.
+  - [x] **4.1 Table region.** Wrapper on every table, including tables inside list items; header cells, rows and source column alignment unchanged (T-3).
+  - [x] **4.2 Code block contract.** Assert that a code block stays one focusable `<pre class="code-block">` with its highlighting classes, at top level and inside a list item, since the approved horizontal scrolling depends on it.
   - **Verify (after full parent slice):** `npm run typecheck`, `npm run lint`, `npm test -- --workspace apps/studio`, covering T-3, T-5 and T-6. `SC-*`: none unlocked.
   - **Show-Runners (after tests pass):** None. No profiles are configured in this project.
 
-- [ ] **5. Inline internal links**
+- [x] **5. Inline internal links**
   - **Scope:** An operable internal link changes from `<button>` to `<span class="link …" role="link" tabindex="0">`, with click and Enter activation through the existing `activate` callback. Outcome words and icons unchanged. External links unchanged.
   - **Dependencies:** 1
   - **Requirements:** FR-012, BR-003, NFR-001, NFR-003, NFR-004; AC-012, AC-018, AC-020, AC-021
   - **Data & Classifications:** None. Link classification, addresses and history are untouched.
   - **Cross-Cutting:** Security: no `href` is introduced for internal links, and non-`http(s)` schemes stay inert. Product obligations: none defined.
-  - [ ] **5.1 The inline element.** Role, tab stop, class and unchanged content for every operable internal link, including inside a heading, a table cell and a task item.
-  - [ ] **5.2 Activation.** Click and Enter activate once; other keys do nothing. Testable without a DOM and without adding a test dependency.
-  - [ ] **5.3 Every outcome state.** Opens, broken, blocked, not checked, unsupported, not followed and external: words and icon present, non-operable states not focusable, including an outcome that arrives after the document is drawn (T-4).
-  - [ ] **5.4 Navigation regression.** The existing link, anchor, history, window and controller suites pass unmodified.
+  - [x] **5.1 The inline element.** Role, tab stop, class and unchanged content for every operable internal link, including inside a heading, a table cell and a task item.
+  - [x] **5.2 Activation.** Click and Enter activate once; other keys do nothing. Testable without a DOM and without adding a test dependency.
+  - [x] **5.3 Every outcome state.** Opens, broken, blocked, not checked, unsupported, not followed and external: words and icon present, non-operable states not focusable, including an outcome that arrives after the document is drawn (T-4).
+  - [x] **5.4 Navigation regression.** The existing link, anchor, history, window and controller suites pass unmodified.
   - **Verify (after full parent slice):** `npm run typecheck`, `npm run lint`, `npm test -- --workspace apps/studio --workspace apps/cli`, covering T-4, T-5, T-6 and the existing document navigation suites and scenarios. `SC-*`: none unlocked.
   - **Show-Runners (after tests pass):** None. No profiles are configured in this project.
 
-- [ ] **6. Approved stylesheet**
+- [x] **6. Approved stylesheet**
   - **Scope:** [sandbox/approved/preview.css](./sandbox/approved/preview.css) added verbatim to `studio.css`, directly after the existing `.preview` rules, which stay as they are. Delivers VR-01 to VR-19 ([plan section 4.6](./02-plan.md#46-approved-visual-requirements)), verified against the approved rendering.
   - **Dependencies:** 2, 3, 4, 5
   - **Requirements:** FR-001, FR-002, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, FR-014, FR-015, FR-016, BR-003, BR-004, BR-005, BR-007, NFR-002, NFR-003; AC-002, AC-004, AC-005, AC-006, AC-007, AC-008, AC-009, AC-010, AC-011, AC-012, AC-013, AC-014, AC-015, AC-016, AC-023
   - **Data & Classifications:** None.
   - **Cross-Cutting:** Local-first and CSP: no `url()`, `@import`, `@font-face`, SVG or `data:` URL. No setting, theme selector or Sandbox functionality is added. No new page module, so the distribution inventory does not change. Product obligations: none defined.
-  - [ ] **6.1 Guard first.** Copy `preview.css` to the Studio test fixtures and add the test that `studio.css` contains it byte for byte after the existing `.preview` rules (T-10), with the scoping and forbidden-construct assertions (T-8).
-  - [ ] **6.2 Add the stylesheet.** Insert the file unmodified. No other rule in `studio.css` changes.
-  - [ ] **6.3 Contrast guard.** Automated contrast assertions for the approved text, muted text, outline and check-mark colors against the light and the dark document tokens (T-8).
-  - [ ] **6.4 Compare: lists, tasks and nesting.** Against the approved rendering, on the Tasks copy and the list, task and blocks-inside-blocks documents: tight and loose rhythm, ordered gutters, bullets per level, checkbox alignment with the first line, wrapped-text alignment, completed-task muting and strike-through without affecting children, semibold parents, and Hairline guides at every depth.
-  - [ ] **6.5 Compare: tables, code, links and text.** Against the approved rendering, on the Specification and Plan copies and the width, typography and links documents: table grid and scrolling, code blocks and inline code, headings, the 720 px centered column, blockquotes, raw-HTML and image markers, and wrapped links with their quiet outcome labels.
-  - [ ] **6.6 Compare: the full matrix.** All nine documents, light and dark, at 300, 560 and 1400 px, in Safari and in Chrome, with the implemented renderer and the built stylesheet bundle: element-by-element position, size and computed style (AC-023). Any difference is corrected in the integration or reported; `preview.css` is not edited.
-  - [ ] **6.7 Accessibility and responsive results.** On the same renders: every text element against the contrast minimums in both appearances, task states distinguishable in grayscale, and no reference document scrolling sideways at 300 px.
+  - [x] **6.1 Guard first.** Copy `preview.css` to the Studio test fixtures and add the test that `studio.css` contains it byte for byte after the existing `.preview` rules (T-10), with the scoping and forbidden-construct assertions (T-8).
+  - [x] **6.2 Add the stylesheet.** Insert the file unmodified. No other rule in `studio.css` changes.
+  - [x] **6.3 Contrast guard.** Automated contrast assertions for the approved text, muted text, outline and check-mark colors against the light and the dark document tokens (T-8).
+  - [x] **6.4 Compare: lists, tasks and nesting.** Against the approved rendering, on the Tasks copy and the list, task and blocks-inside-blocks documents: tight and loose rhythm, ordered gutters, bullets per level, checkbox alignment with the first line, wrapped-text alignment, completed-task muting and strike-through without affecting children, semibold parents, and Hairline guides at every depth.
+  - [x] **6.5 Compare: tables, code, links and text.** Against the approved rendering, on the Specification and Plan copies and the width, typography and links documents: table grid and scrolling, code blocks and inline code, headings, the 720 px centered column, blockquotes, raw-HTML and image markers, and wrapped links with their quiet outcome labels.
+  - [x] **6.6 Compare: the full matrix.** All nine documents, light and dark, at 300, 560 and 1400 px, in Safari and in Chrome, with the implemented renderer and the built stylesheet bundle: element-by-element position, size and computed style (AC-023). Any difference is corrected in the integration or reported; `preview.css` is not edited.
+  - [x] **6.7 Accessibility and responsive results.** On the same renders: every text element against the contrast minimums in both appearances, task states distinguishable in grayscale, and no reference document scrolling sideways at 300 px.
   - **Verify (after full parent slice):** `npm run typecheck`, `npm run lint`, `npm test -- --workspace apps/studio`, covering T-8, T-9 and T-10 and the earlier T-* checks; the scripted comparison of 6.4 to 6.7 with its result recorded for Safari and for Chrome. These establish that the implementation matches the approved rendering. They do **not** constitute the Product Owner's visual acceptance, which is Slice 7. `SC-*`: none unlocked.
   - **Show-Runners (after tests pass):** None. No profiles are configured in this project.
 
-- [ ] **7. Regression and Product Owner acceptance**
+- [x] **7. Regression and Product Owner acceptance**
   - **Scope:** Full automated regression of the finished change, then the by-hand scenario and visual acceptance by the Product Owner. Code changes only to correct a defect found here, within the scope of Slices 2 to 6.
   - **Dependencies:** 6
   - **Requirements:** FR-014, FR-015, FR-016, BR-002, BR-007, NFR-001, NFR-002, NFR-004, NFR-005, NFR-006; AC-014, AC-015, AC-016, AC-018, AC-020, AC-021, AC-022
   - **Data & Classifications:** None. The by-hand check uses a synthetic fixture project.
   - **Cross-Cutting:** Regression of editing, saving, conflicts, read-only rules, navigation and document security. No dependency added or replaced. [Q-007](../../ISSUES.md) is not resolved by this slice. Product obligations: none defined.
-  - [ ] **7.1 Automated regression.** The complete recorded suite, including document editing and saving, navigation, hostile-document and boundary tests, the performance limits on the 135 KB document (T-9) and the distribution tests that build the page. Ask the Product Owner first if the run is estimated to exceed ten minutes.
-  - [ ] **7.2 Scope audit.** Confirm from the actual diff that only the planned production files changed, `package.json` files and the lockfile are untouched, and no control, setting or Sandbox code entered production.
-  - [ ] **7.3 Prepare the by-hand check.** Build the change, create the fixture project SC-001 requires, and give the Product Owner short plain-language steps: what to run, what to open, what to look at, with [sandbox/approved/index.html](./sandbox/approved/index.html) beside it.
-  - [ ] **7.4 Product Owner acceptance.** The Product Owner performs [SC-001](./02-plan.md#64-scenario) in Safari, including the default, narrowest and a wide document window and both appearances, and states whether the Preview is visually accepted. The agent records the outcome as given and never records it in the Product Owner's place.
-  - [ ] **7.5 Close the findings.** Defects are corrected and reverified. A requested change to the approved look is not made here: it is recorded and routed to the Product Owner as a new decision.
+  - [x] **7.1 Automated regression.** The complete recorded suite, including document editing and saving, navigation, hostile-document and boundary tests, the performance limits on the 135 KB document (T-9) and the distribution tests that build the page. Ask the Product Owner first if the run is estimated to exceed ten minutes.
+  - [x] **7.2 Scope audit.** Confirm from the actual diff that only the planned production files changed, `package.json` files and the lockfile are untouched, and no control, setting or Sandbox code entered production.
+  - [x] **7.3 Prepare the by-hand check.** Build the change, create the fixture project SC-001 requires, and give the Product Owner short plain-language steps: what to run, what to open, what to look at, with [sandbox/approved/index.html](./sandbox/approved/index.html) beside it.
+  - [x] **7.4 Product Owner acceptance.** The Product Owner performs [SC-001](./02-plan.md#64-scenario) in Safari, including the default, narrowest and a wide document window and both appearances, and states whether the Preview is visually accepted. The agent records the outcome as given and never records it in the Product Owner's place.
+  - [x] **7.5 Close the findings.** Defects are corrected and reverified. A requested change to the approved look is not made here: it is recorded and routed to the Product Owner as a new decision.
   - **Verify (after full parent slice):** Automated: `npm run typecheck`, `npm run lint`, `npm test`. By hand, recorded separately: **SC-001** and the Product Owner's visual acceptance in `tests/status/TEST-STATUS-by-hand.md`. The slice is checked only when both kinds are recorded.
   - **Show-Runners (after tests pass):** None. No profiles are configured in this project.
 

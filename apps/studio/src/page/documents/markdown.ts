@@ -31,7 +31,8 @@ export type Block =
   | { readonly t: "heading"; readonly depth: number; readonly c: readonly Inline[]; readonly anchor: string | undefined; readonly line: number; readonly index: number }
   | { readonly t: "p"; readonly c: readonly Inline[] }
   | { readonly t: "quote"; readonly c: readonly Block[] }
-  | { readonly t: "list"; readonly ordered: boolean; readonly start: number | undefined; readonly items: ReadonlyArray<{ readonly checked: boolean | undefined; readonly c: readonly Block[] }> }
+  /** `tight` as CommonMark defines it (Story v3/003, FR-003): no blank line between the list's items or between the blocks of any one of them. Each list, nested or not, has its own. */
+  | { readonly t: "list"; readonly ordered: boolean; readonly tight: boolean; readonly start: number | undefined; readonly items: ReadonlyArray<{ readonly checked: boolean | undefined; readonly c: readonly Block[] }> }
   | { readonly t: "code"; readonly lang: string | undefined; readonly v: string }
   | { readonly t: "hr" }
   | { readonly t: "table"; readonly align: readonly Align[]; readonly head: readonly (readonly Inline[])[]; readonly rows: ReadonlyArray<readonly (readonly Inline[])[]> }
@@ -139,7 +140,7 @@ export function renderModel(source: string): RenderModel {
       case "blockquote":
         return [{ t: "quote", c: node.children.flatMap(block) }];
       case "list":
-        return [{ t: "list", ordered: node.ordered === true, start: node.start ?? undefined, items: node.children.map((item) => ({ checked: item.checked ?? undefined, c: item.children.flatMap(block) })) }];
+        return [{ t: "list", ordered: node.ordered === true, tight: !(node.spread === true || node.children.some((item) => item.spread === true)), start: node.start ?? undefined, items: node.children.map((item) => ({ checked: item.checked ?? undefined, c: item.children.flatMap(block) })) }];
       case "code":
         return [{ t: "code", lang: node.lang ?? undefined, v: node.value }];
       case "thematicBreak":

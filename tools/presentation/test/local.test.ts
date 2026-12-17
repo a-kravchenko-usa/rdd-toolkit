@@ -61,12 +61,17 @@ describe("local artifacts and copied directories (IT-R7)", () => {
     expect(readdirSync(repo.root).includes(".presentation-release-staging")).toBe(false);
   }, T);
 
-  it("a copied releases directory passes check without its repository", async () => {
+  it("a copied releases directory passes check without its repository; root metadata is tolerated, release-directory metadata is not", async () => {
     repo = new FixtureRepo();
     await baseline(repo);
     const copy = path.join(tempDir("rdd-it-r7-copy-"), "releases");
     cpSync(path.join(repo.root, "presentation-releases"), copy, { recursive: true });
     expect(checkReleases(copy)).toEqual([]);
+    writeFileSync(path.join(copy, ".DS_Store"), "metadata");
+    expect(checkReleases(copy)).toEqual([]);
+    writeFileSync(path.join(copy, "presentation-1", ".DS_Store"), "metadata");
+    expect(checkReleases(copy).join("\n")).toMatch(/presentation-1: holds .*\.DS_Store.*; expected exactly/);
+    rmSync(path.join(copy, "presentation-1", ".DS_Store"));
     writeFileSync(path.join(copy, "stray.txt"), "x");
     expect(checkReleases(copy)).toEqual(["stray.txt: a stray file in the releases root"]);
   }, T);

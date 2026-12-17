@@ -118,3 +118,59 @@ No difference requires a change to Landing's gates 2 to 7 or coherence rules 1 t
 | 7. Source state | The start record at Specify ([research notes §1–§2](./research-notes.md)) and again at Implement (implementation log, 1.2), re-established before production | **Ready**; re-established at CP-3 |
 
 **Freeze start:** 2026-12-16 21:00:09 CST (`2026-12-17T03:00:09.262Z`), when the import's post-import check passed. The commit that records the import is the `presentation-1` source commit; its hash is entered in the ledger as `freezeStart` at production.
+
+## 7. H-1 handover: `presentation-1` (prepared 2026-12-16; handed over by the Toolkit Product Owner at CP-5)
+
+### 7.1 What is handed over
+
+| Item | Value |
+|---|---|
+| Release directory (absolute path) | `/Users/you/Desktop/products/rdd_toolkit/presentation-releases/presentation-1/` |
+| How | Copied as files, exactly the two below, by the Toolkit Product Owner. The Toolkit writes nothing into Landing. No registry, network or repository access. The ledger is not handed over |
+| `manifest.json` | 863 bytes, SHA-256 `259fc20298bff988fe1997dc91dbd64776eb256b1a040441140609d485edd170` |
+| `rdd-toolkit-public-documentation-1.0.0.tgz` | 158,311 bytes, SHA-256 `5eb56a98b0044956e1e0b09b89d0e46953be84c527347e35241885558bda3fc5`, integrity `sha512-dYIxp/uErg/zPlR0QzMIXXC/zkDASENta7FI2y1hAWIpMQnYMRj/Qt0+HCsWXrwLpSNeFM5vCMjS+WOy17eHyw==` |
+| Release | `presentation-1`, kind `internal`, the **migration baseline**, permanently ineligible for public presentation (PA-001) |
+| `productRelease` | `v2@b1ee83d6d0448f24338e78cd1d661ecf8013a57a` (described product revision) |
+| Source | commit `75879de9ab4be597d50864b82a5a69b01ae2ca44`, tag `presentation-1`, clean; also the artifact's producing revision |
+| Committed in the Toolkit | `9e8e00cb8bac0061734232e52d0f4dc85e646726` (local; not pushed) |
+| Artifact | `@rdd-toolkit/public-documentation` `1.0.0`, `private`, format version 1; dependencies `unified` 11.0.5, `remark-parse` 11.0.0, `remark-gfm` 4.0.1 |
+| Contracts | `manifest: 1`, `documentationFormat: 1` |
+| Freeze start | The import passed its post-import check at 2026-12-16 21:00:09 CST; the commit that records it is `75879de9ab4be597d50864b82a5a69b01ae2ca44` (the ledger's `freezeStart`). From then on, Documentation corrections are made only in the Toolkit |
+
+### 7.2 Tier-1 evidence (all mandatory items under Landing's decision)
+
+| Brief §7 item | Evidence | Status |
+|---|---|---|
+| 1. The import | [import-report.md](./import-report.md): 42 files with SHA-256 equal to the handover list `61c3d078…8688`, checked before and after; the evidence copy still verifies. In the release, the 41 content and media files equal those digests (GT-D2, recorded) | **Complete** |
+| 2. Navigation equality | Model equality over 44 URLs with a negative control (MV-03); the release's `documentation.json` derives the same model (GT-D5 against `presentation-1`, recorded); equal field for field to Landing's own modules at `e0f52e4` | **Complete** |
+| 3. The validator in the Toolkit gates | GT-D1 (real content `[]`, 21 placeholders) and UT-D2 (one refusing fixture per rule V-01 to V-37), recorded in `tests/status/TEST-STATUS.md`; the actual tarball, installed offline, returns `[]` and 21 rows | **Complete** |
+| 4. A release directory | `presentation-1`: `internal`, tagged, clean, with `rdd-artifact.json` equal to its entry, integrity equal across tarball, manifest and ledger; the ledger line records the baseline, the three revisions, PA-001 and the freeze start. Landing's own gates 2, 5, 6, 7 and coherence rules 2, 4, 5 at `e0f52e4` accept it; a deployable build is refused | **Complete** |
+| 5. A public-presentation approval | Not applicable: the baseline is permanently internal | Tier 3 |
+| 6. Governance | PM-1 and PM-2 adopted (CP-0). **Deferred by Landing's decision:** the impact-detection check (slice 6, H-2) and the Fundamental description (Reconcile, H-5) | **Complete as decided** |
+| 7. Source state | Start records at Specify, at Implement, and before production (MV-01, 2026-12-16 21:40 CST): all equal | **Complete** |
+
+Also for Landing: the final contract differences (§6.1, rows 12 to 21), none requiring a change to Landing's gates. **The ledger's empty `drift` for `presentation-1` is not a verified absence of Documentation drift**: impact detection is pending until slice 6.
+
+### 7.3 Not in this handover
+
+Impact detection (H-2), the first currency update and `presentation-2` (H-3), any public-presentation decision (H-4), and the Fundamental description with the final release list (H-5). Nothing here authorizes npm publication, a public repository release, a product release, a deployment or a push.
+
+## 8. H-2: impact detection (2026-12-16)
+
+The first item Landing's decision deferred from tier 1 (brief §7 item 6), now present in the Toolkit:
+
+- **Declarations:** `public-documentation/sources.json`: every one of the 40 pages declares the Toolkit files its statements restate, with each file's SHA-256 as last verified (basis `b1ee83d`, derived from Landing Story v1/004's content evidence; [sources-derivation.md](./sources-derivation.md)). 71 distinct files, including Fundamental knowledge, the distributed methodology's resources, `docs/preparing-an-existing-project.md`, `PLATFORMS.md` and the code the evidence cites.
+- **The check:** `node tools/presentation/dist/cli.js impact [--json]`, read-only; exit 0 for no drift, 1 for drift, 2 for invalid declarations. `verify-page <page> --record <path#anchor>` refreshes one page at a time, only with a record of the check and only from committed sources.
+- **In the Toolkit's gates:** GT-D4 (declarations complete and well formed) and GT-D8 (every declared source selects the Documentation's tests in an affected run), recorded with UT-R5.
+- **Governance:** PM-1 is active (2026-12-16); every Story, fix or direct change that touches a declared source now assesses and updates the affected pages.
+- **First real result:** 27 of 40 pages have sources changed since `b1ee83d` (Stories v3/002 and v3/003). They are the subject of the first currency update (slice 7) and of `presentation-2`. `presentation-1` stays as it is; its empty `drift` field predates the declarations and is not a verified absence of drift.
+
+The Fundamental description, the second deferred item, follows at the Toolkit's Reconcile (H-5).
+
+## 9. Coordination: access-controlled review (2026-12-16)
+
+Decisions of the Toolkit Product Owner that bear on Landing; recorded in the Toolkit's [implementation log](./03-implementation-log.md#decision-pd-001-protected-product-owner-review-of-presentation-1-clarifies-pa-001).
+
+- **PD-001 (presentation-1).** PA-001 permits **private Product Owner review** of `presentation-1` on internet-reachable infrastructure protected by an effective password wall; the intended initial target is `rddtoolkit.clutchbook.org`. This is access-controlled review, **not public presentation**: `presentation-1` stays permanently internal, immutable and ineligible for public presentation, and no artifact it produced may enter a `public-presentation` release. **Landing Story 007 owns the protected deployment's implementation and verification.** The decision does not authorize an actual deployment.
+- **PA-002 (presentation-2, when produced).** Internal integration, verification, and explicitly authorized access-controlled Product Owner review only; not public presentation, public deployment, npm publication, public repository access or a product release.
+- **For Landing's gates.** Landing's gate 7 at `e0f52e4` admits only `public-presentation` releases in a `deployable` build. A protected-review build of an `internal` release is therefore Landing's own build path to define in Story 007; nothing in the Toolkit's releases, manifests or contracts changes for it.

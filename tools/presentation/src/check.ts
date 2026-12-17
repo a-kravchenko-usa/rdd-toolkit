@@ -10,6 +10,12 @@ import { packageProblems } from "./safety.js";
 import { readTarball } from "./tar.js";
 
 const KNOWN = new Set(["MANIFEST.md", "ledger.jsonl"]);
+/**
+ * Operating-system metadata that Git ignores (`.gitignore`) and that a file manager may write into the root when it
+ * displays it, as `tools/methodology` also ignores. Only the root tolerates it: a release directory must hold exactly
+ * its manifest and tarballs, because a consumer adopts that directory as it is.
+ */
+const ROOT_METADATA = new Set([".DS_Store"]);
 
 /** The identity file inside a tarball, or null. */
 export function identityOf(tarball: Buffer): ArtifactIdentity | null {
@@ -93,7 +99,7 @@ export function checkReleases(releases: string, options: CheckOptions = {}): str
   }
   const lineOf = new Map<string, LedgerLine>(lines.map((line) => [line.release, line]));
   for (const entry of readdirSync(releases).sort()) {
-    if (KNOWN.has(entry)) continue;
+    if (KNOWN.has(entry) || ROOT_METADATA.has(entry)) continue;
     const full = path.join(releases, entry);
     const line = lineOf.get(entry);
     if (!statSync(full).isDirectory()) problems.push(`${entry}: a stray file in the releases root`);

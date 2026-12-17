@@ -64,7 +64,7 @@ rdd init --agent claude-code
 | Option | Meaning |
 |---|---|
 | `--dry-run` | Show what would be created, and any conflicts, without writing anything |
-| `--agent <ids>` | Also install the files for these agent integrations, separated by commas. The only id is `claude-code` |
+| `--agent <ids>` | Also install the files for these agent integrations, separated by commas. In the verified package the only id is `claude-code`; the OpenAI Codex integration is [In development](/docs/reference/platforms/#in-development) |
 
 With `--agent claude-code` it also creates `CLAUDE.md` and the 13 agent commands under `.claude/skills/`, as described on [Agent integrations](/docs/reference/agent-integrations/#claude-code). Installing them does not need Claude Code: `rdd init` never runs an agent.
 
@@ -104,7 +104,7 @@ Project root: /Users/you/projects/example
 Already initialized with methodology 2.2.0. Nothing was changed: rdd init does not update or verify an initialized project.
 ```
 
-With `--agent`, an initialized project is refused instead and nothing is changed, because adding an agent integration to it is [not available](/docs/reference/platforms/#not-available).
+With `--agent`, an initialized project is refused instead and nothing is changed: adding an agent integration to it is not part of the verified package, and is [In development](/docs/reference/platforms/#in-development).
 
 ## `rdd adopt` {#adopt}
 

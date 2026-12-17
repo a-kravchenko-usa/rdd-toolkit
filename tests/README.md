@@ -50,7 +50,7 @@ Each workspace's `test` script (`vitest run`) exists so the reporter can discove
 
   | Workspace | Declared extra reads |
   |---|---|
-  | `public-documentation` | `presentation-releases/`; from Story v3/004 slice 6 also every source path in `sources.json` |
+  | `public-documentation` | `presentation-releases/`, `tests/reporter/src/` (its affected-selection test imports the reporter), and every source path declared in `sources.json`, as exact paths or directory prefixes. GT-D8 fails when a declared source is not covered |
   | `tools/presentation` | `presentation-releases/` |
 
 ## Onion verification

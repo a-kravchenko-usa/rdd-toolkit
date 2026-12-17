@@ -350,3 +350,166 @@ Files for the CP-4 commit: `presentation-releases/presentation-1/manifest.json`,
 - `npm run typecheck`: passed (21 tasks). `npm run lint`: passed (13 tasks).
 - **Onion run (21:41:41–21:46:51 CST): passed and recorded.** "Recorded 901 executed tests (901 passed, 0 failed) at 75879de9ab4b / dirty:724a1af3044a." `public-documentation` 104, `tools/presentation` 133 (including GT-R3 on the root that now holds the uncommitted `presentation-1`), `tools/distribution` 664 (including GT-X1).
 - The CP-4 commit therefore also includes `tests/status/TEST-STATUS.md`, which this run regenerated.
+
+### 5.2 CP-4 — the release committed
+
+**Authorization**, verbatim: "I explicitly authorize one local Git commit containing only the six files presented in your CP-4 report". With: "Do not modify the immutable release, push, publish, deploy, modify Landing, or begin Phase B."
+
+- Staged exactly the six files (nothing else pending); `git diff --cached --check` clean; the ledger diff one added line and no removed line; the staged tarball's SHA-512 equal to the ledger's and the manifest's.
+- **Commit `9e8e00cb8bac0061734232e52d0f4dc85e646726`** "release: produce presentation-1 documentation migration baseline", parent `75879de`. After it: the committed tarball's integrity `sha512-dYIxp/uErg/zPlR0QzMIXXC/zkDASENta7FI2y1hAWIpMQnYMRj/Qt0+HCsWXrwLpSNeFM5vCMjS+WOy17eHyw==`; the tag `presentation-1` unchanged at `75879de9ab4be597d50864b82a5a69b01ae2ca44`; the only tag; the tree clean; `origin/main` still `b1ee83d`. No push.
+
+### 5.3 After CP-4: the committed-release checks
+
+- **Finding F-1 (fixed within scope).** Right after the commit, `check` reported one problem: "`.DS_Store`: a stray file in the releases root". A `.DS_Store` (6,148 bytes, written 21:49, after the CP-4 Onion, by the macOS file manager when the folder was displayed) appeared in `presentation-releases/`; Git ignores it (`.gitignore` line 13), and `presentation-1/` itself still holds exactly its manifest and tarball. Not created by this work, so it was left in place. The defect was in `check`, which treated ignored operating-system metadata in the root as a stray file although `tools/methodology` already ignores `.DS_Store`. `check` now tolerates `.DS_Store` **in the root only**; a release directory stays exact, because a consumer adopts it as it is. IT-R7 now proves both. The release and the ledger were not touched.
+- **GT-D2 and GT-D5 switched to the release.** `public-documentation/test/release.test.ts`: GT-D2 (every content and media file of `presentation-1`'s tarball equals the import's digest; none missing or added) and GT-D5 (the model from `presentation-1`'s `documentation.json` equals `import-model.json`, 44 URLs). The workspace-mode GT-D5 is removed from `import-guards.test.ts`, since the workspace's navigation data may change from slice 7 on. `test/support/tarball.ts` reads the archive without depending on the release tool.
+- **Estimate recorded before the run (PL-7):** `npm test -- --workspace public-documentation --workspace tools/presentation`, under 3 minutes.
+- **Run (21:51:36–21:52:03 CST): passed and recorded.** "Recorded 239 executed tests (239 passed, 0 failed) at 9e8e00cb8bac / dirty:9bf23a29981b." `public-documentation` 106 (GT-D2 2, GT-D5 1 against `presentation-1`), `tools/presentation` 133 (GT-R3 on the committed root; IT-R7 with the root-metadata rule). Typecheck and lint passed. The status file keeps the last result of the removed workspace-mode GT-D5, because the reporter preserves results of tests it does not run; it is not re-executed.
+- `check` on the real root: "consistent". The release files are unchanged since production (`manifest.json` `259fc202…d170`, tarball `5eb56a98…3fc5`).
+- **MV-05 complete.**
+
+### 5.4 ⛳ CP-5 — H-1 prepared, awaiting the Product Owner
+
+The handover package is [landing-handoff.md §7](./landing-handoff.md#7-h-1-handover-presentation-1-prepared-2026-12-16-handed-over-by-the-toolkit-product-owner-at-cp-5): the absolute release directory path, both files with digests, the release facts, and every tier-1 item with its evidence. Uncommitted after CP-4: this log, `landing-handoff.md`, the Story hub and `03-tasks.md`, the F-1 fix (`tools/presentation/src/check.ts`, `test/local.test.ts`), the GT-D2 and GT-D5 switch (`public-documentation/test/release.test.ts`, `test/support/tarball.ts`, `test/import-guards.test.ts`) and `tests/status/TEST-STATUS.md`. None touches the release or the ledger. Phase B has not begun.
+
+### 5.4 CP-5 — H-1 handed over (2026-12-16)
+
+The Product Owner, verbatim: "I accept the CP-4 results and the verified committed presentation-1 release. I approve the F-1 correction concerning .DS_Store in the releases root. Individual release directories must remain strictly validated. H-1 has been handed over to Landing Story 006. Complete CP-5 and close slice 5. I authorize Phase B to begin." The Toolkit wrote nothing into Landing; the handover was the Product Owner's act.
+
+### Stage report (FR-053, MV-13), slice 5
+
+- **Slice 5 complete.** 5.1 to 5.4 done: MV-06 and the brief mapping; CP-1 to CP-4 with PA-001; MV-05 including the actual tarball installed offline and consumed; GT-D2, GT-D5 and GT-R3 on the committed release; CP-5 (H-1). `RB-003`, `RB-004` and `RB-005` unchanged. No push. No Show-Runner applies.
+- **Record readers:** run after the hub update below. **Methodology check:** exit 0, 2 informational differences. **Unverified:** `rdd validate` (not applicable).
+
+## Slice 6. Impact detection active and PM-1 activated (H-2)
+
+Phase B authorized by the Product Owner at CP-5: "Proceed autonomously through slice 6 and the preparation of slice 7 according to the approved tasks. Activate PM-1 when its bootstrap conditions are satisfied. Prepare the H-2 impact-detection evidence for Landing. Stop at CP-W".
+
+### 6.1 `impact` and `verify-page`
+
+`tools/presentation/src/impact.ts` and the CLI: `impact [--json]` (read-only; exit 0 no drift, 1 drift, 2 invalid declarations) and `verify-page <page> --record <path#anchor>` (exactly one page; refuses without a resolvable record, for an unknown page, for anything selecting several pages, and while a declared source of that page has uncommitted changes, so that a recorded verification always names a committed revision). UT-R5: `tools/presentation/test/impact.test.ts`.
+
+### 6.2 `sources.json` for all 40 pages
+
+Derived mechanically from Landing Story v1/004's per-page content evidence (read once, never written), with digests at the basis `b1ee83d`: 40 pages, 367 page-source pairs, 71 distinct files; the method, inputs with their digests, and five adjustments with reasons are in [sources-derivation.md](./sources-derivation.md). GT-D4: `public-documentation/test/declarations.test.ts`.
+
+### 6.3 Extra reads and coverage
+
+`public-documentation`'s `rddTest.extraReads` now covers every declared source (exact paths, or directory prefixes where several sources share a directory), `presentation-releases/`, and `tests/reporter/src/`, which its affected-selection test imports. GT-D8 and the slice 6.3 fixture check (an affected run selects `public-documentation` when a declared `apps/` or `packages/` source changes, and not for an unrelated change) are in `declarations.test.ts`. `tests/README.md` updated.
+
+### 6.4 The first real `impact` run (2026-12-16, about 22:00 CST)
+
+`node tools/presentation/dist/cli.js impact`: exit 1, **27 of 40 pages** with changed sources since `b1ee83d`, none missing; the full list is in [currency-assessment.md](./currency-assessment.md) §2. It includes `reference/platforms` and `reference/agent-integrations` (AC-015). `sources.json` was not written by the run.
+
+### Verification
+
+- **Estimate recorded before the run (PL-7):** `npm test -- --workspace public-documentation --workspace tools/presentation --workspace tests/reporter`, under 5 minutes.
+- `npm run typecheck`: passed (21 tasks). `npm run lint`: passed (13 tasks).
+- **Run (22:01:55–22:02:35 CST): passed and recorded.** "Recorded 302 executed tests (302 passed, 0 failed) at 9e8e00cb8bac / dirty:49618d166c18." `public-documentation` 113 (GT-D4, GT-D8 and the affected-selection check among them), `tools/presentation` 148 (UT-R5 15), `tests/reporter` 41 (UT-T1).
+- Local iterations (unrecorded): three `any` types rejected by lint and three unchecked indexed accesses rejected by typecheck in the new UT-R5 test, fixed before the recorded run.
+
+### PM-1 activation (bootstrap rule), 2026-12-16 22:03 CST
+
+PM-1's activation condition holds from slice 6 on, each part with its evidence:
+
+| Condition | Evidence |
+|---|---|
+| `public-documentation/` holds the imported pages | 40 pages, byte-identical to the handover (slice 2; GT-D2, GT-D6) |
+| The Documentation validator runs in the test gates | GT-D1 in `public-documentation`'s recorded runs (slices 3 to 6) |
+| The impact check `tools/presentation impact` exists | Slice 6.1; first real run in 6.4 |
+
+**PM-1 is active.** Under the RDD Core's recheck rule, this Story applies it from its next resumption, which is slice 7: the currency update makes the page changes `impact` found, runs the validator at the parent-slice gate, and refreshes digests only through `verify-page` with a cited record. Reconcile runs `impact` again after its Fundamental changes (plan §1.10). PM-2 has been active since CP-0.
+
+### H-2 prepared
+
+The impact-detection evidence for Landing is in [landing-handoff.md §8](./landing-handoff.md#8-h-2-impact-detection-2026-12-16).
+
+### Stage report (FR-053, MV-13), slice 6
+
+- **Slice 6 complete.** 6.1 to 6.4 done; UT-R5, GT-D4, GT-D8 and UT-T1 pass; PM-1 activated; H-2 prepared. No Show-Runner applies.
+- **Record readers and methodology check:** run after the hub update (below). **Unverified:** `rdd validate` (not applicable).
+- **Record readers** (after the hub update): no record issue; Implement `In Progress`; C5 6 of 10. **Methodology check:** exit 0, 2 informational differences.
+
+## Slice 7. First Documentation currency update
+
+**Precondition:** Story v3/003 is committed (`f3c5281`), as the Product Owner decided at CP-1.
+
+### 7.1 The assessment (MV-07)
+
+[currency-assessment.md](./currency-assessment.md): from `b1ee83d` to the proposed described revision `f3c5281` (no declared source differs from there to `HEAD`). `impact` (27 pages), a review of the three commits that change declared sources (16 files; facts F-1 to F-7, none in a verified package), a search of all 40 pages, and Landing Story v1/004's 83 release-dependent statements against their triggers (two triggers fired, 17 statements). Separate assessments for the OpenAI Codex integration (A-1) and adding an integration to an initialized project (A-2): **In development** proposed for both. Per page: 15 statements to change (all wording for CP-W), the fired release-dependent statements that stay accurate with reasons, and the other impact pages unaffected with reasons.
+
+**Finding:** the Glossary restates agent facts but declares only `visual-world.md`, so `impact` missed it; the release-dependency check found it. Its declaration is corrected when it is verified after CP-W.
+
+### 7.2 ⛳ CP-W — awaiting the Product Owner
+
+The proposed wording is [currency-assessment.md §6](./currency-assessment.md#6-the-wording-proposed-for-cp-w): W-0 (the development-versus-released rule), W-1 (the definition of *In development*), W-2 (the Platforms introduction), W-3 (Codex statements), W-4 (adding an integration). No page has been changed.
+
+### 7.2 CP-W decided and applied (2026-12-16)
+
+**The Product Owner's decision** is quoted in [currency-assessment.md §7](./currency-assessment.md#7-cp-w-decision-and-application): W-0, W-2, W-3 and W-4 approved; W-1 approved with a revised definition; the described revision `f3c528108ecea15966b6583c8732834ee32e2548` and the label `v3-development` approved; "Do not describe development-state capabilities as available released functionality or provide runnable usage instructions for them."
+
+- **Applied:** 23 replacements in 10 pages, exactly the approved texts (W-1 verbatim; W-2 phrased to match it). A new section `reference/platforms#in-development` holds both capabilities; the `#not-available` section and its identifier stay. No other content changed. Validator and availability guard pass locally.
+- **Terms.** The approved W-3 and W-4 texts say "the verified package", which the Platforms introduction defines ("the Toolkit's last verified development package"); the approved W-1 and W-2 say "a released package". Both were kept as approved.
+
+### 7.3 Declarations, per-page verification, permanence
+
+- **Glossary declarations corrected** (the Product Owner: "Correct the missing Glossary source declarations"): `reference/glossary` gained `knowledge/fundamental/product/agent-integrations.md` and `project-initialization.md`, first with their digests at `b1ee83d`, so that `impact` showed the drift (28 pages), then verified with the page.
+- **Per-page verification:** 28 `verify-page` commands, one page each, citing [currency-assessment.md §8.1](./currency-assessment.md#81-pages-verified-2026-12-16), which states each page's outcome. The other 12 pages keep their import verification. `impact` afterwards: "no drift; every declared source equals its verified digest" (exit 0).
+- **Dependency-coverage limitation and the semantic review that found it:** recorded in [currency-assessment.md §8.2](./currency-assessment.md#82-dependency-coverage-limitation-recorded-at-the-product-owners-request): `impact` is necessary but not sufficient; every currency assessment also searches the pages and checks the release-dependent statements.
+- **GT-D7** (`public-documentation/test/release.test.ts`): every one of `presentation-1`'s 44 URLs and 357 section identifiers is present in the current content unless `approved-removals.json` lists it with a decision; that file is new and empty. A negative case removes one section and one URL and expects both reported.
+- **GT-D6 adapted:** its third check compared the workspace's content with the import digests, true only until this first update. It now checks that the content and media files are the imported ones by path; their imported bytes stay pinned by GT-D2 in `presentation-1`.
+
+### Verification
+
+- **Estimate recorded before the run (PL-7):** `npm test -- --workspace public-documentation --workspace tools/presentation`, under 3 minutes.
+- `npm run typecheck`: passed (21 tasks). `npm run lint`: passed (13 tasks).
+- **Run (22:15:29–22:16:21 CST): passed and recorded.** "Recorded 264 executed tests (264 passed, 0 failed) at 9e8e00cb8bac / dirty:ae531421ffe0." `public-documentation` 116 (GT-D1 on the updated content, GT-D4, GT-D7, GT-D8), `tools/presentation` 148 (IT-R9 builds and consumes the updated real package offline).
+- After it: `impact` "no drift" (exit 0); `check` "consistent".
+- **MV-07 recorded** ([currency-assessment.md](./currency-assessment.md), complete).
+
+### Stage report (FR-053, MV-13), slice 7
+
+- **Slice 7 complete.** 7.1 to 7.3 done; PM-1 applied (page updates, the validator at the gate, digests refreshed only by `verify-page` with a cited record). Publication restrictions (GT-D1) and Release Blockers unchanged; no URL or section identifier removed. No Show-Runner applies.
+- **Record readers:** no record issue; C5 7 of 10. **Unverified:** `rdd validate` (not applicable).
+
+## Slice 8. `presentation-2` and the public-presentation approval request (H-3)
+
+### 8.1 CP-1 preparation for `presentation-2`
+
+- Read-only dry check with the built tool: `describe(f3c528108ecea15966b6583c8732834ee32e2548, v3-development)` gives `v3-development@f3c528108ecea15966b6583c8732834ee32e2548` (the v3 hub reads `In Development` there, read by Core's reader).
+- **Onion estimate recorded before the run (PL-7):** ring 0 `npm run typecheck`, `npm run lint`, `npm test -- --workspace public-documentation --workspace tools/presentation --workspace tools/distribution --workspace tests/reporter`. Under 10 minutes.
+- `npm run typecheck`: passed (21 tasks). `npm run lint`: passed (13 tasks).
+- **Onion run (22:16:46–22:22:17 CST): passed and recorded.** "Recorded 969 executed tests (969 passed, 0 failed) at 9e8e00cb8bac / dirty:33385ff99a0b." `public-documentation` 116, `tools/presentation` 148, `tools/distribution` 664 (GT-X1), `tests/reporter` 41.
+
+### 8.1 ⛳ CP-1 for `presentation-2` — awaiting the Product Owner
+
+No approval entry exists yet: PA-002 is written only to record the Product Owner's own words for `presentation-2`. The proposed source commit contains every uncommitted path (30, including the regenerated `tests/status/TEST-STATUS.md`): the F-1 fix, the GT-D2, GT-D5 and GT-D7 guards, slice 6 (impact detection and declarations), slice 7 (the ten updated pages, the assessment, the verification record), the records, and PA-002 once stated. It contains no release and no ledger line. After CP-2, the proposed CP-3 command is `produce --release presentation-2 --kind internal --describes f3c528108ecea15966b6583c8732834ee32e2548 --label v3-development --approval <this log>#approval-pa-002-internal-release-of-presentation-2 --documentation new:1.1.0`.
+
+### CP-1 for `presentation-2` (2026-12-16)
+
+The Product Owner accepted slice 7, the currency assessment, the per-page verification, the permanence guards and the Onion, and authorized "one local source commit containing the 30 reported uncommitted paths and the necessary approval and coordination records described above."
+
+**Terminology.** The Product Owner asked that the distinction between a verified development package and a released package be unambiguous, without a mechanical replacement or reopening the approved wording. One clarifying change in the Platforms introduction, re-verified and recorded: [currency-assessment.md §8.3](./currency-assessment.md#83-terminology-clarification-at-cp-1-of-presentation-2-2026-12-16).
+
+### Approval PA-002: internal-release of presentation-2
+
+- **Type:** internal-release
+- **Release:** presentation-2
+- **Decided by:** Toolkit Product Owner
+- **Date:** 2026-12-16
+- **Decision:** "I approve the production of presentation-2 as an immutable internal presentation release containing Documentation version 1.1.0, describing v3-development at revision f3c528108ecea15966b6583c8732834ee32e2548. This approval authorizes internal integration, verification, and explicitly authorized access-controlled Product Owner review only. It does not authorize public presentation, public deployment, npm publication, public repository access, or a Toolkit product release."
+- **Scope:** "This approval authorizes internal integration, verification, and explicitly authorized access-controlled Product Owner review only."
+
+Recorded verbatim at the Product Owner's instruction ("Record this approval verbatim as PA-002"); the statement's three paragraphs are joined with single spaces so that the decision is one quoted line; no word is changed.
+
+### Decision PD-001: protected Product Owner review of presentation-1 (clarifies PA-001)
+
+- **Decided by:** Toolkit Product Owner
+- **Date:** 2026-12-16
+- **Decision:** "As the Toolkit Product Owner, I explicitly confirm that PA-001 permits private Product Owner review of presentation-1 on internet-reachable infrastructure protected by an effective Password Wall. The intended initial target is rddtoolkit.clutchbook.org. This is an additional access-controlled review authorization, not public presentation. presentation-1 remains permanently internal, immutable, and ineligible for public presentation. No artifact produced by presentation-1 may enter a public-presentation release."
+- **Ownership:** "Landing Story 007 owns the protected deployment implementation and verification. This decision does not authorize an actual deployment."
+
+Recorded separately, as the Product Owner directed: PA-001, `presentation-1`'s manifest, its ledger line, its release directory and its tag `presentation-1` are not changed. This is a decision record, not an approval entry: the release tool's approval check reads only `### Approval PA-NNN` entries, and a public-presentation release still cannot include a `presentation-1` artifact (the tool refuses it, IT-R5). The coordination note for Landing is [landing-handoff.md §9](./landing-handoff.md#9-coordination-access-controlled-review-2026-12-16).
+
+**Re-verification after the clarification.** Estimate recorded before the run (PL-7): `npm test -- --workspace public-documentation --workspace tools/presentation`, under 3 minutes, because `reference/platforms` changed after the Onion.
+- **Run (22:27:07–22:27:36 CST): passed and recorded.** "Recorded 264 executed tests (264 passed, 0 failed) at 9e8e00cb8bac / dirty:db641a720d34." `public-documentation` 116 (GT-D1, GT-D7 on the clarified page), `tools/presentation` 148. `impact`: no drift.
+- The commit hash of this CP-1 is recorded in the next update of this log, after the commit, so that the tree stays clean for CP-2.

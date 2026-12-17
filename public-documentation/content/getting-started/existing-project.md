@@ -35,7 +35,7 @@ What adoption does not do:
 - It installs nothing: no missing methodology document, no agent commands and no `CLAUDE.md`. It creates no other file, and repairs, converts or migrates none.
 - It does not certify that the project is complete, consistent or ready for development.
 
-**The agent integration is chosen at adoption.** With the Claude Code integration selected, adoption examines that integration's files and records the identical ones. If none is identical, the integration is recorded without files: the agent commands are then not installed, and no Toolkit command installs them while the project stays on the bundled methodology version. Without the integration, it cannot be added to the project later. See [Choosing integrations](/docs/reference/agent-integrations/#choosing).
+**The agent integration is chosen at adoption.** With the Claude Code integration selected, adoption examines that integration's files and records the identical ones. If none is identical, the integration is recorded without files: the agent commands are then not installed, and no Toolkit command installs them while the project stays on the bundled methodology version. Without the integration, it cannot be added to the project later with the verified package (adding one is **In development**). See [Choosing integrations](/docs/reference/agent-integrations/#choosing).
 
 Adoption runs no agent and does not need Claude Code.
 

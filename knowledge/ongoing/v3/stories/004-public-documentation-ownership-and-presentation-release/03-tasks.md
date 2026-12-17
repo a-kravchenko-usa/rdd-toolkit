@@ -141,7 +141,7 @@ Test identifiers (UT, IT, GT, MV) and checkpoints (CP) are those of [plan §5.5 
     - No `SC-*`.
   - **Show-Runners (after tests pass):** None. No profiles are configured.
 
-- [ ] **5. `presentation-1` produced, verified and handed over (H-1)**
+- [x] **5. `presentation-1` produced, verified and handed over (H-1)**
   - **Scope:**
     - The final format and manifest contract differences for Landing (MV-06), and the brief §7 item mapping (AC-042), in `landing-handoff.md`.
     - The tier-1 evidence, complete under Landing's decision: everything except impact detection and the Fundamental description.
@@ -161,10 +161,10 @@ Test identifiers (UT, IT, GT, MV) and checkpoints (CP) are those of [plan §5.5 
     - The release source revision does not contain the release (FR-047).
     - No push.
     - `RB-003`, `RB-004` and `RB-005` are unchanged.
-  - [ ] **5.1** MV-06: contract differences against Landing `e0f52e4` (read only); the brief §7 mapping; the tier-1 handoff.
-  - [ ] **5.2** ⛳ CP-1 to ⛳ CP-4 for `presentation-1`, with MV-01 re-established before production.
-  - [ ] **5.3** MV-05 (`check`, ledger fields, source not containing the release, real-tarball offline install and consumption). GT-D2 and GT-D5 switched to the release.
-  - [ ] **5.4** ⛳ CP-5 handover (H-1), recorded in the hub and the handoff.
+  - [x] **5.1** MV-06: contract differences against Landing `e0f52e4` (read only); the brief §7 mapping; the tier-1 handoff.
+  - [x] **5.2** ⛳ CP-1 to ⛳ CP-4 for `presentation-1`, with MV-01 re-established before production.
+  - [x] **5.3** MV-05 (`check`, ledger fields, source not containing the release, real-tarball offline install and consumption). GT-D2 and GT-D5 switched to the release.
+  - [x] **5.4** ⛳ CP-5 handover (H-1), recorded in the hub and the handoff.
   - **Verify (after full parent slice):**
     - The Onion before CP-1 and CP-4 (ring 0: `typecheck`, `lint`, and `npm test -- --workspace public-documentation --workspace tools/presentation --workspace tools/distribution`; estimate under 10 minutes);
     - after CP-4, checks GT-D2, GT-D5 and GT-R3 on the committed release;
@@ -172,7 +172,7 @@ Test identifiers (UT, IT, GT, MV) and checkpoints (CP) are those of [plan §5.5 
     - No `SC-*`.
   - **Show-Runners (after tests pass):** None. No profiles are configured.
 
-- [ ] **6. Impact detection active and PM-1 activated (H-2)**
+- [x] **6. Impact detection active and PM-1 activated (H-2)**
   - **Scope:**
     - `public-documentation/sources.json`: per-page declarations derived from Landing Story 004's per-page content evidence (read once, during Implement), with digests at the basis `b1ee83d`.
     - The `impact` and `verify-page` commands (plan §1.4).
@@ -188,10 +188,10 @@ Test identifiers (UT, IT, GT, MV) and checkpoints (CP) are those of [plan §5.5 
     - `impact` is read-only.
     - `verify-page` works one page at a time with a cited record (FR-017).
     - From activation onward, this Story's own work follows PM-1.
-  - [ ] **6.1** `impact` and `verify-page` with UT-R5.
-  - [ ] **6.2** `sources.json` for all 40 pages, with `b1ee83d` digests; GT-D4.
-  - [ ] **6.3** `extraReads` declarations; GT-D8; a UT-T1-style check that an affected run selects `public-documentation` when a declared `apps/` or `packages/` file changes, run on a fixture.
-  - [ ] **6.4** First real `impact` run recorded. It must list at least the Platforms and Agent integrations pages (AC-015). PM-1 activation logged; tier-2 handoff note (H-2).
+  - [x] **6.1** `impact` and `verify-page` with UT-R5.
+  - [x] **6.2** `sources.json` for all 40 pages, with `b1ee83d` digests; GT-D4.
+  - [x] **6.3** `extraReads` declarations; GT-D8; a UT-T1-style check that an affected run selects `public-documentation` when a declared `apps/` or `packages/` file changes, run on a fixture.
+  - [x] **6.4** First real `impact` run recorded. It must list at least the Platforms and Agent integrations pages (AC-015). PM-1 activation logged; tier-2 handoff note (H-2).
   - **Verify (after full parent slice):**
     - `npm run typecheck`, `npm run lint`;
     - `npm test -- --workspace public-documentation --workspace tools/presentation --workspace tests/reporter` (estimate: under 5 minutes);
@@ -199,7 +199,7 @@ Test identifiers (UT, IT, GT, MV) and checkpoints (CP) are those of [plan §5.5 
     - No `SC-*`.
   - **Show-Runners (after tests pass):** None. No profiles are configured.
 
-- [ ] **7. First Documentation currency update**
+- [x] **7. First Documentation currency update**
   - **Scope:**
     - **Precondition:** Story v3/003's work is committed, by the Product Owner's decision. Uncommitted work is not evidence.
     - The currency assessment in `currency-assessment.md` (MV-07), from `b1ee83d` to the update's described revision:
@@ -217,9 +217,9 @@ Test identifiers (UT, IT, GT, MV) and checkpoints (CP) are those of [plan §5.5 
     - BR-07: terms and definitions change only on the Product Owner's decision (CP-W).
     - Publication restrictions are kept (GT-D1).
     - No content change outside the assessment's findings.
-  - [ ] **7.1** The assessment: `impact`, and a review of committed changes from `b1ee83d` to the described revision, including Story v3/002 and the committed Story v3/003.
-  - [ ] **7.2** ⛳ CP-W, then the page updates. Citations of the evidence and triggers.
-  - [ ] **7.3** Validator, availability guard and GT-D7. `verify-page` per page. The assessment's final record.
+  - [x] **7.1** The assessment: `impact`, and a review of committed changes from `b1ee83d` to the described revision, including Story v3/002 and the committed Story v3/003.
+  - [x] **7.2** ⛳ CP-W, then the page updates. Citations of the evidence and triggers.
+  - [x] **7.3** Validator, availability guard and GT-D7. `verify-page` per page. The assessment's final record.
   - **Verify (after full parent slice):**
     - `npm test -- --workspace public-documentation --workspace tools/presentation` (estimate: under 3 minutes);
     - checks GT-D1, GT-D4, GT-D7 and GT-D8;

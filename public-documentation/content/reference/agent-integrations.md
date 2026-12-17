@@ -5,10 +5,10 @@ An agent integration is the set of files that lets one AI agent use the RDD meth
 | Agent | Integration id | Program the Toolkit looks for | Status |
 |---|---|---|---|
 | Claude Code | `claude-code` | `claude` | **Available** |
-| OpenAI Codex | None | None | **Not available** |
+| OpenAI Codex | — | — | **In development** |
 | Any other agent | None | None | **Not available** |
 
-Claude Code is the only supported agent. Its support status, and the versions it was checked with, are on [Platforms and limitations](/docs/reference/platforms/#agents).
+Claude Code is the supported agent of the verified package; the OpenAI Codex integration is **In development**. Their status, and the versions Claude Code was checked with, are on [Platforms and limitations](/docs/reference/platforms/#agents).
 
 The Toolkit uses the agent you installed, with your own login. It manages no credentials, implements no AI service of its own and does not interpret what the agent prints.
 
@@ -45,7 +45,7 @@ An integration is chosen explicitly, with `--agent claude-code`, and only at one
 - **`rdd init --agent claude-code`** installs the files above while it initializes the project. It does not need Claude Code to be installed and never runs it.
 - **`rdd adopt --agent claude-code`** installs nothing. It examines the integration's files that already exist and records those identical to the bundled ones. If none is identical, the integration is still recorded, with no files, and the report says so. When your `CLAUDE.md` is not the Toolkit's, the report adds that it was preserved, names the four imports it must include, and that making Claude Code load them is your responsibility.
 
-After that, the choice is fixed. Adding an integration to an initialized project is **Not available**: `rdd init --agent` and `rdd adopt --agent` refuse an initialized project, and `rdd update` updates only the integrations the manifest already records. The options are on [CLI commands](/docs/reference/cli/#init).
+After that, in the verified package, the choice is fixed: `rdd init --agent` and `rdd adopt --agent` refuse an initialized project, and `rdd update` updates only the integrations the manifest already records. Adding an integration to an initialized project is [In development](/docs/reference/platforms/#in-development). The options are on [CLI commands](/docs/reference/cli/#init).
 
 ## Detection {#detection}
 
@@ -86,4 +86,4 @@ RDD Studio can also start the recorded agent when you send it a command; that is
 - **Personal skills take precedence.** A personal skill with the same name, in `~/.claude/skills/`, overrides the agent command installed in the project.
 - **Earlier names stay.** Skills you installed by hand under other names stay beside the agent commands and are never removed or migrated.
 - **A user-level `CLAUDE.md`.** A `~/.claude/CLAUDE.md` in your home folder is loaded by Claude Code in every project, in addition to the project's own.
-- **No later installation.** The Toolkit changes installed files only through a confirmed `rdd update`, and an integration cannot be added afterwards, as described in [Choosing integrations](#choosing).
+- **No later installation.** The Toolkit changes installed files only through a confirmed `rdd update`, and, in the verified package, an integration cannot be added afterwards, as described in [Choosing integrations](#choosing).

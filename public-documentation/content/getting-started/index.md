@@ -7,7 +7,7 @@ This section takes you from nothing to a first completed Story. Read the box bel
 
 - **Learn the method.** Start with [What is RDD](/docs/introduction/), then read [the Story lifecycle overview](/docs/story-lifecycle/).
 - **See what the tooling does.** [CLI commands](/docs/reference/cli/) describes each `rdd` command as examined for this Documentation.
-- **Judge whether it fits your setup.** macOS on Apple silicon is the primary platform, Claude Code is the only supported AI agent, and some parts are experimental or not available; [Platforms and limitations](/docs/reference/platforms/) states the status of each.
+- **Judge whether it fits your setup.** macOS on Apple silicon is the primary platform, Claude Code is the supported AI agent (an OpenAI Codex integration is in development), and some parts are experimental or not available; [Platforms and limitations](/docs/reference/platforms/) states the status of each.
 
 ## The path to a first Story {#path}
 

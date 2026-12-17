@@ -22,7 +22,23 @@
   },
   "rddTest": {
     "extraReads": [
-      "presentation-releases/"
+      "presentation-releases/",
+      "tests/reporter/src/",
+      "apps/cli/src/commands/",
+      "apps/cli/src/parse.ts",
+      "apps/studio/src/page/",
+      "apps/studio/src/server/",
+      "docs/preparing-an-existing-project.md",
+      "knowledge/fundamental/methodology/distributed-methodology.md",
+      "knowledge/fundamental/product/",
+      "packages/agents/src/",
+      "packages/core/src/initialization/project-manifest.ts",
+      "packages/core/src/update/apply.ts",
+      "packages/core/src/working-directory.ts",
+      "packages/methodology/manifest.json",
+      "packages/methodology/resources/",
+      "packages/schemas/src/project.ts",
+      "tools/distribution/contract/PLATFORMS.md"
     ]
   }
 }

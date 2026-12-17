@@ -6,6 +6,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkReleases } from "./check.js";
+import { DeclarationError, impact, verifyPage, VerifyRefusal } from "./impact.js";
 import { runImport } from "./import.js";
 import { readLedger } from "./ledger.js";
 import { layoutOf } from "./paths.js";
@@ -23,6 +24,11 @@ export const USAGE = `Usage: node tools/presentation/dist/cli.js <command> [opti
       Produces a release from the tagged, clean HEAD. Reads Git; never writes it.
   produce-local --out <dir>
       A local integration artifact from any working state, written only to <dir>.
+  impact [--json]
+      Lists every page whose declared sources changed since its last verification. Read-only.
+      Exit status: 0 no drift, 1 drift, 2 invalid declarations.
+  verify-page <page> --record <path#anchor>
+      Refreshes one page's source digests, citing the record of the check that its statements are accurate.
   check [<releases-root>]
       Checks a releases root (default: presentation-releases, compared with HEAD), or a copied directory.
   recover [--complete | --abandon --reason <text>]
@@ -110,6 +116,46 @@ export async function main(argv: readonly string[]): Promise<number> {
         const result = await produceLocal({ root: repositoryRoot, out: path.resolve(o["out"]!) });
         console.log(`Produced the local integration artifact ${result.identity} at ${result.directory}`);
         return 0;
+      }
+      case "impact": {
+        const options = parseOptions(rest, [], ["json"]);
+        let affected;
+        try {
+          affected = impact(repositoryRoot);
+        } catch (error) {
+          if (error instanceof DeclarationError) {
+            console.error(error.message);
+            return 2;
+          }
+          throw error;
+        }
+        if (options["json"]) console.log(JSON.stringify({ drift: affected }));
+        else if (affected.length === 0) console.log("impact: no drift; every declared source equals its verified digest");
+        else {
+          console.log(`impact: ${affected.length} page(s) with changed or missing sources`);
+          for (const entry of affected) {
+            console.log(`  ${entry.page}`);
+            for (const source of entry.changed) console.log(`    changed  ${source}`);
+            for (const source of entry.missing) console.log(`    missing  ${source}`);
+          }
+        }
+        return affected.length === 0 ? 0 : 1;
+      }
+      case "verify-page": {
+        const pages = rest.filter((arg, index) => !arg.startsWith("--") && rest[index - 1] !== "--record");
+        if (pages.length !== 1) throw new UsageError(`verify-page takes exactly one page; found ${pages.length}`);
+        const options = parseOptions(rest.filter((arg) => arg !== pages[0]), ["record"]);
+        try {
+          const result = verifyPage(repositoryRoot, pages[0]!, options["record"] as string | undefined);
+          console.log(`verify-page: ${result.page} verified at ${result.revision}; ${result.refreshed.length} digest(s) refreshed${result.refreshed.length ? `: ${result.refreshed.join(", ")}` : ""}`);
+          return 0;
+        } catch (error) {
+          if (error instanceof VerifyRefusal || error instanceof DeclarationError) {
+            console.error(error.message);
+            return 1;
+          }
+          throw error;
+        }
       }
       case "check": {
         if (rest.length > 1) throw new UsageError("check takes at most one directory");

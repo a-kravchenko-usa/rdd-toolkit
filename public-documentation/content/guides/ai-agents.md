@@ -1,6 +1,6 @@
 This guide covers the day-to-day work with an AI agent in an RDD project: starting a session, giving requests, keeping the agent on the right Story and the right knowledge, resuming after a break, and what stays with you. What this page says the agent does is what the methodology instructs it to do.
 
-Claude Code is the only supported agent; see [Agent integrations](/docs/reference/agent-integrations/#supported).
+Claude Code is the supported agent; an OpenAI Codex integration is **In development**. See [Agent integrations](/docs/reference/agent-integrations/#supported).
 
 ## Before you begin {#before}
 

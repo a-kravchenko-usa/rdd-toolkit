@@ -153,7 +153,7 @@ Already initialized with methodology 2.2.0. Nothing was changed: rdd init does n
 
 ### Adding an integration is refused {#add-integration}
 
-Adding an agent integration to an initialized project is **Not available**; see [Platforms and limitations](/docs/reference/platforms/#not-available).
+Adding an agent integration to an initialized project is not part of the verified package; it is **In development**: see [Platforms and limitations](/docs/reference/platforms/#in-development).
 
 **What you see.** After `rdd init --agent claude-code` or `rdd adopt --agent claude-code` in an initialized project:
 

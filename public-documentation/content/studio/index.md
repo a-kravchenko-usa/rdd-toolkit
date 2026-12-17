@@ -119,7 +119,7 @@ RDD Studio is **Available with limitations**. In summary:
 
 - **Platforms:** macOS only; on any other operating system `rdd studio` refuses to start. Terminals run on Apple silicon only, and so do commands to the agent, which run in a new terminal. Studio was verified with Node.js 24.22.2 only.
 - **Browsers:** no browser is claimed as supported. Studio's page was checked by hand only in part, and no screen reader has been checked with it.
-- **Agent:** Claude Code is the only agent Studio can send commands to. In the Toolkit's installed checks, commands reached a stand-in program, not a real agent; the arguments Studio passes to Claude Code were checked by hand with real Claude Code only in part; no command has been sent from Studio to a real agent.
+- **Agent:** In the verified package, Claude Code is the only agent Studio can send commands to; sending commands to OpenAI Codex is **In development**. In the Toolkit's installed checks, commands reached a stand-in program, not a real agent; the arguments Studio passes to Claude Code were checked by hand with real Claude Code only in part; no command has been sent from Studio to a real agent.
 
 The detail of what was verified is on [Platforms and limitations](/docs/reference/platforms/#studio).
 
@@ -129,7 +129,7 @@ Studio does not:
 - edit files other than Markdown documents under `knowledge/`, or load images;
 - commit, stage, push or otherwise change your Git history or configuration;
 - approve, reject, close or release anything: approval stays in the conversation with the agent;
-- run any agent other than Claude Code, or start an agent on its own: it starts the agent only when you send a command;
+- run any agent other than Claude Code (OpenAI Codex is in development), or start an agent on its own: it starts the agent only when you send a command;
 - rename terminals, split them or keep them after Studio stops;
 - offer a theme or appearance setting: the page is light by day and dark by night, following your computer's clock;
 - run in the background, or run on Windows or Linux.

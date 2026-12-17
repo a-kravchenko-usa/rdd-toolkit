@@ -42,7 +42,7 @@ RDD asks for a few things. It fits where they are available:
 
 - **One-off scripts and throwaway prototypes.** Writing and approving a specification and a plan can cost more than the work itself.
 - **Work where no one will review specifications.** The gates exist so that a person decides. If approvals are given without reading, the safeguard they provide is missing.
-- **An environment without a supported agent.** The methodology's rules apply to any AI agent, but RDD Toolkit supports one agent integration, Claude Code. See [Platforms and limitations](/docs/reference/platforms/#agents).
+- **An environment without a supported agent.** The methodology's rules apply to any AI agent, but RDD Toolkit supports one agent integration, Claude Code; a second, for OpenAI Codex, is **In development**. See [Platforms and limitations](/docs/reference/platforms/#agents).
 
 ## Costs {#costs}
 

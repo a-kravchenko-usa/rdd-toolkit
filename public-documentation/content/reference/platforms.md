@@ -1,6 +1,6 @@
 This page is the one place where the Documentation states what RDD Toolkit supports, what it does not, and how far each part has been verified. Other pages summarize a status in a sentence and link here.
 
-It describes methodology 2.2.0 and RDD Toolkit as examined for this Documentation. RDD Toolkit has not been published: there is no public release, and the Toolkit reports its version as `0.0.0`. Verification results refer to the Toolkit's last verified development package, checked in December 2026, unless a statement says otherwise.
+It describes methodology 2.2.0 and RDD Toolkit as examined for this Documentation. RDD Toolkit has not been published: there is no public release, and the Toolkit reports its version as `0.0.0`. Verification results refer to the Toolkit's last verified development package, checked in December 2026, unless a statement says otherwise; these pages call it the verified package. It is a development package, not a released one. A capability that the Toolkit's development state already has, but that is not part of the verified package and has not yet been verified in a released package, is **In development**.
 
 ## Availability terms {#availability}
 
@@ -11,7 +11,7 @@ The status of each capability is stated with one of five terms. They mean:
 | **Available** | Part of RDD Toolkit or the methodology as documented, and verified for the platforms listed on this page |
 | **Available with limitations** | Usable as documented, with stated limits on where it runs, what it does or how far it has been verified |
 | **Experimental** | Included, but its acceptance is unfinished or a required verification has failed. This Documentation explains it and gives no runnable instructions for it |
-| **In development** | Being built, but not part of any version you can use. This Documentation does not describe how to use it |
+| **In development** | Being built, or present in the Toolkit's development state but not yet verified in a released package. Not currently documented as available for general use. This Documentation describes what exists and what has been verified, without providing usage instructions |
 | **Not available** | Not part of RDD Toolkit or the methodology as documented |
 
 A page or section about a capability that is not *Available* states its term at the start.
@@ -26,12 +26,13 @@ Operating systems and Node.js versions are not capabilities. They are described 
 | `rdd init`, `rdd validate` and `rdd update` | **Available** | See [CLI commands](/docs/reference/cli/) |
 | Adopting a project that already follows RDD (`rdd adopt`) | **Available** | Only when at least one governing document is identical to the bundled methodology 2.2.0 |
 | `rdd agents` and `rdd agent` with Claude Code | **Available** | See [AI agents](#agents) |
-| The Claude Code integration | **Available** | The only supported agent. Whether Claude Code loads the project's instructions can depend on the environment: see [Known limitations](#limitations) |
+| The Claude Code integration | **Available** | The supported agent of the verified package. Whether Claude Code loads the project's instructions can depend on the environment: see [Known limitations](#limitations) |
 | Record-format warnings in `rdd validate` | **Available** | For projects on methodology 2.2.0. See [Record formats](/docs/reference/records/#warnings) |
 | RDD Studio | **Available with limitations** | macOS only, terminals on Apple silicon only, no browser claimed as supported. See [RDD Studio](#studio) |
 | Migrating an existing project's accumulated knowledge into RDD (Story 000) | **Experimental** | See [Experimental](#experimental) |
-| Adding an agent integration to an initialized project | **Not available** | See [Not available](#not-available) |
-| Agents other than Claude Code, including OpenAI Codex | **Not available** | See [Not available](#not-available) |
+| Adding an agent integration to an initialized project | **In development** | See [In development](#in-development) |
+| The OpenAI Codex integration | **In development** | See [In development](#in-development) |
+| Agents other than Claude Code and OpenAI Codex | **Not available** | See [Not available](#not-available) |
 
 ## Operating systems {#os}
 
@@ -58,12 +59,12 @@ The requirements are listed on [Installation](/docs/getting-started/installation
 
 ## AI agents {#agents}
 
-**Claude Code is the only supported AI agent.** Its integration is **Available**. What it installs, and what it needs, is on [Agent integrations](/docs/reference/agent-integrations/).
+**Claude Code is the supported AI agent of the verified package.** Its integration is **Available**. What it installs, and what it needs, is on [Agent integrations](/docs/reference/agent-integrations/).
 
 - Claude Code must be installed for `rdd agents` and `rdd agent`. `rdd agent` and the commands Studio sends to an agent use your existing Claude Code login, which the Toolkit does not check. `rdd init --agent claude-code` does not need Claude Code.
 - The Toolkit enforces no minimum Claude Code version. The Toolkit's own agent commands were checked by hand with real Claude Code 2.1.97 and 2.1.337, on one macOS computer. The arguments Studio passes to Claude Code were checked by hand for a Skill's command (a test Skill, not one of the methodology's agent commands) given as the first prompt in a new and in a resumed conversation, `--session-id` then `--resume`, `--model haiku` and `sonnet`, and `--effort high` on a model that supports it: fully with 2.1.346, and with 2.1.96 only up to the new conversation's first model call. The efforts `low` (on Haiku), `medium` and `max`, and resuming after a forced end, were not exercised, and no command has been sent from Studio to a real agent. See [Agent integrations](/docs/reference/agent-integrations/#limitations).
 - Whether Claude Code loads the project's instructions can depend on the folder and the environment. This was observed, and is not explained, with an earlier `CLAUDE.md` that imported only `AGENTS.md`; with the current `CLAUDE.md`, which imports the four governing documents, loading has not been checked. See [Known limitations](#limitations).
-- Agents other than Claude Code, including OpenAI Codex, are **Not available**.
+- **The OpenAI Codex integration is In development**: see [In development](#in-development). Agents other than Claude Code and OpenAI Codex are **Not available**.
 
 ## RDD Studio {#studio}
 
@@ -85,13 +86,19 @@ This Documentation describes migration conceptually and gives no runnable instru
 
 Adopting a project that already follows RDD is a different task, and it is **Available**: see [`rdd adopt`](/docs/reference/cli/#adopt).
 
+## In development {#in-development}
+
+| Capability | Status | What exists, and what was verified |
+|---|---|---|
+| The OpenAI Codex integration | **In development** | The Toolkit's development state supports OpenAI Codex as a second agent, beside Claude Code, with the same 13 agent commands. It was checked during development against a real Codex, version 0.178.0 only, on macOS only, in small test projects and not from a verified package; continuing a Codex conversation from Studio is not supported. It is not part of any version you can use, and this Documentation does not describe how to use it |
+| Adding an agent integration to an initialized project | **In development** | The Toolkit's development state adds or completes an integration of an initialized project. It is not part of any version you can use. Until it is, choose integrations when you run `rdd init` or `rdd adopt`; see [Agent integrations](/docs/reference/agent-integrations/#choosing) |
+
 ## Not available {#not-available}
 
 | Capability | Status | What there is instead |
 |---|---|---|
 | Installing RDD Toolkit from a public package registry | **Not available** | The installation command and the package destination are published when the Toolkit is. See [Installation](/docs/getting-started/installation/) |
-| Agents other than Claude Code, including OpenAI Codex | **Not available** | Claude Code only |
-| Adding an agent integration to an initialized project | **Not available** | Choose integrations when you run `rdd init` or `rdd adopt`. See [Agent integrations](/docs/reference/agent-integrations/#choosing) |
+| Agents other than Claude Code and OpenAI Codex | **Not available** | Claude Code; OpenAI Codex is [In development](#in-development) |
 | Moving a project to an earlier methodology version, or repairing files at the same version | **Not available** | `rdd update` only moves forward. See [`rdd update`](/docs/reference/cli/#update) |
 | Adopting a project in which neither governing document is identical to the bundled methodology 2.2.0 | **Not available** | `rdd adopt` recognizes only governing documents identical to the bundled ones. See [Bring an existing project](/docs/getting-started/existing-project/#situations) |
 

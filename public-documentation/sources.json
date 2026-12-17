@@ -1,0 +1,1801 @@
+{
+  "basis": "b1ee83d6d0448f24338e78cd1d661ecf8013a57a",
+  "pages": {
+    "introduction": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/methodology/distributed-methodology.md",
+          "sha256": "16f9e961c90d8585ebc145e738235b39644e5c705db565b04f88b69c0b1c74a6"
+        },
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/cli.md",
+          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+        },
+        {
+          "path": "packages/methodology/manifest.json",
+          "sha256": "e4c3e4e47a95f5478fbdfa3096cef764fc119fe8b64c755c16fe0acf2fc23a93"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "introduction/why-rdd": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "introduction/principles": {
+      "sources": [
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
+          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
+          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/sources-derivation.md#derivation",
+        "revision": "import"
+      }
+    },
+    "getting-started": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/methodology/distributed-methodology.md",
+          "sha256": "16f9e961c90d8585ebc145e738235b39644e5c705db565b04f88b69c0b1c74a6"
+        },
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/distribution.md",
+          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-adoption.md",
+          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "getting-started/installation": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/cli.md",
+          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+        },
+        {
+          "path": "knowledge/fundamental/product/distribution.md",
+          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+        },
+        {
+          "path": "knowledge/fundamental/product/methodology-updates.md",
+          "sha256": "ef9ca33f49472ecd34459f749e76dcbba2117498498ff73c37444f817df1b648"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-adoption.md",
+          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "tools/distribution/contract/PLATFORMS.md",
+          "sha256": "571d60a4568164430a89cf8b7cc4196e229142c6d1e536bb5f4097e92801755d"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "getting-started/new-project": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/cli.md",
+          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+        },
+        {
+          "path": "knowledge/fundamental/product/distribution.md",
+          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-validation.md",
+          "sha256": "9830a534191f13754fbad6a2f1ccd114f94eab3fb55ef09da96a522a379c298a"
+        },
+        {
+          "path": "packages/methodology/manifest.json",
+          "sha256": "e4c3e4e47a95f5478fbdfa3096cef764fc119fe8b64c755c16fe0acf2fc23a93"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
+          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "getting-started/first-story": {
+      "sources": [
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
+          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
+          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
+          "sha256": "f77c10b243942ca984e1f4140123d6030b4062ff8d3a84030036a1089a7ddee0"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
+          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
+          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
+          "sha256": "972d8aa3dc6b954132295e1293ece5878472145bafb2e08bae3d66497437069d"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
+          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/sources-derivation.md#derivation",
+        "revision": "import"
+      }
+    },
+    "getting-started/existing-project": {
+      "sources": [
+        {
+          "path": "docs/preparing-an-existing-project.md",
+          "sha256": "52d8fbe94fb8e9d2e25b3a03791cde4cc7009e28ec6c8d7ce2a677bc34f4d0c4"
+        },
+        {
+          "path": "knowledge/fundamental/methodology/distributed-methodology.md",
+          "sha256": "16f9e961c90d8585ebc145e738235b39644e5c705db565b04f88b69c0b1c74a6"
+        },
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-adoption.md",
+          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "concepts/knowledge": {
+      "sources": [
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
+          "sha256": "972d8aa3dc6b954132295e1293ece5878472145bafb2e08bae3d66497437069d"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/sources-derivation.md#derivation",
+        "revision": "import"
+      }
+    },
+    "concepts/governing-documents": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/methodology/distributed-methodology.md",
+          "sha256": "16f9e961c90d8585ebc145e738235b39644e5c705db565b04f88b69c0b1c74a6"
+        },
+        {
+          "path": "knowledge/fundamental/product/cli.md",
+          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+        },
+        {
+          "path": "knowledge/fundamental/product/methodology-updates.md",
+          "sha256": "ef9ca33f49472ecd34459f749e76dcbba2117498498ff73c37444f817df1b648"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-validation.md",
+          "sha256": "9830a534191f13754fbad6a2f1ccd114f94eab3fb55ef09da96a522a379c298a"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "packages/methodology/manifest.json",
+          "sha256": "e4c3e4e47a95f5478fbdfa3096cef764fc119fe8b64c755c16fe0acf2fc23a93"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-reconcile-methodology/SKILL.md.resource",
+          "sha256": "f45c36c978d470b94fa0f95229ba19ec84504a68a344feaf23a90b8f02680386"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
+          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "concepts/roles": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource",
+          "sha256": "e250859a492627973b64bd25add4edec38d1ce190412e91faffc4f8e59804e51"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
+          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-migrate/SKILL.md.resource",
+          "sha256": "30b98a76e4cbf4c7281498793093c7c854980a10c07d98d7f3b1df2119274b94"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
+          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-reconcile-fix/SKILL.md.resource",
+          "sha256": "59d36d50daf73860d744aec2536a4162c9705ac8e6343e5b3dddf08d8ccea0dd"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-reconcile-methodology/SKILL.md.resource",
+          "sha256": "f45c36c978d470b94fa0f95229ba19ec84504a68a344feaf23a90b8f02680386"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
+          "sha256": "f77c10b243942ca984e1f4140123d6030b4062ff8d3a84030036a1089a7ddee0"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-register-version/SKILL.md.resource",
+          "sha256": "d162a25d7c0b2de22caa8e00d93d64dc16101d1c22ce23e4f6aa499ff9fe1089"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource",
+          "sha256": "c21fd85d6c4e548d0b37e28b5718d21bb22773f4a035e8552481621d10ad59ad"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
+          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "concepts/versions": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "concepts/issues-and-blockers": {
+      "sources": [
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/sources-derivation.md#derivation",
+        "revision": "import"
+      }
+    },
+    "story-lifecycle": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
+          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
+          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
+          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
+          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
+          "sha256": "972d8aa3dc6b954132295e1293ece5878472145bafb2e08bae3d66497437069d"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
+          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "story-lifecycle/specify": {
+      "sources": [
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
+          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
+          "sha256": "f77c10b243942ca984e1f4140123d6030b4062ff8d3a84030036a1089a7ddee0"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
+          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
+          "sha256": "972d8aa3dc6b954132295e1293ece5878472145bafb2e08bae3d66497437069d"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/sources-derivation.md#derivation",
+        "revision": "import"
+      }
+    },
+    "story-lifecycle/plan": {
+      "sources": [
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
+          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
+          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/sources-derivation.md#derivation",
+        "revision": "import"
+      }
+    },
+    "story-lifecycle/sandbox": {
+      "sources": [
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
+          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
+          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
+          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
+          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/sources-derivation.md#derivation",
+        "revision": "import"
+      }
+    },
+    "story-lifecycle/tasks": {
+      "sources": [
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
+          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
+          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/sources-derivation.md#derivation",
+        "revision": "import"
+      }
+    },
+    "story-lifecycle/implement": {
+      "sources": [
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
+          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
+          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/sources-derivation.md#derivation",
+        "revision": "import"
+      }
+    },
+    "story-lifecycle/reconcile": {
+      "sources": [
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
+          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
+          "sha256": "f77c10b243942ca984e1f4140123d6030b4062ff8d3a84030036a1089a7ddee0"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/sources-derivation.md#derivation",
+        "revision": "import"
+      }
+    },
+    "guides/ai-agents": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-adoption.md",
+          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-validation.md",
+          "sha256": "9830a534191f13754fbad6a2f1ccd114f94eab3fb55ef09da96a522a379c298a"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource",
+          "sha256": "e250859a492627973b64bd25add4edec38d1ce190412e91faffc4f8e59804e51"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
+          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
+          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
+          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource",
+          "sha256": "c21fd85d6c4e548d0b37e28b5718d21bb22773f4a035e8552481621d10ad59ad"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
+          "sha256": "972d8aa3dc6b954132295e1293ece5878472145bafb2e08bae3d66497437069d"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
+          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "guides/review-and-approve": {
+      "sources": [
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource",
+          "sha256": "e250859a492627973b64bd25add4edec38d1ce190412e91faffc4f8e59804e51"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
+          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
+          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
+          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
+          "sha256": "972d8aa3dc6b954132295e1293ece5878472145bafb2e08bae3d66497437069d"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
+          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/sources-derivation.md#derivation",
+        "revision": "import"
+      }
+    },
+    "guides/fix-a-bug": {
+      "sources": [
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource",
+          "sha256": "e250859a492627973b64bd25add4edec38d1ce190412e91faffc4f8e59804e51"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-reconcile-fix/SKILL.md.resource",
+          "sha256": "59d36d50daf73860d744aec2536a4162c9705ac8e6343e5b3dddf08d8ccea0dd"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/sources-derivation.md#derivation",
+        "revision": "import"
+      }
+    },
+    "guides/testing": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/methodology-updates.md",
+          "sha256": "ef9ca33f49472ecd34459f749e76dcbba2117498498ff73c37444f817df1b648"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource",
+          "sha256": "c21fd85d6c4e548d0b37e28b5718d21bb22773f4a035e8552481621d10ad59ad"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "guides/parallel-work": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/cli.md",
+          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+        },
+        {
+          "path": "knowledge/fundamental/product/methodology-updates.md",
+          "sha256": "ef9ca33f49472ecd34459f749e76dcbba2117498498ff73c37444f817df1b648"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource",
+          "sha256": "e250859a492627973b64bd25add4edec38d1ce190412e91faffc4f8e59804e51"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
+          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
+          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
+          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-register-version/SKILL.md.resource",
+          "sha256": "d162a25d7c0b2de22caa8e00d93d64dc16101d1c22ce23e4f6aa499ff9fe1089"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource",
+          "sha256": "c21fd85d6c4e548d0b37e28b5718d21bb22773f4a035e8552481621d10ad59ad"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
+          "sha256": "972d8aa3dc6b954132295e1293ece5878472145bafb2e08bae3d66497437069d"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "guides/versions": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-validation.md",
+          "sha256": "9830a534191f13754fbad6a2f1ccd114f94eab3fb55ef09da96a522a379c298a"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-register-version/SKILL.md.resource",
+          "sha256": "d162a25d7c0b2de22caa8e00d93d64dc16101d1c22ce23e4f6aa499ff9fe1089"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource",
+          "sha256": "c21fd85d6c4e548d0b37e28b5718d21bb22773f4a035e8552481621d10ad59ad"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "guides/product-methodology": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/methodology-updates.md",
+          "sha256": "ef9ca33f49472ecd34459f749e76dcbba2117498498ff73c37444f817df1b648"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-validation.md",
+          "sha256": "9830a534191f13754fbad6a2f1ccd114f94eab3fb55ef09da96a522a379c298a"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/PRODUCT_METHODOLOGY.md.resource",
+          "sha256": "77a134cb6c127d070f203b1b7f2e6a5bf35977cb305cab5b63eda60e35507f91"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-reconcile-methodology/SKILL.md.resource",
+          "sha256": "f45c36c978d470b94fa0f95229ba19ec84504a68a344feaf23a90b8f02680386"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "guides/updating": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/distribution.md",
+          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+        },
+        {
+          "path": "knowledge/fundamental/product/methodology-updates.md",
+          "sha256": "ef9ca33f49472ecd34459f749e76dcbba2117498498ff73c37444f817df1b648"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-validation.md",
+          "sha256": "9830a534191f13754fbad6a2f1ccd114f94eab3fb55ef09da96a522a379c298a"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "studio": {
+      "sources": [
+        {
+          "path": "apps/cli/src/commands/studio-output.ts",
+          "sha256": "dc32141b3a0edc859e2746ae07dacf4885cb7a16d3da1add75c4f48e89a039d9"
+        },
+        {
+          "path": "apps/studio/src/page/commands/PaperComposer.tsx",
+          "sha256": "da3e51983d28aa465fb8643416611f4a2ba41dfd273c4ba515a927fa07798eee"
+        },
+        {
+          "path": "apps/studio/src/page/commands/StoryBoard.tsx",
+          "sha256": "1df05cd93b4e4b9e3f147ebede4d814fc940fc3d4ba090a582b939bed8ba64e5"
+        },
+        {
+          "path": "apps/studio/src/page/commands/composer.ts",
+          "sha256": "40008e5de8d29d6082b4ac8107e866a9a9bc9e74d5a353d584a5e38992fa13fc"
+        },
+        {
+          "path": "apps/studio/src/page/commands/guided.ts",
+          "sha256": "58e28631cf5a74f766f7d372a925d72a84e8eeabbb7ac743b625b2eca06d2f97"
+        },
+        {
+          "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
+          "sha256": "60de5dc6b455e226949dd977142c5bf264466fb076ab44605267cf83097d5590"
+        },
+        {
+          "path": "apps/studio/src/page/documents/editor-config.ts",
+          "sha256": "3776c176f718e06fd8ae26f9aed6c5f2e8a06c0f0ce9b89b4e6c7de3d5974bb2"
+        },
+        {
+          "path": "apps/studio/src/page/search/KiteSearch.tsx",
+          "sha256": "eedc39073fbead7cee098f42c2553e0eaa097f559770a97c314e98899caecb7d"
+        },
+        {
+          "path": "apps/studio/src/page/search/SearchForm.tsx",
+          "sha256": "aa291ed66d27b559f048419d5a7aca6be91a0b2519b3adcb7f0f36294fd45d2e"
+        },
+        {
+          "path": "apps/studio/src/page/workingTree/ReviewWindow.tsx",
+          "sha256": "4f9b440a5bf9fc8ac1df268679f5789bb399ce77cf6da00417b62beafcb7ffb2"
+        },
+        {
+          "path": "apps/studio/src/page/workingTree/words.ts",
+          "sha256": "a43b259e901b13e65ac25c5e1c113fbd9a26eb685cc7469b5d2d161ce1d086b6"
+        },
+        {
+          "path": "apps/studio/src/page/world/chrome/cloud/Cloud.tsx",
+          "sha256": "5bfe241b9fc8e50d1d2a3892361eb16dc7b522ca6333a622bd55cc0741c0db6a"
+        },
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/cli.md",
+          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+        },
+        {
+          "path": "knowledge/fundamental/product/distribution.md",
+          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "knowledge/fundamental/product/visual-world.md",
+          "sha256": "35082c32efecda7bb5ac848761d1e53c5d7a29bd9c5ae2d244fe882728184e73"
+        },
+        {
+          "path": "packages/agents/src/claude-code.ts",
+          "sha256": "df710d50cc7f12a616d66e301f8584b4bbfda40411a33044faede84f1b8012dc"
+        },
+        {
+          "path": "tools/distribution/contract/PLATFORMS.md",
+          "sha256": "571d60a4568164430a89cf8b7cc4196e229142c6d1e536bb5f4097e92801755d"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "studio/visual-world": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "knowledge/fundamental/product/visual-world.md",
+          "sha256": "35082c32efecda7bb5ac848761d1e53c5d7a29bd9c5ae2d244fe882728184e73"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "studio/knowledge": {
+      "sources": [
+        {
+          "path": "apps/cli/src/commands/studio-output.ts",
+          "sha256": "dc32141b3a0edc859e2746ae07dacf4885cb7a16d3da1add75c4f48e89a039d9"
+        },
+        {
+          "path": "apps/studio/src/page/commands/PaperComposer.tsx",
+          "sha256": "da3e51983d28aa465fb8643416611f4a2ba41dfd273c4ba515a927fa07798eee"
+        },
+        {
+          "path": "apps/studio/src/page/commands/StoryBoard.tsx",
+          "sha256": "1df05cd93b4e4b9e3f147ebede4d814fc940fc3d4ba090a582b939bed8ba64e5"
+        },
+        {
+          "path": "apps/studio/src/page/commands/composer.ts",
+          "sha256": "40008e5de8d29d6082b4ac8107e866a9a9bc9e74d5a353d584a5e38992fa13fc"
+        },
+        {
+          "path": "apps/studio/src/page/commands/guided.ts",
+          "sha256": "58e28631cf5a74f766f7d372a925d72a84e8eeabbb7ac743b625b2eca06d2f97"
+        },
+        {
+          "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
+          "sha256": "60de5dc6b455e226949dd977142c5bf264466fb076ab44605267cf83097d5590"
+        },
+        {
+          "path": "apps/studio/src/page/documents/editor-config.ts",
+          "sha256": "3776c176f718e06fd8ae26f9aed6c5f2e8a06c0f0ce9b89b4e6c7de3d5974bb2"
+        },
+        {
+          "path": "apps/studio/src/page/search/KiteSearch.tsx",
+          "sha256": "eedc39073fbead7cee098f42c2553e0eaa097f559770a97c314e98899caecb7d"
+        },
+        {
+          "path": "apps/studio/src/page/search/SearchForm.tsx",
+          "sha256": "aa291ed66d27b559f048419d5a7aca6be91a0b2519b3adcb7f0f36294fd45d2e"
+        },
+        {
+          "path": "apps/studio/src/page/workingTree/ReviewWindow.tsx",
+          "sha256": "4f9b440a5bf9fc8ac1df268679f5789bb399ce77cf6da00417b62beafcb7ffb2"
+        },
+        {
+          "path": "apps/studio/src/page/workingTree/words.ts",
+          "sha256": "a43b259e901b13e65ac25c5e1c113fbd9a26eb685cc7469b5d2d161ce1d086b6"
+        },
+        {
+          "path": "apps/studio/src/page/world/chrome/cloud/Cloud.tsx",
+          "sha256": "5bfe241b9fc8e50d1d2a3892361eb16dc7b522ca6333a622bd55cc0741c0db6a"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "knowledge/fundamental/product/visual-world.md",
+          "sha256": "35082c32efecda7bb5ac848761d1e53c5d7a29bd9c5ae2d244fe882728184e73"
+        },
+        {
+          "path": "packages/agents/src/claude-code.ts",
+          "sha256": "df710d50cc7f12a616d66e301f8584b4bbfda40411a33044faede84f1b8012dc"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "studio/terminals": {
+      "sources": [
+        {
+          "path": "apps/cli/src/commands/studio-output.ts",
+          "sha256": "dc32141b3a0edc859e2746ae07dacf4885cb7a16d3da1add75c4f48e89a039d9"
+        },
+        {
+          "path": "apps/studio/src/page/commands/PaperComposer.tsx",
+          "sha256": "da3e51983d28aa465fb8643416611f4a2ba41dfd273c4ba515a927fa07798eee"
+        },
+        {
+          "path": "apps/studio/src/page/commands/StoryBoard.tsx",
+          "sha256": "1df05cd93b4e4b9e3f147ebede4d814fc940fc3d4ba090a582b939bed8ba64e5"
+        },
+        {
+          "path": "apps/studio/src/page/commands/composer.ts",
+          "sha256": "40008e5de8d29d6082b4ac8107e866a9a9bc9e74d5a353d584a5e38992fa13fc"
+        },
+        {
+          "path": "apps/studio/src/page/commands/guided.ts",
+          "sha256": "58e28631cf5a74f766f7d372a925d72a84e8eeabbb7ac743b625b2eca06d2f97"
+        },
+        {
+          "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
+          "sha256": "60de5dc6b455e226949dd977142c5bf264466fb076ab44605267cf83097d5590"
+        },
+        {
+          "path": "apps/studio/src/page/documents/editor-config.ts",
+          "sha256": "3776c176f718e06fd8ae26f9aed6c5f2e8a06c0f0ce9b89b4e6c7de3d5974bb2"
+        },
+        {
+          "path": "apps/studio/src/page/search/KiteSearch.tsx",
+          "sha256": "eedc39073fbead7cee098f42c2553e0eaa097f559770a97c314e98899caecb7d"
+        },
+        {
+          "path": "apps/studio/src/page/search/SearchForm.tsx",
+          "sha256": "aa291ed66d27b559f048419d5a7aca6be91a0b2519b3adcb7f0f36294fd45d2e"
+        },
+        {
+          "path": "apps/studio/src/page/workingTree/ReviewWindow.tsx",
+          "sha256": "4f9b440a5bf9fc8ac1df268679f5789bb399ce77cf6da00417b62beafcb7ffb2"
+        },
+        {
+          "path": "apps/studio/src/page/workingTree/words.ts",
+          "sha256": "a43b259e901b13e65ac25c5e1c113fbd9a26eb685cc7469b5d2d161ce1d086b6"
+        },
+        {
+          "path": "apps/studio/src/page/world/chrome/cloud/Cloud.tsx",
+          "sha256": "5bfe241b9fc8e50d1d2a3892361eb16dc7b522ca6333a622bd55cc0741c0db6a"
+        },
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/distribution.md",
+          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "knowledge/fundamental/product/visual-world.md",
+          "sha256": "35082c32efecda7bb5ac848761d1e53c5d7a29bd9c5ae2d244fe882728184e73"
+        },
+        {
+          "path": "packages/agents/src/claude-code.ts",
+          "sha256": "df710d50cc7f12a616d66e301f8584b4bbfda40411a33044faede84f1b8012dc"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "reference/cli": {
+      "sources": [
+        {
+          "path": "apps/cli/src/commands/adopt.ts",
+          "sha256": "8db0bb902c96fcc2354c7a48dc870730faa60144394c9cfadab53f8bc10fc43d"
+        },
+        {
+          "path": "apps/cli/src/commands/agent.ts",
+          "sha256": "a995715bc09765d528a59effa590fbf2163750677f23b30cf197e5634ba26d72"
+        },
+        {
+          "path": "apps/cli/src/commands/agents.ts",
+          "sha256": "46df1d13ee300e945adb97c72db1ebfecabecb3c55ea8b49534e26b4c169f6b7"
+        },
+        {
+          "path": "apps/cli/src/commands/init-output.ts",
+          "sha256": "29025b727daa767cc46ab017620714b201f49130371a195879858b60985df1ea"
+        },
+        {
+          "path": "apps/cli/src/commands/init.ts",
+          "sha256": "588d76c2ed92ca10bce2175f9b0568e5baffdd6fa1d10e69adc02f2594fabf85"
+        },
+        {
+          "path": "apps/cli/src/commands/studio.ts",
+          "sha256": "bdab36efae0d4b128094485b2739cf6ce53d8908c89fb8c628e5eb68c3a79c69"
+        },
+        {
+          "path": "apps/cli/src/commands/update.ts",
+          "sha256": "d4786771c8693247d815d32a4fba5f587f7e09d1c43eff9f6271aa8084d1efad"
+        },
+        {
+          "path": "apps/cli/src/commands/validate-output.ts",
+          "sha256": "84429a4c0827c2681e27e7b71f1313ec4d64012956568239298b1f58d6f151a8"
+        },
+        {
+          "path": "apps/cli/src/commands/validate.ts",
+          "sha256": "95bba094d3a5877335936a2e6c344fcff74b9fc85b57e3ba29fb96afe171ad38"
+        },
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/cli.md",
+          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+        },
+        {
+          "path": "knowledge/fundamental/product/methodology-updates.md",
+          "sha256": "ef9ca33f49472ecd34459f749e76dcbba2117498498ff73c37444f817df1b648"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-adoption.md",
+          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-validation.md",
+          "sha256": "9830a534191f13754fbad6a2f1ccd114f94eab3fb55ef09da96a522a379c298a"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "packages/agents/src/claude-code.ts",
+          "sha256": "df710d50cc7f12a616d66e301f8584b4bbfda40411a33044faede84f1b8012dc"
+        },
+        {
+          "path": "packages/methodology/manifest.json",
+          "sha256": "e4c3e4e47a95f5478fbdfa3096cef764fc119fe8b64c755c16fe0acf2fc23a93"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "reference/skills": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/methodology/distributed-methodology.md",
+          "sha256": "16f9e961c90d8585ebc145e738235b39644e5c705db565b04f88b69c0b1c74a6"
+        },
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "packages/methodology/manifest.json",
+          "sha256": "e4c3e4e47a95f5478fbdfa3096cef764fc119fe8b64c755c16fe0acf2fc23a93"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource",
+          "sha256": "e250859a492627973b64bd25add4edec38d1ce190412e91faffc4f8e59804e51"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
+          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-migrate/SKILL.md.resource",
+          "sha256": "30b98a76e4cbf4c7281498793093c7c854980a10c07d98d7f3b1df2119274b94"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
+          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-reconcile-fix/SKILL.md.resource",
+          "sha256": "59d36d50daf73860d744aec2536a4162c9705ac8e6343e5b3dddf08d8ccea0dd"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-reconcile-methodology/SKILL.md.resource",
+          "sha256": "f45c36c978d470b94fa0f95229ba19ec84504a68a344feaf23a90b8f02680386"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
+          "sha256": "f77c10b243942ca984e1f4140123d6030b4062ff8d3a84030036a1089a7ddee0"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
+          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-register-version/SKILL.md.resource",
+          "sha256": "d162a25d7c0b2de22caa8e00d93d64dc16101d1c22ce23e4f6aa499ff9fe1089"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource",
+          "sha256": "c21fd85d6c4e548d0b37e28b5718d21bb22773f4a035e8552481621d10ad59ad"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
+          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
+          "sha256": "972d8aa3dc6b954132295e1293ece5878472145bafb2e08bae3d66497437069d"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
+          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "reference/agent-integrations": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/methodology-updates.md",
+          "sha256": "ef9ca33f49472ecd34459f749e76dcbba2117498498ff73c37444f817df1b648"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-adoption.md",
+          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-validation.md",
+          "sha256": "9830a534191f13754fbad6a2f1ccd114f94eab3fb55ef09da96a522a379c298a"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "packages/agents/src/claude-code.ts",
+          "sha256": "df710d50cc7f12a616d66e301f8584b4bbfda40411a33044faede84f1b8012dc"
+        },
+        {
+          "path": "packages/methodology/manifest.json",
+          "sha256": "e4c3e4e47a95f5478fbdfa3096cef764fc119fe8b64c755c16fe0acf2fc23a93"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "reference/project-structure": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/methodology/distributed-methodology.md",
+          "sha256": "16f9e961c90d8585ebc145e738235b39644e5c705db565b04f88b69c0b1c74a6"
+        },
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/cli.md",
+          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+        },
+        {
+          "path": "knowledge/fundamental/product/distribution.md",
+          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+        },
+        {
+          "path": "knowledge/fundamental/product/methodology-updates.md",
+          "sha256": "ef9ca33f49472ecd34459f749e76dcbba2117498498ff73c37444f817df1b648"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-adoption.md",
+          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-validation.md",
+          "sha256": "9830a534191f13754fbad6a2f1ccd114f94eab3fb55ef09da96a522a379c298a"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "knowledge/fundamental/product/visual-world.md",
+          "sha256": "35082c32efecda7bb5ac848761d1e53c5d7a29bd9c5ae2d244fe882728184e73"
+        },
+        {
+          "path": "packages/methodology/manifest.json",
+          "sha256": "e4c3e4e47a95f5478fbdfa3096cef764fc119fe8b64c755c16fe0acf2fc23a93"
+        },
+        {
+          "path": "packages/methodology/resources/AGENTS.md.resource",
+          "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
+          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-reconcile-methodology/SKILL.md.resource",
+          "sha256": "f45c36c978d470b94fa0f95229ba19ec84504a68a344feaf23a90b8f02680386"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-register-version/SKILL.md.resource",
+          "sha256": "d162a25d7c0b2de22caa8e00d93d64dc16101d1c22ce23e4f6aa499ff9fe1089"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
+          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
+          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "reference/records": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/project-validation.md",
+          "sha256": "9830a534191f13754fbad6a2f1ccd114f94eab3fb55ef09da96a522a379c298a"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
+          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
+          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-register-version/SKILL.md.resource",
+          "sha256": "d162a25d7c0b2de22caa8e00d93d64dc16101d1c22ce23e4f6aa499ff9fe1089"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
+          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "reference/platforms": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/methodology/distributed-methodology.md",
+          "sha256": "16f9e961c90d8585ebc145e738235b39644e5c705db565b04f88b69c0b1c74a6"
+        },
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/cli.md",
+          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+        },
+        {
+          "path": "knowledge/fundamental/product/distribution.md",
+          "sha256": "48f45b0d588f24e8b38d9efdfebf16c56e16a6d7bfb9414b34c0143597648df5"
+        },
+        {
+          "path": "knowledge/fundamental/product/methodology-updates.md",
+          "sha256": "ef9ca33f49472ecd34459f749e76dcbba2117498498ff73c37444f817df1b648"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-adoption.md",
+          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-validation.md",
+          "sha256": "9830a534191f13754fbad6a2f1ccd114f94eab3fb55ef09da96a522a379c298a"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "knowledge/fundamental/product/visual-world.md",
+          "sha256": "35082c32efecda7bb5ac848761d1e53c5d7a29bd9c5ae2d244fe882728184e73"
+        },
+        {
+          "path": "tools/distribution/contract/PLATFORMS.md",
+          "sha256": "571d60a4568164430a89cf8b7cc4196e229142c6d1e536bb5f4097e92801755d"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#83-terminology-clarification-at-cp-1-of-presentation-2-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "reference/troubleshooting": {
+      "sources": [
+        {
+          "path": "apps/cli/src/commands/adopt-output.ts",
+          "sha256": "ed226a4ad69ef1ddcb306059f7408fb102aa99960d4a2804692bbcc9703a6800"
+        },
+        {
+          "path": "apps/cli/src/commands/agent-selection.ts",
+          "sha256": "e1988955951dc06f186f7f428a30ba2e6abacb15be04f32a5ac582d13fc88b45"
+        },
+        {
+          "path": "apps/cli/src/commands/agent.ts",
+          "sha256": "a995715bc09765d528a59effa590fbf2163750677f23b30cf197e5634ba26d72"
+        },
+        {
+          "path": "apps/cli/src/commands/init-output.ts",
+          "sha256": "29025b727daa767cc46ab017620714b201f49130371a195879858b60985df1ea"
+        },
+        {
+          "path": "apps/cli/src/commands/studio-output.ts",
+          "sha256": "dc32141b3a0edc859e2746ae07dacf4885cb7a16d3da1add75c4f48e89a039d9"
+        },
+        {
+          "path": "apps/cli/src/commands/studio.ts",
+          "sha256": "bdab36efae0d4b128094485b2739cf6ce53d8908c89fb8c628e5eb68c3a79c69"
+        },
+        {
+          "path": "apps/cli/src/commands/update-output.ts",
+          "sha256": "2ddbd7d0c591d25cf9f733d26dc12f7a4be9b5fea243a20dda95abaf5d772c65"
+        },
+        {
+          "path": "apps/cli/src/commands/update.ts",
+          "sha256": "d4786771c8693247d815d32a4fba5f587f7e09d1c43eff9f6271aa8084d1efad"
+        },
+        {
+          "path": "apps/cli/src/commands/validate-output.ts",
+          "sha256": "84429a4c0827c2681e27e7b71f1313ec4d64012956568239298b1f58d6f151a8"
+        },
+        {
+          "path": "apps/cli/src/parse.ts",
+          "sha256": "239cb3ec07849131cfed064681773f94a274a10862e4ea031156de4529881dc6"
+        },
+        {
+          "path": "apps/studio/src/page/WorldLayout.tsx",
+          "sha256": "90c8e677b2ae4f271f2a30d681ab39008dbf9a5c3851e75201f946771ae79e70"
+        },
+        {
+          "path": "apps/studio/src/page/components.tsx",
+          "sha256": "135c7c9a0e7ffa821045ba09b6de4b7bc20ed63a757a4ed857c65020d6908602"
+        },
+        {
+          "path": "apps/studio/src/server/claim.ts",
+          "sha256": "fef227a24f9b2e83ab568b8bd356e32c6f3fa77f4867f37cc193e2852339849c"
+        },
+        {
+          "path": "apps/studio/src/server/gate.ts",
+          "sha256": "f3d7bb4981be1d6d152ae57ffc59eac7db7ffef28596042e0cdd30ddfbd8e1fb"
+        },
+        {
+          "path": "apps/studio/src/server/headers.ts",
+          "sha256": "347fed93f8effe4773b9fd8869bb16f0a45d64802d686825e5a53908112885fe"
+        },
+        {
+          "path": "apps/studio/src/server/opener.ts",
+          "sha256": "f57da6bc7338dc61812d8e8675351889c9a75d4948f46d9dbbbabdf82a115d26"
+        },
+        {
+          "path": "apps/studio/src/server/run.ts",
+          "sha256": "bcee657b70a5a2abeaf536e8ff61c7d5b4752853d3db9bd0910f10734db2fc69"
+        },
+        {
+          "path": "apps/studio/src/server/server.ts",
+          "sha256": "447b3d643899e819f6aee31afecb4ac82d8276e24b70cbd3e9a84c0482e41ba2"
+        },
+        {
+          "path": "apps/studio/src/server/session.ts",
+          "sha256": "93bfb2de5885e75559f13849fb4720acb2126e8f024a71c1ed0bb07b81320a75"
+        },
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/cli.md",
+          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+        },
+        {
+          "path": "knowledge/fundamental/product/methodology-updates.md",
+          "sha256": "ef9ca33f49472ecd34459f749e76dcbba2117498498ff73c37444f817df1b648"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-adoption.md",
+          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-validation.md",
+          "sha256": "9830a534191f13754fbad6a2f1ccd114f94eab3fb55ef09da96a522a379c298a"
+        },
+        {
+          "path": "knowledge/fundamental/product/studio.md",
+          "sha256": "ae22d4156580e79cc96bc39b92bc83ca9e8e157ff388b10b5932a42e4b71ae28"
+        },
+        {
+          "path": "packages/agents/src/claude-code.ts",
+          "sha256": "df710d50cc7f12a616d66e301f8584b4bbfda40411a33044faede84f1b8012dc"
+        },
+        {
+          "path": "packages/agents/src/detection.ts",
+          "sha256": "1fb73d0b768549ce5b9441d08b751c9d03cb6674786133ef220b4b0340dd32d3"
+        },
+        {
+          "path": "packages/agents/src/session.ts",
+          "sha256": "8b164dc0100194e85cef7c9b0b2a3d4088ccb82fae8bd43cb6973c4491c3ada2"
+        },
+        {
+          "path": "packages/core/src/initialization/project-manifest.ts",
+          "sha256": "bedbffb8a85dd5e2b7cefa783bf1215dec9dd094cb18df415db9859dfed730c0"
+        },
+        {
+          "path": "packages/core/src/update/apply.ts",
+          "sha256": "a1f555e0aa9c382b7cbf7549f80b1bc2aa722ba1550e4a2583136d0e89e0c058"
+        },
+        {
+          "path": "packages/core/src/working-directory.ts",
+          "sha256": "df1b091db52b2af6879e4865f9f378cce8cdf68dc905ff15101834fc5e82bd24"
+        },
+        {
+          "path": "packages/schemas/src/project.ts",
+          "sha256": "3be560c3cb398319446c6a23ad279c50180dd3b2c34c43b8de5b29548b701716"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    },
+    "reference/glossary": {
+      "sources": [
+        {
+          "path": "knowledge/fundamental/product/agent-integrations.md",
+          "sha256": "e0f19d7c23f92e4dfa76a9f5f25e0ad09b43d1776a2254032b02b40362c194eb"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "1601ab584fce36f54427a7992e0f12e77d9495bc56fd78e10a9aed7dfacfa291"
+        },
+        {
+          "path": "knowledge/fundamental/product/visual-world.md",
+          "sha256": "35082c32efecda7bb5ac848761d1e53c5d7a29bd9c5ae2d244fe882728184e73"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/currency-assessment.md#81-pages-verified-2026-12-16",
+        "revision": "9e8e00cb8bac0061734232e52d0f4dc85e646726"
+      }
+    }
+  }
+}

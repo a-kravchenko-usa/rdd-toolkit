@@ -3,21 +3,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { type Documentation, modelOf } from "../src/index.js";
 
 const workspace = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repository = path.resolve(workspace, "..");
 const read = (relative: string): string => readFileSync(path.join(workspace, relative), "utf8");
 const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
-
-describe("navigation equivalence with the import (GT-D5, workspace mode until presentation-1 exists)", () => {
-  it("the model derived from documentation.json equals the model recorded at the import", () => {
-    const documentation = JSON.parse(read("documentation.json")) as Documentation;
-    const model = modelOf(documentation);
-    expect(JSON.parse(JSON.stringify(model))).toEqual(JSON.parse(read("test/fixtures/import-model.json")));
-    expect(model.pages).toHaveLength(44);
-  });
-});
 
 /** Every file below `directory`, skipping dependencies, build output and version-control data. */
 function walk(directory: string, found: string[] = []): string[] {
@@ -46,9 +36,9 @@ describe("one editable source (GT-D6, AC-003)", () => {
     expect(copies).toEqual([]);
   });
 
-  it("the imported pages and media are exactly the files under content/ and media/", () => {
-    const own = files.filter((file) => /^public-documentation\/(content|media)\//.test(file)).map((file) => sha256(readFileSync(path.join(repository, file))));
-    expect(new Set(own)).toEqual(digests);
-    expect(own).toHaveLength(41);
+  it("the files under content/ and media/ are the imported ones, by path (their bytes are pinned in presentation-1 by GT-D2)", () => {
+    const imported = read("test/fixtures/import-sha256.txt").trim().split("\n").map((line) => `public-documentation/${line.slice(66)}`).sort();
+    const own = files.filter((file) => /^public-documentation\/(content|media)\//.test(file)).sort();
+    expect(own).toEqual(imported);
   });
 });

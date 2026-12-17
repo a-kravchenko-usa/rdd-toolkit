@@ -34,7 +34,7 @@ At Reconcile, `product/public-documentation.md` becomes this deliverable's own t
 | 2. Plan | Completed (Revision 2 approved by the Product Owner 2026-12-16; PL-1 to PL-9 approved, corrections 1 to 6 applied) | [02-plan.md](./02-plan.md) |
 | 3. Sandbox | Skipped (Product Owner, 2026-12-16, PL-8: no user interface) | [02-plan.md §8](./02-plan.md#8-product-owner-decisions-approved-2026-12-16) |
 | 4. Tasks | Completed (Revision 2 approved by the Product Owner 2026-12-16; 10 parent slices) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | Awaiting Approval (7 of 10 parent slices complete; next action: CP-2 for presentation-2, the Product Owner creates or authorizes its tag) | [03-implementation-log.md](./03-implementation-log.md) |
+| 5. Implement | Awaiting Approval (7 of 10 parent slices complete; next action: CP-4 for presentation-2, the Product Owner commits or authorizes the commit of the release and its ledger line) | [03-implementation-log.md](./03-implementation-log.md) |
 | 6. Reconcile | Not Started | |
 
 ## Key Decisions / Open Questions

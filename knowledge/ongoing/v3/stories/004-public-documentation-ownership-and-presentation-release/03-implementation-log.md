@@ -513,3 +513,48 @@ Recorded separately, as the Product Owner directed: PA-001, `presentation-1`'s m
 **Re-verification after the clarification.** Estimate recorded before the run (PL-7): `npm test -- --workspace public-documentation --workspace tools/presentation`, under 3 minutes, because `reference/platforms` changed after the Onion.
 - **Run (22:27:07–22:27:36 CST): passed and recorded.** "Recorded 264 executed tests (264 passed, 0 failed) at 9e8e00cb8bac / dirty:db641a720d34." `public-documentation` 116 (GT-D1, GT-D7 on the clarified page), `tools/presentation` 148. `impact`: no drift.
 - The commit hash of this CP-1 is recorded in the next update of this log, after the commit, so that the tree stays clean for CP-2.
+
+### CP-1 and CP-2 results for `presentation-2` (recorded at CP-3, after production, so that the tree stayed clean)
+
+- **CP-1.** Commit **`69ac0d9f302a6817a932e5f6ff05e653fbb7d69e`** "feat: implement documentation impact detection and currency update for presentation-2", parent `9e8e00c`: exactly the 30 authorized paths (9 added, 21 modified), staged by name; nothing under `presentation-releases/`, no build output or archive; `git diff --cached --check` clean. After it: the tree clean; the release tool's `checkApproval` accepted PA-002 at the commit and PA-001 at the tag `presentation-1`; `presentation-1` unchanged since `9e8e00c`; `check` consistent; `origin/main` still `b1ee83d`.
+- **CP-2.** The Product Owner authorized exactly the tag `presentation-2` on `69ac0d9`. Before: `HEAD` that commit; the tree clean; the tag absent; PA-002 valid at `69ac0d9`; `presentation-1`'s files, tag (`75879de`) and single ledger line unchanged. After: the lightweight tag resolves to `69ac0d9f302a6817a932e5f6ff05e653fbb7d69e`; `presentation-1` at `75879de`; the tree clean. No push.
+
+### 8.1 CP-3 — production of `presentation-2`
+
+**Authorization**, verbatim: "I explicitly authorize the production of presentation-2 using the exact command and arguments presented in your CP-2 completion report." With: "Do not commit, push, publish, deploy, modify Landing, or begin public-presentation release production."
+
+**MV-01 re-established** (2026-12-16 22:33:14 CST, read only): `HEAD` and `refs/tags/presentation-2` `69ac0d9…`, `presentation-1` at `75879de…`, the tree clean; `origin/main` `b1ee83d…`; methodology `2.2.0`; `RB-003`, `RB-004`, `RB-005` `Open`; v3 Stories unchanged; Landing `e0f52e4c8646a86df7cbeab89f2922e80179ce61`, its working tree now with 90 changed paths of Landing's own ongoing work (this Story only reads Landing); the handover list `61c3d078…8688`; the evidence copy 43 of 43 OK and `SHA256SUMS` all OK; `check` consistent; `impact` no drift.
+
+**Run** (22:33:22–22:33:28 CST):
+
+```text
+node tools/presentation/dist/cli.js produce --release presentation-2 --kind internal --describes f3c528108ecea15966b6583c8732834ee32e2548 --label v3-development --approval knowledge/ongoing/v3/stories/004-public-documentation-ownership-and-presentation-release/03-implementation-log.md#approval-pa-002-internal-release-of-presentation-2 --documentation new:1.1.0
+```
+
+Exit 0: `rdd-toolkit-public-documentation-1.1.0.tgz`, integrity `sha512-8oOHTKQ1rfvjMnyFqmh8ACQSKfGLJHXBSOKT9v3T4V7Ig8YNyzvzn6rRxD54Rvlxnrhh76TYNR23lPqsparCfQ==`, `productRelease` `v3-development@f3c528108ecea15966b6583c8732834ee32e2548`, source `69ac0d9…`. No interruption; `recover` not needed. Afterwards no staging directory; the only changes are `presentation-releases/presentation-2/` (two files) and one appended ledger line; `HEAD` and both tags unchanged.
+
+### 8.1 MV-08 — verification of `presentation-2`
+
+| Check | Result |
+|---|---|
+| `check` (root, compared with `HEAD`) | consistent |
+| `list` | `presentation-1` (baseline, `v2@b1ee83d…`, 1.0.0) and `presentation-2` (`internal`, `v3-development@f3c5281…`, 1.1.0) |
+| Ledger line | `baseline: false`; source `69ac0d9…`/`presentation-2`; described `f3c5281…`/`v3-development`; PA-002's reference; `publicPresentation` null; `freezeStart` null; build TypeScript 6.0.3, Node 24.22.2, npm 11.19.1; `drift: []` |
+| `drift: []` | Here the declarations exist, and every declared source equals its verified digest at the source revision. **This is not proof of complete semantic accuracy**: `impact` sees only declared sources (currency assessment §8.2); accuracy rests on the per-page verification of §8.1 and the semantic review of the assessment |
+| Three revisions | described `f3c5281…`, produced by `69ac0d9…`, source `69ac0d9…` |
+| Integrity and provenance | independent SHA-512 of the tarball (158,888 bytes, SHA-256 `63af959aa7d60568ecf17bef47164f748ec64f816fc36776c9435f4baeca515e`) equals the manifest's and the ledger's; `rdd-artifact.json` (`1.1.0`, produced by `presentation-2` at `69ac0d9…`) equals its entry; the version rule accepted `1.1.0` for the content change since `1.0.0` |
+| Content equivalence with the verified sources | all 43 data files (40 pages, the media file, `documentation.json`, `LICENSE`) equal `git show 69ac0d9:public-documentation/<path>`, none missing; the pages are those verified in [currency-assessment.md §8](./currency-assessment.md#8-verification-record), and `impact` at the source revision reports no drift |
+| Against `presentation-1` | exactly the 10 pages updated in slice 7 differ; every other page and the media are byte-identical |
+| URL and section permanence | 44 URLs kept; all 357 section identifiers of `presentation-1` kept; one added, `/docs/reference/platforms/#in-development` |
+| **The actual tarball installed offline and consumed** | in a temporary project outside the repository: `npm install --offline --ignore-scripts` added 70 packages from the cache; the lockfile records the same integrity; the installed `1.1.0` package's `validate` returned `[]` and `assetInventory` 21 rows (VA-01 to VA-21); the project was removed |
+| Landing's consumer gates (read only, scratch) | gates 2, 5, 6, 7 (`verification`, `local`) and coherence rules 2, 4, 5 pass; a `deployable` build is refused (kind `internal`), as PA-002's scope requires |
+| **`presentation-1` preserved** | `manifest.json` `259fc202…` and its tarball `5eb56a98…` unchanged; the ledger begins with its previous bytes (the `presentation-1` line unchanged; 2 lines); its tag at `75879de…` |
+| Impact-detection and currency evidence | [currency-assessment.md](./currency-assessment.md) (MV-07) and its §8 verification record, committed in the source revision |
+
+**Onion before CP-4.** Estimate recorded before the run (PL-7): ring 0 `npm run typecheck`, `npm run lint`, `npm test -- --workspace public-documentation --workspace tools/presentation --workspace tools/distribution --workspace tests/reporter`, under 10 minutes.
+- `npm run typecheck`: passed (21 tasks). `npm run lint`: passed (13 tasks).
+- **Onion run (22:34:33–22:40:19 CST): passed and recorded.** "Recorded 969 executed tests (969 passed, 0 failed) at 69ac0d9f302a / dirty:e647ab13cc05." `public-documentation` 116 (GT-D2, GT-D5, GT-D7 against `presentation-1`), `tools/presentation` 148 (GT-R3 on the root that now holds the uncommitted `presentation-2`), `tools/distribution` 664 (GT-X1), `tests/reporter` 41.
+
+### 8.1 ⛳ CP-4 for `presentation-2` — awaiting the Product Owner
+
+Files for the CP-4 commit: `presentation-releases/presentation-2/manifest.json`, `presentation-releases/presentation-2/rdd-toolkit-public-documentation-1.1.0.tgz`, `presentation-releases/ledger.jsonl` (one appended line), `tests/status/TEST-STATUS.md` (regenerated by the Onion), and this log and the Story hub with the checkpoint evidence.

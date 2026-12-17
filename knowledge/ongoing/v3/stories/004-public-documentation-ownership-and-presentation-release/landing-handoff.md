@@ -259,3 +259,42 @@ The ledger's empty `drift` for `presentation-2` means only that every declared s
 ### 11.5 Status (CP-5, 2026-12-16)
 
 **H-4 delivered to and received by the Toolkit Product Owner; Landing adoption deferred.** The Product Owner accepted "the committed presentation-3 release at 4677a96d4d6441e44e92297424a9576ff9d41049, and the complete H-4 handover". Landing has **not** adopted `presentation-3`, completed a deployable build, promoted an artifact or performed a deployment; nothing here claims otherwise.
+
+## 12. H-5 handover: `presentation-4` (prepared 2026-12-16; not yet handed over)
+
+### 12.1 What is handed over
+
+| Item | Value |
+|---|---|
+| Release directory (absolute path) | `/Users/you/Desktop/products/rdd_toolkit/presentation-releases/presentation-4/` |
+| How | The Toolkit Product Owner copies exactly the two files below. The Toolkit writes nothing into Landing, and the ledger is not handed over |
+| `manifest.json` | 875 bytes, SHA-256 `587b236a221a969b20ca8873eda46fd18c7d41234d1baad6760b105a6d1f5d07` |
+| `rdd-toolkit-public-documentation-1.2.0.tgz` | 158,909 bytes, SHA-256 `3d4cb7f79dba1842994af1b2e0a7ff417ebf46cae4b0c79f00ddf1c90f82e823`, integrity `sha512-QRlhDXjZ7h5zKftZ6jZb7cBS7z+UiaqH5fTsD/wCWitH7u/UvvwVGE9Z/BNfbDFVeGerKpsfKex84tyzt/tzGw==` |
+| Release | `presentation-4`, kind **`internal`** |
+| Artifact | `@rdd-toolkit/public-documentation` `1.2.0`, new; `producedBy` `presentation-4` at `f217cbd9a83b936e5724d2609e3228076393a1ad` |
+| `productRelease` | `v3-development@811650dcf3c1ac707fff4ee13e61640ef187f7c6` (the Reconcile commit; the same product files as `f3c5281`) |
+| Source | Commit `f217cbd9a83b936e5724d2609e3228076393a1ad`, tag `presentation-4`, clean |
+| Committed in the Toolkit | `01b149f4a36b706e2ee8ac595b6d3bfc7c25e35a` (local, not pushed) |
+| Approval | [PA-005](./03-implementation-log.md#approval-pa-005-internal-release-of-presentation-4): internal integration, verification and authorized access-controlled review only. Not public presentation, deployment, publication, npm publication, public repository access or a product release |
+
+### 12.2 What changed for Landing
+
+- **Content:** one sentence on Troubleshooting (MV15-F1). Everything else is byte-identical to `presentation-3`'s `1.1.0`, including `documentation.json`, all URLs and all 358 section identifiers.
+- **Eligibility:** `presentation-4` is `internal`. Landing's gate 7 refuses it for a deployable build, which was verified read-only against Landing's `consumer.ts` at `6bab007`. The public-presentation release of this content is proposed as `presentation-5` and requires a separate CP-6 decision ([approval-request-presentation-5.md](./approval-request-presentation-5.md)).
+
+### 12.3 Evidence
+
+The release verification is in [04-reconcile.md §10.7](./04-reconcile.md#107-release-verification), and the currency assessment in [currency-assessment.md §9](./currency-assessment.md#9-final-assessment-at-reconcile-fr-051-ac-046).
+
+### 12.4 Outstanding limitations (all preserved)
+
+- PP-1 and MV15-F2.
+- The editorial limitations: selective review only; VoiceOver not verified.
+- The 21 deferred visuals.
+- `Q-033` and `Q-034` Open; `RB-003`, `RB-004` and `RB-005` Open.
+- The publication restrictions.
+
+### 12.5 Status (2026-12-17)
+
+- **H-5 accepted** by the Toolkit Product Owner as received. Landing adoption of `presentation-4` is **deferred**: Landing's pin remains `presentation-1`, and no Landing build, promotion or deployment took place.
+- `presentation-5` (the public-presentation release of the same `1.2.0` artifact) was approved at CP-6 (PA-006, PA-007). After its production and verification, this handover is extended to it in §13.

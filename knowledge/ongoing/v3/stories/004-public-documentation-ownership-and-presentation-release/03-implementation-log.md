@@ -887,3 +887,39 @@ The Product Owner accepted the Reconcile's Fundamental edits, the final currency
 Recorded verbatim, as the Product Owner instructed ("Record this decision verbatim as PA-005"). The decision's paragraphs are joined with single spaces so that it is one quoted line; no word is changed.
 
 **Supporting evidence (not part of the decision).** "Commit A" resolves to **`811650dcf3c1ac707fff4ee13e61640ef187f7c6`**, "docs: reconcile v3/004 into Fundamental and correct MV15-F1", parent `4677a96`. It holds exactly the 17 paths authorized at the Reconcile checkpoint. The approval contract (`tools/presentation/src/approval.ts`) checks the entry's type, release, decider, date and quoted decision. It does not require a literal revision in the decision, so the conditional wording is supported and no further confirmation was requested. At production, the release tool checks the label `v3-development` at that revision.
+
+## Reconcile: CP-6 and release of `presentation-5` (2026-12-17)
+
+The Product Owner accepted the completed `presentation-4` checkpoints, the final currency assessment, the AC-046 verification and the Documentation `1.2.0` artifact. They accepted H-5 as received by the Product Owner, with Landing adoption still deferred. They gave the CP-6 decision and the conditional checkpoint authorizations recorded below, and directed that each checkpoint is recorded separately ([04-reconcile.md §13](./04-reconcile.md#13-checkpoints-of-presentation-5)).
+
+### Approval PA-006: public-presentation of presentation-5
+
+- **Type:** public-presentation
+- **Release:** presentation-5
+- **Decided by:** Toolkit Product Owner
+- **Date:** 2026-12-17
+- **Decision:** "I explicitly approve presentation-5, of kind public-presentation, describing v3-development at revision 811650dcf3c1ac707fff4ee13e61640ef187f7c6. It must carry the exact Documentation version 1.2.0 artifact produced by presentation-4, with integrity: sha512-QRlhDXjZ7h5zKftZ6jZb7cBS7z+UiaqH5fTsD/wCWitH7u/UvvwVGE9Z/BNfbDFVeGerKpsfKex84tyzt/tzGw== The artifact must remain byte-identical, retain its original producing revision and producedBy identity, and must not be rebuilt. This decision authorizes eligibility for presentation on the public website only. It does not authorize an actual public launch, deployment, publication, npm publication, public repository access or a Toolkit product release. All existing limitations, availability classifications, Release Blockers and pre-publication restrictions remain in force. Separate pre-launch verification and explicit publication authorization remain mandatory."
+- **Scope:** "This decision authorizes eligibility for presentation on the public website only."
+
+### Approval PA-007: internal-release of presentation-5
+
+- **Type:** internal-release
+- **Release:** presentation-5
+- **Decided by:** Toolkit Product Owner
+- **Date:** 2026-12-17
+- **Decision:** "I explicitly approve the production of presentation-5 under the approved presentation release process, carrying the exact presentation-4 Documentation artifact identified in PA-006. This approval authorizes the release production, internal integration, verification and authorized access-controlled review. No additional publication or deployment authority is granted."
+- **Scope:** "This approval authorizes the release production, internal integration, verification and authorized access-controlled review."
+
+Both were recorded verbatim, as the Product Owner instructed ("Record PA-006 and PA-007 verbatim in the required approval records"). Each decision's lines are joined with single spaces so that it is one quoted line; no word is changed. The PA-006 revision and integrity were compared character by character with the commit A hash and `presentation-4`'s ledger integrity, and both are equal.
+
+### Decision PD-002: preferred public-presentation release (Landing preference)
+
+- **Decided by:** Toolkit Product Owner
+- **Date:** 2026-12-17
+- **Decision:** "Once successfully produced and verified, presentation-5 supersedes presentation-3 as the preferred public-presentation Documentation release for future Landing integration. This is a release preference, not an adoption instruction. Preserve the current Landing pin and do not modify Landing. Future integration must use the latest appropriate compatible release, respecting T-2 requirements and Story 006's coordination boundaries."
+
+This is a decision record, not an approval entry. No manifest, tarball, tag or ledger line expresses supersession. `presentation-3` stays `public-presentation` and immutable.
+
+### H-5
+
+H-5 is accepted as received by the Product Owner ("I accept the presentation-4 handover as received by the Product Owner. Landing adoption remains deferred."). Landing has not adopted `presentation-4`, and no Landing build, promotion or deployment took place.

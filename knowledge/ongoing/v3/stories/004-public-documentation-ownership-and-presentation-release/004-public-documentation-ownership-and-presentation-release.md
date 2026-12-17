@@ -35,7 +35,7 @@ At Reconcile, `product/public-documentation.md` becomes this deliverable's own t
 | 3. Sandbox | Skipped (Product Owner, 2026-12-16, PL-8: no user interface) | [02-plan.md §8](./02-plan.md#8-product-owner-decisions-approved-2026-12-16) |
 | 4. Tasks | Completed (Revision 2 approved by the Product Owner 2026-12-16; 10 parent slices) | [03-tasks.md](./03-tasks.md) |
 | 5. Implement | Completed (10 of 10 parent slices complete; accepted by the Product Owner 2026-12-16; next action: /rdd-reconcile, with the MV15-F1 correction obligation) | [03-implementation-log.md](./03-implementation-log.md) |
-| 6. Reconcile | In Progress (Fundamental reconciliation and the final currency assessment; next action: see 04-reconcile.md) | [04-reconcile.md](./04-reconcile.md) |
+| 6. Reconcile | In Progress (presentation-4 committed; CP-6 approved as PA-006 and PA-007; next action: produce presentation-5) | [04-reconcile.md](./04-reconcile.md) |
 
 ## Key Decisions / Open Questions
 

@@ -186,3 +186,36 @@ Scope: `public-documentation/sources.json`, `03-implementation-log.md` (PA-005),
 ### 10.9 CP-4: the release commit
 
 Scope: `presentation-releases/presentation-4/manifest.json`, `presentation-releases/presentation-4/rdd-toolkit-public-documentation-1.2.0.tgz`, `presentation-releases/ledger.jsonl` (one appended line), this record, and `tests/status/TEST-STATUS.md` (R-3). The commit's hash is recorded with the handover (§11).
+
+## 11. After CP-4
+
+- **CP-4 result:** commit **`01b149f4a36b706e2ee8ac595b6d3bfc7c25e35a`**, "release: produce presentation-4 (Documentation 1.2.0, internal)", parent `f217cbd`.
+  - It holds exactly 5 paths: 2 added (the release directory), and 3 modified (the ledger, this record and `TEST-STATUS.md`).
+  - After it the tree was clean and `check` reported consistent. No push.
+- **H-5 prepared** in [landing-handoff.md §12](./landing-handoff.md#12-h-5-handover-presentation-4-prepared-2026-12-16-not-yet-handed-over). It is handed over only by the Product Owner.
+- **Pre-publication verification and the CP-6 request** are in [approval-request-presentation-5.md](./approval-request-presentation-5.md). Public presentation of `presentation-5` is **not approved**.
+- **Fundamental and further drift.**
+  - No page declares `product/public-documentation.md`, `technical/public-documentation.md`, the index or anything under `presentation-releases/`. Recording the releases in Fundamental therefore causes no source drift and needs no further release.
+  - The tag's release table is updated **once**, after `presentation-5`, so that it states the final verified release set. That avoids a second Fundamental edit for an intermediate state.
+
+## 12. Remaining before Reconcile completes
+
+1. The CP-6 decision on `presentation-5`.
+2. If it is approved: CP-1 (PA-006 and PA-007, verbatim), CP-2, CP-3 (after the read-only pre-publication re-check), CP-4, and H-6.
+3. The final Fundamental update:
+   - `product/public-documentation.md`'s release table (`presentation-4` and `presentation-5`) and the index's *Last verified* entry;
+   - a confirming `impact`.
+   This needs commit authorization.
+4. The final FR/AC table, the hub's Relevant tags, the Version Control Hub row and the record-contract self-check. Then Reconcile Completed.
+
+## 13. Checkpoints of `presentation-5`
+
+On 2026-12-17 the Product Owner:
+- accepted the `presentation-4` checkpoints, AC-046 and the `1.2.0` artifact;
+- accepted H-5 as received, with Landing adoption deferred;
+- gave CP-6: [PA-006](./03-implementation-log.md#approval-pa-006-public-presentation-of-presentation-5) and [PA-007](./03-implementation-log.md#approval-pa-007-internal-release-of-presentation-5), recorded verbatim, plus the Landing preference PD-002;
+- conditionally authorized the source commit, the tag, the carry-forward production, the release verification and commit, the final handover, and the final Fundamental and closure commit.
+
+### 13.1 CP-1: source commit
+
+Scope (exactly 5 paths): `03-implementation-log.md` (PA-006, PA-007, PD-002, H-5 acceptance), `approval-request-presentation-5.md` (new: the request, the §4.3 re-check and the outcome), `landing-handoff.md` (§12 and its status), this record, and the Story hub. The commit's hash is recorded after production, so that the tree stays clean.

@@ -174,3 +174,41 @@ Decisions of the Toolkit Product Owner that bear on Landing; recorded in the Too
 - **PD-001 (presentation-1).** PA-001 permits **private Product Owner review** of `presentation-1` on internet-reachable infrastructure protected by an effective password wall; the intended initial target is `rddtoolkit.clutchbook.org`. This is access-controlled review, **not public presentation**: `presentation-1` stays permanently internal, immutable and ineligible for public presentation, and no artifact it produced may enter a `public-presentation` release. **Landing Story 007 owns the protected deployment's implementation and verification.** The decision does not authorize an actual deployment.
 - **PA-002 (presentation-2, when produced).** Internal integration, verification, and explicitly authorized access-controlled Product Owner review only; not public presentation, public deployment, npm publication, public repository access or a product release.
 - **For Landing's gates.** Landing's gate 7 at `e0f52e4` admits only `public-presentation` releases in a `deployable` build. A protected-review build of an `internal` release is therefore Landing's own build path to define in Story 007; nothing in the Toolkit's releases, manifests or contracts changes for it.
+
+## 10. H-3 handover: `presentation-2` (prepared 2026-12-16; handed over by the Toolkit Product Owner at CP-5)
+
+### 10.1 What is handed over
+
+| Item | Value |
+|---|---|
+| Release directory (absolute path) | `/Users/you/Desktop/products/rdd_toolkit/presentation-releases/presentation-2/` |
+| How | Copied as files, exactly the two below, by the Toolkit Product Owner; the Toolkit writes nothing into Landing; the ledger is not handed over |
+| `manifest.json` | 875 bytes, SHA-256 `85c80bdacfe635132fbb975a6e1b96bf87b21ee92a1efe026a4da4d9b4a8b9be` |
+| `rdd-toolkit-public-documentation-1.1.0.tgz` | 158,888 bytes, SHA-256 `63af959aa7d60568ecf17bef47164f748ec64f816fc36776c9435f4baeca515e`, integrity `sha512-8oOHTKQ1rfvjMnyFqmh8ACQSKfGLJHXBSOKT9v3T4V7Ig8YNyzvzn6rRxD54Rvlxnrhh76TYNR23lPqsparCfQ==` |
+| Release | `presentation-2`, kind `internal` (PA-002: internal integration, verification, and explicitly authorized access-controlled Product Owner review only) |
+| `productRelease` | `v3-development@f3c528108ecea15966b6583c8732834ee32e2548`, the Toolkit's local, committed development state; not on the Toolkit's remote |
+| Source | commit `69ac0d9f302a6817a932e5f6ff05e653fbb7d69e`, tag `presentation-2`, clean; also the artifact's producing revision |
+| Committed in the Toolkit | `7e689b0004282915d64aca83e0df2a77b1c62670` (local; not pushed) |
+| Artifact | `@rdd-toolkit/public-documentation` `1.1.0`, format version 1, same dependencies as `1.0.0` |
+
+### 10.2 What changed for Landing
+
+- **Content:** 10 pages changed (the CP-W availability wording: OpenAI Codex and adding an integration are **In development**, and a new Platforms section `#in-development`; the Platforms terminology clarification). Every other page and the media are byte-identical to `presentation-1`.
+- **Navigation:** no page added, removed or retitled, and no written state changed, so Landing's pinned navigation expectations hold. All 44 URLs and all 357 section identifiers of `presentation-1` are kept; one section identifier is added, `/docs/reference/platforms/#in-development`.
+- **Release-dependent statements:** the 17 statements of Landing Story v1/004's record whose triggers fired ("Integration added"; "Adding an integration to an initialized project becomes possible") are handled in the Toolkit's [currency assessment](./currency-assessment.md) §5; they change by design in `presentation-2`.
+- **Contracts:** unchanged (`manifest: 1`, `documentationFormat: 1`); Landing's gates 2, 5, 6, 7 and coherence rules 2, 4, 5 accept it (checked read-only against Landing's `consumer.ts` at `e0f52e4`); a `deployable` build refuses it (kind `internal`).
+
+### 10.3 Evidence
+
+| Evidence | Where |
+|---|---|
+| Release verification (MV-08): consistency, integrity and provenance, content equal to the verified sources, permanence, the actual tarball installed offline and consumed (`[]`, 21 rows), `presentation-1` preserved | Toolkit implementation log, slice 8.1 |
+| Currency assessment, with the per-page verification record and the dependency-coverage limitation | [currency-assessment.md](./currency-assessment.md) |
+| Impact detection (H-2) | §8 above |
+| **The public-presentation approval request** | [approval-request.md](./approval-request.md), for the Toolkit Product Owner's separate decision (CP-6) |
+
+The ledger's empty `drift` for `presentation-2` means only that every declared source equals its verified digest; it is **not** proof of complete semantic accuracy.
+
+### 10.4 Status (CP-5, 2026-12-16)
+
+**H-3 delivered to and received by the Toolkit Product Owner; Landing adoption pending.** The Product Owner: "I acknowledge receipt of the H-3 release directory and its supporting evidence. Landing adoption is deliberately deferred. Landing will retain presentation-1 for its current integration and protected deployment preparation." Landing has **not** installed or independently verified `presentation-2`; the compatibility results in §10.2 are the Toolkit's read-only checks against Landing's committed consumer code.

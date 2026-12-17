@@ -228,7 +228,7 @@ Test identifiers (UT, IT, GT, MV) and checkpoints (CP) are those of [plan §5.5 
     - No `SC-*`.
   - **Show-Runners (after tests pass):** None. No profiles are configured.
 
-- [ ] **8. `presentation-2` and the public-presentation approval request (H-3)**
+- [x] **8. `presentation-2` and the public-presentation approval request (H-3)**
   - **Scope:**
     - ⛳ **CP-1** (internal-release approval entry of `presentation-2`; commit), ⛳ **CP-2** (tag), ⛳ **CP-3** (run: `internal`, `--describes <assessed revision> --label v3-development`, `--documentation new:1.1.0`, then `check`), and ⛳ **CP-4** (commit). Recorded as MV-08.
     - The approval request `approval-request.md` with every FR-050 element (MV-09):
@@ -245,8 +245,8 @@ Test identifiers (UT, IT, GT, MV) and checkpoints (CP) are those of [plan §5.5 
     - BR-05 and BR-11.
     - No `public-presentation` release is produced here.
     - Release Blockers unchanged.
-  - [ ] **8.1** ⛳ CP-1 to ⛳ CP-4 for `presentation-2`, with MV-01 re-established before production, and MV-08.
-  - [ ] **8.2** Pre-publication source verification (read-only `git ls-remote`); `approval-request.md`; ⛳ CP-5 (H-3).
+  - [x] **8.1** ⛳ CP-1 to ⛳ CP-4 for `presentation-2`, with MV-01 re-established before production, and MV-08.
+  - [x] **8.2** Pre-publication source verification (read-only `git ls-remote`); `approval-request.md`; ⛳ CP-5 (H-3).
   - **Verify (after full parent slice):**
     - The Onion before CP-1 and CP-4 (as in slice 5; estimate under 10 minutes);
     - checks GT-R3, GT-D2 and GT-D7 on the committed releases;

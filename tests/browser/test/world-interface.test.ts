@@ -16,12 +16,12 @@ const SCRIPT = `
 
   const file = (name) => ({ name, type: "file" });
   const dir = (name, ...children) => ({ name, type: "directory", children: children.sort((a, b) => (a.name < b.name ? -1 : 1)) });
-  const snapshot = ({ extra = [], v2 = "In Development" } = {}) => ({
+  const snapshot = ({ extra = [], v2 = "In Development", emptyStories = false } = {}) => ({
     snapshot: 1,
     methodology: { declared: null, bundled: null, development: false },
     knowledge: { presence: "present", node: dir("knowledge",
       dir("fundamental", file("overview.md"), dir("product", file("a.md"), file("b.md")), dir("technical", file("c.md")), ...extra.map((name) => dir(name, file("x.md")))),
-      dir("ongoing", dir("v1", file("v1.md")), dir("v2", file("v2.md"), dir("stories", dir("001-lantern", file("001-lantern.md")))))) },
+      dir("ongoing", dir("v1", file("v1.md")), dir("v2", file("v2.md"), dir("stories", ...(emptyStories ? [] : [dir("001-lantern", file("001-lantern.md"))]))))) },
     records: { type: "records", status: "read", development: false, stories: [], versions: [
       { path: "knowledge/ongoing/v1", status: "Released", released: "2026-03-04", issues: { open: 0 }, blockers: { open: 0 } },
       { path: "knowledge/ongoing/v2", status: v2, released: v2 === "Released" ? "2026-06-21" : null, issues: { open: 0 }, blockers: { open: 0 } },
@@ -40,7 +40,7 @@ const SCRIPT = `
   main.append(outside, box);
   const root = createRoot(box);
   const handle = createRef();
-  const state = { events: [], places: [], props: {}, snapshot: snapshot(), mounted: 0 };
+  const state = { events: [], places: [], props: {}, snapshot: snapshot(), mounted: 0, echo: null };
   const observe = {
     onHover: (entry) => state.events.push({ type: "hover", entry }),
     onSelect: (entry) => state.events.push({ type: "select", entry }),
@@ -50,7 +50,7 @@ const SCRIPT = `
     onFailure: () => state.events.push({ type: "failure" }),
   };
   const draw = () => flushSync(() => root.render(h(World, { key: state.mounted, ref: handle, layout: "contained", snapshot: state.snapshot, observe,
-    time: { now: new Date(2026, 5, 21, 14) }, onPlaceChange: (place) => state.places.push(place), handlers: { openDocument: () => undefined }, ...state.props })));
+    time: { now: new Date(2026, 5, 21, 14) }, onPlaceChange: (place) => { state.places.push(place); if (state.echo !== null) setTimeout(() => window.rdd.props({ place }), state.echo); }, handlers: { openDocument: () => undefined }, ...state.props })));
   const sound = pastelIsometric.building;
   window.rdd = {
     state,
@@ -276,6 +276,68 @@ describe.each(ENGINES)("the world's consumer interface in %s", (engine) => {
       await expect.poll(() => transitions(page)).toEqual(["turn:start", "turn:end"]);
       expect((await current(page)).path).toEqual(["v2"]);
       expect(await page.evaluate('document.querySelectorAll(".rdd-world animate").length')).toBe(0);
+    });
+  });
+
+  // Landing PF-3: a folder that exists and holds nothing (a Story-less `stories/`) is a level the consumer can go to, by `go`, `place` and `defaultPlace`, though the user cannot enter it.
+  it("goes to an existing empty folder by `go`, by a controlled `place` and by `defaultPlace`, which the user cannot enter", async () => {
+    await onPage(engine, async (page) => {
+      await run(page, 'window.rdd.give({ emptyStories: true })');
+      await run(page, 'window.rdd.handle().go(["v2"])');
+      await expect.poll(async () => (await current(page)).path, { timeout: 8_000 }).toEqual(["v2"]);
+      await atRest(page);
+      // the user's own entry stays closed: the entries list offers the empty folder, and activating it goes nowhere
+      await run(page, '[...document.querySelectorAll("#box .world-level")].find((b) => b.textContent.startsWith("stories"))?.click()');
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      expect((await current(page)).path).toEqual(["v2"]);
+      await run(page, 'window.rdd.handle().go(["v2", "stories"])');
+      await expect.poll(async () => (await current(page)).path, { timeout: 8_000 }).toEqual(["v2", "stories"]);
+      await atRest(page);
+      // the way back is open
+      await run(page, 'window.rdd.handle().go(["v2"])');
+      await expect.poll(async () => (await current(page)).path, { timeout: 8_000 }).toEqual(["v2"]);
+      await atRest(page);
+      await run(page, 'window.rdd.handle().reset()');
+      await run(page, 'window.rdd.props({ place: { city: "ongoing", path: ["v2", "stories"] } })');
+      await expect.poll(async () => (await current(page)).path, { timeout: 8_000 }).toEqual(["v2", "stories"]);
+      // a new snapshot with the same folder, still empty, leaves the place where it is
+      await run(page, 'window.rdd.give({ emptyStories: true })');
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      expect((await current(page)).path).toEqual(["v2", "stories"]);
+    });
+    await onPage(engine, async (page) => {
+      await run(page, 'window.rdd.give({ emptyStories: true })');
+      await run(page, 'window.rdd.state.mounted += 1, window.rdd.props({ defaultPlace: { city: "ongoing", path: ["v2", "stories"] } })');
+      await expect.poll(async () => current(page), { timeout: 8_000 }).toMatchObject({ city: "ongoing", path: ["v2", "stories"] });
+    });
+  });
+
+  // Landing PF-2: under reduced motion a move is over in one step, so two of the world's reports can be on their way to a consumer that keeps its place from what it is told. The consumer's
+  // late handing back of the first must not move the world back from the second (nor may the two answer each other without end).
+  it.each([["forced", true], ["the user's preference", false]])("keeps the later move when a consumer hands back its places late, under reduced motion (%s)", async (_name, forced) => {
+    await withPage(engine, { viewport: { width: 1100, height: 760 }, now: NOW }, async (page, recording) => {
+      // reduced motion is the harness's own preference here, or forced through the interface
+      await page.goto(`${server.origin}/`);
+      await page.locator(".world-levels").waitFor({ state: "attached" });
+      if (forced) await page.emulateMedia({ reducedMotion: "no-preference" });
+      await run(page, `window.rdd.props({ ${forced ? "motion: { reduced: true }, " : ""}place: { city: "ongoing", path: [] } })`);
+      await atRest(page);
+      await run(page, "window.rdd.state.echo = 200");
+      await run(page, "window.rdd.state.places.length = 0");
+      const press = (label: string): Promise<unknown> => run(page, `[...document.querySelectorAll("#box .world-level")].find((b) => b.textContent.startsWith(${JSON.stringify(label)}))?.click()`);
+      await press("v2");
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      await press("stories");
+      for (const wait of [150, 300, 600, 1200]) {
+        await new Promise((resolve) => setTimeout(resolve, wait));
+        expect((await current(page)).path, `after ${String(wait)} ms`).toEqual(["v2", "stories"]);
+      }
+      // the world told its consumer of each place it came to, once, and was not sent back and forth
+      const told = (await page.evaluate("window.rdd.state.places.map((place) => place.path.join('/'))")) as string[];
+      expect(told.filter((path) => path === "v2/stories").length).toBeLessThanOrEqual(2);
+      expect(told.length).toBeLessThanOrEqual(4);
+      expect(recording.pageErrors).toEqual([]);
+      expect(recording.consoleErrors).toEqual([]);
     });
   });
 });

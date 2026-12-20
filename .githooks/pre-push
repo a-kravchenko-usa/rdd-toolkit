@@ -1,0 +1,45 @@
+#!/bin/sh
+# RDD Toolkit quick pre-push gate (internal development infrastructure; never distributed).
+# Runs `npm run prepush`: typecheck, lint and a fast subset of unit tests. A failure blocks the push.
+# Bypass for one push, knowingly: git push --no-verify   (or set RDD_SKIP_PREPUSH=1)
+
+# GUI Git clients (SourceTree and others) start hooks with a minimal PATH that lacks Node and npm.
+for dir in /opt/homebrew/bin /usr/local/bin "$HOME/.volta/bin" "$HOME/.local/bin"; do
+  [ -d "$dir" ] && PATH="$dir:$PATH"
+done
+export PATH
+if [ -z "$NVM_BIN" ] && [ -d "$HOME/.nvm/versions/node" ]; then
+  latest=$(ls -1 "$HOME/.nvm/versions/node" 2>/dev/null | sort -V | tail -1)
+  [ -n "$latest" ] && PATH="$HOME/.nvm/versions/node/$latest/bin:$PATH"
+  export PATH
+fi
+
+[ "$RDD_SKIP_PREPUSH" = "1" ] && { echo "pre-push: skipped (RDD_SKIP_PREPUSH=1)"; exit 0; }
+
+# Nothing to check when the push only deletes remote branches or tags.
+zero=0000000000000000000000000000000000000000
+checked=no
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -z "$local_sha" ] && continue
+  case "$local_sha" in "$zero"*) ;; *) checked=yes ;; esac
+done
+[ "$checked" = "no" ] && exit 0
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+if ! command -v npm >/dev/null 2>&1; then
+  echo "pre-push: BLOCKED. npm was not found on PATH ($PATH)." >&2
+  echo "  Install Node.js or add its folder to PATH, then push again. To push without the gate: git push --no-verify" >&2
+  exit 1
+fi
+
+echo "pre-push: running the quick gate (typecheck, lint, fast unit tests)..."
+if npm run --silent prepush; then
+  echo "pre-push: passed."
+  exit 0
+fi
+echo >&2
+echo "pre-push: BLOCKED. The quick gate failed (output above)." >&2
+echo "  Fix the failure and push again. Run it by hand with: npm run prepush" >&2
+echo "  This gate is not the full regression suite. To push without it, knowingly: git push --no-verify" >&2
+exit 1

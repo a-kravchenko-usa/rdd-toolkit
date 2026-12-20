@@ -194,7 +194,7 @@ describe("the module-graph closure (plan §4.3 step 3, C-4)", () => {
 
 describe("the generated package.json (plan §4.3 step 5, AC-005)", () => {
   it("has the fixed key order, two-space indentation and one final LF", () => {
-    const text = generatePackageJson(contract.descriptor, "0.0.0", "^20.19.0 || >=22.12.0");
+    const text = generatePackageJson(contract.descriptor, "2.1.0", "^20.19.0 || >=22.12.0");
     expect(text.endsWith("}\n")).toBe(true);
     expect(text.includes("\r")).toBe(false);
     expect(Object.keys(JSON.parse(text) as object)).toEqual(["name", "version", "description", "license", "private", "type", "bin", "files", "engines"]);
@@ -203,7 +203,7 @@ describe("the generated package.json (plan §4.3 step 5, AC-005)", () => {
 
   it("takes the version and the supported range only from its arguments, so a different declaration changes the output", () => {
     expect((JSON.parse(generatePackageJson(contract.descriptor, "4.5.6", "x")) as { version: string }).version).toBe("4.5.6");
-    expect((JSON.parse(generatePackageJson(contract.descriptor, "0.0.0", ">=99")) as { engines: { node: string } }).engines.node).toBe(">=99");
+    expect((JSON.parse(generatePackageJson(contract.descriptor, "2.1.0", ">=99")) as { engines: { node: string } }).engines.node).toBe(">=99");
   });
 });
 
@@ -216,15 +216,15 @@ describe("staging a real candidate (the demo of slice 2)", () => {
   const verify = (bytes: Buffer, sha256: string, overrides: Partial<Contract> = {}) =>
     verifyTarball({ tarball: bytes, expectedSha256: sha256, contract: { ...contract, ...overrides }, source, scanContext: SYNTHETIC_SCAN_CONTEXT });
 
-  it("assembles the 221 declared entries from the current sources and verifies them", async () => {
+  it("assembles the 237 declared entries from the current sources and verifies them", async () => {
     const { candidate, bytes } = await stage();
-    expect(candidate.tarballName).toBe("rdd-toolkit-0.0.0.tgz");
-    expect(candidate.files.size).toBe(221);
+    expect(candidate.tarballName).toBe("rdd-toolkit-2.1.0.tgz");
+    expect(candidate.files.size).toBe(237);
     const report = verify(bytes, candidate.sha256);
     expect(report.steps.filter((step) => step.status === "failed").map((step) => step.findings)).toEqual([]);
     expect(report.ok).toBe(true);
-    expect(report.entryCount).toBe(221);
-    expect(candidate.closure?.runtime).toHaveLength(161);
+    expect(report.entryCount).toBe(237);
+    expect(candidate.closure?.runtime).toHaveLength(176);
     expect(candidate.closure?.verificationAdmitted).toEqual(["dist/index.js"]);
     expect(candidate.closure?.typeOnlyOmitted).toHaveLength(4);
   });
@@ -277,7 +277,7 @@ describe("staging a real candidate (the demo of slice 2)", () => {
     expect([...modes].filter(([, mode]) => mode !== 0o644 && mode !== 0o755)).toEqual([]);
     expect(entries.filter((entry) => (entry.mode & 0o111) !== 0).map((entry) => entry.path).sort()).toEqual(["package/bin/rdd.js", "package/lib/node-pty/prebuilds/darwin-arm64/spawn-helper"]);
     const packed = entries.find((entry) => entry.path === "package/package.json")?.content.toString("utf8");
-    expect(packed).toBe(generatePackageJson(contract.descriptor, "0.0.0", "^20.19.0 || >=22.12.0"));
+    expect(packed).toBe(generatePackageJson(contract.descriptor, "2.1.0", "^20.19.0 || >=22.12.0"));
     expect(candidate.files.get("LICENSE")?.equals(source("LICENSE") as Buffer)).toBe(true);
     expect(entries.some((entry) => entry.path.endsWith(".d.ts") || entry.path.endsWith(".map"))).toBe(false);
   });

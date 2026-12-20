@@ -13,7 +13,7 @@ import { isValidSize } from "./terminal/limits.js";
 export type Destination =
   /** `modelId` is a model id the user typed (Story v3/002): absent for the agent's default, and accepted only for an agent whose adapter takes one. */
   | { readonly kind: "new"; readonly model: string | null; readonly effort: string | null; readonly modelId?: string }
-  | { readonly kind: "continue"; readonly conversation: string };
+  | { readonly kind: "continue" | "running"; readonly conversation: string };
 
 export interface Target {
   readonly kind: TargetKind;
@@ -43,7 +43,16 @@ export interface DispatchMessage {
   readonly rows: number;
 }
 
-export type CommandClientMessage = PreviewMessage | DispatchMessage;
+/** Story v3/007 (FR-006): the user renames one of the conversations this instance started. `conversation` is the opaque id the page was given. */
+export interface RenameMessage {
+  readonly type: "session-name";
+  readonly request: string;
+  readonly agent: string;
+  readonly conversation: string;
+  readonly name: string;
+}
+
+export type CommandClientMessage = PreviewMessage | DispatchMessage | RenameMessage;
 
 const ID = /^[0-9a-f]{32}$/;
 /** The shape of a declared choice's id, which is never that of an option; which ids are declared is the adapter's to say. */
@@ -77,12 +86,20 @@ function destination(value: unknown): Destination | undefined {
     return exactly(value, ["kind", "model", "effort", "modelId"]) && typeof modelId === "string" && TYPED_MODEL.test(modelId) ? { kind: "new", model, effort, modelId } : undefined;
   }
   const conversation = value["conversation"];
-  return value["kind"] === "continue" && exactly(value, ["kind", "conversation"]) && isRequest(conversation) ? { kind: "continue", conversation } : undefined;
+  const kind = value["kind"];
+  return (kind === "continue" || kind === "running") && exactly(value, ["kind", "conversation"]) && isRequest(conversation) ? { kind, conversation } : undefined;
 }
 
 /** Validates a parsed `preview` or `dispatch` message of `bytes` bytes; `undefined` when anything about it is not valid. */
-export function parseCommandMessage(record: Record<string, unknown>, bytes: number, limits: TerminalLimits): CommandClientMessage | undefined {
+export function parseCommandMessage(record: Record<string, unknown>, bytes: number, limits: TerminalLimits, nameOf: (text: string) => string | undefined): CommandClientMessage | undefined {
   if (bytes > DISPATCH_MESSAGE_BYTES) return undefined;
+  if (record["type"] === "session-name") {
+    // the one name rule of Studio (a terminal's name): the text is accepted only if it is already the name it stands for
+    const { type, request, agent, conversation, name } = record;
+    return exactly(record, ["type", "request", "agent", "conversation", "name"]) && type === "session-name" && isRequest(request) && isAgent(agent) && isRequest(conversation) && typeof name === "string" && nameOf(name) === name
+      ? { type, request, agent, conversation, name }
+      : undefined;
+  }
   const { type, request, agent, command, text } = record;
   if (!isRequest(request) || !isAgent(agent) || !isCommandId(command) || !isText(text)) return undefined;
   if (type === "preview") {
@@ -114,6 +131,8 @@ export interface ConversationItem {
   /** The command that terminal was started with. */
   readonly started: CommandId;
   readonly state: ConversationState;
+  /** The name given through the name change (Story v3/007), held in memory only; absent for a conversation never renamed here. */
+  readonly name?: string;
   readonly exit?: { readonly code: number } | { readonly signal: string };
 }
 
@@ -143,6 +162,8 @@ export interface AgentItem {
   readonly effortChange?: { readonly prompt: string; readonly hint: string };
   /** What is said in place of a continuation, when the adapter declares it. */
   readonly continuationHint?: string;
+  /** The adapter declares a name change of its own sessions (Story v3/007). */
+  readonly canRename?: true;
   /** A line shown wherever a command is about to be sent to this agent, when the adapter declares one. */
   readonly notice?: string;
 }
@@ -179,6 +200,7 @@ export type RefusalClass =
   | "conversation-unknown"
   | "conversation-running"
   | "conversation-reserved"
+  | "conversation-ended"
   | "agent-not-found"
   | "agent-not-usable"
   | "start-failed";
@@ -198,6 +220,25 @@ export type DispatchResult =
       readonly effort?: string;
       readonly continued: boolean;
     }
+  /** The command was typed into a terminal that already ran its agent: nothing new started. */
+  | { readonly type: "dispatch-result"; readonly request: string; readonly outcome: "delivered"; readonly session: string; readonly label: string; readonly agent: string; readonly command: CommandId }
   | { readonly type: "dispatch-result"; readonly request: string; readonly outcome: "refused"; readonly reason: RefusalClass };
 
-export type CommandServerMessage = CommandsMessage | PreviewResult | DispatchResult;
+/** Why a name change changed nothing: a class only, never a name, a path or output (Story v3/007, FR-008). */
+export type RenameRefusal =
+  | "conversation-unknown"
+  | "conversation-running"
+  | "conversation-reserved"
+  | "name-unsupported"
+  | "name"
+  | "agent-not-found"
+  | "agent-not-usable"
+  | "shutting-down"
+  | "failed"
+  | "timeout";
+
+export type RenameResult =
+  | { readonly type: "session-name-result"; readonly request: string; readonly outcome: "renamed" }
+  | { readonly type: "session-name-result"; readonly request: string; readonly outcome: "refused"; readonly reason: RenameRefusal };
+
+export type CommandServerMessage = CommandsMessage | PreviewResult | DispatchResult | RenameResult;

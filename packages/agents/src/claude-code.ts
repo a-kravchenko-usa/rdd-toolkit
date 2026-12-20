@@ -1,6 +1,8 @@
 import { RddFailure } from "@rdd-toolkit/core";
 import type { InstallableResource, ResourceKind } from "@rdd-toolkit/core";
 import { claudeCodeDescriptor } from "./claude-code-invocation.js";
+import { parseReport, reportingArguments } from "./claude-code-reporting.js";
+import { leavesRoomForReporting } from "./claude-code-settings.js";
 import type { AgentAdapter, AgentContribution } from "./contract.js";
 
 /**
@@ -66,5 +68,6 @@ export const claudeCodeAdapter: AgentAdapter = {
   contribute,
   unmanagedNote,
   admits,
+  reporting: { available: (root) => leavesRoomForReporting(root), arguments: reportingArguments, parse: parseReport },
   invocation: claudeCodeDescriptor.invocation,
 };

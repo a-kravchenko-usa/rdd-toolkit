@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import process from "node:process";
 import { agentIntegrationSources } from "@rdd-toolkit/agents";
 import { initializeProject } from "@rdd-toolkit/core";
 import { loadFacility } from "../src/server/terminal/facility.js";
@@ -35,6 +36,8 @@ export interface CommandsBench {
   readonly bin: string;
   /** A temporary directory with no agent in it. */
   readonly empty: string;
+  /** The agent's user settings folder of this bench (Story v3/006). It starts with a status line of the user's, so that no agent is asked to report. */
+  readonly config: string;
   /** Every program the instances' terminals spawned. */
   readonly spawned: SpawnRequest[];
   /** The argument lists the fixture agent was started with, in order. */
@@ -85,11 +88,16 @@ export async function createCommandsBench(folder = "project ü"): Promise<Comman
   mkdirSync(root);
   mkdirSync(empty);
   installFixtureAgent(bin);
+  const config = path.join(work, "config");
+  mkdirSync(config);
+  writeFileSync(path.join(config, "settings.json"), '{"statusLine":{"type":"command","command":"true"}}');
+  const configured = process.env["CLAUDE_CONFIG_DIR"];
+  process.env["CLAUDE_CONFIG_DIR"] = config;
   const initialized = await initializeProject({ root, toolkitVersion: "0.0.0", integrationSources: agentIntegrationSources(["claude-code"]) });
   if (initialized.status !== "initialized") throw new Error(`the synthetic project was not initialized: ${initialized.status}`);
   const manifest = path.join(root, ".rdd", "manifest.json");
   const value = JSON.parse(readFileSync(manifest, "utf8")) as Record<string, unknown>;
-  value["methodologyVersion"] = "2.2.0";
+  value["methodologyVersion"] = "2.3.0"; // the bundled methodology (the harness reads records under its contract set)
   writeFileSync(manifest, `${JSON.stringify(value, null, 2)}\n`);
   write(root, "knowledge/ongoing/v1/v1.md", versionHub("Released"));
   write(root, "knowledge/ongoing/v1/stories/001-first/001-first.md", storyHub(["Completed", "Completed", "Skipped", "Completed", "Completed", "Completed"]));
@@ -121,6 +129,7 @@ export async function createCommandsBench(folder = "project ü"): Promise<Comman
     root,
     bin,
     empty,
+    config,
     spawned,
     agentRuns: () => (existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line) as { arguments: string[]; cwd: string; pid: number }) : []),
     async start(options = {}) {
@@ -166,6 +175,8 @@ export async function createCommandsBench(folder = "project ü"): Promise<Comman
       assertIsolation(bin);
       assertIsolation(empty);
       await harness.dispose();
+      if (configured === undefined) delete process.env["CLAUDE_CONFIG_DIR"];
+      else process.env["CLAUDE_CONFIG_DIR"] = configured;
       rmSync(work, { recursive: true, force: true });
     },
   };

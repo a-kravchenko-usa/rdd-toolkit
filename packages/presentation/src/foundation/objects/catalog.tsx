@@ -4,6 +4,7 @@ import { paletteOf } from "../look/pastel/palette.js";
 import { makePaletteOf } from "../look/mix.js";
 import type { SceneContext, Theme, WorldSkin } from "../look/skin.js";
 import { clamp, frameOf } from "../primitives/box.js";
+import { onPlate } from "../primitives/text.js";
 import { ghostBuilding, launchpad, unbuiltWorkshop } from "./actions.js";
 import { cargoTerminal } from "./cargo.js";
 import { blueprint } from "./blueprint.js";
@@ -97,7 +98,7 @@ function marker(b: Placed, ctx: SceneContext): ReactNode {
       <rect x="0" y="-3" width="4" height="6" fill={C.marker.pole} />
       <rect x={pole - 4} y={-w / 2 - 4} width={q + 8} height={w + 8} rx="4" fill={P.screen.halo} opacity={lit ? 0.28 : 0} style={{ transition: "opacity 420ms ease-out" }} />
       <rect x={pole} y={-w / 2} width={q} height={w} rx="3" fill={C.marker.tag} stroke={C.marker.edge} strokeWidth="2" />
-      {ext === "" ? null : <text x={pole + q / 2} y="0.5" textAnchor="middle" dominantBaseline="central" opacity={b.opacity} fontFamily={font} fontWeight="700" fontSize="9" style={{ fill: C.marker.text }}>{ext}</text>}
+      {ext === "" ? null : <text x={pole + q / 2} y="0.5" textAnchor="middle" dominantBaseline="central" opacity={b.opacity} fontFamily={font} fontWeight="700" fontSize="9" style={{ fill: C.marker.text, ...onPlate(C.marker.tag, C.marker.text) }}>{ext}</text>}
       <title>{b.name}</title>
     </g>
   );

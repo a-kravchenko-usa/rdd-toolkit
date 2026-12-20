@@ -45,6 +45,19 @@ export function placeholderPlace(view: View): Box {
   };
 }
 
+/**
+ * Where the archive cloud stands (Story v3/007; Sandbox decision of 2026-12-18): beside the terminal placeholder `terminal`, on its row and of its size, to its LEFT by default (the right
+ * side of the sky is where the release satellite and its chip stand) and to its right when the left does not fit; clamped like the placeholder.
+ */
+export function archivePlace(terminal: Box, view: View, gap = 18): Box {
+  const left = terminal.x - gap - terminal.w;
+  const right = terminal.x + terminal.w + gap;
+  const fitsLeft = left >= 8;
+  const fitsRight = right + terminal.w <= view.width - 8;
+  const x = fitsLeft || !fitsRight ? Math.max(8, left) : right;
+  return { w: terminal.w, h: terminal.h, x, y: terminal.y };
+}
+
 /** Where the first terminal's cloud starts: below the placeholder and the words under it, so that the placeholder is never covered. */
 export const cloudsTop = (placeholder: Box): number => placeholder.y + placeholder.h + 6 + 170;
 

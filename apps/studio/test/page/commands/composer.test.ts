@@ -240,7 +240,7 @@ describe("the Send states (FR-018; T-2)", () => {
 
   it("words each state of a conversation (FR-013)", () => {
     const c = { id: "a", agent: "claude-code", label: "Terminal 5", started: "rdd-plan" } as const;
-    expect(conversationWords({ ...c, state: "running" }, "Claude Code")).toBe("Terminal 5 is still running Claude Code: end it first (for example with /exit), then continue its conversation");
+    expect(conversationWords({ ...c, state: "running" }, "Claude Code")).toBe("Terminal 5 is still running Claude Code: Send types the command into it");
     expect(conversationWords({ ...c, state: "reserved" }, "x")).toBe("Terminal 5 is already being continued");
     expect(conversationWords({ ...c, state: "ended-normally", exit: { code: 0 } }, "x")).toBe("ended by itself");
     expect(conversationWords({ ...c, state: "ended-normally", exit: { code: 1 } }, "x")).toBe("ended by itself (exit code 1)");
@@ -276,20 +276,58 @@ describe("continuing a conversation in the composer (FR-013, slice 4)", () => {
     expect(b.controller.model.sentence).toBe("Continued Terminal 5's conversation in Terminal 6 with /rdd-plan");
   });
 
-  it("never falls back: a chosen conversation that can no longer be continued stays chosen and keeps Send back", () => {
+  it("never falls back: a chosen conversation that a dispatch is continuing, or that is gone, stays chosen and keeps Send back", () => {
     const b = bench({ commands: listed("ended-normally") });
     b.controller.open(planStory);
     b.controller.chooseDestination({ conversation: conversation.id });
     b.compose();
-    for (const state of ["running", "reserved"] as const) {
-      b.controller.receive(listed(state));
-      expect(draftOf(b).destination).toEqual({ conversation: conversation.id });
-      expect(why(b)).toBe("Choose a conversation that can be continued");
-      b.controller.dispatch();
-    }
+    b.controller.receive(listed("reserved"));
+    expect(draftOf(b).destination).toEqual({ conversation: conversation.id });
+    expect(why(b)).toBe("Choose a conversation that can be continued");
+    b.controller.dispatch();
     b.controller.receive(COMMANDS);
     expect(why(b)).toBe("Choose a conversation that can be continued");
     expect(dispatches(b)).toEqual([]);
+  });
+
+  it("types into a conversation that runs: it is chosen like any other, and the message says so", () => {
+    const b = bench({ commands: listed("running") });
+    b.controller.open(planStory);
+    b.controller.chooseDestination({ conversation: conversation.id });
+    b.compose();
+    expect(why(b)).toBeUndefined();
+    b.controller.dispatch();
+    expect(dispatches(b)[0]?.["destination"]).toEqual({ kind: "running", conversation: conversation.id });
+  });
+
+  it("brings the terminal it typed into forward once the sheet has left, and starts no terminal of its own", () => {
+    const b = bench({ commands: listed("running") });
+    b.controller.open(planStory);
+    b.controller.chooseDestination({ conversation: conversation.id });
+    b.compose();
+    b.controller.dispatch();
+    const request = dispatches(b)[0]?.["request"] as string;
+    b.controller.receive({ type: "dispatch-result", request, outcome: "delivered", session: "b".repeat(32), label: "Terminal 5", agent: "claude-code", command: "rdd-plan" });
+    expect(draftOf(b).phase).toBe("started");
+    expect(b.controller.model.held).toBeUndefined();
+    expect(b.controller.model.arrived.size).toBe(0);
+    b.controller.sent();
+    expect(b.controller.model.draft).toBeUndefined();
+    expect(b.controller.model.raised).toEqual({ session: "b".repeat(32) });
+    expect(b.controller.model.arrived.size).toBe(0);
+  });
+
+  it("keeps the letter, and says nothing was typed or started, when the terminal ended before the command reached it", () => {
+    const b = bench({ commands: listed("running") });
+    b.controller.open(planStory);
+    b.controller.chooseDestination({ conversation: conversation.id });
+    b.compose();
+    b.controller.dispatch();
+    const request = dispatches(b)[0]?.["request"] as string;
+    b.controller.receive({ type: "dispatch-result", request, outcome: "refused", reason: "conversation-ended" });
+    expect(draftOf(b).phase).toBe("editing");
+    expect(draftOf(b).words).toBe("Nothing was started: Terminal 5 ended before the command reached it: nothing was typed, and no new session was started. Choose its conversation again to continue it.");
+    expect(b.controller.model.raised).toBeUndefined();
   });
 });
 

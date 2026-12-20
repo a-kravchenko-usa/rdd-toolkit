@@ -22,6 +22,8 @@ export interface SessionSummary {
   readonly effort?: string;
   readonly resumed?: boolean;
   readonly agent?: string;
+  /** Story v2.1/011: the terminal takes a dropped image (the agent declares how it takes a path). The declaration itself is never listed. */
+  readonly images?: true;
 }
 
 export type Availability = { readonly available: true } | { readonly available: false; readonly reason: UnavailableReason };
@@ -95,13 +97,25 @@ export class TerminalRegistry {
 
   /** The sessions, in the order they were created. */
   list(): SessionSummary[] {
-    return [...this.#sessions.values()].map((session) => ({
-      id: session.id,
-      label: session.label,
-      state: session.state,
-      ...(session.exit === undefined ? {} : { exit: session.exit }),
-      ...(session.started === undefined ? {} : { started: session.started, ...session.details }),
-    }));
+    return [...this.#sessions.values()].map((session) => {
+      const { imageDelivery, ...listed } = session.details ?? {};
+      return {
+        id: session.id,
+        label: session.label,
+        state: session.state,
+        ...(session.exit === undefined ? {} : { exit: session.exit }),
+        ...(session.started === undefined ? {} : { started: session.started, ...listed, ...(imageDelivery === undefined ? {} : { images: true as const }) }),
+      };
+    });
+  }
+
+  /** Gives a session the user's name for it; every page is told through the list. False for a session that does not exist. */
+  setLabel(id: string, label: string): boolean {
+    const session = this.#sessions.get(id);
+    if (session === undefined) return false;
+    session.setLabel(label);
+    this.#changed();
+    return true;
   }
 
   /** Makes `key` (a connection) the session's active page: the one whose input and size reach the program (PD-9). */

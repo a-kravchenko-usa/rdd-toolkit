@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Placed } from "../layout/geometry.js";
-import { fitLabel } from "../primitives/text.js";
+import { fitLabel, onPlate } from "../primitives/text.js";
 import type { SceneContext } from "../look/skin.js";
 import { paletteOf, type Palette } from "../look/pastel/palette.js";
 import { measureText } from "../primitives/text.js";
@@ -49,11 +49,12 @@ export function plaque(env: Env, b: Placed, x: number, room: number, y = 0): Rea
   const text = fitLabel(b.name, 28, Math.max(60, room) - pad, (t) => measureText(t, size, 600, font));
   const w = measureText(text, size, 600, font) + pad;
   const fill = lit ? P.screen.lit : P.label.plate;
+  const ink = readable(P.label.text, fill);
   return (
     <g transform={k.plain} opacity={Math.max(b.opacity, 0.0001)} pointerEvents="none">
       <rect x={x * sx} y={y - h / 2 + 2.5} width={w} height={h} rx={h / 2} fill={P.label.plateShadow} opacity="0.7" />
       <rect x={x * sx} y={y - h / 2} width={w} height={h} rx={h / 2} style={{ fill, transition: "fill 420ms ease-out" }} />
-      <text x={x * sx + w / 2} y={y + 0.5} textAnchor="middle" dominantBaseline="central" fontFamily={font} fontWeight={600} fontSize={size} style={{ fill: readable(P.label.text, fill), transition: "fill 420ms ease-out" }}>{text}</text>
+      <text x={x * sx + w / 2} y={y + 0.5} textAnchor="middle" dominantBaseline="central" fontFamily={font} fontWeight={600} fontSize={size} style={{ fill: ink, transition: "fill 420ms ease-out", ...onPlate(fill, ink) }}>{text}</text>
     </g>
   );
 }
@@ -66,11 +67,11 @@ export function halo(env: Env, x0: number, x1: number, y0: number, y1: number): 
 }
 
 /** A short text lying along an object (like every name in this world), on the plane `z` deep, centred on design position (x, y). */
-export function textOn(env: Env, x: number, y: number, z: number, content: string, size: number, fill: string, weight = 800): ReactNode {
+export function textOn(env: Env, x: number, y: number, z: number, content: string, size: number, fill: string, plate: string, weight = 800): ReactNode {
   const { k, sx } = env;
   return (
     <g transform={k.plain} pointerEvents="none">
-      <text x={x * sx + sx * k.dx * z} y={y + k.dy * z} textAnchor="middle" dominantBaseline="central" fontFamily={font} fontWeight={weight} fontSize={size} style={{ fill }}>{content}</text>
+      <text x={x * sx + sx * k.dx * z} y={y + k.dy * z} textAnchor="middle" dominantBaseline="central" fontFamily={font} fontWeight={weight} fontSize={size} style={{ fill, ...onPlate(plate, fill) }}>{content}</text>
     </g>
   );
 }

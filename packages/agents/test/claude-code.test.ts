@@ -217,6 +217,16 @@ describe("the Claude Code session declarations (Story v2/010, VC-01)", () => {
     expect(adapter.invocation.fixedArguments).toEqual([]);
   });
 
+  it("declares its rename (Story v3/007, FR-006): the slash command in print mode, resuming the session, and accepts only the agent's own confirmation of exactly that name", () => {
+    const rename = adapter.invocation.sessionRename;
+    expect(rename?.arguments(ID, "Spec: a name")).toEqual(["-p", "/rename Spec: a name", "--resume", ID]);
+    // one argument, whatever the name holds: no shell is ever involved
+    expect(rename?.arguments(ID, `-x "q" ; $(id) \`id\``)).toEqual(["-p", '/rename -x "q" ; $(id) `id`', "--resume", ID]);
+    expect(rename?.confirmed("Session renamed to: Spec: a name\n", "Spec: a name")).toBe(true);
+    expect(rename?.confirmed("warning\r\nSession renamed to: Spec: a name\r\n", "Spec: a name")).toBe(true);
+    for (const output of ["", "Session renamed to: Spec: a nam", "Session renamed to: Spec: a name!", "Nothing was renamed", "x Session renamed to: Spec: a name"]) expect(rename?.confirmed(output, "Spec: a name"), output).toBe(false);
+  });
+
   it("describes fixed, identity, choices, --, then the prompt as one argument, byte for byte", () => {
     for (const prompt of HOSTILE) {
       expect(describeSessionInvocation(adapter, { prompt, identity: { mode: "start", id: ID }, model: "opus", effort: "high" }), JSON.stringify(prompt)).toEqual({

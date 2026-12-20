@@ -328,6 +328,7 @@ describe("message discipline (FR-017, BR-10, AC-019)", () => {
       { type: "auth", capability: "A".repeat(43) },
       { type: "claim", ticket: "A".repeat(43) },
       { type: "attach", session: "f".repeat(32) },
+      { type: "label", session: "f".repeat(32), name: "x" },
       Buffer.from([1, 2, 3]),
     ];
     for (const message of hostile) {
@@ -393,5 +394,46 @@ describe("message discipline (FR-017, BR-10, AC-019)", () => {
     await observer.waitFor((client) => client.of("hello").length === 1 && client.of("state").length === 1, "the observation messages");
     expect(observer.of("terminals")).toEqual([]);
     expect(observer.isClosed).toBe(false);
+  });
+});
+
+// Minor Enhancement (editable terminal names): a name is the registry's, every page is told of it through the list, and the terminal's process is untouched.
+describe("renaming a terminal", () => {
+  it("replaces the name for every page, keeps the session and its program running and sends nothing to it", async () => {
+    const { instance, registry } = await started();
+    const launched = await launch(instance);
+    const { client: first, capability } = await claimed(instance, launched);
+    const second = await authenticated(instance, launched.cookie, capability);
+    first.send({ type: "create", cols: 100, rows: 30 });
+    const id = (await first.next("create-result"))["id"] as string;
+    const session = registry.get(id);
+    const received: Buffer[] = [];
+    session?.onOutput((chunk) => received.push(Buffer.from(chunk)));
+    await waitUntil(() => received.length > 0, 10_000, "the prompt");
+    const pid = session?.pid;
+    const before = Buffer.concat(received).length;
+    const labelOf = (client: TerminalClient): string | undefined => (client.of("terminals").at(-1) as { items: Array<{ id: string; label: string }> } | undefined)?.items.find((item) => item.id === id)?.label;
+    expect(labelOf(second)).toBe("Terminal 1");
+    first.send({ type: "label", session: id, name: "Release notes" });
+    await waitUntil(() => labelOf(first) === "Release notes" && labelOf(second) === "Release notes", 10_000, "the new name on both pages");
+    expect(registry.get(id)?.label).toBe("Release notes");
+    expect(registry.get(id)?.state).toBe("running");
+    expect(session?.pid).toBe(pid);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(Buffer.concat(received).length).toBe(before);
+    expect(first.isClosed || second.isClosed).toBe(false);
+  });
+
+  it("is told, not refused, for a session another page closed, and refused for one never issued", async () => {
+    const { instance } = await started();
+    const launched = await launch(instance);
+    const { client } = await claimed(instance, launched);
+    client.send({ type: "create", cols: 80, rows: 24 });
+    const id = (await client.next("create-result"))["id"] as string;
+    client.send({ type: "close", session: id, confirmed: true });
+    await client.next("close-result");
+    client.send({ type: "label", session: id, name: "Late" });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(client.isClosed).toBe(false);
   });
 });

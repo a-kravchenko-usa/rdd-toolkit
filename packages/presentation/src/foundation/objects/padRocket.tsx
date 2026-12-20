@@ -2,6 +2,8 @@ import { useId, type CSSProperties, type ReactNode } from "react";
 import type { Placed } from "../layout/geometry.js";
 import type { SceneContext } from "../look/skin.js";
 import { label as worldLabel } from "../look/pastel/label.js";
+import { readable } from "../look/mix.js";
+import { paletteOf } from "../look/pastel/palette.js";
 import { measureText } from "../primitives/text.js";
 import { onSpot, type Grounded } from "./ground.js";
 import { sans } from "./paper.js";
@@ -35,19 +37,59 @@ const puff = (x: number, delay: number, drift: number) => (
   <circle key={`${String(x)}-${String(delay)}`} className="w-rocket-steam" cx={x} cy={-7} r="5.5" fill="#fff" stroke="#c9c5d8" strokeWidth="0.6" style={{ animationDelay: `${String(delay)}s`, "--drift": `${String(drift)}px` } as CSSProperties} />
 );
 
+/**
+ * Story v3/010: the Rename Version pencil as a plate of the name label's own kind. The label of an empty building begins 8 px past its base and the name ends `LABEL_BACK` px short of the foot, so
+ * its far end lies `width + (LABEL_BACK - LABEL_START)` px from the foot; the pencil's plate stands `RENAME_GAP` px of clear gap beyond it. One helper places both the plate and the button over it.
+ */
+export const LABEL_BACK = 22;
+export const LABEL_START = 8;
+export const RENAME_GAP = 7.5;
+
+/** How far from the rocket's foot, along the way the ground runs, the pencil plate's centre stands for a name that says `text`. */
+export function renameDistance(ctx: SceneContext, text: string): number {
+  const width = measureText(text, ctx.params.labelSize, 600, sans) + 18;
+  return width + (LABEL_BACK - LABEL_START) + RENAME_GAP + (ctx.params.labelSize + 9) / 2;
+}
+
+/** The plate's centre on the screen: where the button that is laid over the plate stands. */
+export function renamePlateCentre(at: Grounded, ctx: SceneContext, text: string): { x: number; y: number } {
+  const angle = ((at.spot.turn - 90) * Math.PI) / 180;
+  const distance = renameDistance(ctx, text);
+  return { x: at.spot.x - Math.cos(angle) * distance, y: at.spot.y - Math.sin(angle) * distance };
+}
+
+/** The pencil's plate: the name's plate colours and offset shadow (one palette), lying along the ground at the name's angle, one piece with it. `lit`: an accent ring and accent ink. */
+function renamePlate(at: Grounded, ctx: SceneContext, text: string, lit: boolean): ReactNode {
+  const colors = paletteOf(ctx.theme, ctx.sky, ctx.season).label;
+  const h = ctx.params.labelSize + 9;
+  const cx = -renameDistance(ctx, text);
+  const ink = lit ? "#b4472f" : readable(colors.text, colors.plate);
+  const angle = at.spot.turn - 90;
+  return (
+    <g opacity={at.opacity} transform={`translate(${at.spot.x} ${at.spot.y}) rotate(${angle})`} data-rename-plate="">
+      <circle cx={cx} cy={2.5} r={h / 2} fill={colors.plateShadow} opacity="0.7" />
+      <circle cx={cx} cy={0} r={h / 2} fill={colors.plate} stroke={lit ? "#b4472f" : "none"} strokeWidth={lit ? 2 : 0} />
+      <g transform={`translate(${cx} 0) scale(${(h * 0.6) / 24}) translate(-12 -12)`} fill="none" stroke={ink} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19 4 20z" />
+        <path d="M14.5 6l3.5 3.5" />
+      </g>
+    </g>
+  );
+}
+
 /** The name along the way the rocket stands, ending just short of its foot: the world's own label, as every building's. */
 function groundName(at: Grounded, ctx: SceneContext, text: string): ReactNode {
   const width = measureText(text, ctx.params.labelSize, 600, sans) + 18;
   const angle = ((at.spot.turn - 90) * Math.PI) / 180;
   // the label of an empty building begins 8 px past its base
-  const back = width + 22;
+  const back = width + LABEL_BACK;
   const base = { x: at.spot.x - Math.cos(angle) * back, y: at.spot.y - Math.sin(angle) * back };
   const placed: Placed = { id: "@ground/label", kind: "folder", index: 0, name: text, docs: 0, empty: true, alpha: 0, behind: false, angle, length: width + 20, thickness: 0, scale: 1, opacity: at.opacity, base, tip: base };
   return worldLabel(placed, ctx, text);
 }
 
 /** `name` is what the label says; left out (no version in development, or the pad standing empty), there is no label. `drawn` false leaves the bare pad. */
-export function PadRocket({ at, ctx, pad, name, several, lit }: { at: Grounded; ctx: SceneContext; pad: Pad; name: string | undefined; several: boolean; lit?: boolean | undefined }) {
+export function PadRocket({ at, ctx, pad, name, several, lit, rename }: { at: Grounded; ctx: SceneContext; pad: Pad; name: string | undefined; several: boolean; lit?: boolean | undefined; /** The Rename Version pencil's plate beside the name (Story v3/010): drawn only for one version with its name shown; `lit` while its button is pointed at or focused. */ rename?: { readonly lit: boolean } | undefined }) {
   const clip = useId().replace(/[^a-zA-Z0-9]/g, "");
   const alive = pad.kind === "alive";
   // the service arm draws back to the gantry before the launch and reaches out again once the next rocket stands
@@ -107,6 +149,7 @@ export function PadRocket({ at, ctx, pad, name, several, lit }: { at: Grounded; 
         </g>
       </g>
       {pad.kind === "empty" || name === undefined ? null : groundName(at, ctx, name)}
+      {rename === undefined || several || pad.kind === "empty" || name === undefined ? null : renamePlate(at, ctx, name, rename.lit)}
     </g>
   );
 }

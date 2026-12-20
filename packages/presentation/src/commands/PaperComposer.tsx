@@ -150,13 +150,12 @@ export function PaperComposer(props: PaperComposerProps) {
               )}
             </div>
           )}
-          {chosenAgent?.continuationHint !== undefined ? (
-            <div className="paper-note">{chosenAgent.continuationHint}</div>
-          ) : conversations.length === 0 ? (
-            <div className="paper-note">Continue a conversation: unavailable, Studio has started none that can be continued.</div>
+          {chosenAgent?.continuationHint !== undefined ? <div className="paper-note">{chosenAgent.continuationHint}</div> : null}
+          {conversations.length === 0 ? (
+            chosenAgent?.continuationHint !== undefined ? null : <div className="paper-note">Continue a conversation: unavailable, Studio has started none that can be continued.</div>
           ) : (
             <>
-              <div className="paper-past-head">Or carry on an earlier conversation</div>
+              <div className="paper-past-head">{chosenAgent?.continuationHint !== undefined ? "Or type into a running session" : "Or carry on an earlier conversation"}</div>
               <ul className="paper-past">
                 {past.listed.map((item) => {
                   const can = continuable(item);
@@ -166,16 +165,16 @@ export function PaperComposer(props: PaperComposerProps) {
                         <input type="radio" name="paper-destination" disabled={!can} checked={chosen === item.id} onChange={() => props.onDestination({ conversation: item.id })} />
                         <span className="paper-row-dot" aria-hidden="true" />
                         <span className="paper-row-text">
-                          <span><b>/{item.started}</b> <small>{item.label}</small>{past.suggested === item.id ? <em>Suggested</em> : null}</span>
+                          <span><b>{item.name ?? `/${item.started}`}</b> <small>{item.name === undefined ? item.label : `/${item.started} · ${item.label}`}</small>{past.suggested === item.id ? <em>Suggested</em> : null}</span>
                           <span className={item.state === "ended-forcibly" ? "paper-warning" : undefined}>{conversationWords(item, agent ?? "the agent")}</span>
                         </span>
-                        <span className="paper-row-go" aria-hidden="true">{chosen === item.id ? "✓" : can ? "Continue ›" : ""}</span>
+                        <span className="paper-row-go" aria-hidden="true">{chosen === item.id ? "✓" : can ? (item.state === "running" ? "Send to ›" : "Continue ›") : ""}</span>
                       </label>
                     </li>
                   );
                 })}
               </ul>
-              {chosen === undefined ? null : <div className="paper-note">A continued conversation keeps the agent's own model and effort; change them inside the agent.</div>}
+              {chosen === undefined ? null : <div className="paper-note">A conversation carried on or typed into keeps the agent's own model and effort; change them inside the agent.</div>}
             </>
           )}
         </fieldset>

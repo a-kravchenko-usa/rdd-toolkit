@@ -2,11 +2,12 @@ import type { Scheduler } from "../connection";
 import { DISPATCH_MESSAGE_BYTES, textProblem } from "@rdd-toolkit/presentation/commands";
 import { agentOf, answered, blocker, chooseAgent, chooseDestination, chooseEffort, chooseModel, destinationOf, edit, lost, messageBytes, openDraft, preselectedAgent, previewed, sameRequest, sending, stale, startedSentence, typeModel } from "./composer.js";
 import type { ComposerRequest, Draft } from "./composer.js";
+import { terminalNameOf } from "../terminal/protocol.js";
 import { encodeClient, parseServerMessage } from "./protocol.js";
 import type { Commands } from "./protocol.js";
 
 // Story v2/010 (plan §2.5): the page's command controller. Framework-free: it holds what Studio said the commands are, the one draft that may
-// be open, and sends the only two messages there are. A command is sent by `send` alone, once per activation; nothing is retried, resent or
+// be open, and sends the only three messages there are (preview, dispatch and, Story v3/007, rename). A command is sent by `send` alone, once per activation; nothing is retried, resent or
 // stored, and everything here lives in page memory only (FR-026).
 
 /** How long after the last change of the text its preview is asked for (PD-4). */
@@ -22,8 +23,16 @@ export interface CommandsModel {
   readonly sentence?: string | undefined;
   /** The terminal this page started and has not shown yet (its sheet is still leaving). */
   readonly held?: string | undefined;
+  /** The running terminal this page typed a command into, to be brought forward once its sheet has left. */
+  readonly delivered?: string | undefined;
+  /** The terminal that was just brought forward after a command typed into it: a new object each time, so that the same terminal comes forward again. */
+  readonly raised?: { readonly session: string } | undefined;
   /** The terminals this page started, shown as they arrive: they grow from where the airplane vanished. */
   readonly arrived: ReadonlySet<string>;
+  /** Story v3/007: the rename this page asked for and has no answer to yet (one at a time). */
+  readonly renaming?: { readonly conversation: string; readonly request: string } | undefined;
+  /** What the last rename that changed nothing said, for the conversation it concerned: a class, or that the outcome is not known. */
+  readonly renameNote?: { readonly conversation: string; readonly reason: string } | undefined;
 }
 
 export interface CommandsDeps {
@@ -69,13 +78,25 @@ export class CommandsController {
     if (connected === this.#model.connected) return;
     const draft = this.#model.draft;
     this.#cancelTimer();
-    this.#set({ connected, ...(!connected && draft !== undefined ? { draft: lost(draft) } : {}) });
+    const renaming = this.#model.renaming;
+    // a rename with no answer when the channel is lost: whether it was done is not known, and it is never sent again
+    this.#set({
+      connected,
+      ...(!connected && draft !== undefined ? { draft: lost(draft) } : {}),
+      ...(!connected && renaming !== undefined ? { renaming: undefined, renameNote: { conversation: renaming.conversation, reason: "not-known" } } : {}),
+    });
     if (connected) this.#askPreview(0);
   }
 
   receive(value: unknown): void {
     const message = parseServerMessage(value);
     if (message === undefined) return;
+    if (message.type === "session-name-result") {
+      const renaming = this.#model.renaming;
+      if (renaming === undefined || renaming.request !== message.request) return;
+      this.#set({ renaming: undefined, renameNote: message.outcome === "refused" ? { conversation: renaming.conversation, reason: message.reason } : undefined });
+      return;
+    }
     if (message.type === "commands") {
       // The preview is the recorded adapter's: with the first reading, and whenever another adapter (or none) is what would compose it, the
       // open draft's preview is asked again.
@@ -96,6 +117,11 @@ export class CommandsController {
     if (next === draft) return;
     if (message.outcome === "started") {
       this.#set({ draft: next, held: message.session, sentence: startedSentence(message, this.#model.commands, this.#continuing) });
+      return;
+    }
+    // typed into a terminal that was already there: nothing grows out of the sheet, the terminal comes forward when the sheet has left
+    if (message.outcome === "delivered") {
+      this.#set({ draft: next, delivered: message.session });
       return;
     }
     this.#draft(next);
@@ -161,16 +187,43 @@ export class CommandsController {
     if (draft === undefined || draft.phase !== "editing" || draft.agent === null || blocker(draft, this.#model.commands, this.#model.connected) !== undefined) return;
     const request = (this.deps.id ?? randomId)();
     const commands = this.#model.commands;
-    const destination = destinationOf(draft);
+    const destination = destinationOf(draft, commands);
     this.#continuing = destination.kind === "continue" && commands?.status === "available" ? commands.conversations.find((item) => item.id === destination.conversation)?.label : undefined;
     const { cols, rows } = this.deps.size();
     if (!this.deps.send(encodeClient({ type: "dispatch", request, agent: draft.agent, command: draft.command, target: draft.target, destination, text: draft.text, cols, rows }))) return;
     this.#draft(sending(draft, request));
   }
 
+  /**
+   * Story v3/007 (FR-006 to FR-008): asks the server to rename a conversation, as the user typed the name. Only a conversation that has ended, of an agent that declares a rename, with a name that
+   * follows the terminal-naming rule, and only one at a time; nothing else is sent. The name is shown when the server says the agent stored it, never before. Returns whether it was sent.
+   */
+  rename(conversation: string, text: string): boolean {
+    const commands = this.#model.commands;
+    const name = terminalNameOf(text);
+    if (name === undefined || commands?.status !== "available" || !this.#model.connected || this.#model.renaming !== undefined) return false;
+    const item = commands.conversations.find((one) => one.id === conversation);
+    if (item === undefined || (item.state !== "ended-normally" && item.state !== "ended-forcibly") || commands.agents.find((agent) => agent.id === item.agent)?.canRename !== true) return false;
+    const request = (this.deps.id ?? randomId)();
+    if (!this.deps.send(encodeClient({ type: "session-name", request, agent: item.agent, conversation, name }))) return false;
+    this.#set({ renaming: { conversation, request }, renameNote: undefined });
+    return true;
+  }
+
+  /** The user went on (began another rename, or looked away): what the last refusal said is no longer shown. */
+  clearRenameNote(): void {
+    if (this.#model.renameNote !== undefined) this.#set({ renameNote: undefined });
+  }
+
   /** The sheet has left after a confirmed start: the composer is gone and the terminal it started is shown. */
   sent(): void {
     if (this.#model.draft?.phase !== "started") return;
+    const delivered = this.#model.delivered;
+    if (delivered !== undefined) {
+      this.#set({ draft: undefined, delivered: undefined, raised: { session: delivered } });
+      this.deps.arrived(delivered);
+      return;
+    }
     const session = this.#model.held;
     this.#set({ draft: undefined, held: undefined, ...(session === undefined ? {} : { arrived: new Set([...this.#model.arrived, session]) }) });
     if (session !== undefined) this.deps.arrived(session);

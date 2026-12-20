@@ -7,8 +7,8 @@ import process from "node:process";
 
 /**
  * The only module in the product that executes a process and reads the filesystem on behalf of
- * an agent (FR-023). It holds exactly the two operations the Toolkit may run: the version query
- * and, later, the agent start. Every other module is pure.
+ * an agent (FR-023). It holds exactly the operations the Toolkit may run: the version query, the agent
+ * start and (Story v3/007) one bounded command of the agent's own, such as its rename. Every other module is pure.
  */
 
 /** The version query reads at most this many bytes of the agent's output. */
@@ -51,6 +51,12 @@ export interface VersionQueryOptions {
   signal?: AbortSignal;
 }
 
+/** What {@link runBounded} adds to the version query's options: where the process runs and how much of its output is kept. */
+interface BoundedOptions extends VersionQueryOptions {
+  cwd?: string;
+  outputLimit: number;
+}
+
 /** How often a forced end is sent again while the query has not closed. */
 const SWEEP_MS = 25;
 
@@ -77,11 +83,27 @@ function killGroup(pid: number, signal: NodeJS.Signals): boolean {
  * It resolves only after the query has ended.
  */
 export function runVersionQuery(executable: string, options: VersionQueryOptions): Promise<VersionQueryResult> {
+  return runBounded(executable, ["--version"], { ...options, outputLimit: VERSION_OUTPUT_LIMIT });
+}
+
+/** Story v3/007 (FR-009): the largest part of an agent command's output that is kept. */
+export const COMMAND_OUTPUT_LIMIT = 4096;
+
+/**
+ * Story v3/007 (FR-009): one command of the agent's own, run to its end and no further: `executable` with `args` (as one argument each, no shell), in `cwd`, with no standard input,
+ * standard error discarded, at most {@link COMMAND_OUTPUT_LIMIT} bytes of standard output kept, and the caller's environment unmodified. It ends exactly as the version query does
+ * (its own process group, a graceful end at the limit, a forced end after the grace period or on an abort), and only ever ends its own child: it never signals any other process.
+ */
+export function runAgentCommand(executable: string, args: readonly string[], options: VersionQueryOptions & { cwd: string }): Promise<VersionQueryResult> {
+  return runBounded(executable, args, { ...options, outputLimit: COMMAND_OUTPUT_LIMIT });
+}
+
+function runBounded(executable: string, args: readonly string[], options: BoundedOptions): Promise<VersionQueryResult> {
   return new Promise((resolve) => {
     if (options.signal?.aborted === true) return resolve({ kind: "aborted" });
     let child: ChildProcess;
     try {
-      child = spawn(executable, ["--version"], { stdio: ["ignore", "pipe", "ignore"], detached: true });
+      child = spawn(executable, [...args], { stdio: ["ignore", "pipe", "ignore"], detached: true, ...(options.cwd === undefined ? {} : { cwd: options.cwd }) });
     } catch (error) {
       // Node reports some failures (for example ENOEXEC) by throwing instead of by an error event.
       return resolve({ kind: "spawn-error", code: typeof (error as NodeJS.ErrnoException).code === "string" ? ((error as NodeJS.ErrnoException).code as string) : "UNKNOWN" });
@@ -122,8 +144,8 @@ export function runVersionQuery(executable: string, options: VersionQueryOptions
 
     child.on("error", (error: NodeJS.ErrnoException) => finish({ kind: "spawn-error", code: typeof error.code === "string" ? error.code : "UNKNOWN" }));
     child.stdout?.on("data", (chunk: Buffer) => {
-      if (kept >= VERSION_OUTPUT_LIMIT) return;
-      const part = chunk.subarray(0, VERSION_OUTPUT_LIMIT - kept);
+      if (kept >= options.outputLimit) return;
+      const part = chunk.subarray(0, options.outputLimit - kept);
       chunks.push(part);
       kept += part.length;
     });

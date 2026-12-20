@@ -4,7 +4,7 @@ import type { SceneContext } from "../look/skin.js";
 import { mixValue, readable } from "../look/mix.js";
 import { paletteOf } from "../look/pastel/palette.js";
 import { foreshortening, kitOf } from "../primitives/kit.js";
-import { measureText } from "../primitives/text.js";
+import { measureText, onPlate } from "../primitives/text.js";
 
 // THE PAPER IN A FRAME (Story v2/011, FR-027): what every flat document of a version or a Story is drawn on. Flat on purpose, unlike the buildings and billboards around it.
 /** About how far above a building's foot the world's own label begins (px at rest); a label lifted to start elsewhere is moved by the difference. */
@@ -45,18 +45,20 @@ export function paperOf(b: Placed, ctx: SceneContext, width = W) {
       <rect {...around(-4)} data-rule="1" fill="none" stroke={line} strokeWidth="0.7" />
     </>
   );
-  return { k, ink, line, tone, sheet };
+  return { k, ink, line, tone, sheet, plate: fill };
 }
 
 const STAMP = { size: 8.5, small: 6.5, spacing: 0.3, pad: 6, tilt: -6 };
 
 /** A rubber stamp centred on (x, y), measured round its words so it stays on the paper. A second, smaller line may stand under the first. */
-export function stamp(key: string, x: number, y: number, words: string, colour: string, options: { dashed?: boolean; under?: string } = {}): ReactNode {
+export function stamp(key: string, x: number, y: number, words: string, colour: string, plate: string, options: { dashed?: boolean; under?: string } = {}): ReactNode {
   const widthOf = (text: string, size: number) => measureText(text, size, 800, sans) + STAMP.spacing * text.length;
   const width = Math.max(widthOf(words, STAMP.size), options.under === undefined ? 0 : widthOf(options.under, STAMP.small)) + 2 * STAMP.pad;
   const height = options.under === undefined ? 16 : 23;
+  // the words are read against the paper they are stamped on, which an unlit sheet at night or at dusk may not make as dark as the colours were chosen for
+  const ink = readable(colour, plate, 4.5);
   const text = (content: string, dy: number, size: number) => (
-    <text x={STAMP.spacing / 2} y={dy} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize={size} fontWeight="800" letterSpacing={STAMP.spacing} fill={colour}>{content}</text>
+    <text x={STAMP.spacing / 2} y={dy} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize={size} fontWeight="800" letterSpacing={STAMP.spacing} fill={ink} style={onPlate(plate, ink)}>{content}</text>
   );
   return (
     <g data-stamp={key} transform={`translate(${String(x)} ${String(y)}) rotate(${String(STAMP.tilt)})`} opacity="0.92">

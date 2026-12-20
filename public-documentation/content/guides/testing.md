@@ -110,7 +110,7 @@ For each test, `TEST-STATUS.md` records at least a stable identity that is uniqu
 
 When several people or agents run tests on different branches, `TEST-STATUS.md` can have merge conflicts. Resolving them is allowed: keep the records of different tests, and for the same test keep the result of the later actual run, with its original time and revision. Do not choose a result because its branch was merged later or because it passed, and never invent a result or a time. If the order is unclear, consult the runner's evidence, and escalate what stays unclear.
 
-The version commands `/rdd-register-version` and `/rdd-release-version` are instructed not to run tests or regenerate these files.
+The version commands `/rdd-register-version` and `/rdd-release-version` are instructed not to run tests or regenerate these files, and so is `/rdd-rename-version` in the development state of the methodology (see [Rename a version in development](/docs/guides/versions/#rename)).
 
 ## Releases {#release-checks}
 

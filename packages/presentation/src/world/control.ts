@@ -55,6 +55,9 @@ export interface WorldHandle {
 const keyOf = (city: CityId, path: readonly string[]): string => `${city}:${path.join("/")}`;
 const placeKey = (place: Place | undefined): string | undefined => (place === undefined ? undefined : `${keyOf(place.city, place.path)}\u0000${place.focused ?? ""}`);
 
+/** How many reports the world remembers as not yet handed back by the consumer. */
+const MAX_UNACKNOWLEDGED = 8;
+
 type Moving = Pick<Navigation, "city" | "path" | "turn" | "turning" | "travelling">;
 
 /** The reports of one world. Call `selection`, `rest` and `movement` at every drawing; each tells only what changed. */
@@ -156,10 +159,19 @@ export function usePlaceControl({ nav, settled, levelAt, ready, place, defaultPl
   const wanted = useRef<Place | undefined>(undefined);
   const seen = useRef(placeKey(place));
   const key = placeKey(place);
+  // The places the world has told its consumer and the consumer has not yet handed back. A consumer that keeps its place from what it is told gives each one back a little later; by then
+  // the world may have moved on (under reduced motion a move is over in one step, so two reports can be on their way at once). A value that is one of these is the consumer
+  // acknowledging what the world said, not asking for it again: acting on it would undo the later move, and the two would answer each other without end.
+  const unacknowledged = useRef<string[]>([]);
   if (key !== seen.current) {
     seen.current = key;
-    if (opened.current) wanted.current = place;
-    else opening.current = place ?? opening.current;
+    const echo = key === undefined ? -1 : unacknowledged.current.indexOf(key);
+    if (echo >= 0) unacknowledged.current = unacknowledged.current.slice(echo + 1);
+    else {
+      unacknowledged.current = [];
+      if (opened.current) wanted.current = place;
+      else opening.current = place ?? opening.current;
+    }
   }
 
   useLayoutEffect(() => {
@@ -206,6 +218,8 @@ export function usePlaceControl({ nav, settled, levelAt, ready, place, defaultPl
     const now = placeKey(at);
     if (reported.current === now) return;
     reported.current = now;
+    // a place the consumer is already at needs no acknowledgment
+    if (now !== undefined && seen.current !== undefined && now !== seen.current) unacknowledged.current = [...unacknowledged.current, now].slice(-MAX_UNACKNOWLEDGED);
     told.current?.(at);
   }, [city, path, selectedId, moving, ready]);
 

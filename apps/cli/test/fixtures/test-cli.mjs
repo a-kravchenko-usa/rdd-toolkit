@@ -286,6 +286,23 @@ function documentHooks() {
   return { core, ...(archive === undefined ? {} : { archive }), ...(spec.tuning === undefined ? {} : { tuning: spec.tuning }) };
 }
 
+/**
+ * Test seams of image attachments (Story v2.1/011), never set by the shipped command: `RDD_FIXTURE_ATTACHMENTS` is a JSON object with optional keys.
+ * `root`: the temporary directory in which the private tree is made (a test supplies its own, so that nothing is left in the real one); `tuning`:
+ * lower bounds (`imageBytes`, `imagesPerTerminal`, ...); `fail`: the steps (`root`, `mkdir`, `lock`, `write`, `remove`) that fail.
+ */
+function attachmentHooks() {
+  const raw = process.env["RDD_FIXTURE_ATTACHMENTS"];
+  if (raw === undefined) return undefined;
+  const spec = JSON.parse(raw);
+  const failing = new Set(spec.fail ?? []);
+  return {
+    ...(spec.root === undefined ? {} : { root: spec.root }),
+    ...(spec.tuning === undefined ? {} : { tuning: spec.tuning }),
+    ...(failing.size === 0 ? {} : { fail: (step) => failing.has(step) }),
+  };
+}
+
 function studioHooks() {
   const point = process.env["RDD_FIXTURE_PAUSE"];
   const handshake = process.env["RDD_FIXTURE_HANDSHAKE"];
@@ -298,8 +315,10 @@ function studioHooks() {
   };
   const heartbeat = process.env["RDD_FIXTURE_HEARTBEAT_MS"];
   const documents = documentHooks();
+  const attachments = attachmentHooks();
   return {
     observation: observationHooks(),
+    ...(attachments === undefined ? {} : { attachments }),
     terminal: terminalHooks(),
     ...(documents === undefined ? {} : { documents }),
     ...(heartbeat === undefined ? {} : { tuning: { heartbeatMs: Number(heartbeat) } }),

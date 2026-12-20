@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Placed } from "../layout/geometry.js";
 import type { SceneContext } from "../look/skin.js";
-import { measureText } from "../primitives/text.js";
+import { measureText, onPlate } from "../primitives/text.js";
 import { lampsOf } from "./documents.js";
 import { H, W, WORD, X0, paperOf, sans, serif, stamp } from "./paper.js";
 import { StageMark, type BoardMark } from "./storyBoard.js";
@@ -64,9 +64,9 @@ export function storyCard(b: Placed, ctx: SceneContext, story: { name: string | 
   const { number, title, nameStart, lines, width } = layoutOf(b.name, story.name);
   const top = -H / 2;
   const boxes = top + 35;
-  const { k, ink, line, tone, sheet } = paperOf(b, ctx, width);
+  const { k, ink, line, tone, sheet, plate } = paperOf(b, ctx, width);
   const label = (x: number, y: number, size: number, content: string, weight = NAME.weight, anchor: "start" | "middle" = "start") => (
-    <text x={x} y={y} textAnchor={anchor} dominantBaseline="central" fontFamily={sans} fontSize={size} fontWeight={weight} style={{ fill: ink }}>{content}</text>
+    <text x={x} y={y} textAnchor={anchor} dominantBaseline="central" fontFamily={sans} fontSize={size} fontWeight={weight} style={{ fill: ink, ...onPlate(plate, ink) }}>{content}</text>
   );
   const lamps = lampsOf(story.stages);
   // a Story with no readable stages claims none of them
@@ -76,9 +76,9 @@ export function storyCard(b: Placed, ctx: SceneContext, story: { name: string | 
     <g transform={k.tf} data-console="1">
       {sheet}
       {label(X0 + 11, top + 10, 6.5, "STORY", 800)}
-      <text x={X0 + 11} y={top + 21} dominantBaseline="central" fontFamily={serif} fontSize="17" fontWeight="700" style={{ fill: ink }}>{number}</text>
+      <text x={X0 + 11} y={top + 21} dominantBaseline="central" fontFamily={serif} fontSize="17" fontWeight="700" style={{ fill: ink, ...onPlate(plate, ink) }}>{number}</text>
       <g data-story-name={title}>{lines.map((words, i) => <g key={i}>{label(nameStart, lines.length === 1 ? top + 23 : top + 17 + i * NAME.line, NAME.size, words)}</g>)}</g>
-      {marks === undefined ? stamp("unreadable", X0 + width / 2, boxes + 8, "NOT RECORDED", tone(...WORD.unrecorded), { dashed: true }) : marks.map((mark, i) => {
+      {marks === undefined ? stamp("unreadable", X0 + width / 2, boxes + 8, "NOT RECORDED", tone(...WORD.unrecorded), plate, { dashed: true }) : marks.map((mark, i) => {
         const x = X0 + 9 + i * 16.2;
         const hollow = mark === "none" || mark === "skipped";
         return (

@@ -152,6 +152,84 @@ describe("continuing (FR-017, AC-017)", () => {
     });
   });
 
+  it("types the composed command into a running conversation's own terminal: no new terminal, session or agent process (fix: running sessions are selectable)", async () => {
+    await withInstance(async (running) => {
+      const { client, registry } = running;
+      const started = await conversation(running);
+      const session = registry.get(started.session) as TerminalSession;
+      const write = vi.spyOn(session, "write");
+      const end = vi.spyOn(session, "end");
+      const runs = bench.agentRuns().length;
+      const spawns = bench.spawned.length;
+      const sessions = registry.size;
+      const message = planStory(`${STORY} now plan`, { kind: "running", conversation: started.id });
+      client.send(message);
+      expect(await answer(client, message.request)).toEqual({ type: "dispatch-result", request: message.request, outcome: "delivered", session: started.session, label: "Terminal 1", agent: "claude-code", command: "rdd-plan" });
+      await sleep(150);
+      expect(write).toHaveBeenCalledTimes(1);
+      // not bracketed: the fixture agent never asked for it; the line is the command and Enter
+      expect(write).toHaveBeenCalledWith(`/rdd-plan ${STORY} now plan\r`);
+      expect(bench.spawned.length).toBe(spawns);
+      expect(bench.agentRuns().length).toBe(runs);
+      expect(registry.size).toBe(sessions);
+      expect(end).not.toHaveBeenCalled();
+      expect(session.state).toBe("running");
+      expect(stateOf(client, started.id)).toBe("running");
+      write.mockRestore();
+      end.mockRestore();
+    });
+  });
+
+  it("brackets the command as a paste when the program asked for that, so that its line breaks stay in the text", async () => {
+    await withInstance(async (running) => {
+      const { client, registry } = running;
+      const started = await conversation(running);
+      const session = registry.get(started.session) as TerminalSession;
+      const write = vi.spyOn(session, "write");
+      vi.spyOn(session, "bracketedPaste", "get").mockReturnValue(true);
+      const message = dispatch("rdd-fix", { kind: "none", path: null }, "first line\nsecond line", { kind: "running", conversation: started.id });
+      client.send(message);
+      expect(await answer(client, message.request)).toMatchObject({ outcome: "delivered", command: "rdd-fix" });
+      expect(write).toHaveBeenCalledWith("\x1b[200~/rdd-fix first line\nsecond line\x1b[201~\r");
+    });
+  });
+
+  it("refuses, and starts nothing, when the conversation ended between the choice and the dispatch", async () => {
+    await withInstance(async (running) => {
+      const { client, registry } = running;
+      const started = await conversation(running);
+      await ended(running, started);
+      const spawns = bench.spawned.length;
+      const runs = bench.agentRuns().length;
+      const sessions = registry.size;
+      const session = registry.get(started.session) as TerminalSession;
+      const write = vi.spyOn(session, "write");
+      const message = planStory(STORY, { kind: "running", conversation: started.id });
+      client.send(message);
+      expect(await answer(client, message.request)).toEqual({ type: "dispatch-result", request: message.request, outcome: "refused", reason: "conversation-ended" });
+      await sleep(150);
+      expect(write).not.toHaveBeenCalled();
+      expect(bench.spawned.length).toBe(spawns);
+      expect(bench.agentRuns().length).toBe(runs);
+      expect(registry.size).toBe(sessions);
+      // it stays an ended conversation: continuing it is the user's own choice
+      expect(stateOf(client, started.id)).toBe("ended-normally");
+    });
+  });
+
+  it("refuses an unknown conversation, and an invalid text, as it does for a new session", async () => {
+    await withInstance(async (running) => {
+      const { client } = running;
+      const started = await conversation(running);
+      const unknown = planStory(STORY, { kind: "running", conversation: "f".repeat(32) });
+      client.send(unknown);
+      expect(await answer(client, unknown.request)).toMatchObject({ outcome: "refused", reason: "conversation-unknown" });
+      const control = planStory(`${STORY}\u0007`, { kind: "running", conversation: started.id });
+      client.send(control);
+      expect(await answer(client, control.request)).toMatchObject({ outcome: "refused", reason: "text" });
+    });
+  });
+
   it("starts one new terminal that resumes the same identity with the composed command, and no model or effort", async () => {
     await withInstance(async (running) => {
       const { client, registry } = running;

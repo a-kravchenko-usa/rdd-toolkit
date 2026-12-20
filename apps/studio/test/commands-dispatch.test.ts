@@ -92,7 +92,7 @@ describe("a new session (FR-016, AC-016, VC-10, VC-14)", () => {
       const order = client.texts.map((m) => (m["type"] === "terminals" && (m["items"] as unknown[]).length === 1 ? "listed" : m["type"]));
       expect(order.indexOf("dispatch-result")).toBeLessThan(order.indexOf("listed"));
       await other.waitFor((c) => c.of("terminals").some((m) => (m["items"] as unknown[]).length === 1), "the other page's list");
-      expect(other.of("terminals").at(-1)?.["items"]).toEqual([{ id: session, label: "Terminal 1", state: "running", started: "rdd-plan", agent: "claude-code", target: STORY, effort: "high" }]);
+      expect(other.of("terminals").at(-1)?.["items"]).toEqual([{ id: session, label: "Terminal 1", state: "running", started: "rdd-plan", agent: "claude-code", target: STORY, effort: "high", images: true }]);
       expect(other.of("dispatch-result")).toEqual([]);
 
       // The dispatching page is the session's active one: what it types reaches the agent.
@@ -502,6 +502,67 @@ describe("recording a release (rdd-release-version)", () => {
       await withInstance(async ({ client }) => {
         const runs = bench.agentRuns().length;
         client.send(dispatch("rdd-release-version", target, "v2"));
+        await waitUntil(() => client.isClosed, 10_000, "the refusal of a malformed message");
+        expect(bench.agentRuns().length).toBe(runs);
+      });
+    }
+  });
+});
+
+// Story v3/010, slice 3 (FR-024, FR-020; AC-027, AC-031; SC-001 and SC-004's server half): the tenth command renames a version that the disk says is In Development. The server starts the
+// adapter's own `/rdd-rename-version <source> to <name>` for a new session, re-reads the status, and writes nothing itself.
+describe("renaming a version (rdd-rename-version)", () => {
+  const V2 = "knowledge/ongoing/v2";
+  const rename = (path = V2, text = "v2 to v2.1") => dispatch("rdd-rename-version", { kind: "version", path }, text);
+
+  it("starts the adapter's own /rdd-rename-version with the form's text as a new session, with no model and no effort, and writes nothing itself", async () => {
+    await withInstance(async ({ client }) => {
+      const before = bench.agentRuns().length;
+      const files = snapshot(bench.root);
+      const message = rename();
+      client.send(message);
+      expect(await answer(client, message.request)).toMatchObject({ outcome: "started", command: "rdd-rename-version", continued: false });
+      const run = await lastRun(before);
+      expect(run.arguments.at(-1)).toBe(findAgentAdapter("claude-code")?.invocation.commandPrompt?.("rdd-rename-version", "v2 to v2.1"));
+      expect(run.arguments.at(-1)).toBe("/rdd-rename-version v2 to v2.1");
+      expect(snapshot(bench.root)).toEqual(files);
+    });
+  });
+
+  it("starts nothing for a version the disk says is Released, cannot be read or is gone, whatever was delivered before; the page's blank rule is not the server's", async () => {
+    await withInstance(
+      async (running) => {
+        await running.client.waitFor((c) => c.of("records").length > 0, "the first records");
+        const hub = `${V2}/v2.md`;
+        const original = readFileSync(path.join(bench.root, hub), "utf8");
+        const refused = async (message: Record<string, unknown> & { request: string }, reason: string): Promise<void> => {
+          const runs = bench.agentRuns().length;
+          const sessions = running.registry.size;
+          running.client.send(message);
+          expect(await answer(running.client, message.request), reason).toEqual({ type: "dispatch-result", request: message.request, outcome: "refused", reason });
+          await sleep(50);
+          expect(running.registry.size).toBe(sessions);
+          expect(bench.agentRuns().length).toBe(runs);
+        };
+        try {
+          await refused(rename("knowledge/ongoing/v9", "v9 to v9.1"), "target-gone");
+          write(bench.root, hub, versionHub("Released"));
+          await refused(rename(), "version-not-in-development");
+          write(bench.root, hub, versionHub("Paused"));
+          await refused(rename(), "version-unreadable");
+        } finally {
+          write(bench.root, hub, original);
+        }
+      },
+      { hooks: { records: { periodMs: 3_600_000 } } },
+    );
+  });
+
+  it("closes the connection for a target of another shape, or a target kind the command does not take", async () => {
+    for (const target of [{ kind: "version", path: "knowledge/ongoing/v2/v2.md" }, { kind: "version", path: null }, { kind: "none", path: null }, { kind: "stories", path: STORIES }, { kind: "story", path: STORY }]) {
+      await withInstance(async ({ client }) => {
+        const runs = bench.agentRuns().length;
+        client.send(dispatch("rdd-rename-version", target, "v2 to v2.1"));
         await waitUntil(() => client.isClosed, 10_000, "the refusal of a malformed message");
         expect(bench.agentRuns().length).toBe(runs);
       });

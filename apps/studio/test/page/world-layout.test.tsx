@@ -131,12 +131,10 @@ describe("the composition (VC-10; FR-012, FR-015, FR-018, BR-7)", () => {
     expect(markup.match(/<aside class="ct-aside"/g)).toHaveLength(2);
   });
 
-  it("shows the server's word that is not about one terminal (a limit, a failed start) under the placeholder, in a polite status line, and not twice", () => {
-    const markup = layout({ terminals: { ...initialTerminals(), access: "ready", live: true, status: "No more terminals can be opened: the limit is reached. Close one first." } });
-    expect(markup).toContain('<p role="status" aria-live="polite" class="cloud-status">No more terminals can be opened: the limit is reached. Close one first.</p>');
-    expect(layout({ terminals: { ...initialTerminals(), access: "ready", live: true } })).not.toContain("cloud-status");
-    // an unavailable terminal's reason is the caption itself: it is not repeated as a status
+  it("shows no strip of the server's words under the placeholder (a limit, a failed start): only the reason terminals cannot be opened is its caption", () => {
+    expect(layout({ terminals: { ...initialTerminals(), access: "ready", live: true, status: "No more terminals can be opened: the limit is reached. Close one first." } })).not.toContain("limit is reached");
     const unavailable = layout({ terminals: { ...initialTerminals(), access: "unavailable", reason: "platform", status: unavailableText("platform") } });
+    expect(unavailable).toContain(unavailableText("platform"));
     expect(unavailable).not.toContain("cloud-status");
   });
 
@@ -407,7 +405,8 @@ describe("every way to operate: the level list and its focused-entry chip (Story
     const css = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../packages/presentation/src/world/world.css"), "utf8");
     const rule = (selector: string): string => new RegExp(`^${selector.replace(/[.:]/g, "\\$&")} \\{([^}]*)\\}`, "m").exec(css)?.[1] ?? "";
     for (const selector of [".world-caption", ".world-level:focus"]) {
-      expect(rule(selector), selector).toContain("var(--chip-bg)");
+      // the chip's own colour without its transparency (`--chip-surface`, World.tsx): the words are read against a surface that is opaque whatever lies behind it
+      expect(rule(selector), selector).toContain("var(--chip-surface)");
       expect(rule(selector), selector).toContain("var(--chip-text)");
     }
     expect(rule(".world-level:focus")).toMatch(/outline: 0\.125rem solid var\(--chip-text\)/);

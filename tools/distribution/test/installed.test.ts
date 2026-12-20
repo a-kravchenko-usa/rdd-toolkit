@@ -75,12 +75,12 @@ describe("the one executable, in both modes (FR-004, AC-004)", () => {
     expect(readFileSync(installation.script, "utf8").split("\n")[0]).toBe("#!/usr/bin/env node");
     const stranger = ownRoot("stranger");
     const direct = observe(installation.executable, ["--version"], { cwd: stranger, env: { PATH: searchPath, HOME: install.root } });
-    expect(direct).toMatchObject({ exit: 0, stdout: "0.0.0\n", stderr: "" });
+    expect(direct).toMatchObject({ exit: 0, stdout: "2.1.0\n", stderr: "" });
     const linkDirectory = path.join(stranger, "links ü");
     mkdirSync(linkDirectory);
     const link = path.join(linkDirectory, "rdd-link");
     symlinkSync(installation.executable, link);
-    expect(observe(link, ["--version"], { cwd: stranger, env: { PATH: searchPath, HOME: install.root } })).toMatchObject({ exit: 0, stdout: "0.0.0\n" });
+    expect(observe(link, ["--version"], { cwd: stranger, env: { PATH: searchPath, HOME: install.root } })).toMatchObject({ exit: 0, stdout: "2.1.0\n" });
     expect(installation.executable.includes(" ")).toBe(true);
     expect([...installation.executable].some((character) => character.charCodeAt(0) > 127)).toBe(true);
     const manifest = JSON.parse(readFileSync(path.join(installation.packageDirectory, "package.json"), "utf8")) as { bin: Record<string, string> };
@@ -89,17 +89,17 @@ describe("the one executable, in both modes (FR-004, AC-004)", () => {
 });
 
 describe("one Toolkit version everywhere (FR-005, AC-005)", () => {
-  it("the package metadata, rdd --version and the manifest rdd init writes are all 0.0.0", () => {
+  it("the package metadata, rdd --version and the manifest rdd init writes are all 2.1.0", () => {
     const install = privateGlobal();
     const { installation } = install;
     const metadata = JSON.parse(readFileSync(path.join(installation.packageDirectory, "package.json"), "utf8")) as { version: string; license: string; engines: { node: string }; private: boolean };
-    expect(metadata).toMatchObject({ version: "0.0.0", license: "MIT", private: true, engines: { node: "^20.19.0 || >=22.12.0" } });
+    expect(metadata).toMatchObject({ version: "2.1.0", license: "MIT", private: true, engines: { node: "^20.19.0 || >=22.12.0" } });
     const project = path.join(install.root, "project");
     mkdirSync(project);
     const env = { PATH: withNode(), HOME: path.join(install.root, "home") };
-    expect(observe(process.execPath, [installation.script, "--version"], { cwd: project, env }).stdout).toBe("0.0.0\n");
+    expect(observe(process.execPath, [installation.script, "--version"], { cwd: project, env }).stdout).toBe("2.1.0\n");
     expect(observe(process.execPath, [installation.script, "--cwd", project, "init"], { cwd: project, env }).exit).toBe(0);
-    expect((JSON.parse(readFileSync(path.join(project, ".rdd", "manifest.json"), "utf8")) as { toolkitVersion: string }).toolkitVersion).toBe("0.0.0");
+    expect((JSON.parse(readFileSync(path.join(project, ".rdd", "manifest.json"), "utf8")) as { toolkitVersion: string }).toolkitVersion).toBe("2.1.0");
   });
 });
 
@@ -177,7 +177,7 @@ describe("the real environment is untouched, and a failed check still cleans up 
     const directory = path.join(environment.root, "plain project");
     const installation = installProjectLocal(environment.tarball, directory, environment.env);
     expect(existsSync(path.join(directory, "node_modules", "rdd-toolkit", "bin", "rdd.js"))).toBe(true);
-    expect(readdirSync(environment.root).sort()).toEqual(["home", "plain project", "rdd-toolkit-0.0.0.tgz"]);
+    expect(readdirSync(environment.root).sort()).toEqual(["home", "plain project", "rdd-toolkit-2.1.0.tgz"]);
     expect(installation.mode).toBe("project-local");
   });
 });

@@ -56,6 +56,14 @@ describe("cutting input into messages (FR-005, AC-006)", () => {
   });
 });
 
+describe("what the page accepts about image attachments (Story v2.1/011)", () => {
+  it("keeps `images: true` and nothing else of that field", () => {
+    const parse = (images: unknown) => parseServerMessage({ type: "terminals", status: "available", items: [{ id, label: "T", state: "running", images }] });
+    expect(parse(true)).toEqual({ type: "terminals", status: "available", items: [{ id, label: "T", state: "running", images: true }] });
+    for (const other of [false, "true", 1, null, {}]) expect(parse(other)).toEqual({ type: "terminals", status: "available", items: [{ id, label: "T", state: "running" }] });
+  });
+});
+
 describe("what the page accepts (AC-019 page side)", () => {
   it("accepts every message of the protocol in its exact shape", () => {
     const items = [{ id, label: "Terminal 1", state: "running" }, { id: "cd".repeat(16), label: "Terminal 2", state: "ended", exit: { code: 3 } }];

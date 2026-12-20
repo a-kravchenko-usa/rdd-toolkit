@@ -18,6 +18,8 @@ import { TerminalCapability } from "./terminal/capability.js";
 import { TerminalConnection } from "./terminal/connection.js";
 import { createTerminals, terminalRootIdentity } from "./terminal/index.js";
 import { OwnedResources } from "./registry.js";
+import { createAttachments } from "./attachments/index.js";
+import { ContextReporting } from "./reporting/index.js";
 import { FIRST_PAINT_TOKEN, LIMITS, LOOPBACK_HOST, closeServer, createStudioServer, listen, refuseSocket } from "./server.js";
 import type { InstanceState } from "./server.js";
 import { Credentials } from "./session.js";
@@ -212,15 +214,33 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
   observation.start();
   records.start();
 
+  // Context reporting (Story v3/006): nothing is made until an agent that can report is started. Registered before the terminals, so it ends after them;
+  // a forced ending removes its private folder too.
+  const reporting = new ContextReporting(request.hooks?.reporting);
+  resources.own("reporting", () => reporting.dispose());
+  forced.unshift(() => reporting.dispose());
+  request.hooks?.reporting?.control?.(reporting);
+
+  // Image attachments (Story v2.1/011): the private tree in the temporary directory is made here, so that its lock is held for the instance's life.
+  // Registered before the terminals, so it ends after them: a session whose process end is confirmed has then already removed its images, and a
+  // forced ending applies the same rule once the sessions are ended. Abandoned instances are recovered once, after this instance is up; it
+  // delays nothing and its failure is swallowed.
+  const attachments = createAttachments(request.hooks?.attachments);
+  resources.own("attachments", () => attachments.dispose());
+  forced.unshift(() => attachments.disposeSync());
+  request.hooks?.attachments?.control?.(attachments);
+  setImmediate(() => void attachments.sweepAbandoned().catch(() => undefined));
+
   // Terminals (Story v2/004): a session exists only after a request; the registry ends every session on every ending path. It is
   // registered last, so it is disposed first, and a second signal ends the sessions synchronously before anything else is released.
   const terminals = createTerminals({ root: request.root, expectedRoot: terminalRoot, hooks: request.hooks?.terminal });
   resources.own("terminals", () => terminals.disposeAll());
   forced.unshift(() => terminals.forceEndSync());
+  terminals.subscribe(() => reporting.retain((id) => terminals.get(id) !== undefined));
   const now = request.hooks?.terminal?.clock?.now ?? (() => Date.now());
   // Registered after the terminals, so it is disposed before them: a detection in flight is ended and nothing further is started.
   if (request.hooks?.commands?.disabled !== true) {
-    const service = new CommandService({ root: request.root, registry: terminals, hooks: request.hooks?.commands });
+    const service = new CommandService({ root: request.root, registry: terminals, reporting, hooks: request.hooks?.commands });
     commands = service;
     resources.own("commands", () => service.dispose());
     service.start();
@@ -230,7 +250,7 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
   resources.own("working-tree", () => tree.dispose(TREE_GRACE_MS));
   // Knowledge Search (Story v2/011): names from the observation, contents through Core's reader, only when a page asks
   const search = new KnowledgeSearch({ observed: () => observation.observed(), reader: () => documents.reader() });
-  state.channel.setTerminals((transport) => new TerminalConnection({ registry: terminals, capability: state.capability, limits: terminals.limits, transport, now, documents, commands, tree, search }));
+  state.channel.setTerminals((transport) => new TerminalConnection({ registry: terminals, capability: state.capability, limits: terminals.limits, transport, now, documents, commands, tree, search, reporting, attachments }));
   request.hooks?.terminal?.control?.(terminals);
 
   // B4: ask the system to open the browser, never waiting for it, and say what happened.

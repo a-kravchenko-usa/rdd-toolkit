@@ -39,5 +39,12 @@ export const claudeCodeDescriptor: AgentDescriptor = {
       start: (id) => ["--session-id", id],
       resume: (id) => ["--resume", id],
     },
+    // Story v3/007: the agent's own rename, a slash command that Claude Code runs in print mode without a model request (verified on 2.1.352); it says what it stored
+    sessionRename: {
+      arguments: (id, name) => ["-p", `/rename ${name}`, "--resume", id],
+      confirmed: (output, name) => output.split(/\r?\n/).some((line) => line.trim() === `Session renamed to: ${name}`),
+    },
+    // Story v2.1/011: a path alone in a bracketed paste becomes the agent's own image placeholder (verified on 2.1.353)
+    imageAttachment: Object.freeze({ delivery: "path-per-paste" as const }),
   },
 };

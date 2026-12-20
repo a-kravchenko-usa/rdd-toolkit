@@ -5,6 +5,7 @@ import { paletteOf } from "../look/pastel/palette.js";
 import { readable } from "../look/mix.js";
 import { envOf, halo, plaque, type Env } from "./env.js";
 import { clamp, foreshortening, kitOf, type Kit, type XY } from "../primitives/kit.js";
+import { onPlate } from "../primitives/text.js";
 
 // THE ACTIONS. None is a file or a folder, and this foundation runs nothing: the consumer says what activating one does. Each is an
 // unbuilt, empty thing waiting for what it would create:
@@ -167,6 +168,8 @@ export function unbuiltWorkshop(b: Placed, ctx: SceneContext): ReactNode {
     [cx + t, cy + arm], [cx - t, cy + arm], [cx - t, cy + t], [cx - arm, cy + t], [cx - arm, cy - t], [cx - t, cy - t],
   ];
   const cog = H + rise + 18;
+  const plate = lit ? P.screen.lit : P.label.plate;
+  const nameInk = readable(P.label.text, plate);
   return (
     <g data-unbuilt-workshop="ghost-shed">
       <g transform={k.tf}>
@@ -180,8 +183,8 @@ export function unbuiltWorkshop(b: Placed, ctx: SceneContext): ReactNode {
       </g>
       {/* the name plate, as the ghost building's and the launchpad's plaques lie along their objects: beside the drawing's group, never inside it, or it would be carried to its place twice */}
       <g transform={k.plain} opacity={Math.max(b.opacity, 0.0001)} pointerEvents="none">
-        <rect x={(cog + 18) * sx} y={-10.5} width={112} height={21} rx={10.5} fill={lit ? P.screen.lit : P.label.plate} />
-        <text x={(cog + 18) * sx + 56} y={0.5} textAnchor="middle" dominantBaseline="central" fontFamily="ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif" fontWeight={600} fontSize={12} fill={readable(P.label.text, lit ? P.screen.lit : P.label.plate)}>Report a defect</text>
+        <rect x={(cog + 18) * sx} y={-10.5} width={112} height={21} rx={10.5} fill={plate} />
+        <text x={(cog + 18) * sx + 56} y={0.5} textAnchor="middle" dominantBaseline="central" fontFamily="ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif" fontWeight={600} fontSize={12} fill={nameInk} style={onPlate(plate, nameInk)}>Report a defect</text>
       </g>
     </g>
   );

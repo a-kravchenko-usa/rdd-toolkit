@@ -4,6 +4,10 @@ import type { DocumentConnection } from "../documents/connection.js";
 import type { Documents } from "../documents/index.js";
 import { TREE_MESSAGE_PREFIX, TreeConnection } from "../workingTree/connection.js";
 import type { WorkingTree } from "../workingTree/service.js";
+import { IMAGE_FRAME_KIND, IMAGE_MESSAGE_PREFIX } from "../attachments/protocol.js";
+import { ImageConnection } from "../attachments/connection.js";
+import type { AttachmentStore } from "../attachments/store.js";
+import type { ContextReporting } from "../reporting/index.js";
 import { SEARCH_MESSAGE_PREFIX, SearchConnection } from "../search.js";
 import type { KnowledgeSearch } from "../search.js";
 import { Attachment } from "./attachment.js";
@@ -48,6 +52,10 @@ export interface ConnectionDeps {
   readonly search?: KnowledgeSearch;
   /** The instance's command dispatch (Story v2/010); absent in a test that exercises terminals alone. */
   readonly commands?: CommandService | undefined;
+  /** The instance's context reporting (Story v3/006); absent in a test that exercises terminals alone. */
+  readonly reporting?: ContextReporting | undefined;
+  /** The instance's image attachments (Story v2.1/011); absent in a test that exercises terminals alone. */
+  readonly attachments?: AttachmentStore | undefined;
 }
 
 export class TerminalConnection {
@@ -58,8 +66,10 @@ export class TerminalConnection {
   #documents: DocumentConnection | undefined;
   #tree: TreeConnection | undefined;
   #search: SearchConnection | undefined;
+  #images: ImageConnection | undefined;
   #unsubscribe: (() => void) | undefined;
   #unsubscribeCommands: (() => void) | undefined;
+  #unsubscribeReporting: (() => void) | undefined;
   readonly #attachments = new Map<string, Attachment>();
   readonly #holding = new Set<Attachment>();
   readonly #inputBucket: TokenBucket;
@@ -92,10 +102,13 @@ export class TerminalConnection {
   #cleanup(): void {
     this.#documents?.close();
     this.#search?.close();
+    this.#images?.close();
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;
     this.#unsubscribeCommands?.();
     this.#unsubscribeCommands = undefined;
+    this.#unsubscribeReporting?.();
+    this.#unsubscribeReporting = undefined;
     for (const attachment of this.#attachments.values()) attachment.dispose();
     this.#attachments.clear();
     this.#holding.clear();
@@ -162,6 +175,15 @@ export class TerminalConnection {
       this.#chain = this.#chain.then(() => this.#treeMessage(data)).catch(() => this.#refuse());
       return;
     }
+    // Story v2.1/011: the image attachments' messages (three text messages and one binary frame kind), under the same rule as the documents'
+    if (!isBinary && IMAGE_MESSAGE_PREFIX.test(start)) {
+      this.#chain = this.#chain.then(() => this.#imageText(data)).catch(() => this.#refuse());
+      return;
+    }
+    if (isBinary && data[0] === IMAGE_FRAME_KIND) {
+      this.#chain = this.#chain.then(() => this.#imageFrame(data)).catch(() => this.#refuse());
+      return;
+    }
     if (!isBinary && SEARCH_MESSAGE_PREFIX.test(start)) {
       this.#chain = this.#chain.then(() => this.#searchMessage(data)).catch(() => this.#refuse());
       return;
@@ -186,6 +208,37 @@ export class TerminalConnection {
     if (!this.#authenticated || tree === undefined) return this.#refuse();
     this.#tree ??= new TreeConnection(tree, { send: (text) => this.deps.transport.send(text), refuse: () => this.#refuse() });
     this.#tree.receiveText(data.toString("utf8"));
+  }
+
+  /** An image attachment message: refused unless this connection is authenticated and the instance has the feature; handed over without waiting for its answer. */
+  #imageConnection(): ImageConnection | undefined {
+    const { attachments } = this.deps;
+    if (this.#closed || !this.#authenticated || attachments === undefined) {
+      this.#refuse();
+      return undefined;
+    }
+    this.#images ??= new ImageConnection({
+      store: attachments,
+      host: this.deps.registry,
+      key: this.key,
+      now: this.deps.now,
+      messageBurst: this.deps.limits.otherBurst,
+      messagesPerSecond: this.deps.limits.otherPerSecond,
+      send: (text) => {
+        if (!this.#closed) this.deps.transport.send(text);
+      },
+      refuse: () => this.#refuse(),
+    });
+    return this.#images;
+  }
+
+  #imageText(data: Buffer): void {
+    if (data.length > TERMINAL_MESSAGE_BYTES) return this.#refuse();
+    this.#imageConnection()?.receiveText(data.toString("utf8"));
+  }
+
+  #imageFrame(data: Buffer): void {
+    this.#imageConnection()?.receiveFrame(data);
   }
 
   /** A search: refused unless this connection is authenticated and the instance has the feature; answered without holding up what follows. */
@@ -267,6 +320,11 @@ export class TerminalConnection {
         if (registry.isActive(message.session, this.key)) session.resize(message.cols, message.rows);
         return;
       }
+      case "label": {
+        if (registry.setLabel(message.session, message.name)) return;
+        // a session another page closed is gone, not foreign; an identifier never issued is refused
+        return registry.wasClosed(message.session) ? undefined : this.#refuse();
+      }
       case "activate":
         if (!registry.activate(message.session, this.key) && !registry.wasClosed(message.session)) return this.#refuse();
         return;
@@ -286,6 +344,15 @@ export class TerminalConnection {
           if (this.#closed) return;
           this.#send(result);
           if (session !== undefined) registry.activate(session, this.key);
+        });
+        return;
+      }
+      case "session-name": {
+        const { commands } = this.deps;
+        if (commands === undefined) return this.#refuse();
+        // Not awaited, like a dispatch: the other terminals' input must not wait for an agent's command. Its answer is sent only while the connection is open.
+        void commands.nameSession(message, (result) => {
+          if (!this.#closed) this.#send(result);
         });
         return;
       }
@@ -336,6 +403,10 @@ export class TerminalConnection {
     };
     send();
     this.#unsubscribe = this.deps.registry.subscribe(send);
+    // Each value there is now, once, then each change (Story v3/006)
+    const { reporting } = this.deps;
+    for (const [session, usage] of reporting?.values() ?? []) this.#send({ type: "context", session, usage });
+    this.#unsubscribeReporting = reporting?.subscribe((session, usage) => this.#send({ type: "context", session, usage }));
     // The commands follow the terminals (Story v2/010, plan §4).
     const { commands } = this.deps;
     if (commands === undefined) return;

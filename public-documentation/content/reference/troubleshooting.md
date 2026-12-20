@@ -621,9 +621,9 @@ The reason after `unavailable here:` is one of these:
 
 ### A terminal cannot be opened {#terminal-not-started}
 
-**What you see.** A line under the button that opens a terminal, one of:
+**What you see.** Pressing the button opens no terminal. Studio's page shows a line under the button only for the last row of this table; for the others it shows no message, and the table lists the reasons Studio's server gives, so that you can recognize the cause. The reasons are:
 
-| Message | Cause |
+| Reason (not shown on the page, except the last row) | Cause |
 |---|---|
 | `The terminal could not be started: no usable shell was found.` | Neither your account's login shell nor a standard shell could be used |
 | `The terminal could not be started: permission was denied.` | The system refused to start the shell |
@@ -652,6 +652,37 @@ Other reasons include that the project records no agent integration, that an age
 **Cause.** A command is sent only when terminals are available, the project records the Claude Code integration, the agent command's file is installed under `.claude/skills/`, and Claude Code is available on your search path.
 
 **What to do.** Resolve the reason given: see [Terminals are unavailable](#terminals-unavailable) and [Claude Code is not found](#claude-not-found). With the verified package, a project whose manifest does not record the Claude Code integration cannot gain it later (adding an integration is **In development**); see [Adding an integration is refused](#add-integration). Sending commands is described in [Sending a command to the agent](/docs/studio/terminals/#commands).
+
+## An image was not attached {#studio-images}
+
+*In the development state: this belongs to Story v2.1/011, which is not released.* When an image dropped on a terminal cannot be attached, one notice along the top edge of that terminal says so. Nothing is pasted at the agent's prompt, and no copy of that image is kept. The notice stays until you type in that terminal, press the small cross on the notice, or drop again. A drop that worked shows no message: the agent's own placeholder, such as `[Image #1]`, is the answer. See [Giving an agent an image](/docs/studio/terminals/#images).
+
+**What you see.** A line beginning with `Not attached:`, for example:
+
+```text
+Not attached: this terminal's program is not accepting pasted input right now.
+```
+
+If several files of one drop failed, one line counts them and names each cause once, for example `Not attached: 2 of 3 files. 2 are not PNG, JPEG, GIF or WebP.`
+
+| Sentence after `Not attached:` | Cause | What to do |
+|---|---|---|
+| only PNG, JPEG, GIF and WebP images can be attached | The file's first bytes are not those of one of these formats, whatever its name says (SVG, HEIC, BMP, TIFF, PDF and an empty file are refused). | Convert the image to PNG or JPEG. |
+| the image is larger than 10 MiB | One image is limited to 10 MiB. | Use a smaller image. |
+| this terminal already holds 20 images, its limit | A terminal holds at most 20 images while its program runs. | Start the work in a new terminal. |
+| this terminal's images would pass 100 MiB, its limit | A terminal holds at most 100 MiB of images while its program runs. | Start the work in a new terminal. |
+| all of Studio's images would pass 200 MiB, its limit | One Studio holds at most 200 MiB of images in all. | End a terminal whose images you no longer need; its copies are removed when its program ends. |
+| this terminal's program is not accepting pasted input right now | The program has not asked the terminal to bracket a paste, for example because it is not an agent's prompt, it is still starting, or it has stopped. Studio pastes nothing then. | Wait for the agent's prompt, then drop the image again. |
+| Studio could not store the image | The private folder in the temporary directory could not be made or written, for example because the disk is full or the directory is read-only, or because the path of the temporary directory holds characters other than letters, digits, dot, underscore, slash and hyphen (a `TMPDIR` with a space, for example). Studio and its terminals still work. | Free space or fix the permissions of the system's temporary directory, or start Studio with `TMPDIR` set to a plain path, then drop again; restarting Studio makes the folder again. |
+| this terminal has ended | The program in that terminal has ended. | Start the command again in a new terminal. |
+| the connection to Studio was lost | The page lost its connection to Studio during the drop. | Wait until the page is connected again, then drop the image again. |
+| this browser window cannot use terminals. Stop Studio and run rdd studio again. | The window does not hold the second key that terminals need; see [Terminals and documents cannot be used in this window](#studio-restart). | Stop Studio and start it again. |
+| Studio is receiving other images right now. Try again in a moment. | Studio is already receiving as many images as it takes at once. | Drop the image again in a moment. |
+| the image could not be read completely | The browser could not read the whole file, for example because it was moved or deleted while it was sent. | Drop the file again. |
+
+A terminal that takes no images shows no ring and no notice, and the browser does not open the dropped file either. An image can be attached only in a terminal that a Studio command started with Claude Code or Codex.
+
+**The agent did not turn the location into an image.** Studio only pastes the location; the agent turns it into its own placeholder. If the agent shows a dialog, such as an update notice or a question, the paste may go to the dialog instead; drop the image again at the agent's prompt. If you drop several images at once and the agent numbers them in another order than you expected, see the second limit under [Giving an agent an image](/docs/studio/terminals/#images).
 
 ## Studio cannot be opened in another browser {#studio-browser}
 

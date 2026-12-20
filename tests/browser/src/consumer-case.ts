@@ -4,11 +4,11 @@ import type { Page } from "playwright-core";
 import { buildFixturePage, type FixturePage } from "./fixture-page.js";
 import { serveDirectory, type StaticServer } from "./static-server.js";
 
-// The Sandbox's consumer case for Story v3/005 (`apps/sandbox/src/experiments/v3/005-shared-presentation/`), built from its own sources with the Toolkit's page builder and served under the
+// The Sandbox's consumer case for Story v3/005 (`apps/sandbox/src/experiments/v2.1/005-shared-presentation/`), built from its own sources with the Toolkit's page builder and served under the
 // strict policy of `serveDirectory`. The case is a website's page: it draws the world, a window with Preview and Source, and logs every call its handlers receive in an ordered list,
 // which is how a test reads what a consumer is told. Scenarios SC-001, SC-003, SC-004, SC-005 and SC-006 run against it.
 
-const mount = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "apps", "sandbox", "src", "experiments", "v3", "005-shared-presentation", "consumer", "mount.tsx");
+const mount = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "apps", "sandbox", "src", "experiments", "v2.1", "005-shared-presentation", "consumer", "mount.tsx");
 
 export interface ConsumerCase {
   readonly origin: string;

@@ -18,6 +18,9 @@ const ACCEPTED: Readonly<Record<string, string>> = {
   // Methodology 2.2.0: the same Knowledge layout as 2.1.0 (the record contracts add no structural rule), frozen by
   // Story v2/006 slice 5; the identity was approved by the Product Owner at gate 5.3 on 2026-12-14.
   "2.2.0": "6260c50bf3b5079b5420f132491b55987a13f9788251ecd06bfcd838e9311eb1",
+  // Methodology 2.3.0: the same Knowledge layout as 2.2.0 (renaming a version changes no layout), frozen with the 2.3.0 candidate the Product Owner approved
+  // for Story v3/010 on 2026-12-19; the identity differs from 2.2.0 only because it includes the methodology version.
+  "2.3.0": "ef7366321637d2a0d8910a1afa5632ac6687548ccff2dbe204336be72fe900ef",
 };
 
 describe("the accepted structural rule sets (permanent anchor, development-time only)", () => {

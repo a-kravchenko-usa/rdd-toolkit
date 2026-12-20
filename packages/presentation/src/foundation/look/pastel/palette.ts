@@ -64,7 +64,7 @@ const lightDocument: DocumentStyle = {
   muted: base["document-muted-light"],
   accent: base["document-accent-light"],
   codeBackground: base["document-code-background-light"],
-  token: { keyword: "#8a3d9e", string: "#2e7648", number: "#a2561a", comment: "#71676c", meta: "#3b5aa0", heading: "#3b5aa0", link: "#3b5aa0", inserted: "#2e7648", deleted: "#a83232" },
+  token: { keyword: base["document-token-keyword-light"], string: base["document-token-string-light"], number: base["document-token-number-light"], comment: base["document-token-comment-light"], meta: base["document-token-meta-light"], heading: base["document-token-heading-light"], link: base["document-token-link-light"], inserted: base["document-token-inserted-light"], deleted: base["document-token-deleted-light"] },
 };
 
 const darkDocument: DocumentStyle = {
@@ -86,7 +86,7 @@ const darkDocument: DocumentStyle = {
   muted: base["document-muted-dark"],
   accent: base["document-accent-dark"],
   codeBackground: base["document-code-background-dark"],
-  token: { keyword: "#d7a4ff", string: "#8fe0a8", number: "#f2b87a", comment: "#9d96b2", meta: "#9db8ff", heading: "#9db8ff", link: "#9db8ff", inserted: "#8fe0a8", deleted: "#ff9d9d" },
+  token: { keyword: base["document-token-keyword-dark"], string: base["document-token-string-dark"], number: base["document-token-number-dark"], comment: base["document-token-comment-dark"], meta: base["document-token-meta-dark"], heading: base["document-token-heading-dark"], link: base["document-token-link-dark"], inserted: base["document-token-inserted-dark"], deleted: base["document-token-deleted-dark"] },
 };
 
 const light: Palette = {

@@ -138,7 +138,7 @@ describe("the built output", () => {
     }
     const reached = [...seen].map((file) => path.relative(path.join(root, "dist"), file).split(path.sep).join("/"));
     expect(reached.filter((file) => !file.startsWith("foundation/")).sort()).toEqual(["appearance/environment.js", "appearance/palette.js"]);
-    expect(reached.filter((file) => file.startsWith("foundation/")).length).toBe(85);
+    expect(reached.filter((file) => file.startsWith("foundation/")).length).toBe(86);
     expect([...bare].sort()).toEqual(["react", "react-dom", "react/jsx-runtime"]);
     expect(existsSync(path.join(root, "dist", "foundation", "world.css"))).toBe(true);
   });
@@ -224,5 +224,39 @@ describe("boundaries with the rest of the repository", () => {
       const manifest = JSON.parse(readFileSync(path.join(repository, workspace, "package.json"), "utf8")) as { dependencies?: Record<string, string> };
       expect(manifest.dependencies?.["@rdd-toolkit/presentation"], workspace).toBeUndefined();
     }
+  });
+});
+
+// Landing Q-010 and Q-012: every text the world draws names the surface it lies on, where a reader of the page looks for it (`onPlate`: the plate's colour as the text's CSS background, the text's own
+// colour as its CSS `color`). SVG paints no CSS background, so a text that does not say it is, to a consumer's contrast scan, text on the sky. The browser suite reads the drawn world for the
+// truth of each declaration; this guard is what keeps a new `<text>` from being added without one.
+/** The SVG `<text>` elements of a module whose `style` does not call `onPlate`. */
+function textsWithoutSurface(file: string, code: string): string[] {
+  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const missing: string[] = [];
+  const visit = (node: ts.Node): void => {
+    const opening = ts.isJsxElement(node) ? node.openingElement : ts.isJsxSelfClosingElement(node) ? node : undefined;
+    if (opening !== undefined && opening.tagName.getText(source) === "text") {
+      const style = opening.attributes.properties.find((attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText(source) === "style");
+      if (style === undefined || !style.getText(source).includes("onPlate(")) missing.push(`${file}:${String(source.getLineAndCharacterOfPosition(opening.getStart(source)).line + 1)}`);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return missing;
+}
+
+describe("every SVG text names its surface", () => {
+  it("is so in each module of the package", () => {
+    const missing = sources.filter((file) => file.endsWith(".tsx")).flatMap((file) => textsWithoutSurface(relative(file), readFileSync(file, "utf8")));
+    expect(missing).toEqual([]);
+  });
+
+  it("finds a planted text without one, and passes one with it", () => {
+    const bare = `export const a = <svg><text x="0" style={{ fill: ink }}>words</text></svg>;`;
+    const named = `export const a = <svg><text x="0" style={{ fill: ink, ...onPlate(plate, ink) }}>words</text></svg>;`;
+    expect(textsWithoutSurface("planted.tsx", bare)).toEqual(["planted.tsx:1"]);
+    expect(textsWithoutSurface("planted.tsx", `export const a = <svg><text x="0" fill="red">words</text></svg>;`)).toEqual(["planted.tsx:1"]);
+    expect(textsWithoutSurface("planted.tsx", named)).toEqual([]);
   });
 });

@@ -28,6 +28,12 @@ function importedModules(code: string): string[] {
 /** The one module that may execute a process (FR-023). */
 const PROCESS_MODULE = path.join("src", "process.ts");
 
+/** The one module that may look at the user's Claude Code settings, reading only (Story v3/006, exception E-2). */
+const SETTINGS_MODULE = path.join("src", "claude-code-settings.ts");
+/** The one module that may name `--settings`, session-only and for context reporting alone (Story v3/006, exception E-3). */
+const REPORTING_MODULE = path.join("src", "claude-code-reporting.ts");
+const INVOCATION_MODULE = path.join("src", "claude-code-invocation.ts");
+
 /** Exactly two operations execute a process (FR-023): the version query and the agent start. */
 const SPAWN_CALLS = 2;
 const ALLOWED_FILESYSTEM_NAMES = ["access", "constants", "open", "stat"];
@@ -74,14 +80,34 @@ describe("Agents boundary (guard, plan §1.8)", () => {
   it("never writes, deletes, renames or links anything in the filesystem, and never writes to a stream", () => {
     const MUTATING =
       /\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdir|mkdirSync|mkdtemp|mkdtempSync|rm|rmSync|rmdir|rmdirSync|unlink|unlinkSync|rename|renameSync|copyFile|copyFileSync|cp|cpSync|symlink|symlinkSync|link|linkSync|truncate|truncateSync|ftruncate|chmod|chown|utimes|futimes|createWriteStream|O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND)\b/;
-    for (const { file, code } of sources()) expect(code, file).not.toMatch(MUTATING);
+    // Story v3/007 (Product Owner's decision of 2026-12-18): the one exception is the native slash command handed to the agent in the rename declaration of the Claude Code adapter, in exactly
+    // one place and in exactly one form. It is a string the agent runs, not a filesystem call: that module imports nothing but its own sibling modules, so it has no filesystem function to call.
+    for (const { file, code } of sources()) {
+      if (file !== INVOCATION_MODULE) {
+        // Story v3/010: the id of the methodology command `rdd-rename-version` is a string that names a Skill, not a filesystem call; it is the only text of this word allowed, in exactly this form.
+        expect(code.replaceAll("rdd-rename-version", ""), file).not.toMatch(MUTATING);
+        continue;
+      }
+      expect([...code.matchAll(/\/rename\b/g)].length, "the native rename command is named once").toBe(1);
+      expect(code).toContain("arguments: (id, name) => [\"-p\", `/rename ${name}`, \"--resume\", id],");
+      expect(code.replace("`/rename ${name}`", "``"), file).not.toMatch(MUTATING);
+      for (const module of importedModules(code)) expect(module, `${file} imports ${module}`).toMatch(/^\.\//);
+    }
   });
 
-  it("allows filesystem imports only in the process module", () => {
+  it("allows filesystem imports only in the process module and, reading only, the Claude Code settings check (Story v3/006, E-2)", () => {
     for (const { file, code } of sources()) {
-      if (file === PROCESS_MODULE) continue;
+      if (file === PROCESS_MODULE || file === SETTINGS_MODULE) continue;
       for (const module of importedModules(code)) expect(module, `${file} imports ${module}`).not.toMatch(/^(node:)?fs(\/|$)/);
     }
+    const code = sources().find(({ file }) => file === SETTINGS_MODULE)?.code ?? "";
+    const imported = [...code.matchAll(/import\s*\{([^}]*)\}\s*from\s*["']node:fs(?:\/promises)?["']/g)].flatMap((m) => (m[1] ?? "").split(",").map((n) => n.trim()));
+    expect(imported.sort()).toEqual(["constants", "open"]);
+    expect([...code.matchAll(/\bopen\s*\(([^)]*)\)/g)].map((m) => m[1])).toEqual(["file, constants.O_RDONLY | constants.O_NONBLOCK"]);
+    // One key is asked about, by presence, and nothing else of a settings file is named or returned
+    expect([...code.matchAll(/const KEY = "([^"]*)"/g)].map((m) => m[1])).toEqual(["statusLine"]);
+    expect([...code.matchAll(/\bvalue\b\s*(\[|\.)/g)]).toEqual([]);
+    expect(code).toContain("!Object.hasOwn(value, KEY)");
   });
 
   it("starts processes only in the designated module, only through spawn, never with a shell or an environment option", () => {
@@ -132,12 +158,27 @@ describe("Agents boundary (guard, plan §1.8)", () => {
     expect(imported.sort()).toEqual(ALLOWED_FILESYSTEM_NAMES);
   });
 
-  it("names no agent credential, configuration location or environment variable, and no permission, model, settings or sandbox flag", () => {
+  it("names no agent credential, configuration location or environment variable, and no permission, model, settings or sandbox flag, outside the two Claude Code reporting modules", () => {
     const CREDENTIALS = [/ANTHROPIC_/, /CLAUDE_CODE_/, /CLAUDE_CONFIG_DIR/, /\.credentials/, /\.claude\.json/, /Keychain/i, /\bHOME\b/, /process\s*\.\s*env\b(?!\s*\.\s*PATH)/];
     const FLAGS = [/--dangerously/, /--permission-mode/, /--allow/, /--settings/, /--setting-sources/, /--bare/, /--mcp-config/, /--add-dir/, /["']-p["']/, /--print/];
+    // Story v3/006 (E-2, E-3): each of the two modules may name exactly what its purpose needs, and nothing more.
+    const ALLOWED: Readonly<Record<string, readonly string[]>> = {
+      [SETTINGS_MODULE]: [String(/CLAUDE_CONFIG_DIR/), String(/process\s*\.\s*env\b(?!\s*\.\s*PATH)/)],
+      [REPORTING_MODULE]: [String(/--settings/)],
+      // Story v3/007 (Product Owner's decision of 2026-12-18): print mode, only as the first argument of the rename declaration, in exactly one place
+      [INVOCATION_MODULE]: [String(/["']-p["']/)],
+    };
     for (const { file, code } of sources()) {
-      for (const pattern of [...CREDENTIALS, ...FLAGS]) expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
+      for (const pattern of [...CREDENTIALS, ...FLAGS]) {
+        if (ALLOWED[file]?.includes(String(pattern)) !== true) expect(code, `${file} matches ${pattern}`).not.toMatch(pattern);
+      }
     }
+    const invocation = sources().find(({ file }) => file === INVOCATION_MODULE)?.code ?? "";
+    expect([...invocation.matchAll(/["']-p["']/g)].length, "print mode is named once").toBe(1);
+    expect(invocation).toContain('["-p", `/rename ${name}`, "--resume", id]');
+    const settings = sources().find(({ file }) => file === SETTINGS_MODULE)?.code ?? "";
+    expect([...settings.matchAll(/process\s*\.\s*env\b(\[[^\]]*\])?/g)].map((m) => m[1])).toEqual(['["CLAUDE_CONFIG_DIR"]']);
+    for (const { file, code } of sources()) if (file !== SETTINGS_MODULE) expect(code, file).not.toMatch(/settings(\.local)?\.json/);
   });
 
   it("names a flag only for the declared model, effort and conversation identity, and only in the adapter that declares it (Story v2/010, FR-014, FR-016; Story v3/002, AC-026)", () => {
@@ -146,6 +187,8 @@ describe("Agents boundary (guard, plan §1.8)", () => {
     const DECLARED: Readonly<Record<string, readonly string[]>> = {
       [path.join("src", "claude-code-invocation.ts")]: ["--effort", "--model", "--resume", "--session-id"],
       [path.join("src", "codex-invocation.ts")]: ["--no-daemon"],
+      // Story v3/006 (decision D-4): session-only, for context reporting alone; its content is fixed by claude-code-reporting.test.ts.
+      [REPORTING_MODULE]: ["--settings"],
     };
     // Not an agent's arguments: the version query, and the Toolkit's own option named in a usage message.
     const OWN = ["--version", "--prompt"];

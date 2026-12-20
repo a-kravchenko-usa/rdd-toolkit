@@ -28,7 +28,10 @@ npm run build
 npm run lint
 npm run typecheck
 npm run test
+npm run prepush   # quick gate: typecheck, lint and a fast unit-test subset (about 20 s)
 ```
+
+`npm install` also activates the quick gate as this clone's Git `pre-push` hook (`npm run hooks:install` does it alone; a push can skip it knowingly with `git push --no-verify`). The gate is development infrastructure of this repository only; see [tests/README.md](tests/README.md).
 
 Tasks run through [Turborepo](https://turborepo.dev). Use `npx turbo run <task> --filter=<workspace>` for one package.
 

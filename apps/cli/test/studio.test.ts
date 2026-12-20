@@ -38,7 +38,7 @@ and there is nothing to clean up by hand.
 
 Terminals: in Studio you can open terminal tabs. Each runs your own login shell in the project folder, and
 only when you ask for one.
-Terminals run with your normal user permissions on this computer. Anything you or a program run here can read, change or delete anything your account can. Studio does not sandbox, restrict, monitor or approve what runs in a terminal, and shows no approval of its own for an agent's actions. Stopping Studio ends its terminals and the programs running in them; programs that detach themselves from a terminal, or that a command starts outside it (for example background servers or applications it opens), can keep running.
+Terminals run with your normal user permissions on this computer. Anything you or a program run here can read, change or delete anything your account can. Studio does not sandbox, restrict, monitor or approve what runs in a terminal, and shows no approval of its own for an agent's actions. Stopping Studio ends its terminals and the programs running in them; programs that detach themselves from a terminal, or that a command starts outside it (for example background servers or applications it opens), can keep running. Images you drop on an agent's terminal are copied to a private temporary folder outside the project, kept until that terminal's program ends, and read by the agent from there.
 
 Commands: when you send a command from Studio, it starts the project's recorded agent in a new terminal tab,
 with your text as its first prompt, after asking it for its version. The prompt, the model and effort you

@@ -70,11 +70,11 @@ describe("the shipped packing command on the real sources (AC-001, AC-021)", () 
     });
     expect(result.status, result.stderr).toBe(0);
     const names = readdirSync(out);
-    expect(names).toEqual(["rdd-toolkit-0.0.0.tgz"]);
-    const file = path.join(out, "rdd-toolkit-0.0.0.tgz");
+    expect(names).toEqual(["rdd-toolkit-2.1.0.tgz"]);
+    const file = path.join(out, "rdd-toolkit-2.1.0.tgz");
     const bytes = readFileSync(file);
     const printed = Object.fromEntries(result.stdout.split("\n").filter((line) => /^(path|name|version|size|files|sha256) /.test(line)).map((line) => [line.slice(0, line.indexOf(" ")), line.slice(line.indexOf(" ") + 1)]));
-    expect(printed).toEqual({ path: file, name: "rdd-toolkit", version: "0.0.0", size: String(bytes.length), files: String(readArchive(bytes).length), sha256: sha256OfBytes(bytes) });
+    expect(printed).toEqual({ path: file, name: "rdd-toolkit", version: "2.1.0", size: String(bytes.length), files: String(readArchive(bytes).length), sha256: sha256OfBytes(bytes) });
     expect(result.stdout).toContain("published and verified");
     expect(statSync(file).mode & 0o777).toBe(0o644);
 
@@ -95,8 +95,8 @@ describe("the shipped packing command on the real sources (AC-001, AC-021)", () 
       const result = spawnSync(process.execPath, [cli, "pack", "--out", out], { encoding: "utf8" });
       expect(result.status, result.stderr).toBe(0);
     }
-    const a = path.join(first, "rdd-toolkit-0.0.0.tgz");
-    const b = path.join(second, "rdd-toolkit-0.0.0.tgz");
+    const a = path.join(first, "rdd-toolkit-2.1.0.tgz");
+    const b = path.join(second, "rdd-toolkit-2.1.0.tgz");
     expect(entriesOf(a)).toEqual(entriesOf(b));
     // A byte-identical tarball is recorded when achieved; it is not required (FR-021).
     expect(sha256OfBytes(readFileSync(a)) === sha256OfBytes(readFileSync(b))).toBeTypeOf("boolean");

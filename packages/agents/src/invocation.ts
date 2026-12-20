@@ -77,6 +77,17 @@ export interface AgentInvocation {
    * those that resume it. `id` is a UUID the caller generates. An adapter without it offers no continuation.
    */
   sessionIdentity?: { start(id: string): readonly string[]; resume(id: string): readonly string[] };
+  /**
+   * Optional and pure (Story v3/007, FR-006, FR-007): how the agent renames one of its sessions with a command of its own, without a model request: the arguments for the session
+   * `identity` and the new `name` (given the caller's name rule), and whether the agent's output says that it stored exactly that name. An adapter without it offers no rename.
+   */
+  sessionRename?: { arguments(identity: string, name: string): readonly string[]; confirmed(output: string, name: string): boolean };
+  /**
+   * Optional (Story v2.1/011): the agent turns an image's path, pasted into its prompt, into its own image placeholder.
+   * `"path-per-paste"` means the path alone, absolute, as one bracketed paste for each image. Pure data: no argument, flag, path or
+   * setting. An adapter without it is not offered image attachments.
+   */
+  imageAttachment?: { delivery: "path-per-paste" };
 }
 
 /** An agent as far as invoking it goes: its identity and how it is invoked, without its executable or anything it installs. */
@@ -116,10 +127,12 @@ export interface SessionRequest {
   /** A model id the user typed, for an adapter that declares `modelInput`. Never together with `model`. */
   modelId?: string;
   effort?: string;
+  /** The session-only arguments of the adapter's context reporting, when it is attached (Story v3/006). */
+  reporting?: readonly string[];
 }
 
 /**
- * Story v2/010 (plan §2.2): the command line of a session for `adapter`: the fixed arguments, the identity arguments, the chosen
+ * Story v2/010 (plan §2.2): the command line of a session for `adapter`: the fixed arguments, the reporting arguments if any, the identity arguments, the chosen
  * model's and effort's arguments, the prompt prefix, then the prompt as exactly one argument. `undefined` when the adapter refuses
  * the prompt, does not declare a chosen id, takes no typed model id or refuses the one given, or has no identity to give.
  * `describeInvocation` is unchanged.
@@ -127,7 +140,7 @@ export interface SessionRequest {
 export function describeSessionInvocation(adapter: InvocationTarget, request: SessionRequest): InvocationDescription | undefined {
   const { fixedArguments, promptPrefix, sessionChoices, sessionIdentity, modelInput, refusePrompt } = adapter.invocation;
   if (refusePrompt(request.prompt) !== undefined) return undefined;
-  const selected: string[] = [];
+  const selected: string[] = [...(request.reporting ?? [])];
   if (request.identity !== undefined) {
     if (sessionIdentity === undefined) return undefined;
     selected.push(...sessionIdentity[request.identity.mode](request.identity.id));

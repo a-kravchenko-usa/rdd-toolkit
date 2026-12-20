@@ -1,0 +1,48 @@
+{
+  "manifestVersion": 1,
+  "release": "presentation-9",
+  "kind": "internal",
+  "publicPresentationApproval": null,
+  "productRelease": "v3-development@611e7c3b6bc7732941280c58805d2974415f6cf0",
+  "source": {
+    "commit": "611e7c3b6bc7732941280c58805d2974415f6cf0",
+    "tag": "presentation-9",
+    "clean": true
+  },
+  "methodologyVersion": "2.2.0",
+  "contracts": {
+    "manifest": 1,
+    "appearance": 1,
+    "components": 1,
+    "documentationFormat": 1,
+    "snapshot": 1
+  },
+  "artifacts": [
+    {
+      "kind": "documentation",
+      "package": "@rdd-toolkit/public-documentation",
+      "version": "1.4.0",
+      "file": "rdd-toolkit-public-documentation-1.4.0.tgz",
+      "integrity": "sha512-1O7aAcr8HqSTgbTgeWQ21+JWPQlHyzPLb1cFnnyzJsWKkMxuzNhOSNFvhPFRrynq3Rd3WjyEanT5G/2dNXkkTQ==",
+      "producedBy": {
+        "release": "presentation-9",
+        "commit": "611e7c3b6bc7732941280c58805d2974415f6cf0"
+      }
+    },
+    {
+      "kind": "presentation",
+      "package": "@rdd-toolkit/presentation",
+      "version": "1.1.0",
+      "file": "rdd-toolkit-presentation-1.1.0.tgz",
+      "integrity": "sha512-hS4Pu7Q2jAMAowi6PDfURSMfEEe+w7Ctyz7yDAY/Ltp/NmnvITtrqVT6WDUn8OaVfi5964+UAJsiYuYuQ1yjAQ==",
+      "producedBy": {
+        "release": "presentation-9",
+        "commit": "611e7c3b6bc7732941280c58805d2974415f6cf0"
+      }
+    }
+  ],
+  "studioBuiltFrom": {
+    "package": "@rdd-toolkit/presentation",
+    "integrity": "sha512-hS4Pu7Q2jAMAowi6PDfURSMfEEe+w7Ctyz7yDAY/Ltp/NmnvITtrqVT6WDUn8OaVfi5964+UAJsiYuYuQ1yjAQ=="
+  }
+}

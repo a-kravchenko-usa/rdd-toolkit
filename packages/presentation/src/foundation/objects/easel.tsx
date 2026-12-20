@@ -4,7 +4,7 @@ import type { SceneContext } from "../look/skin.js";
 import { mixValue, readable } from "../look/mix.js";
 import { paletteOf } from "../look/pastel/palette.js";
 import { foreshortening, kitOf } from "../primitives/kit.js";
-import { measureText } from "../primitives/text.js";
+import { measureText, onPlate } from "../primitives/text.js";
 import { W, sans } from "./paper.js";
 
 // A STORY'S SANDBOX NOTES (Story v2/011, FR-027): a wooden easel holding a canvas with a rough pencil sketch and the file name. It stands on its own legs; the canvas reads along the
@@ -41,7 +41,7 @@ export function sandboxEasel(b: Placed, ctx: SceneContext): ReactNode {
         {stroke(`M${X + 62} ${top + 14}q6 -5 12 0t12 0t12 0M${X + 62} ${top + 23}q6 -5 12 0t12 0M${X + 62} ${top + 32}q6 -5 12 0t12 0t12 0`, 1, 0.35)}
       </g>
       {stroke(`M${X + 9} ${-top - 17}H${end - 9}`, 0.8, 0.5)}
-      <text x={middle} y={-top - 9} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize={NAME_SIZE} fontWeight="800" fill={ink}>{b.name}</text>
+      <text x={middle} y={-top - 9} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize={NAME_SIZE} fontWeight="800" fill={ink} style={onPlate(paper, ink)}>{b.name}</text>
     </g>
   );
 

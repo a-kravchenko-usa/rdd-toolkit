@@ -33,6 +33,11 @@ const server = (): Source[] => sourcesIn(path.join("src", "server"));
 const importsOf = (code: string): string[] => [...code.matchAll(/(?:from|import\(|require\()\s*["']([^"']+)["']/g)].map((m) => m[1] ?? "");
 
 const GIT_RUNNER = path.join("workingTree", "git.ts");
+/** Story v3/006, exception E-1: the one module that listens on a Unix socket and writes into the private folder it made, outside the project. */
+const REPORT_SOCKET = path.join("reporting", "socket.ts");
+/** Story v2.1/011, the same exception (AGENTS.md section 6, decision D-4): the modules of image attachments that write into the private tree in the temporary directory. */
+const ATTACH_TREE = path.join("attachments", "tree.ts");
+const ATTACH_OWNERSHIP = path.join("attachments", "ownership.ts");
 
 describe("Studio server boundary (guard)", () => {
   it("finds the server sources", () => {
@@ -69,7 +74,11 @@ describe("Studio server boundary (guard)", () => {
     // Story v3/005 (Slice 10) moved the two-city composition into `packages/presentation/src/world/`: its ten names left this list, and the package's world guard asserts them.
     // Story v3/005 (Slice 12) moved the document layer and the cloud's puff into the package's `./windows`.
     // Story v3/005 (Slice 13) moved the board and the letter into the package's `./commands`; the letter's and its rules' file names stay as Studio's adapters.
-    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "CommandLayer.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "KiteSearch.tsx", "PaperComposer.tsx", "ReviewWindow.tsx", "SearchForm.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "WorldLayout.tsx", "browser-address.ts", "capability-store.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "diff.ts", "editor-config.ts", "facts.ts", "flow.ts", "gate.ts", "links.ts", "links.ts", "main.tsx", "navigation.ts", "observation.ts", "palette.ts", "paths.ts", "position.ts", "protocol.ts", "protocol.ts", "protocol.ts", "session.ts", "source-editor.tsx", "style-sheets.ts", "tail.ts", "terminals.ts", "theme.ts", "windows.ts", "words.ts", "words.ts", "xterm-view.tsx"]);
+    // Story v3/007 (Slice 1): `sessions/SessionsWindow.tsx` and `sessions/words.ts` join the list (added names, nothing removed or relaxed); they read the page's commands model and request nothing.
+    // Story v3/009 (Slice 1): `terminal/placement.ts` joins the list (an added name, nothing removed or relaxed); it keeps the page's memory of its terminal clouds for smart placement and reads, sends and stores nothing.
+    // Story v2.1/011 (Slice 4): `terminal/attach/{drop,notice,protocol,transfer}.ts` join the list (added names, nothing removed or relaxed); their own guard below holds what they may and may not do.
+    // Minor enhancement (Copy file content): `documents/copy-content.ts` joins the list (an added name, nothing removed or relaxed); the clipboard is named in no module outside `documents/`.
+    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "CommandLayer.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "KiteSearch.tsx", "PaperComposer.tsx", "ReviewWindow.tsx", "SearchForm.tsx", "SessionsWindow.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "WorldLayout.tsx", "browser-address.ts", "capability-store.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "copy-content.ts", "diff.ts", "drop.ts", "editor-config.ts", "facts.ts", "flow.ts", "gate.ts", "links.ts", "links.ts", "main.tsx", "navigation.ts", "notice.ts", "observation.ts", "palette.ts", "paths.ts", "placement.ts", "position.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "session.ts", "source-editor.tsx", "style-sheets.ts", "tail.ts", "terminals.ts", "theme.ts", "transfer.ts", "windows.ts", "words.ts", "words.ts", "words.ts", "xterm-view.tsx"]);
     for (const { file, code, name } of page) {
       expect(code, file).not.toMatch(/serviceWorker/);
       expect(code, file).not.toMatch(/\beval\s*\(|\bnew\s+Function\b/);
@@ -86,10 +95,10 @@ describe("Studio server boundary (guard)", () => {
     expect([...(app?.code.matchAll(/new globalThis\.WebSocket\(([^)]*)\)/g) ?? [])].map((match) => match[1])).toEqual(["address"]);
   });
 
-  it("writes into the project only in claim.ts", () => {
+  it("writes into the project only in claim.ts, and outside it only in reporting/socket.ts and attachments/tree.ts (with ownership.ts), inside the folders those modules made (Story v3/006, E-1; Story v2.1/011)", () => {
     const writes = /\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdir|mkdirSync|rm|rmSync|rmdir|rmdirSync|unlink|unlinkSync|rename|renameSync|ftruncate|ftruncateSync|truncate|truncateSync|writeSync|createWriteStream|copyFile|copyFileSync|symlink|symlinkSync|link|linkSync|chmod|chmodSync|utimes|utimesSync)\b/;
     for (const { file, code, name } of server()) {
-      if (name === "claim.ts") continue;
+      if (name === "claim.ts" || file.endsWith(REPORT_SOCKET) || file.endsWith(ATTACH_TREE) || file.endsWith(ATTACH_OWNERSHIP)) continue;
       // The document modules name wire messages (`doc-link-outcomes`) in string literals; they hold no filesystem import (their own guard below), so literals are set aside here.
       // Story v2/011: the working tree's modules say why a file is kept ("link") in string literals; what they import of the filesystem is guarded below.
       const scanned = file.includes(`${path.sep}documents${path.sep}`) || file.includes(`${path.sep}workingTree${path.sep}`) ? code.replace(/"[^"\n]*"|'[^'\n]*'|`[^`]*`/g, '""') : code;
@@ -97,10 +106,34 @@ describe("Studio server boundary (guard)", () => {
     }
   });
 
+  it("makes one private folder in reporting/socket.ts and writes, changes and removes only there (Story v3/006, E-1)", () => {
+    const code = server().find(({ file }) => file.endsWith(REPORT_SOCKET))?.code ?? "";
+    expect(code).toMatch(/import \{ chmodSync, mkdtempSync, rmSync, writeFileSync \} from "node:fs";/);
+    const calls = (name: string): string[] => [...code.matchAll(new RegExp(`(?<!function )\\b${name}\\(([^;]*)\\);`, "g"))].map((match) => match[1] ?? "");
+    expect(calls("mkdtempSync")).toEqual(['path.join(options.directory ?? os.tmpdir(), "rdd-studio-")']);
+    expect(calls("writeFileSync")).toEqual(['file, `${key}\\n`, { flag: "wx", mode: 0o600 }']);
+    expect(code).toContain("const file = path.join(this.folder, ");
+    expect(calls("chmodSync")).toEqual(["address, 0o600"]);
+    expect(code).toContain('const address = path.join(folder, "s");');
+    expect(calls("rmSync")).toEqual(["target, { recursive: true, force: true }"]);
+    expect(calls("remove").sort()).toEqual(["file", "folder", "this.folder"]);
+  });
+
+  it("logs nothing in reporting/, which is given no path of the project (Story v3/006, NFR-6)", () => {
+    const reporting = server().filter(({ file }) => file.includes(`${path.sep}reporting${path.sep}`));
+    expect(reporting.map(({ name }) => name).sort()).toEqual(["index.ts", "socket.ts", "tracker.ts"]);
+    for (const { file, code } of reporting) {
+      expect(code, file).not.toMatch(/\bconsole\b|process\s*\.|\breport\(\{|\broot\b/);
+      expect(code, file).not.toMatch(/\b(claude|codex|gemini|cursor|aider|copilot|opencode)\b/i);
+    }
+  });
+
   it("reads no project file: the only reads are the claim's descriptor and Studio's own built page, whose directory comes from the module's own location", () => {
     const reads = /\b(readFile|readFileSync|readdir|readdirSync|opendir|opendirSync|createReadStream|readlink|readlinkSync)\b/;
     for (const { file, code, name } of server()) {
       if (name === "assets.ts") continue;
+      // Story v2.1/011: the attachment tree lists only its own folders in the temporary directory; what it reads is pinned by its own guard below.
+      if (file.endsWith(ATTACH_TREE)) continue;
       expect(code, file).not.toMatch(reads);
     }
     const assets = server().find(({ name }) => name === "assets.ts");
@@ -145,15 +178,21 @@ describe("Studio server boundary (guard)", () => {
     expect(host?.code).toMatch(/joinDuplicateHeaders: false/);
   });
 
-  it("listens only on the loopback literal, with no host taken from input, and names no wildcard address", () => {
+  it("listens only on the loopback literal, with no host taken from input, and names no wildcard address; besides that, only on one Unix socket path in reporting/socket.ts (Story v3/006, E-1)", () => {
     for (const { file, code } of server()) {
       expect(code, file).not.toMatch(/0\.0\.0\.0|["'`]::["'`]|\[::\]/);
+      if (file.endsWith(REPORT_SOCKET)) {
+        // The path of the private folder, and no port, host or network address
+        expect([...code.matchAll(/\.listen\(([^;]*)\);/g)].map((match) => match[1])).toEqual(["address, resolve"]);
+        expect(code).not.toMatch(/\bhost\b|\bport\b|LOOPBACK|127\.|localhost/i);
+        continue;
+      }
       for (const call of code.matchAll(/\.listen\(\s*([^)]*)\)/g)) {
         expect(call[1] ?? "", file).toMatch(/host\s*:\s*LOOPBACK_HOST/);
       }
     }
     const withListen = server().filter(({ code }) => /\.listen\(/.test(code));
-    expect(withListen.map(({ name }) => name).sort()).toEqual(["server.ts"]);
+    expect(withListen.map(({ name }) => name).sort()).toEqual(["server.ts", "socket.ts"]);
     const host = server().find(({ name }) => name === "server.ts");
     expect(host?.code).toMatch(/export const LOOPBACK_HOST = "127\.0\.0\.1"/);
   });
@@ -161,6 +200,12 @@ describe("Studio server boundary (guard)", () => {
   it("makes no outbound connection: no client request, socket or resolver API", () => {
     for (const { file, code } of server()) {
       expect(code, file).not.toMatch(/\b(http|https)\s*\.\s*(request|get)\b|\bfetch\s*\(|\bnet\s*\.\s*(connect|createConnection)\b|\bconnect\s*\(\s*\{|\bnew\s+(Socket|WebSocket)\b/);
+      // Story v3/006 (E-1): the report socket takes the server of `node:net`, and its types, and nothing that could connect.
+      if (file.endsWith(REPORT_SOCKET)) {
+        expect([...code.matchAll(/import ([^;]*) from "node:net";/g)].map((match) => match[1])).toEqual(["{ createServer }", "type { Server, Socket }"]);
+        for (const module of importsOf(code)) expect(module, file).not.toMatch(/^(node:)?(dns|dgram|tls|https?|http2)$/);
+        continue;
+      }
       for (const module of importsOf(code)) expect(module, file).not.toMatch(/^(node:)?(dns|dgram|tls|https|http2|net)$/);
     }
   });
@@ -657,9 +702,15 @@ describe("Studio command dispatch boundary (guard, Story v2/010)", () => {
     expect(importers.map(({ file }) => file)).toEqual([path.join("src", "server", "commands.ts")]);
   });
 
-  it("never ends, closes or signals a session: the dispatch only starts one (FR-017, AC-018)", () => {
+  it("never ends, closes or signals a session: the dispatch starts one, or types into a running one (FR-017, AC-018; the typing since the 2026-12-19 fix)", () => {
     const book = server().find(({ file }) => file === path.join("src", "server", "conversations.ts")) as Source;
-    for (const { code, file } of [commands(), book]) expect(code, file).not.toMatch(/\.(end|endSync|close|disposeAll|forceEndSync|release|kill|write)\s*\(|signal(Pids|Groups)|killPids/);
+    const ENDING = /\.(end|endSync|close|disposeAll|forceEndSync|release|kill|write)\s*\(|signal(Pids|Groups)|killPids/;
+    expect(book.code, book.file).not.toMatch(ENDING);
+    // the one input the dispatch gives a session is the composed prompt of a running conversation, written by `#typed` and nowhere else
+    const own = commands();
+    expect(own.code, own.file).not.toMatch(/\.(end|endSync|close|disposeAll|forceEndSync|release|kill)\s*\(|signal(Pids|Groups)|killPids/);
+    expect(own.code.match(/\.write\s*\(/g) ?? []).toHaveLength(1);
+    expect(own.code.slice(own.code.indexOf("#typed(message"))).toMatch(/session\.write\(/);
   });
 
   it("names no model, effort level or agent flag anywhere in Studio: they are the adapter's declarations (FR-014, BR-5)", () => {
@@ -737,5 +788,114 @@ describe("Studio working tree boundary (guard, Story v2/011)", () => {
       const fromFs = [...code.matchAll(/import \{([^}]*)\} from "node:fs(?:\/promises)?"/g)].flatMap((match) => match[1]!.split(",").map((name) => name.trim()));
       expect(fromFs.filter((name) => !["accessSync", "constants", "existsSync", "realpathSync", "statSync"].includes(name)), file).toEqual([]);
     }
+  });
+});
+
+
+// Story v2.1/011 (plan 3.2, section 6; decisions D-4, C-1, AC-015, AC-024): the guards that fence the temporary area and the attachment modules.
+describe("image attachments boundary (guard, Story v2.1/011)", () => {
+  const attachments = (): Source[] => server().filter(({ file }) => file.includes(`${path.sep}attachments${path.sep}`));
+  const named = (name: string): string => attachments().find((source) => source.name === name)?.code ?? "";
+
+  it("finds the attachment modules", () => {
+    expect(attachments().map(({ name }) => name)).toEqual(expect.arrayContaining(["format.ts", "limits.ts", "ownership.ts", "store.ts", "tree.ts"]));
+  });
+
+  it("references the operating system's temporary directory only in attachments/tree.ts and reporting/socket.ts (AC-024)", () => {
+    const users = server().filter(({ code }) => /\btmpdir\b|\bos\.tmpdir\b|["']\/tmp["']|["']\/var\/folders/.test(code));
+    expect(users.map(({ file }) => file).sort()).toEqual([path.join("src", "server", "attachments", "tree.ts"), path.join("src", "server", "reporting", "socket.ts")]);
+    expect([...named("tree.ts").matchAll(/os\.tmpdir\(\)/g)]).toHaveLength(1);
+  });
+
+  it("names the lock, its flags and the platform's behavior only in attachments/ownership.ts, which is the whole contract a replacement honors (C-1)", () => {
+    for (const { file, code } of attachments()) {
+      if (file.endsWith(ATTACH_OWNERSHIP)) continue;
+      expect(code, file).not.toMatch(/O_EXLOCK|O_SHLOCK|\bEAGAIN\b|\bEWOULDBLOCK\b|0x20\b|0x10\b|\bflock\b|\bO_NONBLOCK\b/);
+    }
+    const ownership = named("ownership.ts");
+    expect([...ownership.matchAll(/^export (?:async )?(?:function|const|interface|type) (\w+)/gm)].map((match) => match[1]).sort()).toEqual(["Liveness", "OWNER_FILE", "Ownership", "OwnershipOptions", "claim", "probe", "release"]);
+    expect(ownership).toMatch(/const O_EXLOCK_DARWIN = 0x20;/);
+    expect(ownership).toMatch(/const O_SHLOCK_DARWIN = 0x10;/);
+    expect(importsOf(ownership).sort()).toEqual(["node:fs", "node:path"]);
+    for (const { file, code } of attachments()) if (!file.endsWith(ATTACH_OWNERSHIP)) expect(code, file).not.toMatch(/\bplatform\b\s*[=!]==|process\s*\.\s*platform/);
+  });
+
+  it("makes, writes and removes only in attachments/tree.ts: files are created with wx and 0600, folders with 0700, nothing is overwritten", () => {
+    for (const { file, code, name } of attachments()) {
+      if (name === "tree.ts" || name === "ownership.ts") continue;
+      expect(code, file).not.toMatch(/\bfrom "node:(fs|fs\/promises)"/);
+      expect(code, file).not.toMatch(/\b(writeFile|writeFileSync|appendFile|mkdir|mkdirSync|rm|rmSync|rmdir|rmdirSync|unlink|unlinkSync|rename|chmod|createWriteStream)\b/);
+    }
+    const tree = named("tree.ts");
+    expect([...tree.matchAll(/\bopen\(file, ([^)]*)\)/g)].map((match) => match[1])).toEqual(['"wx", 0o600']);
+    const folders = [...tree.matchAll(/\bmkdir(?:Sync)?\(([^;]*)\);/g)].map((match) => match[1] ?? "");
+    expect(folders).toHaveLength(3);
+    for (const call of folders) expect(call.endsWith("{ mode: 0o700 }"), call).toBe(true);
+    expect(tree).not.toMatch(/\b(chmod|chmodSync|symlink|symlinkSync|link|linkSync|rename|renameSync|copyFile|appendFile|readFile|readFileSync|createReadStream|readlink)\b/);
+  });
+
+  it("logs and prints nothing, has no timer, polls nothing, names no agent, reads no output and never writes a carriage return or any key to a session (FR-013, AC-013, AC-023)", () => {
+    for (const { file, code } of attachments()) {
+      expect(code, file).not.toMatch(/\bconsole\b|process\s*\.\s*(stdout|stderr|stdin)/);
+      expect(code, file).not.toMatch(/\b(setTimeout|setInterval|setImmediate|clearTimeout|clearInterval|queueMicrotask)\b/);
+      expect(code, file).not.toMatch(/\b(claude|codex|gemini|cursor|aider|copilot|opencode)\b/i);
+      expect(code, file).not.toMatch(/\bonOutput\b|\bsnapshot\(|\.output\b|\bscreen\b/);
+      expect(code, file).not.toMatch(/\\r|\\x0d|\\u000d|\bfromCharCode\(13\)/i);
+      expect(importsOf(code), file).not.toContain("node:child_process");
+    }
+  });
+
+  it("imports no agent, no page and no terminal module: it is handed a session and nothing else of the terminals", () => {
+    for (const { file, code } of attachments()) {
+      for (const module of importsOf(code)) expect(module, `${file} imports ${module}`).not.toMatch(/@rdd-toolkit\/agents|\/page\/|sandbox|\/test\//i);
+    }
+  });
+});
+
+
+// Story v2.1/011, Slice 4 (FR-006, FR-008, FR-013, AC-006, AC-008, AC-013): what the page's image attachment modules may do, and what no page code may add.
+describe("the page's image attachments (guard, Story v2.1/011)", () => {
+  const page = (): Source[] => sourcesIn(path.join("src", "page"));
+  const attach = (): Source[] => page().filter(({ file }) => file.includes(`${path.sep}attach${path.sep}`));
+
+  it("finds the attach modules", () => {
+    expect(attach().map(({ name }) => name).sort()).toEqual(["drop.ts", "notice.ts", "protocol.ts", "transfer.ts"]);
+  });
+
+  it("reads no file by itself, makes no image, URL or thumbnail, has no timer, and reads nothing a program printed: the files are sliced a chunk at a time and nothing is shown of them", () => {
+    for (const { file, code } of attach()) {
+      expect(code, file).not.toMatch(/\bFileReader\b|createObjectURL|revokeObjectURL|\bnew Image\b|<img\b|\bblob:|\bdata:image/);
+      expect(code, file).not.toMatch(/\b(setTimeout|setInterval|requestAnimationFrame|requestIdleCallback|clearTimeout|clearInterval)\b/);
+      expect(code, file).not.toMatch(/\bsnapshot\b|\bonOutput\b|\bwatchTail\b|\bscreenTail\b|\bterminalNameOf\b/);
+      expect(code, file).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie/);
+      expect(code, file).not.toMatch(/\.name\b/);
+      expect(code, file).not.toMatch(/\bWebSocket\b|\bfetch\(/);
+    }
+    expect(attach().find(({ name }) => name === "transfer.ts")?.code).toMatch(/\.slice\(at, Math\.min\(at \+ IMAGE_LIMITS\.chunkBytes, file\.size\)\)\.arrayBuffer\(\)/);
+  });
+
+  it("sends the image messages from the controller alone (through the transfer's ports) and names no image message anywhere else in the page", () => {
+    const names = /image-(begin|end|abort)|IMAGE_FRAME_KIND|encodeChunk|encodeBegin/;
+    for (const { file, code } of page()) {
+      if (file.includes(`${path.sep}attach${path.sep}`) || file.endsWith(path.join("terminal", "controller.ts"))) continue;
+      expect(code, file).not.toMatch(names);
+    }
+    const controller = page().find(({ file }) => file.endsWith(path.join("terminal", "controller.ts")))?.code ?? "";
+    expect(controller).not.toMatch(names);
+    expect(controller).toMatch(/new Transfers\(/);
+  });
+
+  it("has no attachment list, thumbnail, footer, removal control or pending state anywhere in the page (AC-008)", () => {
+    for (const { file, code } of page()) {
+      expect(code, file).not.toMatch(/\b(attachment-(list|footer|thumb)|attach-footer|thumbnail|removeAttachment|pendingAttachments?)\b/i);
+      if (!file.includes(`${path.sep}attach${path.sep}`)) expect(code, file).not.toMatch(/\bcreateObjectURL\b|\bFileReader\b/);
+    }
+  });
+
+  it("handles a drop in the attach modules and the terminal window alone, and installs the one page-wide guard in main.tsx", () => {
+    const droppers = page().filter(({ code }) => /\b(onDrop|onDragOver|onDragEnter|onDragLeave|"dragover"|"drop")\b/.test(code)).map(({ file }) => path.relative(path.join("src", "page"), file));
+    expect(droppers.sort()).toEqual([path.join("terminal", "TerminalWindow.tsx"), path.join("terminal", "attach", "drop.ts")]);
+    const main = page().find(({ name }) => name === "main.tsx")?.code ?? "";
+    expect([...main.matchAll(/installPageGuard\(/g)]).toHaveLength(1);
   });
 });

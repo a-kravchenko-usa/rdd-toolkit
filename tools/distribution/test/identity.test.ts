@@ -13,9 +13,9 @@ function withPackageJson(change: (json: Record<string, unknown>) => Record<strin
 }
 
 describe("package identity and metadata (FR-005, FR-006 static check, AC-005, AC-006(a))", () => {
-  it("states the facts the Story fixes: name, version 0.0.0, license and the unchanged engines range", () => {
+  it("states the facts the Story fixes: name, version 2.1.0, license and the unchanged engines range", () => {
     expect(contract.descriptor.package.name).toBe("rdd-toolkit");
-    expect(expected.version).toBe("0.0.0");
+    expect(expected.version).toBe("2.1.0");
     expect(expected.engines).toBe("^20.19.0 || >=22.12.0");
     expect(contract.descriptor.package.license).toBe("MIT");
     expect(contract.descriptor.package.private).toBe(true);

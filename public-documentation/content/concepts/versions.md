@@ -69,3 +69,7 @@ shows: A released version and its destination version; Stories whose implementat
 caption: Recording a release.
 alt: A released version and its successor, with arrows for moved and copied Stories and a note for Stories left in place.
 ```
+
+## Renaming a version {#rename}
+
+A version's name is a label for a body of work, not a product version: one version can stand for a coordinated release of several applications, each with its own version number. So the name can change while the version is in development. `/rdd-rename-version` renames the folder, the hub and the version's Sandbox case, repairs the links and paths that point into it, and records the former name in the hub's `Formerly` line. Stories keep their numbers and everything recorded in them, except that the `Version` field of each Story's hub names the new version, and nothing about any product version changes. Words in old records that name the version, such as "Story v3/002", are history and stay as they are; the `Formerly` line tells a reader what they referred to. See [Rename a version in development](/docs/guides/versions/#rename). In the development state of the methodology: methodology 2.3.0, which the Toolkit's development state bundles, carries this command. The methodology this Documentation describes (2.2.0) has 13 commands and does not include it, and no released Toolkit installs it.

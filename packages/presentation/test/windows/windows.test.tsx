@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { documentVars, pastelIsometric } from "../../src/foundation/index.js";
 import {
-  DocumentWindows, FloatingWindow, MARKER, PlaceholderCloud, TerminalCloudFrame, TitleBar, WindowRegion, clampRect, cloudLimits, cloudPlace, cloudsTop, documentLimits, isNarrow,
+  DocumentWindows, FloatingWindow, InlineName, MARKER, PlaceholderCloud, TerminalCloudFrame, TitleBar, WindowRegion, archivePlace, clampRect, cloudLimits, cloudPlace, cloudsTop, documentLimits, isNarrow,
   moveRect, narrowBelow, pinnedPlace, placeholderPlace, resizeRect, unpinnedPlace,
 } from "../../src/windows/index.js";
 
@@ -14,6 +14,63 @@ import {
 
 const idle = (): void => undefined;
 const chrome = pastelIsometric.chrome.light;
+
+describe("a name replaced in place (Story v3/007, FR-006)", () => {
+  const props = { shown: "Release notes", editLabel: "Rename Release notes", editTitle: "Rename this session", fieldLabel: "Name of Release notes", max: 60, accept: (text: string) => (text.trim() === "" ? undefined : text.trim()), rule: "A name is 1 to 60 characters.", onBegin: idle, onSave: () => true, onLeave: idle };
+
+  it("shows the name with a pencil that has its own name, and no field, when it may be replaced and is not being edited", () => {
+    const markup = renderToStaticMarkup(<InlineName {...props} editable editing={false} />);
+    expect(markup).toContain('<span class="ct-name-text">Release notes</span>');
+    expect(markup).toContain('class="ct-name-key"');
+    expect(renderToStaticMarkup(<InlineName {...props} titled editable editing={false} />)).toContain('<span class="ct-name-text" title="Release notes">Release notes</span>');
+    expect(markup).toContain('aria-label="Rename Release notes"');
+    expect(markup).not.toContain("<input");
+  });
+
+  it("shows the name alone when nothing may be replaced now", () => {
+    const markup = renderToStaticMarkup(<InlineName {...props} editable={false} editing={false} />);
+    expect(markup).toContain("Release notes");
+    expect(markup).not.toContain("<button");
+  });
+
+  it("shows a text field holding the name, bounded by its longest length and named for assistive technology, with the tick and the cross", () => {
+    const markup = renderToStaticMarkup(<InlineName {...props} editable editing />);
+    expect(markup).toContain('maxLength="60"');
+    expect(markup).toContain('aria-label="Name of Release notes"');
+    expect(markup).toContain('aria-label="Save name"');
+    expect(markup).toContain('aria-label="Discard name change"');
+    expect(markup).toContain('class="ct-name-field"');
+    expect(markup).not.toContain("ct-name-note");
+  });
+});
+
+describe("where the archive cloud stands (Story v3/007, Sandbox decision of 2026-12-18)", () => {
+  it.each([{ width: 1920, height: 1080 }, { width: 1280, height: 800 }, { width: 900, height: 700 }])("stands to the left of the terminal placeholder, on its row and of its size, in %o", (view) => {
+    const terminal = placeholderPlace(view);
+    const place = archivePlace(terminal, view);
+    expect(place.w).toBe(terminal.w);
+    expect(place.h).toBe(terminal.h);
+    expect(place.y).toBe(terminal.y);
+    expect(place.x + place.w).toBeLessThanOrEqual(terminal.x);
+    expect(place.x).toBeGreaterThanOrEqual(8);
+  });
+
+  it("stands to the right when the left does not fit, and never covers the terminal placeholder", () => {
+    const view = { width: 1000, height: 700 };
+    const terminal = { x: 20, y: 60, w: 160, h: 80 };
+    const place = archivePlace(terminal, view);
+    expect(place.x).toBeGreaterThanOrEqual(terminal.x + terminal.w);
+    expect(place.x + place.w).toBeLessThanOrEqual(view.width - 8);
+  });
+
+  it("is clamped inside the view when neither side fits, and is never above the terminal placeholder's own row", () => {
+    const view = { width: 200, height: 300 };
+    const terminal = { x: 20, y: 60, w: 160, h: 80 };
+    const place = archivePlace(terminal, view);
+    expect(place.x).toBeGreaterThanOrEqual(8);
+    expect(place.y).toBe(60);
+  });
+});
 
 describe("the arrangement rules (FR-036, AC-033)", () => {
   it.each([
@@ -120,6 +177,28 @@ describe("the frames with a consumer body (FR-029, FR-043, AC-026)", () => {
     const markup = renderToStaticMarkup(<PlaceholderCloud view={view} scheme="light" label="Terminals" onOpen={idle} />);
     expect(markup).toContain(`data-rdd-presentation="${MARKER}"`);
     expect(markup).toContain('aria-label="Open terminal"');
+  });
+
+  it("draws the archive cloud like the placeholder, with the cabinet in the plus's own stroke, and keeps the plus exactly as it was (Story v3/007, FR-001, AC-001)", () => {
+    const at = placeholderPlace(view);
+    const cx = at.x + at.w / 2;
+    const cy = at.y + at.h / 2;
+    const mark = Math.min(at.w, at.h) * 0.2;
+    const plain = renderToStaticMarkup(<PlaceholderCloud view={view} scheme="light" label="Terminals" onOpen={idle} />);
+    // the plus: the two lines of the formula the placeholder always used, the name "Open terminal", and the same output when the options are named but left at their defaults
+    expect(plain).toContain(`<line x1="${cx - mark}" y1="${cy}" x2="${cx + mark}" y2="${cy}"></line><line x1="${cx}" y1="${cy - mark}" x2="${cx}" y2="${cy + mark}"></line>`);
+    expect(plain).toContain('aria-label="Open terminal"');
+    expect(plain).toContain('title="Open terminal"');
+    expect(renderToStaticMarkup(<PlaceholderCloud view={view} scheme="light" label="Terminals" onOpen={idle} glyph="plus" />)).toBe(plain);
+    const archive = renderToStaticMarkup(<PlaceholderCloud view={view} scheme="light" label="Agent sessions" onOpen={idle} glyph="archive" buttonLabel="Agent sessions" />);
+    expect(archive).toContain('aria-label="Agent sessions"');
+    expect(archive).not.toContain("<line");
+    expect(archive).toContain("<rect");
+    expect(archive).not.toContain("Open terminal");
+    // the same group (stroke colour, width, round caps and opacity rule) as the plus, so that the plus's contrast checks cover the cabinet
+    const group = (markup: string): string => /<g stroke="[^"]*" stroke-width="2.4" stroke-linecap="round" opacity="[^"]*">/.exec(markup)?.[0] ?? "";
+    expect(group(archive)).not.toBe("");
+    expect(group(archive)).toBe(group(plain));
   });
 
   it("draws the Porthole around the consumer's body, with its header, keys and marker", () => {

@@ -176,6 +176,7 @@ describe("resolution in plain Node, in a process of its own (F8-1, FR-031)", () 
     }
     // A declaration file re-exports types and values alike; the names Node finds are its values, and each of them is declared.
     for (const name of report.exports["./foundation"]!) expect(values.has(name), name).toBe(true);
-    expect(report.exports["./foundation"]!.length).toBe(224);
+    // 227 since Story v3/010: the one new name is `renamePlateCentre`, where the Rename Version pencil's button stands (the world reaches the foundation through this entry alone)
+    expect(report.exports["./foundation"]!.length).toBe(227);
   });
 });

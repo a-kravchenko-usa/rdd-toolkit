@@ -17,8 +17,6 @@ import { screenTail } from "./tail";
 export interface XtermPort extends PanePort {
   /** Calls `listener` with the last rows of the screen now and after each change. */
   watchTail(listener: (rows: string[]) => void): () => void;
-  /** Calls `listener` when the user sends what is at the prompt. */
-  onSubmit(listener: () => void): void;
 }
 
 export function createXtermPort(container: HTMLElement, onFocusEscape: () => void): XtermPort {
@@ -54,6 +52,10 @@ export function createXtermPort(container: HTMLElement, onFocusEscape: () => voi
     return true;
   });
   term.open(container);
+  // xterm turns off autocorrect and spellcheck on its input element but not the browser's writing suggestions. Safari's inline
+  // predictions end a composition that never started; xterm then resends the whole line its screen-reader mode keeps in that element,
+  // and the keys typed while a prediction shows reach the program not at all. Every key must reach the program once, as typed.
+  term.textarea?.setAttribute("writingsuggestions", "false");
   const onScheme = (): void => {
     term.options.theme = theme();
   };
@@ -71,6 +73,7 @@ export function createXtermPort(container: HTMLElement, onFocusEscape: () => voi
     reset: () => term.reset(),
     resize: (cols, rows) => term.resize(cols, rows),
     onData: (listener) => void term.onData(listener),
+    onKey: (listener) => void term.onKey(() => listener()),
     onFocus: (listener) => void listeners.focus.push(listener),
     onResize: (listener) => void term.onResize((size) => listener(size.cols, size.rows)),
     size: () => ({ cols: term.cols, rows: term.rows }),
@@ -87,7 +90,6 @@ export function createXtermPort(container: HTMLElement, onFocusEscape: () => voi
       const watch = term.onWriteParsed(read);
       return () => watch.dispose();
     },
-    onSubmit: (listener) => void term.onData((data) => { if (data === "\r") listener(); }),
     fit: () => fit.fit(),
     dispose: () => {
       removeTheme();
@@ -99,22 +101,19 @@ export function createXtermPort(container: HTMLElement, onFocusEscape: () => voi
 }
 
 /** One terminal: mounts an emulator in its own element and registers it with the controller; `visible` gives it the focus (the newest, or the one the user took). */
-export function TerminalView(props: { id: string; visible: boolean; controller: TerminalController; onFocusEscape: () => void; onTail?: ((rows: string[]) => void) | undefined; onSubmit?: (() => void) | undefined }) {
+export function TerminalView(props: { id: string; visible: boolean; controller: TerminalController; onFocusEscape: () => void; onTail?: ((rows: string[]) => void) | undefined }) {
   const container = useRef<HTMLDivElement | null>(null);
   const port = useRef<XtermPort | undefined>(undefined);
   const { id, controller } = props;
   // the latest hand-off of focus, read when the escape key is pressed: a new function on every render must not rebuild the emulator
   const escape = useRef(props.onFocusEscape);
   escape.current = props.onFocusEscape;
-  const submit = useRef(props.onSubmit);
-  submit.current = props.onSubmit;
   useEffect(() => {
     const element = container.current;
     if (element === null) return undefined;
     const created = createXtermPort(element, () => escape.current());
     port.current = created;
     controller.registerPane(id, created);
-    created.onSubmit(() => submit.current?.());
     return () => {
       controller.unregisterPane(id);
       port.current = undefined;

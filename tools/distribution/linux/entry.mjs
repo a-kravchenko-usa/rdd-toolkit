@@ -30,7 +30,7 @@ check("non-loopback-connection-fails", connectOutcome !== "connected", `a connec
 
 let installation;
 try {
-  installation = installGlobalStyle("/work/rdd-toolkit-0.0.0.tgz", path.join(root, "prefix"), npmEnvironment(path.join(root, "home")));
+  installation = installGlobalStyle("/work/rdd-toolkit-2.1.0.tgz", path.join(root, "prefix"), npmEnvironment(path.join(root, "home")));
   check("install-offline-from-tarball", true, "global-style install with the registry unreachable");
   freezeTree(installation.root);
   check("installation-made-read-only", true, "every command ran against a read-only installation");

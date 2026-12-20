@@ -131,7 +131,7 @@ One folder per version, for work in progress and its history.
 
 | Entry | What it is | Written by |
 |---|---|---|
-| `<version>.md` | The Version Control Hub: the version's status, base version, dates and a summary table of its Stories | `/rdd-register-version`, `/rdd-release-version`, and Story commands for their own row. `rdd init` writes `v1/v1.md` in a new, empty project |
+| `<version>.md` | The Version Control Hub: the version's status, base version, dates and a summary table of its Stories | `/rdd-register-version`, `/rdd-release-version`, `/rdd-rename-version` (development state: its title and a `Formerly` line) and Story commands for their own row. `rdd init` writes `v1/v1.md` in a new, empty project |
 | `ISSUES.md` | The version's Issues | Agent commands, and decisions you make |
 | `RELEASE-BLOCKERS.md` | The version's Release Blockers | Agent commands. Only you designate or withdraw a Release Blocker |
 | `stories/` | One folder per Story | Story commands |

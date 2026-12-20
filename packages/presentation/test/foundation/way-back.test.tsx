@@ -44,7 +44,7 @@ interface Drawn {
 
 function read(markup: string): Drawn {
   const board = [...markup.matchAll(/<rect x="(?:46|49\.5)"[^>]*? fill="(#[0-9a-f]{6})"/g)].map((match) => match[1]!);
-  const word = /style="fill:(#[0-9a-f]{6});opacity:([\d.]+)">BACK</.exec(markup)!;
+  const word = /style="fill:(#[0-9a-f]{6});opacity:([\d.]+)[^"]*">BACK</.exec(markup)!;
   return {
     drop: board[0]!,
     rim: board[1]!,
@@ -52,7 +52,7 @@ function read(markup: string): Drawn {
     border: /stroke="(#[0-9a-f]{6})" stroke-opacity="0.8"/.exec(markup)![1]!,
     arrow: /stroke="(#[0-9a-f]{6})" stroke-width="3.2"/.exec(markup)![1]!,
     word: { fill: word[1]!, opacity: Number(word[2]) },
-    name: /style="fill:(#[0-9a-f]{6})">Fundamental</.exec(markup)![1]!,
+    name: /style="fill:(#[0-9a-f]{6})[^"]*">Fundamental</.exec(markup)![1]!,
   };
 }
 

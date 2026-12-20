@@ -1,3 +1,4 @@
+import type { ActionRequest } from "./ongoing.js";
 import type { Facts } from "./facts.js";
 import { activeVersions, latestRelease } from "./versions.js";
 
@@ -49,3 +50,6 @@ export function satelliteShortcut(facts: Facts, versions: readonly VersionRef[])
   const label = found.length === 1 ? `Go to ${names}, the latest release (released on ${latest.date}, recorded)${doubt}` : `Latest releases: ${names}, released on ${latest.date}, recorded${doubt}`;
   return { state: latest.incomplete ? "incomplete" : "latest", drawn: `${names} · latest release`, label, versions: found };
 }
+
+/** Story v3/010: what the Rename Version pencil of a version asks for: the command and the version's folder. The versions a pencil stands for are those of the rocket's shortcut, all recorded `In Development`. */
+export const renameRequestOf = (version: VersionRef): ActionRequest => ({ command: "rdd-rename-version", target: { kind: "version", path: version.path } });

@@ -8,12 +8,20 @@ export type { Agent, Choice, CommandState, Commands, Conversation, ConversationS
 // A message the page cannot validate is ignored, never acted on.
 
 export type ClientMessage =
+  | RenameMessage
   | { readonly type: "preview"; readonly request: string; readonly revision: number; readonly agent: string; readonly command: CommandId; readonly text: string }
   | { readonly type: "dispatch"; readonly request: string; readonly agent: string; readonly command: CommandId; readonly target: Target; readonly destination: Destination; readonly text: string; readonly cols: number; readonly rows: number };
 
+export type RenameMessage = { readonly type: "session-name"; readonly request: string; readonly agent: string; readonly conversation: string; readonly name: string };
+
 export const encodeClient = (message: ClientMessage): string => JSON.stringify(message);
 
-export type ServerMessage = Commands | PreviewResult | DispatchResult;
+/** Story v3/007: the server's answer to a rename: it changed the name, or it changed nothing and says in a class why. */
+export type RenameResult =
+  | { readonly type: "session-name-result"; readonly request: string; readonly outcome: "renamed" }
+  | { readonly type: "session-name-result"; readonly request: string; readonly outcome: "refused"; readonly reason: string };
+
+export type ServerMessage = Commands | PreviewResult | DispatchResult | RenameResult;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const str = (value: unknown): value is string => typeof value === "string";
@@ -48,6 +56,7 @@ function agent(value: unknown): Agent | undefined {
     ...(value["modelInput"] === true ? { modelInput: true as const } : {}),
     ...(effortChange === undefined ? {} : { effortChange }),
     ...(str(value["continuationHint"]) ? { continuationHint: value["continuationHint"] } : {}),
+    ...(value["canRename"] === true ? { canRename: true as const } : {}),
     ...(str(value["notice"]) ? { notice: value["notice"] } : {}),
   };
 }
@@ -58,7 +67,7 @@ function conversation(value: unknown): Conversation | undefined {
   if (!isRecord(value) || !str(value["id"]) || !str(value["agent"]) || !str(value["label"]) || !isCommandId(value["started"]) || !str(value["state"]) || !STATES.includes(value["state"])) return undefined;
   const exit = value["exit"];
   const parsed = !isRecord(exit) ? undefined : typeof exit["code"] === "number" ? { code: exit["code"] } : str(exit["signal"]) ? { signal: exit["signal"] } : undefined;
-  return { id: value["id"], agent: value["agent"], label: value["label"], started: value["started"], state: value["state"] as ConversationState, ...(parsed === undefined ? {} : { exit: parsed }) };
+  return { id: value["id"], agent: value["agent"], label: value["label"], started: value["started"], state: value["state"] as ConversationState, ...(str(value["name"]) ? { name: value["name"] } : {}), ...(parsed === undefined ? {} : { exit: parsed }) };
 }
 
 /** Validates one message of the server; `undefined` when it is not one the page knows, in its shape. */
@@ -81,8 +90,16 @@ export function parseServerMessage(value: unknown): ServerMessage | undefined {
     if (value["outcome"] === "composed") return str(value["prompt"]) ? { type: "preview-result", request, revision, outcome: "composed", prompt: value["prompt"], ...(str(value["notice"]) ? { notice: value["notice"] } : {}) } : undefined;
     return value["outcome"] === "refused" && str(value["reason"]) ? { type: "preview-result", request, revision, outcome: "refused", reason: value["reason"] } : undefined;
   }
+  if (value["type"] === "session-name-result") {
+    if (value["outcome"] === "renamed") return { type: "session-name-result", request, outcome: "renamed" };
+    return value["outcome"] === "refused" && str(value["reason"]) ? { type: "session-name-result", request, outcome: "refused", reason: value["reason"] } : undefined;
+  }
   if (value["type"] !== "dispatch-result") return undefined;
   if (value["outcome"] === "refused") return str(value["reason"]) ? { type: "dispatch-result", request, outcome: "refused", reason: value["reason"] } : undefined;
+  if (value["outcome"] === "delivered") {
+    const { session, label, agent: to, command: sent } = value;
+    return str(session) && str(label) && str(to) && isCommandId(sent) ? { type: "dispatch-result", request, outcome: "delivered", session, label, agent: to, command: sent } : undefined;
+  }
   const { session, label, agent: to, command: started, model, modelId, effort, continued } = value;
   if (value["outcome"] !== "started" || !str(session) || !str(label) || !str(to) || !isCommandId(started) || typeof continued !== "boolean") return undefined;
   return { type: "dispatch-result", request, outcome: "started", session, label, agent: to, command: started, continued, ...(str(model) ? { model } : {}), ...(str(modelId) ? { modelId } : {}), ...(str(effort) ? { effort } : {}) };

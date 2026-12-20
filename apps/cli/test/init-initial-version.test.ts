@@ -51,7 +51,7 @@ describe("SC-001: a new empty project is ready for its first Story [Happy Path]"
     const real = await rdd(["--cwd", root, "init", "--agent", "claude-code"], h);
     expect(real).toMatchObject({ code: 0, stderr: "" });
     for (const entry of ENTRIES) expect(real.stdout).toContain(`\n  ${entry}\n`);
-    expect(real.stdout).toMatch(/\nVersion v1 is registered as In Development\.\nInitialized with methodology 2\.2\.0 and integration claude-code: \d+ created, 0 unchanged\.\n$/);
+    expect(real.stdout).toMatch(/\nVersion v1 is registered as In Development\.\nInitialized with methodology 2\.3\.0 and integration claude-code: \d+ created, 0 unchanged\.\n$/);
     expectCompleteVersion(root);
     expect(read(root, ".rdd/manifest.json")).not.toContain("knowledge/ongoing");
 
@@ -62,7 +62,7 @@ describe("SC-001: a new empty project is ready for its first Story [Happy Path]"
     const before = snapshot(root);
     const again = await rdd(["--cwd", root, "init"], h);
     expect(again.code).toBe(0);
-    expect(again.stdout).toContain("Already initialized with methodology 2.2.0. Nothing was changed");
+    expect(again.stdout).toContain("Already initialized with methodology 2.3.0. Nothing was changed");
     expect(snapshot(root)).toEqual(before);
   });
 

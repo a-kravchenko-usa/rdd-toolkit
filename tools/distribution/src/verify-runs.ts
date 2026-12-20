@@ -143,7 +143,7 @@ export function verifyLinuxRuns(input: LinuxRunInput): RunRecord[] {
       // The stored historical projects (test data, never packaged) travel next to the harness; the harness authenticates them inside the container.
       cpSync(historicalRoot(), path.join(stage, "historical"), { recursive: true });
       cpSync(path.join(here, "..", "linux", "entry.mjs"), path.join(stage, "entry.mjs"));
-      cpSync(input.tarballPath, path.join(stage, "rdd-toolkit-0.0.0.tgz"));
+      cpSync(input.tarballPath, path.join(stage, "rdd-toolkit-2.1.0.tgz"));
       writeFileSync(path.join(stage, "package.json"), '{ "type": "module" }\n');
       writeFileSync(path.join(stage, "reference.json"), JSON.stringify(input.reference));
       const created = docker(["create", "--network", "none", "--user", "node", image, "node", "/work/entry.mjs"]);

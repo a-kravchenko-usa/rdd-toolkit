@@ -55,10 +55,10 @@ describe("the actions in the entries' list (FR-023)", () => {
 });
 
 describe("the composer and the terminal it starts (FR-019)", () => {
-  it("lays the composer over the world only while a draft is out, with one polite place for what was started", () => {
+  it("lays the composer over the world only while a draft is out, and says nothing of what was started in a strip", () => {
     expect(page()).not.toContain('role="dialog"');
     expect(page({ draft: openDraft(planStory, COMMANDS), serial: 1 })).toContain('aria-label="Send /rdd-plan"');
-    expect(page({ sentence: "Started Claude Code with /rdd-plan in Terminal 2" })).toContain('role="status" aria-live="polite"><p>Started Claude Code with /rdd-plan in Terminal 2</p>');
+    expect(page({ sentence: "Started Claude Code with /rdd-plan in Terminal 2" })).not.toContain("Started Claude Code");
   });
 
   it("does not show the terminal it started while its sheet is still leaving", () => {

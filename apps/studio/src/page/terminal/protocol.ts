@@ -1,5 +1,7 @@
 // Story v2/004, plan PD-10 (FR-005, FR-017): the page's side of the terminal protocol: the messages it sends and the validation of what it receives.
 // A message the page cannot validate is ignored, never acted on.
+import type { ImageServerMessage } from "../../shared/attachments.js";
+import { parseImageServerMessage } from "./attach/protocol.js";
 
 export const SESSION_ID = /^[0-9a-f]{32}$/;
 export const FRAME_OUTPUT = 1;
@@ -23,9 +25,12 @@ export interface SessionItem {
   resumed?: boolean;
   /** The integration whose agent was started. */
   agent?: string;
+  /** Story v2.1/011: the terminal takes a dropped image (the server's statement; nothing is inferred from the agent). */
+  images?: true;
 }
 
 export type ServerMessage =
+  | ImageServerMessage
   | { type: "capability"; value: string }
   | { type: "terminals"; status: "available" | "unavailable"; reason?: string; items: SessionItem[] }
   | { type: "snapshot"; session: string; data: string; cols: number; rows: number; truncated: boolean }
@@ -50,7 +55,7 @@ function item(value: unknown): SessionItem | undefined {
     else if (typeof exit["signal"] === "string") parsed = { signal: exit["signal"] };
   }
   const started = value["started"];
-  const { target, effort, resumed, agent } = value;
+  const { target, effort, resumed, agent, images } = value;
   return {
     id: value["id"],
     label: value["label"],
@@ -61,6 +66,7 @@ function item(value: unknown): SessionItem | undefined {
     ...(typeof effort === "string" ? { effort } : {}),
     ...(resumed === true ? { resumed } : {}),
     ...(typeof agent === "string" ? { agent } : {}),
+    ...(images === true ? { images } : {}),
   };
 }
 
@@ -99,6 +105,9 @@ export function parseServerMessage(value: unknown): ServerMessage | undefined {
     }
     case "refused":
       return { type: "refused" };
+    case "image-ready":
+    case "image-result":
+      return parseImageServerMessage(value);
     default:
       return undefined;
   }
@@ -123,6 +132,7 @@ export type ClientMessage =
   | { type: "resize"; session: string; cols: number; rows: number }
   | { type: "activate"; session: string }
   | { type: "attach"; session: string }
+  | { type: "label"; session: string; name: string }
   | { type: "ack"; session: string; bytes: number };
 
 export const encodeClient = (message: ClientMessage): string => JSON.stringify(message);
@@ -150,6 +160,24 @@ export function chunkInput(text: string, limit = INPUT_MESSAGE_BYTES): string[] 
   }
   if (current !== "") pieces.push(current);
   return pieces;
+}
+
+/** The longest name a user may give a terminal, in characters (Minor Enhancement: editable terminal names). */
+export const NAME_MAX = 60;
+
+/** A control character, or a line or paragraph separator: nothing that could break the name's line or act on a terminal. */
+const isControl = (character: string): boolean => {
+  const code = character.codePointAt(0) ?? 0;
+  return code <= 0x1f || (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029;
+};
+
+/** A UTF-16 surrogate without its pair. */
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+
+/** The name the user's text stands for: trimmed; `undefined` when it is empty or only white space, too long, or holds a control character, a line break or an unpaired surrogate. The server applies the same rule. */
+export function terminalNameOf(text: string): string | undefined {
+  const name = text.trim();
+  return name.length > 0 && [...name].length <= NAME_MAX && ![...name].some(isControl) && !LONE_SURROGATE.test(name) ? name : undefined;
 }
 
 /** Whether a paste is within what the page accepts (in UTF-8 bytes). */

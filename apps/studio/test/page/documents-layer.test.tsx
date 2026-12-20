@@ -36,6 +36,25 @@ describe("the windows on screen", () => {
     expect(second).not.toContain('disabled=""');
   });
 
+  it("draws a Copy file content control after the pin and before the close control, on every window that has one", () => {
+    const copy = (): boolean => true;
+    const [first, second] = windowsOf(layer([{ ...own, onCopy: copy }, { ...pinned, onCopy: copy }]));
+    for (const markup of [first!, second!]) {
+      expect(markup).toContain('aria-label="Copy file content" title="Copy file content"');
+      expect(markup).toContain('data-copy-state="idle"');
+      expect(markup.indexOf('aria-label="Copy file content"')).toBeLessThan(markup.indexOf('aria-label="Close document"'));
+    }
+    expect(second!.indexOf('aria-label="Pin"')).toBeLessThan(second!.indexOf('aria-label="Copy file content"'));
+    expect(first).not.toContain('aria-label="Pin"');
+  });
+
+  it("draws no Copy control for a window without a document to copy, and leaves the pin as it was", () => {
+    const [first, second] = windowsOf(layer([own, pinned]));
+    expect(first).not.toContain("Copy file content");
+    expect(second).not.toContain("Copy file content");
+    expect(second).toContain('aria-pressed="true" aria-label="Pin"');
+  });
+
   it("keeps the pin disabled until a document is open, and draws nothing with no window", () => {
     expect(layer([{ ...pinned, canUnpin: false }])).toContain('aria-label="Pin" title="Pinned: documents open in this window. Press to keep this one in a window of its own" disabled=""');
     expect(windowsOf(layer([]))).toEqual([]);

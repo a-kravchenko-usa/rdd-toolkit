@@ -102,6 +102,8 @@ export interface TestInstance {
   /** Opens the launch address and returns the `Cookie` header value of the session. */
   login(): Promise<string>;
   stop(signal?: string): Promise<StudioResult>;
+  /** Runs what a second signal runs, synchronously, without ending anything else. */
+  forceEnd(): void;
   /** A WebSocket client with the instance's own origin and the given cookie. */
   connect(cookie: string | undefined, origin?: string | null): WebSocket;
 }
@@ -110,6 +112,12 @@ const created: string[] = [];
 
 export function cleanupRoots(): void {
   for (const directory of created.splice(0)) rmSync(directory, { recursive: true, force: true });
+}
+
+function attachmentsRoot(): string {
+  const directory = realpathSync(mkdtempSync(path.join(os.tmpdir(), "rdd-studio-att-")));
+  created.push(directory);
+  return directory;
 }
 
 export function makeProject(prefix = "rdd-studio-srv-"): string {
@@ -126,6 +134,7 @@ export async function startInstance(options: { root?: string; port?: number; hoo
   const events: StudioEvent[] = [];
   let announce: (event: StudioEvent & { kind: "ready" }) => void = () => undefined;
   const ready = new Promise<StudioEvent & { kind: "ready" }>((resolve) => (announce = resolve));
+  const forced = new Set<() => void>();
   const result = runStudio({
     root,
     port: options.port,
@@ -135,11 +144,15 @@ export async function startInstance(options: { root?: string; port?: number; hoo
       events.push(event);
       if (event.kind === "ready") announce(event);
     },
-    onForcedEnding: () => () => undefined,
+    onForcedEnding: (listener) => {
+      forced.add(listener);
+      return () => void forced.delete(listener);
+    },
     // The records delivery (Story v2/009) is switched off by default in this harness, so that the suites that count the channel's messages keep testing the
     // observation, the terminals and the documents exactly as before; the records suites pass their own `records` hooks.
     // The command dispatch (Story v2/010) is off for the same reason, and so that no suite can reach an agent's search path by default.
-    hooks: { assetsDirectory: BUILT_PAGE, records: { disabled: true }, commands: { disabled: true }, ...options.hooks },
+    // The private tree of image attachments (Story v2.1/011) is made in a temporary directory of this harness's own, so that no suite leaves anything in the real one.
+    hooks: { assetsDirectory: BUILT_PAGE, records: { disabled: true }, commands: { disabled: true }, attachments: { root: attachmentsRoot() }, ...options.hooks },
   });
   const first = await Promise.race([ready, result.then((outcome) => outcome)]);
   if ("status" in first) throw new Error(`the instance did not start: ${JSON.stringify(first)}`);
@@ -162,6 +175,9 @@ export async function startInstance(options: { root?: string; port?: number; hoo
     async stop(signal = "SIGTERM") {
       controller.abort(signal);
       return result;
+    },
+    forceEnd() {
+      for (const listener of [...forced]) listener();
     },
     connect(cookie, origin = `http://127.0.0.1:${port}`) {
       return new WebSocket(`ws://127.0.0.1:${port}/api/channel`, { headers: { ...(origin === null ? {} : { Origin: origin }), ...(cookie === undefined ? {} : { Cookie: cookie }) } });

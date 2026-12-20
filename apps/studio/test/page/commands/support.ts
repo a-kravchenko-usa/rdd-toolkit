@@ -13,7 +13,7 @@ export const COMMANDS: Extract<Commands, { status: "available" }> = {
     {
       id: "claude-code",
       displayName: "Claude Code",
-      commands: ["rdd-specify", "rdd-plan", "rdd-sandbox", "rdd-tasks", "rdd-implement", "rdd-reconcile", "rdd-fix", "rdd-register-version", "rdd-release-version"].map((id) => ({ id: id as "rdd-plan", available: true })),
+      commands: ["rdd-specify", "rdd-plan", "rdd-sandbox", "rdd-tasks", "rdd-implement", "rdd-reconcile", "rdd-fix", "rdd-register-version", "rdd-release-version", "rdd-rename-version"].map((id) => ({ id: id as "rdd-plan", available: true })),
       choices: { models: [{ id: "opus", label: "Opus" }, { id: "sonnet", label: "Sonnet" }], efforts: [{ id: "low", label: "low" }, { id: "high", label: "high" }] },
     },
   ],
@@ -92,3 +92,4 @@ export const planStory = { command: "rdd-plan", target: { kind: "story", path: S
 export const newStory = { command: "rdd-specify", target: { kind: "stories", path: "knowledge/ongoing/v2/stories" } } as const;
 export const fix = { command: "rdd-fix", target: { kind: "none", path: null } } as const;
 export const registerVersion = { command: "rdd-register-version", target: { kind: "none", path: null } } as const;
+export const renameVersion = { command: "rdd-rename-version", target: { kind: "version", path: "knowledge/ongoing/v3" } } as const;

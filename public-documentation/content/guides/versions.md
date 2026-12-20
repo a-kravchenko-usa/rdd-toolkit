@@ -137,10 +137,32 @@ When a release is recorded, each Issue of the released version is matched with t
 
 If the recording was interrupted, invoke `/rdd-release-version` again: the agent resumes from the recorded mapping, without repeating completed moves or allocating a Story number twice. A version already marked `Released` is not released again.
 
+## Rename a version in development {#rename}
+
+The scope of a version can change while it is developed: a version registered as `v3` may turn out to be the incremental `v2.1`. `/rdd-rename-version` renames it without losing anything it has accumulated.
+
+In the development state of the methodology: methodology 2.3.0, which the Toolkit's development state bundles, carries this command. The methodology this Documentation describes (2.2.0) has 13 commands and does not include it, and no released Toolkit installs it.
+
+1. In the agent, enter the new name. When only one version is in development, this is enough:
+
+   ```agent
+   /rdd-rename-version v2.1
+   ```
+
+2. When several versions are in development, name the one to rename:
+
+   ```agent
+   /rdd-rename-version v3 to v2.1
+   ```
+
+3. Read the agent's report: what was moved, how many links and paths were repaired, what it left unchanged on purpose, and what you still have to do yourself, such as updating other working copies and branches.
+
+The name of a version is not a product version. The command changes neither a package's version number nor a tag, and it never renames a released version. If you ask for something it cannot do safely, for example a name that already exists, it refuses and changes nothing. If it was interrupted, ask for the rename again, naming both the old and the new name (`/rdd-rename-version v3 to v2.1`): it continues only when it can tell from the files what is still missing, and otherwise stops and reports.
+
 ## Next steps {#next}
 
 - [Versions and releases](/docs/concepts/versions/): what carries over and why.
 - [Issues and Release Blockers](/docs/concepts/issues-and-blockers/): the registries a release synchronizes.
 - [Run work in parallel](/docs/guides/parallel-work/#versions): several versions in development.
-- [Agent commands](/docs/reference/skills/#rdd-release-version): the arguments of the version commands.
+- [Agent commands](/docs/reference/skills/#rdd-release-version): the arguments of the version commands, and [`/rdd-rename-version`](/docs/reference/skills/#rdd-rename-version).
 - [Record formats](/docs/reference/records/#version): the format of a Version Control Hub.

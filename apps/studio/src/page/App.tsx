@@ -9,6 +9,7 @@ import { factsOf, lifecycleOf } from "@rdd-toolkit/presentation/world";
 import { versionOfPath } from "@rdd-toolkit/presentation/commands";
 import { initialObservation, reduce, viewOf } from "./observation";
 import type { ObservationModel } from "./observation";
+import { copyContentOf } from "./documents/copy-content.js";
 import { DocumentWindows, type DocumentWindow } from "./documents/windows.js";
 import { Compare } from "./documents/Compare.js";
 import { applyTheme, browserThemeHost } from "./documents/theme.js";
@@ -54,6 +55,8 @@ export function App(props: { ticket?: string | undefined }) {
   const [commandsModel, setCommandsModel] = useState<CommandsModel | undefined>();
   const [documents, setDocuments] = useState<DocumentWindows | undefined>();
   const [windows, setWindows] = useState<readonly DocumentWindow[]>([]);
+  // Story v3/008: whether the project's root README.md opens, as the last link check said
+  const [readme, setReadme] = useState(false);
   const [documentFront, setDocumentFront] = useState<{ readonly key: number; readonly serial: number }>({ key: 0, serial: 0 });
   // Working Tree Review (Story v2/011): in page memory only; Git is asked by the server, and only on the reasons the controller knows.
   const [tree, setTree] = useState<WorkingTreeController | undefined>();
@@ -90,6 +93,7 @@ export function App(props: { ticket?: string | undefined }) {
         const channel: { current?: ReturnType<typeof createConnection> } = {};
         const terminal = new TerminalController({
           send: (text) => void channel.current?.send(text),
+          sendBinary: (data) => channel.current?.sendBinary(data) ?? false,
           scheduler,
           changed: () => setTerminals(terminal.model),
           instance: value.instance,
@@ -125,6 +129,7 @@ export function App(props: { ticket?: string | undefined }) {
           changed: () => {
             setWindows(docs.list());
             setDocumentFront(docs.front);
+            setReadme(docs.readmeAvailable);
           },
           navigation,
         });
@@ -146,6 +151,7 @@ export function App(props: { ticket?: string | undefined }) {
             // A document address held by a reload or a history entry of this instance opens once the channel is live (PD-6e: a hand-typed one opens nothing).
             if (next === "connected") {
               docs.channelOpened();
+              docs.checkReadme();
               const restored = navigation.current();
               if (restored !== undefined && docs.pinnedPath === undefined) void docs.open(restored, { push: false });
             }
@@ -198,6 +204,7 @@ export function App(props: { ticket?: string | undefined }) {
         const recheck = (): void => {
           if (globalThis.document.visibilityState === "hidden") return;
           docs.checkDisk();
+          docs.checkReadme();
         };
         // the working tree is read again only when the page comes back into sight
         const lookAgain = (): void => {
@@ -245,19 +252,21 @@ export function App(props: { ticket?: string | undefined }) {
     onNew: () => controller.newTerminal(),
     onClose: (id) => controller.requestClose(id),
     onSelect: (id) => controller.select(id),
-    onPrefill: (id, text) => controller.prefill(id, text),
+    onRename: (id, name) => controller.rename(id, name),
     bodyOf: (id, options) => (
       <TerminalWindow
-        model={terminals}
+        model={options.frozen ?? terminals}
         id={id}
-        actions={{ onConfirm: () => controller.confirmClose(), onCancel: () => controller.cancelClose() }}
-        pane={<TerminalView id={id} visible={options.visible} controller={controller} onFocusEscape={options.onFocusEscape} onTail={options.onTail} onSubmit={options.onSubmit} />}
+        actions={{ onConfirm: () => controller.confirmClose(), onCancel: () => controller.cancelClose(), onFiles: (files) => void controller.attachImages(id, files), onDismissNotice: () => controller.dismissNotice(id) }}
+        droppable={options.wrapped === false && options.frozen === undefined}
+        pane={<TerminalView id={id} visible={options.visible} controller={controller} onFocusEscape={options.onFocusEscape} onTail={options.onTail} />}
       />
     ),
   };
   // the observed view is computed once per change and shared by the Knowledge window and the city
   const observed = useMemo(() => viewOf(observation, state), [observation, state]);
   const openDocument = useCallback((path: string) => void documents?.open({ path }, { push: true }), [documents]);
+  const openReadme = useCallback(() => documents?.openReadme(), [documents]);
   // Story v2/011 (FR-019): each open document follows its version's recorded status; from the moment the page reads `Released` nothing of it is saved
   const openPaths = windows.map((window) => window.model.path ?? "").join("\n");
   useEffect(() => {
@@ -298,7 +307,7 @@ export function App(props: { ticket?: string | undefined }) {
       />
     );
   };
-  const documentViews = windows.map((window) => ({ key: window.key, pinned: window.pinned, path: window.model.path, canUnpin: window.pinned && window.model.phase === "open", body: workspaceOf(window) }));
+  const documentViews = windows.map((window) => ({ key: window.key, pinned: window.pinned, path: window.model.path, canUnpin: window.pinned && window.model.phase === "open", onCopy: copyContentOf(window.model), body: workspaceOf(window) }));
 
   return (
     <main>
@@ -315,6 +324,7 @@ export function App(props: { ticket?: string | undefined }) {
           if (windows.find((window) => window.pinned)?.key === key) documents?.unpin();
         }}
         terminal={terminalPart}
+        readme={readme ? { onOpen: openReadme } : undefined}
         city={cityPart}
         workingTree={tree === undefined ? undefined : { model: treeModel, controller: tree }}
         search={finder === undefined ? undefined : { model: searchModel, controller: finder }}

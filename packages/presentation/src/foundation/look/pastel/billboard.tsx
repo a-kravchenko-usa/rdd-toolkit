@@ -1,5 +1,5 @@
 import { hashId, type Placed } from "../../layout/geometry.js";
-import { fitLabel } from "../../primitives/text.js";
+import { fitLabel, onPlate } from "../../primitives/text.js";
 import type { SceneContext } from "../skin.js";
 import { clamp, frameOf, sidesOf } from "../../primitives/box.js";
 import { readable } from "../mix.js";
@@ -30,6 +30,9 @@ export function billboard(b: Placed, { params, selectedId, openFileId, theme, sk
   const size = clamp(params.labelSize, 9, T * 0.42);
   const text = fitLabel(b.name, params.fileMaxChars, parts.panel - 2 * inset - 2 * pad, (t) => measureText(t, size, 600, font));
 
+  const screen = lit ? P.screen.lit : P.screen.unlit;
+  const ink = lit ? readable(P.screen.textLit, P.screen.lit) : readable(P.screen.textUnlit, P.screen.unlit);
+
   return (
     <>
       {sidesOf(f, x0, x0 + parts.panel, T / 2).map((s, i) => <polygon key={i} points={s.points} fill={faceFill[s.role]} />)}
@@ -42,7 +45,7 @@ export function billboard(b: Placed, { params, selectedId, openFileId, theme, sk
         <rect x={x0} y={-T / 2} width={parts.panel} height={T} fill={sign.frame} />
         <rect x={x0 + inset} y={-T / 2 + inset} width={Math.max(0, parts.panel - 2 * inset)} height={Math.max(0, T - 2 * inset)} rx="1.5" style={{ fill: lit ? P.screen.lit : P.screen.unlit, transition: "fill 420ms ease-out" }} />
         <rect x={x0 - 4} y={-T / 2 - 4} width={parts.panel + 8} height={T + 8} rx="4" fill={P.screen.halo} style={{ opacity: lit ? 0.28 : 0, transition: "opacity 420ms ease-out" }} />
-        <text x={x0 + parts.panel / 2} y="0.5" textAnchor="middle" dominantBaseline="central" opacity={b.opacity} fontFamily={font} fontWeight="600" fontSize={size} style={{ fill: lit ? readable(P.screen.textLit, P.screen.lit) : readable(P.screen.textUnlit, P.screen.unlit), transition: "fill 420ms ease-out" }}>{text}</text>
+        <text x={x0 + parts.panel / 2} y="0.5" textAnchor="middle" dominantBaseline="central" opacity={b.opacity} fontFamily={font} fontWeight="600" fontSize={size} style={{ fill: ink, transition: "fill 420ms ease-out", ...onPlate(screen, ink) }}>{text}</text>
       </g>
     </>
   );

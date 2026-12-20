@@ -55,7 +55,7 @@ export default async function setup(project: TestProject): Promise<() => void> {
   mkdirSync(tarballDirectory);
   const contract = loadContract();
 
-  const tarball = path.join(tarballDirectory, "rdd-toolkit-0.0.0.tgz");
+  const tarball = path.join(tarballDirectory, "rdd-toolkit-2.1.0.tgz");
   const given = process.env["RDD_DISTRIBUTION_TARBALL"];
   if (given !== undefined) {
     copyFileSync(given, tarball);

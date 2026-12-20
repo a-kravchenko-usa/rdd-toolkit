@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Cloud, ReducedMotionContext, approved, browserScheduler, clampRect, pastelIsometric, slimCore, useAnimator, useCloud, wrappedBox, type Box, type CloudStyle, type Rect, type TerminalStyle } from "../foundation/index.js";
 import { cloudPlace } from "./arrangement.js";
+import { InlineName } from "./InlineName.js";
 import { MARKER } from "./marker.js";
 
 // One terminal, one cloud (the terminal polish of 2026-12-11; the frame is the presentation package's since Story v3/005, Slice 12): the cloud grows out of the placeholder (or is simply
@@ -23,6 +24,8 @@ export interface Heading {
   /** The state in a word, and its kind for the dot beside it. */
   readonly word: string;
   readonly dot: "running" | "waiting" | "ended";
+  /** The terminal's own name, where one stands in the header (the title of a shell, the second line of a command): with `rename`, it is the part the user may replace. */
+  readonly name?: { readonly text: string; readonly in: "title" | "where"; /** What stands before the name on its line. */ readonly lead?: string } | undefined;
 }
 
 /** What the cloud hands its body: what the wrapped cloud repeats comes from the emulator, and a line sent at the prompt ends the effort hint. */
@@ -42,10 +45,21 @@ export interface TerminalCloudFrameProps {
   rect?: Rect | undefined;
   /** Told every place the cloud is dragged, resized or brought to. */
   onRectChange?: ((rect: Rect) => void) | undefined;
+  /** Where the whole cloud starts, until the user moves it, instead of `cloudPlace` (smart placement, Story v3/009); the consumer chose it. Left out, `cloudPlace` as always. */
+  startAt?: Rect | undefined;
+  /**
+   * Asked when the cloud is wrapped, with its whole rectangle: the whole rectangle that puts the small cloud where the consumer wants it, or `undefined` to leave it as it is (Story v3/009). The frame
+   * remembers the rectangle it had and, if the cloud is unwrapped without having been moved since, puts the whole cloud back there.
+   */
+  placeWrapped?: ((rect: Rect) => Rect | undefined) | undefined;
+  /** Told when the cloud is wrapped or unwrapped. */
+  onWrappedChange?: ((wrapped: boolean) => void) | undefined;
   /** What the header says; left out, the cloud has none (the Sandbox). */
   heading?: Heading | undefined;
   /** For a running terminal started from a command whose agent declares the control: the effort it started with, and how it is changed. */
   effort?: { readonly started: string | undefined; readonly resumed: boolean; readonly change: EffortChange; readonly onChange: () => void } | undefined;
+  /** Lets the user replace the heading's `name` in place; it says whether the name was taken (false: it stays open, for another). Left out, the name is only read. */
+  rename?: { readonly max: number; readonly onSave: (name: string) => boolean } | undefined;
   /** The close of this terminal awaits the user's answer: a wrapped cloud unwraps to show the question. */
   confirming?: boolean;
   /** How many clouds came before this one: it starts that much further down and to the right. */
@@ -81,10 +95,38 @@ export interface TerminalCloudFrameProps {
   children: (closeRef: RefObject<HTMLButtonElement | null>, hooks: BodyHooks) => ReactNode;
 }
 
+/**
+ * A terminal's name in the header, with a pencil that turns it into a text field (prefilled and focused). Enter or the tick saves it, Escape or the cross discards it; a name that is empty or only
+ * white space is not saved. What is typed here stays here: the keys of the field go nowhere else, so neither the terminal's program nor the window's own keys receive them.
+ */
+function TerminalName({ name, label, rename }: { name: string; label: string; rename: TerminalCloudFrameProps["rename"] }) {
+  const [editing, setEditing] = useState(false);
+  if (rename === undefined) return <>{name}</>;
+  // A name that is empty or only white space is not one. The editing itself (the field, its keys, its focus) is `InlineName`'s, which a session's name in a list also uses.
+  const accept = (text: string): string | undefined => (text.trim() === "" ? undefined : text.trim());
+  return (
+    <InlineName
+      shown={name}
+      editLabel={`Rename ${label}`}
+      editTitle="Rename this terminal"
+      fieldLabel={`Name of ${label}`}
+      max={rename.max}
+      accept={accept}
+      editable
+      editing={editing}
+      onBegin={() => setEditing(true)}
+      onSave={rename.onSave}
+      onLeave={() => setEditing(false)}
+    />
+  );
+}
+
+const sameRect = (a: Rect, b: Rect): boolean => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+
 /** How long a cloud takes to wrap or unwrap (ms). */
 const WRAP_MS = 260;
 
-export function TerminalCloudFrame({ label, bodyTitle, rect: given, onRectChange, heading, effort, confirming = false, index, initial, box, from, top, view, scheme, cloud, term, z, durationMs, fadeTop, fadeBottom, masked = false, watermark, onRaise, onClose, onGone, children }: TerminalCloudFrameProps) {
+export function TerminalCloudFrame({ label, bodyTitle, rect: given, onRectChange, startAt, placeWrapped, onWrappedChange, heading, effort, rename, confirming = false, index, initial, box, from, top, view, scheme, cloud, term, z, durationMs, fadeTop, fadeBottom, masked = false, watermark, onRaise, onClose, onGone, children }: TerminalCloudFrameProps) {
   const motion = useCloud(durationMs ?? approved.cloud.durationMs, undefined, initial);
   const [own, setOwn] = useState<Rect | null>(null);
   const moved = given ?? own;
@@ -102,7 +144,9 @@ export function TerminalCloudFrame({ label, bodyTitle, rect: given, onRectChange
   const wrapRef = useRef<HTMLButtonElement | null>(null);
   const wrappedRef = useRef<HTMLButtonElement | null>(null);
   const animator = useAnimator();
-  const start: Rect = cloudPlace(box, index, top, view);
+  const start: Rect = startAt ?? cloudPlace(box, index, top, view);
+  // what a smart minimize remembers: the whole rectangle before, and the one it gave, so that unwrapping can put the cloud back unless the small cloud was moved since
+  const kept = useRef<{ before: Rect; placed: Rect } | null>(null);
   // a wrapped cloud may stand where the whole one would not fit; unwrapped, the whole one is brought back inside
   const rect = wrapped ? (moved ?? start) : clampRect(moved ?? start, view, approved.windows.cloudLimits);
 
@@ -111,8 +155,13 @@ export function TerminalCloudFrame({ label, bodyTitle, rect: given, onRectChange
   useEffect(() => () => last.current.gone?.(last.current.box), []);
 
   const shape = (next: boolean): void => {
-    setMoved(clampNeeded(next));
+    const asked = next ? placeWrapped?.(rect) : undefined;
+    const remembered = kept.current;
+    kept.current = null;
+    if (asked !== undefined) kept.current = { before: rect, placed: asked };
+    setMoved(asked ?? (!next && remembered !== null && sameRect(rect, remembered.placed) ? clampRect(remembered.before, view, approved.windows.cloudLimits) : clampNeeded(next)));
     setWrapped(next);
+    onWrappedChange?.(next);
     const goal = next ? 0 : 1;
     const begin = openness;
     if (forcedStill || browserScheduler.reducedMotion()) return setOpenness(goal);
@@ -139,13 +188,14 @@ export function TerminalCloudFrame({ label, bodyTitle, rect: given, onRectChange
     if (confirming && wrapped) shape(false);
   }, [confirming]);
 
+  const nameNode = heading?.name === undefined ? undefined : <TerminalName name={heading.name.text} label={label} rename={rename} />;
   const header = heading === undefined ? undefined : (
     <>
       <span className="ct-pill" data-state={heading.dot}><i aria-hidden />{heading.word}</span>
       {/* the location stands under the name, so that neither is cut however long a command's name or a Story's number is */}
       <span className="ct-name">
-        <b className="ct-title">{heading.title}</b>
-        <span className="ct-where">{heading.where}</span>
+        <b className="ct-title">{heading.name?.in === "title" ? <>{heading.name.lead}{nameNode}</> : heading.title}</b>
+        <span className="ct-where">{heading.name?.in === "where" ? <>{heading.name.lead}{nameNode}</> : heading.where}</span>
       </span>
       {effort === undefined ? null : (
         <span className="ct-effort" onPointerDown={(event) => event.stopPropagation()}>

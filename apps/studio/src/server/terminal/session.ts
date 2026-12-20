@@ -60,6 +60,11 @@ export interface ProgramDetails {
   readonly resumed?: boolean;
   /** The integration whose agent was started: what a control for that terminal is looked up by (Story v3/002). */
   readonly agent?: string;
+  /**
+   * Story v2.1/011: the way the started agent takes an image's path (its adapter's declaration, copied by the command service, the one
+   * module that knows adapters). Server-side only: the page is told the boolean `images`, never this value.
+   */
+  readonly imageDelivery?: "path-per-paste";
 }
 
 export interface StartRequest {
@@ -95,7 +100,8 @@ const SIGNAL_NAMES = new Map<number, string>(Object.entries(os.constants.signals
 
 export class TerminalSession {
   readonly id: string;
-  readonly label: string;
+  /** The terminal's name: generated at creation, replaceable by the user (`setLabel`); it never reaches the program. */
+  #label: string;
   /** What a program session was started with; `undefined` for a shell. */
   readonly started: string | undefined;
   readonly details: ProgramDetails | undefined;
@@ -134,7 +140,7 @@ export class TerminalSession {
     private readonly pty: PtyHandle,
   ) {
     this.id = request.id;
-    this.label = request.label;
+    this.#label = request.label;
     this.started = request.program?.started;
     this.details = request.program?.details;
     this.#cols = request.cols;
@@ -181,6 +187,15 @@ export class TerminalSession {
       return { ok: false, reason: program !== undefined && reason === "no-usable-shell" ? "program-not-started" : reason };
     }
     return { ok: true, session: new TerminalSession(request, handle) };
+  }
+
+  get label(): string {
+    return this.#label;
+  }
+
+  /** Replaces the name; the program, its input and its output are not touched. */
+  setLabel(label: string): void {
+    this.#label = label;
   }
 
   get state(): SessionState {
@@ -302,6 +317,11 @@ export class TerminalSession {
     if (this.#state === state) return;
     this.#state = state;
     for (const listener of [...this.#stateListeners]) listener(state);
+  }
+
+  /** Whether the program asked for pasted text to be bracketed, as the page's emulator would then bracket a paste (read from the emulator that always holds the screen). */
+  get bracketedPaste(): boolean {
+    return this.#emulator.modes.bracketedPasteMode;
   }
 
   // Input -------------------------------------------------------------------------------------------------------------------

@@ -5,7 +5,7 @@ import type { SessionItem } from "./protocol.js";
 
 // Studio's terminal cloud: the presentation package's frame (Story v3/005, Slice 12), with what only Studio knows: what a session's header says, and how the keyboard leaves its emulator.
 
-export type { BodyHooks, EffortChange, Heading } from "@rdd-toolkit/presentation/windows";
+export type { BodyHooks, Heading } from "@rdd-toolkit/presentation/windows";
 
 /** Where a command applies, in words: from the shape of its target alone. */
 export function appliesTo(command: string, target: string | undefined): string {
@@ -25,9 +25,10 @@ export function headingOf(session: SessionItem, live: boolean): Heading {
     : session.state === "ending" ? { word: "Ending…", dot: "waiting" }
     : !live ? { word: "Reconnecting…", dot: "waiting" }
     : { word: "Running", dot: "running" };
-  if (command === undefined) return { title: session.label, where: "shell", ...state };
+  const name = (lead?: string) => ({ text: session.label, in: lead === undefined ? "title" : "where", ...(lead === undefined || lead === "" ? {} : { lead }) }) as const;
+  if (command === undefined) return { title: session.label, where: "shell", name: name(), ...state };
   // a command with no target says by its own name what it is about: only the terminal is left to say
-  return { title: `/${command}`, where: session.target === undefined ? session.label : `${appliesTo(command, session.target)} · ${session.label}`, ...state };
+  return { title: `/${command}`, where: session.target === undefined ? session.label : `${appliesTo(command, session.target)} · ${session.label}`, name: name(session.target === undefined ? "" : `${appliesTo(command, session.target)} · `), ...state };
 }
 
 export function TerminalCloud(props: TerminalCloudFrameProps) {

@@ -3,7 +3,8 @@ import path from "node:path";
 import { AGENT_ADAPTERS, agentIntegrationSources, findAgentAdapter } from "@rdd-toolkit/agents";
 import type { AgentAdapter } from "@rdd-toolkit/agents";
 import { initializeProject } from "@rdd-toolkit/core";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { TerminalSession } from "../src/server/terminal/session.js";
 import { STORY, answer, createCommandsBench, dispatch, requestId } from "./commands-harness.js";
 import type { CommandsBench, Running, StartOptions } from "./commands-harness.js";
 import { waitUntil } from "./terminal-harness.js";
@@ -194,14 +195,17 @@ describe("previewing and sending to the named agent (FR-014, FR-016)", () => {
     expect(bench.spawned).toHaveLength(before);
   });
 
-  it("records no conversation for an agent that declares no conversation identity (FR-019)", async () => {
+  it("lists a conversation of an agent that declares no conversation identity only while its terminal runs, never as one to resume (FR-019)", async () => {
     const running = await start();
     const before = bench.agentRuns().length;
     expect(await send(running, "second-agent", "x")).toMatchObject({ outcome: "started" });
     const [argumentsSeen] = await runsAfter(before, 1);
     expect(argumentsSeen).toEqual(["--", "run rdd-plan: x"]);
     await running.client.waitFor(() => latest(running)["lastAgent"] === "second-agent", "the start to be published", 10_000);
-    expect(latest(running)["conversations"]).toEqual([]);
+    expect(latest(running)["conversations"]).toMatchObject([{ agent: "second-agent", state: "running" }]);
+    const session = running.registry.get(running.client.of("dispatch-result").at(-1)?.["session"] as string) as TerminalSession;
+    expect(await session.end()).toBe("closed");
+    await running.client.waitFor(() => (latest(running)["conversations"] as Json[]).length === 0, "the ended terminal leaving the list", 10_000);
   });
 });
 
@@ -331,11 +335,37 @@ describe("the shipped Codex adapter", () => {
     expect(await runsAfter(before, 1)).toEqual([["--no-daemon", "--", `[$rdd-plan](${skillFile("rdd-plan")}) ${text}`]]);
   });
 
-  it("is remembered as the agent last sent to, and leaves no conversation to continue (FR-019)", async () => {
+  it("is remembered as the agent last sent to, and leaves no conversation to continue once its terminal ended (FR-019)", async () => {
     const running = await withCodex();
     expect(await send(running, "codex", "x")).toMatchObject({ outcome: "started" });
     await running.client.waitFor(() => latest(running)["lastAgent"] === "codex", "the last agent", 10_000);
-    expect(latest(running)["conversations"]).toEqual([]);
+    // while its terminal runs it is listed, to be typed into; with no identity it is never one to resume
+    const [listed] = latest(running)["conversations"] as Json[];
+    expect(listed).toMatchObject({ agent: "codex", state: "running" });
+    const session = running.registry.get(running.client.of("dispatch-result").at(-1)?.["session"] as string) as TerminalSession;
+    expect(await session.end()).toBe("closed");
+    await running.client.waitFor(() => (latest(running)["conversations"] as Json[]).length === 0, "the ended Codex terminal leaving the list", 10_000);
+  });
+
+  it("types a command into a running Codex terminal with the adapter's own prompt, and starts nothing", async () => {
+    const running = await withCodex();
+    expect(await send(running, "codex", "x")).toMatchObject({ outcome: "started" });
+    await running.client.waitFor(() => (latest(running)["conversations"] as Json[]).length === 1, "the running Codex terminal", 10_000);
+    const [listed] = latest(running)["conversations"] as Json[];
+    const session = running.registry.get(running.client.of("dispatch-result").at(-1)?.["session"] as string) as TerminalSession;
+    const write = vi.spyOn(session, "write");
+    const runs = bench.agentRuns().length;
+    const spawns = bench.spawned.length;
+    const message = { ...dispatch("rdd-plan", { kind: "story", path: STORY }, "go on", { kind: "running", conversation: listed?.["id"] }), agent: "codex" };
+    running.client.send(message);
+    expect(await answer(running.client, message.request)).toMatchObject({ outcome: "delivered", agent: "codex", session: session.id });
+    expect(write).toHaveBeenCalledWith(`[$rdd-plan](${skillFile("rdd-plan")}) go on\r`);
+    expect(bench.spawned.length).toBe(spawns);
+    expect(bench.agentRuns().length).toBe(runs);
+    // continuing it, as a resumed conversation, is still not offered for an agent with no identity
+    const resume = { ...dispatch("rdd-plan", { kind: "story", path: STORY }, "go on", { kind: "continue", conversation: listed?.["id"] }), agent: "codex" };
+    running.client.send(resume);
+    expect(await answer(running.client, resume.request)).toMatchObject({ outcome: "refused", reason: "conversation-running" });
   });
 
   it("starts nothing when Codex is not installed, and does not fall back to the other agent (AC-017)", async () => {
@@ -488,5 +518,29 @@ describe("the shipped Codex adapter", () => {
       expect(await send(running, "codex", "focus")).toMatchObject({ outcome: "started", agent: "codex" });
       expect(await runsAfter(before, 1)).toEqual([["--no-daemon", "--", `[$rdd-plan](${skillFile("rdd-plan")}) focus`]]);
     });
+  });
+});
+
+// Story v2.1/011, slice 1 (FR-001, FR-021, AC-001): which terminals the page may offer a drop to is the server's statement, `images: true`,
+// made for a terminal that a command started with an agent whose adapter declares it. The declaration's value is never listed.
+describe("image attachments are listed per terminal (Story v2.1/011)", () => {
+  const items = (running: Running): Json[] => (running.client.of("terminals").at(-1)?.["items"] as Json[] | undefined) ?? [];
+
+  it("lists `images: true` for a command-started terminal of a declaring agent, and never the declaration itself", async () => {
+    const running = await start(second({ ...DECLARING, imageAttachment: { delivery: "path-per-paste" } }));
+    expect(await send(running, "second-agent", "x")).toMatchObject({ outcome: "started", agent: "second-agent" });
+    await running.client.waitFor(() => items(running).some((item) => item["agent"] === "second-agent"), "the declaring terminal", 10_000);
+    const listed = items(running).find((item) => item["agent"] === "second-agent") as Json;
+    expect(listed["images"]).toBe(true);
+    expect(JSON.stringify(running.client.of("terminals"))).not.toMatch(/path-per-paste|imageDelivery|imageAttachment/);
+  });
+
+  it("lists nothing for an agent that declares nothing, nor for a plain shell terminal", async () => {
+    const running = await start(second(DECLARING));
+    expect(await send(running, "second-agent", "x")).toMatchObject({ outcome: "started" });
+    await running.client.waitFor(() => items(running).some((item) => item["agent"] === "second-agent"), "the terminal", 10_000);
+    running.client.send({ type: "create", cols: 80, rows: 24 });
+    await running.client.waitFor(() => items(running).length >= 2, "the shell terminal", 10_000);
+    for (const item of items(running)) expect(item).not.toHaveProperty("images");
   });
 });

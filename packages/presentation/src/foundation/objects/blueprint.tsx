@@ -4,7 +4,7 @@ import type { SceneContext } from "../look/skin.js";
 import { mixValue } from "../look/mix.js";
 import { paletteOf } from "../look/pastel/palette.js";
 import { foreshortening, kitOf } from "../primitives/kit.js";
-import { measureText } from "../primitives/text.js";
+import { measureText, onPlate } from "../primitives/text.js";
 import { H, W, X0, sans } from "./paper.js";
 
 // A STORY'S PLAN (Story v2/011, FR-027): a blueprint drawing sheet with a title block that carries the file name, with only a thin edge for depth.
@@ -43,7 +43,7 @@ export function blueprint(b: Placed, ctx: SceneContext): ReactNode {
         {lines("M0 33H34M0 30v6M34 30v6", 0.8, 0.8)}
       </g>
       <rect x={titleX} y={-top - 23} width={titleWidth} height="19.5" fill={block} stroke={chalk} strokeWidth="0.9" />
-      <text x={titleX + titleWidth / 2} y={-top - 13} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize={nameSize} fontWeight="800" fill={chalk}>{b.name}</text>
+      <text x={titleX + titleWidth / 2} y={-top - 13} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize={nameSize} fontWeight="800" fill={chalk} style={onPlate(block, chalk)}>{b.name}</text>
       {lines(`M${X0 + 48} ${top + 14}H${X0 + W - 10}M${X0 + 48} ${top + 22}H${X0 + W - 22}`, 1, 0.55)}
     </g>
   );

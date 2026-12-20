@@ -477,3 +477,30 @@ describe("the Release action stands on the hub of a version recorded In Developm
     expect(caption(readFacts({ status: "In Development" })).join(" ")).not.toContain("No release action");
   });
 });
+
+describe("the Project README scroll's place in Ongoing's root level (Story v3/008, FR-002, FR-003, plan risk: a README that comes and goes)", () => {
+  const area = { presence: "present" as const, node: dir("knowledge", dir("ongoing", dir("v2")), dir("fundamental", file("a.md"))) };
+  const rootIds = (readme: boolean): string[] => {
+    const state = worldOfArea(true, area, undefined, true, readme).ongoing;
+    return (levelOf(state, []) ?? []).map((entry) => entry.id);
+  };
+
+  it("lists the place before the tree's only while the part is supplied, and the other entries in their order", () => {
+    const without = rootIds(false);
+    const withIt = rootIds(true);
+    expect(without.slice(0, 3)).toEqual(["@ground/tree", "@ground/rocket", "@ground/space"]);
+    expect(withIt.slice(0, 4)).toEqual(["@ground/readme", "@ground/tree", "@ground/rocket", "@ground/space"]);
+    expect(withIt.filter((id) => id !== "@ground/readme")).toEqual(without);
+  });
+
+  it("keeps the user where they were when it appears or disappears: the level is the same, the entry in view is found by id", () => {
+    const withIt = worldOfArea(true, area, undefined, true, true).ongoing;
+    const without = worldOfArea(true, area, undefined, true, false).ongoing;
+    const at = { path: [] as string[], selectedId: "@ground/rocket", centerIndex: 2 };
+    for (const [before, after] of [[without, withIt], [withIt, without]] as const) {
+      const outcome = follow(before, after, at);
+      expect(outcome.kind).not.toBe("move");
+      expect(outcome.kind).not.toBe("gone");
+    }
+  });
+});

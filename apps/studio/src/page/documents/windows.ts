@@ -2,7 +2,7 @@
 // PINNED one, which every chosen document opens in, and the DETACHED ones, each of which keeps the document it was unpinned with until it is closed. Unpinning hands the pinned
 // controller, with its live session, to the detached ones and makes a new pinned one: nothing is read again, saved or moved. A document is in at most one window.
 
-import { DocumentController } from "./controller.js";
+import { DocumentController, README_PATH, readmeCheck } from "./controller.js";
 import type { ControllerDeps, VersionLifecycle, WorkspaceModel } from "./controller.js";
 import { RequestGate, type Outlet } from "./gate.js";
 import type { DocLocation, Navigation } from "./navigation.js";
@@ -37,6 +37,9 @@ export class DocumentWindows {
   #nextId = 1;
   #front: Front = { key: 0, serial: 0 };
   #lost = false;
+  /** Whether the root README.md opens, as the link check last said: `undefined` before the first answer. */
+  #readme: boolean | undefined;
+  #readmeAsked: number | undefined;
 
   constructor(private readonly deps: WindowsDeps) {
     this.#gate = new RequestGate({ send: deps.send, sendBinary: deps.sendBinary });
@@ -132,6 +135,12 @@ export class DocumentWindows {
   receiveReply(message: unknown): void {
     const reply = parseDocumentReply(message);
     if (reply !== undefined) this.#gate.answered(reply.id);
+    if (reply !== undefined && reply.id === this.#readmeAsked) {
+      // available only when the existing link check says that the file opens; every other answer (not found, a blocked class, a refusal) hides the scroll
+      this.#readmeAsked = undefined;
+      this.#setReadme(reply.type === "doc-link-outcomes" && reply.outcomes[0]?.state === "opens");
+      return;
+    }
     for (const entry of this.#all) entry.controller.receiveReply(message);
   }
 
@@ -147,13 +156,44 @@ export class DocumentWindows {
 
   channelClosed(stopped: boolean): void {
     this.#gate.reset();
+    this.#readmeAsked = undefined;
     for (const entry of this.#all) entry.controller.channelClosed(stopped);
   }
 
   capabilityLost(): void {
     this.#lost = true;
     this.#gate.reset();
+    this.#readmeAsked = undefined;
+    this.#setReadme(false);
     for (const entry of this.#all) entry.controller.capabilityLost();
+  }
+
+  // ---- the Project README scroll (Story v3/008) ---------------------------------------------------------------------------
+
+  /** Whether the Project README scroll is to stand in the world: the root README.md opened, under the existing rules, at the last check. */
+  get readmeAvailable(): boolean {
+    return this.#readme === true;
+  }
+
+  #setReadme(available: boolean): void {
+    if (this.#readme === available) return;
+    this.#readme = available;
+    this.deps.changed();
+  }
+
+  /**
+   * Asks, through the existing link check and for the one fixed target, whether the root README.md opens. Asked when the page can use documents and again when it is focused or seen
+   * again; one request at a time. A page that has lost its capability cannot read anything, so it shows no scroll.
+   */
+  checkReadme(): void {
+    if (this.#lost || this.#readmeAsked !== undefined) return;
+    const id = this.#nextId++;
+    if (this.#gate.send(readmeCheck(id), id)) this.#readmeAsked = id;
+  }
+
+  /** The scroll was activated: the README opens in the pinned window, read-only like every file outside `knowledge/`. */
+  openReadme(): void {
+    void this.open({ path: README_PATH }, { push: true });
   }
 
   checkDisk(): void {

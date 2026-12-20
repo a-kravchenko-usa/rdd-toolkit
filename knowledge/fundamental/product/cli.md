@@ -7,7 +7,7 @@ The CLI ships **seven product commands**: `init` (see [project-initialization.md
 ## Executable
 
 - The executable is `rdd`, declared by `@rdd-toolkit/cli` and implemented by `apps/cli/bin/rdd.js`. That shim imports the built `dist/main.js` and runs `runMain()`. Invocation through a symbolic link works.
-- The version printed is the `version` field of the CLI package's own `package.json`, read only when `--version` is requested or when `init` needs to record it (`readToolkitVersion`). It is currently `0.0.0`. If it cannot be read or is not a non-empty string, `--version` is an operational failure (exit 1) with the fixed message `the Toolkit version cannot be determined`, the same message `rdd init` uses; the underlying error, which may name an internal path, is never shown.
+- The version printed is the `version` field of the CLI package's own `package.json`, read only when `--version` is requested or when `init` needs to record it (`readToolkitVersion`). It is currently `2.1.0`. If it cannot be read or is not a non-empty string, `--version` is an operational failure (exit 1) with the fixed message `the Toolkit version cannot be determined`, the same message `rdd init` uses; the underlying error, which may name an internal path, is never shown.
 - Output is plain English text. There are no ANSI escape sequences, no prompts, and no behavior that depends on whether output is a terminal (verified for `init` with a pseudo-terminal). Standard input is never read.
 - Help, version and command results go to stdout; errors go to stderr.
 
@@ -196,7 +196,7 @@ These boundaries are enforced by guard tests (see [test-infrastructure.md](../te
 
 ## Local installation
 
-The CLI is distributed as one self-contained tarball, `rdd-toolkit-0.0.0.tgz`, that installs offline in a global-style prefix or a project-local directory (see [distribution.md](distribution.md)). After the install, `rdd` resolves on that prefix's `PATH`, and every command (`init`, also with `--agent claude-code` on a search path with no `claude`, `adopt`, `validate`, `update`, `agents`, `agent`; for `studio`, its help and a usage error) produces through the installed executable exactly the stdout, stderr, exit code and files that the repository build produces; the installed package maps a Core working-directory failure through its public entry and relays a SIGINT to an agent (exit 130). Installing, replacing and removing the package leave projects untouched and the real global npm prefix, the real home directory and the repository unchanged.
+The CLI is distributed as one self-contained tarball, `rdd-toolkit-2.1.0.tgz`, that installs offline in a global-style prefix or a project-local directory (see [distribution.md](distribution.md)). After the install, `rdd` resolves on that prefix's `PATH`, and every command (`init`, also with `--agent claude-code` on a search path with no `claude`, `adopt`, `validate`, `update`, `agents`, `agent`; for `studio`, its help and a usage error) produces through the installed executable exactly the stdout, stderr, exit code and files that the repository build produces; the installed package maps a Core working-directory failure through its public entry and relays a SIGINT to an agent (exit 130). Installing, replacing and removing the package leave projects untouched and the real global npm prefix, the real home directory and the repository unchanged.
 
 ## Known limitations
 

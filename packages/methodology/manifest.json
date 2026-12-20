@@ -1,5 +1,5 @@
 {
-  "methodologyVersion": "2.2.0",
+  "methodologyVersion": "2.3.0",
   "resources": [
     {
       "path": ".claude/skills/rdd-fix/SKILL.md",
@@ -62,6 +62,12 @@
       "sha256": "c21fd85d6c4e548d0b37e28b5718d21bb22773f4a035e8552481621d10ad59ad"
     },
     {
+      "path": ".claude/skills/rdd-rename-version/SKILL.md",
+      "kind": "skill",
+      "size": 16054,
+      "sha256": "8f954726876a798b3b85cfa1569dbaa9a956308585c7e48fbf37d3ebc1de8aaf"
+    },
+    {
       "path": ".claude/skills/rdd-sandbox/SKILL.md",
       "kind": "skill",
       "size": 9488,
@@ -82,14 +88,14 @@
     {
       "path": "AGENTS.md",
       "kind": "template",
-      "size": 15391,
-      "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+      "size": 15736,
+      "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
     },
     {
       "path": "DEVELOPMENT_METHODOLOGY.md",
       "kind": "governing",
-      "size": 87221,
-      "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+      "size": 91265,
+      "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
     },
     {
       "path": "PRODUCT_METHODOLOGY.md",

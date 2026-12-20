@@ -9,7 +9,9 @@ import { capitalise } from "../03-world-layout/capitalise.js";
 import { redrawn } from "../05-architecture-gallery/chosen.js";
 import { DocumentWindow, type DocumentMode } from "../03-world-layout/DocumentWindow.js";
 import { sampleText } from "../03-world-layout/documents/samples.js";
-import { fileById } from "../03-world-layout/folders.js";
+import { fileById, registerFile } from "../03-world-layout/folders.js";
+import { readmeScroll } from "../05-architecture-gallery/readmeScroll.js";
+import { InkClosing } from "./inkDissolve.js";
 import { defaultSkin } from "../03-world-layout/skins/index.js";
 import { MockTerminal } from "../03-world-layout/terminal/MockTerminal.js";
 import type { ShellEnv } from "../03-world-layout/terminal/mockShell.js";
@@ -18,13 +20,18 @@ import { KiteSearch } from "../v2/011-version-release-and-archive/KiteSearch.js"
 import { activeVersions, listWords, releaseCaption, releaseFactsLine, successorName, type Hit, type TreeState } from "../v2/011-version-release-and-archive/mock.js";
 import { FIRST_LOOK } from "../v2/011-version-release-and-archive/Panel.js";
 import { PersistentLayer, useQuickJump, useReleaseSequence, type Route } from "../v2/011-version-release-and-archive/persistent.js";
+import { RenameForm } from "../v2.1/010-rename-in-development-version/RenameForm.js";
 import { BUTTON_SIZE, releaseButton, releaseButtonCentre } from "../v2/011-version-release-and-archive/ReleaseButton.js";
 import { ReleaseLetter } from "../v2/011-version-release-and-archive/ReleaseLetter.js";
 import { ReviewWindow, SearchBody } from "../v2/011-version-release-and-archive/windows.js";
 import { actionNotice, addVersionFolder, cities, levelEntries, levelKey, nodeIn, pathWithin, removeAddedVersions, roleOf, type CityId } from "./cities.js";
 import { addFolder, removable, removeEntry } from "./liveTree.js";
 import { EdgeBackSigns } from "./EdgeBackSign.js";
-import { GROUND, ROCKET_ID, TREE_ID, groundedAt, isGround } from "./meadow.js";
+import { README_PLACE_ID, ROCKET_ID, TREE_ID, groundOf, groundedAt, isGround } from "./meadow.js";
+
+/** The mock project's root README.md (Story v3/008): a document outside `knowledge/`, opened read-only in the ordinary document window. */
+const README_ID = "@project/README.md";
+registerFile(README_ID, "README.md");
 import { PlanetTexture, tilted, useOrientation } from "./planetTexture.js";
 import { ReleasedNotice, type Asking } from "./ReleasedNotice.js";
 import { knowledgeIndex, releaseFacts, releaseRecords } from "./releases.js";
@@ -35,6 +42,9 @@ import type { Recorded } from "../v2/010-visual-command-integration/mock.js";
 import { DispatchedTerminal } from "../06-command-composer/DispatchedTerminal.js";
 import { forgetReleases, openBlockersOf, recordRelease, storyStagesOf, versionOfHub, type StageStatus } from "./stages.js";
 import { worldObjectOf } from "./symbolShapes.js";
+import { ArchiveGlyph, archivePlace } from "./archiveCloud.js";
+import { SessionsWindow } from "./SessionsWindow.js";
+import { sampleSessions, type MockSession } from "./sessionsMock.js";
 import { classifyWorldEntry } from "./symbols.js";
 
 export const meta: ExperimentMeta = {
@@ -80,10 +90,12 @@ const panelStyle: CSSProperties = {
 /** What a level holds in the mock tree, or `undefined` when there is no such folder. Ongoing's root begins with the ground of the tree and the rocket. */
 const levelOf = (city: Parameters<typeof levelEntries>[0], path: readonly string[]): readonly WorldEntry[] | undefined => {
   if (nodeIn(city, path) === undefined) return undefined;
-  return city === "ongoing" && path.length === 0 ? [...GROUND, ...levelEntries(city, path)] : levelEntries(city, path);
+  return city === "ongoing" && path.length === 0 ? [...groundOf(readmeStands), ...levelEntries(city, path)] : levelEntries(city, path);
 };
 /** The place of Ongoing's root level that stands at the middle when the case opens: the tree and the rocket above it, the sign and the versions below. */
-const OPENING_PLACE = 2;
+const openingPlace = (): number => (2);
+/** Mock state of the project (Story v3/008): whether it has a root README.md. A module value, like the mock records, because the levels are asked for it outside the component. */
+let readmeStands = true;
 /** The kite flies high in the corner, clear of the tree and the rocket that scroll past below it. */
 const KITE = { x: 42, y: 96, turn: 0 };
 
@@ -114,7 +126,8 @@ function Tail({ onTail, rows }: { onTail: ((rows: string[]) => void) | undefined
   return null;
 }
 
-export default function TwoCities() {
+/** `rename`: Story v3/010's case turns on the Rename Version pencil and its compact form; without it this case is exactly what it was. */
+export default function TwoCities({ rename = false }: { rename?: boolean } = {}) {
   const [params, setParams] = useState<LayoutParams>(approved.layout);
   const [turnParams, setTurnParams] = useState<TransitionParams>(defaultTransition);
   const [snap, setSnap] = useState(true);
@@ -149,7 +162,7 @@ export default function TwoCities() {
   const { city, path, turn, selectedId, turning, travelling } = nav;
   const navRef = useRef(nav);
   navRef.current = nav;
-  useEffect(() => navRef.current.center(OPENING_PLACE, false), []);
+  useEffect(() => navRef.current.center(openingPlace(), false), []);
 
   // A readout of the wheel, to see what a mouse or a touchpad really sends (the size of each event, the time between them, and how long a swipe's inertia lasts)
   const wheel = useRef({ last: 0, firstOfSwipe: 0, count: 0, size: 0, dt: 0, peak: 0 });
@@ -226,7 +239,7 @@ export default function TwoCities() {
   const [cloudX, setCloudX] = useState<number>(approved.cloud.x);
   const [cloudY, setCloudY] = useState<number>(approved.cloud.y);
   const [cloudWidth, setCloudWidth] = useState<number>(approved.cloud.width);
-  const [cloudDuration, setCloudDuration] = useState<number>(approved.cloud.durationMs);
+  const [cloudDuration, setCloudDuration] = useState<number>(approved.cloud.durationMs / 2); // the Product Owner asked for the terminal to appear twice as fast (2026-12-18)
   const [fadeTop, setFadeTop] = useState<number>(approved.cloud.fadeTop);
   const [fadeBottom, setFadeBottom] = useState<number>(approved.cloud.fadeBottom);
   const cloudButton = useRef<HTMLButtonElement | null>(null);
@@ -234,6 +247,31 @@ export default function TwoCities() {
   // Every press of the placeholder spawns a mock terminal in a cloud of its own (as in Studio); each has its own mock shell, whose `exit` closes just that terminal.
   const [terminals, setTerminals] = useState<readonly Terminal[]>([]);
   const nextTerminal = useRef(1);
+  // Story v3/008 (mock): whether the project has a root README.md (the scroll stands in the empty place only while it does), and the dissolves that closed terminals leave
+  const [hasReadme, setHasReadmeState] = useState(true);
+  const [readmeLit, setReadmeLit] = useState(false); // the scroll is lit while its button is pointed at or focused, as the tree and the rocket are
+  readmeStands = hasReadme;
+  /** The terminals whose cloud is dissolving: they are taken away when it is over. */
+  const [closing, setClosing] = useState<readonly number[]>([]);
+  // Story v3/007 (mock): the archive cloud beside the terminal placeholder, and the Session Management window it opens.
+  const [sessionsOpen, setSessionsOpen] = useState(false);
+  const [sessions, setSessions] = useState<readonly MockSession[]>(() => sampleSessions(36));
+  const [sessionsRenameFails, setSessionsRenameFails] = useState(false);
+  const [sessionsCodex, setSessionsCodex] = useState(false);
+  const [archiveHover, setArchiveHover] = useState(false);
+  const [archiveSide, setArchiveSide] = useState<"left" | "right">("left");
+  const archiveButton = useRef<HTMLButtonElement | null>(null);
+  const archiveClose = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    const button = archiveButton.current;
+    if (button === null) return;
+    // the foundation's placeholder names its button "Open terminal"; the archive cloud is named for what it opens
+    button.setAttribute("aria-label", "Agent sessions (mock)");
+    button.title = "Agent sessions";
+    const on = () => setArchiveHover(true), off = () => setArchiveHover(false);
+    button.addEventListener("pointerenter", on); button.addEventListener("pointerleave", off); button.addEventListener("focus", on); button.addEventListener("blur", off);
+    return () => { button.removeEventListener("pointerenter", on); button.removeEventListener("pointerleave", off); button.removeEventListener("focus", on); button.removeEventListener("blur", off); };
+  });
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -277,7 +315,8 @@ export default function TwoCities() {
     setRevision((n) => n + 1);
   };
 
-  const closeTerminal = (id: number): void => setTerminals((all) => all.filter((terminal) => terminal.id !== id));
+  const closeTerminal = (id: number): void => setClosing((all) => (all.includes(id) ? all : [...all, id]));
+  const removeTerminal = (id: number): void => { setClosing((all) => all.filter((item) => item !== id)); setTerminals((all) => all.filter((terminal) => terminal.id !== id)); };
   const spawnTerminal = (): void => {
     const id = nextTerminal.current++;
     const env: ShellEnv = {
@@ -297,6 +336,13 @@ export default function TwoCities() {
   useEffect(() => () => animator.cancelAll(), [animator]);
   useEffect(() => () => { forgetReleases(); removeAddedVersions(); }, []); // the mock records and tree are module state: leave them as found
   const [said, setSaid] = useState("");
+  // the mock starts with three versions in development; the case opens with ONE (v3) so that the pencil stands beside the rocket, and the control below brings the others back
+  // (an effect, not the render: the case's own cleanup forgets recorded releases, and strict mode runs it once right after mount)
+  useEffect(() => {
+    if (!rename) return;
+    for (const version of releaseRecords()) if (version.status === "In Development" && version.name !== "v3") recordRelease(version.name);
+    setRevision((n) => n + 1);
+  }, [rename]);
   const records = releaseRecords();
   const active = activeVersions(records);
   const { sequence, play, stop } = useReleaseSequence({ animator, slow: false, versionsNow: releaseRecords, onPlay: (batch, versions) => setSaid(releaseCaption(batch, versions)) });
@@ -305,6 +351,10 @@ export default function TwoCities() {
   const [searching, setSearching] = useState(false);
   const [letter, setLetter] = useState<{ version: string; origin: { x: number; y: number }; run: number } | null>(null);
   const letterRun = useRef(1);
+  // Story v3/010 (mock): the Rename Version pencil and form. Which placement is drawn, whether a second version is in development, whether two agents are offered with none chosen.
+  const [twoAgents, setTwoAgents] = useState(false);
+  const [renaming, setRenaming] = useState<{ version: string; origin: { x: number; y: number }; run: number } | null>(null);
+  const renameRun = useRef(1);
   /** The open document whose typed text never reached the disk: its version was released meanwhile. */
   const [held, setHeld] = useState<string | null>(null);
   const [asking, setAsking] = useState<Asking>(null);
@@ -335,7 +385,7 @@ export default function TwoCities() {
     removeAddedVersions();
     setSaid(""); setRoute(null); setLetter(null); setTerminals((all) => all.filter((terminal) => "env" in terminal)); setHeld(null); setAsking(null); setStandard(null); setDetached([]);
     nav.reset("ongoing");
-    nav.center(OPENING_PLACE, false);
+    nav.center(openingPlace(), false);
     setRevision((n) => n + 1);
   };
   const openLetter = (version: string, at: Placed): void => setLetter({ version, origin: releaseButtonCentre(at), run: letterRun.current++ });
@@ -413,6 +463,7 @@ export default function TwoCities() {
   const worldSkin: WorldSkin = {
     ...world.skin,
     billboard: (b, ctx) => {
+      if (b.id === README_PLACE_ID) return hasReadme ? readmeScroll({ ...b, name: "README.md" }, readmeLit ? { ...ctx, selectedId: b.id } : ctx) : null;
       if (isGround(b.id)) return null;
       const drawn = world.skin.billboard(b, ctx);
       if (b.id === releaseHub) return (
@@ -436,8 +487,9 @@ export default function TwoCities() {
   const nameCtx = { theme, sky, season, view, planet, params, offset: parallax * 2.2, spin, longitudeStep: 0, buildings, gaps, selectedId, openFileId };
   const groundPlace = (id: string) => groundedAt(buildings.find((b) => b.id === id), params.poleLength + params.panelLength, nameCtx);
   const meadow = { tree: groundPlace(TREE_ID), rocket: groundPlace(ROCKET_ID) };
+  const readmePlace = hasReadme && city === "ongoing" && path.length === 0 ? groundPlace(README_PLACE_ID) : null;
   // no scenery grows where they stand
-  const feet = [meadow.tree, meadow.rocket].flatMap((object) => (object === null ? [] : [object.spot]));
+  const feet = [meadow.tree, meadow.rocket, readmePlace].flatMap((object) => (object === null ? [] : [object.spot]));
   const scenery = gaps.filter((gap) => !feet.some((foot) => Math.hypot(gap.x - foot.x, gap.y - foot.y) < 96));
   const captions: string[] = [];
   if (city === "ongoing" && path.length === 0) captions.push(active.length === 0 ? "No version is recorded in development." : active.length === 1 ? `In development: ${active[0]!}.` : `Several versions are in development: ${listWords(active)}.`);
@@ -541,7 +593,13 @@ export default function TwoCities() {
 
       <PersistentLayer view={view} theme={theme} turn={turn} path={path} versions={records} sequence={sequence} tree={tree} fruit={FIRST_LOOK.fruit} searching={searching} way={FIRST_LOOK.path} broken={false} chip={chip} meadow={meadow} kite={KITE} onWheel={onWheel}
         onVersion={(name) => jumpTo({ city: "ongoing", path: [name] })} onLatestUnknown={() => jumpTo({ city: "ongoing", path: [], note: "The latest release cannot be determined." })}
-        onTree={() => { setReview(true); stack.raise("review"); }} onSearch={() => { setSearching(true); stack.raise("search"); }} />
+        onTree={() => { setReview(true); stack.raise("review"); }} onSearch={() => { setSearching(true); stack.raise("search"); }}
+        rename={rename ? { onRename: (version, at) => setRenaming({ version, origin: { x: at.x, y: at.y - 40 }, run: renameRun.current++ }) } : undefined} />
+      {renaming === null ? null : (
+        <RenameForm key={renaming.run} version={renaming.version} chooseAgent={twoAgents} theme={theme} doc={chrome.document} view={view} origin={renaming.origin} animator={animator}
+          onClosed={() => { const version = renaming.version; setRenaming(null); requestAnimationFrame(() => (document.querySelector<HTMLButtonElement>(`[data-rename="${version}"]`) ?? document.querySelector<HTMLButtonElement>('.rel-hotspot[aria-label^="Versions in development"]'))?.focus()); }}
+          onSent={(name) => { const version = renaming.version; setRenaming(null); setSaid(`Started Claude Code with /rdd-rename-version ${version} to ${name}. (mock: nothing was run, nothing was renamed)`); requestAnimationFrame(() => (document.querySelector<HTMLButtonElement>(`[data-rename="${version}"]`) ?? document.querySelector<HTMLButtonElement>('.rel-hotspot[aria-label^="Versions in development"]'))?.focus()); }} />
+      )}
 
       <div style={{ position: "fixed", top: 10, right: 14, zIndex: 1060, display: "flex", gap: 8 }}>
         <button type="button" title="Mock: record the release of the first version in development, as a team would outside Studio" onClick={record} disabled={sequence !== null || live.playing || turning || travelling || active.length === 0}
@@ -566,8 +624,8 @@ export default function TwoCities() {
         const name = `Terminal ${id}`;
         const command = "env" in terminal ? undefined : terminal;
         return (
+          <InkClosing key={id} name={`ink-${String(id)}`} closing={closing.includes(id)} onDone={() => removeTerminal(id)}>
           <TerminalCloud
-            key={id}
             label={name}
             heading={{ title: command === undefined ? name : "/rdd-release-version", where: command === undefined ? "shell" : `${command.version} · ${name}`, word: "Running", dot: "running" }}
             {...(command === undefined ? {} : { effort: { started: command.effort === "default" ? undefined : command.effort, resumed: false, change: { prompt: "/effort", hint: "Press Enter to choose the effort. (mock)" }, onChange: () => undefined } })}
@@ -595,8 +653,29 @@ export default function TwoCities() {
               </>
             )}
           </TerminalCloud>
+          </InkClosing>
         );
       })}
+      {readmePlace === null || turn !== null ? null : (() => {
+        const place = buildings.find((b) => b.id === README_PLACE_ID)!;
+        const along = 66;
+        const x = place.base.x + Math.cos(place.angle) * along;
+        const y = place.base.y + Math.sin(place.angle) * along;
+        return (
+          <button
+            type="button"
+            aria-label="Project README"
+            title="Project README"
+            onPointerEnter={() => setReadmeLit(true)}
+            onPointerLeave={() => setReadmeLit(false)}
+            onFocus={() => setReadmeLit(true)}
+            onBlur={() => setReadmeLit(false)}
+            onClick={() => { if (nav.canActivate()) openDoc(README_ID); }}
+            onWheel={onWheel as unknown as (event: React.WheelEvent<HTMLButtonElement>) => void}
+            style={{ position: "fixed", zIndex: 6, left: x - 64, top: y - 34, width: 128, height: 68, transform: `rotate(${String(place.angle)}rad)`, background: "transparent", border: "none", cursor: "pointer", padding: 0 }}
+          />
+        );
+      })()}
       <Cloud
         cloud={cloud}
         term={term}
@@ -620,6 +699,28 @@ export default function TwoCities() {
       >
         {null}
       </Cloud>
+      {(() => {
+        const archiveBox = archivePlace(cloudBox, view, archiveSide);
+        return (
+          <>
+            <Cloud
+              cloud={{ ...cloud, plus: "transparent" }} term={term} box={archiveBox} rect={archiveBox} onRect={() => undefined} phase="idle" p={0} view={view} limits={cloudLimits} scheme={theme} z={1040}
+              fadeTop={fadeTop} fadeBottom={fadeBottom} label="Agent sessions (mock)" closeRef={archiveClose} buttonRef={archiveButton}
+              onOpen={() => { setSessionsOpen(true); stack.raise("sessions"); }} onClose={() => undefined} onRaise={() => undefined}
+            >
+              {null}
+            </Cloud>
+            <ArchiveGlyph box={archiveBox} stroke={cloud.plus} hover={archiveHover} />
+          </>
+        );
+      })()}
+      {sessionsOpen ? (
+        <SessionsWindow
+          doc={chrome.document} theme={theme} view={view} z={stack.z("sessions")} onRaise={() => stack.raise("sessions")}
+          onClose={() => { setSessionsOpen(false); archiveButton.current?.focus(); }}
+          sessions={sessions} setSessions={setSessions} flags={{ renameFails: sessionsRenameFails, codexOffered: sessionsCodex }}
+        />
+      ) : null}
 
       {actions === null ? null : (
         <StoryActionsBoard key={actions.story} slot={actions.hub} from={actionsFrom} signal={actions.signal} view={view} theme={theme} sky={sky} slow={false} busy={letter !== null} story={actions.story}
@@ -676,7 +777,7 @@ export default function TwoCities() {
             onText={(text) => setDrafts((all) => ({ ...all, [file.id]: text }))}
             onClose={() => { if (holding) setAsking("close"); else closeWindow(win.win); }}
             {...(win.kept ? {} : { onUnpin: () => unpin(win.win) })}
-            readOnly={released !== undefined}
+            readOnly={released !== undefined || file.id === README_ID}
             notice={released === undefined ? undefined : <ReleasedNotice version={released} held={holding} asking={holding ? asking : null} doc={chrome.document} theme={theme} onAsk={setAsking} onDiscard={() => discardHeld(win.win, file.id)} />}
           />
         );
@@ -688,6 +789,17 @@ export default function TwoCities() {
           <div>/knowledge/{city}{path.map((name) => `/${name}`).join("")} · {here?.children.length ?? 0} folders · {here?.files.length ?? 0} files</div>
           <div>{travelling ? "travelling between the cities…" : `selected: ${selected === undefined ? "none (hover an object)" : selected.name}`}</div>
         </div>
+        {!rename ? null : (
+          <>
+            <div style={{ fontWeight: 600, margin: "6px 0 2px" }}>Rename Version (Story v3/010, mock)</div>
+            <label style={{ display: "block", marginBottom: 4 }}>
+              <input type="checkbox" checked={active.length > 1} onChange={(event) => { forgetReleases(); if (!event.target.checked) for (const version of releaseRecords()) if (version.status === "In Development" && version.name !== "v3") recordRelease(version.name); setRevision((n) => n + 1); }} /> several versions in development (v2, v2.1 and v3: the rocket opens its list, a pencil on each entry); unchecked: only v3
+            </label>
+            <label style={{ display: "block", marginBottom: 4 }}>
+              <input type="checkbox" checked={twoAgents} onChange={(event) => setTwoAgents(event.target.checked)} /> two agents offered, none chosen yet (the form then asks who runs it)
+            </label>
+          </>
+        )}
         <div style={{ fontWeight: 600, margin: "6px 0 2px" }}>Releases and the sky (mock)</div>
         <label style={{ display: "block", marginBottom: 4 }}>
           Working tree (the fruit tree){" "}
@@ -753,6 +865,20 @@ export default function TwoCities() {
             <input type="range" min={min} max={max} step={stepSize} value={value} onChange={(event) => set(Number(event.target.value))} style={{ width: "100%" }} />
           </label>
         ))}
+        <div style={{ fontWeight: 600, margin: "8px 0 2px" }}>Session Management (Story v3/007, mock)</div>
+        <button type="button" onClick={() => setSessionsOpen(true)} style={{ marginBottom: 4 }}>open the window</button>
+        <label style={{ display: "block" }}>Archive cloud stands{" "}
+          <select value={archiveSide} onChange={(event) => setArchiveSide(event.target.value as "left" | "right")}><option value="left">left of the terminal cloud</option><option value="right">right of the terminal cloud</option></select>
+        </label>
+        <label style={{ display: "block" }}>Sessions: <b>{sessions.length}</b>{" "}
+          {([36, 3, 0] as const).map((count) => <button key={count} type="button" onClick={() => setSessions(sampleSessions(count))} style={{ marginRight: 4 }}>{count === 0 ? "none" : String(count)}</button>)}
+        </label>
+        <label style={{ display: "block" }}><input type="checkbox" checked={sessionsRenameFails} onChange={(event) => setSessionsRenameFails(event.target.checked)} /> the agent's rename command fails</label>
+        <label style={{ display: "block" }}><input type="checkbox" checked={sessionsCodex} onChange={(event) => setSessionsCodex(event.target.checked)} /> a second agent (Codex) is offered, with no sessions</label>
+        <div style={{ marginBottom: 4 }}>
+          <button type="button" onClick={() => { const d = new Date(); d.setHours(12, 0, 0, 0); setClockOverride(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); }} style={{ marginRight: 4 }}>force day (light)</button>
+          <button type="button" onClick={() => { const d = new Date(); d.setHours(23, 0, 0, 0); setClockOverride(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); }}>force night (dark)</button>
+        </div>
         <div style={{ fontWeight: 600, margin: "8px 0 2px" }}>Layout</div>
         {layoutSliders.map(({ key: field, label, min, max, step: stepSize }) => (
           <label key={field} style={{ display: "block", marginBottom: 4 }}>
@@ -767,6 +893,7 @@ export default function TwoCities() {
           {clockOverride === "" ? null : <button type="button" onClick={() => setClockOverride("")} style={{ marginLeft: 6 }}>use the real clock</button>}
         </label>
         <label style={{ display: "block" }}><input type="checkbox" checked={snap} onChange={(event) => setSnap(event.target.checked)} /> snap the nearest item to the middle</label>
+        <label style={{ display: "block" }}><input type="checkbox" checked={hasReadme} onChange={(event) => { readmeStands = event.target.checked; setHasReadmeState(event.target.checked); setRevision((n) => n + 1); setRoute({ city: "ongoing", path: [] }); }} /> the project has a root README.md (the scroll stands in the empty place beside the tree and the rocket)</label>
         <label style={{ display: "block" }}><input type="checkbox" checked={simulateFailure} onChange={(event) => setSimulateFailure(event.target.checked)} /> simulate a scene failure (the world disappears, the windows stay)</label>
         <label style={{ display: "block" }}><input type="checkbox" checked={guides} onChange={(event) => setGuides(event.target.checked)} /> show guides (axis, radials, angles)</label>
         <label style={{ display: "block", marginTop: 6 }}>

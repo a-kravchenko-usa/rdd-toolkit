@@ -19,6 +19,16 @@ export const basePalette = Object.freeze({
   "document-muted-light": "#7a6f7d",
   "document-accent-light": "#b4472f",
   "document-code-background-light": "#f6e8de",
+  // The colors of highlighted code in a document window's Preview and Source, light: for the `--tok-*` variables of `./preview` and `./source`.
+  "document-token-keyword-light": "#8a3d9e",
+  "document-token-string-light": "#2e7648",
+  "document-token-number-light": "#a2561a",
+  "document-token-comment-light": "#71676c",
+  "document-token-meta-light": "#3b5aa0",
+  "document-token-heading-light": "#3b5aa0",
+  "document-token-link-light": "#3b5aa0",
+  "document-token-inserted-light": "#2e7648",
+  "document-token-deleted-light": "#a83232",
   // The document window, dark.
   "document-frame-background-dark": "#2d2a45",
   "document-frame-border-dark": "#4a4670",
@@ -34,6 +44,16 @@ export const basePalette = Object.freeze({
   "document-muted-dark": "#a9a2bd",
   "document-accent-dark": "#ffb08f",
   "document-code-background-dark": "#322f4d",
+  // The same, dark.
+  "document-token-keyword-dark": "#d7a4ff",
+  "document-token-string-dark": "#8fe0a8",
+  "document-token-number-dark": "#f2b87a",
+  "document-token-comment-dark": "#9d96b2",
+  "document-token-meta-dark": "#9db8ff",
+  "document-token-heading-dark": "#9db8ff",
+  "document-token-link-dark": "#9db8ff",
+  "document-token-inserted-dark": "#8fe0a8",
+  "document-token-deleted-dark": "#ff9d9d",
   // The two colors of a window frame's shadow: the flat offset and the soft one.
   "shadow-frame-flat-light": "#d9b8ad",
   "shadow-frame-ambient-light": "rgb(120 80 70 / 0.22)",

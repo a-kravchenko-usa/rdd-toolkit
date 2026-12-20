@@ -4,7 +4,7 @@ import type { SceneContext } from "../look/skin.js";
 import { mixValue } from "../look/mix.js";
 import { paletteOf } from "../look/pastel/palette.js";
 import { foreshortening, kitOf } from "../primitives/kit.js";
-import { measureText } from "../primitives/text.js";
+import { measureText, onPlate } from "../primitives/text.js";
 import { fadeStyle, windowSet } from "../look/lights.js";
 import { LABEL_BASE, sans } from "./paper.js";
 
@@ -105,7 +105,7 @@ export function repairBay(b: Placed, ctx: SceneContext): ReactNode {
         {/* the pad stays light at night too: the number on it has to be read */}
         <rect x="-22" y="-10.5" width="44" height="21" rx="4" fill={night ? "#f6d3b4" : "#ffd9b8"} />
         {[-28, 28].map((x) => [-4, 4].map((y) => <circle key={`${x} ${y}`} cx={x} cy={y} r="1.4" fill={dim("#c97f52")} />))}
-        <text y="0.6" textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize="12" fontWeight="800" fill={INK}>{number}</text>
+        <text y="0.6" textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize="12" fontWeight="800" fill={INK} style={onPlate(night ? "#f6d3b4" : "#ffd9b8", INK)}>{number}</text>
       </g>
     </g>
   );

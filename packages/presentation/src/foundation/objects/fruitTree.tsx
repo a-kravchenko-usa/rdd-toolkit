@@ -1,5 +1,6 @@
 import type { Theme } from "../look/skin.js";
 import { onSpot, type Grounded } from "./ground.js";
+import { onPlate } from "../primitives/text.js";
 import { sans } from "./paper.js";
 
 // THE FRUIT TREE (Story v2/011, FR-022): the uncommitted changes of the project, seen on the ground. A tended tree in its own stone bed, which no scenery tree has: one fruit per changed
@@ -44,7 +45,7 @@ export function FruitTree({ at, theme, count, words, lit }: FruitTreeProps) {
           {count === undefined ? (
             <g data-cloud="?">
               <path d="M-40 -60C-56 -70 -44 -96 -26 -94C-28 -116 8 -126 16 -108C38 -116 52 -92 38 -80C56 -68 40 -44 20 -54C10 -40 -16 -40 -20 -52C-30 -46 -44 -50 -40 -60Z" fill={theme === "light" ? "#e8e4ee" : "#4b4766"} opacity="0.85" stroke={EDGE[theme]} strokeWidth="2" strokeDasharray="6 5" />
-              <text x="0" y="-78" textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontWeight="800" fontSize="28" fill={INK[theme]}>?</text>
+              <text x="0" y="-78" textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontWeight="800" fontSize="28" fill={INK[theme]} style={onPlate(theme === "light" ? "#e8e4ee" : "#4b4766", INK[theme])}>?</text>
             </g>
           ) : (
             <>
@@ -68,11 +69,12 @@ export function FruitTree({ at, theme, count, words, lit }: FruitTreeProps) {
               <path d="M-13 -6H15M-12 -1H14" stroke="#8f6646" strokeWidth="1.2" />
             </g>
           ) : null}
+          {/* the label lies in the ground's own plane, turned and shortened with the planet like the names of the other objects */}
+          <g transform="translate(0 26)">
+            <rect x={-width / 2} y="-10" width={width} height="20" rx="10" fill={PLATE[theme]} stroke={EDGE[theme]} />
+            <text y="0.5" textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontWeight="800" fontSize="12" fill={INK[theme]} style={onPlate(PLATE[theme], INK[theme])}>{words}</text>
+          </g>
         </g>
-      </g>
-      <g transform={`translate(${String(spot.x + 10)} ${String(spot.y + 24)})`}>
-        <rect x={-width / 2} y="-10" width={width} height="20" rx="10" fill={PLATE[theme]} stroke={EDGE[theme]} />
-        <text y="0.5" textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontWeight="800" fontSize="12" fill={INK[theme]}>{words}</text>
       </g>
     </g>
   );

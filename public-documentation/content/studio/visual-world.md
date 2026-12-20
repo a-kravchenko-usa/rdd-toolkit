@@ -21,7 +21,7 @@ Objects are labeled with the exact name of their file or folder. A name too long
 
 In the Ongoing city, Studio recognizes certain files and folders by their position and their exact name, as the methodology lays them out, and draws each as its own object. Recognition never depends on content. Anything else, including a recognized name in another letter case or at another depth, is drawn as an ordinary building for a folder or billboard for a Markdown file.
 
-At the root of the Ongoing city stand, before the entrance sign, the fruit tree of [Working Tree Review](/docs/studio/terminals/#working-tree) and the rocket on its pad (see [Shortcuts to versions](#shortcuts)). The root also holds two actions, New Version after the versions and Report a defect; see [New Story, New Version and Report a defect](/docs/studio/terminals/#new).
+At the root of the Ongoing city stand, before the entrance sign, the fruit tree of [Working Tree Review](/docs/studio/terminals/#working-tree) and the rocket on its pad (see [Shortcuts to versions](#shortcuts)). When the project has a `README.md` at its root, a **Project README** scroll stands before the fruit tree; see [The project's README](/docs/studio/knowledge/#readme). The root also holds two actions, New Version after the versions and Report a defect; see [New Story, New Version and Report a defect](/docs/studio/terminals/#new).
 
 The objects of the Ongoing city:
 
@@ -119,15 +119,16 @@ A city is laid out in levels: the root, then one level for the contents of each 
 - **Going back:** the breadcrumbs under the identity chips show where you are, starting with the city's name; choose one to return to that level directly. The way back, a street sign marked "BACK" at the left edge of the screen, returns to the level above.
 - **The journey to the other city:** keep scrolling or dragging, with a deliberate push, past the end of Ongoing's root or past the start of Fundamental's, or press the arrow key there a second time within 1.5 seconds. The list of entries for the keyboard also offers it, as "Fundamental, the other city: go there" at the end of Ongoing's root and "Ongoing, the other city: go there" at the start of Fundamental's.
 
-Each level remembers its scroll position while the page is open. Your position, the selection and window arrangements are not stored: reloading the page returns to the root, and reopens the document that was open in the pinned window.
+Each level remembers its scroll position while the page is open. Your position, the selection and window arrangements are not stored (a new or wrapped terminal looks for free space first, as [described for terminals](/docs/studio/terminals/#terminals), and never moves another window): reloading the page returns to the root, and reopens the document that was open in the pinned window.
 
 When the folder you are in, or one above it, disappears or becomes unreadable, the world turns to the nearest level that still exists and a sentence says what happened. Entries that appear or disappear at the level you look at rise from or sink into the ground; the object you are looking at keeps its place on the screen.
 
 ## Shortcuts to versions {#shortcuts}
 
-Two objects lead straight to a version, with one turn of the planet that skips the levels in between:
+Two objects lead straight to a version, with one turn of the planet that skips the levels in between; a third control stands beside one of them:
 
 - **The rocket on its pad** stands on the ground at the root of the Ongoing city while a version is recorded `In Development`. It leads to that version, for example "Go to v2 (in development)". With several versions in development, it shows their number and a list to choose from, with none preselected.
+- **The Rename Version pencil** is a small plate in the style of the rocket's name, with a pencil on it, standing next to that name and lying along the ground the same way. It appears while exactly one version is in development; with several, each entry of the rocket's list has a pencil of its own. Its tooltip is "Rename Version". Pressing it opens a compact sheet with one field for the new name, and **Rename** and **Cancel**; see [Rename a version](/docs/studio/terminals/#rename-version). In the development state: the control works in a project that has methodology 2.3.0 or later, which the Toolkit's development state bundles; in a project on 2.2.0, the methodology this Documentation describes, the pencil says the command is not installed.
 - **The satellite** stays in the sky in both cities and at every level, while at least one version is recorded `Released`. It leads to the released version with the latest readable release date, decided by that date and never by the version's name or number. Several versions with the same date give a list. When a released version's date cannot be read, the satellite says that "latest" may be incomplete; when no date can be read, it leads to the root of the Ongoing city.
 
 A shortcut opens no document. A version that is gone or cannot be entered leads to the root of the Ongoing city instead, and the page says so. When a version becomes recorded `Released`, a short sequence shows its rocket becoming a satellite; see [Recording a release](/docs/studio/terminals/#release).

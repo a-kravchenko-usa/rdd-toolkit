@@ -165,8 +165,10 @@ describe("offeredAgent", () => {
         efforts: ["low", "medium", "high", "max"].map((id) => ({ id, label: id })),
       },
       effortChange: { prompt: "/effort", hint: "Press Enter to open Claude Code's picker, choose a level, then press s to keep it to this session." },
+      // Story v3/007: the adapter declares a rename of its own sessions (an added field; nothing removed or relaxed)
+      canRename: true,
     });
-    expect(Object.keys(offered)).toEqual(["id", "displayName", "commands", "choices", "effortChange"]);
+    expect(Object.keys(offered)).toEqual(["id", "displayName", "commands", "choices", "effortChange", "canRename"]);
   });
 
   it("tells Codex's declarations: a typed model, its efforts, the continuation hint and the send notice", () => {

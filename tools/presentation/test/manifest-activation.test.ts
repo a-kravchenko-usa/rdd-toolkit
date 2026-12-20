@@ -39,33 +39,46 @@ const manifest = (change: (m: Record<string, unknown>) => void = () => {}): Mani
 describe("the existing releases are unchanged (AC-048)", () => {
   const ledger = path.join(repositoryRoot, RELEASES, "ledger.jsonl");
   const raw = readFileSync(ledger, "utf8").split("\n").filter(Boolean);
+  // The releases before presentation-6 were produced before the keys existed and never hold them; presentation-6 and every later release carry both together (FR-052), checked against their
+  // own manifest and the presentation artifact by `checkReleases`. A line that held only one of them would be a defect.
+  const firstWithKeys = raw.findIndex((line) => (JSON.parse(line) as ProducedLine).release === "presentation-6");
+  const carriesKeys = (parsed: ProducedLine): boolean => "studioBuiltFrom" in parsed && "studioBuild" in parsed;
 
-  it("re-serializes every committed ledger line byte for byte, none of which holds the new keys", () => {
-    expect(raw.length).toBeGreaterThanOrEqual(5);
-    for (const line of raw) {
+  it("re-serializes every committed ledger line byte for byte; the releases before presentation-6 hold neither new key, and presentation-6 and every later one hold both", () => {
+    expect(firstWithKeys).toBeGreaterThanOrEqual(5);
+    raw.forEach((line, index) => {
       const parsed = JSON.parse(line) as ProducedLine;
       expect(serialize(parsed)).toBe(line);
-      expect("studioBuiltFrom" in parsed || "studioBuild" in parsed).toBe(false);
-    }
+      if (index < firstWithKeys) expect("studioBuiltFrom" in parsed || "studioBuild" in parsed, parsed.release).toBe(false);
+      else expect(carriesKeys(parsed), parsed.release).toBe(true);
+    });
     expect(readLedger(ledger).problems).toEqual([]);
   });
 
-  it("rebuilds each committed manifest from its line exactly, with no studioBuiltFrom, and check finds the root consistent", () => {
+  it("rebuilds each committed manifest from its line exactly (studioBuiltFrom only where its line holds it), and check finds the root consistent", () => {
     for (const line of readLedger(ledger).lines.filter((candidate): candidate is ProducedLine => candidate.status === "produced")) {
       const file = readFileSync(path.join(repositoryRoot, RELEASES, line.release, "manifest.json"), "utf8");
       const written = JSON.parse(file) as Manifest;
       expect(JSON.stringify(manifestOf(line, written.publicPresentationApproval?.date ?? null))).toBe(JSON.stringify(written));
-      expect("studioBuiltFrom" in written).toBe(false);
+      expect("studioBuiltFrom" in written, line.release).toBe("studioBuiltFrom" in line);
     }
     expect(checkReleases(layoutOf(repositoryRoot).releases, { repository: repositoryRoot })).toEqual([]);
   });
 
   it("writes the optional keys after artifacts and only when present", () => {
-    const line = JSON.parse(raw[raw.length - 1]!) as ProducedLine;
+    // The last line before presentation-6 has no keys: the optional keys are written only when present, so adding them and removing them again restores the line byte for byte.
+    const line = JSON.parse(raw[firstWithKeys - 1]!) as ProducedLine;
+    expect(carriesKeys(line)).toBe(false);
     const withKeys: ProducedLine = { ...line, studioBuiltFrom: { package: presentation.package, integrity: presentation.integrity }, studioBuild: { page: { "index.html": "1".repeat(64), "assets/studio.js": "2".repeat(64), "assets/studio.css": "3".repeat(64) }, inputs: 3, inputsDigest: "4".repeat(64) } };
     const keys = Object.keys(JSON.parse(serialize(withKeys)) as object);
     expect(keys.slice(keys.indexOf("artifacts"), keys.indexOf("artifacts") + 4)).toEqual(["artifacts", "studioBuiltFrom", "studioBuild", "build"]);
-    expect(serialize({ ...withKeys, studioBuiltFrom: undefined, studioBuild: undefined } as ProducedLine)).toBe(raw[raw.length - 1]);
+    expect(serialize({ ...withKeys, studioBuiltFrom: undefined, studioBuild: undefined } as ProducedLine)).toBe(raw[firstWithKeys - 1]);
+  });
+
+  it("writes both keys, after artifacts, on the latest committed line, as it was produced", () => {
+    const latest = JSON.parse(raw[raw.length - 1]!) as ProducedLine;
+    const keys = Object.keys(JSON.parse(serialize(latest)) as object);
+    expect(keys.slice(keys.indexOf("artifacts"), keys.indexOf("artifacts") + 4)).toEqual(["artifacts", "studioBuiltFrom", "studioBuild", "build"]);
   });
 });
 

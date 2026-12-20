@@ -21,19 +21,27 @@ interface Ending {
 export interface Conversation {
   /** What the page calls it: opaque, and not the identity the agent knows. */
   readonly id: string;
-  /** The identity the agent knows: never sent to any page. */
-  readonly identity: string;
+  /** The identity the agent knows: never sent to any page. Absent for an agent without continuation (OpenAI Codex), whose conversation is listed only while its terminal runs. */
+  readonly identity: string | undefined;
   readonly agent: string;
 }
 
 interface Entry extends Conversation {
   label: string;
+  /** The terminal that runs or last ran it. */
+  session: string;
   command: CommandId;
   ending: Ending | undefined;
   reserved: boolean;
+  /** The name given through the name change (Story v3/007), in memory only. */
+  name: string | undefined;
+  /** A name change of this conversation is under way: it can be neither renamed again nor continued meanwhile. */
+  renaming: boolean;
 }
 
 export type Reservation = { readonly ok: true; readonly conversation: Conversation } | { readonly ok: false; readonly reason: "conversation-unknown" | "conversation-running" | "conversation-reserved" };
+
+export type Running = { readonly ok: true; readonly conversation: Conversation; readonly session: string } | { readonly ok: false; readonly reason: "conversation-unknown" | "conversation-ended" };
 
 export class ConversationBook {
   readonly #entries = new Map<string, Entry>();
@@ -43,19 +51,19 @@ export class ConversationBook {
   /** The list the page is told, in the order the conversations were started. */
   items(agents: readonly string[]): ConversationItem[] {
     return [...this.#entries.values()]
-      .filter((entry) => agents.includes(entry.agent))
+      .filter((entry) => agents.includes(entry.agent) && (entry.identity !== undefined || entry.ending === undefined))
       .map((entry) => {
         const state: ConversationState = entry.reserved ? "reserved" : entry.ending === undefined ? "running" : entry.ending.forced ? "ended-forcibly" : "ended-normally";
-        return { id: entry.id, agent: entry.agent, label: entry.label, started: entry.command, state, ...(entry.ending === undefined ? {} : { exit: entry.ending.exit }) };
+        return { id: entry.id, agent: entry.agent, label: entry.label, started: entry.command, state, ...(entry.name === undefined ? {} : { name: entry.name }), ...(entry.ending === undefined ? {} : { exit: entry.ending.exit }) };
       });
   }
 
   /** A new conversation, in the step that adds its terminal. */
-  add(agent: string, identity: string, command: CommandId, session: TerminalSession): void {
-    const entry: Entry = { id: crypto.randomBytes(16).toString("hex"), identity, agent, label: session.label, command, ending: undefined, reserved: false };
+  add(agent: string, identity: string | undefined, command: CommandId, session: TerminalSession): void {
+    const entry: Entry = { id: crypto.randomBytes(16).toString("hex"), identity, agent, session: session.id, label: session.label, command, ending: undefined, reserved: false, name: undefined, renaming: false };
     if (this.#entries.size >= BOOK_LIMIT) {
       // The oldest ended one is forgotten first; there are always some, as fewer terminals than the book holds can run at once.
-      const oldest = [...this.#entries.values()].find((candidate) => candidate.ending !== undefined && !candidate.reserved);
+      const oldest = [...this.#entries.values()].find((candidate) => candidate.ending !== undefined && !candidate.reserved && !candidate.renaming);
       if (oldest !== undefined) this.#entries.delete(oldest.id);
     }
     this.#entries.set(entry.id, entry);
@@ -67,11 +75,44 @@ export class ConversationBook {
   reserve(id: string, agent: string): Reservation {
     const entry = this.#entries.get(id);
     if (entry === undefined || entry.agent !== agent) return { ok: false, reason: "conversation-unknown" };
-    if (entry.reserved) return { ok: false, reason: "conversation-reserved" };
+    if (entry.reserved || entry.renaming) return { ok: false, reason: "conversation-reserved" };
     if (entry.ending === undefined) return { ok: false, reason: "conversation-running" };
     entry.reserved = true;
     this.changed();
     return { ok: true, conversation: entry };
+  }
+
+  /** The terminal of a conversation that is running now, for a command typed into it. One that ended since the user chose it is refused, never continued in its place. */
+  running(id: string, agent: string): Running {
+    const entry = this.#entries.get(id);
+    if (entry === undefined || entry.agent !== agent) return { ok: false, reason: "conversation-unknown" };
+    if (entry.ending !== undefined || entry.reserved) return { ok: false, reason: "conversation-ended" };
+    return { ok: true, conversation: entry, session: entry.session };
+  }
+
+  /** Story v3/007: marks an ENDED conversation of `agent` as being renamed, in one synchronous step, so that exactly one name change of it runs and no continuation starts meanwhile. */
+  beginRename(id: string, agent: string): Reservation {
+    const entry = this.#entries.get(id);
+    if (entry === undefined || entry.agent !== agent) return { ok: false, reason: "conversation-unknown" };
+    if (entry.reserved || entry.renaming) return { ok: false, reason: "conversation-reserved" };
+    if (entry.ending === undefined) return { ok: false, reason: "conversation-running" };
+    entry.renaming = true;
+    return { ok: true, conversation: entry };
+  }
+
+  /** The agent confirmed the name change: the name is shown from now on. */
+  renamed(id: string, name: string): void {
+    const entry = this.#entries.get(id);
+    if (entry === undefined) return;
+    entry.name = name;
+    entry.renaming = false;
+    this.changed();
+  }
+
+  /** The name change ended, whatever its outcome. */
+  endRename(id: string): void {
+    const entry = this.#entries.get(id);
+    if (entry !== undefined) entry.renaming = false;
   }
 
   /** The reserved conversation now runs in `session`, in the step that adds it. */
@@ -81,6 +122,7 @@ export class ConversationBook {
     entry.reserved = false;
     entry.ending = undefined;
     entry.label = session.label;
+    entry.session = session.id;
     entry.command = command;
     this.#watch(entry, session);
     this.changed();

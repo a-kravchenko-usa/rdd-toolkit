@@ -95,4 +95,34 @@ export const STRUCTURE_RULE_SETS = [
       },
     ],
   },
+  {
+    format: 1,
+    methodologyVersion: "2.3.0",
+    entries: [
+      {
+        name: "knowledge",
+        type: "directory",
+        entries: [
+          { name: "fundamental", type: "directory" },
+          {
+            name: "ongoing",
+            type: "directory",
+            members: {
+              entries: [
+                { name: "{member}.md", type: "file" },
+                { name: "ISSUES.md", type: "file" },
+                { name: "RELEASE-BLOCKERS.md", type: "file" },
+                {
+                  name: "stories",
+                  type: "directory",
+                  members: { entries: [{ name: "{member}.md", type: "file" }] },
+                },
+                { name: "fixes", type: "directory", optional: true },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  },
 ] as const;

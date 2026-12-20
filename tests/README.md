@@ -29,6 +29,9 @@ Reporter tests use isolated temporary fixtures (throwaway git repositories and w
 | `npm run test -- --affected` | Same, for the workspaces Turborepo reports as changed plus their dependents (`turbo ls --affected`). |
 | `npm run test -- -- <vitest args>` | Forwards arguments to `vitest run` in each selected workspace, e.g. `-- -t "pattern"` or a file filter. Only the tests that actually executed are recorded. |
 | `npm run build`, `lint`, `typecheck` | Turborepo tasks across all workspaces. These are not test executions. |
+| `npm run test:fast` | The fast unit-test subset of the quick pre-push gate (below). Unrecorded. |
+| `npm run prepush` | The quick pre-push gate: `typecheck`, `lint`, then `test:fast`. Unrecorded. |
+| `npm run hooks:install` | Writes the clone's `pre-push` stub (also run by `npm install`). |
 
 `npm test` (with its options) is the **only** supported way to execute tests for verification. There is deliberately no cached or unrecorded test command at the root, and Turborepo defines no `test` task.
 
@@ -62,6 +65,15 @@ Per `TEST_METHODOLOGY.md` §5. With the repository this small the whole suite ru
 3. **Ring 2, bounded rotating regression sample:** choose a bounded sample of tests outside Rings 0 and 1, rotating to the least recently executed ones. Read their `Executed` timestamps in `tests/status/TEST-STATUS.md` to pick them, then run them by filter. There is no automatic selector.
 
 Ask the Product Owner before an Onion estimated to exceed ten minutes. After a real bug fix, rerun the failed tests and widen as the methodology describes. A pre-push run is all repository unit tests: `npm test`.
+
+## Quick pre-push gate
+
+A fast, local sanity check that stops obviously broken code from being pushed. **It is internal development infrastructure of this repository**: it is not part of the distributed methodology or of any consumer project, it is not recorded in `status/TEST-STATUS.md`, it is not verification evidence, and it **does not replace** the pre-push verification that `TEST_METHODOLOGY.md` §5 requires.
+
+- **What runs** (`npm run prepush`, about 20 s uncached and about 7 s with a warm Turborepo cache): `turbo run typecheck lint` across all workspaces, then `npm run test:fast`.
+- **Which tests** (`vitest.fast.config.mjs`, one Vitest process with a project per workspace, 122 files and 2,767 tests): all tests of `packages/schemas`, `packages/methodology`, `packages/presentation` and `public-documentation`; `packages/core` without the files that inject faults, race processes or the clock, or use real file permissions (`*-faults`, `*-concurrency`, `*-access`, `*-permissions`, `observation-*`); `packages/agents` without `session.test.ts` and `detection.test.ts` (they start processes). Nothing from `apps/*`, `tools/*`, `tests/browser` or `tests/reporter`: no CLI or Studio process, browser, real-agent, distribution, release-qualification or multi-Node/Linux/Docker test. Changing the selection means editing that one file; new test files of the included workspaces join it automatically unless they match an exclusion.
+- **Hook:** the tracked `.githooks/pre-push` runs the gate; `.githooks/install.mjs` writes a stub into the clone's own hooks folder (`git rev-parse --git-path hooks`) that runs it. The installer changes no Git configuration, never overwrites a `pre-push` hook that is not its own stub (it reports it and stops), and works in a linked worktree. The hook adds the usual Node locations (Homebrew, `/usr/local`, Volta, nvm) to `PATH`, so it also works when a GUI Git client such as SourceTree starts it with a minimal environment. A push that only deletes refs is not checked.
+- **Failure:** the gate exits non-zero and blocks the push, printing the failing task or test and how to rerun it. A push can skip it knowingly with `git push --no-verify` or `RDD_SKIP_PREPUSH=1`.
 
 ## Distribution tooling (Story v1/008-cli-distribution)
 

@@ -28,7 +28,30 @@ interface Inventory {
 const folder = verificationFolder();
 const start = JSON.parse(readFileSync(path.join(folder, "baseline", "inventory-start.json"), "utf8")) as Inventory;
 const current = JSON.parse(readFileSync(path.join(repository, "tools", "distribution", "contract", "inventory.json"), "utf8")) as Inventory;
+/**
+ * Declarations made after this Story, each by another piece of work, so that the register above stays the Story's own unchanged record. Each is an exact path: any other
+ * difference from the starting inventory that the register does not explain still fails.
+ */
+const LATER_DECLARATIONS = new Map<string, string>([
+  ["lib/agents/dist/claude-code-reporting.js", "Story v3/006 module, declared by the Direct Fix of Issue Q-045"],
+  ["lib/agents/dist/claude-code-settings.js", "Story v3/006 module, declared by the Direct Fix of Issue Q-045"],
+  ["lib/studio/dist/server/reporting/index.js", "Story v3/006 module, declared by the Direct Fix of Issue Q-045"],
+  ["lib/studio/dist/server/reporting/socket.js", "Story v3/006 module, declared by the Direct Fix of Issue Q-045"],
+  ["lib/studio/dist/server/reporting/tracker.js", "Story v3/006 module, declared by the Direct Fix of Issue Q-045"],
+  ["lib/studio/dist/server/attachments/format.js", "Story v2.1/011 module of image attachments (slice 2)"],
+  ["lib/studio/dist/server/attachments/index.js", "Story v2.1/011 module of image attachments (slice 2)"],
+  ["lib/studio/dist/server/attachments/limits.js", "Story v2.1/011 module of image attachments (slice 2)"],
+  ["lib/studio/dist/server/attachments/ownership.js", "Story v2.1/011 module of image attachments (slice 2)"],
+  ["lib/studio/dist/server/attachments/store.js", "Story v2.1/011 module of image attachments (slice 2)"],
+  ["lib/studio/dist/server/attachments/tree.js", "Story v2.1/011 module of image attachments (slice 2)"],
+  ["lib/studio/dist/server/attachments/connection.js", "Story v2.1/011 module of image attachments (slice 3)"],
+  ["lib/studio/dist/server/attachments/delivery.js", "Story v2.1/011 module of image attachments (slice 3)"],
+  ["lib/studio/dist/server/attachments/protocol.js", "Story v2.1/011 module of image attachments (slice 3)"],
+  ["lib/studio/dist/shared/attachments.js", "Story v2.1/011 vocabulary of image attachments shared with the page (slice 3)"],
+  ["lib/methodology/resources/_claude/skills/rdd-rename-version/SKILL.md.resource", "Story v3/010: the rename-version Skill of methodology 2.3.0"],
+]);
 const pathsOf = (inventory: Inventory): Set<string> => new Set(inventory.components.flatMap((component) => component.entries.map((entry) => entry.path)));
+const ownPathsOf = (inventory: Inventory): Set<string> => new Set([...pathsOf(inventory)].filter((item) => !LATER_DECLARATIONS.has(item)));
 
 interface Row {
   slice: string;
@@ -61,9 +84,16 @@ describe("the product inventory against its state at Implement's start (AC-050)"
     }
   });
 
+  it("keeps its list of later declarations exact: each is in the current inventory and not in the starting one", () => {
+    for (const item of LATER_DECLARATIONS.keys()) {
+      expect(pathsOf(current).has(item), `${item} is declared now`).toBe(true);
+      expect(pathsOf(start).has(item), `${item} was not in the starting inventory`).toBe(false);
+    }
+  });
+
   it("explains the whole difference: the files added, and the files removed, are exactly the register's", () => {
     const before = pathsOf(start);
-    const after = pathsOf(current);
+    const after = ownPathsOf(current);
     const added = [...after].filter((item) => !before.has(item)).sort();
     const removed = [...before].filter((item) => !after.has(item)).sort();
     const addedByRegister = rows.filter((row) => row.change === "Added" || row.change === "Relocated").map((row) => (row.change === "Added" ? row.path : row.newPath)).sort();
@@ -94,7 +124,7 @@ describe("the product inventory against its state at Implement's start (AC-050)"
   });
 
   it("would report a planted difference the register does not explain", () => {
-    const planted = new Set(pathsOf(current));
+    const planted = new Set(ownPathsOf(current));
     planted.add("lib/core/dist/unexplained.js");
     const before = pathsOf(start);
     const explained = new Set(rows.map((row) => (row.change === "Added" ? row.path : row.newPath)));

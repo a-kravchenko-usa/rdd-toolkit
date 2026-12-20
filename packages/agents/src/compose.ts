@@ -37,6 +37,8 @@ export interface OfferedAgent<Id extends string = string> {
   modelInput?: true;
   effortChange?: { prompt: string; hint: string };
   continuationHint?: string;
+  /** Present when the adapter declares a rename of its own sessions (Story v3/007). */
+  canRename?: true;
   notice?: string;
 }
 
@@ -44,7 +46,7 @@ const shown = (choices: readonly Choice[] = []): { id: string; label: string }[]
 
 /** What is offered for `agent`, given where each command's Skill is installed. A command with no `location` is not installed. */
 export function offeredAgent<Id extends string>(agent: AgentDescriptor, commands: readonly { id: Id; location: CommandLocation | undefined }[]): OfferedAgent<Id> {
-  const { commandPrompt, commandLimitation, sendNotice, sessionChoices, sessionIdentity, modelInput, effortChange, continuationHint } = agent.invocation;
+  const { commandPrompt, commandLimitation, sendNotice, sessionChoices, sessionIdentity, sessionRename, modelInput, effortChange, continuationHint } = agent.invocation;
   const offered = commands.map(({ id, location }): OfferedCommand<Id> => {
     if (location === undefined) return { id, available: false, reason: "not-installed" };
     if (commandPrompt === undefined) return { id, available: false, reason: "not-supported" };
@@ -59,6 +61,7 @@ export function offeredAgent<Id extends string>(agent: AgentDescriptor, commands
     ...(modelInput === undefined ? {} : { modelInput: true as const }),
     ...(effortChange === undefined ? {} : { effortChange: { prompt: effortChange.prompt, hint: effortChange.hint } }),
     ...(continuationHint === undefined || sessionIdentity !== undefined ? {} : { continuationHint }),
+    ...(sessionRename === undefined ? {} : { canRename: true as const }),
     ...(sendNotice === undefined ? {} : { notice: sendNotice }),
   };
 }

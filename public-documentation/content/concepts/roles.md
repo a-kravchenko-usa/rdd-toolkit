@@ -35,6 +35,7 @@ The following decisions belong to the Product Owner alone. The methodology tells
 | Accepting a behavior as Known Behavior, or approving a transition out of it | When a finding is discussed | [Issues and Release Blockers](/docs/concepts/issues-and-blockers/#known-behavior) |
 | Designating or withdrawing a Release Blocker, and considering a fix verified so that it settles | Any time in a version | [Issues and Release Blockers](/docs/concepts/issues-and-blockers/#release-blockers) |
 | Deferring an Issue to another version | Any time in a version | [Issues and Release Blockers](/docs/concepts/issues-and-blockers/#authority) |
+| Naming the new name of a version in development, and which one when several are, when asking for a rename (development state of the methodology: methodology 2.3.0, not in 2.2.0) | When a version's scope changes | [Rename a version in development](/docs/guides/versions/#rename) |
 | Choosing the destination version of a release when several other versions are In Development | When a release is recorded | [Register and release versions](/docs/guides/versions/#release) |
 | Choosing, for each Story whose implementation has started, whether a release copies it to the destination version or leaves it | When a release is recorded | [Versions and releases](/docs/concepts/versions/#stories) |
 | Changing the constitution's rules or structure, and its Project Identity and invariants | Any time | [The governing documents](/docs/concepts/governing-documents/#changes) |

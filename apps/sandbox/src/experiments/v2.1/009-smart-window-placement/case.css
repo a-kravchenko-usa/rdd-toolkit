@@ -1,0 +1,42 @@
+/* Story v3/009 Sandbox case (mock only). Everything is prefixed `sw-`. */
+.sw-root { font: 13px/1.35 system-ui, sans-serif; color: #243044; padding: 44px 12px 12px; min-height: 100vh; box-sizing: border-box; background: #eef1f6; }
+.sw-bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-bottom: 8px; }
+.sw-group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.sw-group > b { font-weight: 600; margin-right: 2px; color: #5b6880; }
+.sw-root button { font: inherit; padding: 3px 9px; border-radius: 6px; border: 1px solid #b6c0d2; background: #fff; color: #243044; cursor: pointer; }
+.sw-root button:hover { background: #e4ebf7; }
+.sw-root button[aria-pressed="true"] { background: #243044; color: #fff; border-color: #243044; }
+.sw-root input[type="number"] { width: 62px; font: inherit; padding: 2px 4px; }
+.sw-root label { display: inline-flex; gap: 4px; align-items: center; }
+.sw-main { display: flex; gap: 12px; align-items: flex-start; }
+.sw-frame { position: relative; flex: none; overflow: hidden; border: 1px solid #8a97ad; background: #dbe7f5; box-shadow: 0 2px 10px rgba(30, 40, 60, .18); }
+.sw-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: linear-gradient(#cfe3f7 0, #e6f0e2 60%, #d3e2c5 100%); }
+.sw-dark .sw-stage { background: linear-gradient(#1c2740 0, #26324a 60%, #2d3b44 100%); }
+.sw-log { flex: 1; min-width: 260px; max-width: 420px; font-size: 12px; }
+.sw-log h3 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #5b6880; }
+.sw-log ol { margin: 0; padding-left: 18px; }
+.sw-log li { margin-bottom: 3px; }
+.sw-log li:first-child { font-weight: 600; }
+.sw-note { color: #5b6880; margin: 2px 0 8px; max-width: 980px; }
+.sw-chip { position: absolute; box-sizing: border-box; border-radius: 14px; background: rgba(255,255,255,.85); border: 1px solid #aab6cb; padding: 4px 10px; font-size: 12px; white-space: nowrap; overflow: hidden; }
+.sw-ph { position: absolute; box-sizing: border-box; border: 2px dashed #7a8aa5; border-radius: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #5b6880; font-size: 22px; background: rgba(255,255,255,.35); }
+.sw-ph:hover { background: rgba(255,255,255,.7); }
+.sw-ph.sw-archive { cursor: default; font-size: 11px; }
+.sw-words { position: absolute; box-sizing: border-box; border-radius: 10px; background: rgba(255, 244, 214, .95); border: 1px solid #d3b861; padding: 6px 10px; font-size: 12px; }
+.sw-win { position: absolute; box-sizing: border-box; border: 1px solid #8795ad; border-radius: 10px; background: rgba(255,255,255,.93); box-shadow: 0 4px 16px rgba(30,40,60,.2); display: flex; flex-direction: column; overflow: hidden; }
+.sw-dark .sw-win { background: rgba(38,46,64,.95); color: #dbe4f4; border-color: #566683; }
+.sw-title { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; background: rgba(120,140,175,.2); cursor: grab; user-select: none; font-weight: 600; }
+.sw-body { flex: 1; padding: 8px; color: #6b7890; overflow: hidden; }
+.sw-edge { position: absolute; touch-action: none; }
+.sw-cloud-svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.sw-cloud-svg path { pointer-events: all; }
+.sw-cloud-text { position: absolute; box-sizing: border-box; padding: 6px 12px; overflow: hidden; color: #243044; pointer-events: none; }
+.sw-cloud-text > * { pointer-events: auto; }
+.sw-dark .sw-cloud-text { color: #e4ecfa; }
+.sw-head { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: grab; user-select: none; }
+.sw-head button { padding: 0 7px; line-height: 20px; }
+.sw-tag { margin-left: auto; font-weight: 500; font-size: 11px; padding: 1px 7px; border-radius: 9px; background: rgba(36,48,68,.1); }
+.sw-tag[data-rule="fallback"] { background: #f9d9d0; color: #7a2a14; }
+.sw-tag[data-rule="below the stack"], .sw-tag[data-rule="first row"], .sw-tag[data-rule="column"], .sw-tag[data-rule="restored"] { background: #d4efd9; color: #1d5a2c; }
+.sw-lines { color: #6b7890; font: 11px/1.5 ui-monospace, monospace; margin-top: 6px; }
+.sw-seen { position: absolute; box-sizing: border-box; border: 1.5px dashed #c0392b; background: rgba(192,57,43,.07); pointer-events: none; z-index: 5000; }

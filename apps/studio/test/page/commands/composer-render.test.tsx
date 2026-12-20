@@ -156,20 +156,29 @@ describe("the list of conversations (FR-013, slice 4)", () => {
   const item = (id: string, label: string, state: "running" | "ended-normally" | "ended-forcibly") => ({ id: id.repeat(32), agent: "claude-code", label, started: "rdd-specify" as const, state });
   const commands: Commands = { ...COMMANDS, conversations: [item("1", "Terminal 2", "ended-normally"), item("2", "Terminal 3", "running"), item("3", "Terminal 4", "ended-forcibly")] };
 
-  it("names each with its command and state, disables one that cannot be continued, and offers no model or effort for one that is chosen", () => {
+  it("shows a name given through the rename (Story v3/007, FR-008) in place of the command and the terminal, which then stand small beside it", () => {
+    const named: Commands = { ...COMMANDS, conversations: [{ ...item("1", "Terminal 2", "ended-normally"), name: "Spec: the plan" }, item("2", "Terminal 3", "ended-normally")] };
+    const html = markup({ ...openDraft(planStory, COMMANDS), destination: "new" }, named);
+    expect(html).toContain("<b>Spec: the plan</b> <small>/rdd-specify · Terminal 2</small>");
+    expect(html).toContain("<b>/rdd-specify</b> <small>Terminal 3</small>");
+  });
+
+  it("names each with its command and state, offers a running one to be typed into, and offers no model or effort for one that is chosen", () => {
     const html = markup({ ...openDraft(planStory, COMMANDS), destination: { conversation: "1".repeat(32) } }, commands);
     expect(html).toContain("Or carry on an earlier conversation");
     expect(html).toContain("<b>/rdd-specify</b> <small>Terminal 2</small><em>Suggested</em>");
     expect(html).toContain(">ended by itself<");
     // the suggested one leads; the others follow, newest first
     expect([...html.matchAll(/<small>(Terminal \d)<\/small>/g)].map((m) => m[1])).toEqual(["Terminal 2", "Terminal 4", "Terminal 3"]);
-    expect(html).toContain("Terminal 3 is still running Claude Code: end it first (for example with /exit), then continue its conversation");
+    expect(html).toContain("Terminal 3 is still running Claude Code: Send types the command into it");
     expect(html).toContain("Terminal 4 was ended forcibly (closed while running): its last turn may be incomplete");
     const radios = html.match(/<input type="radio"[^>]*>/g) ?? [];
     expect(radios).toHaveLength(4);
-    expect(radios.filter((radio) => radio.includes('disabled=""'))).toHaveLength(1);
+    // a running one is chosen like any other: only one that a dispatch is already continuing cannot be
+    expect(radios.filter((radio) => radio.includes('disabled=""'))).toHaveLength(0);
+    expect(html).toContain("Send to ›");
     expect(html).not.toContain("<select");
-    expect(html).toContain("A continued conversation keeps the agent&#x27;s own model and effort; change them inside the agent.");
+    expect(html).toContain("A conversation carried on or typed into keeps the agent&#x27;s own model and effort; change them inside the agent.");
   });
 
   it("starts with a new session chosen, never with a conversation", () => {

@@ -12,7 +12,7 @@ afterAll(() => rmSync(parent, { recursive: true, force: true }));
 
 const substitutions: Substitutions = { repositoryRoot: "/synthetic-checkout/toolkit", repositoryRealPath: "/synthetic-checkout/real/toolkit", homeDirectory: "/synthetic-home/person-one", userName: "synthetic-person" };
 const SHA = "ab".repeat(32);
-const artifact = { sha256: SHA, name: "rdd-toolkit-0.0.0.tgz", size: 10 };
+const artifact = { sha256: SHA, name: "rdd-toolkit-2.1.0.tgz", size: 10 };
 const text = (name: string, content: string, sanitized = true): BundleFile => ({ path: name, content: Buffer.from(content), sanitized });
 const destination = (): string => path.join(mkdtempSync(path.join(parent, "case-")), "evidence", SHA);
 

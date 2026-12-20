@@ -38,10 +38,14 @@ describe("the header's words", () => {
 
   it("name a command terminal by its command and a shell by itself, with the state in a word", () => {
     const shell = { id, label: "Terminal 2", state: "running" as const };
-    expect(headingOf(shell, true)).toEqual({ title: "Terminal 2", where: "shell", word: "Running", dot: "running" });
+    expect(headingOf(shell, true)).toEqual({ title: "Terminal 2", where: "shell", name: { text: "Terminal 2", in: "title" }, word: "Running", dot: "running" });
     const command = { ...shell, started: "rdd-plan", target: "knowledge/ongoing/v2/stories/003-export-reports" };
     expect(headingOf(command, true)).toMatchObject({ title: "/rdd-plan", where: "Story 003 · Terminal 2" });
     expect(headingOf({ ...shell, started: "rdd-register-version" }, true)).toMatchObject({ title: "/rdd-register-version", where: "Terminal 2" });
+    // the terminal's own name is the part that can be renamed, wherever the heading says it
+    expect(headingOf(command, true).name).toEqual({ text: "Terminal 2", in: "where", lead: "Story 003 · " });
+    expect(headingOf({ ...shell, started: "rdd-register-version" }, true).name).toEqual({ text: "Terminal 2", in: "where" });
+    expect(headingOf({ ...shell, label: "Release notes" }, true).name).toEqual({ text: "Release notes", in: "title" });
     expect(headingOf(shell, false)).toMatchObject({ word: "Reconnecting…", dot: "waiting" });
     expect(headingOf({ ...shell, state: "ending" }, true)).toMatchObject({ word: "Ending…" });
     expect(headingOf({ ...shell, state: "ended", exit: { code: 0 } }, true)).toMatchObject({ word: "Exited · 0", dot: "ended" });

@@ -11,7 +11,7 @@ export interface Target {
 
 export type Destination =
   | { readonly kind: "new"; readonly model: string | null; readonly effort: string | null; readonly modelId?: string }
-  | { readonly kind: "continue"; readonly conversation: string };
+  | { readonly kind: "continue" | "running"; readonly conversation: string };
 
 export type ConversationState = "running" | "reserved" | "ended-normally" | "ended-forcibly";
 export interface Conversation {
@@ -21,6 +21,8 @@ export interface Conversation {
   readonly label: string;
   readonly started: CommandId;
   readonly state: ConversationState;
+  /** The name given through the rename (Story v3/007), shown in place of the command and terminal when there is one. */
+  readonly name?: string;
   readonly exit?: { readonly code: number } | { readonly signal: string };
 }
 
@@ -50,6 +52,8 @@ export interface Agent {
   readonly effortChange?: { readonly prompt: string; readonly hint: string };
   /** What is said in place of a continuation. */
   readonly continuationHint?: string;
+  /** The agent's adapter declares a rename of its own sessions (Story v3/007). */
+  readonly canRename?: true;
   /** A line shown wherever a command is about to be sent to this agent. */
   readonly notice?: string;
 }
@@ -69,6 +73,7 @@ export type PreviewResult = { readonly type: "preview-result"; readonly request:
 
 export type DispatchResult = { readonly type: "dispatch-result"; readonly request: string } & (
   | { readonly outcome: "started"; readonly session: string; readonly label: string; readonly agent: string; readonly command: CommandId; readonly model?: string; readonly modelId?: string; readonly effort?: string; readonly continued: boolean }
+  | { readonly outcome: "delivered"; readonly session: string; readonly label: string; readonly agent: string; readonly command: CommandId }
   | { readonly outcome: "refused"; readonly reason: string }
 );
 

@@ -1,0 +1,60 @@
+/* Story v2.1/011 Sandbox: review furniture, the mock terminal window, and the candidate cues and notices. Mock only. */
+.cx-root { position: fixed; inset: 0; overflow: auto; padding: 14px 18px 40px 76px; font: 0.8125rem/1.45 system-ui, -apple-system, sans-serif; }
+.cx-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 8px; }
+.cx-controls fieldset { display: inline-flex; flex-wrap: wrap; gap: 6px; border: 0; margin: 0; padding: 0; }
+.cx-controls legend { float: left; margin-right: 8px; opacity: 0.7; padding: 0; line-height: 2; }
+.cx-controls button, .cx-panel button { font: inherit; padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(128, 120, 130, 0.5); background: transparent; color: inherit; cursor: pointer; }
+.cx-controls button[aria-pressed="true"] { background: #3d405b; border-color: #3d405b; color: #fff; }
+.cx-controls label { display: inline-flex; align-items: center; gap: 6px; }
+.cx-note { margin: 4px 0 10px; max-width: 100ch; opacity: 0.85; }
+.cx-h { margin: 22px 0 8px; font-size: 0.875rem; }
+.cx-stage { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; margin-top: 10px; }
+.cx-table { border-collapse: collapse; }
+.cx-table td { padding: 2px 16px 2px 0; vertical-align: top; }
+.cx-panels { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 18px; }
+.cx-panel { flex: 1 1 18rem; max-width: 34rem; padding: 10px 12px; border-radius: 10px; border: 1px dashed rgba(128, 120, 130, 0.6); }
+.cx-panel p { margin: 6px 0; }
+.cx-panel ol { margin: 6px 0; padding-left: 1.2rem; }
+.cx-panel code { font: 0.6875rem/1.4 ui-monospace, "SF Mono", Menlo, monospace; word-break: break-all; }
+.cx-count { font-weight: 600; }
+.cx-count[data-changed="true"] { color: #c0392b; }
+
+/* the cloud: the real header rules need these variables and the cloud's own gradient */
+.cx-cloud { box-sizing: border-box; padding: 12px 18px 14px; border-radius: 28px; background: linear-gradient(var(--ct-top), var(--ct-bottom)); box-shadow: 0 0 0 1px rgba(147, 120, 111, 0.35), 0 10px 24px rgba(var(--ct-shade), 0.18); }
+.cx-head { cursor: default; }
+.cx-cloud .ct-keys, .cx-wrapped .ct-keys { display: inline-flex; gap: 6px; flex: none; }
+.cx-cloud .ct-keys button, .cx-wrapped .ct-keys button { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border: 0; border-radius: 50%; cursor: pointer; }
+.cx-cloud .ct-key-wrap, .cx-wrapped .ct-key-wrap { background: var(--ct-wrap); color: var(--ct-wrap-ink); box-shadow: 0 2px 0 var(--ct-wrap-edge); }
+.cx-cloud .ct-close { background: var(--ct-close); color: var(--ct-close-ink); box-shadow: 0 2px 0 var(--ct-close-edge); }
+.cx-wrapped { box-sizing: border-box; width: 340px; height: 116px; padding: 10px 16px; border-radius: 28px; background: linear-gradient(var(--ct-top), var(--ct-bottom)); box-shadow: 0 0 0 1px rgba(147, 120, 111, 0.35), 0 10px 24px rgba(var(--ct-shade), 0.18); overflow: hidden; }
+.cx-wrapped-rows { display: flex; flex-direction: column; margin-top: 8px; font: 0.6875rem/1.35 ui-monospace, "SF Mono", Menlo, monospace; color: var(--ct-ink); white-space: pre; overflow: hidden; }
+
+/* the window: `position: relative` as production's `.ct-body .terminal-window`; the screen has a fixed height so that a resize would show */
+.cx-window { position: relative; margin-top: 10px; }
+.cx-screen { position: relative; box-sizing: border-box; height: 17rem; padding: 8px 12px; overflow: hidden; border-radius: 12px; background: var(--ct-screen); box-shadow: inset 0 0 0 1px var(--ct-screen-line); color: var(--ct-ink); font: 13px/17px ui-monospace, "SF Mono", Menlo, monospace; outline: none; }
+.cx-screen:focus-visible { box-shadow: inset 0 0 0 2px #3d6fd6; }
+.cx-window[data-kind="ended"] .cx-screen { opacity: 0.8; }
+.cx-rows { display: flex; flex-direction: column; height: 100%; justify-content: flex-end; white-space: pre; overflow: hidden; }
+.cx-probe { position: absolute; visibility: hidden; pointer-events: none; }
+.cx-prompt { margin-top: 4px; padding: 2px 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--ct-screen-line); }
+.cx-chip { margin-left: 6px; font-weight: 600; opacity: 0.9; }
+.cx-caret { display: inline-block; width: 0.55em; height: 1em; margin-left: 2px; vertical-align: text-bottom; background: currentColor; opacity: 0.6; }
+.cx-dialog { display: block; margin: 4px 0; }
+.cx-foot { margin-top: 6px; font: 0.6875rem/1.3 ui-monospace, "SF Mono", Menlo, monospace; opacity: 0.7; text-align: right; }
+
+/* colors of this case's candidates */
+.cx-cloud[data-scheme="light"] { --cx-accent: #2f5fc4; --cx-on-accent: #ffffff; --cx-n-bg: #fff4e5; --cx-n-ink: #5a3500; --cx-n-edge: #d98a1b; }
+.cx-cloud[data-scheme="dark"] { --cx-accent: #8fb0ff; --cx-on-accent: #0e1630; --cx-n-bg: #3a2a10; --cx-n-ink: #ffd9a0; --cx-n-edge: #e0a93a; }
+
+/* the cue: absolutely over the screen, never in the flow, never taking the pointer */
+.cx-cue { position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: 12px; display: flex; box-shadow: inset 0 0 0 3px var(--cx-accent); align-items: flex-start; justify-content: center; }
+.cx-cue-label { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 10px; border-radius: 999px; background: var(--cx-accent); color: var(--cx-on-accent); font: 600 0.8125rem/1.2 system-ui, -apple-system, sans-serif; }
+
+/* the notice: absolutely over the screen; a polite status region; text and icon, never color alone; no timer, it stays until a key, the control or the next drop */
+.cx-notice { position: absolute; z-index: 3; display: flex; align-items: flex-start; gap: 8px; box-sizing: border-box; padding: 8px 10px; background: var(--cx-n-bg); color: var(--cx-n-ink); font: 0.75rem/1.35 system-ui, -apple-system, sans-serif; white-space: normal; }
+.cx-notice svg { flex: none; margin-top: 1px; }
+.cx-notice span { flex: 1; min-width: 0; }
+.cx-notice button { flex: none; width: 1.25rem; height: 1.25rem; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.cx-notice button:focus-visible { outline: 2px solid currentColor; }
+.cx-notice { left: 0; right: 0; top: 0; border-bottom: 2px solid var(--cx-n-edge); border-radius: 12px 12px 0 0; }
+@media (prefers-reduced-motion: no-preference) { .cx-notice { animation: cx-in 0.14s ease-out; } @keyframes cx-in { from { opacity: 0; transform: translateY(4px); } } }

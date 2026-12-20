@@ -53,7 +53,7 @@ describe("SC-004: interrupted and contested packing never publishes unverified b
     // Step 2: a new run with no pause finishes and publishes.
     const second = await runPack(w, { real: true });
     expect(second.code, second.stderr).toBe(0);
-    const tarball = path.join(w.out, "rdd-toolkit-0.0.0.tgz");
+    const tarball = path.join(w.out, "rdd-toolkit-2.1.0.tgz");
     const published = readFileSync(tarball);
     expect(second.stdout).toContain(`sha256 ${sha256OfBytes(published)}`);
     expect(second.stdout).toContain("published and verified");
@@ -62,11 +62,11 @@ describe("SC-004: interrupted and contested packing never publishes unverified b
     const mtime = statSync(tarball).mtimeMs;
     const third = await runPack(w, { real: true });
     expect(third.code).toBe(1);
-    expect(third.stderr).toContain("rdd-toolkit-0.0.0.tgz already exists");
+    expect(third.stderr).toContain("rdd-toolkit-2.1.0.tgz already exists");
     expect(readFileSync(notes).equals(notesBefore)).toBe(true);
     expect(readFileSync(tarball).equals(published)).toBe(true);
     expect(statSync(tarball).mtimeMs).toBe(mtime);
-    expect(readdirSync(w.out).sort()).toEqual(["notes.txt", "rdd-toolkit-0.0.0.tgz"]);
+    expect(readdirSync(w.out).sort()).toEqual(["notes.txt", "rdd-toolkit-2.1.0.tgz"]);
     expect(stagingAreasIn(w.stagingRoot)).toEqual([]);
   });
 });
@@ -110,8 +110,8 @@ describe("SC-001: pack once, install globally-style, use every command, remove [
     const out = ownRoot("sc001-out");
     const pack = spawnSync(process.execPath, [cli, "pack", "--out", out], { encoding: "utf8" });
     expect(pack.status, pack.stderr).toBe(0);
-    expect(readdirSync(out)).toEqual(["rdd-toolkit-0.0.0.tgz"]);
-    const tarball = path.join(out, "rdd-toolkit-0.0.0.tgz");
+    expect(readdirSync(out)).toEqual(["rdd-toolkit-2.1.0.tgz"]);
+    const tarball = path.join(out, "rdd-toolkit-2.1.0.tgz");
     const bytes = readFileSync(tarball);
     expect(pack.stdout).toContain(`sha256 ${sha256OfBytes(bytes)}`);
 
@@ -137,10 +137,10 @@ describe("SC-001: pack once, install globally-style, use every command, remove [
     const reference = runCase(custom, repositoryBuild(), work);
     expect(compareResults(mine, reference)).toEqual([]);
     expect(mine.observations.map((observation) => observation.exit)).toEqual([0, 0, 0, 0]);
-    expect(mine.observations[0]?.stdout).toBe("0.0.0\n");
+    expect(mine.observations[0]?.stdout).toBe("2.1.0\n");
     expect(mine.observations[2]?.stdout).toContain("No errors found.");
     expect(mine.observations[3]?.stdout).toBe("claude-code  Claude Code   not found\ncodex        OpenAI Codex  not found\n");
-    expect((JSON.parse(readFileSync(path.join(work, "sc-001", "installed", "project", ".rdd", "manifest.json"), "utf8")) as { toolkitVersion: string }).toolkitVersion).toBe("0.0.0");
+    expect((JSON.parse(readFileSync(path.join(work, "sc-001", "installed", "project", ".rdd", "manifest.json"), "utf8")) as { toolkitVersion: string }).toolkitVersion).toBe("2.1.0");
 
     uninstallGlobalStyle(prefix, environment.env);
     expect(Object.keys(diffTrees(treeOf(prefix), empty).filter((line) => !/^(lib|bin|lib\/node_modules)\/?:/.test(line)))).toEqual([]);

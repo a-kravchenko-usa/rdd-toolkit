@@ -1,16 +1,20 @@
 import { environmentAt } from "@rdd-toolkit/presentation/appearance";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ActivityNotes, ObservationStatusChip, OpenCountry, World, factsOf, firstControl, initialFacts, keepFocusInside, type WorldHandlers } from "@rdd-toolkit/presentation/world";
 import type { Snapshot } from "@rdd-toolkit/presentation/snapshot";
 import { CommandLayer } from "./commands/CommandLayer.js";
-import { CloudPuff, DocumentWindows, FloatingWindow, PlaceholderCloud, TitleBar, WindowRegion, clampRect, cloudsTop as cloudsTopOf, documentLimits, isNarrow, placeholderPlace, useWindowStack, type Box, type DocumentView, type Rect } from "@rdd-toolkit/presentation/windows";
+import { INK_MS, InkClosing, DocumentWindows, FloatingWindow, PlaceholderCloud, TitleBar, archivePlace, WindowRegion, clampRect, cloudsTop as cloudsTopOf, documentLimits, isNarrow, placeholderPlace, readBounds, useWindowStack, type DocumentView, type Rect } from "@rdd-toolkit/presentation/windows";
 import { KiteSearch, type SearchPart } from "./search/KiteSearch.js";
 import { ReviewWindow, type ReviewActions } from "./workingTree/ReviewWindow.js";
+import { SessionsWindow } from "./sessions/SessionsWindow.js";
+import { TITLE as SESSIONS_TITLE } from "./sessions/words.js";
 import type { WorkingTreeController, WorkingTreeModel } from "./workingTree/controller.js";
-import { PAPER_TIMING, StoryBoard, boardLabel, composerMiddle, effortChangeFor, guidanceFor, unavailableWords, vanishingPoint, type ComposerRequest } from "@rdd-toolkit/presentation/commands";
+import { PAPER_TIMING, StoryBoard, boardLabel, composerMiddle, guidanceFor, unavailableWords, vanishingPoint, type ComposerRequest } from "@rdd-toolkit/presentation/commands";
 import type { CommandsController, CommandsModel } from "./commands/controller.js";
 import type { Theme } from "./documents/theme.js";
 import type { ObservationView } from "./observation";
+import { NAME_MAX } from "./terminal/protocol.js";
+import { PlacementLedger } from "./terminal/placement.js";
 import { TerminalCloud, headingOf, type BodyHooks } from "./terminal/TerminalCloud.js";
 import { RESTART_TEXT, unavailableText, type TerminalsModel } from "./terminal/terminals.js";
 import {
@@ -37,9 +41,10 @@ export interface CityPart {
 export interface TerminalPart {
   readonly model: TerminalsModel;
   /** The body of one terminal's cloud (the emulator and what is said below it), given by the page; `visible` gives the emulator the focus, `onFocusEscape` hands focus to the cloud's close puff. */
-  readonly bodyOf: (id: string, options: { visible: boolean; onFocusEscape: () => void; onTail?: BodyHooks["onTail"]; onSubmit?: BodyHooks["onSubmit"] }) => ReactNode;
-  /** Put an agent's own command at a terminal's prompt, for the user to send (the effort control). */
-  readonly onPrefill?: ((id: string, text: string) => void) | undefined;
+  /** `frozen`: the model this terminal was last seen in, while its cloud dissolves after it was closed (it is no longer in the live model). */
+  readonly bodyOf: (id: string, options: { visible: boolean; /** The cloud is wrapped: it takes no drop. */ wrapped: boolean; onFocusEscape: () => void; onTail?: BodyHooks["onTail"]; frozen?: TerminalsModel }) => ReactNode;
+  /** The user named a terminal: whether the name was taken (an empty or too long one is not). */
+  readonly onRename?: ((id: string, name: string) => boolean) | undefined;
   /** Spawn a new terminal (the placeholder's activation). */
   readonly onNew: () => void;
   /** Close a terminal, with the existing confirmation when a program may still be running in it. */
@@ -70,6 +75,8 @@ export interface WorldLayoutProps {
   /** The pinned window's document is to be kept in a window of its own. */
   readonly onUnpinDocument: (key: number) => void;
   readonly terminal: TerminalPart | undefined;
+  /** The Project README scroll (Story v3/008): present only while the project's root README.md opens; activating it opens that file in the document window. */
+  readonly readme?: { readonly onOpen: () => void } | undefined;
   /** The data the city is drawn from; left out, the world is the open country. */
   readonly city?: CityPart | undefined;
   /** The command dispatch; left out, nothing in the world opens a composer. */
@@ -88,6 +95,9 @@ export interface WorkingTreePart {
   readonly controller: ReviewActions & Pick<WorkingTreeController, "open" | "close" | "atRoot">;
 }
 
+/** How long a terminal's cloud takes to grow out when it opens: half of the approved 800 ms, at the Product Owner's request of 2026-12-18 (the Sandbox's two-cities case shows it). */
+const TERMINAL_OPEN_MS = 400;
+
 const NOTHING_FORWARD = { key: 0, serial: 0 } as const;
 
 export function WorldLayout(props: WorldLayoutProps) {
@@ -102,7 +112,7 @@ export function WorldLayout(props: WorldLayoutProps) {
   const resolved: Theme = environmentAt(now).ui === "day" ? "light" : "dark";
   const chrome = pastelIsometric.chrome[resolved];
   const document_ = chrome.document;
-  const stack = useWindowStack(["terminal", "review", "search"]);
+  const stack = useWindowStack(["terminal", "review", "search", "sessions"]);
 
   // ---- Working Tree Review: the tree in the city, and the window over the world ----------------------------------------------------------
   const working = props.workingTree;
@@ -139,10 +149,49 @@ export function WorldLayout(props: WorldLayoutProps) {
   const narrow = isNarrow(view);
 
   // ---- what closed terminals leave behind -------------------------------------------------------------------------------------------------
-  const [puffs, setPuffs] = useState<readonly { key: string; box: Box; z: number }[]>([]);
+  // A closed terminal's cloud stays for the length of its dissolve (the ink-in-water close, 2026-12-18): a session that is no longer in the model is kept, with the model it was last seen in, until it is over
+  const lastModel = useRef(props.terminal?.model);
+  const seen = useRef(new Map<string, { session: TerminalsModel["sessions"][number]; index: number }>());
+  const leaving = useRef(new Map<string, { session: TerminalsModel["sessions"][number]; index: number; model: TerminalsModel }>());
+  const [, renewed] = useState(0);
+  const reduced = typeof globalThis.matchMedia === "function" && globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const liveTerminal = props.terminal;
+  if (liveTerminal !== undefined) {
+    const present = new Set(liveTerminal.model.sessions.map((session) => session.id));
+    for (const [id, last] of seen.current) {
+      if (!present.has(id) && !leaving.current.has(id) && !reduced && lastModel.current !== undefined) leaving.current.set(id, { ...last, model: lastModel.current });
+    }
+    seen.current = new Map(liveTerminal.model.sessions.map((session, index) => [session.id, { session, index }]));
+    for (const id of present) leaving.current.delete(id);
+    lastModel.current = liveTerminal.model;
+  }
+  const dissolving = [...leaving.current.keys()].join(",");
+  useEffect(() => {
+    if (dissolving === "") return;
+    const timer = setTimeout(() => {
+      leaving.current.clear();
+      renewed((n) => n + 1);
+    }, INK_MS + 30);
+    return () => clearTimeout(timer);
+  }, [dissolving]);
 
   // ---- the composer: where it came from, and the control the focus goes back to ----------------------------------------------------------
   const commands = props.commands;
+
+  // ---- Session Management (Story v3/007): the archive cloud and the window it opens, over what the dispatch form already holds -------------------------------------
+  const [sessionsOpen, setSessionsOpen] = useState(false);
+  const [sessionsRect, setSessionsRect] = useState<Rect | null>(null);
+  const archiveButton = useRef<HTMLButtonElement | null>(null);
+  const sessionsKeys = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!sessionsOpen) return;
+    raiseWindow("sessions");
+    firstControl(sessionsKeys.current)?.focus({ preventScroll: true });
+  }, [sessionsOpen, raiseWindow]);
+  const closeSessions = (): void => {
+    setSessionsOpen(false);
+    archiveButton.current?.focus({ preventScroll: true });
+  };
   const origin = useRef({ x: 0, y: 0 });
   const returnFocus = useRef<() => void>(() => undefined);
   const field = useRef<HTMLTextAreaElement | null>(null);
@@ -194,7 +243,9 @@ export function WorldLayout(props: WorldLayoutProps) {
   // ---- the world's handlers: Studio's controllers behind the package's `World` (Story v3/005, Slice 10) -----------------------------
   const city = props.city;
   const onOpen = city?.onOpen;
-  const handlers = useMemo((): WorldHandlers => ({ openDocument: onOpen, action: openComposer, actionUnavailable: unavailable, board: storyBoard, tree: treePart }), [onOpen, openComposer, unavailable, storyBoard, treePart]);
+  const openReadme = props.readme?.onOpen;
+  const readmePart = useMemo(() => (openReadme === undefined ? undefined : { onOpen: () => openReadme() }), [openReadme]);
+  const handlers = useMemo((): WorldHandlers => ({ openDocument: onOpen, action: openComposer, actionUnavailable: unavailable, board: storyBoard, tree: treePart, readme: readmePart }), [onOpen, openComposer, unavailable, storyBoard, treePart, readmePart]);
   const cityView = city?.view;
   const observation = useMemo(() => (cityView === undefined ? undefined : { status: cityView.status, possiblyOutOfDate: cityView.possiblyOutOfDate, showTree: cityView.showTree }), [cityView]);
 
@@ -236,9 +287,6 @@ export function WorldLayout(props: WorldLayoutProps) {
     }
   }, [sessionKey, stack]);
 
-  // how a terminal's effort is changed, when the adapter of the agent THAT terminal runs says how: never another agent's command
-  const offered = commands?.model.commands;
-
   // the terminals of commands that the user has taken hold of since they appeared
   const taken = useRef(new Set<string>());
   const vanishing = vanishingPoint(view, composerMiddle(view.width));
@@ -250,17 +298,38 @@ export function WorldLayout(props: WorldLayoutProps) {
   useEffect(() => {
     if (arrivedKey !== undefined) raise(`terminal:${arrivedKey}`);
   }, [arrivedKey, raise]);
+  // a command typed into a terminal that was already there brings that terminal forward (the page selects it, so the focus goes into it)
+  const raised = commands?.model.raised;
+  useEffect(() => {
+    if (raised !== undefined) raise(`terminal:${raised.session}`);
+  }, [raised, raise]);
 
   const cloudBox = placeholderPlace(view);
 
   const access = terminal?.model.access;
   const canOpen = access === "ready" || access === "unknown";
   const captionText = terminal === undefined ? undefined : access === "needs-restart" ? RESTART_TEXT : access === "unavailable" ? unavailableText(terminal.model.reason) : undefined;
-  // what the server said that is not about one terminal (the limit is reached, a terminal could not be started...), under the placeholder, in words
-  const statusText = terminal?.model.status !== undefined && terminal.model.status !== captionText ? terminal.model.status : undefined;
   const captionWidth = Math.min(view.width - 16, 30 * 16);
   const captionLeft = Math.min(Math.max(8, cloudBox.x + cloudBox.w / 2 - captionWidth / 2), Math.max(8, view.width - 8 - captionWidth));
   const cloudsTop = cloudsTopOf(cloudBox);
+
+  // ---- smart placement (Story v3/009): where a terminal cloud that appears whole, or is minimized, goes when a free place exists; `undefined` leaves today's placement. Computed only at those two operations. --------
+  const [ledger] = useState(() => new PlacementLedger());
+  const [starts, setStarts] = useState<Readonly<Record<string, Rect>>>({});
+  const terminalIds = terminal?.model.sessions.map((session) => session.id) ?? [];
+  const idsKey = terminalIds.join(",");
+  const held = commands?.model.held;
+  const knownFrames = props.documents.length + (working !== undefined && reviewing ? 1 : 0) + (commands !== undefined && sessionsOpen ? 1 : 0);
+  /** The windows, the placeholder's words and the chips as the page draws them now (read once, at the operation), and the placeholders that stand fixed. */
+  const readPage = () => ({
+    bounds: readBounds(globalThis.document, { frames: knownFrames, words: captionText !== undefined }),
+    fixed: [cloudBox, ...(commands === undefined ? [] : [archivePlace(cloudBox, view)])] as Rect[],
+  });
+  useLayoutEffect(() => {
+    // each terminal is placed once, in list order, the first time its cloud is drawn (not while its paper airplane flies); one found at connection is placed the same way
+    const placed = ledger.placeFresh(terminalIds, held, view, cloudBox, readPage);
+    if (Object.keys(placed).length > 0) setStarts((before) => ({ ...before, ...placed }));
+  }, [idsKey, held]);
 
   return (
     <WindowRegion layout="viewport" size={view} scheme={resolved} className="world-page">
@@ -313,31 +382,75 @@ export function WorldLayout(props: WorldLayoutProps) {
         </FloatingWindow>
       )}
 
+      {commands === undefined || !sessionsOpen ? null : (
+        <FloatingWindow
+          rect={clampRect(sessionsRect ?? { w: Math.min(560, view.width - 16), h: Math.min(640, view.height - 76), x: Math.max(8, view.width - Math.min(560, view.width - 16) - 24), y: 56 }, view, documentLimits)}
+          onRectChange={setSessionsRect}
+          view={view}
+          z={stack.z("sessions")}
+          onRaise={() => stack.raise("sessions")}
+          frame={document_}
+          scheme={resolved}
+          className="world-window world-sessions"
+          label={SESSIONS_TITLE}
+        >
+          <div
+            className="world-review-keys"
+            ref={sessionsKeys}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") closeSessions();
+              keepFocusInside(event);
+            }}
+          >
+            <TitleBar style={document_} title={SESSIONS_TITLE} closeLabel={`Close ${SESSIONS_TITLE}`} onClose={closeSessions} />
+            <div className="world-window-body" style={vars}>
+              <SessionsWindow
+                commands={commands.model.commands}
+                rename={{
+                  renaming: commands.model.renaming?.conversation,
+                  note: commands.model.renameNote,
+                  onRename: (conversation, name) => commands.controller.rename(conversation, name),
+                  onClearNote: () => commands.controller.clearRenameNote(),
+                }}
+              />
+            </div>
+          </div>
+        </FloatingWindow>
+      )}
+
       {commands === undefined ? null : (
         <CommandLayer model={commands.model} controller={commands.controller} doc={document_} theme={resolved} view={view} origin={origin.current} field={field} returnFocus={returnFocus.current} chips={pageVars} facts={facts ?? initialFacts()} />
       )}
 
       {terminal === undefined ? null : (
         <>
-          {terminal.model.sessions.map((session, index) => {
+          {[
+            ...terminal.model.sessions.map((session, index) => ({ session, index, closing: false, model: terminal.model })),
+            ...[...leaving.current.values()].map(({ session, index, model }) => ({ session, index, closing: true, model })),
+          ].map(({ session, index, closing, model }) => {
             // a terminal this page started waits for its sheet to leave, then grows out of where the airplane vanished (FR-019)
-            if (session.id === commands?.model.held) return null;
-            const arrived = commands?.model.arrived.has(session.id) === true;
+            if (!closing && session.id === commands?.model.held) return null;
+            const arrived = !closing && commands?.model.arrived.has(session.id) === true;
             // one that a command started elsewhere, or whose answer never came, appears without taking the focus
-            const quiet = session.started !== undefined && !arrived && baseline.current?.has(session.id) !== true && !taken.current.has(session.id);
-            const effortChange = effortChangeFor(offered, session.agent);
+            const quiet = !closing && session.started !== undefined && !arrived && baseline.current?.has(session.id) !== true && !taken.current.has(session.id);
             return (
+            <InkClosing key={session.id} closing={closing}>
             <TerminalCloud
-              key={session.id}
               label={session.label}
               index={index}
               initial={baseline.current?.has(session.id) === true ? "open" : "opening"}
-              {...(arrived ? { from: arrivalBox, durationMs: PAPER_TIMING.cloud } : {})}
-              heading={headingOf(session, terminal.model.live)}
-              confirming={terminal.model.confirm === session.id}
-              {...(session.started === undefined || session.state !== "running" || !terminal.model.live || effortChange === undefined || terminal.onPrefill === undefined
-                ? {}
-                : { effort: { started: session.effort, resumed: session.resumed === true, change: effortChange, onChange: () => terminal.onPrefill?.(session.id, effortChange.prompt) } })}
+              durationMs={arrived ? PAPER_TIMING.cloud : TERMINAL_OPEN_MS}
+              {...(arrived ? { from: arrivalBox } : {})}
+              heading={headingOf(session, model.live)}
+              {...(starts[session.id] === undefined ? {} : { startAt: starts[session.id] })}
+              onRectChange={(rect) => ledger.moved(session.id, rect)}
+              onWrappedChange={(wrapped) => ledger.wrapped(session.id, wrapped)}
+              placeWrapped={(rect) => {
+                const { bounds, fixed } = readPage();
+                return ledger.placeWrapped(terminalIds, session.id, rect, view, cloudBox, bounds, fixed);
+              }}
+              confirming={!closing && terminal.model.confirm === session.id}
+              {...(!terminal.model.live || terminal.onRename === undefined || closing ? {} : { rename: { max: NAME_MAX, onSave: (name: string) => terminal.onRename?.(session.id, name) === true } })}
               box={cloudBox}
               top={cloudsTop}
               view={view}
@@ -346,26 +459,41 @@ export function WorldLayout(props: WorldLayoutProps) {
               term={termStyle}
               z={stack.z(`terminal:${session.id}`)}
               onRaise={() => {
+                if (closing) return;
                 taken.current.add(session.id);
                 stack.raise(`terminal:${session.id}`);
                 terminal.onSelect(session.id);
               }}
-              onClose={() => terminal.onClose(session.id)}
-              onGone={(box) => setPuffs((list) => [...list, { key: session.id, box, z: stack.z(`terminal:${session.id}`) + 1 }])}
+              onClose={() => { if (!closing) terminal.onClose(session.id); }}
             >
-              {(closeRef, hooks) => terminal.bodyOf(session.id, { visible: session.id === terminal.model.selected && !quiet && !hooks.wrapped, onFocusEscape: () => closeRef.current?.focus(), onTail: hooks.onTail, onSubmit: hooks.onSubmit })}
+              {(closeRef, hooks) => terminal.bodyOf(session.id, { visible: !closing && session.id === terminal.model.selected && !quiet && !hooks.wrapped, wrapped: hooks.wrapped, onFocusEscape: () => closeRef.current?.focus(), ...(hooks.onTail === undefined ? {} : { onTail: hooks.onTail }), ...(closing ? { frozen: model } : {}) })}
             </TerminalCloud>
+            </InkClosing>
             );
           })}
-          {puffs.map((puff) => <CloudPuff key={puff.key} box={puff.box} view={view} scheme={resolved} z={puff.z} onDone={() => setPuffs((list) => list.filter((item) => item.key !== puff.key))} />)}
           <PlaceholderCloud view={view} scheme={resolved} box={cloudBox} label="Terminals" onOpen={() => { if (canOpen) terminal.onNew(); }} buttonRef={placeholderButton} disabled={!canOpen} />
-          {captionText === undefined && statusText === undefined ? null : (
+          {captionText === undefined ? null : (
             <div className="cloud-caption" data-notice={canOpen ? "terminal" : "unavailable"} style={{ left: captionLeft, top: cloudBox.y + cloudBox.h + 6, width: captionWidth }}>
-              {captionText === undefined ? null : <p>{captionText}</p>}
-              {statusText === undefined ? null : <p role="status" aria-live="polite" className="cloud-status">{statusText}</p>}
+              <p>{captionText}</p>
             </div>
           )}
         </>
+      )}
+
+      {commands === undefined ? null : (
+        <PlaceholderCloud
+          view={view}
+          scheme={resolved}
+          box={archivePlace(cloudBox, view)}
+          label="Agent sessions"
+          buttonLabel="Agent sessions"
+          glyph="archive"
+          onOpen={() => {
+            setSessionsOpen(true);
+            stack.raise("sessions");
+          }}
+          buttonRef={archiveButton}
+        />
       )}
     </WindowRegion>
   );

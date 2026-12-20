@@ -195,6 +195,16 @@ describe("what the letter shows", () => {
     const html = withAgent(TWO, "second-agent");
     expect(html).toContain("Carry it on in Second Agent itself.");
     expect(html).not.toContain("Or carry on an earlier conversation");
+    expect(html).not.toContain("Or type into a running session");
+  });
+
+  it("a running session of an agent that cannot be resumed is still offered to be typed into, beside the declared words", () => {
+    const running: Conversation = { id: "d".repeat(32), agent: "second-agent", label: "Terminal 3", started: "rdd-plan", state: "running" };
+    const html = withAgent(offering([claude, other], null, [running]), "second-agent");
+    expect(html).toContain("Carry it on in Second Agent itself.");
+    expect(html).toContain("Or type into a running session");
+    expect(html).toContain("Send to ›");
+    expect((html.match(/<input type="radio" name="paper-destination"[^>]*disabled/g) ?? []).length).toBe(0);
   });
 
   it("only the chosen agent's earlier conversations", () => {

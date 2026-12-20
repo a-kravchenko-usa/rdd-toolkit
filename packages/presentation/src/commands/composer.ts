@@ -1,6 +1,7 @@
 import { TEXT_BYTES, TYPED_MODEL, isBlank, needsText, textProblem } from "@rdd-toolkit/agents/invocation";
 import type { CommandId } from "@rdd-toolkit/agents/invocation";
 import type { Count, ReleaseFacts } from "../world/index.js";
+import { RENAME, RENAME_BLANK, renameName, renamePrefix } from "./rename.js";
 import type { Agent, Commands, Conversation, Destination, DispatchResult, PreviewResult, Target } from "./types.js";
 
 // Story v2/010 (FR-010 to FR-014, FR-018, FR-020; plan §2.5): the composer's state and every word it says, as pure functions. It composes no
@@ -37,7 +38,11 @@ export interface Draft {
 /** A Story's commands are offered its path, the identity the methodology uses; Specify in its registered-Story form. A release is offered its version's name. Nothing else is pre-filled. */
 export function prefillOf(request: ComposerRequest): string {
   const { command, target } = request;
-  if (target.kind === "version" && target.path !== null) return target.path.slice(target.path.lastIndexOf("/") + 1);
+  if (target.kind === "version" && target.path !== null) {
+    const version = target.path.slice(target.path.lastIndexOf("/") + 1);
+    // Story v3/010: the text of a version rename is `<source> to <name>`; the source is the pencil's version, never typed, and the user writes only the name that follows
+    return command === RENAME ? renamePrefix(version) : version;
+  }
   if (target.kind !== "story" || target.path === null) return "";
   return command === "rdd-specify" ? `--story ${target.path}` : target.path;
 }
@@ -79,7 +84,8 @@ export const previewed = (draft: Draft, result: PreviewResult): Draft => (result
 /** The preview of the current text, or `undefined` while it is being composed. */
 export const currentPreview = (draft: Draft): PreviewResult | undefined => (draft.preview?.revision === draft.revision ? draft.preview : undefined);
 
-export const continuable = (conversation: Conversation): boolean => conversation.state === "ended-normally" || conversation.state === "ended-forcibly";
+/** A conversation can be chosen unless a dispatch is already continuing it: one that ended is resumed in a new terminal, one that runs is typed into (no one asks whether its agent is busy). */
+export const continuable = (conversation: Conversation): boolean => conversation.state !== "reserved";
 
 /** The earlier conversations as the letter lists them: the newest that ended by itself first, marked as suggested, then the others, newest first. Nothing is chosen for the user. */
 export function listedConversations(conversations: readonly Conversation[]): { readonly listed: readonly Conversation[]; readonly suggested: string | undefined } {
@@ -88,8 +94,12 @@ export function listedConversations(conversations: readonly Conversation[]): { r
   return { listed: suggested === undefined ? newest : [suggested, ...newest.filter((item) => item !== suggested)], suggested: suggested?.id };
 }
 
-export function destinationOf(draft: Draft): Destination {
-  if (draft.destination !== "new") return { kind: "continue", conversation: draft.destination.conversation };
+export function destinationOf(draft: Draft, commands?: Commands): Destination {
+  if (draft.destination !== "new") {
+    const { conversation } = draft.destination;
+    const found = commands?.status === "available" ? commands.conversations.find((item) => item.id === conversation) : undefined;
+    return { kind: found?.state === "running" ? "running" : "continue", conversation };
+  }
   const modelId = draft.modelId.trim();
   return { kind: "new", model: draft.model, effort: draft.effort, ...(modelId === "" ? {} : { modelId }) };
 }
@@ -99,6 +109,7 @@ const BLANK_WORDS: Partial<Readonly<Record<CommandId, string>>> = {
   "rdd-fix": "Describe the defect first",
   "rdd-register-version": "Describe the version to register first",
   "rdd-release-version": "Name the version first",
+  "rdd-rename-version": RENAME_BLANK,
 };
 
 const UNAVAILABLE_WORDS: Readonly<Record<string, string>> = {
@@ -166,6 +177,7 @@ export function textWords(draft: Draft, limit?: SendLimit): string | undefined {
   if (problem === "too-long") return `The text is longer than ${TEXT_BYTES.toLocaleString("en-US")} bytes`;
   if (problem === "control") return "The text holds a control character";
   if (problem === "invalid") return "The text is not valid text";
+  if (draft.command === RENAME && isBlank(renameName(draft))) return RENAME_BLANK;
   if (needsText(draft.target.kind) && isBlank(draft.text)) return BLANK_WORDS[draft.command] ?? "Describe it first";
   return limit !== undefined && limit.bytesOf(draft) > limit.max ? "The text is too long to send in one message" : undefined;
 }
@@ -239,8 +251,9 @@ export function refusalWords(reason: string, draft: Draft, commands: Commands | 
     choice: draft.modelId.trim() === "" ? "that model or effort is no longer offered" : `that model id cannot be passed to ${agent}, or that effort is no longer offered`,
     "prompt-refused": preview?.outcome === "refused" ? preview.reason : "the agent's integration refuses this prompt",
     "conversation-unknown": "that conversation is no longer known",
-    "conversation-running": `${chosen?.label ?? "that terminal"} is still running ${agent}: end it first (for example with /exit), then continue its conversation`,
+    "conversation-running": `${chosen?.label ?? "that terminal"} runs ${agent} again: choose it again to type the command into it`,
     "conversation-reserved": "that conversation is already being continued",
+    "conversation-ended": `${chosen?.label ?? "that terminal"} ended before the command reached it: nothing was typed, and no new session was started. Choose its conversation again to continue it`,
     "agent-not-found": `${agent} is not available: not found on the search path`,
     "agent-not-usable": `${agent} is not available: it did not answer its version query`,
     "start-failed": "the terminal could not be started",
@@ -252,7 +265,7 @@ export function refusalWords(reason: string, draft: Draft, commands: Commands | 
 
 export function answered(draft: Draft, result: DispatchResult, commands: Commands | undefined): Draft {
   if (draft.phase !== "sending" || result.request !== draft.request) return draft;
-  if (result.outcome === "started") return { ...draft, phase: "started" };
+  if (result.outcome === "started" || result.outcome === "delivered") return { ...draft, phase: "started" };
   return { ...draft, phase: "editing", request: undefined, words: refusalWords(result.reason, draft, commands) };
 }
 
@@ -272,7 +285,7 @@ export function startedSentence(result: Extract<DispatchResult, { outcome: "star
 export function conversationWords(conversation: Conversation, agent: string): string {
   switch (conversation.state) {
     case "running":
-      return `${conversation.label} is still running ${agent}: end it first (for example with /exit), then continue its conversation`;
+      return `${conversation.label} is still running ${agent}: Send types the command into it`;
     case "reserved":
       return `${conversation.label} is already being continued`;
     case "ended-normally": {

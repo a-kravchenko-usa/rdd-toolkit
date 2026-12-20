@@ -346,7 +346,7 @@ describe("the city sign's name can be read at every time of day", () => {
         const sky = skyAt(hour, view, planet);
         const ctx = { theme: "light", sky, season, params: P } as unknown as SceneContext;
         const markup = renderToStaticMarkup(<svg>{citySign(sign, ctx, { city: "ongoing", name: "ONGOING", directory: "knowledge/ongoing" })}</svg>);
-        const ink = /style="fill:(#[0-9a-f]{6})">ONGOING</.exec(markup)?.[1];
+        const ink = /style="fill:(#[0-9a-f]{6});[^"]*">ONGOING</.exec(markup)?.[1];
         expect(ink, `${season} ${hour}`).toBeDefined();
         expect(contrast(ink!, paletteOf("light", sky, season).label.plate), `${season} ${hour}`).toBeGreaterThanOrEqual(4.5);
       }

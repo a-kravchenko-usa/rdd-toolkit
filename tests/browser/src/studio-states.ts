@@ -26,7 +26,7 @@ export async function measureStudioStates(page: Page, studio: StudioUnderTest): 
   await page.goto(studio.launchAddress);
   await page.getByText("Up to date").waitFor(WAIT);
   await level(/^v1, version folder, in development/);
-  await page.locator(".tc-button").waitFor(WAIT);
+  await page.getByRole("button", { name: "Open terminal" }).waitFor(WAIT);
   states["ongoing"] = await measureLayout(page);
 
   await enter(page, /^v1, version folder/);
@@ -54,7 +54,7 @@ export async function measureStudioStates(page: Page, studio: StudioUnderTest): 
   states["document window"] = await measureLayout(page);
 
   // By the keyboard: at the smaller size the open document stands over the cloud.
-  await page.locator(".tc-button").focus();
+  await page.getByRole("button", { name: "Open terminal" }).focus();
   await page.keyboard.press("Enter");
   await page.locator(".ct-close").waitFor(WAIT);
   await release(page);

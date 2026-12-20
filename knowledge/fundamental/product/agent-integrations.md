@@ -20,11 +20,13 @@ When the user sends a [command](studio.md#commands-from-the-world-story-v2010), 
 | Models (`sessionChoices.models`, or a typed id through `modelInput`) | `opus`, `sonnet`, `haiku` (`--model <id>`) | no list; an id the user types (`--model=<id>`), matching `^[A-Za-z0-9][A-Za-z0-9._:/-]{0,255}$` |
 | Efforts (`sessionChoices.efforts`) | `low`, `medium`, `high`, `max` (`--effort <level>`) | `low`, `medium`, `high`, `xhigh` ("extra high"), `max` (`-c model_reasoning_effort=<level>`) |
 | Continuing a conversation (`sessionIdentity`) | `--session-id <uuid>`, `--resume <uuid>` | not declared; `continuationHint` points the user to `codex resume` |
-| Changing effort in a running session (`effortChange`) | `/effort` | `/model`, with a hint naming the key that keeps the choice to the session (`s`) and the one that saves it as the user's default (Enter) |
+| Renaming one of its sessions (`sessionRename`, Story `v3/007`) | `claude -p "/rename <name>" --resume <id>`, in the project root, without a model request; accepted only when its output has the line `Session renamed to: <name>` | not declared (no rename, and no list of Codex sessions to rename) |
+| Changing effort in a running session (`effortChange`; declared by the adapters but **no longer used by Studio** since 2026-12-17, when its Change control was removed) | `/effort` | `/model`, with a hint naming the key that keeps the choice to the session (`s`) and the one that saves it as the user's default (Enter) |
 | A location the agent cannot be sent a command from (`commandLimitation`) | none | a project path holding `)`, a backslash, a control character or text that is not valid Unicode |
 | A warning about the user's text (`commandNotice`) | none | the text contains a `$name` mention, which can load that Skill as well |
 | A fixed reminder before sending (`sendNotice`) | none | a folder opened restricted runs without the project's agent instructions |
 | Arguments on every start (`fixedArguments`) | none | `--no-daemon` |
+| Accepting a dropped image (`imageAttachment`, Story `v2.1/011`; a frozen, closed shape with no argument) | `{ delivery: "path-per-paste" }` | `{ delivery: "path-per-paste" }` |
 
 "The agent's default" passes no model or effort argument. No permission, approval, sandbox, trust, credential, profile or provider argument is passed to either agent (the one configuration-class argument is Codex's session-scoped effort override above), no environment variable is set for the agent, and Studio answers no prompt of the agent. `rdd agent` passes no model or effort.
 
@@ -94,7 +96,7 @@ Automated tests use mock executables and prove only the Toolkit's own behavior; 
 | No Toolkit-authored file holds a credential or machine data | Verified by scans | |
 | Studio's arguments (2026-12-12): a Skill command given as the initial prompt is expanded, in a new and in a resumed conversation; `--session-id` then `--resume` continue one conversation; `--model haiku` and `sonnet` take effect; `--effort high` is applied on a model that supports it | Verified in part: fully on 2.1.346; on 2.1.96 the new conversation only up to its first model call | run by the Product Owner; details in Story `v2/010`'s plan, section 7.4 |
 | Efforts `low` (on Haiku), `medium`, `max`; resuming after a forced end or from two places at once | Not exercised | |
-| `/effort` put at a running session's prompt by Studio's **Change** control | **Not verified against real Claude Code** | documentation only |
+| `/effort` put at a running session's prompt by Studio's **Change** control | **Control removed 2026-12-17** | no longer exists; the effort is changed with the agent's own commands |
 
 Facts about Claude Code relied on, with their evidence class: project skills are discovered at `.claude/skills/<name>/SKILL.md` and invoked as `/<name>` (documented); no distributed skill name collides with a built-in command (documented, and a byte search of 2.1.97); `AGENTS.md` is read natively only from 2.1.277 and only when no `CLAUDE.md` exists, and a `CLAUDE.md` containing `@AGENTS.md` is the documented way to import it (documented); an argument equal to a subcommand name is dispatched after `--` (locally inspected in 2.1.97); a personal skill of the same name overrides a project skill (documented). A user-level `~/.claude/CLAUDE.md` is loaded in every project.
 
@@ -102,7 +104,7 @@ Facts about Claude Code relied on, with their evidence class: project skills are
 
 ## OpenAI Codex
 
-Behavior of Codex that the integration relies on, and what was verified against the real agent. Everything in this section was observed on **Codex 0.178.0, on macOS 27.2**; no other version or platform was checked. Evidence: Story `v3/002`, in its [implementation log](../../ongoing/v3/stories/002-openai-codex-integration/03-implementation-log.md), [first acceptance report](../../ongoing/v3/stories/002-openai-codex-integration/04-g3-acceptance-report.md) and [consolidated acceptance report](../../ongoing/v3/stories/002-openai-codex-integration/04-g3-final-acceptance-report.md). The user-facing description is [docs/openai-codex.md](../../../docs/openai-codex.md).
+Behavior of Codex that the integration relies on, and what was verified against the real agent. Everything in this section was observed on **Codex 0.178.0, on macOS 27.2**; no other version or platform was checked. Evidence: Story `v3/002`, in its [implementation log](../../ongoing/v2.1/stories/002-openai-codex-integration/03-implementation-log.md), [first acceptance report](../../ongoing/v2.1/stories/002-openai-codex-integration/04-g3-acceptance-report.md) and [consolidated acceptance report](../../ongoing/v2.1/stories/002-openai-codex-integration/04-g3-final-acceptance-report.md). The user-facing description is [docs/openai-codex.md](../../../docs/openai-codex.md).
 
 ### How a command selects its Skill
 
@@ -126,7 +128,7 @@ Codex loads the project's `AGENTS.md`, including in a folder with no trust decis
 
 | Item | How |
 |---|---|
-| All 13 distributed Skills listed as project Skills; explicit invocation injects the installed Skill; `AGENTS.md` reaches the session; in a folder without Git | Real sessions in projects created by the packed Toolkit |
+| All 13 distributed Skills (of the then-bundled `2.2.0`) listed as project Skills; explicit invocation injects the installed Skill; `AGENTS.md` reaches the session; in a folder without Git | Real sessions in projects created by the packed Toolkit |
 | Path-qualified selection with and without a personal Skill of the same name; a `$name` mention loading a second Skill | Real sessions, including from Studio |
 | `/rdd-plan` sent from Studio with a typed model and effort `high`: both took effect, Codex's configuration file byte-identical afterwards | Real session started by the packed Studio |
 | In `/model`, `s` saves nothing and Enter saves the user's default | Real Codex |
@@ -136,9 +138,25 @@ Codex loads the project's `AGENTS.md`, including in a folder with no trust decis
 
 **Conditions of the lifecycle and handoff results.** They were obtained in projects that already had what methodology `2.2.0` assumes by the time code is written: Git with a commit and a tracked shared branch, a test command that records results in `tests/status/TEST-STATUS.md` with a `tests/README.md` describing it, a typecheck command, and `AGENTS.md` section 2 filled in. `rdd init` creates none of these. **In projects straight from `rdd init`, Codex stopped before writing code** (Issues `Q-028`, `Q-029`); these results are not evidence that a freshly initialized project can complete the lifecycle. Each result is one run. In both completed Implement stages Codex also ran `node --test` once outside the recording test command (Issue `Q-031`), so the runs are not evidence that agents record every test execution.
 
+### The rename-version command (Story `v3/010`)
+
+Methodology `2.3.0` adds the Skill `rdd-rename-version` (the 14th), installed and offered by both integrations by their existing rules: for Claude Code at `.claude/skills/rdd-rename-version/SKILL.md` and as `/rdd-rename-version`, for Codex at `.agents/skills/rdd-rename-version/SKILL.md` and by the same path-qualified Skill reference as every command. The agents package's command set gains `rdd-rename-version` with the target kind `version`. It is verified with a **real Claude Code only** (17 runs, headless, in disposable synthetic projects: see [distributed-methodology.md](../methodology/distributed-methodology.md#acceptance-of-230)); **no real Codex run was made**, and its adapter is covered by the deterministic checks of the command set. A project on methodology `2.2.0` does not have the Skill, so its availability reads "not installed" until `rdd update`.
+
+### Session rename (Story `v3/007`)
+
+The rename is an optional, pure declaration (`sessionRename`: the arguments for an identity and a name, and whether an output confirms exactly that name); the Toolkit runs it as one bounded child through `runAgentCommand` (the version query's machinery with arguments, directory and an output limit as parameters: no shell, no standard input, 4 KiB of output kept, a time limit and grace, its own process group only) and the adapter list tells the page which agents can rename (`canRename`). It was verified against **a real Claude Code 2.1.352** once, on one disposable session, through the adapter, detection and runner Studio uses: five renames, all confirmed and stored exactly in the session's record, about 0.5 s each, with no model request (the transcript's assistant messages and costs did not change). Everything else about it (Studio's flow, refusals, timeouts, the page) is verified with the fixture agent only. Other Claude Code versions were not tried.
+
+### Image attachments (Story `v2.1/011`)
+
+What the declaration `imageAttachment: { delivery: "path-per-paste" }` rests on, **observed on a real pseudo-terminal on macOS 27.2.1 with Claude Code 2.1.353 and OpenAI Codex 0.178.0 (2026-12-19)**: a bracketed paste that is **only** the absolute path of an image becomes the agent's own placeholder (`[Image #N]`) at the cursor, in both agents; a paste that mixes text with the path, and a path typed key by key, is **not** converted; **PNG, JPEG, GIF and WebP** are converted by both (BMP, HEIC and SVG by neither; TIFF only by Codex), which is why Studio accepts exactly those four; Claude Code also converts several paths in one paste but **Codex does not (two paths in one paste stay as text)**, so Studio pastes **one path per paste, one paste per image**. A dialog that has the keyboard (Codex's update notice and trust dialog at start-up) receives the paste instead of the prompt, so no attachment is created and Studio cannot tell. In disposable sessions a single image reached the model and was described correctly by both agents, and two images pasted back to back both reached both agents; **Claude Code attached the two in a different order from the pasted one (observed twice; a pause of 250 or 1,000 ms gave the pasted order in the runs made, no guarantee); Codex kept the pasted order in the runs made.** In the real Studio the Product Owner dropped two images on a Claude Code terminal and the model described both correctly (2026-12-20; the same through Studio's own page with Codex was **not** done). The adapter declares the delivery; no agent name is written in terminal code, an adapter without the declaration gets no drop target, and no other agent is declared. Studio never submits (no Enter), so the agent's own submit key is the user's.
+
 ### Not verified or not supported
 
-- Continuing a Codex conversation from Studio is not supported: no reliable, supported way to tie a Studio terminal to the exact Codex session has been established.
+- **Image attachments:** when the agent reads the stored file (at paste time or at submission) was not established, so a copy is kept until its terminal's process is confirmed ended; the model's own limits on image size and dimensions were not tested (Studio refuses over 10 MiB); a Codex terminal started by Studio's own page and given an image was not exercised by hand; no agent other than the two is declared.
+
+- Renaming or listing a Codex session from Studio is not supported (Codex declares no rename and Studio keeps no Codex session list).
+- A real conversation started from Studio and then renamed through the window was not exercised with a real Claude Code; archiving, restoring and deleting sessions are not offered for either agent.
+- Resuming an ended Codex conversation from Studio is not supported (typing a command into a Codex terminal Studio started, while it runs, is; not exercised with a real Codex or a real Claude Code, only with the fixture agent): no reliable, supported way to tie a Studio terminal to the exact Codex session has been established.
 - Methodology commands other than `/rdd-plan` have not been sent from Studio to a real Codex, and `rdd-migrate` has not been run on Codex (the Skill prints a path under `.claude/`).
 - Codex's sandbox does not allow listing processes, so the constitution's instruction to inspect running processes makes Codex ask the user for an approval outside its sandbox. The Toolkit answers no such prompt.
 - Automated tests use stand-in executables and are not evidence about Codex.

@@ -1,0 +1,15 @@
+/* Story v3/010 Sandbox (mock): the Rename Version pencil. Colours follow the world's chip: warm ink on a pale chip in the light theme, pale ink on a deep chip in the dark one. */
+.rel-pencil { display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; cursor: pointer; border: 1px solid transparent; background: transparent; box-sizing: border-box; }
+.rel-pencil[data-theme="light"] { color: #7a5c52; background: rgba(255, 250, 245, 0.88); border-color: rgba(122, 92, 82, 0.4); }
+.rel-pencil[data-theme="dark"] { color: #cfc9ee; background: rgba(58, 54, 89, 0.88); border-color: rgba(207, 201, 238, 0.4); }
+.rel-pencil-row { background: transparent !important; border-color: transparent !important; }
+.rel-pencil:hover, .rel-pencil:focus-visible { border-color: currentColor; }
+.rel-pencil[data-theme="light"]:hover, .rel-pencil[data-theme="light"]:focus-visible { background: #fffaf5; color: #b4472f; }
+.rel-pencil[data-theme="dark"]:hover, .rel-pencil[data-theme="dark"]:focus-visible { background: #3a3659; color: #ffb59f; }
+.rel-pencil:focus-visible { outline: 3px solid #b4472f; outline-offset: 2px; }
+.rel-pencil-row { width: 24px; height: 24px; flex: none; }
+.rel-line { display: flex; align-items: center; gap: 2px; }
+.rel-line .rel-row { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .rel-pencil { transition: none; } }
+/* beside the version's name the drawing is the plate itself (see renamePlate.tsx); the button is only its hit area and its focus ring */
+.rel-pencil-beside { background: transparent !important; border-color: transparent !important; }

@@ -4,7 +4,7 @@
  * This module is the entry's one implementation and imports no stylesheet, so that Node imports it. Bundlers resolve `browser.ts`, which adds the stylesheets and re-exports it.
  */
 export { World, NO_SNAPSHOT_WORDS, invalidSnapshotWords } from "./World.js";
-export type { WorldBoard, WorldEnvironment, WorldFind, WorldHandlers, WorldMotion, WorldObservation, WorldProps, WorldTime, WorldTree } from "./World.js";
+export type { WorldBoard, WorldEnvironment, WorldFind, WorldHandlers, WorldMotion, WorldObservation, WorldProps, WorldReadme, WorldTime, WorldTree } from "./World.js";
 export type { Place, TransitionEvent, WorldEntryRef, WorldHandle, WorldObserve } from "./control.js";
 export { OpenCountry, MARKER, FAILED_WORDS } from "./CityWorld.js";
 export { displayName } from "./city.js";

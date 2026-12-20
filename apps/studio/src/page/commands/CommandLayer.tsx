@@ -29,7 +29,7 @@ export function CommandLayer({ model, controller, doc, theme, view, origin, fiel
   return (
     <Letter
       draft={draft} serial={model.serial} commands={model.commands} connected={model.connected} limit={SEND_LIMIT} notice={notice}
-      doc={doc} theme={theme} view={view} origin={origin} field={field} returnFocus={returnFocus} sentence={model.sentence} chips={chips}
+      doc={doc} theme={theme} view={view} origin={origin} field={field} returnFocus={returnFocus} chips={chips}
       onEdit={(text) => controller.edit(text)}
       onAgent={(agent) => controller.chooseAgent(agent)} onModelId={(id) => controller.typeModel(id)} onModel={(value) => controller.chooseModel(value)}
       onEffort={(value) => controller.chooseEffort(value)}

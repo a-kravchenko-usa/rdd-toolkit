@@ -19,9 +19,11 @@ export interface ShortcutButtonProps {
   onLit: (lit: boolean) => void;
   onWheel?: ((event: WheelEvent) => void) | undefined;
   buttonRef?: RefObject<HTMLButtonElement | null> | undefined;
+  /** Story v3/010: with several versions, a Rename Version pencil on each entry of the list. Pressing one closes the list and says which version. `unavailable`: why it cannot be used now. */
+  rename?: { readonly onRename: (version: VersionRef) => void; readonly unavailable?: string | undefined } | undefined;
 }
 
-export function ShortcutButton({ shortcut, style, unavailable, closeOn, onGo, onLit, onWheel, buttonRef }: ShortcutButtonProps) {
+export function ShortcutButton({ shortcut, style, unavailable, closeOn, onGo, onLit, onWheel, buttonRef, rename }: ShortcutButtonProps) {
   const [open, setOpen] = useState(false);
   const own = useRef<HTMLButtonElement | null>(null);
   const button = buttonRef ?? own;
@@ -61,12 +63,31 @@ export function ShortcutButton({ shortcut, style, unavailable, closeOn, onGo, on
         }}
       />
       {!open || !several ? null : (
-        <div className="world-shortcut-list" aria-label={shortcut.label} role="group" style={{ left: style.left, top: `calc(${String(style.top)}px + ${String(style.height)}px)` }}>
-          {shortcut.versions.map((version) => (
-            <button key={version.path} type="button" onClick={() => { setOpen(false); onGo(version); }}>Go to {version.name}</button>
-          ))}
-        </div>
+        <ShortcutList shortcut={shortcut} style={style} rename={rename} onGo={(version) => { setOpen(false); onGo(version); }} onRenamed={() => setOpen(false)} />
       )}
+    </div>
+  );
+}
+
+/** The short list of the versions a shortcut leads to: "Go to <v>" on each, and, for Story v3/010, a Rename Version pencil beside each when the consumer supplies one. A pencil that cannot be used says why. */
+export function ShortcutList({ shortcut, style, rename, onGo, onRenamed }: { shortcut: Shortcut; style: CSSProperties; rename?: ShortcutButtonProps["rename"]; onGo: (version: VersionRef) => void; onRenamed: () => void }) {
+  return (
+    <div className="world-shortcut-list" aria-label={shortcut.label} role="group" style={{ left: style.left, top: `calc(${String(style.top)}px + ${String(style.height)}px)` }}>
+      {shortcut.versions.map((version) => rename === undefined ? (
+        <button key={version.path} type="button" onClick={() => onGo(version)}>Go to {version.name}</button>
+      ) : (
+        <div key={version.path} className="world-shortcut-line">
+          <button type="button" onClick={() => onGo(version)}>Go to {version.name}</button>
+          <button
+            type="button" className="world-rename world-rename-row" aria-label="Rename Version" title="Rename Version"
+            aria-description={rename.unavailable === undefined ? `${version.name}, in development` : `${version.name}, in development; unavailable: ${rename.unavailable}`}
+            aria-disabled={rename.unavailable !== undefined}
+            onClick={() => { if (rename.unavailable !== undefined) return; onRenamed(); rename.onRename(version); }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19 4 20z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M14.5 6l3.5 3.5" stroke="currentColor" strokeWidth="1.8" /></svg>
+          </button>
+        </div>
+      ))}
     </div>
   );
 }

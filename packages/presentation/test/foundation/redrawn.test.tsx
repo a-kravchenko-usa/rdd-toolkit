@@ -190,7 +190,7 @@ describe("every redrawn object, in every state", () => {
       for (const on of paper.night) expect(contrast(stamped(object, name, ctx("dark")), on), `${name} on ${on}`).toBeGreaterThanOrEqual(4.5);
     }
     for (const state of ["open", "clear", "unknown"] as const) {
-      const ink = (c: SceneContext): string => /<text data-words="1"[^>]*style="fill:(#[0-9a-f]{6})"/.exec(draw({ kind: "warning-beacon", state }, file("RELEASE-BLOCKERS.md"), c))![1]!;
+      const ink = (c: SceneContext): string => /<text data-words="1"[^>]*style="fill:(#[0-9a-f]{6})[";]/.exec(draw({ kind: "warning-beacon", state }, file("RELEASE-BLOCKERS.md"), c))![1]!;
       for (const on of paper.light) expect(contrast(ink(ctx()), on), `${state} on ${on}`).toBeGreaterThanOrEqual(4.5);
       for (const on of paper.night) expect(contrast(ink(ctx("dark")), on), `${state} on ${on}`).toBeGreaterThanOrEqual(4.5);
     }

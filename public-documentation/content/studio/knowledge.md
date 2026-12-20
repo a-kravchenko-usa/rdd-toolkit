@@ -19,7 +19,7 @@ RDD Studio is **Available with limitations**; see [Platforms and limitations](/d
 
    The document moves into a window of its own in the middle of the screen, unsaved text included, and the next document you choose opens in a new pinned window.
 
-A document opens from the world, from a link in a document you are viewing, or from a [search result](#search). Studio has no file tree, path field or open dialog. A document is in at most one window: choosing it again brings its window forward. There is no limit on the number of windows. Reloading the page reopens only the document in the pinned window.
+A document opens from the world, from a link in a document you are viewing, or from a [search result](#search). Studio has no file tree, path field or open dialog. A document is in at most one window: choosing it again brings its window forward. There is no limit on the number of windows. Reloading the page reopens only the document in the pinned window. To paste a document into another tool, such as an AI conversation, press the copy button in the window's header, next to the pin and the close button. It copies the document's whole text, as the window holds it, between a line `========== BEGIN FILE: <path> ==========` and a line `========== END FILE: <path> ==========`, each naming the document's path in the project.
 
 Studio opens three kinds of file:
 
@@ -32,6 +32,12 @@ Studio opens three kinds of file:
 Studio shows a file only when it is a regular file reached without a symbolic link, is not [protected](#protected), is at most 2 MiB and is valid UTF-8 text without NUL bytes. Otherwise it shows a fixed sentence that names the reason, such as *too large*, *not text* or *a symbolic link*, and nothing of the file.
 
 A document that cannot be edited says that it is read-only and why: for example, its version is recorded `Released`, the file has no write permission for you, or it mixes line-ending styles, so that an edit could not leave the other bytes untouched.
+
+## The project's README {#readme}
+
+When the project has a file named exactly `README.md` at its root, a **Project README** scroll stands on the ground at the root of the Ongoing city, before the fruit tree. Press it, or focus it and press Enter, to read that file in the document window. It opens as a [linked project file](#open): read-only, with Preview and Source.
+
+The scroll is there only while the README can be opened under the rules above: a regular file, reached without a symbolic link, at most 2 MiB and valid UTF-8 text. Without such a file, or with a different spelling such as `readme.md`, nothing is drawn and no place is kept for it. Studio looks again when you come back to the page. The scroll opens that one file only and gives no access to other files outside `knowledge/`.
 
 ## Preview and Source {#preview}
 

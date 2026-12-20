@@ -87,12 +87,18 @@ export function useQuickJump({ nav, entriesAt, records, say }: {
 // ---- the persistent layer ---------------------------------------------------------------------------------------------------------------------
 
 /** An object standing on the planet where the case put it: its foot and lean, how much the planet's turn shortens and hides it, and how its name is drawn. */
-export interface Grounded { spot: Spot; squash: number; opacity: number; name?: (text: string) => ReactNode }
+export interface Grounded { spot: Spot; squash: number; opacity: number; name?: (text: string) => ReactNode; /** The Rename Version pencil drawn as a plate of the name's kind (Story v3/010). */ adjunct?: (text: string, lit: boolean) => ReactNode; /** Where a button that belongs to the name stands: just past the name's far end along the ground. */ beyondName?: (text: string) => { x: number; y: number } }
 
 /** Shortened along the way it stands, from its foot: how the planet's turn is seen on it. */
 const shortened = ({ spot, squash }: Grounded): string => `translate(${String(spot.x)} ${String(spot.y)}) rotate(${String(spot.turn)}) scale(1 ${squash.toFixed(3)}) rotate(${String(-spot.turn)}) translate(${String(-spot.x)} ${String(-spot.y)})`;
 
-export function PersistentLayer({ view, theme, turn, path, versions, sequence, tree, fruit, searching, way, broken, chip, meadow, kite, onWheel, onVersion, onLatestUnknown, onTree, onSearch }: {
+/** Story v3/010 Sandbox (mock): the opt-in Rename Version pencil. Left out, nothing is drawn and nothing changes for the cases that share this layer. */
+export interface RenameSlot {
+  /** A pencil was pressed for this version; `at` is the rocket's foot. */
+  readonly onRename: (version: string, at: Spot) => void;
+}
+
+export function PersistentLayer({ view, theme, turn, path, versions, sequence, tree, fruit, searching, way, broken, chip, meadow, kite, onWheel, rename, onVersion, onLatestUnknown, onTree, onSearch }: {
   view: View; theme: Theme; turn: Turn | null; path: readonly string[];
   versions: readonly ReleaseRecord[]; sequence: Sequence | null;
   tree: TreeState; fruit: FruitRule; searching: boolean; way: "far" | "limb"; broken: boolean;
@@ -105,6 +111,7 @@ export function PersistentLayer({ view, theme, turn, path, versions, sequence, t
   kite?: Spot | undefined;
   /** For objects that are scrolled with the ground: a wheel turned over one still scrolls. */
   onWheel?: ((event: { deltaY: number; deltaMode: number }) => void) | undefined;
+  rename?: RenameSlot | undefined;
 }) {
   const [menu, setMenu] = useState<"rocket" | "satellite" | null>(null);
   const [hot, setHot] = useState<string | null>(null);
@@ -161,6 +168,7 @@ export function PersistentLayer({ view, theme, turn, path, versions, sequence, t
         {(padNames.length === 0 && launch?.pad.kind !== "empty") || rootRocket === null ? null : (
           <g transform={narrowed(rootRocket)} opacity={rootRocket.opacity}>
             <RocketShortcut spot={rootRocket.spot} names={padNames} theme={theme} lit={hot === "rocket"} pad={launch?.pad ?? { kind: "alive" }} label={rootRocket.name} />
+            {rename === undefined || active.length !== 1 || launch !== null ? null : rootRocket.adjunct?.(`${active[0]!} ▸`, hot === "pencil")}
           </g>
         )}
         {latest.kind === "none" ? null : <SatelliteShortcut spot={spots.satellite} text={satelliteTextOf(latest)} theme={theme} unknown={latest.kind === "undetermined"} incomplete={latest.kind === "versions" && latest.incomplete} lit={hot === "satellite"} hidden={launch !== null && !launch.arrived && sequence!.end === "join" && !broken} />}
@@ -176,9 +184,17 @@ export function PersistentLayer({ view, theme, turn, path, versions, sequence, t
       {!treeThere || (meadow === undefined && !atRoot) ? null : <Hotspot id="tree" onWheel={onWheel} spot={spots.tree} lift={66} w={112} h={112} label={`Review changes: working tree ${tree === "unknown" ? "cannot be read" : tree === "clean" ? "clean" : `${String(changesOf(tree).length)} changes`} (mock)`} onHot={setHot} onPress={onTree} />}
       <Hotspot id="kite" spot={spots.kite} lift={0} w={76} h={96} label="Search knowledge (mock)" onHot={setHot} onPress={onSearch} />
 
+      {rename === undefined || active.length !== 1 || !rocketThere || launch !== null || (meadow === undefined && !atRoot) ? null : <Pencil version={active[0]!} at={rootRocket?.beyondName?.(`${active[0]!} ▸`)} spot={spots.rocket} variant="beside" theme={theme} onHot={(on) => setHot(on ? "pencil" : null)} onPress={() => rename.onRename(active[0]!, spots.rocket)} />}
+
       {menu === null ? null : (
         <Menu spot={menu === "rocket" ? spots.rocket : spots.satellite} view={view} chip={chip} onClose={() => setMenu(null)}>
-          {(menu === "rocket" ? active : latest.kind === "versions" ? latest.names : []).map((name) => <button key={name} type="button" className="rel-row" onClick={() => choose(name)}>Go to {name}</button>)}
+          {(menu === "rocket" ? active : latest.kind === "versions" ? latest.names : []).map((name) =>
+            menu === "rocket" && rename !== undefined ? (
+              <div key={name} className="rel-line">
+                <button type="button" className="rel-row" onClick={() => choose(name)}>Go to {name}</button>
+                <Pencil version={name} spot={spots.rocket} variant="row" theme={theme} onPress={() => { setMenu(null); rename.onRename(name, spots.rocket); }} />
+              </div>
+            ) : <button key={name} type="button" className="rel-row" onClick={() => choose(name)}>Go to {name}</button>)}
         </Menu>
       )}
 
@@ -191,6 +207,21 @@ export function PersistentLayer({ view, theme, turn, path, versions, sequence, t
         )}
       </svg>
     </>
+  );
+}
+
+/** Story v3/010 Sandbox (mock): the Rename Version pencil, a native button with a small drawing of a pencil. `row`: inside the rocket's list, beside a version's entry. */
+function Pencil({ version, spot, at, variant, theme, onHot, onPress }: { version: string; spot: Spot; at?: { x: number; y: number } | undefined; variant: "beside" | "row"; theme: Theme; onHot?: ((on: boolean) => void) | undefined; onPress: () => void }) {
+  const a = (spot.turn * Math.PI) / 180;
+  const size = 24;
+  // beside the version's name: just past the name's far end along the ground (the point `at`); without the name's place, near the rocket's foot
+  const [x, y] = at !== undefined ? [at.x, at.y - 2] : [spot.x - Math.cos(a) * 80, spot.y - Math.sin(a) * 80];
+  const placed: CSSProperties = variant === "row" ? {} : { position: "fixed", left: x - size / 2, top: y - size / 2, width: size, height: size, zIndex: 31 }; // upright: the icon is read, so it does not lean with the ground
+  return (
+    <button type="button" className={`rel-pencil rel-pencil-${variant}`} data-theme={theme} data-rename={version} aria-label="Rename Version" title="Rename Version" aria-description={`${version}, in development`} onClick={onPress} style={placed}
+      onPointerEnter={() => onHot?.(true)} onPointerLeave={() => onHot?.(false)} onFocus={() => onHot?.(true)} onBlur={() => onHot?.(false)}>
+      {variant === "beside" ? null : <svg viewBox="0 0 24 24" width={size - 8} height={size - 8} aria-hidden focusable="false"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19 4 20z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><path d="M14.5 6l3.5 3.5" stroke="currentColor" strokeWidth="1.8" /></svg>}
+    </button>
   );
 }
 

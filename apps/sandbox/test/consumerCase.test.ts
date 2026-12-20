@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 // would. The browser journeys (SC-001, SC-003 to SC-006) are `tests/browser`'s; this is the guard on what the case imports.
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const experiments = path.join(here, "..", "src", "experiments", "v3");
+const experiments = path.join(here, "..", "src", "experiments", "v2.1");
 const caseFolder = path.join(experiments, "005-shared-presentation");
 
 /** The contract entries of the package, and what else a consumer may import: React, and the case's own files. */

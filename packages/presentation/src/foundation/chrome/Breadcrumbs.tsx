@@ -1,6 +1,7 @@
 import { usePlacement } from "../region/placement.js";
 import { Fragment, type CSSProperties } from "react";
 import type { ChromeStyle } from "../look/skin.js";
+import { opaque } from "./tokens.js";
 
 // Breadcrumb chips for the current folder path: "Knowledge / Fundamental / Architecture". Structure owns the behaviour (which chip
 // goes where, what a click does); the look comes from the skin's ChromeStyle tokens. The last chip is the current folder and is
@@ -16,7 +17,7 @@ export function Breadcrumbs({ chrome, names, onNavigate, disabled, inline }: { c
         const label = name;
         return (
           <Fragment key={depth}>
-            {depth > 0 ? <span aria-hidden style={{ color: chrome.separator, fontWeight: 400 }}>/</span> : null}
+            {depth > 0 ? <span aria-hidden className="wl-sep" style={{ color: chrome.separator, fontWeight: 400 }} /> : null}
             <button
               type="button"
               className="wl-chip"
@@ -28,7 +29,7 @@ export function Breadcrumbs({ chrome, names, onNavigate, disabled, inline }: { c
               style={{
                 pointerEvents: "auto", maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", font: "inherit", height: 26, padding: "0 12px",
                 borderRadius: 13, border: `1px solid ${current ? chrome.currentBackground : chrome.chipBorder}`, boxShadow: chrome.shadow,
-                background: current ? chrome.currentBackground : chrome.chipBackground, color: current ? chrome.currentText : chrome.chipText,
+                background: current ? chrome.currentBackground : opaque(chrome.chipBackground), color: current ? chrome.currentText : chrome.chipText,
                 cursor: current || disabled ? "default" : "pointer",
               }}
             >

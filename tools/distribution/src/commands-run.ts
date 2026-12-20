@@ -1,4 +1,5 @@
-import { chmodSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync, mkdirSync, symlinkSync } from "node:fs";
+import { agentArgumentProblems, reportingExpected } from "./agent-arguments.js";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync, mkdirSync, symlinkSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { buildSyntheticProject, DEVELOPMENT_VERSION, READY_STORY } from "./records-run.js";
@@ -97,6 +98,14 @@ export async function dispatch(wire: Wire, command: string, target: Target, text
 /** The text of the changes the observation delivered after `from` messages, with at least one operation. */
 const operationsAfter = (wire: Wire, from: number): Json[] => wire.texts.slice(from).filter((message) => message["type"] === "changes" && Array.isArray(message["ops"]) && (message["ops"] as unknown[]).length > 0);
 
+/** One settings file for the independent judgment of whether reporting can be attached: `null` when absent; a file that is not regular, or larger than 1 MiB, cannot be judged. */
+function readSettingsFile(file: string): string | null {
+  if (!existsSync(file)) return null;
+  const stat = statSync(file);
+  if (!stat.isFile() || stat.size > 1024 * 1024) throw new Error("not a settings file that can be judged");
+  return readFileSync(file, "utf8");
+}
+
 const HOSTILE = "it's \"quoted\" $(touch PWNED-SUBSHELL) `touch PWNED-BACKTICK` ; touch PWNED-SEMICOLON && echo $HOME\nsecond line\twith a tab\\n and a backslash \\";
 
 /**
@@ -128,9 +137,10 @@ export async function checkInstalledCommands(input: CommandsChecksInput): Promis
     const planned = await dispatch(wire, "rdd-plan", { kind: "story", path: READY_STORY }, "001-building");
     await wire.until(() => standIn.starts().length >= 1, 15_000);
     const first = standIn.starts()[0];
-    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-    const exact = first !== undefined && first.argv.length === 4 && first.argv[0] === "--session-id" && uuid.test(first.argv[1] ?? "") && first.argv[2] === "--" && first.argv[3] === "/rdd-plan 001-building";
-    check("commands-accepted-reaches-the-agent-exactly", planned?.["outcome"] === "started" && exact && first?.cwd === root, planned?.["outcome"] === "started" ? `the stand-in was started once with ${JSON.stringify(first?.argv ?? [])} in ${first?.cwd === root ? "the canonical project root" : `${first?.cwd ?? "no directory"} (expected the canonical root)`}` : `the dispatch was answered ${JSON.stringify(planned)}`);
+    const withReporting = reportingExpected(root, input.home, readSettingsFile);
+    const problems = first === undefined ? ["the stand-in was not started"] : agentArgumentProblems(first.argv, "/rdd-plan 001-building", withReporting);
+    const exact = problems.length === 0;
+    check("commands-accepted-reaches-the-agent-exactly", planned?.["outcome"] === "started" && exact && first?.cwd === root, planned?.["outcome"] === "started" ? `the stand-in was started once with ${JSON.stringify(first?.argv ?? [])} (${withReporting ? "context reporting can be attached: the --settings pair, then the four original arguments" : "context reporting cannot be attached: the four original arguments"}${exact ? ", as the adapter contract says" : `; ${problems.join("; ")}`}) in ${first?.cwd === root ? "the canonical project root" : `${first?.cwd ?? "no directory"} (expected the canonical root)`}` : `the dispatch was answered ${JSON.stringify(planned)}`);
 
     // 2. The delivered world does not change when the agent ran and wrote nothing.
     await sleep(1500);

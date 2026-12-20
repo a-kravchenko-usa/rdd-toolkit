@@ -1,8 +1,13 @@
 import type { Scheduler } from "../connection";
 import { forgetCapability, loadCapability, saveCapability } from "./capability-store";
 import type { BrowserEnvironment } from "./capability-store";
+import { dismissNotice, showNotice } from "./attach/notice";
+import { noticeOf } from "./attach/protocol";
+import type { ImageFile } from "./attach/transfer";
+import { Transfers } from "./attach/transfer";
 import { AckCounter } from "./flow";
-import { chunkInput, encodeClient, parseOutputFrame, parseServerMessage, pasteAllowed } from "./protocol";
+import { chunkInput, encodeClient, parseOutputFrame, parseServerMessage, pasteAllowed, terminalNameOf } from "./protocol";
+import type { Cause } from "./attach/protocol";
 import type { ClientMessage } from "./protocol";
 import { RESTART_TEXT, applyServer, cancelConfirm, channelLost, closeConfirmed, closeRequest, initialTerminals, needsRestart, select } from "./terminals";
 import type { TerminalsModel } from "./terminals";
@@ -24,6 +29,8 @@ export interface PanePort {
   onData(listener: (data: string) => void): void;
   onFocus(listener: () => void): void;
   onResize(listener: (cols: number, rows: number) => void): void;
+  /** Called for each key the user types (not for what the emulator answers to a program's query). Optional: an emulator without it never ends a notice by a key. */
+  onKey?(listener: () => void): void;
   size(): { cols: number; rows: number };
   focus(): void;
   /** Puts text at the program's prompt as a paste: it reaches the program through `onData`, like anything the user pastes, and adds no line break. */
@@ -34,6 +41,8 @@ export interface PanePort {
 export interface ControllerDeps {
   /** Sends one message on the channel; only called while the channel is open. */
   send(text: string): void;
+  /** Sends one binary frame (a piece of a dropped image, Story v2.1/011); false when the channel is not open. Absent in a page that cannot send one. */
+  sendBinary?(data: Uint8Array): boolean;
   scheduler: Scheduler;
   /** The model or a pane changed: render again. */
   changed(): void;
@@ -66,9 +75,23 @@ export class TerminalController {
   /** A session to select once the server's list holds it. */
   #wanted: string | undefined;
   readonly #panes = new Map<string, Pane>();
+  /** The transfers of dropped images (Story v2.1/011): one at a time over the channel, the drops of any terminal in the order they were made. */
+  readonly #transfers: Transfers;
+  #imageId = 0;
+  #drops: Promise<void> = Promise.resolve();
 
   constructor(private readonly deps: ControllerDeps) {
     this.#ticket = deps.ticket;
+    this.#transfers = new Transfers({
+      sendText: (text) => {
+        if (!this.#open) return false;
+        this.deps.send(text);
+        return true;
+      },
+      sendFrame: (data) => this.#open && this.deps.sendBinary?.(data) === true,
+      yieldTurn: () => new Promise<void>((resolve) => void this.deps.scheduler.set(resolve, 0)),
+      nextId: () => ++this.#imageId,
+    });
   }
 
   get model(): TerminalsModel {
@@ -89,6 +112,7 @@ export class TerminalController {
   /** The socket opened: the first message is the claim of the launch's ticket or the stored capability, or nothing when the page has neither. */
   channelOpened(): string | undefined {
     this.#open = true;
+    this.#transfers.reset();
     if (this.#ticket !== undefined) {
       this.#claiming = true;
       const ticket = this.#ticket;
@@ -112,6 +136,7 @@ export class TerminalController {
   /** The channel is not connected (lost, or ended for good): input is disabled until it is back. */
   channelClosed(stopped: boolean): void {
     this.#open = false;
+    this.#transfers.abandon("lost");
     for (const pane of this.#panes.values()) {
       pane.attached = false;
       pane.activated = false;
@@ -129,7 +154,12 @@ export class TerminalController {
       saveCapability(this.deps.env, this.deps.instance, message.value);
       return;
     }
+    if (message.type === "image-ready" || message.type === "image-result") {
+      this.#transfers.onServer(message);
+      return;
+    }
     if (message.type === "refused") {
+      this.#transfers.abandon("no-capability");
       forgetCapability(this.deps.env);
       this.#claiming = false;
       this.#set(needsRestart(this.#model));
@@ -185,14 +215,12 @@ export class TerminalController {
     this.#send({ type: "create", cols: size.cols, rows: size.rows });
   }
 
-  /** The user asked for a command to be put at a terminal's prompt (the effort control): it is pasted, never sent. The user sends it. */
-  prefill(id: string, text: string): void {
-    const pane = this.#panes.get(id);
-    // a plain command name and nothing else: no space, no line break, nothing that could send itself
-    if (pane === undefined || !/^\/[a-z][a-z-]{0,31}$/.test(text)) return;
-    this.select(id);
-    pane.port.focus();
-    pane.port.paste(text);
+  /** The user gave a terminal a name: only a name that is not empty or white space, and not too long, is sent. The terminal itself is not touched; the server's list brings the new name back. */
+  rename(id: string, text: string): boolean {
+    const name = terminalNameOf(text);
+    if (name === undefined || !this.#model.sessions.some((session) => session.id === id)) return false;
+    this.#send({ type: "label", session: id, name });
+    return true;
   }
 
   select(id: string): void {
@@ -222,12 +250,50 @@ export class TerminalController {
     this.#set(cancelConfirm(this.#model));
   }
 
+  // Dropped images (Story v2.1/011) -------------------------------------------------------------------------------------------------------
+
+  /**
+   * The user dropped files on the terminal `id`: each is sent to the server in turn, which keeps a private copy and pastes its path at the agent's prompt. Only a terminal that the
+   * server lists as taking images, and that runs, is given any; what could not be attached is said in one notice, and nothing is said when everything was. The terminal's input has the focus afterwards.
+   */
+  attachImages(id: string, files: readonly ImageFile[]): Promise<void> {
+    const run = async (): Promise<void> => {
+      const pane = this.#panes.get(id);
+      const session = this.#model.sessions.find((item) => item.id === id);
+      if (pane === undefined || session === undefined || session.images !== true || files.length === 0) return;
+      // The next drop ends the notice of the last one
+      this.#set({ ...this.#model, notices: dismissNotice(this.#model.notices, id) });
+      let failures: Cause[];
+      if (this.#model.access === "needs-restart") failures = files.map(() => "no-capability" as const);
+      else if (!this.#model.live || !this.#open) failures = files.map(() => "lost" as const);
+      else if (session.state !== "running") failures = files.map(() => "ended" as const);
+      else {
+        // The dropping page becomes the one whose input reaches the program, as the page that types does
+        this.#activate(pane);
+        failures = await this.#transfers.run(id, files);
+      }
+      const text = noticeOf(failures, files.length);
+      if (text !== undefined) this.#set({ ...this.#model, notices: showNotice(this.#model.notices, id, text) });
+      if (this.#panes.get(id) === pane) pane.port.focus();
+    };
+    // One drop after another, whatever terminal it was made on: the channel carries one transfer at a time
+    this.#drops = this.#drops.then(run, run);
+    return this.#drops;
+  }
+
+  /** The user closed a notice, or typed in the terminal: its notice is gone. */
+  dismissNotice(id: string): void {
+    if (this.#model.notices?.[id] === undefined) return;
+    this.#set({ ...this.#model, notices: dismissNotice(this.#model.notices, id) });
+  }
+
   // The panes ---------------------------------------------------------------------------------------------------------------
 
   registerPane(id: string, port: PanePort): void {
     const pane: Pane = { id, port, ack: new AckCounter(), activated: false, attached: false, resizeTimer: undefined, sent: undefined };
     this.#panes.set(id, pane);
     port.onFocus(() => this.#activate(pane));
+    port.onKey?.(() => this.dismissNotice(id));
     port.onData((data) => this.#input(pane, data));
     port.onResize(() => this.#scheduleSize(pane));
     if (this.#open && this.#model.live && this.#model.sessions.some((session) => session.id === id)) this.#attach(pane);

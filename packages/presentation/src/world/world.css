@@ -13,11 +13,11 @@
 .world-levels { margin: 0; padding: 0; list-style: none; }
 .world-levels li { margin: 0; padding: 0; }
 /* the list is for the keyboard and for assistive technology: every entry is hidden but for the focused one, which shows as a chip with its complete name and state (DEP-2) */
-.world-level { position: absolute; width: 0.0625rem; height: 0.0625rem; margin: -0.0625rem; padding: 0; overflow: hidden; border: 0; clip-path: inset(50%); white-space: nowrap; }
-.world-level:focus { position: static; width: auto; height: auto; max-width: min(36rem, calc(100vw - 1rem)); margin: 0; padding: 0.3rem 0.9rem; overflow: hidden; text-overflow: ellipsis; clip-path: none; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-bg); color: var(--chip-text); box-shadow: var(--chip-shadow); font: 600 0.8125rem/1.35 var(--chip-font); outline: 0.125rem solid var(--chip-text); outline-offset: 0.125rem; pointer-events: auto; }
-.world-caption { box-sizing: border-box; width: max-content; max-width: 100%; padding: 0.4rem 0.9rem; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-bg); color: var(--chip-text); box-shadow: var(--chip-shadow); font-family: var(--chip-font); font-size: 0.8125rem; line-height: 1.35; pointer-events: none; }
+.world-level { position: absolute; width: 0.0625rem; height: 0.0625rem; margin: -0.0625rem; padding: 0; overflow: hidden; border: 0; clip-path: inset(50%); white-space: nowrap; color: var(--chip-text); background: var(--chip-surface); }
+.world-level:focus { position: static; width: auto; height: auto; max-width: min(36rem, calc(100vw - 1rem)); margin: 0; padding: 0.3rem 0.9rem; overflow: hidden; text-overflow: ellipsis; clip-path: none; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-surface); color: var(--chip-text); box-shadow: var(--chip-shadow); font: 600 0.8125rem/1.35 var(--chip-font); outline: 0.125rem solid var(--chip-text); outline-offset: 0.125rem; pointer-events: auto; }
+.world-caption { box-sizing: border-box; width: max-content; max-width: 100%; padding: 0.4rem 0.9rem; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-surface); color: var(--chip-text); box-shadow: var(--chip-shadow); font-family: var(--chip-font); font-size: 0.8125rem; line-height: 1.35; pointer-events: none; }
 /* Story v2/010: the command beside a focused entry (a repair workshop's) shows with the entry's chip while either has the focus. */
-.world-levels li:focus-within .world-level-beside { position: static; width: auto; height: auto; margin: 0.35rem 0 0; padding: 0.3rem 0.9rem; clip-path: none; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-bg); color: var(--chip-text); box-shadow: var(--chip-shadow); font: 600 0.8125rem/1.35 var(--chip-font); cursor: pointer; pointer-events: auto; }
+.world-levels li:focus-within .world-level-beside { position: static; width: auto; height: auto; margin: 0.35rem 0 0; padding: 0.3rem 0.9rem; clip-path: none; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-surface); color: var(--chip-text); box-shadow: var(--chip-shadow); font: 600 0.8125rem/1.35 var(--chip-font); cursor: pointer; pointer-events: auto; }
 .world-levels li:focus-within { display: flex; flex-direction: column; align-items: center; }
 .world-caption p { margin: 0; }
 .world-caption p + p { margin-top: 0.25rem; }
@@ -31,14 +31,23 @@
 /* Story v2/011: the buttons over the version shortcuts' drawings, and the short list when one stands for several versions. */
 .world-shortcut { position: fixed; margin: 0; padding: 0; border: 0; border-radius: 1rem; background: transparent; cursor: pointer; pointer-events: auto; z-index: 1; }
 .world-shortcut:focus-visible { outline: 0.125rem solid var(--chip-text); outline-offset: 0.125rem; }
-.world-shortcut-list { position: fixed; z-index: 1045; display: flex; flex-direction: column; gap: 0.2rem; padding: 0.35rem; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-bg); box-shadow: var(--chip-shadow); pointer-events: auto; }
+.world-rename { position: fixed; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; pointer-events: auto; z-index: 2; }
+.world-rename:focus-visible { outline: 0.125rem solid var(--chip-text); outline-offset: 0.125rem; }
+.world-rename[aria-disabled="true"] { cursor: not-allowed; }
+.world-shortcut-list .world-rename-row { padding: 0; }
+.world-rename-row { position: static; z-index: auto; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; color: var(--chip-text); }
+.world-rename-row svg { width: 0.875rem; height: 0.875rem; }
+.world-rename-row:hover, .world-rename-row:focus-visible { background: var(--chip-hover); }
+.world-shortcut-line { display: flex; align-items: center; gap: 0.1rem; }
+.world-shortcut-line > button:first-child { flex: 1; }
+.world-shortcut-list { position: fixed; z-index: 1045; display: flex; flex-direction: column; gap: 0.2rem; padding: 0.35rem; border: 0.0625rem solid var(--chip-border); border-radius: 0.9rem; background: var(--chip-surface, var(--chip-bg)); box-shadow: var(--chip-shadow); pointer-events: auto; }
 .world-shortcut-list button { border: 0; border-radius: 0.6rem; padding: 0.25rem 0.8rem; background: transparent; color: var(--chip-text); font: 600 0.8125rem/1.35 var(--chip-font); text-align: start; cursor: pointer; }
 .world-shortcut-list button:hover, .world-shortcut-list button:focus-visible { background: var(--chip-hover); }
 
 /* Contained mode (Story v3/005, FR-033, FR-066): the world stands in a region of the consumer's page. Its layers are positioned in that region and measure themselves against it, not against
    the viewport; in viewport mode none of these rules applies. */
 .rdd-world[data-layout="contained"] { container-type: size; color: var(--chip-text); }
-.rdd-world[data-layout="contained"] :is(.world-layer, .world-trail, .world-notes, .world-release, .world-shortcut, .world-shortcut-list, .world-activity) { position: absolute; }
+.rdd-world[data-layout="contained"] :is(.world-layer, .world-trail, .world-notes, .world-release, .world-shortcut, .world-rename:not(.world-rename-row), .world-shortcut-list, .world-activity) { position: absolute; }
 .rdd-world[data-layout="contained"] .world-trail { top: 0.625rem; max-width: calc(100% - 1.5rem); }
 .rdd-world[data-layout="contained"] .world-notes { bottom: 0.9rem; max-width: min(36rem, calc(100% - 1rem)); }
 .rdd-world[data-layout="contained"] .world-level:focus { max-width: min(36rem, calc(100cqw - 1rem)); }

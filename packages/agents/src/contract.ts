@@ -10,6 +10,35 @@ export interface AgentContribution {
   files: readonly { path: string; kind: ResourceKind; content: Uint8Array }[];
 }
 
+/** How full an agent's context is, as the agent itself reports it (Story v3/006, FR-016). Never derived by the Toolkit. */
+export interface ContextUsage {
+  /** A whole percentage from 0 to 100, against the base the agent uses for itself. */
+  percent: number;
+  /** The tokens in context and the model's full window: both or neither. */
+  tokens?: number;
+  window?: number;
+}
+
+/**
+ * One report of an agent as a neutral fact (Story v3/006, plan §1.3). `session` and `turn` are the agent's own ids. `order` grows
+ * from one report to the next within a session, also after the session is resumed; it is never shown.
+ */
+export type ReportFact =
+  | { kind: "session"; session: string }
+  /** Without `usage` the agent reported that it has no figure: before its first answer, or just after a compaction. */
+  | { kind: "measurement"; session: string; order: number; turn?: string; usage?: ContextUsage }
+  | { kind: "turn-ended"; session: string; turn: string };
+
+/** How an agent is asked to report its context, for one session only, and how its reports are read (Story v3/006, FR-016). */
+export interface AgentReporting {
+  /** Whether the user's own configuration leaves room for reporting. Read-only; any doubt is `false`. It never rejects. */
+  available(root: string): Promise<boolean>;
+  /** Pure: session-only arguments that make the agent run the shell command `command` with each report on its standard input. */
+  arguments(command: string): readonly string[];
+  /** Pure: one report as a neutral fact, or `undefined` when it is not one. Nothing else of the payload is kept. */
+  parse(payload: unknown): ReportFact | undefined;
+}
+
 /** The Agent Adapter Contract (FR-001). One adapter describes one agent. */
 export interface AgentAdapter {
   /** A stable id that is also a valid integration id. */
@@ -42,5 +71,7 @@ export interface AgentAdapter {
    * An adapter without it contributes no file of its own that an update can write.
    */
   admits?(path: string, kind: ResourceKind): boolean;
+  /** Optional (Story v3/006): context reporting. An agent that cannot report reliably omits it, and then nothing is asked of it. */
+  reporting?: AgentReporting;
   invocation: AgentInvocation;
 }

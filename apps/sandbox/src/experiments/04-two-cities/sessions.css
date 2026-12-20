@@ -1,0 +1,32 @@
+/* Story v3/007 Sandbox (mock). The dots, colours and words are the dispatch form's (packages/presentation/src/commands/paper.css); the pencil keys are the terminal-naming ones (windows.css). */
+.sess-body { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--sess-bg); color: var(--sess-ink); font: 13px/1.4 var(--sess-font); }
+.sess-head { flex: none; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 8px; border-bottom: 1px solid var(--sess-line); font-weight: 600; }
+.sess-muted { font-weight: 400; color: var(--sess-muted); font-size: 12px; }
+.sess-sentence { margin: 10px 14px 0; color: var(--sess-muted); }
+.sess-list { list-style: none; margin: 0; padding: 10px 12px 14px; flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; scrollbar-width: thin; }
+.sess-row { position: relative; display: flex; align-items: flex-start; gap: 10px; box-sizing: border-box; padding: 8px 11px; border: 1px solid var(--sess-line); border-radius: 12px; background: var(--sess-control); box-shadow: 0 2px 0 var(--sess-line); }
+.sess-row[data-editing="true"] { border-color: var(--sess-accent); box-shadow: inset 0 0 0 1px var(--sess-accent), 0 2px 0 var(--sess-line); }
+.sess-row[data-pending="true"] { opacity: 0.8; }
+.sess-dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: #9a92a6; }
+.sess-row[data-state="running"] .sess-dot, .sess-row[data-state="reserved"] .sess-dot { background: #3f9d63; box-shadow: 0 0 0 3px rgba(63, 157, 99, 0.18); }
+.sess-row[data-state="ended-forcibly"] .sess-dot { background: #d9863f; }
+.sess-text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.sess-top { display: flex; align-items: center; min-width: 0; gap: 2px; min-height: 22px; }
+.sess-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sess-suggested { margin-left: 8px; flex: none; font: italic 12px/1 ui-serif, Georgia, serif; color: var(--sess-accent); }
+.sess-meta { display: flex; gap: 6px; flex-wrap: wrap; color: var(--sess-muted); font-size: 12px; }
+.sess-agent { font-weight: 600; color: var(--sess-ink); }
+.sess-words { color: var(--sess-muted); font-size: 12px; }
+.sess-warning { color: #b8631c; }
+:root[data-theme="dark"] .sess-warning, [data-scheme="dark"] .sess-warning { color: #e9a468; }
+.sess-note { font-size: 12px; color: var(--sess-muted); }
+.sess-refused { color: #b0402f; }
+[data-scheme="dark"] .sess-refused { color: #f08a78; }
+.sess-key { display: inline-flex; flex: none; align-items: center; justify-content: center; margin-left: 5px; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--sess-muted); cursor: pointer; }
+.sess-key:hover:not(:disabled), .sess-key:focus-visible { background: var(--sess-hover); color: var(--sess-ink); outline: none; }
+.sess-key:focus-visible { box-shadow: 0 0 0 2px var(--sess-accent); }
+.sess-key:disabled { opacity: 0.4; cursor: default; }
+.sess-edit { display: inline-flex; align-items: center; width: 100%; }
+.sess-field { flex: 1; min-width: 6rem; width: 100%; padding: 1px 6px; border: 0; border-radius: 6px; background: var(--sess-bg); color: var(--sess-ink); font: inherit; box-shadow: inset 0 0 0 1px var(--sess-line); }
+.sess-field:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--sess-accent); }
+.sess-field[aria-invalid="true"] { box-shadow: inset 0 0 0 2px #b0402f; }

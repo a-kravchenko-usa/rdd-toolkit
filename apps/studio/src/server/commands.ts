@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
-import { AGENT_ADAPTERS, composeCommand, describeSessionInvocation, detectAgent, findAgentAdapter, offeredAgent } from "@rdd-toolkit/agents";
+import { AGENT_ADAPTERS, composeCommand, describeSessionInvocation, detectAgent, findAgentAdapter, offeredAgent, runAgentCommand } from "@rdd-toolkit/agents";
 import type { AgentAdapter, CommandLocation } from "@rdd-toolkit/agents";
 import { readProjectManifest } from "@rdd-toolkit/core";
 import { COMMAND_IDS, isBlank, needsText, textProblem } from "@rdd-toolkit/agents";
@@ -9,15 +9,17 @@ import type { CommandId } from "@rdd-toolkit/agents";
 import { ONGOING_SEGMENTS, STORIES_LEVEL, targetSegments } from "@rdd-toolkit/core";
 import { ConversationBook } from "./conversations.js";
 import type { Conversation } from "./conversations.js";
-import type { AgentItem, CommandsMessage, DispatchMessage, DispatchResult, PreviewMessage, PreviewResult, RefusalClass, Target, UnavailableCommands } from "./commands-protocol.js";
+import type { AgentItem, CommandsMessage, DispatchMessage, DispatchResult, PreviewMessage, PreviewResult, RefusalClass, RenameMessage, RenameRefusal, RenameResult, Target, UnavailableCommands } from "./commands-protocol.js";
 import { DEFAULT_INTERVALS } from "./observation/types.js";
 import type { Scheduler } from "./observation/types.js";
 import { readVersionStatus } from "./records.js";
+import type { ContextReporting, ReportingSlot } from "./reporting/index.js";
+import { terminalNameOf } from "./terminal/protocol.js";
 import type { TerminalRegistry } from "./terminal/registry.js";
 
 // What the protocol and the conversation book need of the command contract, through this module, which alone imports the Agents package.
 export { COMMAND_TARGETS, DISPATCH_MESSAGE_BYTES, TEXT_BYTES, TYPED_MODEL, isCommandId, utf8Bytes } from "@rdd-toolkit/agents";
-export type { CommandId } from "@rdd-toolkit/agents";
+export type { CommandId, ContextUsage, ReportFact } from "@rdd-toolkit/agents";
 
 // The command dispatch (Story v2/010, plan section 2.3): which of this Story's commands the project's recorded agent integration can be
 // asked to run, what a command's text becomes, and the start of that agent in a terminal of its own. It is the ONE Studio module that
@@ -38,6 +40,9 @@ export interface CommandHooks {
   scheduler?: Scheduler;
   /** The reading of a version's recorded status. */
   versionStatus?: (root: string, versionPath: string) => Promise<string | undefined>;
+  /** How long an agent's name change command may take, and how long it is given to end after that (Story v3/007). */
+  renameLimitMs?: number;
+  renameGraceMs?: number;
   /** Switches the dispatch off: nothing is read or sent, and its messages are refused (a harness that tests other parts of the channel). */
   disabled?: boolean;
 }
@@ -46,6 +51,8 @@ export interface CommandOptions {
   /** The instance's canonical project root. */
   readonly root: string;
   readonly registry: TerminalRegistry;
+  /** The instance's context reporting (Story v3/006). Absent, no agent is asked to report. */
+  readonly reporting?: ContextReporting | undefined;
   readonly hooks?: CommandHooks | undefined;
 }
 
@@ -73,11 +80,16 @@ const defaultScheduler: Scheduler = {
 
 const IN_DEVELOPMENT = "In Development";
 
+/** Story v3/007: the time an agent's name change command is given, and the grace after it. A name change is one file write: far less than this. */
+const RENAME_LIMIT_MS = 15_000;
+const RENAME_GRACE_MS = 1_000;
+
 const directory = async (absolute: string): Promise<boolean> => (await lstat(absolute)).isDirectory();
 
 export class CommandService {
   readonly #root: string;
   readonly #registry: TerminalRegistry;
+  readonly #reporting: ContextReporting | undefined;
   readonly #adapters: readonly AgentAdapter[];
   readonly #hooks: CommandHooks;
   readonly #scheduler: Scheduler;
@@ -98,6 +110,7 @@ export class CommandService {
   constructor(options: CommandOptions) {
     this.#root = options.root;
     this.#registry = options.registry;
+    this.#reporting = options.reporting;
     this.#hooks = options.hooks ?? {};
     this.#adapters = this.#hooks.adapters ?? AGENT_ADAPTERS;
     this.#scheduler = this.#hooks.scheduler ?? defaultScheduler;
@@ -146,6 +159,58 @@ export class CommandService {
     return { ...answer, ...composeCommand(adapter.invocation, command, text, this.#location(this.#last?.skills, message.agent, command)) };
   }
 
+  /**
+   * Story v3/007 (FR-006 to FR-010): renames one of the conversations this instance started, with the agent's own command declared by its adapter, as one short process that ends with
+   * the operation. Everything is checked again here from the instance's own facts: the adapter declares a name change, the name follows the rule, and the conversation is known, of that
+   * agent, has ended and is neither being continued nor being renamed. The name is shown only after the agent said that it stored exactly that name. It never rejects: every
+   * outcome is told to `respond`; it ends no session, signals nothing but its own command, and makes no model request (the command is the agent's local one).
+   */
+  async nameSession(message: RenameMessage, respond: (result: RenameResult) => void): Promise<void> {
+    const { request } = message;
+    const refuse = (reason: RenameRefusal): void => respond({ type: "session-name-result", request, outcome: "refused", reason });
+    let begun: string | undefined;
+    try {
+      await this.#first;
+      const adapter = this.#last?.adapters.get(message.agent);
+      const naming = adapter?.invocation.sessionRename;
+      if (adapter === undefined || naming === undefined) return refuse("name-unsupported");
+      if (terminalNameOf(message.name) !== message.name) return refuse("name");
+      const taken = this.#book.beginRename(message.conversation, adapter.id);
+      if (!taken.ok) return refuse(taken.reason);
+      begun = message.conversation;
+      const detection = await detectAgent(adapter, {
+        signal: this.#disposal.signal,
+        ...(this.#hooks.searchPath === undefined ? {} : { searchPath: this.#hooks.searchPath }),
+        ...(this.#hooks.timeLimitMs === undefined ? {} : { timeLimitMs: this.#hooks.timeLimitMs }),
+      });
+      if (detection.state === "interrupted") return refuse("shutting-down");
+      if (detection.state !== "available") return refuse(detection.state === "not-found" ? "agent-not-found" : "agent-not-usable");
+      const result = await runAgentCommand(detection.executable, naming.arguments(taken.conversation.identity as string, message.name), {
+        cwd: this.#root,
+        signal: this.#disposal.signal,
+        timeLimitMs: this.#hooks.renameLimitMs ?? RENAME_LIMIT_MS,
+        graceMs: this.#hooks.renameGraceMs ?? RENAME_GRACE_MS,
+      });
+      switch (result.kind) {
+        case "timeout":
+          return refuse("timeout");
+        case "aborted":
+          return refuse("shutting-down");
+        case "spawn-error":
+          return refuse("failed");
+        case "ended":
+          if (result.exitCode !== 0 || !naming.confirmed(Buffer.from(result.output).toString("utf8"), message.name)) return refuse("failed");
+          this.#book.renamed(message.conversation, message.name);
+          respond({ type: "session-name-result", request, outcome: "renamed" });
+          return;
+      }
+    } catch {
+      refuse("failed");
+    } finally {
+      if (begun !== undefined) this.#book.endRename(begun);
+    }
+  }
+
   /** Where `command`'s Skill is recorded for the integration `agent`, for an adapter whose command text names it. */
   #location(skills: Read["skills"] | undefined, agent: string, command: CommandId): CommandLocation | undefined {
     const skillPath = skills?.get(agent)?.get(command);
@@ -181,7 +246,8 @@ export class CommandService {
     await this.#registry.ready;
     if (this.#registry.availability?.available === false) return "terminals-unavailable";
     if (!(await this.#observed(target))) return "target-gone";
-    if (destination.kind === "new") return this.#checked(message, respond, undefined);
+    // A running conversation is reserved by nothing: the command is typed into its terminal in one synchronous step, once everything else is checked.
+    if (destination.kind === "new" || destination.kind === "running") return this.#checked(message, respond, undefined);
     // Reserved in one synchronous step, held through the remaining checks and the start, and released when nothing was started.
     if (!(await this.#refresh()).adapters.has(message.agent)) return "command-unavailable";
     const reservation = this.#book.reserve(destination.conversation, message.agent);
@@ -216,12 +282,15 @@ export class CommandService {
     if (needsText(target.kind) && isBlank(text)) return "blank";
     // A continued conversation is given no model and no effort: it keeps the agent's own.
     const { model, effort } = destination.kind === "new" ? destination : { model: null, effort: null };
+    if (destination.kind === "running" && (model !== null || effort !== null)) return "choice";
     const modelId = destination.kind === "new" ? destination.modelId : undefined;
     const declared = adapter.invocation.sessionChoices;
     if ((model !== null && declared?.models.some((choice) => choice.id === model) !== true) || (effort !== null && declared?.efforts.some((choice) => choice.id === effort) !== true)) return "choice";
     if (modelId !== undefined && (model !== null || adapter.invocation.modelInput?.arguments(modelId) === undefined)) return "choice";
     const prompt = adapter.invocation.commandPrompt?.(command, text, this.#location(read.skills, message.agent, command));
     if (prompt === undefined || adapter.invocation.refusePrompt(prompt) !== undefined) return "prompt-refused";
+    // The agent already runs: no detection, no new terminal, no new process. What the agent does with the input is its own (Studio never asks whether it is busy).
+    if (destination.kind === "running") return this.#typed(message, adapter.id, prompt, respond);
     const detection = await detectAgent(adapter, {
       signal: this.#disposal.signal,
       ...(this.#hooks.searchPath === undefined ? {} : { searchPath: this.#hooks.searchPath }),
@@ -231,10 +300,16 @@ export class CommandService {
     if (detection.state !== "available") return detection.state === "not-found" ? "agent-not-found" : "agent-not-usable";
     if (continued !== undefined && (continued.agent !== adapter.id || adapter.invocation.sessionIdentity === undefined)) return "conversation-unknown";
     const identity =
-      adapter.invocation.sessionIdentity === undefined ? undefined : continued === undefined ? { mode: "start" as const, id: crypto.randomUUID() } : { mode: "resume" as const, id: continued.identity };
-    const invocation = describeSessionInvocation(adapter, { prompt, ...(identity === undefined ? {} : { identity }), ...(model === null ? {} : { model }), ...(modelId === undefined ? {} : { modelId }), ...(effort === null ? {} : { effort }) });
-    if (invocation === undefined) return "choice";
-    const outcome = await this.#registry.create(message.cols, message.rows, { executable: detection.executable, arguments: invocation.arguments, started: command, details: { agent: adapter.id, ...(target.path === null ? {} : { target: target.path }), ...(effort === null ? {} : { effort }), ...(continued === undefined ? {} : { resumed: true }) } }, (session) => {
+      adapter.invocation.sessionIdentity === undefined ? undefined : continued === undefined ? { mode: "start" as const, id: crypto.randomUUID() } : continued.identity === undefined ? undefined : { mode: "resume" as const, id: continued.identity };
+    if (continued !== undefined && identity === undefined) return "conversation-unknown";
+    const reporting = await this.#reportingOf(adapter);
+    const invocation = describeSessionInvocation(adapter, { prompt, ...(reporting === undefined ? {} : { reporting: reporting.arguments }), ...(identity === undefined ? {} : { identity }), ...(model === null ? {} : { model }), ...(modelId === undefined ? {} : { modelId }), ...(effort === null ? {} : { effort }) });
+    if (invocation === undefined) {
+      reporting?.slot.revoke();
+      return "choice";
+    }
+    const outcome = await this.#registry.create(message.cols, message.rows, { executable: detection.executable, arguments: invocation.arguments, started: command, details: { agent: adapter.id, ...(target.path === null ? {} : { target: target.path }), ...(effort === null ? {} : { effort }), ...(continued === undefined ? {} : { resumed: true }), ...(adapter.invocation.imageAttachment === undefined ? {} : { imageDelivery: adapter.invocation.imageAttachment.delivery }) } }, (session) => {
+      reporting?.slot.bind(session.id);
       respond(
         {
           type: "dispatch-result",
@@ -253,12 +328,13 @@ export class CommandService {
       );
       // Recorded in the step that adds the terminal, so that no page can see it without its conversation.
       if (continued !== undefined) this.#book.continued(continued.id, command, session);
-      else if (identity !== undefined) this.#book.add(adapter.id, identity.id, command, session);
+      else this.#book.add(adapter.id, identity?.id, command, session);
       if (this.#lastAgent !== adapter.id) {
         this.#lastAgent = adapter.id;
         this.#republish();
       }
     });
+    if (outcome.outcome !== "created") reporting?.slot.revoke();
     switch (outcome.outcome) {
       case "created":
         return undefined;
@@ -269,6 +345,41 @@ export class CommandService {
         return "terminals-unavailable";
       case "failed":
         return "start-failed";
+    }
+  }
+
+  /**
+   * The composed prompt goes to the terminal of a conversation that still runs, through the session's own input (the path of the user's keystrokes): bracketed as a paste when the program
+   * asked for that, so that its line breaks stay in the text, then Enter. Synchronous from the check that the conversation still runs to the write, so that one that ended meanwhile is
+   * refused, and never replaced by a new one.
+   */
+  #typed(message: DispatchMessage, agent: string, prompt: string, respond: Respond): RefusalClass | undefined {
+    if (message.destination.kind !== "running") return "conversation-unknown";
+    const found = this.#book.running(message.destination.conversation, agent);
+    if (!found.ok) return found.reason;
+    const session = this.#registry.get(found.session);
+    if (session === undefined) return "conversation-ended";
+    const written = session.write(session.bracketedPaste ? `\x1b[200~${prompt}\x1b[201~\r` : `${prompt}\r`);
+    if (!written.ok) return written.reason === "ended" ? "conversation-ended" : "start-failed";
+    respond({ type: "dispatch-result", request: message.request, outcome: "delivered", session: session.id, label: session.label, agent, command: message.command }, session.id);
+    return undefined;
+  }
+
+  /**
+   * Story v3/006 (FR-016, FR-018, NFR-4): a way for the agent about to be started to report its context, when its adapter declares one and
+   * says that the user's own configuration leaves room for it. Whatever is missing or fails, the agent starts as it would without it.
+   */
+  async #reportingOf(adapter: AgentAdapter): Promise<{ slot: ReportingSlot; arguments: readonly string[] } | undefined> {
+    const { reporting } = adapter;
+    if (reporting === undefined || this.#reporting === undefined) return undefined;
+    let slot: ReportingSlot | undefined;
+    try {
+      if (!(await reporting.available(this.#root))) return undefined;
+      slot = await this.#reporting.slot((payload) => reporting.parse(payload));
+      return slot === undefined ? undefined : { slot, arguments: reporting.arguments(slot.command) };
+    } catch {
+      slot?.revoke();
+      return undefined;
     }
   }
 

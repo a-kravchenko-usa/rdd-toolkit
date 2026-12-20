@@ -547,3 +547,60 @@ Recorded 2026-12-17 from the Product Owner's own statement. The Product Owner de
 | S005-BH1 | Manual exploratory review of Studio on a synthetic project (AC-003's manual part, at the Product Owner's chosen scope) | **Performed**, by the Product Owner: satisfied, approved. **Not a side-by-side comparison with the baseline build** `5a4aeb0`: that was not made, and no layout equality is claimed from it (the automated BC-01 is separate) |
 | S005-BH2 | VoiceOver on the consumer case and Studio (AC-061, assistive technology) | **Not performed.** The accessibility audit (Slice 20) is not implemented in this release |
 | S005-BH3 | A real touch device (optional) | **Not performed** |
+
+## Bug fix (Direct Fix): duplicated and lost keys in a Studio terminal in Safari
+
+Executed 2026-12-17 on macOS 27.2.1 (Darwin), Safari 27.2, Node v24.22.2, base commit `523e4e74202d` with the uncommitted fix (`writingsuggestions="false"` on the emulator's input element, `apps/studio/src/page/terminal/xterm-view.tsx`). Typing was done by the Product Owner, on a real keyboard; outcomes are as the Product Owner reported them, and the event log was read by the agent.
+
+| ID | Check | Outcome |
+|---|---|---|
+| FIX-TID-1 | Diagnosis: a standalone page with xterm 6.0.0 configured as in Studio (screen-reader mode on), two terminals side by side: A as Studio was, B with `writingsuggestions="false"`; every keyboard, composition and input event and every byte sent to the program logged | **Reproduced in A**: after "I want to start to impl" Safari fired a `compositionend` with no `compositionstart`; xterm then sent the whole line "I want to start to impl" again, and the next keys "eme" reached the input element without keydown events and were never sent. **None in B**: 854 events, no composition event, the bytes sent equal the keys typed |
+| FIX-TID-2 | The fixed Studio build, on a synthetic project, in Safari, with a real interactive Claude Code 2.1.352 session in a Studio terminal: long English prompts typed by hand, a prompt pasted, Claude's `/` command suggestions with keyboard navigation | **Passed**, by the Product Owner, who reported "Verified, no issue" for these steps as a whole; no per-step outcome was recorded |
+| FIX-TID-3 | VoiceOver with a Studio terminal | **Not performed** |
+
+## Direct change, Copy file content in the document window header
+
+Executed 2026-12-17 on macOS in Safari, by the Product Owner, against the built Studio on a synthetic project (a small Markdown file with a table and a code fence, a file four folders deep, a file of about 500 KB), with base commit `d514d52` plus uncommitted changes.
+
+| ID | Check | Outcome |
+|---|---|---|
+| COPY-1 | The Copy icon in the header (Pin first from the left, then Copy), its tooltip, the checkmark after a copy, pasting a small, a nested-path and a large document one after another into Notes, with unsaved Source text, and a detached window | **Passed**, as expected, reported by the Product Owner; the details of each step were not recorded individually |
+
+## Story v3/008, Project README Scroll (visual acceptance of Slice 1), and the terminal animations
+
+Executed 2026-12-19 on macOS by the Product Owner, against the built Studio started with `rdd.js studio` on a synthetic project (an initialized project with version v1 `In Development` and a root `README.md`), base commit `16292b7cb95a` with uncommitted changes. The browser the Product Owner used was not recorded.
+
+| ID | Check | Outcome |
+|---|---|---|
+| RS-1 | The Project README scroll's look, its place before the fruit tree, its light-up on hover and what pressing it opens | **Accepted** by the Product Owner ("I like how it looks right now") |
+| RS-2 | The terminal opening twice as fast (400 ms) and the closed terminal's cloud dissolving in place (550 ms, one ease-in-out curve) | **Accepted** by the Product Owner in the same statement; these two are outside the Story's requirements (see its implementation log) |
+| RS-3 | The scroll's disappearance when the README is removed, keyboard use of the scroll, both themes, small windows, reduced motion | **Not performed** by hand |
+
+## Story v3/009, smart window placement: Product Owner's manual acceptance
+
+Executed 2026-12-19 on macOS by the Product Owner, against the built Studio started from the updated local code with `rdd.js studio` on a synthetic project (an initialized project with a root `README.md`), base commit `54267b021469` with uncommitted changes. The browser was not stated, and the Product Owner gave no per-step detail.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SW-1 | The placement of new terminal clouds, of minimized ones and the fallback, in the real Studio, as suggested by the agent's list of things to try | **Accepted** by the Product Owner ("I accept the implementation"); which steps were performed was not stated |
+| SW-2 | Dark theme, keyboard, reduced motion, viewports other than the Product Owner's own, WebKit | **Not stated** |
+
+## Story v3/010, Rename Version: Product Owner's manual acceptance
+
+Executed 2026-12-19 on macOS by the Product Owner, against the built Studio started from the updated local code (`apps/cli/bin/rdd.js studio`) on two disposable projects initialized by this implementation with the actual bundled methodology 2.3.0 (one version in development; two versions in development), base commit `54267b021469` with uncommitted changes. The first pair of instances showed that the pencils on the rocket's list were invisible; that was fixed (a padding rule), tested, and the Product Owner then used the restarted pair.
+
+| ID | Check | Outcome |
+|---|---|---|
+| RV-1 | The Rename Version pencil next to the pad rocket's version name with one version in development, and the pencils on the entries of the rocket's list with two, in the real Studio, as the agent offered the two addresses | **Accepted** by the Product Owner ("I approve what I saw"); which steps were performed, the browser and whether Rename was pressed to start a real agent were not stated |
+| RV-2 | Dark theme, keyboard, reduced motion, viewports other than the Product Owner's own, WebKit, a real Rename through to the renamed world | **Not stated** |
+
+## Story v2.1/011, Terminal Image Attachments: Product Owner's manual acceptance
+
+Executed 2026-12-20 on macOS by the Product Owner, against the built Studio started from the local code (`apps/cli/bin/rdd.js --cwd <disposable project> studio --no-open`, started by the agent on a project initialized with methodology 2.3.0 and the Claude Code and Codex integrations). The real drag is an operating-system action that only the Product Owner can perform. Only what he stated is recorded.
+
+| ID | Check | Outcome |
+|---|---|---|
+| SC-006-S1 | Two images delivered to a Claude Code terminal started through the real Studio, the prompt submitted by the Product Owner, the model asked to describe them | **Accepted** by the Product Owner ("My real Studio test successfully delivered two images to Claude Code, and the model correctly described both") |
+| SC-006-S2 | Which browser was used (Safari, Chrome), whether Finder files or a floating screenshot thumbnail were dropped | **Not stated** |
+| SC-006-S3 | The same with Codex; a second browser | **Not stated** |
+

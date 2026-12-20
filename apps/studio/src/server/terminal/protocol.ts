@@ -1,5 +1,6 @@
 import { parseCommandMessage } from "../commands-protocol.js";
 import type { CommandClientMessage, CommandServerMessage } from "../commands-protocol.js";
+import type { ContextUsage } from "../commands.js";
 import type { TerminalLimits } from "./limits.js";
 import { isValidSize } from "./limits.js";
 import type { ExitInfo, SessionState } from "./session.js";
@@ -22,6 +23,7 @@ export type ClientMessage =
   | { readonly type: "resize"; readonly session: string; readonly cols: number; readonly rows: number }
   | { readonly type: "activate"; readonly session: string }
   | { readonly type: "attach"; readonly session: string }
+  | { readonly type: "label"; readonly session: string; readonly name: string }
   | { readonly type: "ack"; readonly session: string; readonly bytes: number }
   /** The command dispatch's two messages (Story v2/010), shaped and validated by their own module. */
   | CommandClientMessage;
@@ -35,6 +37,7 @@ const SHAPES: Readonly<Record<Exclude<ClientMessage, CommandClientMessage>["type
   resize: ["session", "cols", "rows"],
   activate: ["session"],
   attach: ["session"],
+  label: ["session", "name"],
   ack: ["session", "bytes"],
 };
 
@@ -45,6 +48,21 @@ const SHAPES: Readonly<Record<Exclude<ClientMessage, CommandClientMessage>["type
  * the high-rate messages (Story v2/010).
  */
 export const isInput = (message: ClientMessage): boolean => message.type === "input" || message.type === "ack" || message.type === "resize" || message.type === "preview";
+
+/** The longest name a user may give a terminal, in characters (Minor Enhancement: editable terminal names). */
+export const NAME_MAX = 60;
+
+/** A control character, or a line or paragraph separator: nothing that could break the name's line or act on a terminal. */
+const isControl = (character: string): boolean => {
+  const code = character.codePointAt(0) ?? 0;
+  return code <= 0x1f || (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029;
+};
+
+/** The name the user's text stands for: trimmed; `undefined` when it is empty or only white space, too long, or holds a control character, a line break or an unpaired surrogate. The page applies the same rule before it sends. */
+export function terminalNameOf(text: string): string | undefined {
+  const name = text.trim();
+  return name.length > 0 && [...name].length <= NAME_MAX && ![...name].some(isControl) && !LONE_SURROGATE.test(name) ? name : undefined;
+}
 
 /** Parses and validates one text message from the page; undefined when anything about it is not valid. */
 export function parseClientMessage(text: string, limits: TerminalLimits): ClientMessage | undefined {
@@ -57,7 +75,7 @@ export function parseClientMessage(text: string, limits: TerminalLimits): Client
   if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
   const record = value as Record<string, unknown>;
   const type = record["type"];
-  if (type === "preview" || type === "dispatch") return parseCommandMessage(record, Buffer.byteLength(text, "utf8"), limits);
+  if (type === "preview" || type === "dispatch" || type === "session-name") return parseCommandMessage(record, Buffer.byteLength(text, "utf8"), limits, terminalNameOf);
   if (typeof type !== "string" || !Object.hasOwn(SHAPES, type)) return undefined;
   const keys = SHAPES[type as keyof typeof SHAPES];
   const actual = Object.keys(record).filter((key) => key !== "type");
@@ -83,6 +101,11 @@ export function parseClientMessage(text: string, limits: TerminalLimits): Client
     case "activate":
     case "attach":
       return sessionOk ? { type, session } : undefined;
+    case "label": {
+      const name = record["name"];
+      // the page sends the name already trimmed: a name that is not exactly what it stands for is refused
+      return sessionOk && typeof name === "string" && terminalNameOf(name) === name ? { type, session, name } : undefined;
+    }
     case "ack": {
       const bytes = record["bytes"];
       return sessionOk && typeof bytes === "number" && Number.isSafeInteger(bytes) && bytes > 0 && bytes <= limits.connectionUnackedBytes * 4 ? { type, session, bytes } : undefined;
@@ -104,6 +127,8 @@ export interface SessionItem {
   readonly effort?: string;
   readonly resumed?: boolean;
   readonly agent?: string;
+  /** Story v2.1/011: the terminal takes a dropped image. */
+  readonly images?: true;
 }
 
 export type ServerMessage =
@@ -116,6 +141,8 @@ export type ServerMessage =
   | { readonly type: "create-result"; readonly outcome: "limit" | "shutting-down" }
   | { readonly type: "create-result"; readonly outcome: "unavailable" | "failed"; readonly reason: string }
   | { readonly type: "close-result"; readonly session: string; readonly outcome: "closed" | "needs-confirmation" | "failed" }
+  /** How full the context of the session's program is, as it reported; `null` hides it (Story v3/006). Apart from the list, so that an update redraws nothing else. */
+  | { readonly type: "context"; readonly session: string; readonly usage: ContextUsage | null }
   | { readonly type: "input-refused"; readonly session: string; readonly reason: "too-large" | "ended" }
   | { readonly type: "refused" };
 

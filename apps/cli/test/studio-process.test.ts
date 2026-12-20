@@ -231,7 +231,8 @@ describe("one instance per project (AC-011, AC-012, AC-013, AC-014, AC-015, AC-0
     const second = startStudio(b, [], { home: home() });
     await second.address();
     expect(readdirSync(homeA)).toEqual([]);
-    expect(readdirSync(tmpA)).toEqual([]);
+    // The one thing a running instance may make there is the private attachments area of the approved Project isolation exception (Story 011): exactly this per-user folder, nothing else, and none of it left after the stop (asserted below).
+    expect(readdirSync(tmpA)).toEqual([`rdd-studio-attachments-${process.getuid?.() ?? 0}`]);
     expect(JSON.parse(readFileSync(path.join(b, LOCK), "utf8")).address).not.toBe(addressA);
     expect(readFileSync(path.join(b, LOCK), "utf8")).not.toContain(a);
     await Promise.all([stop(first), stop(second)]);

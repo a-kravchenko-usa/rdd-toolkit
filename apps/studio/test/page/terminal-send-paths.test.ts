@@ -371,7 +371,7 @@ describe("the terminal a command started is selected, so that the focus goes int
   });
 });
 
-describe("the effort control puts the agent's command at the prompt and never sends it (Product Owner direction of 2026-12-13)", () => {
+describe("naming a terminal (Minor Enhancement: editable terminal names)", () => {
   function ready() {
     const page = setup({ stored: true });
     page.controller.channelOpened();
@@ -382,19 +382,24 @@ describe("the effort control puts the agent's command at the prompt and never se
     return { page, port };
   }
 
-  it("pastes exactly the command, with no line break, through the same input path as anything the user pastes", () => {
+  it("sends only a rename of that terminal, trimmed, and nothing reaches the program", () => {
     const { page, port } = ready();
-    page.controller.prefill(id, "/effort");
-    expect(port.pasted).toEqual(["/effort"]);
-    expect(page.sent.filter((message) => message["type"] === "input")).toEqual([{ type: "input", session: id, data: "/effort" }]);
+    expect(page.controller.rename(id, "  Release notes  ")).toBe(true);
+    expect(page.sent).toEqual([{ type: "label", session: id, name: "Release notes" }]);
+    expect(port.pasted).toEqual([]);
+    expect(page.sent.filter((message) => message["type"] === "input" || message["type"] === "close" || message["type"] === "resize")).toEqual([]);
   });
 
-  it("puts nothing that could send itself, and nothing for a terminal it does not hold", () => {
-    const { page, port } = ready();
-    for (const text of ["/effort\r", "/effort\n", "\u001b[A", "/eff\u0007ort"]) page.controller.prefill(id, text);
-    page.controller.prefill("0".repeat(32), "/effort");
-    expect(port.pasted).toEqual([]);
+  it.each(["", "   ", "\t\n", "two\nlines", "bell\u0007", "x".repeat(61), "\ud800"])("refuses %j and sends nothing", (text) => {
+    const { page } = ready();
+    expect(page.controller.rename(id, text)).toBe(false);
     expect(page.sent).toEqual([]);
   });
-});
 
+  it("accepts the longest name, and refuses a terminal it does not hold", () => {
+    const { page } = ready();
+    expect(page.controller.rename(id, "é".repeat(60))).toBe(true);
+    expect(page.controller.rename("0".repeat(32), "Name")).toBe(false);
+    expect(page.sent).toEqual([{ type: "label", session: id, name: "é".repeat(60) }]);
+  });
+});

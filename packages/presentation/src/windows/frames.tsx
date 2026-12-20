@@ -44,17 +44,21 @@ export interface PlaceholderCloudProps {
   /** Where it stands. Left out, Studio's place for it. */
   readonly box?: Box | undefined;
   readonly buttonRef?: RefObject<HTMLButtonElement | null> | undefined;
+  /** What it draws in its middle (Story v3/007): a plus, the default, or the archive cabinet. */
+  readonly glyph?: "plus" | "archive" | undefined;
+  /** The button's name for assistive technology. Left out, "Open terminal". */
+  readonly buttonLabel?: string | undefined;
 }
 
 const nothing = (): void => undefined;
 const noRef: RefObject<HTMLButtonElement | null> = { current: null };
 
 /** The dashed, empty cloud with a plus: always there, and every press of it asks for a terminal. */
-export function PlaceholderCloud({ view, scheme, label, onOpen, disabled = false, box, buttonRef }: PlaceholderCloudProps) {
+export function PlaceholderCloud({ view, scheme, label, onOpen, disabled = false, box, buttonRef, glyph, buttonLabel }: PlaceholderCloudProps) {
   const at = box ?? placeholderPlace(view);
   const chrome = pastelIsometric.chrome[scheme];
   return (
-    <Cloud marker={MARKER} cloud={cloudStyleOf(chrome)} term={terminalStyleOf(chrome)} box={at} rect={at} onRect={nothing} phase="idle" p={0} view={view} limits={cloudLimits} scheme={scheme} z={1040} fadeTop={approved.cloud.fadeTop} fadeBottom={approved.cloud.fadeBottom} label={label} closeRef={noRef} onOpen={onOpen} onClose={nothing} onRaise={nothing} buttonRef={buttonRef ?? noRef} disabled={disabled}>
+    <Cloud marker={MARKER} cloud={cloudStyleOf(chrome)} term={terminalStyleOf(chrome)} box={at} rect={at} onRect={nothing} phase="idle" p={0} view={view} limits={cloudLimits} scheme={scheme} z={1040} fadeTop={approved.cloud.fadeTop} fadeBottom={approved.cloud.fadeBottom} label={label} {...(glyph === undefined ? {} : { glyph })} {...(buttonLabel === undefined ? {} : { buttonLabel })} closeRef={noRef} onOpen={onOpen} onClose={nothing} onRaise={nothing} buttonRef={buttonRef ?? noRef} disabled={disabled}>
       {null}
     </Cloud>
   );

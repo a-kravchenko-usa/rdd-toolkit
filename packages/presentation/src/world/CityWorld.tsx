@@ -1,18 +1,18 @@
 import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { usePlaceControl, useWorldEvents, type Place, type WorldHandle, type WorldObserve } from "./control.js";
-import { actionBeside, actionLabel, activate, boardAt, releaseAt, versionsOf, captionOf, cityConfigOf, cityOfId, crumbsOf, displayName, follow, levelOf, lightable, listOf, nextIndex, objectOf, roleOf, shouldAdopt, statusLines, worldOfArea, type CityState, type Followed, type WorldState } from "./city.js";
+import { actionBeside, actionLabel, activate, boardAt, emptyLevelOf, releaseAt, versionsOf, captionOf, cityConfigOf, cityOfId, crumbsOf, displayName, follow, levelOf, lightable, listOf, nextIndex, objectOf, roleOf, shouldAdopt, statusLines, worldOfArea, type CityState, type Followed, type WorldState } from "./city.js";
 import { initialFacts } from "./facts.js";
 import type { Facts } from "./facts.js";
 import type { ObservationView } from "./view.js";
-import { OPENING_PLACE, ROCKET_PLACE, TREE_PLACE, type ActionRequest } from "./ongoing.js";
+import { OPENING_PLACE, README_PLACE, ROCKET_PLACE, TREE_PLACE, type ActionRequest } from "./ongoing.js";
 import { useQuickJump } from "./quickJump.js";
 import { ShortcutButton } from "./ShortcutButton.js";
 import { treeLabel, treeName, type WorldTreeState } from "./tree-words.js";
 import { targetOf, type Found } from "./target.js";
-import { rocketShortcut, satelliteShortcut, type VersionRef } from "./shortcuts.js";
+import { renameRequestOf, rocketShortcut, satelliteShortcut, type VersionRef } from "./shortcuts.js";
 import { ConfirmationTracker, latestRelease, releaseCaption, sequenceEnd, shortcutState, type Stage } from "./versions.js";
 import {
-  BackSigns, Breadcrumbs, FruitTree, PadRocket, ReleaseSequence, Scene, SkySatellite, WorldBoundary, above, approved, cornerLayout, farSky, groundedAt, sequenceAt, levelKey, liftOff, satelliteSpot, useAnimator, useReleaseSequence, pastelIsometric, releaseTab, releaseTabFrame, storyCardWidth, RAISE, PAPER_WIDTH, PAPER_START, still, stillSurface, trackOf, useLiveChanges, useNavigation, useOrientation, wilderness,
+  BackSigns, Breadcrumbs, FruitTree, PadRocket, renamePlateCentre, readmeScroll, ReleaseSequence, Scene, SkySatellite, WorldBoundary, above, approved, cornerLayout, farSky, groundedAt, sequenceAt, levelKey, liftOff, satelliteSpot, useAnimator, useReleaseSequence, pastelIsometric, releaseTab, releaseTabFrame, storyCardWidth, RAISE, PAPER_WIDTH, PAPER_START, still, stillSurface, trackOf, useLiveChanges, useNavigation, useOrientation, wilderness,
   type BackLevel, type BoardOrigin, type ChromeStyle, type CityId, type ItemRole, type Placed, type SeasonState, type SkyState, type Theme, type Viewport, type WorldObject,
 } from "../foundation/index.js";
 
@@ -46,6 +46,8 @@ export interface CityProps {
   /** The Story Actions Board (Story v2/010): its entry's words and what stands in its slot. */
   /** Working Tree Review's tree on Ongoing's root ground (Story v2/011). */
   tree?: { readonly state: WorldTreeState | undefined; readonly at: number | undefined; readonly onOpen: (returnFocus: () => void) => void; readonly atRoot: (shown: boolean) => void } | undefined;
+  /** The Project README scroll (Story v3/008): when supplied, it stands on a place of its own before the fruit tree on Ongoing's root, and activating it asks the consumer to open the README. Left out, there is no scroll and no place for it. */
+  readme?: { readonly onOpen: (returnFocus: () => void) => void } | undefined;
   /** The search result last chosen (Story v2/011), and where to say that the planet cannot go there. */
   found?: { readonly chosen: { readonly serial: number; readonly result: Found } | undefined; readonly say: (words: string) => void } | undefined;
   storyBoard?:
@@ -121,18 +123,21 @@ const paperWidthOf = (hub: Placed, object: WorldObject | undefined): number =>
 
 type Row = { kind: "entry"; id: string; index: number; label: string; command?: ActionRequest["command"] | undefined; board?: string | undefined; on?: string | undefined } | { kind: "journey"; to: CityId; label: string };
 
-export const CityWorld = memo(function CityWorld({ view, facts: given, theme, season, sky, viewport, chrome, openPath, onOpen, actions = true, onAction, unavailable, storyBoard, tree, found, place, defaultPlace, onPlaceChange, userNavigation = true, keyTarget, observe, handle, still: forcedStill = false }: CityProps) {
+export const CityWorld = memo(function CityWorld({ view, facts: given, theme, season, sky, viewport, chrome, openPath, onOpen, actions = true, onAction, unavailable, storyBoard, tree, readme, found, place, defaultPlace, onPlaceChange, userNavigation = true, keyTarget, observe, handle, still: forcedStill = false }: CityProps) {
   // the newest state: rebuilt only when the tree or whether a tree is shown changes, not when the status or the activity does
   const facts = given ?? NO_FACTS;
   const area = view.areas.find((a) => a.name === "knowledge")?.view;
-  const latest = useMemo(() => worldOfArea(view.showTree, area, facts, actions), [view.showTree, area, facts, actions]);
+  const latest = useMemo(() => worldOfArea(view.showTree, area, facts, actions, readme !== undefined), [view.showTree, area, facts, actions, readme !== undefined]);
   const [drawn, setDrawn] = useState<WorldState>(latest);
   // the opening city (FR-002): Ongoing, unless a tree is already shown and only Fundamental can be drawn; a tree that arrives later is decided once below
   const [startIn] = useState<CityId>(() => (view.showTree && latest.ongoing.kind !== "city" && latest.fundamental.kind === "city" ? "fundamental" : "ongoing"));
   // a city that cannot be drawn has an empty root level: the journey still reaches it, and it is the open country with its reason in words (FR-003)
   const levelAt = (c: CityId, p: readonly string[]) => levelOf(drawn[c], p) ?? (p.length === 0 ? [] : undefined);
+  // Where a consumer can go by a path (`go`, `place`, `defaultPlace`): every level the user can enter, and an existing empty folder besides, which the user cannot enter but which is there.
+  // Only the navigation and the place control read it; what follows the user's place when the state changes, and the live changes, keep to `levelAt` (a folder that has emptied is still left, with words).
+  const reachableAt = (c: CityId, p: readonly string[]) => levelAt(c, p) ?? emptyLevelOf(drawn[c], p);
   const nav = useNavigation({
-    levelOf: levelAt,
+    levelOf: reachableAt,
     params: approved.layout,
     turnParams: approved.turn,
     view: viewport,
@@ -202,7 +207,7 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
       setNotice({ text: result.notice, at: result.to.join("/") });
     }
   }, [drawn]);
-  const placement = usePlaceControl({ nav, settled: !live.playing, levelAt, ready: drawn.ongoing.kind === "city" || drawn.fundamental.kind === "city", place, defaultPlace, onPlaceChange });
+  const placement = usePlaceControl({ nav, settled: !live.playing, levelAt: reachableAt, ready: drawn.ongoing.kind === "city" || drawn.fundamental.kind === "city", place, defaultPlace, onPlaceChange });
   // Ongoing's root opens with the empty place in the middle: the rocket to its left, the sign and the versions to its right (Story v2/011). Once: afterwards the user's own place is kept.
   const placed = useRef(false);
   useLayoutEffect(() => {
@@ -324,14 +329,22 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
   const onPad = state.pad === "after" ? rocket : state.pad === "before" ? stood : undefined;
   const inSky = state.satellite === "after" || playing === null ? latestShortcut : satelliteShortcut(drawn.facts, versions.filter((version) => !playing.batch.includes(version.path)));
   const [rocketLit, setRocketLit] = useState(false);
+  // Story v3/010: the Rename Version pencil: beside the name of the pad's one version, or on each entry of the rocket's list. Both ask for the same command through the consumer's `action` handler.
+  const [pencilLit, setPencilLit] = useState(false);
+  const rocketButton = useRef<HTMLButtonElement | null>(null);
+  const pencilButton = useRef<HTMLButtonElement | null>(null);
+  const renameWhy = unavailable?.("rdd-rename-version");
+  const renameOffered = actions && onAction !== undefined;
   const [satelliteLit, setSatelliteLit] = useState(false);
   const full = approved.layout.poleLength + approved.layout.panelLength;
   const inView = (at: ReturnType<typeof groundedAt>) => (at === null || at.spot.x < -80 || at.spot.x > viewport.width + 80 ? null : at);
   const treeAt = city === "ongoing" ? inView(groundedAt(buildings.find((building) => building.id === TREE_PLACE), full)) : null;
   const rocketAt = city === "ongoing" ? inView(groundedAt(buildings.find((building) => building.id === ROCKET_PLACE), full)) : null;
+  const readmePlace = readme === undefined || city !== "ongoing" ? undefined : buildings.find((building) => building.id === README_PLACE);
+  const readmeAt = readmePlace === undefined ? null : inView(groundedAt(readmePlace, full));
   const skySpot = satelliteSpot(viewport);
   // no scenery grows where the ground's objects stand
-  const trees = gaps.filter((gap) => ![treeAt, rocketAt].some((at) => at !== null && Math.hypot(gap.x - at.spot.x, gap.y - at.spot.y) < 96));
+  const trees = gaps.filter((gap) => ![treeAt, rocketAt, readmeAt].some((at) => at !== null && Math.hypot(gap.x - at.spot.x, gap.y - at.spot.y) < 96));
   const sceneCtx = { ...(forcedStill ? { still: true } : {}), theme, season, sky, surface: SURFACE, view: viewport, planet, params: approved.layout, offset: parallax * 2.2, spin, longitudeStep: (approved.turn.longitudeStep * Math.PI) / 180, buildings, gaps: trees, selectedId: lit, openFileId: openPath ?? null };
   const carrierWidth = carrier === undefined ? 0 : paperWidthOf(carrier, objectOf(known(carrier.id), carrier.id));
   const actionsAt = carrier === undefined ? undefined : releaseTabFrame(carrier, sceneCtx, carrierWidth);
@@ -351,6 +364,8 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
     if (!atRoot) treeAsks?.(false);
     else if (atRest) treeAsks?.(true);
   }, [atRoot, atRest, treeAsks]);
+  const readmeButton = useRef<HTMLButtonElement | null>(null);
+  const [readmeLit, setReadmeLit] = useState(false);
   const treeButton = useRef<HTMLButtonElement | null>(null);
   const [treeLit, setTreeLit] = useState(false);
   /** A command's name with why it cannot be run, when it cannot. */
@@ -478,7 +493,8 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
               {releaseHub === undefined ? null : releaseTab(releaseHub, sceneCtx, releaseLit)}
               {carrier === undefined ? null : releaseTab(carrier, sceneCtx, actionsLit, "actions", carrierWidth)}
               {tree === undefined || treeAt === null ? null : <FruitTree at={treeAt} theme={theme} count={tree.state === undefined || tree.state.kind === "unknown" ? undefined : tree.state.kind === "clean" ? 0 : tree.state.total} words={treeLabel(tree.state)} lit={treeLit} />}
-              {rocketAt === null || (rocket === undefined && playing === null) ? null : <PadRocket at={rocketAt} ctx={sceneCtx} pad={onPad === undefined ? { kind: "empty" } : (launch?.pad ?? { kind: "alive" })} name={onPad?.drawn} several={(onPad?.versions.length ?? 0) > 1} lit={rocketLit && state.rocketAvailable} />}
+              {readmePlace === undefined || readmeAt === null ? null : readmeScroll(readmePlace, sceneCtx, readmeLit)}
+              {rocketAt === null || (rocket === undefined && playing === null) ? null : <PadRocket at={rocketAt} ctx={sceneCtx} pad={onPad === undefined ? { kind: "empty" } : (launch?.pad ?? { kind: "alive" })} name={onPad?.drawn} several={(onPad?.versions.length ?? 0) > 1} lit={rocketLit && state.rocketAvailable} rename={renameOffered && onPad?.versions.length === 1 && state.rocketAvailable ? { lit: pencilLit } : undefined} />}
             </g>
             <BackSigns
               ctx={{ theme, sky, season }}
@@ -565,10 +581,49 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
             />
           );
         })()}
+        {readme === undefined || readmePlace === undefined || readmeAt === null || path.length > 0 || turn !== null ? null : (() => {
+          // the button lies along the place, over the board, as the board does
+          const along = 66;
+          const x = readmePlace.base.x + Math.cos(readmePlace.angle) * along;
+          const y = readmePlace.base.y + Math.sin(readmePlace.angle) * along;
+          return (
+            <button
+              type="button"
+              className="world-shortcut world-readme"
+              ref={readmeButton}
+              aria-label="Project README"
+              title="Project README"
+              style={{ left: x - 64, top: y - 34, width: 128, height: 68, transform: `rotate(${String(readmePlace.angle)}rad)` }}
+              onPointerEnter={() => setReadmeLit(true)}
+              onPointerLeave={() => setReadmeLit(false)}
+              onFocus={() => setReadmeLit(true)}
+              onBlur={() => setReadmeLit(false)}
+              onWheel={input.onWheel as unknown as (event: React.WheelEvent<HTMLButtonElement>) => void}
+              onClick={() => { if (!nav.busy()) readme.onOpen(() => readmeButton.current?.focus({ preventScroll: true })); }}
+            />
+          );
+        })()}
         {onPad === undefined || rocketAt === null || path.length > 0 || turn !== null ? null : (() => {
           const middle = above(rocketAt.spot, 46 * rocketAt.squash);
           const height = 100 * rocketAt.squash;
-          return <ShortcutButton shortcut={onPad} unavailable={!state.rocketAvailable} closeOn={playing?.serial} style={{ left: middle.x - 34, top: middle.y - height / 2, width: 68, height, transform: `rotate(${rocketAt.spot.turn}deg)` }} onGo={goTo} onLit={setRocketLit} onWheel={input.onWheel} />;
+          return <ShortcutButton shortcut={onPad} unavailable={!state.rocketAvailable} closeOn={playing?.serial} style={{ left: middle.x - 34, top: middle.y - height / 2, width: 68, height, transform: `rotate(${rocketAt.spot.turn}deg)` }} onGo={goTo} onLit={setRocketLit} onWheel={input.onWheel} buttonRef={rocketButton}
+            rename={renameOffered && state.rocketAvailable && onPad.versions.length > 1 ? { unavailable: renameWhy, onRename: (version) => { if (!nav.busy()) onAction?.(renameRequestOf(version), { x: middle.x, y: middle.y }, () => rocketButton.current?.focus({ preventScroll: true })); } } : undefined} />;
+        })()}
+        {onPad === undefined || rocketAt === null || path.length > 0 || turn !== null || !renameOffered || !state.rocketAvailable || onPad.versions.length !== 1 ? null : (() => {
+          const version = onPad.versions[0]!;
+          const centre = renamePlateCentre(rocketAt, sceneCtx, onPad.drawn);
+          const size = 28;
+          return (
+            <button
+              type="button" className="world-rename" ref={pencilButton} aria-label="Rename Version" title="Rename Version"
+              aria-description={renameWhy === undefined ? `${version.name}, in development` : `${version.name}, in development; unavailable: ${renameWhy}`}
+              aria-disabled={renameWhy !== undefined}
+              style={{ left: centre.x - size / 2, top: centre.y - size / 2, width: size, height: size }}
+              onPointerEnter={() => setPencilLit(true)} onPointerLeave={() => setPencilLit(false)} onFocus={() => setPencilLit(true)} onBlur={() => setPencilLit(false)}
+              onWheel={input.onWheel as unknown as (event: React.WheelEvent<HTMLButtonElement>) => void}
+              onClick={() => { if (renameWhy !== undefined || nav.busy()) return; onAction?.(renameRequestOf(version), { x: centre.x, y: centre.y }, () => pencilButton.current?.focus({ preventScroll: true })); }}
+            />
+          );
         })()}
       </div>
       {storyBoard === undefined || board === undefined || actionsAt === undefined ? null : (

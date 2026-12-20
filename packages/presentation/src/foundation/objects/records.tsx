@@ -4,7 +4,7 @@ import type { SceneContext } from "../look/skin.js";
 import { mixValue, readable } from "../look/mix.js";
 import { paletteOf } from "../look/pastel/palette.js";
 import { foreshortening, kitOf, reducedMotion } from "../primitives/kit.js";
-import { measureText } from "../primitives/text.js";
+import { measureText, onPlate } from "../primitives/text.js";
 import { H, W, WORD, X0, sans, stamp } from "./paper.js";
 import { acceptanceOf, checklistRows, type BlockerState, type StoryStages } from "./states.js";
 
@@ -43,7 +43,7 @@ export function tasksStation(b: Placed, ctx: SceneContext, slices: readonly bool
   const face = (
     <g>
       {columns === undefined
-        ? stamp("unreadable", X0 + W / 2, -5, "NOT RECORDED", WORD.unrecorded[night && !lit ? 1 : 0], { dashed: true })
+        ? stamp("unreadable", X0 + W / 2, -5, "NOT RECORDED", WORD.unrecorded[night && !lit ? 1 : 0], paper, { dashed: true })
         : columns.map((done, i) => {
           const x = inner.x0 + 3 + i * step + (step - size) / 2;
           return (
@@ -54,7 +54,7 @@ export function tasksStation(b: Placed, ctx: SceneContext, slices: readonly bool
             </g>
           );
         })}
-      <text x={X0 + W / 2} y={-top - 13} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize="10" fontWeight="800" style={{ fill: ink }}>{b.name}</text>
+      <text x={X0 + W / 2} y={-top - 13} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize="10" fontWeight="800" style={{ fill: ink, ...onPlate(sheet.front, ink) }}>{b.name}</text>
     </g>
   );
 
@@ -83,6 +83,7 @@ export function implementationJournal(b: Placed, ctx: SceneContext): ReactNode {
   const ink = lit ? readable(P.screen.textLit, P.screen.lit) : night ? readable(P.screen.textUnlit, P.screen.unlit) : "#3d405b";
   const line = night && !lit ? "#6d6890" : "#c9b8b4";
   const cover = { front: dim("#b75a40"), top: dim("#cf7658"), side: dim("#8f412c") };
+  const nameInk = night && !lit ? "#f3e6dc" : "#fff";
   const sheet = { front: paper, top: dim("#f3e6d3"), side: dim("#cfbfae") };
   // the name is never cut: the book gets wider when the name needs it
   const width = Math.max(W, Math.ceil(measureText(b.name, JOURNAL_NAME_SIZE, 800, sans)) + 24);
@@ -106,7 +107,7 @@ export function implementationJournal(b: Placed, ctx: SceneContext): ReactNode {
       <path d={`M${middle - 2.6} ${-top - 17}h5.2v13l-2.6 -3l-2.6 3z`} fill={dim("#d9604a")} />
       {stroke(`M${pencil.x0} ${pencil.y0}L${pencil.x1} ${pencil.y1}`, dim("#e8b843"), 3.4)}
       {stroke(`M${pencil.x1} ${pencil.y1}l${(pencil.x1 - pencil.x0) * 0.12} ${(pencil.y1 - pencil.y0) * 0.12}`, ink, 2)}
-      <text x={middle} y={-top - 8.5} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize={JOURNAL_NAME_SIZE} fontWeight="800" fill={night && !lit ? "#f3e6dc" : "#fff"}>{b.name}</text>
+      <text x={middle} y={-top - 8.5} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize={JOURNAL_NAME_SIZE} fontWeight="800" fill={nameInk} style={onPlate(cover.front, nameInk)}>{b.name}</text>
     </g>
   );
 }
@@ -158,7 +159,7 @@ export function acceptanceCertificate(b: Placed, ctx: SceneContext, stages: Stor
           <circle cx={at.x} cy={at.y} r={at.r - 1} fill="none" stroke={grey} strokeWidth="1.2" strokeDasharray="3 2.4" />
         )}
       </g>
-      <text x={X0 + 48} y={-5} dominantBaseline="central" fontFamily={sans} fontSize="9.5" fontWeight="800" style={{ fill: ink }}>{b.name}</text>
+      <text x={X0 + 48} y={-5} dominantBaseline="central" fontFamily={sans} fontSize="9.5" fontWeight="800" style={{ fill: ink, ...onPlate(sheet.front, ink) }}>{b.name}</text>
       {stroke(`M${X0 + 48} 8h60M${X0 + 48} 15h40`, ink, 1.2, 0.35)}
     </g>
   );
@@ -191,7 +192,9 @@ export function noticeBoard(b: Placed, ctx: SceneContext, open: number | undefin
   const wood = { front: dim("#d9a86e"), top: dim("#efc78e"), side: dim("#b3803f") };
   const cork = { front: toward("#e3c597", 0.68), top: toward("#efd7b0", 0.68), side: toward("#bfa06f", 0.68) };
   const screen = { front: dim("#3d405b"), top: dim("#5b5f87"), side: dim("#2f3253") };
+  const boardInk = readable(ink, wood.front, 4.5);
   const figure = open === undefined ? "–" : String(open);
+  const countInk = open === undefined ? "#cfcbe0" : open === 0 ? "#92d9b8" : "#ffd56a";
   const top = -H / 2;
 
   const notes = (
@@ -211,7 +214,7 @@ export function noticeBoard(b: Placed, ctx: SceneContext, open: number | undefin
   );
   const counter = (
     <text data-count={figure} x={X0 + W - 16} y={-10} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize={figure.length > 1 ? 13 : 17} fontWeight="800"
-      fill={open === undefined ? "#cfcbe0" : open === 0 ? "#92d9b8" : "#ffd56a"}>{figure}</text>
+      fill={countInk} style={onPlate(screen.front, countInk)}>{figure}</text>
   );
 
   return (
@@ -221,7 +224,7 @@ export function noticeBoard(b: Placed, ctx: SceneContext, open: number | undefin
       {k.box({ x0: X0, x1: X0 + W, y0: top, y1: -top, z1: 1.5, tone: wood })}
       {k.box({ x0: X0 + 5, x1: X0 + W - 31, y0: top + 5, y1: -top - 16, z1: 1.5, tone: cork, decor: notes })}
       {k.box({ x0: X0 + W - 27, x1: X0 + W - 5, y0: top + 5, y1: -top - 16, z1: 1.5, tone: screen, decor: counter })}
-      <text x={X0 + W / 2} y={-top - 9} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize="10" fontWeight="800" style={{ fill: ink }}>{b.name}</text>
+      <text x={X0 + W / 2} y={-top - 9} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize="10" fontWeight="800" style={{ fill: boardInk, ...onPlate(wood.front, boardInk) }}>{b.name}</text>
     </g>
   );
 }
@@ -249,6 +252,7 @@ export function warningBeacon(b: Placed, ctx: SceneContext, state: BlockerState,
   const grey = night && !lit ? "#aaa2c0" : "#8a7f8e";
   const open = state === "open";
   const unknown = state === "unknown";
+  const wordInk = readable((open ? WORD.alarm : WORD.unrecorded)[night && !lit ? 1 : 0], paper, 4.5);
   const words = open ? (count === undefined ? "OPEN BLOCKERS" : `${String(count)} OPEN BLOCKER${count === 1 ? "" : "S"}`) : unknown ? "not recorded" : "none open";
   // nothing is cut: the sheet gets wider when the name or the words need it
   const width = Math.max(W, TEXT + 8 + Math.ceil(Math.max(measureText(b.name, BLOCKERS_NAME_SIZE, 800, sans), measureText(words, WORD_SIZE, 800, sans))));
@@ -266,10 +270,10 @@ export function warningBeacon(b: Placed, ctx: SceneContext, state: BlockerState,
       <rect x={x - 11} y={9} width="22" height="6" rx="2" fill={dim("#5b5f87")} />
       <path d={`M${x - 9} 9V-2a9 9 0 0 1 18 0V9Z`} fill={open ? red : unknown ? "none" : dim("#6c6882")} stroke={unknown ? grey : "none"} strokeWidth="1.4" strokeDasharray={unknown ? "3 2.4" : undefined} />
       {unknown
-        ? <text x={x} y={2} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize="10" fontWeight="800" style={{ fill: grey }}>?</text>
+        ? <text x={x} y={2} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontSize="10" fontWeight="800" style={{ fill: grey, ...onPlate(sheet.front, grey) }}>?</text>
         : <circle cx={x - 3.5} cy={-4} r="2.2" fill="#fff" opacity={open ? 0.75 : 0.3} />}
-      <text data-name="1" x={X0 + TEXT} y={-6} dominantBaseline="central" fontFamily={sans} fontSize={BLOCKERS_NAME_SIZE} fontWeight="800" style={{ fill: ink }}>{b.name}</text>
-      <text data-words="1" x={X0 + TEXT} y={9} dominantBaseline="central" fontFamily={sans} fontSize={WORD_SIZE} fontWeight="800" style={{ fill: (open ? WORD.alarm : WORD.unrecorded)[night && !lit ? 1 : 0] }}>{words}</text>
+      <text data-name="1" x={X0 + TEXT} y={-6} dominantBaseline="central" fontFamily={sans} fontSize={BLOCKERS_NAME_SIZE} fontWeight="800" style={{ fill: ink, ...onPlate(sheet.front, ink) }}>{b.name}</text>
+      <text data-words="1" x={X0 + TEXT} y={9} dominantBaseline="central" fontFamily={sans} fontSize={WORD_SIZE} fontWeight="800" style={{ fill: wordInk, ...onPlate(sheet.front, wordInk) }}>{words}</text>
     </g>
   );
 

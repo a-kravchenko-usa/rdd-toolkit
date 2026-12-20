@@ -6,11 +6,16 @@
  */
 export { FloatingWindow, PlaceholderCloud, WindowRegion } from "./frames.js";
 export type { FloatingWindowProps, PlaceholderCloudProps, WindowRegionProps } from "./frames.js";
+export { InlineName } from "./InlineName.js";
+export type { InlineNameProps } from "./InlineName.js";
 export { TerminalCloudFrame } from "./TerminalCloudFrame.js";
 export type { BodyHooks, EffortChange, Heading, TerminalCloudFrameProps } from "./TerminalCloudFrame.js";
 export { CloudPuff, PuffDrawing, PUFF_MS } from "./CloudPuff.js";
+export { INK_MS, InkClosing } from "./InkClosing.js";
 export { DocumentWindows } from "./DocumentWindows.js";
 export type { DocumentView, DocumentWindowsProps } from "./DocumentWindows.js";
-export { UNPIN_MS, cloudLimits, cloudPlace, cloudsTop, documentLimits, isNarrow, narrowBelow, pinnedPlace, placeholderPlace, unpinnedPlace } from "./arrangement.js";
+export { UNPIN_MS, archivePlace, cloudLimits, cloudPlace, cloudsTop, documentLimits, isNarrow, narrowBelow, pinnedPlace, placeholderPlace, unpinnedPlace } from "./arrangement.js";
+export { GAP, placeExpanded, placeMinimized, readBounds, wholeForSmall } from "./placement.js";
+export type { Bounds, BoundsRoot, Known, Measurable, Reading } from "./placement.js";
 export { MARKER } from "./marker.js";
 export { ARRANGE_STEP, Breadcrumbs, SeasonSwitch, TitleBar, arrangeRect, clampRect, moveRect, moveWrapped, resizeRect, useWindowStack, type ArrangeAction, type Box, type DocumentStyle, type Limits, type Rect, type View } from "../foundation/index.js";

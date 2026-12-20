@@ -16,7 +16,7 @@ const keys = Object.keys(basePalette);
 describe("basePalette", () => {
   it("is frozen, and every name is a group and a role in lower case", () => {
     expect(Object.isFrozen(basePalette)).toBe(true);
-    expect(keys).toHaveLength(102);
+    expect(keys).toHaveLength(120);
     for (const key of keys) expect(key).toMatch(/^(document|shadow|chrome|status|sky|accent|wash)-[a-z0-9]+(-[a-z0-9]+)*$/);
   });
 
@@ -29,6 +29,20 @@ describe("basePalette", () => {
 
   it("has every role of the document and the chrome in both themes", () => {
     for (const key of keys.filter((k) => /^(document|shadow|chrome|status)-.*-light$/.test(k))) expect(keys, key).toContain(key.replace(/-light$/, "-dark"));
+  });
+
+  // Landing Q-011: a consumer that draws Preview and Source needs the colors Studio gives code. They are exported, they are the very values Studio's document window gives its `--tok-*` variables
+  // (one source: the window's style is read from these keys), and they are given for both themes.
+  it.each(["light", "dark"] as const)("exports the nine syntax colors of Studio's %s document window, equal to the `--tok-*` it gives Preview and Source", async (theme) => {
+    const { documentVars, pastelIsometric } = await import("../src/foundation/index.js");
+    const roles = ["keyword", "string", "number", "comment", "meta", "heading", "link", "inserted", "deleted"] as const;
+    const given = documentVars(pastelIsometric.chrome[theme].document) as Record<string, string>;
+    expect(keys.filter((key) => key.startsWith("document-token-") && key.endsWith(`-${theme}`))).toHaveLength(roles.length);
+    for (const role of roles) {
+      const value = basePalette[`document-token-${role}-${theme}` as keyof typeof basePalette];
+      expect(value, role).toMatch(/^#[0-9a-f]{6}$/);
+      expect(given[`--tok-${role}`], role).toBe(value);
+    }
   });
 
   it.each(["winter", "spring", "summer", "autumn"])("has Studio's sky and accent for %s, by day and by night", (season) => {

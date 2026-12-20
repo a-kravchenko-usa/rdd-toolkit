@@ -3,6 +3,8 @@ import type { DocumentHooks } from "./documents/index.js";
 import type { GitHost } from "./workingTree/git.js";
 import type { ObservationHooks } from "./observation/types.js";
 import type { RecordsHooks } from "./records.js";
+import type { AttachmentHooks } from "./attachments/index.js";
+import type { ReportingHooks } from "./reporting/index.js";
 import type { TerminalHooks } from "./terminal/index.js";
 
 /** The signals that end a Studio run (the CLI routes all three; SIGHUP is the terminal closing). */
@@ -62,6 +64,10 @@ export interface StudioHooks {
   documents?: DocumentHooks;
   /** Test seams of the command dispatch (Story v2/010). */
   commands?: CommandHooks;
+  /** Test seams of the context reporting (Story v3/006). */
+  reporting?: ReportingHooks;
+  /** Test seams of image attachments (Story v2.1/011). */
+  attachments?: AttachmentHooks;
   /** Test seams of Working Tree Review's Git runs (Story v2/011). */
   git?: GitHost;
 }

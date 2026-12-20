@@ -1,5 +1,6 @@
 import type { LaunchExtras } from "../look/extras.js";
 import type { Palette } from "../look/pastel/palette.js";
+import { onPlate } from "../primitives/text.js";
 
 // A ROCKET, standing upright to the surface. No object of the catalogue draws it any more (Story v2/011 replaced the version hub's rocket by the permit); an earlier Sandbox
 // experiment still composes its own launch site with it.
@@ -22,7 +23,7 @@ export function Rocket({ X, P, unit, name, glow }: { X: LaunchExtras; P: Palette
       {/* the version band */}
       <rect x={-r} y="-114" width={r} height="17" fill={R.accent} />
       <rect x="0" y="-114" width={r} height="17" fill={R.accentDark} />
-      <text x="0" y="-105" textAnchor="middle" dominantBaseline="central" fontFamily={font} fontWeight="800" fontSize="12" fill="#fff">{name}</text>
+      <text x="0" y="-105" textAnchor="middle" dominantBaseline="central" fontFamily={font} fontWeight="800" fontSize="12" fill="#fff" style={onPlate(R.accent, "#fff")}>{name}</text>
       {/* nose */}
       <path d={`M${-r} -150C${-r} -185 -8 -205 0 -218L0 -150Z`} fill={R.accent} />
       <path d={`M0 -218C8 -205 ${r} -185 ${r} -150L0 -150Z`} fill={R.accentDark} />

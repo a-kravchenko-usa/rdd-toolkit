@@ -6,7 +6,7 @@ import type { TerminalsModel } from "../../src/page/terminal/terminals";
 
 const id = (n: number): string => n.toString(16).padStart(32, "0");
 const item = (n: number, state: "running" | "ending" | "ended" = "running", exit?: { code: number } | { signal: string }) => ({ id: id(n), label: `Terminal ${String(n)}`, state, ...(exit === undefined ? {} : { exit }) });
-const listed = (model: TerminalsModel, ...items: Array<ReturnType<typeof item>>): TerminalsModel => applyServer(model, { type: "terminals", status: "available", items });
+const listed = (model: TerminalsModel, ...items: Array<ReturnType<typeof item> & { images?: true }>): TerminalsModel => applyServer(model, { type: "terminals", status: "available", items });
 
 describe("the empty state and the list (FR-001)", () => {
   it("starts with no session, nothing selected and no status; a list makes terminals ready and live and selects the first tab", () => {
@@ -109,5 +109,13 @@ describe("closing a tab (FR-011, D-8)", () => {
     let model = applyServer(listed(initialTerminals(), item(1), item(2)), { type: "close-result", session: id(2), outcome: "needs-confirmation" });
     model = listed(model, item(1));
     expect(model.confirm).toBeUndefined();
+  });
+});
+
+describe("which terminals take a dropped image (Story v2.1/011, FR-001)", () => {
+  it("keeps the server's `images: true` on the session item, and nothing else is inferred from it", () => {
+    const model = listed(initialTerminals(), { ...item(1), images: true as const }, item(2));
+    expect(model.sessions[0]).toMatchObject({ images: true });
+    expect(model.sessions[1]).not.toHaveProperty("images");
   });
 });

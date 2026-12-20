@@ -4,7 +4,7 @@ import type { SceneContext } from "../look/skin.js";
 import { paletteOf } from "../look/pastel/palette.js";
 import { readable } from "../look/mix.js";
 import { clamp, frameOf, sidesOf } from "../primitives/box.js";
-import { fitLabel, measureText } from "../primitives/text.js";
+import { fitLabel, measureText, onPlate } from "../primitives/text.js";
 
 // The CITY ENTRANCE SIGN: a big board on two legs, standing first at the start of each city. Like a real roadside "Welcome to..." sign it
 // carries the city's name large and, small beneath it, the directory it is. Its long side runs radially outward, like a billboard's,
@@ -40,6 +40,8 @@ export function citySign(b: Placed, ctx: SceneContext, sign: CitySign) {
   const sub = fitLabel(sign.directory, Number.POSITIVE_INFINITY, room, (t) => measureText(t, 9.5, 600, font, 0.6));
   const faceFill = { top: tone.top, end: tone.side, side: tone.side } as const;
   const legW = 5.5;
+  const nameInk = readable(P.label.text, P.label.plate, 4.5);
+  const subInk = readable(tone.side, P.label.plate, 4.5);
   return (
     <>
       {sidesOf(f, x0, x1, W / 2).map((s, i) => <polygon key={i} points={s.points} fill={faceFill[s.role]} />)}
@@ -51,8 +53,8 @@ export function citySign(b: Placed, ctx: SceneContext, sign: CitySign) {
         <rect x={x0} y={-W / 2} width={x1 - x0} height={W} rx="3" fill={tone.front} />
         <rect x={x0 + 4} y={-W / 2 + 4} width={Math.max(0, x1 - x0 - 8)} height={W - 8} rx="2" fill={P.label.plate} />
         <rect x={x0 + 7} y={-W / 2 + 7} width={Math.max(0, x1 - x0 - 14)} height={W - 14} rx="1.5" fill="none" stroke={tone.front} strokeOpacity="0.55" strokeWidth="1.2" />
-        <text x={(x0 + x1) / 2} y={-4.5} textAnchor="middle" dominantBaseline="central" opacity={b.opacity} fontFamily={font} fontWeight="800" fontSize="22" style={{ fill: readable(P.label.text, P.label.plate, 4.5) }}>{name}</text>
-        <text x={(x0 + x1) / 2} y={14} textAnchor="middle" dominantBaseline="central" opacity={b.opacity} fontFamily={font} fontWeight="600" fontSize="9.5" letterSpacing="0.6" style={{ fill: readable(tone.side, P.label.plate, 4.5) }}>{sub}</text>
+        <text x={(x0 + x1) / 2} y={-4.5} textAnchor="middle" dominantBaseline="central" opacity={b.opacity} fontFamily={font} fontWeight="800" fontSize="22" style={{ fill: nameInk, ...onPlate(P.label.plate, nameInk) }}>{name}</text>
+        <text x={(x0 + x1) / 2} y={14} textAnchor="middle" dominantBaseline="central" opacity={b.opacity} fontFamily={font} fontWeight="600" fontSize="9.5" letterSpacing="0.6" style={{ fill: subInk, ...onPlate(P.label.plate, subInk) }}>{sub}</text>
         {/* a lantern on the end of the board, which comes on at night */}
         <circle cx={x1 + 9} cy="0" r="13" fill={P.lit.halo} opacity={0.38 * night} />
         <rect x={x1} y="-1.6" width="9" height="3.2" fill={tone.side} />

@@ -1,3 +1,5 @@
+import type { Notices } from "./attach/notice";
+import { pruneNotices } from "./attach/notice";
 import type { ClientMessage, Exit, ServerMessage, SessionItem } from "./protocol";
 
 // Story v2/004, plan PD-12 (FR-009 to FR-012, FR-020, FR-023, FR-026): the page's model of its terminals: tabs, states, the close confirmation and the
@@ -17,6 +19,8 @@ export interface TerminalsModel {
   readonly status?: string;
   /** Sessions whose latest screen said that older output was dropped. */
   readonly dropped: Readonly<Record<string, true>>;
+  /** The one notice of a failed image drop for each terminal (Story v2.1/011). */
+  readonly notices?: Notices;
   /** Whether the channel is connected and authenticated for terminals: input is disabled otherwise. */
   readonly live: boolean;
 }
@@ -68,6 +72,7 @@ export function applyServer(model: TerminalsModel, message: ServerMessage): Term
         ...(selected === undefined ? {} : { selected }),
         ...(confirm === undefined ? {} : { confirm }),
         dropped,
+        ...(model.notices === undefined ? {} : { notices: pruneNotices(model.notices, sessions.map((session) => session.id)) }),
         status: unavailable ? unavailableText(message.reason) : model.status,
         live: true,
       };
@@ -101,6 +106,10 @@ export function applyServer(model: TerminalsModel, message: ServerMessage): Term
     case "refused":
       return model;
     case "capability":
+      return model;
+    case "image-ready":
+    case "image-result":
+      // Answered to the controller's transfer, which says in words what failed; nothing of the model changes here
       return model;
   }
 }

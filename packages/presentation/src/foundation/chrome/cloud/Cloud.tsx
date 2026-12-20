@@ -84,6 +84,10 @@ interface Props {
    * mark, with a move-only pad. Given the look of the pad, which is a window's. Left out, the cloud offers nothing of it.
    */
   arrange?: DocumentStyle | undefined;
+  /** What the idle placeholder draws in its middle (Story v3/007): a plus (the default) or the archive cabinet. Left out, the output is exactly what it was. */
+  glyph?: "plus" | "archive";
+  /** The idle placeholder button's name for assistive technology (and its title). Left out, "Open terminal". */
+  buttonLabel?: string;
   /** The placeholder cannot be activated (for example terminals are unavailable here); the consumer says why in words. */
   disabled?: boolean;
   onOpen: () => void;
@@ -124,7 +128,7 @@ const UnwrapMark = () => (
   </svg>
 );
 
-export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, scheme, z, fadeTop, fadeBottom, children, label, bodyTitle, watermark, masked = true, scroll = false, disabled = false, slim = false, from, header, openness = 1, onWrap, wrapRef, wrappedRef, peek, peekLabel, onUnwrap, arrange, closeRef, onOpen, onClose, onRaise, buttonRef, marker }: Props) {
+export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, scheme, z, fadeTop, fadeBottom, children, label, bodyTitle, watermark, masked = true, scroll = false, disabled = false, glyph = "plus", buttonLabel = "Open terminal", slim = false, from, header, openness = 1, onWrap, wrapRef, wrappedRef, peek, peekLabel, onUnwrap, arrange, closeRef, onOpen, onClose, onRaise, buttonRef, marker }: Props) {
   const placement = usePlacement();
   const [hover, setHover] = useState(false);
   const drag = useRef<{ kind: "move" | Edge; x: number; y: number; start: Rect; small: boolean } | null>(null);
@@ -229,8 +233,18 @@ export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, 
         {open && unwrapped ? <path d={d} fill="transparent" style={{ pointerEvents: "all", cursor: drag.current?.kind === "move" ? "grabbing" : "grab" }} onPointerDown={begin("move")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} /> : null}
         {slim && phase !== "idle" ? null : (
           <g stroke={cloud.plus} strokeWidth="2.4" strokeLinecap="round" opacity={(phase === "idle" ? (hover ? 0.95 : 0.65) : 0.65) * Math.max(0, 1 - fill * 2.4)}>
-            <line x1={cx - mark} y1={cy} x2={cx + mark} y2={cy} />
-            <line x1={cx} y1={cy - mark} x2={cx} y2={cy + mark} />
+            {glyph === "archive" ? (
+              <g transform={`translate(${cx - mark * 1.15} ${cy - mark * 1.15}) scale(${(mark * 2.3) / 24})`} strokeWidth="2.4" strokeLinejoin="round" fill="none" vectorEffect="non-scaling-stroke">
+                <rect x="4.5" y="2.5" width="15" height="19" rx="2.2" vectorEffect="non-scaling-stroke" />
+                <path d="M4.5 12h15" vectorEffect="non-scaling-stroke" />
+                <path d="M10 7.3h4M10 16.9h4" vectorEffect="non-scaling-stroke" />
+              </g>
+            ) : (
+              <>
+                <line x1={cx - mark} y1={cy} x2={cx + mark} y2={cy} />
+                <line x1={cx} y1={cy - mark} x2={cx} y2={cy + mark} />
+              </>
+            )}
           </g>
         )}
       </svg>
@@ -241,8 +255,8 @@ export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, 
             ref={buttonRef}
             type="button"
             className="tc-button"
-            aria-label="Open terminal"
-            title="Open terminal"
+            aria-label={buttonLabel}
+            title={buttonLabel}
             onClick={onOpen}
             disabled={disabled}
             onPointerEnter={() => setHover(true)}

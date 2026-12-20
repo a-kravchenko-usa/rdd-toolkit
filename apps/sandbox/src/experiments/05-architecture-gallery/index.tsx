@@ -13,6 +13,8 @@ import { journalBoard } from "./journalBoard.js";
 import { KiteDemo } from "./KiteDemo.js";
 import { planBoard } from "./planBoard.js";
 import { RocketDemo } from "./RocketDemo.js";
+import { CloseDemo } from "./CloseDemo.js";
+import { readmeScroll } from "./readmeScroll.js";
 import { certificateBoard } from "./certificateBoard.js";
 import { patchedHouse, patchedHouseLabel } from "./patchedHouse.js";
 import { sandboxEasel } from "./sandboxEasel.js";
@@ -82,6 +84,7 @@ const ITEMS: readonly Item[] = [
   { group: "Registries", id: "@ongoing/v2.1/RELEASE-BLOCKERS.md", name: "RELEASE-BLOCKERS.md", kind: "file", note: "flat beacon: unavailable, indeterminate" },
   { group: "Fixes", id: "@ongoing/v2/fixes", name: "fixes", kind: "folder", length: 120, note: "repair shop with an awning, carrying the folder name (Sandbox only)" },
   { group: "Fixes", id: "@ongoing/v2/fixes/P-007-breadcrumb-overflow", name: "P-007-breadcrumb-overflow", kind: "folder", length: 60, note: "patched house: the problem's number on the plaster (Sandbox only)" },
+  { group: "Documents outside knowledge", id: "@project/README.md", name: "README.md", kind: "file", note: "project README scroll: a parchment sheet with a roll at each end, on two stays, only while the root README.md is available (Story v3/008; Sandbox only)" },
   { group: "Fundamental", id: "show-runners", name: "show-runners", kind: "folder", length: 250, note: "building with a lookout deck (Sandbox only)" },
 ];
 
@@ -93,6 +96,7 @@ const hubStateOf = (id: string): HubState => {
 
 /** The chosen redrawings, and for everything else the city's own. */
 function drawingOf(item: Item, cls: ReturnType<typeof classifyWorldEntry>, b: Placed, ctx: SceneContext) {
+  if (item.group === "Documents outside knowledge") return readmeScroll(b, ctx);
   if (cls.kind === "version") return headquartersBuilding(b, ctx);
   if (cls.kind === "version-hub") return versionHubBoard(b, ctx, { name: item.name.replace(/\.md$/i, ""), state: hubStateOf(item.id) });
   if (cls.kind === "story-hub") {
@@ -149,6 +153,7 @@ export default function ArchitectureGallery() {
         <input placeholder="filter" value={only} onChange={(event) => setOnly(event.target.value)} style={{ width: 90 }} />
         <a href="#/index">index</a>
       </div>
+      {only === "" || "close terminal animation melt dissolve grains ink water".includes(only.toLowerCase()) ? <CloseDemo theme={theme} /> : null}
       {only === "" || "current version rocket launch".includes(only.toLowerCase()) ? <RocketDemo theme={theme} lit={lit} /> : null}
       {only === "" || "search kite square sail results".includes(only.toLowerCase()) ? <KiteDemo theme={theme} zoom={zoom} fg={fg} /> : null}
       <svg width={width * zoom} height={height * zoom} viewBox={`0 0 ${width} ${height}`} style={{ display: "block" }}>

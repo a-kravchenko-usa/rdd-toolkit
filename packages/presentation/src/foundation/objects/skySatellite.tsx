@@ -1,4 +1,5 @@
 import type { Theme } from "../look/skin.js";
+import { onPlate } from "../primitives/text.js";
 import { onSpot, type Spot } from "./ground.js";
 import { sans } from "./paper.js";
 
@@ -46,12 +47,12 @@ export function SkySatellite({ spot, text, theme, unknown, incomplete, lit }: { 
         {unknown || incomplete ? (
           <g transform="translate(24 -24)">
             <circle r="9" fill={SKY_PLATE[theme]} stroke={SKY_EDGE[theme]} />
-            <text y="0.5" textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontWeight="800" fontSize="12" fill={SKY_INK[theme]}>?</text>
+            <text y="0.5" textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontWeight="800" fontSize="12" fill={SKY_INK[theme]} style={onPlate(SKY_PLATE[theme], SKY_INK[theme])}>?</text>
           </g>
         ) : null}
       </g>
       <rect x={left} y={spot.y + 22} width={width} height="20" rx="10" fill={SKY_PLATE[theme]} stroke={SKY_EDGE[theme]} strokeWidth="1.2" />
-      <text x={left + width / 2} y={spot.y + 32.5} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontWeight="700" fontSize="11" fill={SKY_INK[theme]}>{text}</text>
+      <text x={left + width / 2} y={spot.y + 32.5} textAnchor="middle" dominantBaseline="central" fontFamily={sans} fontWeight="700" fontSize="11" fill={SKY_INK[theme]} style={onPlate(SKY_PLATE[theme], SKY_INK[theme])}>{text}</text>
     </g>
   );
 }

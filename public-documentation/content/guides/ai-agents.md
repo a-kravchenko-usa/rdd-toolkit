@@ -61,6 +61,12 @@ An agent command takes its arguments in words, after the command's name. The fol
 
 If a requirement is missing or ambiguous, the methodology tells the agent to ask you targeted questions before it finishes the specification, instead of guessing.
 
+## Giving the agent an image {#images}
+
+*In the development state, in Studio only.* To show the agent a screenshot or a picture, drag the floating screenshot thumbnail or an image file from the Finder onto the agent's terminal in Studio, if a Studio command started that terminal with Claude Code or Codex (Codex is **In development**). The agent shows its own placeholder for the image, such as `[Image #1]`; write your request and send it yourself, and the agent sees the image with it. Studio never sends anything for you.
+
+The image is copied to a private temporary folder outside the project and stays available to the agent for the later turns of the same terminal, until its program ends. If the agent is showing a dialog rather than its prompt, drop the image again afterwards. When you attach several images at once, the agent may number them in another order than you dropped them; if the order matters, drop them one at a time. The details, the limits and what to do when an image is not attached are in [Giving an agent an image](/docs/studio/terminals/#images) and [An image was not attached](/docs/reference/troubleshooting/#studio-images).
+
 ## Context and tags {#context}
 
 The agent builds its context progressively: it identifies the task, resolves your tags, reads the relevant indexes and files and follows their dependencies, and checks facts against code, registries and tests. How this works, and how tags are written, is explained in [Fundamental and Ongoing knowledge](/docs/concepts/knowledge/#context).

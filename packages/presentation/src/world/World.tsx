@@ -3,6 +3,7 @@ import {
   ReducedMotionContext, Region, approved, cornerLayout, daylightWindow, hourOf, pastelIsometric, seasonAt, skyAt, useClock, useRegionSize, useViewportSize,
   type BoardOrigin, type ChromeStyle, type SeasonState, type SkyState, type Theme, type Viewport,
 } from "../foundation/index.js";
+import { opaque } from "../foundation/chrome/tokens.js";
 import { environmentAt, type Environment, type SunPosition } from "../appearance/environment.js";
 import type { Snapshot } from "../snapshot/index.js";
 import { validateSnapshot } from "../snapshot/validate.js";
@@ -39,6 +40,11 @@ export interface WorldTree {
   readonly atRoot?: ((shown: boolean) => void) | undefined;
 }
 
+/** The Project README scroll (Story v3/008): standing on Ongoing's root while the consumer supplies it, and what activating it asks for. */
+export interface WorldReadme {
+  readonly onOpen: (returnFocus: () => void) => void;
+}
+
 /** The Story Actions Board's place in the world: its control's words, and what stands in its slot. */
 export interface WorldBoard {
   readonly label: (story: string) => string;
@@ -57,6 +63,8 @@ export interface WorldHandlers {
   readonly board?: WorldBoard | undefined;
   /** Working Tree Review's tree. */
   readonly tree?: WorldTree | undefined;
+  /** The Project README scroll. Left out, there is none. */
+  readonly readme?: WorldReadme | undefined;
 }
 
 /** A place in the project to go to, as a search result names it: judged once per `serial`. */
@@ -187,6 +195,7 @@ export const World = memo(function World({ snapshot, observation, handlers, open
         unavailable={handlers?.actionUnavailable}
         storyBoard={handlers?.board}
         tree={handlers?.tree === undefined ? undefined : treePart(handlers.tree)}
+        readme={handlers?.readme}
         found={found}
         place={place}
         defaultPlace={defaultPlace}
@@ -210,7 +219,7 @@ export const World = memo(function World({ snapshot, observation, handlers, open
       data-rdd-presentation={MARKER}
       data-theme-ui={scene.theme}
       {...(reduced ? { "data-motion": "reduced" } : {})}
-      style={{ "--chip-bg": chrome.chipBackground, "--chip-text": chrome.chipText, "--chip-border": chrome.chipBorder, "--chip-shadow": chrome.shadow, "--chip-current-bg": chrome.currentBackground, "--chip-current-text": chrome.currentText, "--chip-font": chrome.font } as React.CSSProperties}
+      style={{ "--chip-bg": chrome.chipBackground, "--chip-surface": opaque(chrome.chipBackground), "--chip-text": chrome.chipText, "--chip-border": chrome.chipBorder, "--chip-shadow": chrome.shadow, "--chip-current-bg": chrome.currentBackground, "--chip-current-text": chrome.currentText, "--chip-font": chrome.font } as React.CSSProperties}
     >
       {world}
     </Region>

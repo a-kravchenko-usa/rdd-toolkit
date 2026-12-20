@@ -327,6 +327,10 @@ export const GROUND_PREFIX = "@ground/";
 export const TREE_PLACE = `${GROUND_PREFIX}tree`;
 export const ROCKET_PLACE = `${GROUND_PREFIX}rocket`;
 export const GROUND_PLACES: readonly string[] = [TREE_PLACE, ROCKET_PLACE, `${GROUND_PREFIX}space`];
+/** The Project README scroll'''s place (Story v3/008): before the tree'''s, and in the level only while the consumer supplies the README part (otherwise nothing is reserved). */
+export const README_PLACE = `${GROUND_PREFIX}readme`;
+/** The bare places of Ongoing'''s root, with the README'''s in front when there is one. `OPENING_PLACE` is index 2 in both cases: with a README it is the rocket's place, without one the empty place. */
+export const groundPlacesOf = (readme: boolean): readonly string[] => (readme ? [README_PLACE, ...GROUND_PLACES] : GROUND_PLACES);
 /** The empty place: what stands in the middle when Ongoing's root is opened with nothing remembered. */
 export const OPENING_PLACE = 2;
 const NO_TARGET = { kind: "none", path: null } as const;

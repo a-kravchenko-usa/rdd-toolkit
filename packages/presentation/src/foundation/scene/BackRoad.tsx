@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from "react";
 import type { Planet } from "../layout/geometry.js";
-import { fitLabel } from "../primitives/text.js";
+import { fitLabel, onPlate } from "../primitives/text.js";
 import type { SceneContext } from "../look/skin.js";
 import { paletteOf } from "../look/pastel/palette.js";
 import { WAY_BACK_HOVER, WAY_BACK_WORD_OPACITY, wayBackToneOf } from "../look/wayBack.js";
@@ -155,8 +155,8 @@ function BackSign({ ctx, name, out, top, disabled, onBack }: SignProps) {
       <rect x={left + 3.5} y={top + 3.5} width={W - 7} height={BOARD - 7} rx="4.5" fill="#ffffff" style={{ opacity: hot && !disabled ? WAY_BACK_HOVER : 0 }} pointerEvents="none" />
       <rect x={left + 6.5} y={top + 6.5} width={W - 13} height={BOARD - 13} rx="3" fill="none" stroke={tone.ink} strokeOpacity="0.8" strokeWidth="1.2" />
       <path d={`M${left + 34} ${top + 17} L${left + 17} ${top + 17} M${left + 24} ${top + 10} L${left + 17} ${top + 17} L${left + 24} ${top + 24}`} fill="none" stroke={tone.ink} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      <text x={left + 41} y={top + 17} dominantBaseline="central" fontFamily={font} fontWeight="700" fontSize="9" letterSpacing="1.4" style={{ fill: tone.ink, opacity: WAY_BACK_WORD_OPACITY }}>BACK</text>
-      <text x={left + 15} y={top + 40} dominantBaseline="central" fontFamily={font} fontWeight="800" fontSize="14" style={{ fill: tone.ink }}>{label}</text>
+      <text x={left + 41} y={top + 17} dominantBaseline="central" fontFamily={font} fontWeight="700" fontSize="9" letterSpacing="1.4" style={{ fill: tone.ink, opacity: WAY_BACK_WORD_OPACITY, ...onPlate(tone.face, tone.ink) }}>BACK</text>
+      <text x={left + 15} y={top + 40} dominantBaseline="central" fontFamily={font} fontWeight="800" fontSize="14" style={{ fill: tone.ink, ...onPlate(tone.face, tone.ink) }}>{label}</text>
     </g>
   );
 }

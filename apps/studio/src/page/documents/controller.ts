@@ -66,6 +66,12 @@ const EMPTY: WorkspaceModel = { phase: "none", path: undefined, refusal: undefin
 /** What the page says when it stays on a document because the unsaved text could not be saved (opening another one, or closing the window). */
 export const STAY_UNSAVED = "Your unsaved text could not be saved, so this document stays open. Resolve its status first, or copy your text.";
 
+/** The one file at the project's root that the Project README scroll stands for (Story v3/008). */
+export const README_PATH = "README.md";
+
+/** The message that asks the existing link check whether the root README.md opens: the one fixed target, made here as every document message is (the holder of the windows only passes it on). */
+export const readmeCheck = (id: number): string => encodeLinks(id, README_PATH, [README_PATH]);
+
 export class DocumentController {
   #model: WorkspaceModel = EMPTY;
   #session: DocumentSession | undefined;

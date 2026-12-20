@@ -29,6 +29,11 @@ const ACCEPTED_2_1_0 = "6b9aa108941feb3f51e38a75a76db63262362f8d53e2875e6a5e9077
 // text is deferred, not waived (Story v2/006 plan revision 4).
 const ACCEPTED_2_2_0 = "b0219975e47cdebdee2c6ca562a2f825a29c8ee95cc63a0f82092f8aca6b307e";
 
+// Version 2.3.0 denotes the distribution that adds the Skill rdd-rename-version (the command that renames a version in development), the
+// section of DEVELOPMENT_METHODOLOGY.md that defines it and the constitution wording that names it. Frozen for Story v3/010 on the Product
+// Owner's approval of 2026-12-19 of the CORRECTED candidate (the first candidate, 7b01ed8a…6221, was approved and withdrawn the same day and is not a version). Like the earlier anchors, it stays true for every later version.
+const ACCEPTED_2_3_0 = "3299ab4f7e57a30a162521c0d56ec37194ea40b76b19f9dfeb21f1966dcded9a";
+
 async function readLedgerEntries() {
   const ledgerPath = path.join(path.dirname(methodologyLocation.manifestPath), "version-ledger.json");
   return parseLedger(await readFile(ledgerPath, "utf8")).versions;
@@ -52,6 +57,13 @@ describe("the accepted 2.2.0 distribution (permanent anchor)", () => {
   it("is still the resource set that version 2.2.0 denotes", async () => {
     const versions = await readLedgerEntries();
     expect(versions.find((entry) => entry.version === "2.2.0")).toEqual({ version: "2.2.0", identity: ACCEPTED_2_2_0 });
+  });
+});
+
+describe("the accepted 2.3.0 distribution (permanent anchor)", () => {
+  it("is still the resource set that version 2.3.0 denotes", async () => {
+    const versions = await readLedgerEntries();
+    expect(versions.find((entry) => entry.version === "2.3.0")).toEqual({ version: "2.3.0", identity: ACCEPTED_2_3_0 });
   });
 });
 

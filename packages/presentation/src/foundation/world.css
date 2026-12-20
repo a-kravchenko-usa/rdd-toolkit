@@ -2,6 +2,8 @@
    content security policy (style-src 'self') forbids inline style elements. Values that depend on the theme or the season arrive as custom properties. */
 
 /* Breadcrumb chips */
+/* the slash between two chips is drawn, not written: it is a mark and no text (a reader of the page would find no surface behind it, as it floats between the chips) */
+.wl-sep::before { content: "/"; }
 .wl-chip { transition: transform .15s ease; }
 .wl-chip[data-link="true"]:hover { background: var(--chip-hover) !important; transform: translateY(-1px); }
 .wl-chip[data-link="true"]:active { transform: translateY(0); }

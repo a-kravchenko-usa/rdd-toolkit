@@ -2,7 +2,7 @@ import { PRESENCE_WORDS } from "./view.js";
 import type { AreaView, Entry, ObservationView } from "./view.js";
 import { initialFacts } from "./facts.js";
 import type { Facts } from "./facts.js";
-import { ACTION_PREFIX, BOARD_PREFIX, GROUND_PLACES, GROUND_PREFIX, ONGOING, ONGOING_NAME, ONGOING_PATH, ONGOING_SIGN_ID, RELEASE_PREFIX, entryAction, ongoingActions, ongoingCaptions, ongoingRecognizer, releaseOf, storyBoardOf , type BoardSpec } from "./ongoing.js";
+import { ACTION_PREFIX, BOARD_PREFIX, GROUND_PREFIX, ONGOING, ONGOING_NAME, ONGOING_PATH, ONGOING_SIGN_ID, RELEASE_PREFIX, entryAction, ongoingActions, ongoingCaptions, groundPlacesOf, ongoingRecognizer, releaseOf, storyBoardOf , type BoardSpec } from "./ongoing.js";
 import type { ActionRequest, ActionSpec, Recognized, Recognizer, ReleaseSpec } from "./ongoing.js";
 import type { CityId, WorldFile, WorldFolder, WorldObject } from "../foundation/index.js";
 
@@ -51,7 +51,7 @@ export interface CityConfig {
 
 export const FUNDAMENTAL_CITY: CityConfig = { id: "fundamental", directory: FUNDAMENTAL, path: FUNDAMENTAL_PATH, signId: SIGN_ID, name: CITY_NAME };
 /** Ongoing as the page draws it from the recorded facts it holds; with none (the default) every state-carrying object is in its neutral state. */
-export const ongoingCity = (facts: Facts = initialFacts()): CityConfig => ({ id: "ongoing", directory: ONGOING, path: ONGOING_PATH, signId: ONGOING_SIGN_ID, name: ONGOING_NAME, recognizer: ongoingRecognizer(facts), actions: ongoingActions(facts), places: GROUND_PLACES, board: storyBoardOf, release: releaseOf(facts), captions: (known) => ongoingCaptions(facts, known) });
+export const ongoingCity = (facts: Facts = initialFacts(), readme = false): CityConfig => ({ id: "ongoing", directory: ONGOING, path: ONGOING_PATH, signId: ONGOING_SIGN_ID, name: ONGOING_NAME, recognizer: ongoingRecognizer(facts), actions: ongoingActions(facts), places: groundPlacesOf(readme), board: storyBoardOf, release: releaseOf(facts), captions: (known) => ongoingCaptions(facts, known) });
 export const ONGOING_CITY: CityConfig = ongoingCity();
 /** A city whose action points are not offered: no action object stands in a level and no Release action is found (Story v3/005, FR-014). Everything else is the same city. */
 function withoutActions(config: CityConfig): CityConfig {
@@ -317,8 +317,8 @@ export interface WorldState {
 }
 
 /** The two cities from what they read: whether the page shows a tree at all, and the `knowledge` area. The page memoizes on these two. */
-export function worldOfArea(showTree: boolean, area: AreaView | undefined, facts: Facts = initialFacts(), actions = true): WorldState {
-  return { ongoing: cityOfArea(showTree, area, actions ? ongoingCity(facts) : withoutActions(ongoingCity(facts))), fundamental: cityOfArea(showTree, area, FUNDAMENTAL_CITY), facts };
+export function worldOfArea(showTree: boolean, area: AreaView | undefined, facts: Facts = initialFacts(), actions = true, readme = false): WorldState {
+  return { ongoing: cityOfArea(showTree, area, actions ? ongoingCity(facts, readme) : withoutActions(ongoingCity(facts, readme))), fundamental: cityOfArea(showTree, area, FUNDAMENTAL_CITY), facts };
 }
 
 /** The city an object id belongs to: Ongoing's sign and paths, else Fundamental's (the ids of the two cities cannot collide). */
@@ -327,6 +327,16 @@ export const cityOfId = (id: string): CityId => (id === ONGOING_SIGN_ID || id.st
 /** What stands at a level (the path is the names below the city's directory), or `undefined` when there is no such enterable folder. */
 export const levelOf = (state: CityState, path: readonly string[]): readonly (WorldFolder | WorldFile)[] | undefined =>
   state.kind === "city" ? state.city.levels.get(path.join("/")) : undefined;
+
+/**
+ * The level of a folder that exists and holds nothing: not a level a user can enter (an empty folder is a closed door; `enterable`), but one the consumer can go to by its path, since the
+ * folder is there (`go`, `place`, `defaultPlace`). It has no entries. `undefined` when the path is not an existing, known, empty folder.
+ */
+export function emptyLevelOf(state: CityState, path: readonly string[]): readonly (WorldFolder | WorldFile)[] | undefined {
+  if (state.kind !== "city" || path.length === 0) return undefined;
+  const info = state.city.info.get([state.city.config.path, ...path].join("/"));
+  return info !== undefined && info.kind === "folder" && info.bare === true && !info.unknown ? [] : undefined;
+}
 
 const infoOf = (state: CityState, id: string): Info | undefined => (state.kind === "city" ? state.city.info.get(id) : undefined);
 
@@ -474,6 +484,8 @@ export function follow(drawn: CityState, next: CityState, place: Place): Followe
     if (drawn.kind !== "city") return { kind: "stay", shift: 0, selectedId: null };
     const path = place.path;
     const fresh = levelOf(next, path);
+    // an empty folder that a consumer's place stands in, and that was empty before the change too, is where that place still is; one that has just emptied is left, with words
+    if (fresh === undefined && levelOf(drawn, path) === undefined && emptyLevelOf(next, path) !== undefined) return { kind: "stay", shift: 0, selectedId: null };
     if (fresh === undefined) {
       let missing = 1;
       while (missing < path.length && levelOf(next, path.slice(0, missing)) !== undefined) missing++;

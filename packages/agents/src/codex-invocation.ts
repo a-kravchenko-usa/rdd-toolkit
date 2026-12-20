@@ -146,5 +146,7 @@ export const codexDescriptor: AgentDescriptor = {
     modelInput: { arguments: (id) => (MODEL_ID.test(id) ? [`--model=${id}`] : undefined) },
     effortChange: EFFORT_CHANGE,
     continuationHint: CONTINUATION_HINT,
+    // Story v2.1/011: one path alone in each bracketed paste becomes the agent's own image placeholder (verified on 0.178.0)
+    imageAttachment: Object.freeze({ delivery: "path-per-paste" as const }),
   },
 };

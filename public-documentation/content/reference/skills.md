@@ -24,6 +24,7 @@ An agent command is a Skill: a methodology file that tells the AI agent how to c
 | [`/rdd-reconcile-fix`](#rdd-reconcile-fix) | Bug Fix | Reconciles a Documented Fix and removes its workspace | The workspace removed |
 | [`/rdd-register-version`](#rdd-register-version) | Versions | Registers a new version | A version `In Development` |
 | [`/rdd-release-version`](#rdd-release-version) | Versions | Records a release that has already happened | The version `Released` |
+| [`/rdd-rename-version`](#rdd-rename-version) | Versions, development state | Renames a version that is in development | The version under its new name |
 | [`/rdd-reconcile-methodology`](#rdd-reconcile-methodology) | Product Methodology | Maintains the project's own rules | An updated `PRODUCT_METHODOLOGY.md` |
 | [`/rdd-migrate`](#rdd-migrate) | Migration, **Experimental** | Brings an existing project's accumulated knowledge into RDD | Not documented while experimental |
 
@@ -274,6 +275,34 @@ You can name the released version, the destination version or a new version's na
 | Requires | The version being released must be `In Development`: the one you name, or the only one. The destination is the only other version in development; if there is none, a new one is created, named with the next major number (`v1` becomes `v2`) unless you name it; if there are several, the agent asks |
 | Your decisions | For each Story whose implementation has started but which is not closed: copy it to the destination or leave it |
 | Result | Stories not yet implemented are moved to the destination, closed Stories stay; fix workspaces are moved; registries are carried over; the released version is `Released`, with its release date |
+
+## `/rdd-rename-version` {#rdd-rename-version}
+
+Renames a version that is `In Development`: its folder, its hub and its Sandbox case folder, and every link and path that points into it. The Stories, fix workspaces, Issues, Release Blockers, statuses, approvals and test evidence are kept as they were. Only the RDD version's name changes: no product version, package manifest, Git tag or release artifact is read or changed. See [Rename a version](/docs/guides/versions/#rename).
+
+In the development state of the methodology: methodology 2.3.0, which the Toolkit's development state bundles, carries this command. The methodology this Documentation describes (2.2.0) has 13 commands and does not include it, and no released Toolkit installs it.
+
+In the agent, enter the new name. If exactly one version is in development, that is all the command needs. Replace `<new-version>` with the name you choose:
+
+```agent
+/rdd-rename-version <new-version>
+```
+
+When several versions are in development, name the one to rename. Replace `<version>` with its current name:
+
+```agent
+/rdd-rename-version <version> to <new-version>
+```
+
+| Item | Detail |
+|---|---|
+| Lifecycle | Versions |
+| Arguments | The new name and, when several versions are in development, the version to rename, written `<version> to <new-version>` |
+| Requires | A version recorded `In Development`, and a new name that is not used yet by any entry of `knowledge/ongoing/` (letter case ignored) and is a safe folder name: no spaces, slashes, brackets, parentheses, `<`, `>`, `#`, `?` or `%`, and not starting with a dot |
+| Refuses, and changes nothing | A missing new name; several versions in development and none named; no version in development; a version that does not exist or is `Released`; a name that is taken or not safe; a request it cannot read unambiguously; a migration in progress |
+| Result | The version folder and hub under the new name; links, link text that repeats the path, and paths written as code that point into the version repaired in the project's Markdown knowledge, including released versions and Fundamental knowledge; a `Formerly` line in the hub naming the old name and the date; the `Version` field of each of the version's Story hubs set to the new name |
+| Does not | Change statuses, identifiers, approvals or evidence; rewrite names that appear only as words ("Story v3/002"), quoted output or look-alike text; touch product versions, manifests, tags, source files, tests or `tests/status/`; run Git |
+| Afterwards | Its report lists what it repaired and what it deliberately left. Other working copies and branches, and agent sessions that use the old Story paths, have to catch up |
 
 ## `/rdd-reconcile-methodology` {#rdd-reconcile-methodology}
 

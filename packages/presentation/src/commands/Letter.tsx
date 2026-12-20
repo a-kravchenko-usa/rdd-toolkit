@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type RefObject } from "react";
 import type { DocumentStyle, Theme } from "../foundation/index.js";
 import type { Draft, SendLimit } from "./composer.js";
+import { RENAME, renamePrefix, versionOf } from "./rename.js";
 import { useFlight } from "./flight.js";
 import { PaperComposer } from "./PaperComposer.js";
+import { RenameForm } from "./RenameForm.js";
 import { composerMiddle } from "./paperTiming.js";
 import type { Commands } from "./types.js";
 
@@ -26,7 +28,7 @@ export interface LetterProps {
   readonly view: { readonly width: number; readonly height: number };
   /** Where the letter comes from, in the region's coordinates. */
   readonly origin: { readonly x: number; readonly y: number };
-  readonly field: RefObject<HTMLTextAreaElement | null>;
+  readonly field: RefObject<HTMLTextAreaElement | HTMLInputElement | null>;
   /** Gives the focus back to what opened the letter. Called as a cancelled letter starts to leave. */
   readonly returnFocus: () => void;
   /** What is said once a command has started, in one polite place that is there with or without a letter. */
@@ -75,7 +77,23 @@ export function Letter(props: LetterProps) {
   };
   return (
     <>
-      {draft === undefined ? null : (
+      {draft === undefined ? null : draft.command === RENAME ? (
+        // Story v3/010: the compact Rename Version form, on the same sheet, with the same draft, flight and handlers
+        <RenameForm
+          key={serial}
+          draft={draft}
+          commands={props.commands}
+          connected={props.connected}
+          limit={props.limit}
+          doc={props.doc}
+          stage={{ flight, origin: props.origin, theme: props.theme, view, cx: composerMiddle(view.width) }}
+          field={props.field}
+          onEditName={(name) => props.onEdit(`${renamePrefix(versionOf(draft.target.path))}${name}`)}
+          onAgent={props.onAgent}
+          onCancel={cancel}
+          onSend={() => { if (!closing.current) props.onSend(); }}
+        />
+      ) : (
         <PaperComposer
           key={serial}
           draft={draft}
@@ -85,7 +103,7 @@ export function Letter(props: LetterProps) {
           notice={props.notice}
           doc={props.doc}
           stage={{ flight, origin: props.origin, theme: props.theme, view, cx: composerMiddle(view.width) }}
-          field={props.field}
+          field={props.field as RefObject<HTMLTextAreaElement | null>}
           onEdit={props.onEdit}
           onAgent={props.onAgent} onModelId={props.onModelId} onModel={props.onModel}
           onEffort={props.onEffort}

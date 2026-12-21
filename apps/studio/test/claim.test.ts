@@ -10,8 +10,9 @@ import { LOCK_FILE, makeRoot, removeAll, startHolder } from "./holder.js";
 
 const created: string[] = [];
 afterEach(() => removeAll(created));
-const macOnly = process.platform === "darwin" ? describe : describe.skip;
-const macIt = process.platform === "darwin" ? it : it.skip;
+// Story v2.2/004: the claim works on macOS (the lock is taken as the file opens) and on Linux (taken at once after, by flock); only another platform refuses.
+const claimDescribe = process.platform === "darwin" || process.platform === "linux" ? describe : describe.skip;
+const claimIt = process.platform === "darwin" || process.platform === "linux" ? it : it.skip;
 const lockOf = (root: string): string => path.join(root, LOCK_FILE);
 const alive = (pid: number): boolean => {
   try {
@@ -50,7 +51,7 @@ describe("the record", () => {
   });
 });
 
-macOnly("claiming and releasing (macOS)", () => {
+claimDescribe("claiming and releasing (macOS)", () => {
   it("creates the file with the record, mode 0600, and removes it when the instance ends", () => {
     const root = makeRoot(created);
     const outcome = claimProject(root);
@@ -108,7 +109,7 @@ macOnly("claiming and releasing (macOS)", () => {
   });
 });
 
-macOnly("a lock held by another process (macOS)", () => {
+claimDescribe("a lock held by another process (macOS)", () => {
   it("is reported as held, with the holder's process and, once recorded, its address, and is never signaled (FR-008, BR-7)", async () => {
     const root = makeRoot(created);
     const holder = startHolder(root, ["--address", "http://127.0.0.1:4555/"]);
@@ -172,7 +173,7 @@ macOnly("a lock held by another process (macOS)", () => {
   });
 });
 
-macOnly("the file changes while it is being opened (macOS)", () => {
+claimDescribe("the file changes while it is being opened (macOS)", () => {
   /** A file system whose `open` first runs `interfere`, as another process's action between two of the claim's operations. */
   const interfering = (root: string, interfere: (call: number) => void): Partial<ClaimFileSystem> => {
     let calls = 0;
@@ -235,11 +236,11 @@ macOnly("the file changes while it is being opened (macOS)", () => {
 describe("what is refused before anything is opened (FR-012, AC-017)", () => {
   it("fails closed on another platform, touching nothing", () => {
     const root = makeRoot(created);
-    expect(claimProject(root, { platform: "linux" })).toEqual({ status: "unavailable", reason: "exclusive access is supported only on macOS" });
+    expect(claimProject(root, { platform: "win32" })).toEqual({ status: "unavailable", reason: "exclusive access is supported only on macOS and Linux" });
     expect(existsSync(lockOf(root))).toBe(false);
   });
 
-  macIt("a read-only .rdd directory is refused with its reason, creating nothing", () => {
+  claimIt("a read-only .rdd directory is refused with its reason, creating nothing", () => {
     if (process.getuid?.() === 0) return;
     const root = makeRoot(created);
     execFileSync("chmod", ["555", path.join(root, ".rdd")]);
@@ -251,7 +252,7 @@ describe("what is refused before anything is opened (FR-012, AC-017)", () => {
     expect(existsSync(lockOf(root))).toBe(false);
   });
 
-  macIt("a hard link is refused and the other file is left alone", () => {
+  claimIt("a hard link is refused and the other file is left alone", () => {
     const root = makeRoot(created);
     const other = path.join(root, "other.txt");
     writeFileSync(other, '{"format":1,"pid":5}');
@@ -260,7 +261,7 @@ describe("what is refused before anything is opened (FR-012, AC-017)", () => {
     expect(readFileSync(other, "utf8")).toBe('{"format":1,"pid":5}');
   });
 
-  macIt("an unknown or oversized file is never overwritten", () => {
+  claimIt("an unknown or oversized file is never overwritten", () => {
     const root = makeRoot(created);
     for (const content of ["hello", "x".repeat(5000), '{"format":1,"pid":12,"extra":1}']) {
       writeFileSync(lockOf(root), content);
@@ -269,7 +270,7 @@ describe("what is refused before anything is opened (FR-012, AC-017)", () => {
     }
   });
 
-  macIt("a symbolic link at the path is refused unopened: its target is never touched", () => {
+  claimIt("a symbolic link at the path is refused unopened: its target is never touched", () => {
     const root = makeRoot(created);
     const target = path.join(root, "target.txt");
     writeFileSync(target, "precious");

@@ -52,3 +52,28 @@ describe("binding the loopback address beside another listener (macOS)", () => {
     }
   });
 });
+
+// Story v2.2/004 (FR-004, "Words"): on Linux a listener on all interfaces holds the loopback address too, so the occupant IS detected by binding.
+const linuxIt = process.platform === "linux" ? it : it.skip;
+
+describe("binding the loopback address beside another listener (Linux)", () => {
+  linuxIt("fails with EADDRINUSE beside a listener on all IPv4 interfaces, so such a port is refused", async () => {
+    const wildcard = await listen("0.0.0.0", 0);
+    try {
+      await expect(listen("127.0.0.1", wildcard.port)).rejects.toMatchObject({ code: "EADDRINUSE" });
+    } finally {
+      await close(wildcard.server);
+    }
+  });
+
+  linuxIt("fails with EADDRINUSE beside a listener on the same loopback address, and succeeds on a free port", async () => {
+    const first = await listen("127.0.0.1", 0);
+    try {
+      await expect(listen("127.0.0.1", first.port)).rejects.toMatchObject({ code: "EADDRINUSE" });
+    } finally {
+      await close(first.server);
+    }
+    const free = await listen("127.0.0.1", 0);
+    await close(free.server);
+  });
+});

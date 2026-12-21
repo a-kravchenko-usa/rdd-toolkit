@@ -503,7 +503,7 @@ Where the project's folder is a temporary folder, note that this is the situatio
 
 ## Studio will not start {#studio-start}
 
-RDD Studio is **Available with limitations**: it runs on macOS only. See [Platforms and limitations](/docs/reference/platforms/#studio). Unless an entry says otherwise, a refusal below exits with `1`.
+RDD Studio is **Available with limitations**: it is verified on macOS, and on Linux it is supported as **Beta** in the Toolkit's development state. See [Platforms and limitations](/docs/reference/platforms/#studio). Unless an entry says otherwise, a refusal below exits with `1`.
 
 ### Studio is already running {#studio-running}
 
@@ -540,12 +540,24 @@ rdd studio
 **What you see.**
 
 ```output
-rdd: error: Studio cannot ensure that it is the only instance for this project: exclusive access is supported only on macOS
+rdd: error: Studio cannot ensure that it is the only instance for this project: exclusive access is supported only on macOS and Linux
 ```
 
-**Cause.** Studio runs on macOS only. On any other operating system, it refuses to start.
+**Cause.** Studio runs on macOS and Linux only. On any other operating system, it refuses to start.
 
-**What to do.** Run Studio on a Mac.
+**What to do.** Run Studio on a Mac or on Linux.
+
+### Studio needs `flock` on Linux {#studio-flock}
+
+**What you see.**
+
+```output
+rdd: error: Studio cannot ensure that it is the only instance for this project: exclusive access needs /usr/bin/flock (util-linux), which was not found
+```
+
+**Cause.** On Linux, Studio keeps the project's lock with the system's `flock` program. Without it Studio refuses to start, before it touches any file of the project, rather than run without the guarantee that only one instance serves the project.
+
+**What to do.** Install the package that provides `/usr/bin/flock` (`util-linux`, which Debian and Ubuntu install by default), and start Studio again.
 
 ### The lock file cannot be used {#studio-lock}
 
@@ -593,23 +605,57 @@ The reason, the port and the key differ.
 
 **What to do.** Open the printed launch address in the browser you want to use. It works once, in one browser.
 
+### The launcher does not open Studio {#studio-launcher}
+
+In the Toolkit's development state, a [launcher](/docs/studio/#launcher) that cannot do its work says why: in a dialog on macOS, and on Linux in a notification or dialog where the desktop provides one, otherwise in `~/.local/state/rdd-toolkit/launcher.log` (or under `XDG_STATE_HOME`).
+
+**On Linux, one case says nothing.** If Node.js or RDD Toolkit is no longer where the launcher expects it, opening the launcher does nothing: no message and no log line (the Toolkit's Issue `Q-062`). Run `rdd studio` in the project; Studio shows that the launcher needs attention.
+
+| The message says | What to do |
+|---|---|
+| The Node.js this launcher uses is not there any more, or RDD Toolkit is not where this launcher expects it (macOS only) | Run `rdd studio` in the project; Studio shows that the launcher needs attention |
+| This launcher was made for another version of RDD Toolkit, or for another Node.js | The same; the launcher does not start another major version of Node.js on its own |
+| The project is not where this launcher expects it | The folder was moved, renamed or deleted. Run `rdd studio` at its new place and make a launcher there. The old one does nothing |
+| What this launcher needs to open its project is gone or cannot be read | Run `rdd studio` in the project |
+| The folder is not an RDD project any more | Run `rdd validate` in it |
+| Studio could not start, or did not become ready | Run `rdd studio` in the project for the full message |
+| A Studio already holds the project but does not answer | A Studio started with another temporary directory (`TMPDIR`) than your desktop's answers this way although it works: keep using its page, or stop it and open the launcher again. Otherwise end the process whose number the message gives, then open the launcher again. The launcher never ends it |
+| There is no graphical session | Open the launcher from your desktop |
+| Studio is running but cannot be entered from here | Use the page it was opened with, or stop it and open the launcher again |
+
+**The launcher object says Needs attention.** Press it to read the reason:
+
+| Reason | Meaning and what to do |
+|---|---|
+| missing | It was deleted or moved. Studio does not search for it. Create it again, or forget it |
+| altered | It was changed after Studio made it. Studio leaves it where it is. Create one under another name, or forget this one |
+| outdated | The Node.js or the Toolkit it starts moved. **Repair** rewrites it with the same name and icon. A record in a format this Toolkit does not know reads the same way, but **Repair** refuses it: **Forget** it and make the launcher again |
+| unfinished | A creation was interrupted. Create it again, or forget the leftover |
+| unreadable | The launcher or its record cannot be read. Create it again, or forget the record |
+
+**Create again failed.** The old record is cleared before the new launcher is made, so the object then says **Make a launcher**. Correct the reason given and make it again. A changed launcher that Studio left in its folder keeps its name: choose another one or delete it yourself (the Toolkit's Issue `Q-064`).
+
+**Agents or programs are not found in a launcher-started Studio.** The launcher uses the search path recorded when it was made, and Studio does not notice later changes to it, so it does not say Needs attention (the Toolkit's Issue `Q-063`). Choose **Remove…**, then make the launcher again from a Studio started in your terminal.
+
+**An image is not accepted as an icon.** The creation window says why: it is not a PNG, is incomplete (cut short, damaged or with data after its end), is animated, is larger than 5 MiB, is not square, or is smaller than 256 or larger than 4,096 pixels a side. Nothing is stored. Save it as a still, square PNG within those sizes and choose it again.
+
 ## Studio terminals unavailable {#studio-terminals}
 
-RDD Studio is **Available with limitations**, and its terminals run on Apple silicon only. See [Platforms and limitations](/docs/reference/platforms/#studio).
+RDD Studio is **Available with limitations**, and its terminals are verified on Apple silicon and, for Linux (Beta, development state), in containers and on one desktop. See [Platforms and limitations](/docs/reference/platforms/#studio).
 
 ### Terminals are unavailable {#terminals-unavailable}
 
 **What you see.** Under the button that opens a terminal, for example:
 
 ```text
-Terminals are unavailable here: this computer is not supported (terminals need macOS on Apple silicon).
+Terminals are unavailable here: this computer is not supported (terminals need macOS on Apple silicon, or Linux on x64 or arm64).
 ```
 
 The reason after `unavailable here:` is one of these:
 
 | Reason | Cause |
 |---|---|
-| `this computer is not supported (terminals need macOS on Apple silicon)` | The Mac does not have Apple silicon |
+| `this computer is not supported (terminals need macOS on Apple silicon, or Linux on x64 or arm64)` | The computer is not a Mac with Apple silicon or a Linux computer with an x64 or arm64 processor |
 | `the terminal component is missing` | The native component that runs terminals is not in the installation |
 | `the terminal component is not permitted to run` | The system did not allow the native component to run |
 | `the terminal component could not be loaded` | The native component could not be loaded |
@@ -617,7 +663,7 @@ The reason after `unavailable here:` is one of these:
 
 **Cause.** Studio starts and serves without terminals when it cannot run them. Commands to the agent are then unavailable too, because each one starts the agent in a new terminal.
 
-**What to do.** Use a Mac with Apple silicon for terminals and commands. Everything else in Studio works without them. For the other reasons, the Toolkit documents no remedy. Outside Studio, you can start the agent in a terminal of your own with [`rdd agent`](/docs/reference/cli/#agent).
+**What to do.** Use a Mac with Apple silicon, or a Linux computer on which the terminal component is installed, for terminals and commands. Everything else in Studio works without them. On Linux a terminal's programs are listed with `ps` (package `procps`): without it Studio cannot confirm that a terminal's programs ended, and says so. For the other reasons, the Toolkit documents no remedy. Outside Studio, you can start the agent in a terminal of your own with [`rdd agent`](/docs/reference/cli/#agent).
 
 ### A terminal cannot be opened {#terminal-not-started}
 
@@ -655,7 +701,7 @@ Other reasons include that the project records no agent integration, that an age
 
 ## An image was not attached {#studio-images}
 
-*In the development state: this belongs to Story v2.1/011, which is not released.* When an image dropped on a terminal cannot be attached, one notice along the top edge of that terminal says so. Nothing is pasted at the agent's prompt, and no copy of that image is kept. The notice stays until you type in that terminal, press the small cross on the notice, or drop again. A drop that worked shows no message: the agent's own placeholder, such as `[Image #1]`, is the answer. See [Giving an agent an image](/docs/studio/terminals/#images).
+*In the development state: this belongs to Story v2.1/011, which is not released.* When an image dropped on a terminal cannot be attached, one notice along the top edge of that terminal says so. Nothing is pasted into the terminal, and no copy of that image is kept. The notice stays until you type in that terminal, press the small cross on the notice, or drop again. A drop that worked shows no message: the agent's own placeholder, such as `[Image #1]`, is the answer. See [Giving an agent an image](/docs/studio/terminals/#images).
 
 **What you see.** A line beginning with `Not attached:`, for example:
 
@@ -672,7 +718,7 @@ If several files of one drop failed, one line counts them and names each cause o
 | this terminal already holds 20 images, its limit | A terminal holds at most 20 images while its program runs. | Start the work in a new terminal. |
 | this terminal's images would pass 100 MiB, its limit | A terminal holds at most 100 MiB of images while its program runs. | Start the work in a new terminal. |
 | all of Studio's images would pass 200 MiB, its limit | One Studio holds at most 200 MiB of images in all. | End a terminal whose images you no longer need; its copies are removed when its program ends. |
-| this terminal's program is not accepting pasted input right now | The program has not asked the terminal to bracket a paste, for example because it is not an agent's prompt, it is still starting, or it has stopped. Studio pastes nothing then. | Wait for the agent's prompt, then drop the image again. |
+| this terminal's program is not accepting pasted input right now | The program has not asked the terminal to bracket a paste, for example because it is a shell that does not ask for it (such as the `/bin/bash` or `/bin/sh` of macOS), it is still starting, or it has stopped. Studio pastes nothing then. | Wait for the agent's prompt, then drop the image again. |
 | Studio could not store the image | The private folder in the temporary directory could not be made or written, for example because the disk is full or the directory is read-only, or because the path of the temporary directory holds characters other than letters, digits, dot, underscore, slash and hyphen (a `TMPDIR` with a space, for example). Studio and its terminals still work. | Free space or fix the permissions of the system's temporary directory, or start Studio with `TMPDIR` set to a plain path, then drop again; restarting Studio makes the folder again. |
 | this terminal has ended | The program in that terminal has ended. | Start the command again in a new terminal. |
 | the connection to Studio was lost | The page lost its connection to Studio during the drop. | Wait until the page is connected again, then drop the image again. |
@@ -680,7 +726,7 @@ If several files of one drop failed, one line counts them and names each cause o
 | Studio is receiving other images right now. Try again in a moment. | Studio is already receiving as many images as it takes at once. | Drop the image again in a moment. |
 | the image could not be read completely | The browser could not read the whole file, for example because it was moved or deleted while it was sent. | Drop the file again. |
 
-A terminal that takes no images shows no ring and no notice, and the browser does not open the dropped file either. An image can be attached only in a terminal that a Studio command started with Claude Code or Codex.
+A terminal that takes no images shows no ring and no notice, and the browser does not open the dropped file either. An image can be attached in a terminal you opened yourself and in one that a Studio command started with Claude Code or Codex, while its program runs.
 
 **The agent did not turn the location into an image.** Studio only pastes the location; the agent turns it into its own placeholder. If the agent shows a dialog, such as an update notice or a question, the paste may go to the dialog instead; drop the image again at the agent's prompt. If you drop several images at once and the agent numbers them in another order than you expected, see the second limit under [Giving an agent an image](/docs/studio/terminals/#images).
 
@@ -738,6 +784,6 @@ Studio has stopped. Run `rdd studio` in the project to start it again.
 Disconnected. Studio may have stopped. Run `rdd studio` in the project to start it again.
 ```
 
-**Cause.** The first appears when Studio stopped, for example with Ctrl+C. The second appears when the page lost its connection and five attempts to reconnect failed. The page keeps showing the last state it received and says that it may be out of date.
+**Cause.** The first appears when Studio stopped, for example with Ctrl+C or, in the development state, with [Stop Studio](/docs/studio/#stop-button) in a page. The second appears when the page lost its connection and five attempts to reconnect failed. The page keeps showing the last state it received and says that it may be out of date.
 
 **What to do.** In the project folder, start Studio again with `rdd studio`, and use the page it opens.

@@ -2,6 +2,8 @@ import { closeSync, constants, fstatSync, ftruncateSync, lstatSync, openSync, re
 import type { Stats } from "node:fs";
 import path from "node:path";
 import { STUDIO_LOCK_PATH } from "@rdd-toolkit/core";
+import { flockUsable, lockDescriptor } from "./flock.js";
+import type { LockResult } from "./flock.js";
 
 // One instance per project (FR-008 to FR-012, plan PD-2 and §4.11): a kernel lock on the project-local
 // file `STUDIO_LOCK_PATH`, taken when the file is opened and released by the operating system when the
@@ -10,7 +12,7 @@ import { STUDIO_LOCK_PATH } from "@rdd-toolkit/core";
 //
 // This module is the only place that writes into the project (the guard checks it).
 
-/** `O_EXLOCK` on macOS (Node does not expose it). Any other platform is refused before any file operation. */
+/** `O_EXLOCK` on macOS (Node does not expose it). On Linux the lock is taken right after the open (`flock.ts`); any other platform is refused before any file operation. */
 const O_EXLOCK_DARWIN = 0x20;
 const MAX_RECORD_BYTES = 4096;
 const MAX_ATTEMPTS = 3;
@@ -40,8 +42,12 @@ const NODE_FILE_SYSTEM: ClaimFileSystem = {
 };
 
 export interface ClaimOptions {
-  /** The platform; only macOS is supported (a test supplies another to prove the refusal). */
+  /** The platform: macOS and Linux are supported (a test supplies another to prove the refusal). */
   platform?: NodeJS.Platform;
+  /** Linux: stands in for the program that takes the lock (a test of a lock that is held, missing, failing or hanging). */
+  lock?: (descriptor: number) => LockResult;
+  /** Linux: whether the program that takes the lock exists (a test of its absence). */
+  lockUsable?: () => boolean;
   /** The user the file must belong to; defaults to the process's user. */
   uid?: number;
   fileSystem?: Partial<ClaimFileSystem>;
@@ -153,17 +159,21 @@ type Attempt = { kind: "retry" } | { kind: "done"; outcome: ClaimOutcome };
  * except what another process does between two operations, which the attempts detect and retry.
  */
 export function claimProject(root: string, options: ClaimOptions = {}): ClaimOutcome {
-  if ((options.platform ?? process.platform) !== "darwin") return { status: "unavailable", reason: "exclusive access is supported only on macOS" };
+  const platform = options.platform ?? process.platform;
+  if (platform !== "darwin" && platform !== "linux") return { status: "unavailable", reason: "exclusive access is supported only on macOS and Linux" };
+  // Linux (Story v2.2/004, FR-004): the lock needs the system's `flock` program. Without it Studio refuses, before any file of the project is touched.
+  if (platform === "linux" && !(options.lockUsable ?? (() => flockUsable()))()) return { status: "unavailable", reason: "exclusive access needs /usr/bin/flock (util-linux), which was not found" };
   const fileSystem: ClaimFileSystem = { ...NODE_FILE_SYSTEM, ...options.fileSystem };
   const uid = options.uid ?? process.getuid?.();
+  const lock = platform === "linux" ? (options.lock ?? ((descriptor: number) => lockDescriptor(descriptor, "exclusive"))) : undefined;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    const result = claimOnce(root, fileSystem, uid);
+    const result = claimOnce(root, fileSystem, uid, lock);
     if (result.kind === "done") return result.outcome;
   }
   return { status: "unavailable", reason: cannotBeUsed("it kept changing while it was being opened") };
 }
 
-function claimOnce(root: string, fileSystem: ClaimFileSystem, uid: number | undefined): Attempt {
+function claimOnce(root: string, fileSystem: ClaimFileSystem, uid: number | undefined, lock: ((descriptor: number) => LockResult) | undefined): Attempt {
   const fail = (reason: string): Attempt => ({ kind: "done", outcome: { status: "unavailable", reason } });
   const directory = path.join(root, lockDirectory);
   const file = path.join(root, STUDIO_LOCK_PATH);
@@ -188,7 +198,8 @@ function claimOnce(root: string, fileSystem: ClaimFileSystem, uid: number | unde
   if (existing !== undefined && !existing.isFile()) return fail(cannotBeUsed(`it is ${typeOf(existing)}`));
 
   // 3. Open and lock, in one step.
-  const base = constants.O_RDWR | constants.O_NOFOLLOW | constants.O_NONBLOCK | O_EXLOCK_DARWIN;
+  // macOS locks as it opens; Linux opens, then locks at once (below).
+  const base = constants.O_RDWR | constants.O_NOFOLLOW | constants.O_NONBLOCK | (lock === undefined ? O_EXLOCK_DARWIN : 0);
   let descriptor: number;
   let created = false;
   try {
@@ -204,6 +215,20 @@ function claimOnce(root: string, fileSystem: ClaimFileSystem, uid: number | unde
     if (code === "EEXIST" || code === "ENOENT") return { kind: "retry" };
     if (code === "ELOOP") return fail(cannotBeUsed("it is a symbolic link"));
     return fail(cannotBeUsed(code));
+  }
+
+  if (lock !== undefined) {
+    const locked = lock(descriptor);
+    if (locked === "held") {
+      // Another Studio holds the lock. Nothing is removed, even if this launch created the file: the holder may be the launch that raced it here.
+      closeQuietly(fileSystem, descriptor);
+      return { kind: "done", outcome: { status: "held", holder: readHolder(root, { fileSystem }) } };
+    }
+    if (locked === "failed") {
+      if (created) removeIfNamed(fileSystem, file, descriptor);
+      closeQuietly(fileSystem, descriptor);
+      return fail("exclusive access could not be established (the lock program did not answer)");
+    }
   }
 
   const abandon = (): void => {

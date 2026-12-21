@@ -103,10 +103,10 @@ describe("methodology-version isolation (FR-020, AC-020)", () => {
     expect(await lastRecords(client)).toEqual({ type: "records", status: "unsupported" });
   });
 
-  it("reads the records of the project as initialized: the bundled version 2.3.0 has a contract set, and it is not a development version", async () => {
+  it("reads the records of the project as initialized: the bundled version 2.4.0 has a contract set, and it is not a development version", async () => {
     const root = await initializedProject();
     writeVersion(root, 1);
-    const message = await lastRecords(await page(await start(root, "2.3.0")));
+    const message = await lastRecords(await page(await start(root, "2.4.0")));
     expect(message).toMatchObject({ type: "records", status: "read", development: false });
   });
 

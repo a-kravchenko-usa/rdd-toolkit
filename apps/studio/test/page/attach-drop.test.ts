@@ -65,7 +65,7 @@ describe("a terminal that takes images", () => {
   });
 });
 
-describe("a terminal that takes nothing (a shell, an ended or a wrapped one)", () => {
+describe("a terminal that takes nothing (an ended or a wrapped one, or an agent that declares nothing)", () => {
   it("shows no cue and hands nothing over, but still stops the browser from opening a dropped file", () => {
     const t = target(false);
     const enter = drag(["Files"]);

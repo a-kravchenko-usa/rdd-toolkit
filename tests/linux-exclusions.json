@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "exclusions": [
+    {
+      "testId": "packages/core::test/observation-port.test.ts::examineDirectory: facts > opens only directories, never a file: every open carries O_DIRECTORY and O_NOFOLLOW_ANY (AC-002 trace)",
+      "reason": "The test asserts that every open carries the macOS open flag O_NOFOLLOW_ANY, through the mocked fs/promises open. Linux has no such flag and opens through held folders instead (Story v2.2/004, plan §2.1); that mechanism is tested in test/linux-open.test.ts."
+    },
+    {
+      "testId": "packages/core::test/linux-open.test.ts::linuxSupported off Linux > is false",
+      "reason": "The test states that linuxSupported() is false on a platform that is not Linux, so it can only run off Linux (the same function is tested on Linux in test/linux-open.test.ts)."
+    },
+    {
+      "testId": "apps/cli::test/network-block.test.ts::the loopback-permitting network block (macOS) > is effective: loopback is permitted for connecting and listening, a non-loopback address and a name lookup are blocked",
+      "reason": "The test controls the macOS loopback block (`sandbox-exec`), which exists only on macOS."
+    },
+    {
+      "testId": "apps/cli::test/network-block.test.ts::the loopback-permitting network block (macOS) > wraps a command with the profile, leaving its arguments untouched",
+      "reason": "The test controls the macOS loopback block (`sandbox-exec`), which exists only on macOS."
+    },
+    {
+      "testId": "apps/cli::test/studio-observation-scenarios.test.ts::AC-035: observation works offline, with and without a Git directory, and runs no process > with non-loopback connections blocked and loopback permitted, with a .git directory: the state follows the disk and no git process is run",
+      "reason": "The test runs Studio inside the loopback-only network block, which is macOS's `sandbox-exec` (test/network-block.ts); no equivalent block exists for these tests on Linux. The same observation behavior is verified without the block on Linux by the other scenarios of the file."
+    },
+    {
+      "testId": "apps/cli::test/studio-observation-scenarios.test.ts::AC-035: observation works offline, with and without a Git directory, and runs no process > with non-loopback connections blocked and loopback permitted, without a .git directory: the state follows the disk and no git process is run",
+      "reason": "The test runs Studio inside the loopback-only network block, which is macOS's `sandbox-exec` (test/network-block.ts); no equivalent block exists for these tests on Linux. The same observation behavior is verified without the block on Linux by the other scenarios of the file."
+    },
+    {
+      "testId": "apps/studio::test/observation-delivery.test.ts::a client that falls behind is resynchronized, never queued for (FR-018, FR-019, AC-016, AC-017) > sends a lagging client no more changes, and one fresh complete state once it has caught up, while the others and the heartbeat carry on",
+      "reason": "A paused client lags only when the kernel's socket buffers fill. On Linux loopback they absorb more than the observed area can produce within its 20,000-entry bound, so the lag cannot be made; the test runs on macOS only."
+    },
+    {
+      "testId": "apps/studio::test/platform-ports.test.ts::binding the loopback address beside another listener (macOS) > fails with EADDRINUSE only beside a listener on the same loopback address",
+      "reason": "The test characterizes macOS's loopback bind beside a listener on all interfaces (it succeeds there, so such an occupant cannot be detected). On Linux the same bind is refused; the Linux behavior has its own cases in the same file."
+    },
+    {
+      "testId": "apps/studio::test/platform-ports.test.ts::binding the loopback address beside another listener (macOS) > succeeds beside a listener on all IPv4 interfaces (the documented, undetectable case)",
+      "reason": "The test characterizes macOS's loopback bind beside a listener on all interfaces (it succeeds there, so such an occupant cannot be detected). On Linux the same bind is refused; the Linux behavior has its own cases in the same file."
+    },
+    {
+      "testId": "apps/studio::test/platform-ports.test.ts::binding the loopback address beside another listener (macOS) > succeeds beside a listener on all IPv6 interfaces",
+      "reason": "The test characterizes macOS's loopback bind beside a listener on all interfaces (it succeeds there, so such an occupant cannot be detected). On Linux the same bind is refused; the Linux behavior has its own cases in the same file."
+    },
+    {
+      "testId": "apps/studio::test/launcher-create.test.ts::creating (FR-007, FR-025, AC-006) > on macOS, is an application bundle Finder can read: a lint-clean property list, the fixed script and an icon of the system's own tools, writable by the user alone",
+      "reason": "The test reads the macOS application bundle the launcher writer makes, with the system's `plutil`, `sips` and `iconutil`, which exist only on macOS (Story v2.2/005). The Linux launcher is a desktop entry: its writer, its encoding of the same hostile names and its creation are tested on Linux in the same file."
+    },
+    {
+      "testId": "apps/studio::test/launcher-create.test.ts::hostile names and paths are data (FR-026, AC-026, SC-006 step 1) > on macOS keeps $(touch x) exactly inside the bundle and runs nothing",
+      "reason": "The test reads the macOS application bundle the launcher writer makes, with the system's `plutil`, `sips` and `iconutil`, which exist only on macOS (Story v2.2/005). The Linux launcher is a desktop entry: its writer, its encoding of the same hostile names and its creation are tested on Linux in the same file."
+    },
+    {
+      "testId": "apps/studio::test/launcher-create.test.ts::hostile names and paths are data (FR-026, AC-026, SC-006 step 1) > on macOS keeps %f%u exactly inside the bundle and runs nothing",
+      "reason": "The test reads the macOS application bundle the launcher writer makes, with the system's `plutil`, `sips` and `iconutil`, which exist only on macOS (Story v2.2/005). The Linux launcher is a desktop entry: its writer, its encoding of the same hostile names and its creation are tested on Linux in the same file."
+    },
+    {
+      "testId": "apps/studio::test/launcher-create.test.ts::hostile names and paths are data (FR-026, AC-026, SC-006 step 1) > on macOS keeps .hidden exactly inside the bundle and runs nothing",
+      "reason": "The test reads the macOS application bundle the launcher writer makes, with the system's `plutil`, `sips` and `iconutil`, which exist only on macOS (Story v2.2/005). The Linux launcher is a desktop entry: its writer, its encoding of the same hostile names and its creation are tested on Linux in the same file."
+    },
+    {
+      "testId": "apps/studio::test/launcher-create.test.ts::hostile names and paths are data (FR-026, AC-026, SC-006 step 1) > on macOS keeps Alice's <b> & co exactly inside the bundle and runs nothing",
+      "reason": "The test reads the macOS application bundle the launcher writer makes, with the system's `plutil`, `sips` and `iconutil`, which exist only on macOS (Story v2.2/005). The Linux launcher is a desktop entry: its writer, its encoding of the same hostile names and its creation are tested on Linux in the same file."
+    },
+    {
+      "testId": "apps/studio::test/launcher-create.test.ts::hostile names and paths are data (FR-026, AC-026, SC-006 step 1) > on macOS keeps `touch x` exactly inside the bundle and runs nothing",
+      "reason": "The test reads the macOS application bundle the launcher writer makes, with the system's `plutil`, `sips` and `iconutil`, which exist only on macOS (Story v2.2/005). The Linux launcher is a desktop entry: its writer, its encoding of the same hostile names and its creation are tested on Linux in the same file."
+    },
+    {
+      "testId": "apps/studio::test/launcher-create.test.ts::hostile names and paths are data (FR-026, AC-026, SC-006 step 1) > on macOS keeps a \"quote\" and \\ back exactly inside the bundle and runs nothing",
+      "reason": "The test reads the macOS application bundle the launcher writer makes, with the system's `plutil`, `sips` and `iconutil`, which exist only on macOS (Story v2.2/005). The Linux launcher is a desktop entry: its writer, its encoding of the same hostile names and its creation are tested on Linux in the same file."
+    },
+    {
+      "testId": "apps/studio::test/launcher-create.test.ts::hostile names and paths are data (FR-026, AC-026, SC-006 step 1) > on macOS keeps a/b:c exactly inside the bundle and runs nothing",
+      "reason": "The test reads the macOS application bundle the launcher writer makes, with the system's `plutil`, `sips` and `iconutil`, which exist only on macOS (Story v2.2/005). The Linux launcher is a desktop entry: its writer, its encoding of the same hostile names and its creation are tested on Linux in the same file."
+    },
+    {
+      "testId": "apps/studio::test/launcher-create.test.ts::hostile names and paths are data (FR-026, AC-026, SC-006 step 1) > on macOS keeps 日本語 exactly inside the bundle and runs nothing",
+      "reason": "The test reads the macOS application bundle the launcher writer makes, with the system's `plutil`, `sips` and `iconutil`, which exist only on macOS (Story v2.2/005). The Linux launcher is a desktop entry: its writer, its encoding of the same hostile names and its creation are tested on Linux in the same file."
+    }
+  ]
+}

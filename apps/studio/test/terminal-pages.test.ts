@@ -122,13 +122,15 @@ describe("a page that drops and comes back (FR-012, AC-013)", () => {
     const id = await open(client);
     client.send({ type: "attach", session: id });
     await waitUntil(() => snapshotOf(client, id) !== undefined, 10_000, "the first screen");
+    // The wait is for the last line of the output, which begins after a line break: the typed command's own echo ends in the same digits, and a snapshot taken at the echo
+    // (a fast shell prints it before `seq` has run) would be taken before anything scrolled out.
     client.send({ type: "input", session: id, data: "seq 1 4\n" });
-    await waitUntil(() => textOf(client, id).includes("4\r\n"), 10_000, "a few lines");
+    await waitUntil(() => textOf(client, id).includes("\r\n4\r\n"), 10_000, "a few lines");
     client.send({ type: "attach", session: id });
     await waitUntil(() => client.of("snapshot").length === 2, 10_000, "a second screen");
     expect(client.of("snapshot")[1]?.["truncated"]).toBe(false);
     client.send({ type: "input", session: id, data: "seq 1 200\n" });
-    await waitUntil(() => textOf(client, id).includes("200\r\n"), 10_000, "many lines");
+    await waitUntil(() => textOf(client, id).includes("\r\n200\r\n"), 10_000, "many lines");
     client.send({ type: "attach", session: id });
     await waitUntil(() => client.of("snapshot").length === 3, 10_000, "a third screen");
     expect(client.of("snapshot")[2]?.["truncated"]).toBe(true);

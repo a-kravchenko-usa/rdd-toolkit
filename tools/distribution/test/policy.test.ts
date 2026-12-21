@@ -22,14 +22,14 @@ function portableExecutable(): Buffer {
 }
 
 describe("the named policies (FR-023, plan §4.4)", () => {
-  it("declares exactly the five policies: two with an empty allow list, two that allow exactly the two files of the approved darwin-arm64 node-pty prebuild (Story v2/004, PD-2), and the one that allows the approved third-party components (Story v2/002, PA-1)", () => {
+  it("declares exactly the five policies: two with an empty allow list, two that allow exactly the four files of the approved node-pty prebuilds: darwin-arm64 (Story v2/004, PD-2) and linux-arm64 and linux-x64 (Story v2.2/004, D-2), and the one that allows the approved third-party components (Story v2/002, PA-1)", () => {
     expect(contract.policy.map((policy) => policy.id).sort()).toEqual([...REQUIRED_POLICIES].sort());
-    const nativeFiles = ["lib/node-pty/prebuilds/darwin-arm64/pty.node", "lib/node-pty/prebuilds/darwin-arm64/spawn-helper"];
+    const nativeFiles = ["lib/node-pty/prebuilds/darwin-arm64/pty.node", "lib/node-pty/prebuilds/darwin-arm64/spawn-helper", "lib/node-pty/prebuilds/linux-arm64/pty.node", "lib/node-pty/prebuilds/linux-x64/pty.node"];
     for (const policy of contract.policy.filter((candidate) => ["no-runtime-dependencies", "no-install-scripts"].includes(candidate.id))) expect(policy.allow, policy.id).toEqual([]);
     for (const policy of contract.policy.filter((candidate) => ["no-native-modules", "no-platform-specific-artifacts"].includes(candidate.id))) expect(policy.allow, policy.id).toEqual(nativeFiles);
     // Story v2/005, gate PA-1 (2026-12-09): the eleven of the earlier gates, then the 64 packages the page now bundles (CodeMirror 6, the Lezer parsers, micromark and mdast).
     const allowed = contract.policy.find((policy) => policy.id === "vendored-third-party-code")?.allow ?? [];
-    expect(allowed.slice(0, 11)).toEqual(["ws@8.23.1", "node-pty@1.1.0", "react@19.3.1", "react-dom@19.3.1", "scheduler@0.28.0", "@xterm/headless@6.0.0", "@xterm/addon-serialize@0.14.0", "@xterm/addon-unicode11@0.9.0", "@xterm/xterm@6.0.0", "@xterm/addon-fit@0.11.0", "@xterm/addon-web-links@0.12.0"]);
+    expect(allowed.slice(0, 11)).toEqual(["ws@8.23.1", "node-pty@1.2.0-beta.19", "react@19.3.1", "react-dom@19.3.1", "scheduler@0.28.0", "@xterm/headless@6.0.0", "@xterm/addon-serialize@0.14.0", "@xterm/addon-unicode11@0.9.0", "@xterm/xterm@6.0.0", "@xterm/addon-fit@0.11.0", "@xterm/addon-web-links@0.12.0"]);
     expect(allowed).toHaveLength(75);
     expect(new Set(allowed).size).toBe(75);
     for (const token of allowed.slice(11)) expect(token, token).toMatch(/^(@codemirror\/|@lezer\/|@marijn\/|mdast-util-|micromark|unist-util-|ccount@|character-entities@|crelt@|decode-named-character-reference@|devlop@|escape-string-regexp@|style-mod@|w3c-keyname@)/);

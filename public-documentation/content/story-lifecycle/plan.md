@@ -30,7 +30,7 @@ Plan does not change application code, configuration or Fundamental knowledge; i
 | Test scenarios | The verification layers and the `SC-*` scenarios. This section is mandatory |
 | Risks and mitigations | Technical edge cases, performance, dependencies and unresolved decisions, and whether Sandbox is recommended |
 
-Every functional requirement and acceptance criterion of the specification is mapped to the verification that will prove it: a unit, component, integration or guard test where an end-to-end scenario is not appropriate. The plan gives Tasks enough information to assign every scenario to a slice.
+Every functional requirement and acceptance criterion of the specification is mapped to the verification that will prove it: a unit, component, integration or guard test where an end-to-end scenario is not appropriate. The plan gives Tasks enough information to assign every scenario to a slice. In the development state of the methodology (2.4.0, not the 2.2.0 this Documentation describes, and installed by no released Toolkit), verification is mapped to the affected surface, and slice checks are kept apart from commit, push and release checks; see [Verification during a Story](/docs/guides/testing/#parent-slice).
 
 ## Choosing test layers {#test-pyramid}
 

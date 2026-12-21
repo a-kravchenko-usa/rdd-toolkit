@@ -14,6 +14,8 @@ import type { RunRecord } from "./evidence.js";
 import { SANDBOX_PROFILE, macosSandboxControl } from "./isolation.js";
 import type { IsolationOutcome } from "./isolation.js";
 import { sha256OfBytes } from "./inventory.js";
+import { ensureImage, imageTag, platformOf, tierFor } from "./linux-environments.js";
+import type { LinuxEnvironment } from "./linux-environments.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -106,8 +108,8 @@ export async function verifyNodeRuns(input: NodeRunInput): Promise<RunRecord[]> 
 export interface LinuxRunInput {
   readonly tarballPath: string;
   readonly sha256: string;
-  /** Node version to the image tag. */
-  readonly images: Readonly<Record<string, string>>;
+  /** The environments to run in (Story v2.2/004: a distribution release, a processor and a Node.js version each). */
+  readonly environments: readonly LinuxEnvironment[];
   readonly reference: Record<string, CaseResult>;
   readonly evidenceDirectory: string;
   readonly artifactSha256: string;
@@ -118,11 +120,20 @@ function docker(args: string[], timeout = 900_000): { status: number | null; std
   return { status: result.status, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
 }
 
+const lastJsonLine = (text: string): unknown => {
+  try {
+    return JSON.parse(text.trim().split("\n").pop() ?? "");
+  } catch {
+    return undefined;
+  }
+};
+
 /**
- * The Linux run (FR-018): for each Node version an isolated container with no network, the tarball and the
- * harness copied into the container's own filesystem (the repository is never mounted), and a non-root user. Each check
- * is passed, failed or excluded; the wording is "full" only when every check passed. When no container can run, the
- * outcome is "not verified" with the reason, as the record of an attempted verification.
+ * The Linux run (FR-015, FR-016, FR-017): for each environment an isolated container with no network, the tarball and the harness copied into the container's own filesystem (the
+ * repository is never mounted), and a normal user. The command-line cases and the installed Studio's checks run as that user; then, as the root user, `flock` is moved away and a
+ * tripwire `xdg-open` is planted, and the capability checks run, one capability missing at a time (SC-006). Each check is passed, failed or excluded; the wording is "full" only when
+ * every check passed. When no container can run, the outcome is "not verified" with the reason, as the record of an attempted verification. A record names its distribution release,
+ * its processor, its Node.js version and its tier, and the tier never says more than the machine shows (`tierFor`).
  */
 export function verifyLinuxRuns(input: LinuxRunInput): RunRecord[] {
   const records: RunRecord[] = [];
@@ -134,7 +145,24 @@ export function verifyLinuxRuns(input: LinuxRunInput): RunRecord[] {
     return [record];
   }
   const dockerVersions = docker(["version", "--format", "client {{.Client.Version}} / server {{.Server.Version}} ({{.Server.Os}}/{{.Server.Arch}})"]).stdout.trim();
-  for (const [version, image] of Object.entries(input.images)) {
+  for (const environment of input.environments) {
+    const name = `linux-${environment.distribution}-${environment.architecture}-${environment.node}`;
+    const tier = tierFor(environment.architecture);
+    const notVerified = (reason: string, extra: Record<string, unknown> = {}): void => {
+      const record: RunRecord = { ...base, os: "linux", osVersion: "none", arch: environment.architecture, node: environment.node, npm: "none", result: "failed", outcome: "partial", counts: { passed: 0, failed: 1, excluded: 0 }, distribution: environment.distribution, ...(tier === undefined ? {} : { tier }) };
+      saveRun(input.evidenceDirectory, name, { ...record, error: reason, ...extra });
+      records.push(record);
+    };
+    if (tier === undefined) {
+      notVerified(`no evidence tier is defined for ${environment.architecture} on this machine (${process.platform} ${process.arch})`);
+      continue;
+    }
+    const image = imageTag(environment);
+    const built = ensureImage(environment, image);
+    if (built !== undefined) {
+      notVerified(built);
+      continue;
+    }
     const parent = realpathSync(mkdtempSync(path.join(os.tmpdir(), "rdd-linux-stage-")));
     const stage = path.join(parent, "work");
     mkdirSync(stage);
@@ -142,46 +170,54 @@ export function verifyLinuxRuns(input: LinuxRunInput): RunRecord[] {
       cpSync(path.join(here, "harness"), path.join(stage, "harness"), { recursive: true });
       // The stored historical projects (test data, never packaged) travel next to the harness; the harness authenticates them inside the container.
       cpSync(historicalRoot(), path.join(stage, "historical"), { recursive: true });
-      cpSync(path.join(here, "..", "linux", "entry.mjs"), path.join(stage, "entry.mjs"));
+      for (const file of ["entry.mjs", "studio-wire.mjs", "studio-checks.mjs", "capability-checks.mjs", "xdg-open-tripwire.sh"]) cpSync(path.join(here, "..", "linux", file), path.join(stage, file));
       cpSync(input.tarballPath, path.join(stage, "rdd-toolkit-2.1.0.tgz"));
       writeFileSync(path.join(stage, "package.json"), '{ "type": "module" }\n');
       writeFileSync(path.join(stage, "reference.json"), JSON.stringify(input.reference));
-      const created = docker(["create", "--network", "none", "--user", "node", image, "node", "/work/entry.mjs"]);
+      const created = docker(["create", "--init", "--platform", platformOf(environment.architecture), "--network", "none", "--user", "rdd", image, "sleep", "infinity"]);
       if (created.status !== 0) {
-        const record: RunRecord = { ...base, os: "linux", osVersion: "none", arch: "none", node: version, npm: "none", result: "not-run", outcome: "not-verified", reason: `the container for ${image} could not be created` };
-        saveRun(input.evidenceDirectory, `linux-${version}`, { ...record, error: created.stderr.trim().split("\n").pop() });
-        records.push(record);
+        notVerified(`the container for ${image} could not be created: ${created.stderr.trim().split("\n").pop() ?? ""}`);
         continue;
       }
       const id = created.stdout.trim();
       try {
+        if (docker(["start", id]).status !== 0) {
+          notVerified("the container could not be started");
+          continue;
+        }
         // The files are streamed in as a tar archive: `docker cp <host path>` may see nothing for a path outside Docker's shared folders.
         const archive = spawnSync("tar", ["--no-xattrs", "--no-mac-metadata", "-C", parent, "-cf", "-", "work"], { maxBuffer: 512 * 1024 * 1024, env: { PATH: "/usr/bin:/bin", COPYFILE_DISABLE: "1" } });
         const copied = spawnSync("docker", ["cp", "-", `${id}:/`], { input: archive.stdout, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
         if (archive.status !== 0 || copied.status !== 0) {
-          const record: RunRecord = { ...base, os: "linux", osVersion: "none", arch: "none", node: version, npm: "none", result: "failed", outcome: "partial", counts: { passed: 0, failed: 1, excluded: 0 } };
-          saveRun(input.evidenceDirectory, `linux-${version}`, { ...record, error: `docker cp failed: ${copied.stderr.trim().slice(0, 500)}` });
-          records.push(record);
+          notVerified(`docker cp failed: ${copied.stderr.trim().slice(0, 500)}`);
           continue;
         }
         const mounts = docker(["inspect", "--format", "{{json .Mounts}}", id]).stdout.trim();
-        const imageInfo = docker(["image", "inspect", "--format", "{{index .RepoDigests 0}}", image]).stdout.trim();
-        const ran = docker(["start", "-a", id]);
-        let outcome: { checks: RunCheck[]; platform: { os: string; osRelease: string; kernel: string; architecture: string; node: { version: string }; npm: string | null }; uid: number; uname: string; mounts: string[] } | undefined;
-        try {
-          outcome = JSON.parse(ran.stdout.trim().split("\n").pop() ?? "");
-        } catch {
-          outcome = undefined;
-        }
+        const imageInfo = docker(["image", "inspect", "--format", "{{.Id}}", image]).stdout.trim();
+        const ran = docker(["exec", "-w", "/work", id, "node", "/work/entry.mjs"], 1_800_000);
+        const outcome = lastJsonLine(ran.stdout) as { checks: RunCheck[]; platform: { os: string; osRelease: string; kernel: string; architecture: string; node: { version: string }; npm: string | null }; uid: number; uname: string; mounts: string[] } | undefined;
         if (outcome === undefined) {
-          const record: RunRecord = { ...base, os: "linux", osVersion: "none", arch: "none", node: version, npm: "none", result: "failed", outcome: "partial", counts: { passed: 0, failed: 1, excluded: 0 } };
-          saveRun(input.evidenceDirectory, `linux-${version}`, { ...record, error: ran.stderr.trim().slice(0, 2000) });
-          records.push(record);
+          notVerified(ran.stderr.trim().slice(0, 2000));
           continue;
         }
-        const summary = classifyChecks(outcome.checks);
-        const control = outcome.checks.filter((check) => check.id === "only-loopback-interface" || check.id === "non-loopback-connection-fails");
+        // The capability checks: the root user removes one capability, a normal user starts Studio, and the capability is put back for the next.
+        const installed = docker(["exec", id, "sh", "-c", "cat /tmp/rdd-linux-run/installation.json"]).stdout.match(/"script":"([^"]+)"/)?.[1] ?? "";
+        const prepare = docker(["exec", "-u", "root", id, "sh", "-c", "mv /usr/bin/flock /usr/bin/flock.off && cp /work/xdg-open-tripwire.sh /usr/bin/xdg-open && chmod 755 /usr/bin/xdg-open"]);
+        const extra: RunCheck[] = [];
+        if (prepare.status === 0) {
+          for (const mode of ["refusal", "degrade"]) {
+            if (mode === "degrade") docker(["exec", "-u", "root", id, "mv", "/usr/bin/flock.off", "/usr/bin/flock"]);
+            const phase = docker(["exec", "-w", "/work", id, "node", "/work/capability-checks.mjs", installed, `/tmp/rdd-linux-run/capabilities-${mode}`, mode], 600_000);
+            const checks = (lastJsonLine(phase.stdout) as { checks?: RunCheck[] } | undefined)?.checks;
+            if (checks === undefined) extra.push({ id: `capability-${mode}`, status: "failed", detail: phase.stderr.trim().slice(0, 300) || "the capability checks gave no result" });
+            else extra.push(...checks);
+          }
+        } else extra.push({ id: "capability-preparation", status: "failed", detail: prepare.stderr.trim().slice(0, 300) });
+        const checks = [...outcome.checks, ...extra];
+        const summary = classifyChecks(checks);
+        const control = checks.filter((check) => check.id === "only-loopback-interface" || check.id === "non-loopback-connection-fails");
         const controlHolds = control.length === 2 && control.every((check) => check.status === "passed") && mounts === "[]";
+        const studioChecks = checks.filter((check) => /^(studio|capability)-/.test(check.id));
         const record: RunRecord & Record<string, unknown> = {
           ...base,
           os: "linux",
@@ -192,19 +228,22 @@ export function verifyLinuxRuns(input: LinuxRunInput): RunRecord[] {
           result: summary.failed === 0 ? "passed" : "failed",
           outcome: summary.outcome,
           counts: { passed: summary.passed, failed: summary.failed, excluded: summary.excluded },
+          distribution: environment.distribution,
+          tier,
+          studio: { passed: studioChecks.filter((check) => check.status === "passed").length, failed: studioChecks.filter((check) => check.status !== "passed").length },
           isolation: controlHolds ? { evidence: "E4", positiveControl: true, observation: `container with --network none: ${control.map((check) => check.detail).join("; ")}; no mounts` } : { evidence: "E2", positiveControl: false, observation: "the container network control did not hold" },
-          image: { tag: image, digest: imageInfo },
+          image: { tag: image, id: imageInfo },
           kernel: outcome.platform.kernel,
           uname: outcome.uname,
           uid: outcome.uid,
           mounts: outcome.mounts,
           dockerMounts: mounts,
           docker: dockerVersions,
-          note: "The container shares the kernel of the host's Linux virtual machine.",
-          checks: outcome.checks,
+          note: tier === "V3" ? "The container shares the kernel of the machine that ran it." : tier === "V2" ? "The processor is emulated; the container shares the kernel of the host's arm64 Linux virtual machine. This is not native x64." : "The container shares the kernel of the host's Linux virtual machine.",
+          checks,
         };
         records.push(record);
-        saveRun(input.evidenceDirectory, `linux-${version}`, record);
+        saveRun(input.evidenceDirectory, name, record);
       } finally {
         docker(["rm", "-f", id]);
       }

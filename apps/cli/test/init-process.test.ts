@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { listMethodologyResources, readMethodologyResource } from "@rdd-toolkit/core";
 import { maskCreatedDay, snapshot, tempDir, write } from "./init-helpers.js";
-import { binPath, cleanEnv, exec, finish, fsTracePath, startPausedInit } from "./process-helpers.js";
+import { binPath, cleanEnv, exec, finish, fsTracePath, startPausedInit, underTerminal } from "./process-helpers.js";
 import type { Finished } from "./process-helpers.js";
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -220,7 +220,8 @@ describe("output (AC-014)", () => {
     const h = home();
     const root = tempDir();
     const piped = await rdd(["init", "--dry-run"], { cwd: root, home: h });
-    const tty = await exec("/usr/bin/script", ["-q", "/dev/null", process.execPath, binPath, "--cwd", root, "init", "--dry-run"], { cwd: root, env: env(h), viaNode: false });
+    const terminal = underTerminal([process.execPath, binPath, "--cwd", root, "init", "--dry-run"]);
+    const tty = await exec(terminal.file, terminal.args, { cwd: root, env: env(h), viaNode: false });
     expect(tty.code).toBe(0);
     // `script` echoes the end of its own standard input as "^D" plus two backspaces before the command output.
     const echo = "^D\b\b";

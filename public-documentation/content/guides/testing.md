@@ -12,6 +12,7 @@ Testing in an RDD project is governed by its testing methodology, `TEST_METHODOL
 | Planning a Story | The Test Pyramid Gate: test layers and a scenario budget by the kind of change; scenarios as behavioral contracts | [Plan](/docs/story-lifecycle/plan/#test-pyramid) |
 | Implementing a Story | The Parent-Slice Gate, no exploratory tapping, the 2-Strike Circuit Breaker | [Implement](/docs/story-lifecycle/implement/#verification) |
 | Fixing a bug | Free investigation, deterministic verification, the 2-Strike Circuit Breaker | [Fix a bug](/docs/guides/fix-a-bug/#verify) |
+| Between parent slices, in the development state | Checks on the slice's affected surface only | [Verification during a Story](#parent-slice) |
 | Before a commit | Onion verification | [Before a commit](#onion) |
 | Before a push | A fixed backbone of tests | [Before a push](#push) |
 | On the integration branch | A repository-wide unit gate before automatic deployment | [Continuous integration](#ci) |
@@ -25,6 +26,24 @@ Three rules apply everywhere:
 - **Only real commands.** A command that is planned but does not exist yet is never run.
 
 While implementing, verify only the affected part and what the approved plan requires. For a small change that warrants a device check, run one or two relevant device flows and report the results; more need an approved verification plan or the Product Owner's explicit request.
+
+## Verification during a Story {#parent-slice}
+
+In the development state of the methodology (2.4.0, not the 2.2.0 this Documentation describes, and installed by no released Toolkit), Onion verification is the principle of all incremental verification: start at the change and grow outward only as far as the current point requires.
+
+| Point | What runs | Product Owner approval |
+|---|---|---|
+| Parent slice | The slice's planned checks on its affected surface | Before any full regression suite, and when the slice's verification is estimated to exceed, or has exceeded, ten minutes in total |
+| Commit | [Onion verification](#onion), rings 0 to 2, for the change being committed | Before a run estimated to exceed ten minutes |
+| Push | The [fixed backbone](#push) | Not needed for the backbone |
+| Release | The [complete release checks](#release-checks) | Under the Product Owner's authority |
+
+A slice's checks are static checks for the affected components and their dependents; the tests of the behavior the slice changes, including direct consumers of a contract it changes; and the scenarios and obligations due at the slice. Depending on a changed component is not by itself a reason to run the dependent's whole suite, running a whole component suite needs a stated reason, and regression samples belong to the commit. A changed behavior that has no test gets one. Completing a slice does not by itself require a commit Onion, and you may always order a broader run.
+
+- **Minimum and maximum.** The approved checks are both. A surface the plan missed gets its specific tests, recorded with the reason. After a failure, only the failing tests and the tests of what the fix touched run again.
+- **No full regression suite between slices,** the last slice included, without your prior approval, however short it is. It means all or substantially all tests of the repository or product, whatever command or split into parts produces it.
+- **Ten minutes** covers the slice's whole verification, estimated and actual. Above it, the agent asks first, with what would run, why, the estimate and a narrower alternative. A command already running may finish.
+- **Approval covers only the run it names.** Approving the task list covers a full or over-ten-minute run only if the agent presented that run separately, with its reason and estimate.
 
 ## Before a commit: Onion verification {#onion}
 
@@ -120,7 +139,7 @@ For an actual product release, the complete Onion, the full product and cross-co
 - **Persistent data** with a changed schema follows the approved compatibility, backup, migration and rollback steps before running components are replaced.
 - **Manual steps stay manual** where they need human authority, money or a secret: external submissions, legal facts, secrets and account setup.
 - **Specialized tests** run only on explicit request: persona and dedicated real-world validation on the Product Owner's request, load and capacity tests with the Product Owner's authorization.
-- **A Release Blocker** is settled only when the Product Owner considers the fix verified in the project's release verification environment or an equivalent delivery context, or through the forward resolution of a recorded release; see [Issues and Release Blockers](/docs/concepts/issues-and-blockers/#release-blockers).
+- **A Release Blocker** is settled only when the Product Owner considers the fix verified in the project's release verification environment or an equivalent delivery context, or through the forward resolution of a recorded release; see [Issues and Release Blockers](/docs/concepts/issues-and-blockers/#release-blockers). In the development state of the methodology (2.4.0, not the 2.2.0 this Documentation describes, and installed by no released Toolkit), settlement instead requires the Product Owner to accept appropriate verification evidence within the applicable version, or that forward resolution; release, publication, installation or delivery is not a condition.
 
 ## Next steps {#next}
 

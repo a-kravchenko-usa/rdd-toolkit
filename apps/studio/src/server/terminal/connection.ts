@@ -8,6 +8,11 @@ import { IMAGE_FRAME_KIND, IMAGE_MESSAGE_PREFIX } from "../attachments/protocol.
 import { ImageConnection } from "../attachments/connection.js";
 import type { AttachmentStore } from "../attachments/store.js";
 import type { ContextReporting } from "../reporting/index.js";
+import { STOP_MESSAGE_PREFIX, StopConnection } from "../launcher/stop.js";
+import { LAUNCHER_MESSAGE_PREFIX, LauncherConnection } from "../launcher/connection.js";
+import { ICON_UPLOAD_FRAME } from "../../shared/launcher.js";
+import type { LauncherService } from "../launcher/service.js";
+import type { StopControl } from "../launcher/stop.js";
 import { SEARCH_MESSAGE_PREFIX, SearchConnection } from "../search.js";
 import type { KnowledgeSearch } from "../search.js";
 import { Attachment } from "./attachment.js";
@@ -50,6 +55,10 @@ export interface ConnectionDeps {
   readonly tree?: WorkingTree;
   /** Knowledge Search (Story v2/011). */
   readonly search?: KnowledgeSearch;
+  /** Stop Studio from the page (Story v2.2/005); absent in a test that exercises terminals alone. */
+  readonly stop?: StopControl;
+  /** The project's launcher (Story v2.2/005); absent in a test that exercises terminals alone. */
+  readonly launcher?: LauncherService;
   /** The instance's command dispatch (Story v2/010); absent in a test that exercises terminals alone. */
   readonly commands?: CommandService | undefined;
   /** The instance's context reporting (Story v3/006); absent in a test that exercises terminals alone. */
@@ -67,6 +76,8 @@ export class TerminalConnection {
   #tree: TreeConnection | undefined;
   #search: SearchConnection | undefined;
   #images: ImageConnection | undefined;
+  #stop: StopConnection | undefined;
+  #launcher: LauncherConnection | undefined;
   #unsubscribe: (() => void) | undefined;
   #unsubscribeCommands: (() => void) | undefined;
   #unsubscribeReporting: (() => void) | undefined;
@@ -103,6 +114,8 @@ export class TerminalConnection {
     this.#documents?.close();
     this.#search?.close();
     this.#images?.close();
+    this.#stop?.close();
+    this.#launcher?.close();
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;
     this.#unsubscribeCommands?.();
@@ -180,8 +193,23 @@ export class TerminalConnection {
       this.#chain = this.#chain.then(() => this.#imageText(data)).catch(() => this.#refuse());
       return;
     }
+    // Story v2.2/005: a piece of an uploaded launcher icon
+    if (isBinary && data[0] === ICON_UPLOAD_FRAME) {
+      this.#chain = this.#chain.then(() => this.#launcherFrame(data)).catch(() => this.#refuse());
+      return;
+    }
     if (isBinary && data[0] === IMAGE_FRAME_KIND) {
       this.#chain = this.#chain.then(() => this.#imageFrame(data)).catch(() => this.#refuse());
+      return;
+    }
+    // Story v2.2/005: the two Stop messages, under the same rule as the documents'
+    if (!isBinary && STOP_MESSAGE_PREFIX.test(start)) {
+      this.#chain = this.#chain.then(() => this.#stopMessage(data)).catch(() => this.#refuse());
+      return;
+    }
+    // Story v2.2/005: the launcher's messages, under the same rule
+    if (!isBinary && LAUNCHER_MESSAGE_PREFIX.test(start)) {
+      this.#chain = this.#chain.then(() => this.#launcherMessage(data)).catch(() => this.#refuse());
       return;
     }
     if (!isBinary && SEARCH_MESSAGE_PREFIX.test(start)) {
@@ -248,6 +276,37 @@ export class TerminalConnection {
     if (!this.#authenticated || search === undefined) return this.#refuse();
     this.#search ??= new SearchConnection(search, { send: (text) => this.deps.transport.send(text), refuse: () => this.#refuse() });
     this.#search.receiveText(data.toString("utf8"));
+  }
+
+  /** A Stop message: refused unless this connection is authenticated and the instance has the feature; answered without holding up what follows. */
+  #stopMessage(data: Buffer): void {
+    if (this.#closed) return;
+    const stop = this.deps.stop;
+    if (!this.#authenticated || stop === undefined || data.length > TERMINAL_MESSAGE_BYTES || !this.#otherBucket.take()) return this.#refuse();
+    this.#stop ??= new StopConnection(stop, { send: (text) => this.deps.transport.send(text), refuse: () => this.#refuse() });
+    this.#stop.receiveText(data.toString("utf8"));
+  }
+
+  /** The launcher of this connection, made once it has proved the capability. */
+  #launcherConnection(): LauncherConnection | undefined {
+    const launcher = this.deps.launcher;
+    if (launcher === undefined) return undefined;
+    this.#launcher ??= new LauncherConnection(launcher, { send: (text) => this.deps.transport.send(text), sendBinary: (data) => this.deps.transport.sendBinary(data), refuse: () => this.#refuse() });
+    return this.#launcher;
+  }
+
+  /** A launcher message: refused unless this connection is authenticated and the instance has the feature. */
+  #launcherMessage(data: Buffer): void {
+    if (this.#closed) return;
+    if (!this.#authenticated || this.deps.launcher === undefined || data.length > TERMINAL_MESSAGE_BYTES || !this.#otherBucket.take()) return this.#refuse();
+    this.#launcherConnection()?.receiveText(data.toString("utf8"));
+  }
+
+  /** A piece of an icon: under the same rule; its size is bounded by the upload itself. */
+  #launcherFrame(data: Buffer): void {
+    if (this.#closed) return;
+    if (!this.#authenticated || this.deps.launcher === undefined) return this.#refuse();
+    this.#launcherConnection()?.receiveFrame(data);
   }
 
   /** A document message: refused unless this connection is authenticated and the instance has documents; handed over without waiting for its answer. */
@@ -403,6 +462,8 @@ export class TerminalConnection {
     };
     send();
     this.#unsubscribe = this.deps.registry.subscribe(send);
+    // the launcher's state, read from the disk now and after every change (Story v2.2/005)
+    this.#launcherConnection()?.begin();
     // Each value there is now, once, then each change (Story v3/006)
     const { reporting } = this.deps;
     for (const [session, usage] of reporting?.values() ?? []) this.#send({ type: "context", session, usage });

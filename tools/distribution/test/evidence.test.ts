@@ -33,6 +33,7 @@ function lineOf(claim: Claim): string {
 const verified = (node: string): Claim => ({ type: "verified", fields: { os: "macOS", "os-version": "26.2", arch: "arm64", node, npm: "11.19.1" } });
 const disclosureClaims: Claim[] = disclosures.map((item) => ({ type: "disclosure", fields: { id: item.id } }));
 const statementOf = (...claims: Claim[]): string => `# Platforms\n\n${[...claims, ...disclosureClaims].map(lineOf).join("\n")}\n`;
+const ENV = { distribution: "debian-12", arch: "arm64", node: "24.22.2", tier: "V1" };
 const linuxNot: Claim = { type: "linux", fields: { outcome: "not-verified", reason: "no_container_available" } };
 const windows: Claim = { type: "windows", fields: {} };
 
@@ -68,8 +69,11 @@ describe("the statement's grammar and wording (FR-016, FR-020, AC-016, AC-020)",
 
   it("gives each claim type exactly one wording, as strong as its evidence allows", () => {
     expect(canonicalSentence(verified("20.19.0"), disclosures)).toBe("Verified: macOS 26.2 (arm64) with Node.js 20.19.0, installed with npm 11.19.1.");
-    expect(canonicalSentence({ type: "linux", fields: { outcome: "partial", passed: "30", failed: "0", excluded: "2" } }, disclosures)).toBe("Linux: partial Linux verification: 30 passed, 0 failed, 2 excluded.");
-    expect(canonicalSentence({ type: "linux", fields: { outcome: "full", node: "24.22.2" } }, disclosures)).toBe("Linux: full Linux verification (Node.js 24.22.2).");
+    // Story v2.2/004 (FR-016, FR-017): a Linux claim names the distribution release, the processor, the Node.js version and the tier, and says what the tier is.
+    expect(canonicalSentence({ type: "linux", fields: { ...ENV, outcome: "partial", passed: "30", failed: "0", excluded: "2" } }, disclosures)).toBe("Linux: partial Linux verification (Debian 12, arm64, Node.js 24.22.2, evidence tier V1: a container on an arm64 kernel): 30 passed, 0 failed, 2 excluded.");
+    expect(canonicalSentence({ type: "linux", fields: { ...ENV, outcome: "full" } }, disclosures)).toBe("Linux: full Linux verification (Debian 12, arm64, Node.js 24.22.2, evidence tier V1: a container on an arm64 kernel).");
+    expect(canonicalSentence({ type: "linux", fields: { ...ENV, distribution: "ubuntu-24.04", arch: "x64", tier: "V2", outcome: "full" } }, disclosures)).toBe("Linux: full Linux verification (Ubuntu 24.04, x64, Node.js 24.22.2, evidence tier V2: an x64 userland under emulation on an arm64 kernel, not native x64).");
+    expect(canonicalSentence({ type: "linux", fields: { ...ENV, arch: "x64", tier: "V3", outcome: "full" } }, disclosures)).toContain("evidence tier V3: native, on the kernel of the machine that ran it");
     expect(canonicalSentence(windows, disclosures)).toBe("Windows: not supported and not verified.");
     expect(canonicalSentence({ type: "disclosure", fields: { id: "windows" } }, disclosures)).toBe("Windows is not supported and not verified.");
     expect(canonicalSentence({ type: "unknown", fields: {} }, disclosures)).toBeUndefined();
@@ -99,20 +103,59 @@ describe("the consistency gate: every kind of failure has its own reason code (A
   });
 
   it("unsupported-claim: full Linux verification with an excluded check, and an outcome no Linux run has", () => {
-    const run: RunRecord = { kind: "linux", artifactSha256: D, os: "linux", osVersion: "x", arch: "arm64", node: "24.22.2", npm: "10", result: "passed", outcome: "partial", counts: { passed: 30, failed: 0, excluded: 2 } };
-    const full = statementOf(verified("24.22.2"), { type: "linux", fields: { outcome: "full", node: "24.22.2" } }, windows);
+    const run: RunRecord = { kind: "linux", artifactSha256: D, os: "linux", osVersion: "x", arch: "arm64", node: "24.22.2", npm: "10", result: "passed", outcome: "partial", counts: { passed: 30, failed: 0, excluded: 2 }, distribution: "debian-12", tier: "V1" };
+    const full = statementOf(verified("24.22.2"), { type: "linux", fields: { ...ENV, outcome: "full" } }, windows);
     expect(codes(check(full, { runs: [nodeRun("24.22.2"), run] }))).toEqual(["unsupported-claim"]);
-    const partial = statementOf(verified("24.22.2"), { type: "linux", fields: { outcome: "partial", passed: "30", failed: "0", excluded: "2" } }, windows);
+    const partial = statementOf(verified("24.22.2"), { type: "linux", fields: { ...ENV, outcome: "partial", passed: "30", failed: "0", excluded: "2" } }, windows);
     expect(codes(check(partial, { runs: [nodeRun("24.22.2"), run] }))).toEqual([]);
     expect(codes(check(statementOf(verified("24.22.2"), linuxNot, windows), { runs: [nodeRun("24.22.2"), run] }))).toEqual(["unsupported-claim"]);
   });
 
   it("unsupported-claim: a full Linux claim for a Node version no Linux run covers", () => {
-    const run: RunRecord = { kind: "linux", artifactSha256: D, os: "linux", osVersion: "x", arch: "arm64", node: "24.22.2", npm: "10", result: "passed", outcome: "full", counts: { passed: 42, failed: 0, excluded: 0 } };
-    const other = statementOf(verified("24.22.2"), { type: "linux", fields: { outcome: "full", node: "20.19.0" } }, windows);
+    const run: RunRecord = { kind: "linux", artifactSha256: D, os: "linux", osVersion: "x", arch: "arm64", node: "24.22.2", npm: "10", result: "passed", outcome: "full", counts: { passed: 42, failed: 0, excluded: 0 }, distribution: "debian-12", tier: "V1" };
+    const other = statementOf(verified("24.22.2"), { type: "linux", fields: { ...ENV, node: "20.19.0", outcome: "full" } }, windows);
     expect(codes(check(other, { runs: [nodeRun("24.22.2"), run] }))).toEqual(["unsupported-claim"]);
-    const same = statementOf(verified("24.22.2"), { type: "linux", fields: { outcome: "full", node: "24.22.2" } }, windows);
+    const same = statementOf(verified("24.22.2"), { type: "linux", fields: { ...ENV, outcome: "full" } }, windows);
     expect(codes(check(same, { runs: [nodeRun("24.22.2"), run] }))).toEqual([]);
+  });
+
+  it("unsupported-claim: a Linux claim whose distribution, processor or tier is not the run's, however strong the run (Story v2.2/004, FR-016, FR-017)", () => {
+    const run: RunRecord = { kind: "linux", artifactSha256: D, os: "linux", osVersion: "x", arch: "arm64", node: "24.22.2", npm: "10", result: "passed", outcome: "full", counts: { passed: 42, failed: 0, excluded: 0 }, distribution: "debian-12", tier: "V1" };
+    for (const wrong of [{ distribution: "ubuntu-24.04" }, { arch: "x64", tier: "V3" }, { tier: "V3" }]) {
+      const statement = statementOf(verified("24.22.2"), { type: "linux", fields: { ...ENV, ...wrong, outcome: "full" } }, windows);
+      expect(codes(check(statement, { runs: [nodeRun("24.22.2"), run] })), JSON.stringify(wrong)).toEqual(["unsupported-claim"]);
+    }
+  });
+
+  it("non-canonical-claim: a Linux claim without its distribution release, processor, Node.js version or tier, the old form, and a tier that does not fit the processor", () => {
+    const run: RunRecord = { kind: "linux", artifactSha256: D, os: "linux", osVersion: "x", arch: "arm64", node: "24.22.2", npm: "10", result: "passed", outcome: "full", counts: { passed: 42, failed: 0, excluded: 0 }, distribution: "debian-12", tier: "V1" };
+    const incomplete = [
+      { outcome: "full", node: "24.22.2" },
+      { ...ENV, outcome: "full", distribution: "fedora-40" },
+      { ...ENV, outcome: "full", arch: "ia32" },
+      { ...ENV, outcome: "full", tier: "V4" },
+      { ...ENV, outcome: "full", node: "24" },
+      { ...ENV, outcome: "full", tier: "V2" },
+      { ...ENV, arch: "x64", outcome: "full", tier: "V1" },
+    ];
+    for (const fields of incomplete) {
+      const claim: Claim = { type: "linux", fields };
+      expect(canonicalSentence(claim, disclosures), JSON.stringify(fields)).toBeUndefined();
+      const statement = statementOf(verified("24.22.2"), claim, windows);
+      expect(codes(check(statement, { runs: [nodeRun("24.22.2"), run] })), JSON.stringify(fields)).toContain("non-canonical-claim");
+    }
+  });
+
+  it("supports the installed-Studio claim only from a passed Linux run of exactly that environment whose Studio checks all passed and whose network block held (Story v2.2/004)", () => {
+    const studioLinux: Claim = { type: "studio-linux", fields: ENV };
+    const run: RunRecord = { kind: "linux", artifactSha256: D, os: "linux", osVersion: "x", arch: "arm64", node: "24.22.2", npm: "10", result: "passed", outcome: "full", counts: { passed: 60, failed: 0, excluded: 0 }, distribution: "debian-12", tier: "V1", studio: { passed: 18, failed: 0 }, isolation: { evidence: "E4", positiveControl: true, observation: "x" } };
+    const statement = statementOf(verified("24.22.2"), studioLinux, windows);
+    expect(canonicalSentence(studioLinux, disclosures)).toContain("This is not a desktop or browser verification.");
+    expect(codes(check(statement, { runs: [nodeRun("24.22.2"), run] }))).toEqual([]);
+    expect(codes(check(statement, { runs: [nodeRun("24.22.2"), { ...run, studio: { passed: 17, failed: 1 } }] }))).toEqual(["unsupported-claim"]);
+    expect(codes(check(statement, { runs: [nodeRun("24.22.2"), { ...run, isolation: { evidence: "E2", positiveControl: false, observation: "x" } }] }))).toEqual(["unsupported-claim"]);
+    expect(codes(check(statement, { runs: [nodeRun("24.22.2"), { ...run, distribution: "ubuntu-24.04" }] }))).toEqual(["unsupported-claim"]);
+    expect(codes(check(statementOf(verified("24.22.2"), { type: "studio-linux", fields: { ...ENV, tier: "V2" } }, windows), { runs: [nodeRun("24.22.2"), run] }))).toContain("non-canonical-claim");
   });
 
   it("unsupported-claim: no network connection was made, without E4 and its positive control", () => {

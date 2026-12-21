@@ -221,7 +221,7 @@ describe("probeExact", () => {
 describe("the platform and the order of use", () => {
   it("is unsupported off macOS 11 or later, and nothing is held or opened", () => {
     const { root } = fixture();
-    for (const observationPlatform of [{ platform: "linux", release: "6.1.0" }, { platform: "darwin", release: "19.6.0" }]) {
+    for (const observationPlatform of [{ platform: "freebsd", release: "14.0" }, { platform: "darwin", release: "19.6.0" }]) {
       const documents = createProjectDocuments(root, { observationPlatform });
       expect(documents.holdRoot()).toEqual({ status: "unsupported" });
     }

@@ -67,6 +67,8 @@ Under the methodology, verification is attached to parent slices only, not to su
 - **Verify** names the exact automated checks, such as typecheck and unit, component, integration or guard tests, and the scenario identifiers from the plan that the slice makes testable, such as `SC-001`. The kinds of test follow the plan's [Test Pyramid Gate](/docs/story-lifecycle/plan/#test-pyramid). When a slice needs no scenario, it says `None` with the reason. Scenario steps are not repeated here, and no exploratory tests are added.
 - **Show-Runners** names the profiles that review the slice. A review is required for every parent slice that users can see when a profile applies to it; `None` is allowed only when no profile applies, with the reason. You can ask for an additional review. See [Show-Runners](/docs/concepts/roles/#show-runners).
 
+In the development state of the methodology (2.4.0, not the 2.2.0 this Documentation describes, and installed by no released Toolkit), Verify names the narrowest checks that prove the slice, so that they run as written, with one duration estimate; see [Verification during a Story](/docs/guides/testing/#parent-slice).
+
 All of these run only after the full parent slice is implemented; see [Verification gate](/docs/story-lifecycle/implement/#verification).
 
 ## Coverage check {#coverage}

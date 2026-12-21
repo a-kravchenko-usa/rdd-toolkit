@@ -25,8 +25,10 @@ describe("what a new session is (FR-002, FR-003, AC-002, AC-004)", () => {
     expect(root).toContain("ü");
     const term = harness.start({ cols: 100, rows: 30, request: { root } });
     await term.ready();
-    const output = await term.run("tty; [[ -o login ]] && echo IS-LOGIN; [[ -o interactive ]] && echo IS-INTERACTIVE; pwd; stty size");
-    expect(output).toMatch(/\/dev\/ttys\d+/);
+    // The test's shell is zsh on macOS and bash on Linux (terminal-harness.ts): the same two facts, asked in each shell's own words.
+    const asked = process.platform === "darwin" ? "tty; [[ -o login ]] && echo IS-LOGIN; [[ -o interactive ]] && echo IS-INTERACTIVE; pwd; stty size" : "tty; shopt -q login_shell && echo IS-LOGIN; [[ $- == *i* ]] && echo IS-INTERACTIVE; pwd; stty size";
+    const output = await term.run(asked);
+    expect(output).toMatch(process.platform === "darwin" ? /\/dev\/ttys\d+/ : /\/dev\/pts\/\d+/);
     expect(output).toContain("IS-LOGIN");
     expect(output).toContain("IS-INTERACTIVE");
     expect(output).toContain(`${root}\r\n`);
@@ -58,7 +60,7 @@ describe("what a new session is (FR-002, FR-003, AC-002, AC-004)", () => {
     const mine = { ...harness.ports, shell: { ...harness.shellPorts, environment: () => environment } };
     const term = harness.start({ request: { ports: mine } });
     await term.ready();
-    const output = await term.run("print -r -- 'héllo 日本 😀'; print -r -- $LC_CTYPE");
+    const output = await term.run(process.platform === "darwin" ? "print -r -- 'héllo 日本 😀'; print -r -- $LC_CTYPE" : "printf '%s\\n' 'héllo 日本 😀'; printf '%s\\n' \"$LC_CTYPE\"");
     expect(output).toContain("héllo 日本 😀");
     expect(output).toContain("UTF-8");
   });
@@ -195,7 +197,7 @@ describe("input (FR-005, AC-006)", () => {
       return foreground.kind === "listed" && foreground.entries.some((entry) => entry.pid !== term.session.pid && entry.stat.includes("+"));
     }, 5_000, "the job to hold the terminal");
     term.type("\x1a");
-    await term.waitFor(/suspended/);
+    await term.waitFor(process.platform === "darwin" ? /suspended/ : /Stopped/);
     const listing = await term.session.listProcesses();
     expect(listing.kind === "listed" && listing.entries.some((entry) => entry.stat.startsWith("T"))).toBe(true);
     term.type("fg\n");

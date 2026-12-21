@@ -128,7 +128,7 @@
     "alt": "Boxes for the rdd command, a local server, the browser, terminals, the agent, Git and the project folder, connected by arrows; nothing outside the computer.",
     "url": "/docs/studio/",
     "file": "studio/index.md",
-    "line": 94,
+    "line": 130,
     "section": "What Studio reads and writes"
   },
   {
@@ -200,7 +200,7 @@
     "alt": "A terminal window shaped like a cloud, titled Terminal 1, with a Running state and wrap and close keys.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 38,
+    "line": 39,
     "section": "Terminals"
   },
   {
@@ -212,7 +212,7 @@
     "alt": "A composer titled with the command, with the user's text, the choice of where it runs, the exact command, and Cancel and Send buttons.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 119,
+    "line": 120,
     "section": "Sending a command to the agent"
   },
   {
@@ -224,7 +224,7 @@
     "alt": "A board listing six stages with their recorded states and one suggested action.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 150,
+    "line": 151,
     "section": "Story actions"
   },
   {
@@ -236,7 +236,7 @@
     "alt": "A window listing changed files with a difference and a Discard Changes button.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 233,
+    "line": 234,
     "section": "Reviewing working-tree changes"
   },
   {

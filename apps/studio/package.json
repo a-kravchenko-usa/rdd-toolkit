@@ -13,7 +13,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "node --eval \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json && vite build",
+    "build": "node --eval \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json && node --eval \"require('node:fs').cpSync('src/launcher-assets','dist/launcher-assets',{recursive:true})\" && vite build",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.page.json",
     "test": "vitest run"
@@ -24,7 +24,7 @@
     "@xterm/addon-serialize": "0.14.0",
     "@xterm/addon-unicode11": "0.9.0",
     "@xterm/headless": "6.0.0",
-    "node-pty": "1.1.0",
+    "node-pty": "1.2.0-beta.19",
     "ws": "8.23.1"
   },
   "devDependencies": {

@@ -191,6 +191,11 @@ export class DocumentSession {
     return this.#holding;
   }
 
+  /** Leaving would drop text that cannot be saved, so only the user's explicit yes may do it: text held after a release, or unsaved text of a file that is gone. */
+  get mustAsk(): boolean {
+    return this.#holding || (this.#status.kind === "gone" && this.dirty);
+  }
+
   /** A sentence about how this view of the document came to be. */
   remark(note: string): void {
     this.#note = note;
@@ -459,12 +464,13 @@ export class DocumentSession {
 
   /**
    * Saves what is pending and resolves with whether the page may now leave the document without losing text: true when nothing is unsaved or the save
-   * completed; false when it cannot be saved (a failure, a conflict, the file gone, the instance stopped). Never discards anything.
+   * completed; false when it cannot be saved (a failure, a conflict, unsaved text of a file that is gone, the instance stopped). A file that is gone with nothing
+   * unsaved holds nobody: there is nothing to lose. Never discards anything.
    */
   flush(): Promise<boolean> {
     // held text, or a save whose answer the release is waiting for: leaving is the user's explicit choice
     if (this.#holding || this.#awaiting) return Promise.resolve(false);
-    if (!this.dirty && this.#inFlight === undefined && !this.#confirm) return Promise.resolve(this.#status.kind !== "conflict" && this.#status.kind !== "gone");
+    if (!this.dirty && this.#inFlight === undefined && !this.#confirm) return Promise.resolve(this.#status.kind !== "conflict");
     if (!this.#saveable) return Promise.resolve(!this.dirty && this.#status.kind !== "conflict");
     return new Promise((resolve) => {
       this.#waiters.push(resolve);

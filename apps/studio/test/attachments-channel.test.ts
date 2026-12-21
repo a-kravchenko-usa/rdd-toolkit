@@ -213,11 +213,8 @@ describe("what is refused, each with its class and nothing left (SC-005 server s
     );
   });
 
-  it("refuses a shell terminal and an ended terminal", async () => {
+  it("refuses an ended terminal", async () => {
     await withAgent(async ({ running, session, temp }) => {
-      running.client.send({ type: "create", cols: 80, rows: 24 });
-      const created = await running.client.next("create-result");
-      expect(await sendImage(running.client, created["id"] as string, png())).toMatchObject({ reason: "unavailable" });
       type(running, session, "/exit 0\r");
       await waitUntil(() => running.registry.get(session)?.state === "ended", 10_000, "the agent to exit");
       expect(await sendImage(running.client, session, png())).toMatchObject({ reason: "ended" });
@@ -263,6 +260,67 @@ describe("an interrupted transfer leaves nothing (AC-011, AC-023)", () => {
       expect(store.accounts().instanceBytes).toBe(0);
       expect(imagesIn(temp)).toEqual([]);
       expect(captured().length).toBe(before);
+    });
+  });
+});
+
+// Issue Q-069: a terminal the user opened takes an image as a native terminal does. The fixture agent is started BY TYPING, as a user starts an agent.
+describe("an image on a manually created terminal (Issue Q-069)", () => {
+  async function withShell(run: (shell: Omit<Agent, "store">) => Promise<void>): Promise<void> {
+    const temp = makeTemp(temps);
+    const running = await bench.start({ hooks: { attachments: { root: temp } } });
+    try {
+      running.client.send({ type: "create", cols: 100, rows: 30 });
+      const session = (await running.client.next("create-result"))["id"] as string;
+      running.client.send({ type: "attach", session });
+      await running.client.waitFor((c) => c.of("terminals").some((m) => (m["items"] as Json[]).some((item) => item["id"] === session)), "the list");
+      await run({ running, session, temp });
+    } finally {
+      await running.instance.stop("SIGINT");
+    }
+  }
+
+  it("is pasted once, without Enter, into a program started by typing; is refused when bracketed paste is off; and stays until the shell ends", async () => {
+    await withShell(async ({ running, session, temp }) => {
+      expect((running.client.of("terminals").at(-1)?.["items"] as Json[]).find((item) => item["id"] === session)?.["images"]).toBe(true);
+      type(running, session, `'${path.join(bench.bin, "claude")}'\r`);
+      await running.client.waitFor((c) => frames(c, session).toString("utf8").includes("FIXTURE AGENT"), "the typed agent to start");
+      type(running, session, "capture\r");
+      await running.client.waitFor((c) => frames(c, session).toString("utf8").includes("capturing"), "the typed agent to capture");
+      type(running, session, "bracketed off\r");
+      await waitUntil(() => running.registry.get(session)?.bracketedPaste === false, 10_000, "bracketed paste off");
+      expect(await sendImage(running.client, session, png(500))).toMatchObject({ outcome: "refused", reason: "no-paste" });
+      expect(imagesIn(temp)).toEqual([]);
+
+      type(running, session, "bracketed on\r");
+      await waitUntil(() => running.registry.get(session)?.bracketedPaste === true, 10_000, "bracketed paste on");
+      const before = captured().length;
+      expect((await sendImage(running.client, session, png(500)))["outcome"]).toBe("delivered");
+      const file = path.join(treeOf(temp), imagesIn(temp)[0] as string);
+      await waitUntil(() => captured().subarray(before).includes(PASTE(file)), 10_000, "the paste");
+      expect(captured().subarray(before).includes(0x0d), "no Enter").toBe(false);
+
+      // The program ends; the shell does not, so the copy stays (cleanup follows the terminal)
+      // The pasted path is still on the program's line (nothing submitted it): end that line first
+      type(running, session, "\r");
+      type(running, session, "/exit\r");
+      await waitUntil(async () => (await running.registry.get(session)?.idle()) === "idle", 10_000, "the shell after the program ended");
+      expect(imagesIn(temp)).toHaveLength(1);
+    });
+  });
+
+  it("is removed when the shell ends, and an ended shell takes none", async () => {
+    await withShell(async ({ running, session, temp }) => {
+      type(running, session, `'${path.join(bench.bin, "claude")}'\r`);
+      await running.client.waitFor((c) => frames(c, session).toString("utf8").includes("FIXTURE AGENT"), "the typed agent to start");
+      type(running, session, "bracketed on\r");
+      await waitUntil(() => running.registry.get(session)?.bracketedPaste === true, 10_000, "bracketed paste");
+      expect((await sendImage(running.client, session, png(500)))["outcome"]).toBe("delivered");
+      expect(imagesIn(temp)).toHaveLength(1);
+      running.client.send({ type: "close", session, confirmed: true });
+      await running.client.next("close-result");
+      await waitUntil(() => imagesIn(temp).length === 0, 10_000, "the copy to be removed");
+      expect(await sendImage(running.client, session, png(500))).toMatchObject({ outcome: "refused" });
     });
   });
 });

@@ -7,6 +7,9 @@ import { createProjectFileSystem } from "../src/initialization/project-file-syst
 // Story v2/003, slice 1 (plan PD-2, §4.2): the root watch, on the real notification mechanism (FSEvents) over a
 // temporary root. Notifications are hints: they arrive as project-relative text and nothing is accessed for them.
 
+// macOS watches the whole root recursively and ignores the plan; Linux watches the folders of the observed areas one by one (Story v2.2/004).
+const PLAN = { areas: ["knowledge"], limits: { maxEntries: 20_000, maxDepth: 32 } } as const;
+
 const closers: Array<() => void> = [];
 afterEach(() => {
   for (const close of closers.splice(0)) close();
@@ -38,7 +41,7 @@ describe("watchRoot", () => {
     const root = tempDir();
     const fileSystem = createProjectFileSystem(root);
     const seen: Array<string | undefined> = [];
-    const started = await fileSystem.watchRoot({ onNotification: (p) => seen.push(p), onError: () => undefined });
+    const started = await fileSystem.watchRoot({ onNotification: (p) => seen.push(p), onError: () => undefined }, PLAN);
     expect(started.status).toBe("started");
     if (started.status === "started") closers.push(started.close);
     let round = 0;
@@ -61,7 +64,7 @@ describe("watchRoot", () => {
     const root = tempDir();
     const fileSystem = createProjectFileSystem(root);
     const seen: Array<string | undefined> = [];
-    const started = await fileSystem.watchRoot({ onNotification: (p) => seen.push(p), onError: () => undefined });
+    const started = await fileSystem.watchRoot({ onNotification: (p) => seen.push(p), onError: () => undefined }, PLAN);
     if (started.status === "started") closers.push(started.close);
     mkdirSync(path.join(root, "knowledge"));
     await waitFor(seen, (p) => p === "knowledge", () => write(root, "knowledge/poke.md", `${seen.length}`));
@@ -72,9 +75,9 @@ describe("watchRoot", () => {
 
   it("does not start on a missing root, a link, or a root of the wrong kind, and says why", async () => {
     const base = tempDir();
-    expect(await createProjectFileSystem(path.join(base, "missing")).watchRoot({ onNotification: () => undefined, onError: () => undefined })).toEqual({ status: "unavailable", code: "absent" });
+    expect(await createProjectFileSystem(path.join(base, "missing")).watchRoot({ onNotification: () => undefined, onError: () => undefined }, PLAN)).toEqual({ status: "unavailable", code: "absent" });
     write(base, "file", "x");
-    expect(await createProjectFileSystem(path.join(base, "file")).watchRoot({ onNotification: () => undefined, onError: () => undefined })).toEqual({ status: "unavailable", code: "not-directory" });
+    expect(await createProjectFileSystem(path.join(base, "file")).watchRoot({ onNotification: () => undefined, onError: () => undefined }, PLAN)).toEqual({ status: "unavailable", code: "not-directory" });
   });
 
   it("stops delivering after close, silently, and close is idempotent", async () => {
@@ -82,7 +85,7 @@ describe("watchRoot", () => {
     const fileSystem = createProjectFileSystem(root);
     const seen: Array<string | undefined> = [];
     const errors: string[] = [];
-    const started = await fileSystem.watchRoot({ onNotification: (p) => seen.push(p), onError: (code) => errors.push(code) });
+    const started = await fileSystem.watchRoot({ onNotification: (p) => seen.push(p), onError: (code) => errors.push(code) }, PLAN);
     if (started.status !== "started") throw new Error("not started");
     started.close();
     started.close();
@@ -90,7 +93,7 @@ describe("watchRoot", () => {
     write(root, "later.md", "x");
     // A second watch observes the same change, which proves it happened and was deliverable while the first was closed.
     const probe: Array<string | undefined> = [];
-    const second = await fileSystem.watchRoot({ onNotification: (p) => probe.push(p), onError: () => undefined });
+    const second = await fileSystem.watchRoot({ onNotification: (p) => probe.push(p), onError: () => undefined }, PLAN);
     if (second.status === "started") closers.push(second.close);
     let round = 0;
     await waitFor(probe, (p) => p?.startsWith("probe") === true, () => write(root, `probe${round++}.md`, "x"));
@@ -100,7 +103,7 @@ describe("watchRoot", () => {
 
   it("is refused on an unsupported platform without accessing anything", async () => {
     const root = tempDir();
-    const fileSystem = createProjectFileSystem(root, { observationPlatform: { platform: "linux", release: "6.1.0" } });
-    expect(await fileSystem.watchRoot({ onNotification: () => undefined, onError: () => undefined })).toEqual({ status: "unsupported" });
+    const fileSystem = createProjectFileSystem(root, { observationPlatform: { platform: "freebsd", release: "14.0" } });
+    expect(await fileSystem.watchRoot({ onNotification: () => undefined, onError: () => undefined }, PLAN)).toEqual({ status: "unsupported" });
   });
 });

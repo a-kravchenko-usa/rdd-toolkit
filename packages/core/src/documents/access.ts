@@ -34,12 +34,17 @@ import {
   isObservationSupported,
   isSafeReadSegment,
 } from "../initialization/project-file-system.js";
+import { linuxOpen } from "../initialization/linux-file-system.js";
 import type { ObservationPlatform } from "../initialization/project-file-system.js";
 
 /** macOS `O_NOFOLLOW_ANY` (macOS 11+): the open fails with `ELOOP` if ANY component of the path is a link. Not in `fs.constants`. */
 const O_NOFOLLOW_ANY = 0x20000000;
-const DIRECTORY_FLAGS = constants.O_RDONLY | constants.O_DIRECTORY | O_NOFOLLOW_ANY;
-const FILE_FLAGS = constants.O_RDONLY | constants.O_NONBLOCK | O_NOFOLLOW_ANY;
+const DIRECTORY_FLAGS = constants.O_RDONLY | constants.O_DIRECTORY;
+const FILE_FLAGS = constants.O_RDONLY | constants.O_NONBLOCK;
+/** Linux (Story v2.2/004, plan §2.1): there is no such flag, so a path is opened one component at a time through held folders. */
+const LINUX = process.platform === "linux";
+/** Opens a path so that a link in ANY component is refused with `ELOOP`: `O_NOFOLLOW_ANY` on macOS, the component-by-component open on Linux. */
+const openRefusingLinks = (target: string, flags: number): number => (LINUX ? linuxOpen(target, flags) : fs.openSync(target, flags | O_NOFOLLOW_ANY));
 /** The permission bits (`mode & 0o7777`) a document keeps through a replacement. */
 const MODE_MASK = 0o7777;
 
@@ -152,6 +157,10 @@ export interface DocumentSeams {
   readonly fail?: (step: WriteStep) => string | undefined;
   /** Stands in for the running user's identifier when deciding whether a file is owned by the user (a test cannot change an owner). */
   readonly userId?: number;
+  /** Applies the creation-order rule of a replacement on every platform (it always applies on Linux): a test of the rule on macOS. */
+  readonly orderedChangeTimes?: boolean;
+  /** Replaces the change time that a save temporary is judged to have been created at (a test cannot make the clock coarse). */
+  readonly temporaryChangeTime?: (actualNs: bigint) => bigint;
 }
 
 export interface ProjectDocumentsOptions {
@@ -260,7 +269,7 @@ export function createProjectDocuments(root: string, options?: ProjectDocumentsO
     if (rootIdentity === undefined) return false;
     let fd: number | undefined;
     try {
-      fd = fs.openSync(root, DIRECTORY_FLAGS);
+      fd = openRefusingLinks(root, DIRECTORY_FLAGS);
       if (!same(identityOf(fs.fstatSync(fd, { bigint: true })), rootIdentity)) return false;
     } catch {
       return false;
@@ -317,7 +326,7 @@ export function createProjectDocuments(root: string, options?: ProjectDocumentsO
     let folderFd: number | undefined;
     let identity: ObjectIdentity;
     try {
-      folderFd = fs.openSync(relative === "" ? "." : relative, DIRECTORY_FLAGS);
+      folderFd = openRefusingLinks(relative === "" ? "." : relative, DIRECTORY_FLAGS);
       identity = identityOf(fs.fstatSync(folderFd, { bigint: true }));
     } catch (error) {
       if (folderFd !== undefined) closeQuietly(folderFd);
@@ -416,7 +425,7 @@ export function createProjectDocuments(root: string, options?: ProjectDocumentsO
     const relative = segments.join("/");
     let fd: number | undefined;
     try {
-      fd = fs.openSync(relative, FILE_FLAGS);
+      fd = openRefusingLinks(relative, FILE_FLAGS);
     } catch (error) {
       const code = codeOf(error);
       if (code === "ENOENT" || code === "ENOTDIR") return { ok: false, result: { status: "absent" } };
@@ -427,7 +436,7 @@ export function createProjectDocuments(root: string, options?: ProjectDocumentsO
     try {
       const stat = fs.fstatSync(fd, { bigint: true });
       const parentRelative = folderOf(segments).join("/");
-      parentFd = fs.openSync(parentRelative === "" ? "." : parentRelative, DIRECTORY_FLAGS);
+      parentFd = openRefusingLinks(parentRelative === "" ? "." : parentRelative, DIRECTORY_FLAGS);
       const parentIdentity = identityOf(fs.fstatSync(parentFd, { bigint: true }));
       return { ok: true, fd, stat, parentIdentity };
     } catch (error) {
@@ -530,6 +539,8 @@ export function createProjectDocuments(root: string, options?: ProjectDocumentsO
     readonly folderIdentity: ObjectIdentity;
     readonly record: PendingDocumentTemporary & { readonly segments: readonly string[]; readonly folderIdentity: ObjectIdentity };
     readonly identity: ObjectIdentity;
+    /** The change time of the temporary at its creation (the creation instant on the file system's own clock). */
+    readonly createdNs: bigint;
   }
 
   const injectedFault = (step: WriteStep): void => {
@@ -579,7 +590,7 @@ export function createProjectDocuments(root: string, options?: ProjectDocumentsO
         }
         const record = Object.freeze({ name, folder: folder.join("/"), device: stat.dev, inode: stat.ino, segments: folder, folderIdentity: identity });
         registry.add(record);
-        return { name, fd, folder, folderIdentity: identity, record, identity: identityOf(stat) } satisfies Prepared;
+        return { name, fd, folder, folderIdentity: identity, record, identity: identityOf(stat), createdNs: hooks?.temporaryChangeTime?.(stat.ctimeNs) ?? stat.ctimeNs } satisfies Prepared;
       });
       if (!section.ok) {
         if (section.status === "absent" || section.status === "symbolic" || section.status === "not-directory") return { ok: false, result: { status: "folder-unavailable", reason: section.status } };
@@ -603,8 +614,9 @@ export function createProjectDocuments(root: string, options?: ProjectDocumentsO
 
   /** Closes a prepared temporary's descriptor and removes the file by ownership check. */
   const discard = (prepared: Prepared): void => {
-    closeQuietly(prepared.fd);
+    // The descriptor is held until the removal has checked the file's identity: while it is open, its inode number cannot be reused (Linux).
     removeTemporary(prepared.record);
+    closeQuietly(prepared.fd);
   };
 
   /** Opens the document and its folder for a flush in one anchored section (the document may be absent: then only the folder is flushed). */
@@ -730,8 +742,16 @@ export function createProjectDocuments(root: string, options?: ProjectDocumentsO
     const folder = folderOf(segments);
     const version = sha256Of(bytes);
     let prepared: Prepared | undefined;
+    // Linux (plan §2.4): two changes within a few milliseconds can carry the same change time, so the final check could pass a same-size
+    // external edit. A replacement therefore proceeds only on a read made AFTER the temporary was created, and only if the document's change
+    // time is OLDER than the temporary's creation: any later change then has a newer time and is caught. One more attempt is allowed.
+    const ordered = LINUX || hooks?.orderedChangeTimes === true;
+    // `attempt` counts the final checks that failed and, when ordered, the temporaries found older than a later change. Making a temporary
+    // and reading again after it exists is not an attempt, but there is a bound on how many temporaries one replacement may make.
+    let attempt = 0;
+    let temporaries = 0;
     try {
-      for (let attempt = 0; attempt < 3; attempt++) {
+      while (attempt < (ordered ? 4 : 3)) {
         // (a) the check, by content.
         const current = await readExact(relativePath, { maxBytes });
         if (current.status !== "read" || current.sha256 !== expectedSha256) return { status: "changed", current };
@@ -750,8 +770,19 @@ export function createProjectDocuments(root: string, options?: ProjectDocumentsO
             return result;
           }
           prepared = made.prepared;
+          if (ordered) {
+            if (++temporaries > 8) return { status: "busy" };
+            continue;
+          }
         }
         hooks?.point?.("prepared", { folder: folder.join("/") });
+        if (ordered && current.fingerprint.changeTimeNs >= prepared.createdNs) {
+          // The document changed at or after the temporary's creation: this temporary cannot show that a later change is a later one. Make a new one.
+          discard(prepared);
+          prepared = undefined;
+          attempt++;
+          continue;
+        }
         // (c) the final section.
         let section: Anchored<FinalOutcome>;
         try {
@@ -761,7 +792,10 @@ export function createProjectDocuments(root: string, options?: ProjectDocumentsO
         }
         if (!section.ok) return section.status === "root-changed" || section.status === "folder-changed" || section.status === "port-failed" ? { status: section.status } : { status: "failed", code: section.status === "unreadable" ? (section.code ?? "UNKNOWN") : section.status, step: "recheck" };
         const outcome = section.value;
-        if (outcome.kind === "recheck") continue;
+        if (outcome.kind === "recheck") {
+          attempt++;
+          continue;
+        }
         if (outcome.kind === "exists") return { status: "failed", code: "EEXIST", step: "recheck" };
         if (outcome.kind === "failed") {
           if (outcome.code === "folder-changed") return { status: "folder-changed" };
@@ -839,7 +873,7 @@ export function createProjectDocuments(root: string, options?: ProjectDocumentsO
             return undefined;
           }
         })();
-        fd = fs.openSync(root, DIRECTORY_FLAGS);
+        fd = openRefusingLinks(root, DIRECTORY_FLAGS);
         const identity = identityOf(fs.fstatSync(fd, { bigint: true }));
         process.chdir(root);
         const here = currentIdentity();

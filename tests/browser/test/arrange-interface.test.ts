@@ -259,6 +259,21 @@ describe.each(ENGINES)("BC-02, moving and resizing without dragging, in %s", (en
       expect(at.x + at.width).toBeLessThanOrEqual(wrapped.x + wrapped.width);
       expect(at.y).toBeGreaterThanOrEqual(wrapped.y);
       expect(at.y + at.height).toBeLessThanOrEqual(wrapped.y + wrapped.height);
+      // the key is a pair with the unwrap mark: on its line, and not much larger, so that it does not stand over the small cloud's edge
+      const mark = (await page.locator(".ct-unwrap").boundingBox())!;
+      expect(at.height).toBeLessThanOrEqual(mark.height + 2);
+      expect(Math.abs(at.y + at.height / 2 - (mark.y + mark.height / 2))).toBeLessThanOrEqual(1);
+      expect(mark.x - (at.x + at.width), "the two do not touch").toBeGreaterThan(0);
+      // the button's box is larger than the cloud drawn in it: the whole key, with its rim of shadow, stands inside the drawn outline and clear of the cloud's screen
+      const outside = await key.evaluate((button) => {
+        const box = button.getBoundingClientRect();
+        const path = document.querySelector<SVGPathElement>("path.ct-puff")!;
+        const toPath = path.getScreenCTM()!.inverse();
+        return Array.from({ length: 24 }, (_, i) => (i / 24) * Math.PI * 2).filter((angle) => !path.isPointInFill(new DOMPoint(box.x + box.width / 2 + Math.cos(angle) * (box.width / 2 + 3), box.y + box.height / 2 + Math.sin(angle) * (box.height / 2 + 3)).matrixTransform(toPath))).length;
+      });
+      expect(outside, "points of the key outside the drawn cloud").toBe(0);
+      const rows = await page.locator(".ct-peek").evaluate((screen) => screen.getBoundingClientRect().top + Number.parseFloat(getComputedStyle(screen).paddingTop));
+      expect(at.y + at.height, "the key is clear of the rows the screen repeats").toBeLessThanOrEqual(rows);
 
       const start = await rectOf(page, "cloud");
       await key.click();

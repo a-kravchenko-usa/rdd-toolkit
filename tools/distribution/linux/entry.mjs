@@ -2,7 +2,7 @@
 // installation read-only, and runs every case of the matrix against the reference bundle made on the host. It prints
 // one JSON line. It imports only the copied harness and Node built-ins; the repository is never mounted.
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -37,16 +37,33 @@ try {
 } catch (error) {
   check("install-offline-from-tarball", false, String(error.message).slice(0, 300));
 }
+// Story v2.2/004 (tier V2): an x64 program under Rosetta makes `$HOME/.cache/rosetta` for itself, whatever the program is (shown here with `node -e 1` alone in a fresh home, no Toolkit code
+// involved). Where the emulator does that, exactly those two entries are not counted as a change of the home by the Toolkit; the check below records that this was so. Nothing else is ignored.
+const probeHome = path.join(root, "emulator-probe");
+spawnSync("mkdir", ["-p", probeHome]);
+spawnSync(process.execPath, ["-e", "1"], { env: { HOME: probeHome, PATH: "/usr/local/bin:/usr/bin:/bin" } });
+const emulatorWrites = spawnSync("ls", ["-A", path.join(probeHome, ".cache")], { encoding: "utf8" }).stdout.trim() === "rosetta";
+check("emulator-home-artifact", true, emulatorWrites ? "the emulator (Rosetta) writes .cache/rosetta in the home of every x64 program: those two entries are not counted as a change by the Toolkit" : "no emulator artifact in a fresh home: nothing is ignored");
+const significant = (lines) => (emulatorWrites ? lines.filter((line) => !/ home: \.cache\/(rosetta\/)?: dir \| \(absent\)$/.test(line)) : lines);
+
 if (installation !== undefined) {
   const subject = { label: "installed", node: process.execPath, script: installation.script };
   for (const definition of CASES) {
     const mine = runCase(definition, subject, path.join(root, "cases"));
     const expected = reference[definition.id];
-    const differences = expected === undefined ? [`no reference for ${definition.id}`] : compareResults(mine, expected);
+    const differences = expected === undefined ? [`no reference for ${definition.id}`] : significant(compareResults(mine, expected));
     const exits = mine.observations.map((observation) => observation.exit);
     const exitsMatch = JSON.stringify(exits) === JSON.stringify(definition.exits);
     check(`case:${definition.id}`, differences.length === 0 && exitsMatch, differences.slice(0, 3).join("; ") + (exitsMatch ? "" : ` exits ${JSON.stringify(exits)}`));
   }
+  // Studio, started from the installation (Story v2.2/004): the page's way in, a document, a terminal, the review and every ending.
+  const { mkdirSync } = await import("node:fs");
+  mkdirSync(path.join(root, "studio"), { recursive: true });
+  const { runStudioChecks } = await import("/work/studio-checks.mjs");
+  await runStudioChecks({ script: installation.script, root: path.join(root, "studio"), check });
+  // For the second phase, which the host runs after it prepared the container as the root user.
+  mkdirSync(path.join(root, "capabilities"), { recursive: true });
+  writeFileSync(path.join(root, "installation.json"), JSON.stringify({ script: installation.script }));
 }
 const mountinfo = readFileSync("/proc/self/mountinfo", "utf8").split("\n").filter(Boolean).map((line) => line.split(" ")[4]);
 const spawned = (command, args) => { const r = spawnSync(command, args, { encoding: "utf8" }); return r.status === 0 ? r.stdout.trim() : null; };

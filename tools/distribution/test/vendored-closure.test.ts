@@ -42,7 +42,10 @@ describe("the closure of the vendored node-pty subset", () => {
   });
 
   it("fails when the subset holds no native module although it declares a native load, and when a platform-guarded module is shipped", () => {
-    expect(checkVendoredClosure(contract.descriptor, withoutEntry(contract.inventory, "lib/node-pty/prebuilds/darwin-arm64/pty.node"), read).map((finding) => finding.code)).toContain("vendored-native-missing");
+    const nativeFiles = ["darwin-arm64", "linux-arm64", "linux-x64"].map((platform) => `lib/node-pty/prebuilds/${platform}/pty.node`);
+    // One native module left is enough; none left is refused (Story v2.2/004: the Linux modules count as the subset's native modules too).
+    expect(checkVendoredClosure(contract.descriptor, withoutEntry(contract.inventory, nativeFiles[0] as string), read).map((finding) => finding.code)).not.toContain("vendored-native-missing");
+    expect(checkVendoredClosure(contract.descriptor, nativeFiles.reduce((inventory, file) => withoutEntry(inventory, file), contract.inventory), read).map((finding) => finding.code)).toContain("vendored-native-missing");
     const shipped: Inventory = { ...contract.inventory, components: contract.inventory.components.map((component) => (component.name === "node-pty" ? { ...component, entries: [...component.entries, { path: "lib/node-pty/lib/windowsTerminal.js", type: "file" as const, executable: false }] } : component)) };
     expect(checkVendoredClosure(contract.descriptor, shipped, read).map((finding) => finding.code)).toContain("vendored-guarded-file-shipped");
   });

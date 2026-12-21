@@ -339,3 +339,79 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .sess-refused { color: #b0402f; }
 .sess-row[data-editing="true"] { border-color: var(--accent); }
 .sess-row[data-pending="true"] { opacity: 0.8; }
+
+/* Story v2.2/005: Stop Studio, as approved in the Sandbox: a key at the end of the connection chip, and a confirmation over a dimmed page. */
+.stop-key { display: inline-flex; align-items: center; gap: 0.375rem; flex: none; margin: 0 -0.375rem 0 0.625rem; height: 1.375rem; padding: 0 0.625rem; border: 0.0625rem solid var(--chip-border); border-radius: 0.6875rem; background: transparent; color: inherit; font: 700 0.71875rem/1 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.stop-key:hover { border-color: currentcolor; }
+.stop-key:focus-visible { outline: 0.1875rem solid currentcolor; outline-offset: 0.125rem; }
+.stop-scrim { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(40, 36, 60, 0.38); }
+.stop-window { display: flex; flex-direction: column; width: min(26.25rem, 100%); max-height: 100%; overflow: hidden; border: 0.0625rem solid; border-radius: 1rem; box-shadow: 0 1.375rem 3.125rem rgba(0, 0, 0, 0.4); }
+.stop-window:focus { outline: none; }
+.stop-body { overflow: auto; padding: 0.75rem 0.875rem 0.875rem; font-size: 0.875rem; }
+.stop-body p { margin: 0 0 0.625rem; }
+.stop-body ul { margin: 0 0 0.5rem; padding-left: 1.25rem; }
+.stop-body .stop-hint { color: var(--muted); font-size: 0.75rem; }
+.stop-body .stop-changed { padding: 0.375rem 0.625rem; border: 0.09375rem solid #b26a00; border-radius: 0.625rem; background: rgba(240, 180, 41, 0.3); font-weight: 700; }
+.stop-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 0.625rem; }
+.stop-actions button { min-height: 2rem; padding: 0.375rem 0.875rem; border: 0.09375rem solid var(--muted); border-radius: 62.4375rem; background: transparent; color: inherit; font: 700 0.78125rem/1.2 system-ui, sans-serif; cursor: pointer; }
+.stop-actions button[data-kind="primary"] { border-color: var(--foreground); background: var(--foreground); color: var(--background); }
+.stop-actions button[data-kind="danger"] { border-color: #b3402a; background: #b3402a; color: #fffaf5; }
+.stop-actions button:focus-visible { outline: 0.1875rem solid var(--accent); outline-offset: 0.125rem; }
+.stop-actions button[aria-disabled="true"] { opacity: 0.6; cursor: default; }
+
+/* Story v2.2/005: the launcher object (the approved Hanging Tile) in the top-right band, above the pinned document window, and its interfaces. */
+.launcher-object { position: fixed; z-index: 2; box-sizing: border-box; padding: 0; border: 0; border-radius: 0.75rem; background: transparent; cursor: pointer; }
+.launcher-object[aria-disabled="true"] { cursor: progress; }
+.launcher-object:focus-visible { outline: 0.1875rem solid var(--chip-text); outline-offset: 0.1875rem; }
+.launcher-lift { transition: transform 160ms ease-out; }
+.launcher-object:hover .launcher-lift { transform: translateY(-0.1875rem); }
+.launcher-object:active .launcher-lift { transform: translateY(0.0625rem); }
+.launcher-object:hover [data-plate] rect { stroke-width: 2.4; }
+@keyframes launcher-swing { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+@keyframes launcher-swing-wide { from { transform: rotate(-17deg); } to { transform: rotate(17deg); } }
+@keyframes launcher-dot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.launcher-swing { animation: launcher-swing 2.8s ease-in-out infinite alternate; }
+.launcher-swing-wide { animation: launcher-swing-wide 0.9s ease-in-out infinite alternate; }
+.launcher-dots circle { animation: launcher-dot 0.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .launcher-lift { transition: none !important; }
+}
+.launcher-flight { position: fixed; left: 0; top: 0; width: 2.75rem; height: 2.75rem; z-index: 2500; pointer-events: none; transform-origin: 0 0; }
+.launcher-announce { position: fixed; width: 0.0625rem; height: 0.0625rem; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.world-launcher p { margin: 0 0 0.625rem; }
+.launcher-field { margin: 0 0 0.75rem; padding: 0; border: 0; min-width: 0; }
+.launcher-field > label, .launcher-field > legend { display: block; margin: 0 0 0.25rem; padding: 0; font-weight: 700; font-size: 0.75rem; }
+.launcher-input { box-sizing: border-box; width: 100%; padding: 0.375rem 0.5625rem; border: 0.09375rem solid var(--muted); border-radius: 0.5rem; background: var(--background); color: inherit; font: inherit; }
+.launcher-input[aria-invalid="true"] { border-color: #b3402a; border-width: 0.125rem; }
+.world-launcher .launcher-count { margin: 0.125rem 0 0; text-align: right; color: var(--muted); font-size: 0.6875rem; }
+.world-launcher .launcher-error { min-height: 1.2em; margin: 0.125rem 0; color: #b3402a; font-weight: 700; font-size: 0.75rem; }
+:root[data-theme="dark"] .world-launcher .launcher-error { color: #ff9d8e; }
+.launcher-error:not(:empty)::before { content: "✕ "; }
+.launcher-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.375rem; }
+.launcher-cell { position: relative; display: flex; justify-content: center; padding: 0.1875rem; border: 0.125rem solid transparent; border-radius: 0.75rem; background: transparent; cursor: pointer; }
+.launcher-cell[data-on] { border-color: var(--foreground); }
+.launcher-cell:hover { background: rgba(120, 100, 120, 0.12); }
+.launcher-check { position: absolute; right: -0.125rem; top: -0.125rem; display: flex; align-items: center; justify-content: center; width: 1.0625rem; height: 1.0625rem; border-radius: 50%; background: var(--foreground); color: var(--background); font-size: 0.6875rem; font-weight: 800; }
+.launcher-line { margin: 0.375rem 0 0.125rem; }
+.world-launcher .launcher-summary { padding: 0.375rem 0.625rem; border-radius: 0.625rem; background: rgba(120, 100, 120, 0.12); }
+.launcher-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 0.625rem; }
+.launcher-actions button { min-height: 2rem; padding: 0.375rem 0.875rem; border: 0.09375rem solid var(--muted); border-radius: 62.4375rem; background: transparent; color: inherit; font: 700 0.78125rem/1.2 system-ui, sans-serif; cursor: pointer; }
+.launcher-actions button[data-kind="primary"] { border-color: var(--foreground); background: var(--foreground); color: var(--background); }
+.launcher-actions button:disabled, .launcher-actions button[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
+.world-launcher button:focus-visible, .launcher-input:focus-visible { outline: 0.1875rem solid var(--accent); outline-offset: 0.125rem; }
+.launcher-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+.launcher-head h3 { margin: 0; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.world-launcher .launcher-state { margin: 0.125rem 0 0; font-weight: 700; }
+.launcher-state[data-attention]::before { content: "! "; display: inline-block; width: 1.3em; height: 1.3em; margin-right: 0.25rem; border-radius: 50%; background: #f0b429; color: #3d405b; text-align: center; line-height: 1.3em; }
+.world-launcher .launcher-why { padding: 0.375rem 0.625rem; border-radius: 0.625rem; background: rgba(240, 180, 41, 0.22); }
+.launcher-facts dl { display: grid; grid-template-columns: auto 1fr; gap: 0.125rem 0.75rem; margin: 0 0 0.625rem; }
+.launcher-facts dd { margin: 0; overflow-wrap: anywhere; }
+.world-launcher .launcher-hint { color: var(--muted); font-size: 0.75rem; }
+.launcher-picture { display: block; }
+.launcher-link { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.launcher-link[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+.launcher-wrap { justify-content: flex-start; }
+.launcher-actions button[data-kind="quiet"] { margin-left: auto; }
+.launcher-actions button[data-kind="danger"] { border-color: #b3402a; background: #b3402a; color: #fffaf5; }
+.launcher-confirm { margin: 0.375rem 0; padding: 0.5rem 0.625rem; border: 0.09375rem solid #b3402a; border-radius: 0.75rem; }
+.world-launcher .launcher-result { min-height: 1.2em; margin: 0.375rem 0; font-weight: 700; font-size: 0.75rem; }

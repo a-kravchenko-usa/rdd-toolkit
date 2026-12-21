@@ -9,6 +9,11 @@ import { execFile, execFileSync } from "node:child_process";
 // atomic: a listed process that exits, with its identifier reused by an unrelated process inside that window, would be signalled
 // wrongly. macOS hands out identifiers in increasing order and wraps at 99,999, which makes this very unlikely; it is a stated
 // limit, never a claim that it cannot happen.
+//
+// The name of a finished terminal (`ttys012`, `pts/0`) is handed out again at once, on macOS and on Linux (probe E-8), so a listing by name
+// can reach the processes of ANOTHER terminal that now has the name. A session therefore acts on a listing only while its own shell is running
+// on the terminal (`session.ts`, RB-006). Linux (Story v2.2/004, FR-010, plan §3) also asks for the session number and keeps only the
+// processes of the session that this terminal's shell leads (its own process number). A missing `ps` is `unknown`, never "none".
 
 export interface ProcessEntry {
   readonly pid: number;
@@ -25,6 +30,8 @@ export function running(listing: Listing): readonly ProcessEntry[] | undefined {
 }
 
 const LINE = /^\s*(\d+)\s+(\d+)\s+(\S+)\s*$/;
+/** Linux: `pid pgid sid stat`. */
+const LINUX_LINE = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s*$/;
 
 /** Strict parsing of `pid pgid stat` lines; undefined when any non-empty line does not match. */
 export function parseListing(stdout: string): readonly ProcessEntry[] | undefined {
@@ -38,12 +45,25 @@ export function parseListing(stdout: string): readonly ProcessEntry[] | undefine
   return entries;
 }
 
-const TTY_NAME = /^tty[A-Za-z0-9]+$/;
+/** Linux: strict parsing of `pid pgid sid stat` lines, keeping only the processes of session `leader` (the terminal's shell); undefined when any non-empty line does not match. */
+export function parseLinuxListing(stdout: string, leader: number): readonly ProcessEntry[] | undefined {
+  const entries: ProcessEntry[] = [];
+  for (const line of stdout.split("\n")) {
+    if (line.trim().length === 0) continue;
+    const match = LINUX_LINE.exec(line);
+    if (match === null) return undefined;
+    if (Number(match[3]) === leader) entries.push({ pid: Number(match[1]), pgid: Number(match[2]), stat: match[4] as string });
+  }
+  return entries;
+}
+
+const TTY_NAME = /^(tty[A-Za-z0-9]+|pts\/[0-9]+)$/;
 
 /** What a session needs to find and end its processes; a test supplies its own. */
 export interface ProcessesPort {
-  list(tty: string): Promise<Listing>;
-  listSync(tty: string): Listing;
+  /** `leader` is the process number of the terminal's shell, the leader of its session; Linux keeps only that session's processes, macOS ignores it. */
+  list(tty: string, leader?: number): Promise<Listing>;
+  listSync(tty: string, leader?: number): Listing;
   /** Sends each signal, in order, to each process group (the groups come from a listing made just before). */
   signalGroups(pgids: readonly number[], signals: readonly NodeJS.Signals[]): void;
   /** Sends each signal, in order, to each listed process (those of the shell's own process group, which a group signal would also reach the shell with). */
@@ -52,17 +72,23 @@ export interface ProcessesPort {
   killPids(pids: readonly number[]): void;
 }
 
-const PS_ARGUMENTS = (tty: string): string[] => ["-t", tty, "-o", "pid=,pgid=,stat="];
+/** The one program that lists processes (a literal path, no shell). A test supplies another to stand for a missing or failing one. */
+const PS = "/bin/ps";
 
-function interpret(stdout: string, status: number | string | null | undefined): Listing {
+const PS_ARGUMENTS = (tty: string, linux: boolean): string[] => ["-t", tty, "-o", linux ? "pid=,pgid=,sid=,stat=" : "pid=,pgid=,stat="];
+
+function interpret(stdout: string, status: number | string | null | undefined, linux: boolean, leader: number | undefined): Listing {
+  // Linux without the terminal's session leader cannot tell this terminal's processes from those of a terminal that reused the name: unknown, whatever `ps` said.
+  if (linux && leader === undefined) return { kind: "unknown" };
   // `ps` exits 1 with no output when no process matches; any other failure means unknown.
   if (status === 1 && stdout.trim().length === 0) return { kind: "listed", entries: [] };
   if (status !== 0 && status !== undefined) return { kind: "unknown" };
-  const entries = parseListing(stdout);
+  const entries = linux ? parseLinuxListing(stdout, leader as number) : parseListing(stdout);
   return entries === undefined ? { kind: "unknown" } : { kind: "listed", entries };
 }
 
-export function createSystemProcesses(timeoutMs: number, syncTimeoutMs: number, maxBuffer: number): ProcessesPort {
+export function createSystemProcesses(timeoutMs: number, syncTimeoutMs: number, maxBuffer: number, platform: NodeJS.Platform = process.platform, program: string = PS): ProcessesPort {
+  const linux = platform === "linux";
   const signalOne = (target: number, signal: NodeJS.Signals): void => {
     try {
       process.kill(target, signal);
@@ -71,15 +97,15 @@ export function createSystemProcesses(timeoutMs: number, syncTimeoutMs: number, 
     }
   };
   return {
-    list(tty) {
+    list(tty, leader) {
       if (!TTY_NAME.test(tty)) return Promise.resolve({ kind: "unknown" });
       return new Promise((resolve) => {
         try {
-          execFile("/bin/ps", PS_ARGUMENTS(tty), { timeout: timeoutMs, maxBuffer, encoding: "utf8" }, (error, stdout) => {
-            if (error === null) resolve(interpret(stdout, 0));
+          execFile(program, PS_ARGUMENTS(tty, linux), { timeout: timeoutMs, maxBuffer, encoding: "utf8" }, (error, stdout) => {
+            if (error === null) resolve(interpret(stdout, 0, linux, leader));
             else {
               const code = (error as NodeJS.ErrnoException & { code?: number | string }).code;
-              resolve(typeof code === "number" ? interpret(stdout, code) : { kind: "unknown" });
+              resolve(typeof code === "number" ? interpret(stdout, code, linux, leader) : { kind: "unknown" });
             }
           });
         } catch {
@@ -88,13 +114,13 @@ export function createSystemProcesses(timeoutMs: number, syncTimeoutMs: number, 
         }
       });
     },
-    listSync(tty) {
+    listSync(tty, leader) {
       if (!TTY_NAME.test(tty)) return { kind: "unknown" };
       try {
-        return interpret(execFileSync("/bin/ps", PS_ARGUMENTS(tty), { timeout: syncTimeoutMs, maxBuffer, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }), 0);
+        return interpret(execFileSync(program, PS_ARGUMENTS(tty, linux), { timeout: syncTimeoutMs, maxBuffer, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }), 0, linux, leader);
       } catch (error) {
         const status = (error as { status?: number | null }).status;
-        return typeof status === "number" ? interpret(String((error as { stdout?: unknown }).stdout ?? ""), status) : { kind: "unknown" };
+        return typeof status === "number" ? interpret(String((error as { stdout?: unknown }).stdout ?? ""), status, linux, leader) : { kind: "unknown" };
       }
     },
     signalGroups(pgids, signals) {

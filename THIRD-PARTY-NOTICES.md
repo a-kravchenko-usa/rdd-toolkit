@@ -5,7 +5,7 @@ The RDD Toolkit package contains the following third-party components. Each is d
 | Component | Version | Where it is in the package |
 |---|---|---|
 | ws | 8.23.1 | `lib/ws/` (included unmodified) |
-| node-pty | 1.1.0 | `lib/node-pty/` (the JavaScript modules reached on macOS and the darwin-arm64 prebuilt module and spawn helper, included unmodified) |
+| node-pty | 1.2.0-beta.19 | `lib/node-pty/` (the JavaScript modules reached on macOS and Linux, the darwin-arm64 prebuilt module and spawn helper, and the linux-arm64 and linux-x64 prebuilt modules, included unmodified) |
 | @xterm/headless | 6.0.0 | `lib/xterm-headless/` (included unmodified) |
 | @xterm/addon-serialize | 0.14.0 | `lib/xterm-addon-serialize/` (included unmodified) |
 | @xterm/addon-unicode11 | 0.9.0 | `lib/xterm-addon-unicode11/` (included unmodified), and bundled into `lib/studio/dist/page/assets/studio.js` |
@@ -103,7 +103,7 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-## node-pty 1.1.0
+## node-pty 1.2.0-beta.19
 
 The license file of node-pty, which holds three notices, is reproduced in full.
 

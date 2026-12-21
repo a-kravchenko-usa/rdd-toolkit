@@ -1,9 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
-import { constants, watch } from "node:fs";
+import { closeSync, constants, fstatSync, watch } from "node:fs";
+import type { FileHandle } from "node:fs/promises";
 import { link, lstat, mkdir, open, readdir, rename, unlink } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { isValidLogicalPath } from "@rdd-toolkit/methodology";
+import { heldPath, linuxOpen, linuxSupported, startFolderWatch } from "./linux-file-system.js";
+import type { FolderWatchLimits } from "./linux-file-system.js";
 
 /** The result of {@link ProjectFileSystem.digest}. */
 export interface FileDigest {
@@ -104,6 +107,16 @@ export type RootWatchStart =
   | { readonly status: "unavailable"; readonly code: string }
   | { readonly status: "unsupported" };
 
+/**
+ * What the watch observes. macOS's recursive watch needs no plan; on Linux the observed areas and the observation's bounds say which
+ * folders are watched one by one (Story v2.2/004, plan §2.2). Core names no layout entry: the caller supplies the areas.
+ */
+export interface RootWatchPlan {
+  /** Project-relative names of the areas that are observed. */
+  readonly areas: readonly string[];
+  readonly limits: FolderWatchLimits;
+}
+
 export interface RootWatchHandlers {
   /** A project-relative path the system reported (separators `/`), or `undefined` when it named none. The path is never accessed. */
   onNotification(relativePath: string | undefined): void;
@@ -128,8 +141,10 @@ const MINIMUM_DARWIN = 20;
 /** At most this many children's metadata are read at once during one directory examination. */
 export const EXAMINATION_CONCURRENCY = 16;
 
-/** True when directory observation is supported: macOS 11 or later, decided without any filesystem access. */
+/** True when directory observation is supported: macOS 11 or later (decided without any filesystem access), or Linux on x86-64 or arm64 whose `/proc/self/fd` works. */
 export function isObservationSupported(platform: ObservationPlatform = { platform: process.platform, release: os.release() }): boolean {
+  // Linux (Story v2.2/004): the mechanism is the machine's own, so a simulated Linux is supported only on a Linux that has it.
+  if (platform.platform === "linux") return linuxSupported();
   if (platform.platform !== "darwin") return false;
   const major = Number.parseInt(platform.release.split(".")[0] ?? "", 10);
   return Number.isInteger(major) && major >= MINIMUM_DARWIN;
@@ -224,11 +239,12 @@ export interface ProjectFileSystem {
    */
   examineDirectory(relativePath: string, options?: { readonly expectedIdentity?: DirectoryIdentity }): Promise<DirectoryExamination>;
   /**
-   * Starts the recursive change-notification watch of the project root (FSEvents). The root's identity is checked
+   * Starts the change-notification watch of the project root: macOS's recursive watch (FSEvents), or on Linux one watch per observed folder
+   * (`plan` names the areas and bounds; without it only the root folder itself is watched). The root's identity is checked
    * before and after the start; every notification is delivered as a project-relative path and **nothing is
    * accessed for it**. Notifications are hints only. The returned `close` is idempotent and silent.
    */
-  watchRoot(handlers: RootWatchHandlers): Promise<RootWatchStart>;
+  watchRoot(handlers: RootWatchHandlers, plan?: RootWatchPlan): Promise<RootWatchStart>;
   /** A non-recursive directory creation. Throws with code `EEXIST` when anything exists at the path. */
   makeDirectory(relativePath: string): Promise<void>;
   /**
@@ -338,6 +354,27 @@ export function createProjectFileSystem(root: string, options?: { readonly obser
   const observable = isObservationSupported(options?.observationPlatform);
   const registry = new Set<TemporaryRecord>();
   let held: CoordinationRecord | undefined;
+  // Linux (Story v2.2/004, plan §2.3): Linux filesystems reuse the inode number of a deleted file, so a file whose identity is decided later
+  // (a temporary before it is published, replaced or removed; the published coordination state until its release) is held open until then.
+  // A held file's inode cannot be reused. macOS keeps its code path: nothing is held there.
+  const linux = process.platform === "linux";
+  const holding = new Map<TemporaryRecord, FileHandle>();
+  let coordinationHandle: FileHandle | undefined;
+  /** The temporary's descriptor becomes the published coordination state's: held until its release (Linux only). */
+  const keepCoordinationHandle = (temporary: TemporaryRecord): void => {
+    const handle = holding.get(temporary);
+    if (handle === undefined) return;
+    holding.delete(temporary);
+    coordinationHandle = handle;
+  };
+  const forget = (record: TemporaryRecord): void => {
+    registry.delete(record);
+    const handle = holding.get(record);
+    if (handle !== undefined) {
+      holding.delete(record);
+      void handle.close().catch(() => undefined);
+    }
+  };
 
   /** Joins a project-relative path to the root. The path must be a valid logical path (or `""` when allowed). Used by every write operation. */
   const resolve = (relativePath: string, allowRoot = false): string => {
@@ -392,11 +429,11 @@ export function createProjectFileSystem(root: string, options?: { readonly obser
       const state = await verify(record);
       if (state === "changed") return "ESTALE";
       if (state === "intact") await unlink(resolve(record.path));
-      registry.delete(record);
+      forget(record);
       return undefined;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-        registry.delete(record);
+        forget(record);
         return undefined;
       }
       return codeOf(error);
@@ -413,17 +450,22 @@ export function createProjectFileSystem(root: string, options?: { readonly obser
       mode,
     );
     let record: PreparedTemporary;
+    let kept = false;
     try {
       const stat = await handle.stat({ bigint: true });
       record = Object.freeze({ path: relative, device: stat.dev, inode: stat.ino, mode: Number(stat.mode & 0o7777n) });
       registry.add(record);
+      if (linux) {
+        holding.set(record, handle);
+        kept = true;
+      }
       let written = 0;
       while (written < bytes.length) {
         const { bytesWritten } = await handle.write(bytes, written, bytes.length - written, written);
         written += bytesWritten;
       }
     } finally {
-      await handle.close();
+      if (!kept) await handle.close();
     }
     return record;
   };
@@ -435,26 +477,54 @@ export function createProjectFileSystem(root: string, options?: { readonly obser
   };
 
 
-  const DIRECTORY_OPEN = constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NONBLOCK | O_NOFOLLOW_ANY;
+  const DIRECTORY_FLAGS = constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NONBLOCK;
+  const DIRECTORY_OPEN = DIRECTORY_FLAGS | O_NOFOLLOW_ANY;
   const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
   /** What opening a directory under {@link O_NOFOLLOW_ANY} gave: its identity, or the reason it could not be opened. */
   type RaceSafeOpen =
-    | { readonly status: "opened"; readonly identity: DirectoryIdentity; readonly close: () => Promise<void> }
+    | { readonly status: "opened"; readonly identity: DirectoryIdentity; readonly close: () => Promise<void>; /** Linux only: the held descriptor, through which the folder is read. */ readonly fd?: number }
     | { readonly status: "absent" | "symbolic" | "not-directory" }
     | { readonly status: "unreadable"; readonly code: string };
 
   /** Opens a directory so that the open fails if any component of the path is a link, and reads its identity. */
   const openDirectory = async (target: string): Promise<RaceSafeOpen> => {
-    let handle;
-    try {
-      handle = await open(target, DIRECTORY_OPEN);
-    } catch (error) {
+    const refused = (error: unknown): RaceSafeOpen => {
       const code = codeOf(error);
       if (code === "ENOENT") return { status: "absent" };
       if (code === "ELOOP") return { status: "symbolic" };
       if (code === "ENOTDIR") return { status: "not-directory" };
       return { status: "unreadable", code };
+    };
+    if (linux) {
+      // Linux: one component at a time through held folders (plan §2.1); the descriptor stays held for the examination.
+      let fd: number;
+      try {
+        fd = linuxOpen(target, DIRECTORY_FLAGS);
+      } catch (error) {
+        return refused(error);
+      }
+      try {
+        const stat = fstatSync(fd, { bigint: true });
+        if (!stat.isDirectory()) {
+          closeSync(fd);
+          return { status: "not-directory" };
+        }
+        return { status: "opened", identity: { device: stat.dev, inode: stat.ino }, fd, close: () => Promise.resolve().then(() => closeSync(fd)) };
+      } catch (error) {
+        try {
+          closeSync(fd);
+        } catch {
+          // The result below stands.
+        }
+        return { status: "unreadable", code: codeOf(error) };
+      }
+    }
+    let handle;
+    try {
+      handle = await open(target, DIRECTORY_OPEN);
+    } catch (error) {
+      return refused(error);
     }
     try {
       const stat = await handle.stat({ bigint: true });
@@ -521,7 +591,8 @@ export function createProjectFileSystem(root: string, options?: { readonly obser
         if (expected !== undefined && !sameIdentity(expected, first.identity)) return { status: "changed" };
         let names: Buffer[];
         try {
-          names = await readdir(target, { encoding: "buffer" });
+          // Linux reads the folder through the descriptor it holds, so that the listing is of the folder that was opened (plan §2.1).
+          names = await readdir(first.fd === undefined ? target : heldPath(first.fd), { encoding: "buffer" });
         } catch (error) {
           const code = codeOf(error);
           return code === "ENOENT" || code === "ENOTDIR" ? { status: "changed" } : { status: "unreadable", code };
@@ -548,7 +619,7 @@ export function createProjectFileSystem(root: string, options?: { readonly obser
             const name = showable[index];
             if (name === undefined || failure !== undefined) return;
             try {
-              const stat = await lstat(resolveRead(relativePath === "" ? name : `${relativePath}/${name}`), { bigint: true });
+              const stat = await lstat(first.fd === undefined ? resolveRead(relativePath === "" ? name : `${relativePath}/${name}`) : `${heldPath(first.fd)}/${name}`, { bigint: true });
               const type = typeOf(stat);
               if (type === "file") children.push({ name, type, size: Number(stat.size), indicator: indicatorOf({ size: stat.size, mtimeNs: stat.mtimeNs, ino: stat.ino }) });
               else if (type === "directory") children.push({ name, type, identity: { device: stat.dev, inode: stat.ino } });
@@ -573,37 +644,45 @@ export function createProjectFileSystem(root: string, options?: { readonly obser
       }
     },
 
-    async watchRoot(handlers) {
+    async watchRoot(handlers, plan) {
       if (!observable) return { status: "unsupported" };
       const before = await openDirectory(root);
       if (before.status !== "opened") return { status: "unavailable", code: before.status === "unreadable" ? before.code : before.status };
       const startIdentity = before.identity;
       await before.close().catch(() => undefined);
-      let closed = false;
-      let watcher: ReturnType<typeof watch>;
-      try {
-        watcher = watch(root, { recursive: true, persistent: false }, (_event, filename) => {
-          if (closed) return;
-          handlers.onNotification(typeof filename === "string" && filename !== "" ? filename.split(path.sep).join("/") : undefined);
-        });
-      } catch (error) {
-        return { status: "unavailable", code: codeOf(error) };
-      }
-      watcher.on("error", (error) => {
-        if (!closed) handlers.onError(codeOf(error));
-      });
-      watcher.on("close", () => {
-        if (!closed) handlers.onError("ENDED");
-      });
-      const close = (): void => {
-        if (closed) return;
-        closed = true;
+      let close: () => void;
+      if (linux) {
+        // One watch per observed folder, not a recursive watch of the whole root (plan §2.2).
+        const started = await startFolderWatch(root, plan?.areas ?? [], plan?.limits ?? { maxEntries: 0, maxDepth: 0 }, handlers);
+        if (started.status !== "started") return { status: "unavailable", code: started.code };
+        close = started.close;
+      } else {
+        let closed = false;
+        let watcher: ReturnType<typeof watch>;
         try {
-          watcher.close();
-        } catch {
-          // Closing is silent and idempotent.
+          watcher = watch(root, { recursive: true, persistent: false }, (_event, filename) => {
+            if (closed) return;
+            handlers.onNotification(typeof filename === "string" && filename !== "" ? filename.split(path.sep).join("/") : undefined);
+          });
+        } catch (error) {
+          return { status: "unavailable", code: codeOf(error) };
         }
-      };
+        watcher.on("error", (error) => {
+          if (!closed) handlers.onError(codeOf(error));
+        });
+        watcher.on("close", () => {
+          if (!closed) handlers.onError("ENDED");
+        });
+        close = (): void => {
+          if (closed) return;
+          closed = true;
+          try {
+            watcher.close();
+          } catch {
+            // Closing is silent and idempotent.
+          }
+        };
+      }
       const after = await openDirectory(root);
       if (after.status !== "opened" || !sameIdentity(after.identity, startIdentity)) {
         if (after.status === "opened") await after.close().catch(() => undefined);
@@ -677,7 +756,7 @@ export function createProjectFileSystem(root: string, options?: { readonly obser
       const target = resolve(targetRelativePath);
       if ((await verify(known)) !== "intact") throw fault("ESTALE", "the temporary file is no longer the one this run created");
       await rename(resolve(known.path), target);
-      registry.delete(known);
+      forget(known);
     },
 
     async removeTemporary(record) {
@@ -691,7 +770,7 @@ export function createProjectFileSystem(root: string, options?: { readonly obser
           if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
         }
       }
-      registry.delete(known);
+      forget(known);
     },
 
     pendingTemporaries() {
@@ -726,6 +805,7 @@ export function createProjectFileSystem(root: string, options?: { readonly obser
       try {
         await link(resolve(temporary.path), resolve(UPDATE_LOCK_PATH));
         held = Object.freeze({ path: UPDATE_LOCK_PATH, device: temporary.device, inode: temporary.inode });
+        keepCoordinationHandle(temporary);
       } catch (error) {
         const code = codeOf(error);
         if (code === "EEXIST") {
@@ -745,6 +825,7 @@ export function createProjectFileSystem(root: string, options?: { readonly obser
           return { status: "unavailable", code };
         }
         held = Object.freeze({ path: UPDATE_LOCK_PATH, device: temporary.device, inode: temporary.inode });
+        keepCoordinationHandle(temporary);
       }
       // A3: the temporary name is removed (no signal check between A2 and A3).
       const leftover = await dispose(temporary);
@@ -766,18 +847,29 @@ export function createProjectFileSystem(root: string, options?: { readonly obser
     async releaseCoordination(record) {
       if (held === undefined || record !== held) throw new Error("not the coordination state of this run");
       held = undefined;
+      const holder = coordinationHandle;
+      coordinationHandle = undefined;
       try {
-        const stat = await lstat(resolve(record.path), { bigint: true });
-        if (!stat.isFile() || stat.dev !== record.device || stat.ino !== record.inode) return { status: "changed" };
-      } catch (error) {
-        return (error as NodeJS.ErrnoException).code === "ENOENT" ? { status: "absent" } : { status: "failed", code: codeOf(error) };
+        return await releaseHeld(record);
+      } finally {
+        // The identity was decided above; only now may the inode be reused.
+        if (holder !== undefined) await holder.close().catch(() => undefined);
       }
-      try {
-        await unlink(resolve(record.path));
-      } catch (error) {
-        return (error as NodeJS.ErrnoException).code === "ENOENT" ? { status: "absent" } : { status: "failed", code: codeOf(error) };
-      }
-      return { status: "released" };
     },
   };
+
+  async function releaseHeld(record: CoordinationRecord): Promise<ReleaseOutcome> {
+    try {
+      const stat = await lstat(resolve(record.path), { bigint: true });
+      if (!stat.isFile() || stat.dev !== record.device || stat.ino !== record.inode) return { status: "changed" };
+    } catch (error) {
+      return (error as NodeJS.ErrnoException).code === "ENOENT" ? { status: "absent" } : { status: "failed", code: codeOf(error) };
+    }
+    try {
+      await unlink(resolve(record.path));
+    } catch (error) {
+      return (error as NodeJS.ErrnoException).code === "ENOENT" ? { status: "absent" } : { status: "failed", code: codeOf(error) };
+    }
+    return { status: "released" };
+  }
 }

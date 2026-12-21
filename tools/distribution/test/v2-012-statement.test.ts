@@ -51,16 +51,22 @@ describe("the statement's claims and distinctions after the rehearsal (Story v2/
   const claims = parseStatement(statementText).claims;
   const of = (type: string): Array<Record<string, string>> => claims.filter((claim) => claim.type === type).map((claim) => ({ ...claim.fields }));
 
-  it("claims the macOS runs of the three Node.js versions and the full Linux runs of the same three, and makes no \"not re-run\" claim", () => {
+  // Story v2.2/004 (FR-016, FR-017, AC-016): the Linux claims name the distribution release, the processor, the Node.js version and the evidence tier: twelve of them (Debian 12 and
+  // Ubuntu 24.04, arm64 at tier V1 and x64 at tier V2, three Node.js versions each), and a Studio claim for each. Native x64 (V3) and a desktop or browser (V4) are claimed nowhere.
+  it("claims the macOS runs of the three Node.js versions and the full Linux runs of the twelve environments, and makes no \"not re-run\" claim", () => {
     expect(of("verified").map((fields) => fields["node"]).sort()).toEqual(["20.19.0", "22.12.0", "24.22.2"]);
     for (const fields of of("verified")) expect(fields).toMatchObject({ os: "macOS", arch: "arm64" });
-    expect(of("linux").map((fields) => `${String(fields["outcome"])} ${String(fields["node"])}`).sort()).toEqual(["full 20.19.0", "full 22.12.0", "full 24.22.2"]);
+    expect(of("linux").map((fields) => `${String(fields["outcome"])} ${String(fields["distribution"])} ${String(fields["arch"])} ${String(fields["tier"])} ${String(fields["node"])}`).sort()).toEqual(
+      ["debian-12", "ubuntu-24.04"].flatMap((distribution) => [["arm64", "V1"], ["x64", "V2"]].flatMap(([arch, tier]) => ["20.19.0", "22.12.0", "24.22.2"].map((node) => `full ${distribution} ${String(arch)} ${String(tier)} ${node}`))).sort(),
+    );
+    expect(of("studio-linux")).toHaveLength(12);
+    expect(of("linux").some((fields) => fields["tier"] === "V3" || fields["tier"] === "V4"), "no native or desktop claim is made").toBe(false);
     expect(of("not-rerun")).toEqual([]);
     expect(of("windows")).toHaveLength(1);
   });
 
   it("separates verified command-line compatibility from supported platforms, and says what the Linux runs were", () => {
-    for (const part of ["not full verification of the range", "not a declaration that macOS or any Node.js version is a supported platform", "every other version of the declared range is unverified", "command-line matrix only", "architecture aarch64", "Studio was not run on Linux", "not declared a supported platform"]) expect(statementText, part).toContain(part);
+    for (const part of ["not full verification of the range", "not a declaration that macOS or any Node.js version is a supported platform", "every other version of the declared range is unverified", "installed package's command-line matrix", "not native x64", "No real desktop, real browser or real `xdg-open` was involved", "was not verified for this package", "not declared a supported platform"]) expect(statementText, part).toContain(part);
   });
 
   it("separates the checks that ran inside the network block from those that ran outside it, in the Studio claim, the isolation claim and the prose", () => {

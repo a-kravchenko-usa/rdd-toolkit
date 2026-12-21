@@ -18,7 +18,7 @@ describe("what the contract declares", () => {
   it("names exactly the third-party components of the approved gates (vendored ws, node-pty and three xterm.js packages; bundled react, react-dom, scheduler and four xterm.js packages, the unicode11 addon in both ways), all MIT", () => {
     // Story v2/005, slice 11 (gate PA-1, approved 2026-12-09): the page also bundles CodeMirror 6, the Lezer parsers and the micromark/mdast family
     // (64 packages, all MIT); the components of the earlier gates are unchanged.
-    expect(declaredTokens(contract)).toEqual(expect.arrayContaining(["@xterm/addon-fit@0.11.0", "@xterm/addon-serialize@0.14.0", "@xterm/addon-unicode11@0.9.0", "@xterm/addon-unicode11@0.9.0", "@xterm/addon-web-links@0.12.0", "@xterm/headless@6.0.0", "@xterm/xterm@6.0.0", "node-pty@1.1.0", "react-dom@19.3.1", "react@19.3.1", "scheduler@0.28.0", "ws@8.23.1"]));
+    expect(declaredTokens(contract)).toEqual(expect.arrayContaining(["@xterm/addon-fit@0.11.0", "@xterm/addon-serialize@0.14.0", "@xterm/addon-unicode11@0.9.0", "@xterm/addon-unicode11@0.9.0", "@xterm/addon-web-links@0.12.0", "@xterm/headless@6.0.0", "@xterm/xterm@6.0.0", "node-pty@1.2.0-beta.19", "react-dom@19.3.1", "react@19.3.1", "scheduler@0.28.0", "ws@8.23.1"]));
     expect(declaredTokens(contract)).toHaveLength(76);
     expect(contract.descriptor.bundled).toHaveLength(71);
     expect(contract.descriptor.bundled.filter((component) => component.installedAt !== undefined).map((component) => `${component.name}@${component.version} at ${component.installedAt}`)).toEqual(["escape-string-regexp@5.0.0 at node_modules/mdast-util-find-and-replace/node_modules/escape-string-regexp"]);

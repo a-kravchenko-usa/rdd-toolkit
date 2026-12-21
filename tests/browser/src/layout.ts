@@ -20,6 +20,7 @@ export const ROLES: readonly (readonly [name: string, selector: string])[] = [
   ["actions pill", ".world-actions"],
   ["shortcut", ".world-shortcut"],
   ["search kite", ".search-kite"],
+  ["launcher object", ".launcher-object"],
   ["window", ".fw"],
   ["window frame", ".fw-frame"],
   ["window title bar", ".w-titlebar"],

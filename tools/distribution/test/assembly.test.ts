@@ -216,15 +216,15 @@ describe("staging a real candidate (the demo of slice 2)", () => {
   const verify = (bytes: Buffer, sha256: string, overrides: Partial<Contract> = {}) =>
     verifyTarball({ tarball: bytes, expectedSha256: sha256, contract: { ...contract, ...overrides }, source, scanContext: SYNTHETIC_SCAN_CONTEXT });
 
-  it("assembles the 237 declared entries from the current sources and verifies them", async () => {
+  it("assembles the 276 declared entries from the current sources and verifies them", async () => {
     const { candidate, bytes } = await stage();
     expect(candidate.tarballName).toBe("rdd-toolkit-2.1.0.tgz");
-    expect(candidate.files.size).toBe(237);
+    expect(candidate.files.size).toBe(276);
     const report = verify(bytes, candidate.sha256);
     expect(report.steps.filter((step) => step.status === "failed").map((step) => step.findings)).toEqual([]);
     expect(report.ok).toBe(true);
-    expect(report.entryCount).toBe(237);
-    expect(candidate.closure?.runtime).toHaveLength(176);
+    expect(report.entryCount).toBe(276);
+    expect(candidate.closure?.runtime).toHaveLength(204);
     expect(candidate.closure?.verificationAdmitted).toEqual(["dist/index.js"]);
     expect(candidate.closure?.typeOnlyOmitted).toHaveLength(4);
   });
@@ -248,10 +248,10 @@ describe("staging a real candidate (the demo of slice 2)", () => {
     expect(existsSync(temp) ? readdirSync(temp).filter((name) => name.includes("vite.config")) : []).toEqual([]);
   });
 
-  it("vendors node-pty's darwin-arm64 subset as byte-identical copies of the locked installation, with the helper executable and the native module not (Story v2/004, PD-2)", async () => {
+  it("vendors node-pty's darwin-arm64, linux-arm64 and linux-x64 subset as byte-identical copies of the locked installation, with the helper executable and the native module not (Story v2/004, PD-2)", async () => {
     const { candidate } = await stage();
     const entries = inventoryEntries(contract.inventory).filter((candidateEntry) => candidateEntry.path.startsWith("lib/node-pty/"));
-    expect(entries).toHaveLength(9);
+    expect(entries).toHaveLength(11);
     for (const entry of entries) {
       expect(candidate.files.get(entry.path)?.equals(readFileSync(path.join(checkoutDir, "node_modules", "node-pty", entry.path.slice("lib/node-pty/".length)))), entry.path).toBe(true);
     }

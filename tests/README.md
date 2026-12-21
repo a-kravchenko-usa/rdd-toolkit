@@ -6,7 +6,7 @@ Entry point for how this repository implements [`TEST_METHODOLOGY.md`](../TEST_M
 
 - Runner: [Vitest](https://vitest.dev) 5, run per workspace.
 - Discovery: Vitest's default rule (`**/*.{test,spec}.?(c|m)[jt]s?(x)`, excluding `node_modules` and `dist`). Every workspace is discovered for reporting when it is listed in the root `package.json` `workspaces` and defines a `test` script, so a new workspace needs no registration.
-- A new ordinary automated test must be discoverable by this rule, and its workspace must define a `test` script. After adding or moving tests, run `npm test` and confirm the test appears in [`status/TEST-STATUS.md`](status/TEST-STATUS.md).
+- A new ordinary automated test must be discoverable by this rule, and its workspace must define a `test` script. After adding or moving tests, run the file through its filter (`npm test -- --workspace <ws> -- <file>`) and confirm the test appears in [`status/TEST-STATUS.md`](status/TEST-STATUS.md).
 
 ## Test locations
 
@@ -28,6 +28,7 @@ Reporter tests use isolated temporary fixtures (throwaway git repositories and w
 | `npm run test -- --workspace <dir\|name>` | Same, for one workspace (repeatable). The other workspaces' recorded results are preserved. |
 | `npm run test -- --affected` | Same, for the workspaces Turborepo reports as changed plus their dependents (`turbo ls --affected`). |
 | `npm run test -- -- <vitest args>` | Forwards arguments to `vitest run` in each selected workspace, e.g. `-- -t "pattern"` or a file filter. Only the tests that actually executed are recorded. |
+| `npm run test:linux -- --variant <name> [--workspace <dir\|name>]... [-- <vitest args>]` | Runs the suites in a Linux container (Story v2.2/004) and **records the results under the variant** in `tests/status/TEST-STATUS.md`. It copies the working tree (tracked and untracked, not ignored) into a container of the variant's Debian 12 Node.js image, runs `npm ci --ignore-scripts` and the build there, runs each workspace's suite as the non-root `node` user, and hands a result bundle to the reporter (`node tests/reporter/dist/cli.js --ingest <bundle> --variant <name>`, which alone writes the report). Needs Docker. With no `--workspace` it runs the four workspaces whose code touches the operating system (`apps/cli`, `apps/studio`, `packages/agents`, `packages/core`); the other suites do not depend on the platform and `tests/browser` needs real desktop browsers. Variants: `linux-arm64` (Node.js 22.12.0), `linux-arm64-node20`, `linux-arm64-node24`, `linux-ubuntu-arm64` (Ubuntu 24.04 in the image that `verify-linux` builds, for the report-channel suites), `linux-x64-emulated` (an x64 userland under emulation on the arm64 kernel of the Docker VM), and, on CI runners only, `linux-x64` and `linux-arm64-ci`. The recorded identity is the macOS identity with the variant in front: `[linux-arm64] packages/core::test/x.test.ts::suite > title`. Without vitest arguments the run is *complete*: the tests it skipped must equal `tests/linux-exclusions.json` (each with its reason) in both directions, otherwise the run exits non-zero after recording. |
 | `npm run build`, `lint`, `typecheck` | Turborepo tasks across all workspaces. These are not test executions. |
 | `npm run test:fast` | The fast unit-test subset of the quick pre-push gate (below). Unrecorded. |
 | `npm run prepush` | The quick pre-push gate: `typecheck`, `lint`, then `test:fast`. Unrecorded. |
@@ -56,15 +57,32 @@ Each workspace's `test` script (`vitest run`) exists so the reporter can discove
   | `public-documentation` | `presentation-releases/`, `tests/reporter/src/` (its affected-selection test imports the reporter), and every source path declared in `sources.json`, as exact paths or directory prefixes. GT-D8 fails when a declared source is not covered |
   | `tools/presentation` | `presentation-releases/` |
 
-## Onion verification
+## Parent Slice verification
 
-Per `TEST_METHODOLOGY.md` §5. With the repository this small the whole suite runs in well under a minute, so today the rings are cheap; the procedure below is what to apply as the suite grows.
+Per `TEST_METHODOLOGY.md` §5, which states what runs and when to ask. A full `npm test` is not quick: the latest measured full run took 1,361 s (2026-12-20).
+
+1. `npm run typecheck` and `npm run lint`.
+2. `npm test -- --workspace <ws> -- <file or -t pattern>` for the tests of the changed behavior.
+
+The reporter runs Vitest with `--passWithNoTests`, so a filter that matches nothing passes. Check the recorded test count.
+
+## Onion verification (commit)
 
 1. **Ring 0, baseline of affected workspaces and dependents:** `npm run typecheck`, `npm run lint`, then `npm test -- --affected` (or the explicit `--workspace` list, including dependents).
 2. **Ring 1, functionality directly affected:** the tests covering the changed behavior, selected with Vitest filters, e.g. `npm test -- --workspace <ws> -- <file or -t pattern>`.
 3. **Ring 2, bounded rotating regression sample:** choose a bounded sample of tests outside Rings 0 and 1, rotating to the least recently executed ones. Read their `Executed` timestamps in `tests/status/TEST-STATUS.md` to pick them, then run them by filter. There is no automatic selector.
 
-Ask the Product Owner before an Onion estimated to exceed ten minutes. After a real bug fix, rerun the failed tests and widen as the methodology describes. A pre-push run is all repository unit tests: `npm test`.
+Ask the Product Owner before an Onion estimated to exceed ten minutes. After a real bug fix, rerun the failed tests and widen as the methodology describes.
+
+## Push backbone
+
+`npm run typecheck`, `npm run lint`, then all repository unit tests:
+
+```sh
+npm test -- --workspace apps/cli --workspace apps/sandbox --workspace apps/studio --workspace packages/agents --workspace packages/core --workspace packages/methodology --workspace packages/presentation --workspace packages/schemas --workspace public-documentation --workspace tests/reporter --workspace tools/methodology --workspace tools/migration-fixtures
+```
+
+Add `--workspace` for these only when affected: `tests/browser` (browser), `tools/distribution` and `tools/presentation` (packaging).
 
 ## Quick pre-push gate
 
@@ -87,6 +105,7 @@ The development workspace `tools/distribution` builds, verifies and records the 
 | `fingerprint-statement --evidence <dir>` | Records the SHA-256 of `contract/PLATFORMS.md` before the final pack. |
 | `consistency --tarball <file> --sha256 <hex> --evidence <dir>` | Checks the statement inside the tarball against the evidence bound to the same SHA-256. |
 | `verify-studio --tarball <file> --sha256 <hex> --evidence <dir>` | Installs the tarball offline, initializes a project with the installed `rdd`, and runs Studio from the installation in an unrelated working directory inside a network block that permits loopback only (shown effective by its own positive control): start and report, the session, the page and its identity, the channel, a refused second launch, the stop on SIGTERM and what it leaves, and that `ws` loaded no native add-on; then Studio's observation of `knowledge/`, the document workspace and the terminals (below): 48 checks in all. Writes `runs/studio.json`, bound to the digest. Drives no browser and starts no agent. |
+| `verify-linux --tarball <file> --sha256 <hex> --evidence <dir> --reference <file> (--environment <distribution>:<arch>:<node>… \| --all-environments)` | Story v2.2/004. Installs the tarball offline, as a normal user, with no network and no compiler, in a container of each environment (Debian 12 or Ubuntu 24.04, arm64 or x64, Node.js 20.19.0, 22.12.0 or 24.22.2; the image is the stock distribution with Git, `ps` and the Node.js of the official image), and records the command-line cases, the installed Studio's checks (its ready report, loopback-only listener, single-use launch address, channel, observation, a document save, a terminal with its size and a background job, Working Tree Review, and SIGTERM, SIGINT and SIGHUP with nothing left behind) and the capability checks (no `flock`, no terminal component, no Git, no graphical session; a stand-in `xdg-open` as the positive control). Each record names its distribution release, processor, Node.js version and **evidence tier**: V1 a container on an arm64 kernel, V2 an x64 userland under emulation (not native x64), V3 native on a Linux machine of the same processor. |
 | `record-not-run --sha256 <hex> --evidence <dir> --kind <node\|linux> [--node <version>] --reason <text>` | Records that a run was not made for this candidate, with its reason, so that the statement can say so (`not-rerun` claim). |
 | `record-browser --sha256 <hex> --evidence <dir> --browser <name> --version <v> --os-version <v> --arch <a> --result <passed\|failed> --items <file>` | Records one by-hand check of Studio's page in one browser (never an automated one). `--items` is required: a JSON file naming every by-hand item `BH-01` to `BH-11` of the Story's checklist (`knowledge/ongoing/v2/stories/012-studio-integration-and-verification/by-hand-checklist.md`) as `"passed"`, `"failed"` or `"not-checked"`; an unknown item or outcome and a missing item are refused, an overall `passed` is refused unless every item passed, and the record carries each item's outcome, bound to the digest. The `studio-browsers` claim is accepted only with a record whose items all passed. |
 | `save-bundle --raw <dir> --out <dir>` | Writes the sanitized, tracked evidence bundle `…/evidence/<sha256>/` (JSON and text only, three declared substitutions, 5 MiB limit, no tarball or binary). |

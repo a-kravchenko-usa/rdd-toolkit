@@ -1,6 +1,6 @@
 import type { Scheduler } from "../connection";
 import { DISPATCH_MESSAGE_BYTES, textProblem } from "@rdd-toolkit/presentation/commands";
-import { agentOf, answered, blocker, chooseAgent, chooseDestination, chooseEffort, chooseModel, destinationOf, edit, lost, messageBytes, openDraft, preselectedAgent, previewed, sameRequest, sending, stale, startedSentence, typeModel } from "./composer.js";
+import { agentOf, answered, blocker, chooseAgent, chooseDestination, chooseEffort, chooseModel, destinationOf, edit, lost, messageBytes, openDraft, preselectedAgent, previewed, sameRequest, sending, sentText, stale, startedSentence, typeModel } from "./composer.js";
 import type { ComposerRequest, Draft } from "./composer.js";
 import { terminalNameOf } from "../terminal/protocol.js";
 import { encodeClient, parseServerMessage } from "./protocol.js";
@@ -190,7 +190,7 @@ export class CommandsController {
     const destination = destinationOf(draft, commands);
     this.#continuing = destination.kind === "continue" && commands?.status === "available" ? commands.conversations.find((item) => item.id === destination.conversation)?.label : undefined;
     const { cols, rows } = this.deps.size();
-    if (!this.deps.send(encodeClient({ type: "dispatch", request, agent: draft.agent, command: draft.command, target: draft.target, destination, text: draft.text, cols, rows }))) return;
+    if (!this.deps.send(encodeClient({ type: "dispatch", request, agent: draft.agent, command: draft.command, target: draft.target, destination, text: sentText(draft), cols, rows }))) return;
     this.#draft(sending(draft, request));
   }
 
@@ -243,7 +243,7 @@ export class CommandsController {
       // A text over its bound is refused here and never sent, not even to be previewed.
       if (draft === undefined || !this.#model.connected || draft.phase !== "editing" || draft.agent === null || messageTooLong(draft)) return;
       const request = (this.deps.id ?? randomId)();
-      if (this.deps.send(encodeClient({ type: "preview", request, revision: draft.revision, agent: draft.agent, command: draft.command, text: draft.text }))) this.#asked = request;
+      if (this.deps.send(encodeClient({ type: "preview", request, revision: draft.revision, agent: draft.agent, command: draft.command, text: sentText(draft) }))) this.#asked = request;
     };
     if (after === 0) ask();
     else this.#timer = this.deps.scheduler.set(ask, after);

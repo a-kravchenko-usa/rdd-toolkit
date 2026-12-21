@@ -98,6 +98,9 @@ export type OutputListener = (chunk: Buffer, seq: number) => void;
 
 const SIGNAL_NAMES = new Map<number, string>(Object.entries(os.constants.signals).map(([name, number]) => [number, name]));
 
+/** What is left on a terminal that is no longer this session's: nothing of its own. */
+const NOTHING_LISTED: Listing = { kind: "listed", entries: [] };
+
 export class TerminalSession {
   readonly id: string;
   /** The terminal's name: generated at creation, replaceable by the user (`setLabel`); it never reaches the program. */
@@ -434,9 +437,20 @@ export class TerminalSession {
 
   // Processes ---------------------------------------------------------------------------------------------------------------
 
+  /**
+   * What of a listing by terminal name may be signalled (RB-006). macOS hands a freed name to the next terminal at once, so the name is
+   * this session's only while its shell is running on it: a listing counts only when it holds that running shell and no exit has been
+   * reported. Anything else under the name may be another terminal's and is left alone. An `unknown` listing stays `unknown`.
+   */
+  #own(listing: Listing): Listing {
+    if (listing.kind !== "listed") return listing;
+    const held = !this.#exited && running(listing)?.some((item) => item.pid === this.pty.pid) === true;
+    return held ? listing : NOTHING_LISTED;
+  }
+
   /** The processes of this session that still have its terminal (PD-8). */
   listProcesses(): Promise<Listing> {
-    return this.#ports.processes.list(this.pty.tty);
+    return this.#ports.processes.list(this.pty.tty, this.pty.pid);
   }
 
   /** Idle only when a successful listing holds exactly the shell's own process; a failed listing is `unknown` (D-8). */
@@ -489,9 +503,11 @@ export class TerminalSession {
     const tty = this.pty.tty;
     const shellPid = this.pty.pid;
     const others = (listing: Listing): readonly ProcessEntry[] | undefined => running(listing)?.filter((item) => item.pid !== shellPid);
+    // The only listing this ending uses: once the shell has exited, the name is not even looked at.
+    const list = async (): Promise<Listing> => (this.#exited ? NOTHING_LISTED : this.#own(await processes.list(tty, shellPid)));
 
-    let first = await processes.list(tty);
-    if (first.kind === "unknown") first = await processes.list(tty);
+    let first = await list();
+    if (first.kind === "unknown") first = await list();
     const initial = running(first);
     if (initial === undefined) return "failed";
     const shellGroup = initial.find((item) => item.pid === shellPid)?.pgid ?? shellPid;
@@ -506,15 +522,15 @@ export class TerminalSession {
       const graceEnd = now() + limits.graceMs;
       while (jobs.length > 0 && now() < graceEnd) {
         await sleep(limits.gracePollMs);
-        jobs = others(await processes.list(tty)) ?? jobs;
+        jobs = others(await list()) ?? jobs;
       }
       if (jobs.length > 0) {
-        const fresh = others(await processes.list(tty));
+        const fresh = others(await list());
         if (fresh !== undefined && fresh.length > 0) processes.killPids(fresh.map((item) => item.pid));
       }
       const confirmEnd = now() + limits.confirmMs;
       for (;;) {
-        const left = others(await processes.list(tty));
+        const left = others(await list());
         if (left !== undefined && left.length === 0) break;
         if (now() >= confirmEnd) return "failed";
         await sleep(limits.gracePollMs);
@@ -526,7 +542,7 @@ export class TerminalSession {
       processes.signalGroups([shellGroup], ["SIGHUP", "SIGCONT"]);
       await this.#waitForExit(limits.graceMs);
       if (!this.#exited) {
-        const fresh = running(await processes.list(tty));
+        const fresh = running(await list());
         if (fresh?.some((item) => item.pid === shellPid) === true) processes.killPids([shellPid]);
         await this.#waitForExit(limits.exitWaitMs);
       }
@@ -544,13 +560,14 @@ export class TerminalSession {
 
   /**
    * The forced ending of a second signal (PD-8, FR-014): synchronous, no waiting. List the terminal's processes, kill them, close the
-   * descriptor. If the synchronous listing fails, only the hang-up of closing the descriptor applies, as when Studio is killed.
+   * descriptor. If the synchronous listing fails, only the hang-up of closing the descriptor applies, as when Studio is killed. A shell
+   * that has exited no longer holds the terminal's name, so nothing is listed or killed by it (RB-006).
    */
   endSync(): void {
     if (this.#disposed) return;
-    const live = running(this.#ports.processes.listSync(this.pty.tty));
-    if (live !== undefined && live.length > 0) this.#ports.processes.killPids(live.map((entry) => entry.pid));
     if (!this.#exited) {
+      const live = running(this.#own(this.#ports.processes.listSync(this.pty.tty, this.pty.pid)));
+      if (live !== undefined && live.length > 0) this.#ports.processes.killPids(live.map((entry) => entry.pid));
       this.#endedByStudio = true;
       try {
         this.pty.destroy();

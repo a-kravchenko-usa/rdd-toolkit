@@ -15,3 +15,5 @@ coverage/
 
 # Claude Code local settings
 .claude/settings.local.json
+# RDD Studio runtime lock: process id and address of the running instance.
+.rdd/studio.lock

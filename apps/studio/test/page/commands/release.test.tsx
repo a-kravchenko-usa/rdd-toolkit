@@ -64,7 +64,7 @@ describe("the release letter", () => {
   };
 
   it("holds the version's name as its text, and a blank one is refused (PD-1)", () => {
-    expect(openDraft(request, COMMANDS).text).toBe("v2");
+    expect(openDraft(request, COMMANDS).text).toBe("v2\n");
     const blank = edit(openDraft(request, COMMANDS), "  ");
     expect(textWords(blank)).toBe("Name the version first");
     expect(blocker(blank, COMMANDS, true)).toBe("Name the version first");

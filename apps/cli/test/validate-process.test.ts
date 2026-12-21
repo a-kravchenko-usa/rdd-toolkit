@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { listMethodologyResources } from "@rdd-toolkit/core";
 import { snapshot, tempDir, write } from "./init-helpers.js";
-import { binPath, cleanEnv, exec, fsTracePath, mockExecutable } from "./process-helpers.js";
+import { binPath, cleanEnv, exec, fsTracePath, mockExecutable, underTerminal } from "./process-helpers.js";
 import type { Finished } from "./process-helpers.js";
 
 // Story 006, slice 6: process-level evidence for `rdd validate` (AC-002, AC-010, AC-016, AC-018,
@@ -235,7 +235,8 @@ describe("environment independence (AC-018, NFR-5)", () => {
     const h = home();
     const root = await project(h);
     const piped = await rdd(["--cwd", root, "validate"], h);
-    const tty = await exec("/usr/bin/script", ["-q", "/dev/null", process.execPath, binPath, "--cwd", root, "validate"], { cwd: root, env: env(h), viaNode: false });
+    const terminal = underTerminal([process.execPath, binPath, "--cwd", root, "validate"]);
+    const tty = await exec(terminal.file, terminal.args, { cwd: root, env: env(h), viaNode: false });
     expect(tty.code).toBe(0);
     const echo = "^D\b\b";
     const text = tty.stdout.startsWith(echo) ? tty.stdout.slice(echo.length) : tty.stdout;

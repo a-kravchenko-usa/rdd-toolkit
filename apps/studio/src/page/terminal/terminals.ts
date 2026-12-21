@@ -30,7 +30,7 @@ export const initialTerminals = (): TerminalsModel => ({ access: "unknown", sess
 export const RESTART_TEXT = "Terminals and documents can't be used in this browser window. Stop Studio and run `rdd studio` again to use them here.";
 
 const UNAVAILABLE_WORDS: Readonly<Record<string, string>> = {
-  platform: "this computer is not supported (terminals need macOS on Apple silicon)",
+  platform: "this computer is not supported (terminals need macOS on Apple silicon, or Linux on x64 or arm64)",
   missing: "the terminal component is missing",
   "not-permitted": "the terminal component is not permitted to run",
   failed: "the terminal component could not be loaded",

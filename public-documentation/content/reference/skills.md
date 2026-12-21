@@ -280,7 +280,7 @@ You can name the released version, the destination version or a new version's na
 
 Renames a version that is `In Development`: its folder, its hub and its Sandbox case folder, and every link and path that points into it. The Stories, fix workspaces, Issues, Release Blockers, statuses, approvals and test evidence are kept as they were. Only the RDD version's name changes: no product version, package manifest, Git tag or release artifact is read or changed. See [Rename a version](/docs/guides/versions/#rename).
 
-In the development state of the methodology: methodology 2.3.0, which the Toolkit's development state bundles, carries this command. The methodology this Documentation describes (2.2.0) has 13 commands and does not include it, and no released Toolkit installs it.
+In the development state of the methodology: methodology 2.3.0 or later carries this command; the Toolkit's development state bundles 2.4.0. The methodology this Documentation describes (2.2.0) has 13 commands and does not include it, and no released Toolkit installs it.
 
 In the agent, enter the new name. If exactly one version is in development, that is all the command needs. Replace `<new-version>` with the name you choose:
 

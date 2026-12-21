@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "noEmit": true, "types": ["node"] },
-  "include": ["src/index.ts", "src/server", "test"],
+  "include": ["src/index.ts", "src/server", "src/launch", "test"],
   "exclude": ["test/page"]
 }

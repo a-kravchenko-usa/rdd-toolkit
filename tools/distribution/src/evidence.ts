@@ -48,6 +48,11 @@ export interface RunRecord {
   readonly counts?: { readonly passed: number; readonly failed: number; readonly excluded: number };
   readonly isolation?: { readonly evidence: "E1" | "E2" | "E3" | "E4"; readonly positiveControl: boolean; readonly observation: string };
   readonly reason?: string;
+  /** For a `linux` record (Story v2.2/004): the distribution release (`debian-12`, `ubuntu-24.04`) and the evidence tier (V1 container on arm64, V2 x64 under emulation, V3 native). */
+  readonly distribution?: string;
+  readonly tier?: "V1" | "V2" | "V3";
+  /** For a `linux` record: how many of the installed Studio's checks passed and failed. */
+  readonly studio?: { readonly passed: number; readonly failed: number };
   /** For a `browser` record: the browser and its version. */
   readonly browser?: string;
   readonly browserVersion?: string;
@@ -162,6 +167,11 @@ export function checkConsistency(input: { statementText: string; tarballSha256: 
     if (claim.type === "verified" && !supportsVerified(fields, boundRuns)) {
       findings.push({ code: "unsupported-claim", path: `PLATFORMS.md:${String(claim.line)}`, message: `no passed run supports node=${fields["node"] ?? "?"} on ${fields["os"] ?? "?"} ${fields["os-version"] ?? "?"} (${fields["arch"] ?? "?"}) with npm ${fields["npm"] ?? "?"}` });
     }
+    if (claim.type === "studio-linux") {
+      // The installed Studio's checks of a Linux run, all passed, for exactly the environment the claim names.
+      const matching = boundRuns.some((run) => run.kind === "linux" && run.distribution === fields["distribution"] && run.arch === fields["arch"] && run.node === fields["node"] && run.tier === fields["tier"] && run.result === "passed" && (run.studio?.passed ?? 0) > 0 && run.studio?.failed === 0 && run.isolation?.evidence === "E4" && run.isolation.positiveControl);
+      if (!matching) findings.push({ code: "unsupported-claim", path: `PLATFORMS.md:${String(claim.line)}`, message: `no passed Linux run with an effective network block supports the installed Studio on ${fields["distribution"] ?? "?"} ${fields["arch"] ?? "?"} with Node.js ${fields["node"] ?? "?"} at tier ${fields["tier"] ?? "?"}` });
+    }
     if (claim.type === "linux") {
       const linux = boundRuns.filter((run) => run.kind === "linux");
       const outcome = fields["outcome"];
@@ -172,8 +182,13 @@ export function checkConsistency(input: { statementText: string; tarballSha256: 
           : linux.some(
               (run) =>
                 run.outcome === outcome &&
+                // The environment the claim names is the environment the run recorded (Story v2.2/004).
+                run.distribution === fields["distribution"] &&
+                run.arch === fields["arch"] &&
+                run.node === fields["node"] &&
+                run.tier === fields["tier"] &&
                 (outcome !== "partial" || (run.counts?.passed === Number(fields["passed"]) && run.counts?.failed === Number(fields["failed"]) && run.counts?.excluded === Number(fields["excluded"]))) &&
-                (outcome !== "full" || (run.node === fields["node"] && (run.counts?.excluded ?? 0) === 0 && (run.counts?.failed ?? 0) === 0)),
+                (outcome !== "full" || ((run.counts?.excluded ?? 0) === 0 && (run.counts?.failed ?? 0) === 0)),
             );
       if (!matching) findings.push({ code: "unsupported-claim", path: `PLATFORMS.md:${String(claim.line)}`, message: `no Linux run supports the outcome ${outcome ?? "?"}` });
     }

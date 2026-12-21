@@ -5,6 +5,8 @@ import type { ObservationHooks } from "./observation/types.js";
 import type { RecordsHooks } from "./records.js";
 import type { AttachmentHooks } from "./attachments/index.js";
 import type { ReportingHooks } from "./reporting/index.js";
+import type { Locations, Machine } from "./launcher/locations.js";
+import type { CreationStep } from "./launcher/service.js";
 import type { TerminalHooks } from "./terminal/index.js";
 
 /** The signals that end a Studio run (the CLI routes all three; SIGHUP is the terminal closing). */
@@ -36,8 +38,27 @@ export type Opener = ((launchAddress: string) => Promise<OpenResult>) & {
   kill?(): void;
 };
 
+/** Test seams of the project's launcher (Story v2.2/005). The shipped command passes none, so that no environment or setting can move what Studio reads or writes. */
+export interface LauncherHooks {
+  /** Another place for the per-user records and log. */
+  readonly locations?: Locations | undefined;
+  /** Another temporary directory for the re-entry channel. */
+  readonly temporary?: string | undefined;
+  /** The clock of the launch keys and of the channel's rate. */
+  readonly now?: (() => number) | undefined;
+  readonly watchdogMs?: number | undefined;
+  /** Facts about the computer, so that a test can stand in another home or platform. */
+  readonly machine?: Partial<Machine> | undefined;
+  /** The launch entry a launcher runs. */
+  readonly toolkit?: string | undefined;
+  /** Makes a step of a creation fail, or ends it there as a killed process would. */
+  readonly fail?: ((step: CreationStep) => boolean | "abandon") | undefined;
+}
+
 /** Test seams. The shipped command passes none. */
 export interface StudioHooks {
+  /** Test seams of the project's launcher (Story v2.2/005). */
+  launcher?: LauncherHooks;
   /** Another directory to load the page from (to prove that nothing outside the assets is served). */
   assetsDirectory?: string;
   /** Lower bounds and intervals, so that a test need not wait for the real ones. */
@@ -70,6 +91,8 @@ export interface StudioHooks {
   attachments?: AttachmentHooks;
   /** Test seams of Working Tree Review's Git runs (Story v2/011). */
   git?: GitHost;
+  /** Test seam of the launch-connection check on Linux (Story v2.2/004): stands in for the kernel's two connection tables. */
+  peerTables?: (table: string) => string | undefined;
 }
 
 /** Facts the command words for the user while the instance runs. */

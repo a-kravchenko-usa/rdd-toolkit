@@ -28,6 +28,8 @@ import { environmentAt } from "@rdd-toolkit/presentation/appearance";
 import { useClock } from "@rdd-toolkit/presentation/foundation";
 import { SearchController, initialSearch, type SearchModel } from "./search/controller.js";
 import { WorkingTreeController, initialWorkingTree, type WorkingTreeModel } from "./workingTree/controller.js";
+import { StopController, initialStop, type StopModel } from "./stop/controller.js";
+import { LauncherController, initialLauncher, type LauncherModel } from "./launcher/controller.js";
 
 interface Identity {
   name: string;
@@ -63,6 +65,12 @@ export function App(props: { ticket?: string | undefined }) {
   const [treeModel, setTreeModel] = useState<WorkingTreeModel>(initialWorkingTree);
   const [finder, setFinder] = useState<SearchController | undefined>();
   const [searchModel, setSearchModel] = useState<SearchModel>(initialSearch);
+  // Stop Studio (Story v2.2/005): offered only while the page holds the capability
+  const [stopper, setStopper] = useState<StopController | undefined>();
+  const [stopModel, setStopModel] = useState<StopModel>(initialStop);
+  // The project's launcher (Story v2.2/005): shown once the server has told its state
+  const [launcherController, setLauncherController] = useState<LauncherController | undefined>();
+  const [launcherModel, setLauncherModel] = useState<LauncherModel>(initialLauncher);
   const themeHost = useRef(browserThemeHost());
   // The page is light by day and dark by night, by the user's own clock: there is no theme control and no stored theme (the server's setting is no longer read by the page). The same clock
   // is handed to the layout, which derives the world's sky from it.
@@ -119,6 +127,15 @@ export function App(props: { ticket?: string | undefined }) {
         setTree(working);
         const finding: SearchController = new SearchController({ send: (text) => channel.current?.send(text) ?? false, scheduler, changed: () => setSearchModel(finding.model) });
         setFinder(finding);
+        const stopping: StopController = new StopController({ send: (text) => channel.current?.send(text) ?? false, changed: () => setStopModel(stopping.model) });
+        setStopper(stopping);
+        const launching: LauncherController = new LauncherController({
+          send: (text) => channel.current?.send(text) ?? false,
+          sendBinary: (data) => channel.current?.sendBinary(data) ?? false,
+          picture: (bytes) => createImageBitmap(new Blob([bytes as BlobPart], { type: "image/png" })).catch(() => undefined),
+          changed: () => setLauncherModel(launching.model),
+        });
+        setLauncherController(launching);
         const navigation = new Navigation(browserHistory(), value.instance);
         // the document windows (Story v2/011, FR-033): the pinned one and those unpinned from it
         const docs: DocumentWindows = new DocumentWindows({
@@ -146,6 +163,8 @@ export function App(props: { ticket?: string | undefined }) {
               command.setConnected(false);
               working.setLive(false);
               finding.setLive(false);
+              stopping.setLive(false);
+              launching.setLive(false);
             }
             if (next !== "connected" && next !== "connecting") docs.channelClosed(next === "stopped");
             // A document address held by a reload or a history entry of this instance opens once the channel is live (PD-6e: a hand-typed one opens nothing).
@@ -165,9 +184,14 @@ export function App(props: { ticket?: string | undefined }) {
             command.setConnected(terminal.model.live);
             working.setLive(terminal.model.live);
             finding.setLive(terminal.model.live);
+            stopping.setLive(terminal.model.live);
+            launching.setLive(terminal.model.live);
           },
           onTreeMessage: (message) => working.receive(message),
           onSearchMessage: (message) => finding.receive(message),
+          onStopMessage: (message) => stopping.receive(message),
+          onLauncherMessage: (message) => launching.receive(message),
+          onLauncherFrame: (data) => launching.receiveFrame(data),
           onCommandMessage: (message) => command.receive(message),
           onBinary: (data) => terminal.receiveFrame(data),
           onMessage: (message) => {
@@ -328,6 +352,8 @@ export function App(props: { ticket?: string | undefined }) {
         city={cityPart}
         workingTree={tree === undefined ? undefined : { model: treeModel, controller: tree }}
         search={finder === undefined ? undefined : { model: searchModel, controller: finder }}
+        stop={stopper === undefined ? undefined : { model: stopModel, controller: stopper }}
+        launcher={launcherController === undefined ? undefined : { model: launcherModel, controller: launcherController, project: identity?.name ?? "" }}
         commands={commander === undefined || commandsModel === undefined ? undefined : { model: commandsModel, controller: commander }}
       />
     </main>

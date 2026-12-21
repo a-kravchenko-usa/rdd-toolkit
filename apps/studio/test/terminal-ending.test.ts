@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { resolveLimits } from "../src/server/terminal/limits.js";
 import type { Listing, ProcessEntry, ProcessesPort } from "../src/server/terminal/processes.js";
 import type { PtyHandle } from "../src/server/terminal/pty.js";
+import { TerminalRegistry } from "../src/server/terminal/registry.js";
 import { TerminalSession } from "../src/server/terminal/session.js";
 import type { TerminalPorts } from "../src/server/terminal/session.js";
 import { alive, createHarness, readIfExists, waitUntil } from "./terminal-harness.js";
@@ -21,12 +22,13 @@ const UNKNOWN: Listing = { kind: "unknown" };
 /**
  * A session over a fake pseudo-terminal, scripted listings and a virtual clock: deterministic, no real process. The listing returned
  * is `phases[actions]`, where `actions` counts the signals and kills sent so far (the last phase repeats); the shell "exits" when the
- * count reaches `exitAtAction`.
+ * count reaches `exitAtAction`, or while listing number `exitAtListing` is being made (its answer then arrives after the exit).
  */
-function scripted(phases: Listing[], options: { exitAtAction?: number } = {}) {
+function scripted(phases: Listing[], options: { exitAtAction?: number; exitAtListing?: number } = {}) {
   const calls: string[] = [];
   let now = 0;
   let actions = 0;
+  let listings = 0;
   let exitListener: (event: { exitCode: number; signal: number | undefined }) => void = () => undefined;
   const handle: PtyHandle = {
     pid: 4000,
@@ -47,7 +49,10 @@ function scripted(phases: Listing[], options: { exitAtAction?: number } = {}) {
   const processes: ProcessesPort = {
     list: () => {
       calls.push("list");
-      return Promise.resolve(phase());
+      const answer = phase();
+      listings += 1;
+      if (options.exitAtListing === listings) exitListener({ exitCode: 0, signal: undefined });
+      return Promise.resolve(answer);
     },
     listSync: () => {
       calls.push("listSync");
@@ -81,7 +86,7 @@ function scripted(phases: Listing[], options: { exitAtAction?: number } = {}) {
   };
   const started = TerminalSession.start({ id: "a", label: "Terminal 1", root: "/", cols: 80, rows: 24, ports, limits: resolveLimits() });
   if (!started.ok) throw new Error(started.reason);
-  return { session: started.session, calls, exit: (event: { exitCode: number; signal: number | undefined }) => exitListener(event) };
+  return { session: started.session, ports, calls, exit: (event: { exitCode: number; signal: number | undefined }) => exitListener(event) };
 }
 const acts = (calls: string[]): string[] => calls.filter((call) => call.startsWith("signal") || call.startsWith("kill") || call === "destroy");
 
@@ -141,13 +146,78 @@ describe("the steps of the ending (PD-8, scripted listings)", () => {
     expect(session.disposed).toBe(false);
     expect(session.leftovers().emulator).toBe(true);
   });
+});
 
-  it("applies the same procedure to whatever the platform still lists for a shell that exited by itself", async () => {
-    const { session, calls, exit } = scripted([listed(entry(4100, 4100)), listed()]);
-    exit({ exitCode: 0, signal: undefined });
-    expect(session.state).toBe("ended");
+// RB-006 (Q-057): macOS hands a freed device name to the next terminal at once, and `ps -t` lists by name. The processes 7000 and 7100
+// stand for such a newer terminal (of this instance, another one or another application): no ending of this session may reach them.
+describe("the device name handed to another terminal (RB-006)", () => {
+  const stranger = [entry(7000), entry(7100, 7100)];
+  const EXITED = { exitCode: 0, signal: undefined };
+  const listings = (calls: string[]): string[] => calls.filter((call) => call.startsWith("list"));
+
+  it("neither lists nor signals by the name once its shell has exited, and releases the session", async () => {
+    const { session, calls, exit } = scripted([listed(...stranger)]);
+    exit(EXITED);
     await expect(session.end()).resolves.toBe("closed");
-    expect(acts(calls)).toEqual(["signal 4100 SIGHUP+SIGCONT"]);
+    expect(listings(calls)).toEqual([]);
+    expect(acts(calls)).toEqual([]);
+    expect(session.leftovers()).toEqual({ timers: 0, listeners: 0, pty: false, emulator: false });
+  });
+
+  it("neither lists nor signals in the forced ending once its shell has exited", () => {
+    const { session, calls, exit } = scripted([listed(...stranger)]);
+    exit(EXITED);
+    session.endSync();
+    expect(listings(calls)).toEqual([]);
+    expect(acts(calls)).toEqual([]);
+    expect(session.disposed).toBe(true);
+  });
+
+  it("does not act on a listing whose answer arrives after the shell exited", async () => {
+    const { session, calls } = scripted([listed(entry(4000), ...stranger)], { exitAtListing: 1 });
+    await expect(session.end()).resolves.toBe("closed");
+    expect(acts(calls)).toEqual([]);
+  });
+
+  it.each([
+    ["does not hold its shell", listed(...stranger)],
+    ["holds its shell only as a dead, unreaped process", listed(entry(4000, 4000, "Z"), ...stranger)],
+  ])("signals only its own shell's group when a listing %s, although the exit is not reported yet", async (_, listing) => {
+    const { session, calls } = scripted([listing, listed(...stranger)], { exitAtAction: 1 });
+    await expect(session.end()).resolves.toBe("closed");
+    expect(acts(calls)).toEqual(["signal 4000 SIGHUP+SIGCONT"]);
+  });
+
+  it("kills nothing in the forced ending when the listing does not hold its shell, although the exit is not reported yet", () => {
+    const { session, calls } = scripted([listed(...stranger)]);
+    session.endSync();
+    expect(calls).toEqual(["listSync", "destroy"]);
+  });
+
+  it.each([
+    ["reported", 1, ["signal 4100 SIGHUP+SIGCONT"]],
+    ["not yet reported", 2, ["signal 4100 SIGHUP+SIGCONT", "signal 4000 SIGHUP+SIGCONT"]],
+  ])("stops following the name when the shell exits while its jobs are being ended, the exit %s", async (_, exitAtAction, expected) => {
+    const { session, calls } = scripted([listed(entry(4000), entry(4100, 4100)), listed(...stranger)], { exitAtAction });
+    await expect(session.end()).resolves.toBe("closed");
+    expect(acts(calls)).toEqual(expected);
+  });
+
+  it.each([
+    ["closing the exited terminal", async (registry: TerminalRegistry, id: string) => void (await registry.close(id, false))],
+    ["shutting the instance down", (registry: TerminalRegistry) => registry.disposeAll()],
+    ["the forced shutdown", (registry: TerminalRegistry) => Promise.resolve(registry.forceEndSync())],
+  ])("leaves the other terminal running through %s", async (_, ending) => {
+    const fake = scripted([listed(...stranger)]);
+    const registry = new TerminalRegistry({ facility: Promise.resolve({ available: true, spawn: fake.ports.spawn }), ports: fake.ports, root: "/" });
+    const created = await registry.create(80, 24);
+    if (created.outcome !== "created") throw new Error(created.outcome);
+    fake.exit(EXITED); // the last session started on the fake pseudo-terminal: the registry's
+    expect(created.session.state).toBe("ended");
+    await ending(registry, created.session.id);
+    expect(listings(fake.calls)).toEqual([]);
+    expect(acts(fake.calls)).toEqual([]);
+    expect(registry.size).toBe(0);
   });
 });
 
@@ -213,7 +283,7 @@ describe("real processes on a real pseudo-terminal (AC-012, AC-018)", () => {
     term.type("sleep 302\n");
     await waitUntil(async () => (await count()) === 4, 5_000, "the foreground command");
     term.type("\x1a");
-    await term.waitFor(/suspended/);
+    await term.waitFor((process.platform === "darwin" ? /suspended/ : /Stopped/));
     term.type("sleep 303\n");
     await waitUntil(async () => (await count()) === 5, 5_000, "the second foreground command");
     const pids = (readIfExists(pidFile) ?? "").split("\n").filter(Boolean).map(Number);

@@ -13,6 +13,8 @@ import type { AttachableSession, AttachmentStore, Reservation } from "./store.js
 
 /** A session as image attachments sees it: stored for, and pasted into. */
 export interface ImageSession extends AttachableSession, DeliverableSession {
+  /** What a command started the session with; `undefined` for a shell. */
+  readonly started: string | undefined;
   /** What Studio knows of how the session was started; the agent's declaration was copied here by the command service. */
   readonly details: { readonly imageDelivery?: string } | undefined;
 }
@@ -117,7 +119,8 @@ export class ImageConnection {
       if (!this.#deps.host.wasClosed(sessionId)) return this.#deps.refuse();
       return this.#answerRefused(id, "unavailable");
     }
-    if (session.details?.imageDelivery === undefined) return this.#answerRefused(id, "unavailable");
+    // Issue Q-069: only a command-started terminal depends on the agent's declaration; a shell takes a path as any terminal does
+    if (session.started !== undefined && session.details?.imageDelivery === undefined) return this.#answerRefused(id, "unavailable");
     if (session.state !== "running") return this.#answerRefused(id, "ended");
     if (!session.bracketedPaste) return this.#answerRefused(id, "no-paste");
     // An empty file cannot be an image

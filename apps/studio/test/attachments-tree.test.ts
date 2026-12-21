@@ -88,7 +88,7 @@ describe("an unusable root makes attachments unavailable and changes nothing", (
     mkdirSync(spaced);
     expect(AttachmentTree.open({ directory: spaced })).toBeUndefined();
     const temp = makeTemp(created);
-    expect(AttachmentTree.open({ directory: temp, platform: "linux" })).toBeUndefined();
+    expect(AttachmentTree.open({ directory: temp, platform: "win32" })).toBeUndefined();
     expect(listing(temp), "the instance folder is not left behind").toEqual([]);
   });
 

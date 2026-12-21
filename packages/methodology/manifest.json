@@ -1,5 +1,5 @@
 {
-  "methodologyVersion": "2.3.0",
+  "methodologyVersion": "2.4.0",
   "resources": [
     {
       "path": ".claude/skills/rdd-fix/SKILL.md",
@@ -10,8 +10,8 @@
     {
       "path": ".claude/skills/rdd-implement/SKILL.md",
       "kind": "skill",
-      "size": 13184,
-      "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+      "size": 13806,
+      "sha256": "bfbebaa89be1baf86de13ebb46646a14ccdbbb897be0b681554e876f77facda9"
     },
     {
       "path": ".claude/skills/rdd-migrate/SKILL.md",
@@ -22,8 +22,8 @@
     {
       "path": ".claude/skills/rdd-plan/SKILL.md",
       "kind": "skill",
-      "size": 10532,
-      "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+      "size": 10821,
+      "sha256": "07855a9f36eee89dc95c06521b460023cc797d7a6b2ab60d0f6f3ddac4a64586"
     },
     {
       "path": ".claude/skills/rdd-reconcile-fix/SKILL.md",
@@ -40,8 +40,8 @@
     {
       "path": ".claude/skills/rdd-reconcile/SKILL.md",
       "kind": "skill",
-      "size": 11534,
-      "sha256": "f77c10b243942ca984e1f4140123d6030b4062ff8d3a84030036a1089a7ddee0"
+      "size": 11687,
+      "sha256": "c6682ece0a7439303500601b10d2e804fbe7d62e753ecdfa1479188b48456499"
     },
     {
       "path": ".claude/skills/rdd-register-story/SKILL.md",
@@ -82,20 +82,20 @@
     {
       "path": ".claude/skills/rdd-tasks/SKILL.md",
       "kind": "skill",
-      "size": 9148,
-      "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+      "size": 9712,
+      "sha256": "ab7914e6e8957d35b2d1a741b2179f0dbb27de0345377766bdef60ecc6e33114"
     },
     {
       "path": "AGENTS.md",
       "kind": "template",
-      "size": 15736,
-      "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+      "size": 15939,
+      "sha256": "ef5d637de4c5bcdd64c94f5e5992d574aeb834ea9370b318d93348bda4acb494"
     },
     {
       "path": "DEVELOPMENT_METHODOLOGY.md",
       "kind": "governing",
-      "size": 91265,
-      "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+      "size": 91670,
+      "sha256": "d09f106031e25a1a1377af397900195887d82a6eb4ade0c3b98f19785cd95b5a"
     },
     {
       "path": "PRODUCT_METHODOLOGY.md",
@@ -106,8 +106,8 @@
     {
       "path": "TEST_METHODOLOGY.md",
       "kind": "governing",
-      "size": 19725,
-      "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+      "size": 23264,
+      "sha256": "4e8560dc07bc4549ba16ccbc67e7605ab6ccdf3595f09259510f32c12b114026"
     }
   ]
 }

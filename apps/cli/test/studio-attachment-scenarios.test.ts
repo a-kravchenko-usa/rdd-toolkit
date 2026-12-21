@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { binPath, cleanEnv, exec } from "./process-helpers.js";
-import { cleanup, launchAddressOf, scratch, startStudio } from "./studio-helpers.js";
+import { cleanup, launchAddressOf, scratch, startStudio, treeSnapshot } from "./studio-helpers.js";
 import type { Instance } from "./studio-helpers.js";
 import { authWire, claimWire, launchWire } from "./terminal-wire.js";
 import type { Wire } from "./terminal-wire.js";
@@ -250,6 +250,45 @@ describe("SC-004: a killed instance's images are recovered, a live one's are not
     await until(() => instancesIn(temp).length === 1 && imagesIn(temp).length === 0, "the next start's recovery");
     await ended(next.studio);
     expect(instancesIn(temp)).toEqual([]);
+  });
+});
+
+// Story v2.2/004, SC-003 (plan §8.3, FR-002, FR-011, AC-002, AC-011): what a killed Studio leaves, on the shipped command.
+describe("SC-003 (Story v2.2/004): a killed Studio leaves nothing to clean up [Edge Case]", () => {
+  it("fails a second launch naming the running address and process, starts normally after SIGKILL, removes only the killed instance's image folder, and adds to the project nothing but the lock file", async () => {
+    const temp = scratch("rdd-att-tmp-");
+    const projectA = await agentProject();
+    const a = await start(temp, { project: projectA });
+    const c = await start(temp, { project: await agentProject() });
+    expect((await sendImage(a.wire, a.session, png()))["outcome"]).toBe("delivered");
+    expect((await sendImage(c.wire, c.session, png()))["outcome"]).toBe("delivered");
+    expect(instancesIn(temp)).toHaveLength(2);
+    const cImages = imagesIn(temp).filter((name) => name.includes(path.basename(path.dirname(path.dirname(String(pasteOf(captured(c))[0]))))));
+    expect(cImages).toHaveLength(1);
+    const aAddress = await a.studio.address();
+    const withoutLock = (snapshot: string[]): string[] => snapshot.filter((entry) => !entry.startsWith(".rdd/studio.lock|") && !entry.startsWith(".rdd|"));
+    const before = withoutLock(treeSnapshot(projectA));
+
+    // 1. Studio B on A's project: it fails, and names A's address and process
+    const refused = startStudio(projectA, ["--no-open"], { home: scratch("rdd-att-home-") });
+    const refusal = await refused.done;
+    expect(refusal.code).not.toBe(0);
+    expect(refusal.stderr).toBe(`rdd: error: Studio is already running for this project at ${aAddress} (process ${String(a.studio.child.pid)})\n`);
+
+    // 2. A is killed with SIGKILL
+    a.studio.child.kill("SIGKILL");
+    await a.studio.done;
+
+    // 3. Studio B starts again: normally, with nothing to clean by hand; A's image folder goes, C's folder and image stay
+    const b = await start(temp, { project: projectA });
+    await until(() => instancesIn(temp).length === 2, "the killed instance's folder to be removed");
+    expect(imagesIn(temp)).toEqual(cImages);
+    expect(existsSync(path.join(treeOf(temp), cImages[0] as string))).toBe(true);
+    expect(withoutLock(treeSnapshot(projectA)).filter((entry) => !before.includes(entry))).toEqual([]);
+    await ended(b.studio);
+    await ended(c.studio);
+    expect(instancesIn(temp)).toEqual([]);
+    expect(existsSync(path.join(projectA, ".rdd", "studio.lock"))).toBe(false);
   });
 });
 

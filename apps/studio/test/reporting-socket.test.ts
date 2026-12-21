@@ -369,3 +369,77 @@ describe("the reporting of an instance", () => {
     reporting.dispose();
   });
 });
+
+// Story v2.2/004, slice 5 (plan §3 "Reports", FR-013, AC-013): the report command on Linux, where a standard Debian or Ubuntu installation has no `nc`. The sender is the
+// Node.js that runs Studio, with `NODE_OPTIONS` cleared and the same 2 s limit; the key stays in its file and is in no argument. The macOS command is unchanged.
+describe("the report command on Linux and on macOS", () => {
+  const openFor = async (platform: NodeJS.Platform): Promise<ReportSocket> => {
+    const socket = await ReportSocket.open({ directory: base, platform });
+    sockets.push(socket);
+    return socket;
+  };
+
+  it("uses nc on macOS and the Node.js that runs Studio on Linux, and names no key in either", async () => {
+    const mac = (await openFor("darwin")).issue(() => undefined).command;
+    expect(mac).toContain("/usr/bin/nc -U -w 2 ");
+    const linux = await openFor("linux");
+    const { command } = linux.issue(() => undefined);
+    expect(command).not.toMatch(/\bnc\b/);
+    expect(command).toContain(`NODE_OPTIONS= '${process.execPath}' -e '`);
+    expect(command).toContain(addressIn(linux.folder));
+    const [file] = keysIn(linux.folder);
+    expect(command).toContain(file);
+    expect(command).not.toContain(readFileSync(file as string, "utf8").trim());
+  });
+
+  it.skipIf(process.platform !== "linux")("delivers a report with only what a standard installation has, also when the environment would break a Node.js start, in under the limit", async () => {
+    const socket = await openFor("linux");
+    const got: string[] = [];
+    const { command } = socket.issue((body) => got.push(body));
+    const started = performance.now();
+    const result = await new Promise<{ code: number | null; output: string }>((resolve) => {
+      const child = spawn("/bin/sh", ["-c", command], { stdio: ["pipe", "pipe", "pipe"], env: { PATH: "/usr/bin:/bin", NODE_OPTIONS: "--require /nonexistent/poison.js" } });
+      let output = "";
+      child.stdout.on("data", (chunk) => (output += String(chunk)));
+      child.stderr.on("data", (chunk) => (output += String(chunk)));
+      child.on("close", (code) => resolve({ code, output }));
+      child.stdin.end('{"tokens":1,"text":"héllo 日本"}');
+    });
+    await waitUntil(() => got.length === 1, 3_000, "the report");
+    expect(got).toEqual(['{"tokens":1,"text":"héllo 日本"}']);
+    expect(result).toEqual({ code: 0, output: "" });
+    expect(performance.now() - started).toBeLessThan(REPORT_MS + 1_500);
+  });
+
+  it.skipIf(process.platform !== "linux")("keeps the key out of every process's arguments while a report is on its way", async () => {
+    const socket = await openFor("linux");
+    const { command } = socket.issue(() => undefined);
+    const key = readFileSync(keysIn(socket.folder)[0] as string, "utf8").trim();
+    // A report that never ends keeps both ends of the pipe alive, so that the process list can be read while they run.
+    const child = spawn("/bin/sh", ["-c", command], { stdio: ["pipe", "pipe", "pipe"] });
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      const listing = await new Promise<string>((resolve) => {
+        const ps = spawn("/bin/ps", ["-eo", "args"], { stdio: ["ignore", "pipe", "ignore"] });
+        let text = "";
+        ps.stdout.on("data", (chunk) => (text += String(chunk)));
+        ps.on("close", () => resolve(text));
+      });
+      expect(listing).toContain("-e");
+      expect(listing).toContain(socket.folder);
+      expect(listing).not.toContain(key);
+    } finally {
+      child.kill("SIGKILL");
+    }
+  });
+
+  it("still answers nothing and ends within the limit when Studio is gone", async () => {
+    const socket = await openFor("linux");
+    const { command } = socket.issue(() => undefined);
+    socket.close();
+    const result = await runs(command, "{}");
+    expect(result.code).toBe(0);
+    expect(result.output).toBe("");
+    expect(result.ms).toBeLessThan(REPORT_MS + 1_500);
+  });
+});

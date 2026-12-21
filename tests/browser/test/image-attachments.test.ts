@@ -173,8 +173,56 @@ describe.each(ENGINES)("SC-001: dropping an image on an agent's terminal, in %s"
   });
 });
 
+describe.each(ENGINES)("Issue Q-069: dropping an image on a terminal the user opened, in %s", (engine) => {
+  it("shows the ring; says so while pasted input is not accepted; and pastes the stored copy's path once it is, submitting nothing", async () => {
+    const studio = await launchStudio({ files: { [`${STORY}/001-sample-story.md`]: HUB } });
+    try {
+      await withPage(engine, { viewport: VIEW, now: NOW }, async (page, recording) => {
+        const frames = watchFrames(page);
+        await page.goto(studio.launchAddress);
+        await page.getByText("Up to date").waitFor(WAIT);
+        await page.getByRole("button", { name: "Open terminal" }).click();
+        const shell = page.locator(".terminal-window").first();
+        await shell.waitFor(WAIT);
+        await page.locator(".xterm-helper-textarea").first().waitFor({ state: "attached", ...WAIT });
+        const transfer = await transferOf(page, PNG);
+        const drop = async (): Promise<void> => {
+          await shell.dispatchEvent("dragenter", { dataTransfer: transfer });
+          await shell.dispatchEvent("dragover", { dataTransfer: transfer });
+          await page.locator(".terminal-drop-cue").waitFor(WAIT);
+          await shell.dispatchEvent("drop", { dataTransfer: transfer });
+        };
+
+        // the stand-in shell has not asked for bracketed paste
+        await drop();
+        await expect.poll(() => page.locator(".terminal-attach-notice").innerText(), WAIT).toContain("not accepting pasted input");
+        expect(imagesIn(studio.attachmentsRoot)).toEqual([]);
+
+        // it asks for it (the program writes back the line it is sent), then takes the drop
+        await page.locator(".xterm-helper-textarea").first().focus();
+        await page.keyboard.press("Escape");
+        await page.keyboard.type("[?2004h", { delay: 5 });
+        await page.keyboard.press("Enter");
+        await page.keyboard.type("asked", { delay: 5 });
+        await page.keyboard.press("Enter");
+        await expect.poll(async () => (await page.locator(".xterm-rows").first().innerText()).split("asked").length, WAIT).toBeGreaterThan(2);
+        await drop();
+        await expect.poll(() => imagesIn(studio.attachmentsRoot).length, WAIT).toBe(1);
+        const [stored] = imagesIn(studio.attachmentsRoot) as [string];
+        await expect.poll(async () => (await page.locator(".xterm-rows").first().innerText()).replaceAll("\n", ""), WAIT).toContain(path.basename(stored));
+        expect(await page.locator(".terminal-attach-notice").count()).toBe(0);
+        expect(frames.messages.filter((message) => message.type === "image-begin")).toHaveLength(2);
+        expect(await recording.violations()).toEqual([]);
+        expect(recording.pageErrors).toEqual([]);
+      });
+    } finally {
+      await studio.close();
+    }
+  });
+});
+
 describe.each(ENGINES)("SC-003: where a drop is not accepted, in %s", (engine) => {
-  it("leaves the page, the sessions and the tree as they were for a file dropped on a shell terminal, an ended terminal and the page's sky, and does not touch a text drag", async () => {
+  it("leaves the page, the sessions and the tree as they were for a file dropped on the page's sky, and does not touch a text drag", async () => {
     const studio = await launchStudio({ files: { [`${STORY}/001-sample-story.md`]: HUB } });
     try {
       await withPage(engine, { viewport: VIEW, now: NOW }, async (page) => {
@@ -190,24 +238,19 @@ describe.each(ENGINES)("SC-003: where a drop is not accepted, in %s", (engine) =
         const address = page.url();
         const drops = (): Promise<boolean[]> => page.evaluate(() => (window as unknown as { rddDrops: boolean[] }).rddDrops);
 
-        // 3. a shell terminal: no cue, nothing sent, the drop cancelled
-        await page.getByRole("button", { name: "Open terminal" }).click();
-        const shell = page.locator(".terminal-window").first();
-        await shell.waitFor(WAIT);
-        const transfer = await transferOf(page, PNG);
-        await shell.dispatchEvent("dragenter", { dataTransfer: transfer });
-        await shell.dispatchEvent("dragover", { dataTransfer: transfer });
-        expect(await page.locator(".terminal-drop-cue").count()).toBe(0);
-        await shell.dispatchEvent("drop", { dataTransfer: transfer });
         // the page's sky
+        const transfer = await transferOf(page, PNG);
         await page.locator("body").dispatchEvent("dragover", { dataTransfer: transfer });
         await page.locator("body").dispatchEvent("drop", { dataTransfer: transfer });
-        expect(await drops(), "the browser would have opened none of the files").toEqual([true, true]);
+        expect(await drops(), "the browser would have opened none of the files").toEqual([true]);
         expect(page.url()).toBe(address);
         expect(frames.messages.filter((message) => message.type?.startsWith("image-"))).toEqual([]);
         expect(imagesIn(studio.attachmentsRoot)).toEqual([]);
 
-        // a text drag over the shell terminal is not intercepted: no cue, and the drag is not cancelled
+        // a text drag over a shell terminal is not intercepted: no cue, and the drag is not cancelled
+        await page.getByRole("button", { name: "Open terminal" }).click();
+        const shell = page.locator(".terminal-window").first();
+        await shell.waitFor(WAIT);
         const text = await textTransfer(page);
         const cancelled = await shell.evaluate((element, handle) => {
           const event = new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: handle as DataTransfer });

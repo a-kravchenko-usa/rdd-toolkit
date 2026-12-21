@@ -1,0 +1,58 @@
+# Story v2.2/004 (decision D-3, plan §5): native Linux verification, started by hand only. Nothing here runs on a push or a pull request, and nothing is published, deployed
+# or written back to the repository. Each job runs on a hosted runner's own kernel (evidence tier V3) and does two things:
+#   1. the suites of the four workspaces whose code touches the operating system (apps/cli, apps/studio, packages/agents, packages/core), natively, on Node.js 22.12.0,
+#      written as a result bundle (`linux-x64` or `linux-arm64-ci`); the bundle is recorded locally with `node tests/reporter/dist/cli.js --ingest <bundle> --variant <name>`;
+#   2. the installed package, in Debian 12 and Ubuntu 24.04 containers of the runner's own processor (`verify-linux`), as at the local runs.
+# The runs are made on the committed revision that is dispatched; a checkout that is not clean is refused by the bundle step.
+name: Linux verification (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: ${{ matrix.variant }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            variant: linux-x64
+            architecture: x64
+          - runner: ubuntu-24.04-arm
+            variant: linux-arm64-ci
+            architecture: arm64
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22.12.0
+      - name: Install and build
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          TURBO_TELEMETRY_DISABLED=1 npx turbo run build
+      - name: Suites, natively (${{ matrix.variant }})
+        run: node tests/reporter/dist/linux-container.js --variant ${{ matrix.variant }} --bundle "$RUNNER_TEMP/bundle-${{ matrix.variant }}.json"
+      - name: Installed package, in Debian 12 and Ubuntu 24.04 containers
+        run: |
+          mkdir -p "$RUNNER_TEMP/pack" "$RUNNER_TEMP/evidence"
+          node tools/distribution/dist/cli.js pack --out "$RUNNER_TEMP/pack"
+          SHA=$(sha256sum "$RUNNER_TEMP/pack/rdd-toolkit-2.1.0.tgz" | cut -d' ' -f1)
+          node tools/distribution/dist/cli.js reference --out "$RUNNER_TEMP/evidence/reference.json"
+          node tools/distribution/dist/cli.js verify-linux --tarball "$RUNNER_TEMP/pack/rdd-toolkit-2.1.0.tgz" --sha256 "$SHA" --evidence "$RUNNER_TEMP/evidence" --reference "$RUNNER_TEMP/evidence/reference.json" --environment debian-12:${{ matrix.architecture }}:22.12.0 --environment ubuntu-24.04:${{ matrix.architecture }}:22.12.0
+      - uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4.4.3
+        if: always()
+        with:
+          name: linux-${{ matrix.variant }}
+          path: |
+            ${{ runner.temp }}/bundle-${{ matrix.variant }}.json
+            ${{ runner.temp }}/evidence/runs/
+          if-no-files-found: warn
+          retention-days: 30

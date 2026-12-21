@@ -16,6 +16,7 @@ afterEach(() => cleanup(created));
 
 class Session extends FakeSession implements ImageSession {
   bracketedPaste = true;
+  started: string | undefined = "rdd-plan";
   details: { imageDelivery?: string } | undefined = { imageDelivery: "path-per-paste" };
   readonly written: string[] = [];
   write(data: string | Buffer): { ok: true } | { ok: false; reason: "ended" | "too-large" } {
@@ -142,6 +143,16 @@ describe("refusals, each with its class and no file (FR-007, FR-010, AC-007, AC-
     const shell = b.add(1);
     shell.details = undefined;
     expect((await b.transfer(1, shell, png()))["reason"]).toBe("unavailable");
+    // Issue Q-069: a shell has no declaration to have, and takes the path as any terminal does
+    const manual = b.add(4);
+    manual.started = undefined;
+    manual.details = undefined;
+    expect((await b.transfer(4, manual, png()))["outcome"]).toBe("delivered");
+    expect(manual.written).toHaveLength(1);
+    expect(manual.written[0]).not.toMatch(/[\r\n]/);
+    manual.bracketedPaste = false;
+    expect((await b.transfer(5, manual, png()))["reason"]).toBe("no-paste");
+    expect(manual.written).toHaveLength(1);
     const ended = b.add(2);
     ended.confirmEnd();
     expect((await b.transfer(2, ended, png()))["reason"]).toBe("ended");

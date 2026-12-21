@@ -1,4 +1,4 @@
-import { mkdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { OWNER_FILE, claim, probe, release } from "../src/server/attachments/ownership.js";
@@ -50,10 +50,60 @@ describe("the kernel lock of an instance", () => {
     expect(probe(path.join(makeTemp(created), "absent"))).toBe("unknown");
   });
 
-  it("is refused outright on a platform other than macOS, where the flag values would mean something else", () => {
+  it("is refused outright on a platform other than macOS and Linux, where no mechanism of the two would mean anything", () => {
     const directory = instance();
-    expect(claim(directory, { platform: "linux" })).toBeUndefined();
-    expect(probe(directory, { platform: "linux" })).toBe("unknown");
+    expect(claim(directory, { platform: "win32" })).toBeUndefined();
+    expect(probe(directory, { platform: "win32" })).toBe("unknown");
     expect(() => statSync(path.join(directory, OWNER_FILE))).toThrow();
+  });
+});
+
+// Story v2.2/004, slice 4 (plan §3, FR-011, AC-011, L-2): the proof on Linux. The file is created, locked at once, and only then marked with one byte, so that a file
+// that is still empty is never taken for a dead instance's. The real lock is used wherever a real one can be made; a stand-in only where it cannot.
+describe.skipIf(process.platform !== "linux")("the ownership proof on Linux", () => {
+  it("writes its one byte only after it holds the lock, and a probe of the finished file says alive, then dead", () => {
+    const directory = instance();
+    const ownership = claim(directory);
+    expect(ownership).toBeDefined();
+    expect(statSync(path.join(directory, OWNER_FILE)).size).toBe(1);
+    expect(statSync(path.join(directory, OWNER_FILE)).mode & 0o777).toBe(0o600);
+    expect(probe(directory)).toBe("alive");
+    release(ownership as NonNullable<typeof ownership>);
+    expect(probe(directory)).toBe("dead");
+  });
+
+  it("says unknown for an empty owner file, without touching the lock: a half-made owner never looks dead", () => {
+    const directory = instance();
+    writeFileSync(path.join(directory, OWNER_FILE), "", { mode: 0o600 });
+    const calls: string[] = [];
+    expect(probe(directory, { lock: (_descriptor, kind) => (calls.push(kind), "locked") })).toBe("unknown");
+    expect(calls).toEqual([]);
+  });
+
+  it("maps the lock to the three outcomes: a lock another file holds is alive, a lock it can take is dead, and anything else is unknown", () => {
+    const directory = instance();
+    writeFileSync(path.join(directory, OWNER_FILE), "1", { mode: 0o600 });
+    expect(probe(directory, { lock: () => "held" })).toBe("alive");
+    expect(probe(directory, { lock: () => "locked" })).toBe("dead");
+    expect(probe(directory, { lock: () => "failed" })).toBe("unknown");
+  });
+
+  it("is unavailable, and leaves no empty owner file behind, when the lock cannot be taken or is held", () => {
+    for (const outcome of ["held", "failed"] as const) {
+      const directory = instance();
+      expect(claim(directory, { lock: () => outcome })).toBeUndefined();
+      expect(existsSync(path.join(directory, OWNER_FILE))).toBe(false);
+    }
+  });
+
+  it("never claims a file that exists, a link, or a folder it cannot write", () => {
+    const directory = instance();
+    writeFileSync(path.join(directory, OWNER_FILE), "1");
+    expect(claim(directory)).toBeUndefined();
+    const other = instance();
+    symlinkSync(path.join(directory, OWNER_FILE), path.join(other, OWNER_FILE));
+    expect(claim(other)).toBeUndefined();
+    expect(probe(other)).toBe("unknown");
+    expect(probe(path.join(directory, "missing"))).toBe("unknown");
   });
 });

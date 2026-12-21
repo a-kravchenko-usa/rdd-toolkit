@@ -25,7 +25,7 @@ const allSources = filesUnder(path.join(toolRoot, "src"), (file) => /\.(ts|mjs|j
 const sources = allSources.filter((file) => !file.includes(`${path.sep}harness${path.sep}`));
 /** The only modules that write files (into a run's own staging area) or run a process (npm pack). */
 const ASSEMBLY_WRITERS = new Set(["assemble.ts", "npm.ts", "pack.ts", "gate.ts", "bundle.ts", "safeguard.ts", "acquire.ts", "verify-runs.ts", "studio-run.ts", "terminal-run.ts", "document-run.ts", "records.ts", "records-run.ts", "commands-run.ts", "archive-run.ts", "tree-run.ts", "session-run.ts"]);
-const PROCESS_RUNNERS = new Set(["npm.ts", "gate.ts", "safeguard.ts", "isolation.ts", "acquire.ts", "verify-runs.ts", "studio-run.ts", "terminal-run.ts", "document-run.ts", "records-run.ts", "tree-run.ts", "session-run.ts"]);
+const PROCESS_RUNNERS = new Set(["npm.ts", "gate.ts", "safeguard.ts", "isolation.ts", "acquire.ts", "verify-runs.ts", "linux-environments.ts", "studio-run.ts", "terminal-run.ts", "document-run.ts", "records-run.ts", "tree-run.ts", "session-run.ts"]);
 const FILE_READERS = new Set(["contract.ts", "run.ts", "assemble.ts", "npm.ts", "pack.ts", "source.ts", "gate.ts", "bundle.ts", "evidence.ts", "safeguard.ts", "isolation.ts", "acquire.ts", "verify-runs.ts", "studio-run.ts", "terminal-run.ts", "document-run.ts", "records.ts", "records-run.ts", "commands-run.ts", "archive-run.ts", "tree-run.ts", "session-run.ts", "page.ts"]);
 /** The modules allowed to read the clock (the staging name) or the environment (npm's PATH; the test-only pause variable). */
 const CLOCK_AND_ENVIRONMENT = new Set(["npm.ts", "pack.ts", "gate.ts", "safeguard.ts", "studio-run.ts", "terminal-run.ts", "session-run.ts"]);
@@ -243,7 +243,7 @@ describe("acquisition and Docker are separate from packing and verification (FR-
   });
 
   it("names docker only in the acquisition entry and the Linux run, and in the tests of those", () => {
-    const allowed = new Set(["acquire.ts", "verify-runs.ts", "acquire.test.ts", "runs.test.ts"]);
+    const allowed = new Set(["acquire.ts", "verify-runs.ts", "linux-environments.ts", "acquire.test.ts", "runs.test.ts", "linux-environments.test.ts"]);
     for (const file of [...allSources, ...tests]) {
       if (allowed.has(path.basename(file))) continue;
       expect(read(file), label(file)).not.toMatch(/\bdocker\b/i);

@@ -1,6 +1,7 @@
 import { createProjectFileSystem, isObservationSupported } from "../initialization/project-file-system.js";
 import type { ProjectFileSystem } from "../initialization/project-file-system.js";
 import type { ProjectObservation } from "./types.js";
+import { DEFAULT_OBSERVATION_LIMITS } from "./types.js";
 import { examineArea, reexamineDirectory } from "./walk.js";
 
 export type {
@@ -32,6 +33,6 @@ export function openProjectObservation(root: string, options?: { readonly fileSy
     rootIdentity: () => port.rootIdentity(),
     examineArea: (area, examination) => examineArea(port, area, examination),
     reexamineDirectory: (directory, examination) => reexamineDirectory(port, directory, examination),
-    watch: (handlers) => port.watchRoot(handlers),
+    watch: (handlers, areas) => port.watchRoot(handlers, { areas: areas ?? [], limits: { maxEntries: DEFAULT_OBSERVATION_LIMITS.maxEntries, maxDepth: DEFAULT_OBSERVATION_LIMITS.maxDepth } }),
   };
 }

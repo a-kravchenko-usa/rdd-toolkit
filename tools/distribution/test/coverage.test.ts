@@ -52,7 +52,7 @@ describe("the commands to verify are read from the installed executable's own he
     expect(help).toContain("  studio ");
     expect(CASES.filter((definition) => definition.command === "studio").map((definition) => definition.id)).toEqual(["studio-help", "studio-bogus"]);
     expect(readdirSync(path.join(shared().global.packageDirectory, "lib")).sort()).toEqual(["agents", "core", "methodology", "node-pty", "schemas", "studio", "ws", "xterm-addon-serialize", "xterm-addon-unicode11", "xterm-headless"]);
-    expect(readdirSync(path.join(shared().global.packageDirectory, "lib", "studio", "dist")).sort()).toEqual(["index.js", "page", "server", "shared"]);
+    expect(readdirSync(path.join(shared().global.packageDirectory, "lib", "studio", "dist")).sort()).toEqual(["index.js", "launch", "launcher-assets", "page", "server", "shared"]);
     expect(shared().local.packageDirectory).toBeTruthy();
   });
 });

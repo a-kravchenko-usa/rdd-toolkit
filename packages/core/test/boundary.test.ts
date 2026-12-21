@@ -86,18 +86,30 @@ describe("Core boundary (guard)", () => {
 
   const PORT = path.join("src", "initialization", "project-file-system.ts");
   const DOCUMENTS = path.join("src", "documents", "access.ts");
+  // Story v2.2/004: the Linux counterpart of the open flag and of the recursive watch. Read-only: it names no operation that writes.
+  const LINUX_MODULE = path.join("src", "initialization", "linux-file-system.ts");
   const MUTATING =
     /\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdir|mkdirSync|mkdtemp|mkdtempSync|rm|rmSync|rmdir|rmdirSync|unlink|unlinkSync|rename|renameSync|copyFile|copyFileSync|cp|cpSync|symlink|symlinkSync|link|linkSync|truncate|truncateSync|ftruncate|chmod|chown|utimes|futimes|createWriteStream|O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND)\b/;
 
   it("never writes, deletes, renames or links anything in the filesystem, outside the project port module and the document access module (Story v2/005)", () => {
     for (const { file, code } of sources()) {
       if (file === PORT || file === DOCUMENTS) continue;
-      expect(code, file).not.toMatch(MUTATING);
+      // The Linux module's messages say "link"; only its code is checked here, and a stricter rule follows.
+      expect(file === LINUX_MODULE ? code.replace(/"[^"\n]*"|`[^`\n]*`/g, '""') : code, file).not.toMatch(MUTATING);
     }
   });
 
+  it("keeps the Linux module read-only: it imports only node:fs and node:path, opens only for reading, and calls `watch` once (Story v2.2/004)", () => {
+    const linux = sources().find(({ file }) => file === LINUX_MODULE);
+    expect(linux, "the Linux module exists").toBeDefined();
+    const code = (linux?.code ?? "").replace(/"[^"\n]*"/g, '""');
+    expect(importedModules(linux?.code ?? "").sort()).toEqual(["node:fs", "node:fs", "node:path"]);
+    expect(code).not.toMatch(/\b(O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND|writeFile\w*|unlink\w*|rename\w*|mkdir\w*|chmod\w*|symlink\w*|link\w*|rm\w*)\b/);
+    expect([...code.matchAll(/\bfs\.watch\(/g)]).toHaveLength(1);
+  });
+
   it("allows only the project port module (and the two read modules) to import the filesystem", () => {
-    const allowed = new Set([path.join("src", "methodology.ts"), path.join("src", "working-directory.ts"), PORT, DOCUMENTS]);
+    const allowed = new Set([path.join("src", "methodology.ts"), path.join("src", "working-directory.ts"), PORT, DOCUMENTS, LINUX_MODULE]);
     for (const { file, code } of sources()) {
       if (allowed.has(file)) continue;
       for (const module of importedModules(code)) expect(module, `${file} imports ${module}`).not.toMatch(/^(node:)?fs(\/|$)/);
@@ -330,7 +342,7 @@ describe("Core boundary (guard)", () => {
   it("lets the filesystem port import `watch` from the plain filesystem module only for the root watch (Story v2/003)", () => {
     const port = sources().find(({ file }) => file === PORT);
     expect([...(port?.code.matchAll(/\bwatch\(root,/g) ?? [])]).toHaveLength(1);
-    expect(port?.code).toMatch(/import\s*\{\s*constants,\s*watch\s*\}\s*from\s*["']node:fs["']/);
+    expect(port?.code).toMatch(/import\s*\{\s*closeSync,\s*constants,\s*fstatSync,\s*watch\s*\}\s*from\s*["']node:fs["']/);
     for (const { file, code } of sources()) {
       if (file !== PORT) expect(code, file).not.toMatch(/\bwatch\(\s*\w+,/);
     }

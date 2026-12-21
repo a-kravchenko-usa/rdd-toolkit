@@ -6,7 +6,9 @@ import { createSystemOpener } from "../src/server/opener.js";
 
 // Story v2/002, slice 4: the system opener, with test executables in place of /usr/bin/open (FR-013, FR-015, PD-4; AC-018, AC-020).
 
-const macIt = process.platform === "darwin" ? it : it.skip;
+// Story v2.2/004: the opener is `/usr/bin/open` on macOS and `/usr/bin/xdg-open` on Linux; a stand-in executable replaces either. On Linux a graphical session must exist
+// (`DISPLAY` or `WAYLAND_DISPLAY`), which these tests give; the real platform decides which program the shipped command would run.
+const create = (options: Parameters<typeof createSystemOpener>[0] = {}): ReturnType<typeof createSystemOpener> => createSystemOpener({ environment: { DISPLAY: ":0" }, ...options });
 const created: string[] = [];
 afterEach(() => {
   for (const directory of created.splice(0)) rmSync(directory, { recursive: true, force: true });
@@ -37,36 +39,36 @@ async function waitForFile(file: string): Promise<void> {
   for (let i = 0; i < 500 && !existsSync(file); i++) await sleep(10);
 }
 
-describe("the system opener (macOS)", () => {
-  macIt("runs the executable once, with the launch address as its only argument and the environment unchanged, and reports success when it exits 0", async () => {
+describe("the system opener (macOS and Linux)", () => {
+  it("runs the executable once, with the launch address as its only argument and the environment unchanged, and reports success when it exits 0", async () => {
     const { file, record } = stand((r) => `printf '%s\\n' "$#" "$1" "$HOME" "$PATH" >> '${r}'`);
-    const opener = createSystemOpener({ executable: file });
+    const opener = create({ executable: file });
     expect(await opener(ADDRESS)).toEqual({ ok: true });
     expect(readFileSync(record, "utf8").split("\n").slice(0, 4)).toEqual(["1", ADDRESS, process.env["HOME"] ?? "", process.env["PATH"] ?? ""]);
     expect(readFileSync(record, "utf8").trim().split("\n")).toHaveLength(4);
   });
 
-  macIt("passes the address as one argument and runs no shell: metacharacters are inert", async () => {
+  it("passes the address as one argument and runs no shell: metacharacters are inert", async () => {
     const { file, record, directory } = stand((r) => `printf '%s' "$1" > '${r}'`);
     const hostile = `http://127.0.0.1:1/?a=;touch ${path.join(directory, "PWNED")} && echo $(id) | cat`;
-    expect(await createSystemOpener({ executable: file })(hostile)).toEqual({ ok: true });
+    expect(await create({ executable: file })(hostile)).toEqual({ ok: true });
     expect(readFileSync(record, "utf8")).toBe(hostile);
     expect(existsSync(path.join(directory, "PWNED"))).toBe(false);
   });
 
-  macIt("reports an opener that is missing, exits non-zero, or is ended by a signal, in one line, without throwing", async () => {
-    expect(await createSystemOpener({ executable: path.join(os.tmpdir(), "rdd-studio-no-such-opener") })(ADDRESS)).toEqual({ ok: false, reason: "the opener is missing" });
-    expect(await createSystemOpener({ executable: stand(() => "exit 3").file })(ADDRESS)).toEqual({ ok: false, reason: "the opener exited with status 3" });
-    expect(await createSystemOpener({ executable: stand(() => "kill -9 $$").file })(ADDRESS)).toEqual({ ok: false, reason: "the opener was ended by SIGKILL" });
+  it("reports an opener that is missing, exits non-zero, or is ended by a signal, in one line, without throwing", async () => {
+    expect(await create({ executable: path.join(os.tmpdir(), "rdd-studio-no-such-opener") })(ADDRESS)).toEqual({ ok: false, reason: "the opener is missing" });
+    expect(await create({ executable: stand(() => "exit 3").file })(ADDRESS)).toEqual({ ok: false, reason: "the opener exited with status 3" });
+    expect(await create({ executable: stand(() => "kill -9 $$").file })(ADDRESS)).toEqual({ ok: false, reason: "the opener was ended by SIGKILL" });
     const notExecutable = stand(() => "exit 0");
     chmodSync(notExecutable.file, 0o644);
-    const result = await createSystemOpener({ executable: notExecutable.file })(ADDRESS);
+    const result = await create({ executable: notExecutable.file })(ADDRESS);
     expect(result).toEqual({ ok: false, reason: "the opener could not be run (EACCES)" });
   });
 
-  macIt("ends an opener that does not return within the limit, and reports it", async () => {
+  it("ends an opener that does not return within the limit, and reports it", async () => {
     const { file, record } = stand((r) => `echo $$ > '${r}'; exec sleep 60`);
-    const opener = createSystemOpener({ executable: file, timeoutMs: 300 });
+    const opener = create({ executable: file, timeoutMs: 300 });
     const started = Date.now();
     expect(await opener(ADDRESS)).toEqual({ ok: false, reason: "the opener did not return within 300 ms" });
     expect(Date.now() - started).toBeLessThan(3000);
@@ -75,15 +77,15 @@ describe("the system opener (macOS)", () => {
     expect(alive(pid)).toBe(false);
   });
 
-  macIt("names the limit in seconds when it is a whole number of them", async () => {
+  it("names the limit in seconds when it is a whole number of them", async () => {
     const { file } = stand(() => "exec sleep 60");
-    expect(await createSystemOpener({ executable: file, timeoutMs: 1000 })(ADDRESS)).toEqual({ ok: false, reason: "the opener did not return within 1 seconds" });
+    expect(await create({ executable: file, timeoutMs: 1000 })(ADDRESS)).toEqual({ ok: false, reason: "the opener did not return within 1 seconds" });
   });
 
-  macIt("ends a running opener with the instance (gently), and at once on a forced ending", async () => {
+  it("ends a running opener with the instance (gently), and at once on a forced ending", async () => {
     for (const how of ["end", "kill"] as const) {
       const { file, record } = stand((r) => `echo $$ > '${r}'; exec sleep 60`);
-      const opener = createSystemOpener({ executable: file, timeoutMs: 60_000 });
+      const opener = create({ executable: file, timeoutMs: 60_000 });
       const pending = opener(ADDRESS);
       await waitForFile(record);
       const pid = Number(readFileSync(record, "utf8").trim());
@@ -95,8 +97,8 @@ describe("the system opener (macOS)", () => {
     }
   });
 
-  macIt("has nothing to end before it was used, and ending twice is harmless", () => {
-    const opener = createSystemOpener({ executable: "/usr/bin/true" });
+  it("has nothing to end before it was used, and ending twice is harmless", () => {
+    const opener = create({ executable: "/usr/bin/true" });
     expect(() => {
       opener.end();
       opener.kill();
@@ -104,10 +106,24 @@ describe("the system opener (macOS)", () => {
   });
 });
 
+describe.skipIf(process.platform !== "linux")("without a graphical session (Linux, FR-003)", () => {
+  it.each([[{}], [{ DISPLAY: "" }], [{ WAYLAND_DISPLAY: "" }]])("runs nothing and says so when the environment is %j", async (environment) => {
+    const { file, record } = stand((r) => `echo ran >> '${r}'`);
+    expect(await createSystemOpener({ executable: file, environment })(ADDRESS)).toEqual({ ok: false, reason: "there is no graphical session to open a browser in" });
+    expect(existsSync(record)).toBe(false);
+  });
+
+  it.each([[{ DISPLAY: ":0" }], [{ WAYLAND_DISPLAY: "wayland-0" }]])("runs the opener once when the environment is %j, with the address as its only argument", async (environment) => {
+    const { file, record } = stand((r) => `printf '%s\\n' "$#" "$1" >> '${r}'`);
+    expect(await createSystemOpener({ executable: file, environment })(ADDRESS)).toEqual({ ok: true });
+    expect(readFileSync(record, "utf8").trim().split("\n")).toEqual(["1", ADDRESS]);
+  });
+});
+
 describe("another platform (FR-015)", () => {
   it("runs nothing and says that opening a browser is not available there", async () => {
     const { file, record } = stand((r) => `echo ran > '${r}'`);
-    for (const platform of ["linux", "win32"] as const) {
+    for (const platform of ["win32", "freebsd"] as const) {
       expect(await createSystemOpener({ executable: file, platform })(ADDRESS)).toEqual({ ok: false, reason: "opening a browser is not available on this platform" });
     }
     expect(existsSync(record)).toBe(false);

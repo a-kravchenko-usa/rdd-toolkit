@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { describeTestedState } from "./git.js";
 import { applyRun, emptyReport, parseReport, renderReport, REPORT_PATH, type TestResult } from "./report.js";
-import { parseVitestJson } from "./vitest-json.js";
+import { parseVitestJson, type ExecutedTest } from "./vitest-json.js";
 import type { Workspace } from "./workspaces.js";
 
 export interface RunOptions {
@@ -68,6 +68,44 @@ function readReport(file: string): ReturnType<typeof emptyReport> {
   return parseReport(readFileSync(file, "utf8"));
 }
 
+export interface ExecutedWorkspace {
+  dir: string;
+  name: string;
+  executed: ExecutedTest[];
+  notExecuted: string[];
+  loadFailures: string[];
+  /** Vitest's own exit status; null when it ended by a signal. */
+  vitestExit: number | null;
+  /** True when vitest produced no usable JSON output. */
+  noResult: boolean;
+}
+
+/** Runs vitest in each selected workspace, in order, and parses its output. Records nothing. */
+export async function executeWorkspaces(opts: Pick<RunOptions, "repoRoot" | "workspaces" | "vitestArgs" | "stdio" | "log">): Promise<ExecutedWorkspace[]> {
+  const log = opts.log ?? ((line: string) => console.log(line));
+  // Vitest reports real paths (e.g. /private/var on macOS), so compare against real paths.
+  const realRepoRoot = realpathSync(opts.repoRoot);
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "rdd-test-run-"));
+  const out: ExecutedWorkspace[] = [];
+  try {
+    for (const [index, ws] of opts.workspaces.entries()) {
+      const jsonFile = path.join(tmp, `${index}.json`);
+      const workspaceRoot = path.join(realRepoRoot, ws.dir);
+      log(`\n=== ${ws.dir} (${ws.name})`);
+      const code = await runVitest(workspaceRoot, jsonFile, opts.vitestArgs ?? [], opts.stdio ?? "inherit");
+      if (!existsSync(jsonFile)) {
+        out.push({ dir: ws.dir, name: ws.name, executed: [], notExecuted: [], loadFailures: [], vitestExit: code, noResult: true });
+        continue;
+      }
+      const parsed = parseVitestJson(JSON.parse(readFileSync(jsonFile, "utf8")), { repoRoot: realRepoRoot, workspaceDir: ws.dir, workspaceRoot, home: os.homedir() });
+      out.push({ dir: ws.dir, name: ws.name, ...parsed, vitestExit: code, noResult: false });
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+  return out;
+}
+
 /**
  * Executes the tests of each workspace with vitest, then records the actual outcomes in the
  * status report. Results of tests that did not execute are preserved untouched.
@@ -86,33 +124,19 @@ export async function runAndRecord(opts: RunOptions): Promise<RunSummary> {
     log(`\nReporter error: ${error instanceof Error ? error.message : String(error)}`);
     return { passed: 0, failed: 0, notExecuted: [], loadFailures: [], crashed: [], abnormalExit: [], exitCode: 2 };
   }
-  // Vitest reports real paths (e.g. /private/var on macOS), so compare against real paths.
-  const realRepoRoot = realpathSync(opts.repoRoot);
-
   const before = describeTestedState(opts.repoRoot, excludes);
-  const tmp = mkdtempSync(path.join(os.tmpdir(), "rdd-test-run-"));
   const summary: RunSummary = { passed: 0, failed: 0, notExecuted: [], loadFailures: [], crashed: [], abnormalExit: [], exitCode: 0 };
   const run: Array<TestResult & { failure?: string }> = [];
   try {
-    for (const [index, ws] of opts.workspaces.entries()) {
-      const jsonFile = path.join(tmp, `${index}.json`);
-      const workspaceRoot = path.join(realRepoRoot, ws.dir);
-      log(`\n=== ${ws.dir} (${ws.name})`);
-      const code = await runVitest(workspaceRoot, jsonFile, opts.vitestArgs ?? [], opts.stdio ?? "inherit");
-      if (!existsSync(jsonFile)) {
-        summary.crashed.push(`${ws.dir} (vitest exit code ${String(code)})`);
+    for (const ws of await executeWorkspaces(opts)) {
+      if (ws.noResult) {
+        summary.crashed.push(`${ws.dir} (vitest exit code ${String(ws.vitestExit)})`);
         continue;
       }
-      const parsed = parseVitestJson(JSON.parse(readFileSync(jsonFile, "utf8")), {
-        repoRoot: realRepoRoot,
-        workspaceDir: ws.dir,
-        workspaceRoot,
-        home: os.homedir(),
-      });
-      summary.notExecuted.push(...parsed.notExecuted);
-      summary.loadFailures.push(...parsed.loadFailures);
-      let failedHere = parsed.loadFailures.length > 0;
-      for (const t of parsed.executed) {
+      summary.notExecuted.push(...ws.notExecuted);
+      summary.loadFailures.push(...ws.loadFailures);
+      let failedHere = ws.loadFailures.length > 0;
+      for (const t of ws.executed) {
         run.push({ ...t, ...before });
         if (t.outcome === "passed") summary.passed++;
         else {
@@ -122,7 +146,7 @@ export async function runAndRecord(opts: RunOptions): Promise<RunSummary> {
       }
       // The report alone must never make a run successful: vitest's own status also counts (a failing global teardown, an unhandled error after the tests).
       // A failed test or a test file that did not load already fails the run and is reported as such; anything else is reported here.
-      if (code !== 0 && !failedHere) summary.abnormalExit.push(`${ws.dir} (vitest exit ${code === null ? "by a signal" : `code ${String(code)}`})`);
+      if (ws.vitestExit !== 0 && !failedHere) summary.abnormalExit.push(`${ws.dir} (vitest exit ${ws.vitestExit === null ? "by a signal" : `code ${String(ws.vitestExit)}`})`);
     }
 
     const ids = new Set<string>();
@@ -146,8 +170,6 @@ export async function runAndRecord(opts: RunOptions): Promise<RunSummary> {
       return summary;
     }
     throw error;
-  } finally {
-    rmSync(tmp, { recursive: true, force: true });
   }
 
   log(`\nRecorded ${summary.passed + summary.failed} executed tests (${summary.passed} passed, ${summary.failed} failed) at ${before.revision.slice(0, 12)} / ${before.tree}.`);

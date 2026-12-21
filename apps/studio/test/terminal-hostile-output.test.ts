@@ -27,8 +27,8 @@ const DONE = "HOSTILE-DONE\r\n";
 /** Strings that must never appear in what a snapshot restores: a window title, an icon title, a clipboard sequence, a hyperlink, a device or application control string. */
 const SNAPSHOT_FORBIDDEN = ["\x1b]0;", "\x1b]1;", "\x1b]2;", "\x1b]8;", "\x1b]52;", "\x1bP", "\x1b_", "\x1b^", "\x1bX", "HIJACKED", "SGVsbG8", "never-closed-title"];
 
-/** The messages the channel may carry while a terminal runs: the terminal protocol and the instance's own broadcasts. Nothing for a title, a clipboard, a notice, an identity, a document or a command. */
-const ALLOWED_TYPES = new Set(["hello", "state", "activity", "terminals", "commands", "heartbeat", "records", "capability", "snapshot", "create-result", "close-result", "input-refused", "refused"]);
+/** The messages the channel may carry while a terminal runs: the terminal protocol and the instance's own broadcasts. Nothing for a title, a clipboard, a notice, an identity, a document or a command. Story v2.2/005: the launcher's state is one of the instance's own messages, sent after authentication. */
+const ALLOWED_TYPES = new Set(["hello", "state", "activity", "terminals", "commands", "heartbeat", "records", "capability", "snapshot", "create-result", "close-result", "input-refused", "refused", "launcher-state"]);
 
 /** Everything beneath a directory, as comparable lines (type, mode, size, modification time). */
 function tree(root: string): string[] {

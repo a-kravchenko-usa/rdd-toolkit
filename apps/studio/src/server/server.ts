@@ -50,6 +50,13 @@ export interface InstanceState {
   theme: () => string;
   readonly assets: AssetTable;
   readonly channel: Channel;
+  /**
+   * Linux, when Studio asked the opener to open the launch address (Story v2.2/004, L-4): decides whether the credential may be used over this
+   * connection. A connection that does not belong to the user running Studio is refused, and the credential is not used up.
+   */
+  launchPeer?: (request: IncomingMessage) => boolean;
+  /** Linux (Story v2.2/005, PD-3): the same check for a key of a re-entry exchange, which is always made through an opened browser. */
+  entryPeer?: (request: IncomingMessage) => boolean;
 }
 
 const STATUS_TEXT: Readonly<Record<number, string>> = {
@@ -113,11 +120,14 @@ function sendJson(response: ServerResponse, state: InstanceState, value: unknown
 /** Answers a request that passed the gate (plan §4.5): the routes of this Story and nothing else. Unknown paths are 404, other methods 405. */
 function answer(request: IncomingMessage, response: ServerResponse, state: InstanceState, decision: GateDecision): void {
   if (decision.kind === "launch") {
+    const entry = state.credentials.isEntryKey(decision.key);
+    const peer = entry ? state.entryPeer : state.launchPeer;
+    if (peer !== undefined && !peer(request)) return refuse(response, 403, state);
     const session = state.credentials.consumeLaunch(decision.key);
     if (session === undefined) return refuse(response, 403, state);
     // The claim ticket of this launch exchange travels in the redirect's fragment (never sent in a request or a Referer) and is redeemed
     // once, over the channel, by the page that follows the redirect (Story v2/004, PD-4, design A). The cookie, status and headers are unchanged.
-    const ticket = state.capability.issueTicket();
+    const ticket = entry ? state.capability.issueEntryTicket() : state.capability.issueTicket();
     response.writeHead(303, { ...hardeningHeaders(state.port), Location: `/#${CLAIM_FRAGMENT}=${ticket}`, "Set-Cookie": sessionCookie(state.port, session), "Content-Length": "0" });
     response.end();
     return;

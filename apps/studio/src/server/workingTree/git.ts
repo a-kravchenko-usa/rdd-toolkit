@@ -86,14 +86,15 @@ const executable = (file: string): boolean => {
 };
 
 /** The user's `git` on the search path Studio was started with, resolved; one that lies inside the project is refused. */
-export function locateGit(root: string, searchPath: string | undefined, toolsPresent: () => boolean = () => DEVELOPER_TOOLS.some((file) => existsSync(file))): Located {
+export function locateGit(root: string, searchPath: string | undefined, toolsPresent: () => boolean = () => DEVELOPER_TOOLS.some((file) => existsSync(file)), platform: NodeJS.Platform = process.platform): Located {
   for (const entry of (searchPath ?? "").split(path.delimiter)) {
     const candidate = path.resolve(root, entry, "git");
     if (!executable(candidate)) continue;
     const real = realpathSync(candidate);
     const inside = (file: string): boolean => file === root || file.startsWith(`${root}${path.sep}`);
     if (inside(candidate) || inside(real)) return { ok: false, reason: "refused" };
-    if (candidate === "/usr/bin/git" && !toolsPresent()) return { ok: false, reason: "no-git" };
+    // macOS only: its `/usr/bin/git` is a stub that opens an installation dialog without the developer tools. On Linux it is Git itself (Story v2.2/004, FR-012).
+    if (platform === "darwin" && candidate === "/usr/bin/git" && !toolsPresent()) return { ok: false, reason: "no-git" };
     return { ok: true, program: real };
   }
   return { ok: false, reason: "no-git" };

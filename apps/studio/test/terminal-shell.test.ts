@@ -57,17 +57,32 @@ describe("the environment (FR-003)", () => {
       [{ LC_CTYPE: "C", LANG: "en_US.UTF-8" }, undefined],
     ];
     for (const [locale, added] of cases) {
-      const result = terminalEnvironment(locale);
+      const result = terminalEnvironment(locale, "darwin");
       const expected = added ?? locale["LC_CTYPE"];
       expect(result["LC_CTYPE"], JSON.stringify(locale)).toBe(expected);
       for (const name of ["LC_ALL", "LANG"]) expect(result[name], `${name} in ${JSON.stringify(locale)}`).toBe(locale[name]);
     }
+  });
+
+  it("adds the locale that glibc has, `C.UTF-8`, on Linux in exactly the same cases, because `UTF-8` is no locale there (Story v2.2/004, FR-009)", () => {
+    const cases: Array<[Record<string, string>, string | undefined]> = [
+      [{}, "C.UTF-8"],
+      [{ LANG: "C" }, "C.UTF-8"],
+      [{ LC_CTYPE: "C" }, "C.UTF-8"],
+      [{ LC_CTYPE: "UTF-8" }, "UTF-8"],
+      [{ LANG: "en_US.UTF-8" }, undefined],
+      [{ LC_ALL: "C" }, undefined],
+      [{ LC_ALL: "", LANG: "C" }, "C.UTF-8"],
+    ];
+    for (const [locale, added] of cases) expect(terminalEnvironment(locale, "linux")["LC_CTYPE"], JSON.stringify(locale)).toBe(added ?? locale["LC_CTYPE"]);
   });
 });
 
 describe("failure classes (FR-002): never a path or a stack", () => {
   it("classifies spawn failures", () => {
     expect(classifySpawnFailure(new Error("posix_spawnp failed."))).toBe("permission-denied");
+    // node-pty 1.2.0-beta.19 (Story v2.2/004, D-2) words the same failure "posix_spawn failed: <reason>".
+    expect(classifySpawnFailure(new Error("posix_spawn failed: Permission denied"))).toBe("permission-denied");
     expect(classifySpawnFailure(Object.assign(new Error("x"), { code: "EACCES" }))).toBe("permission-denied");
     expect(classifySpawnFailure(new Error("forkpty(3) failed."))).toBe("resource-limit");
     expect(classifySpawnFailure(Object.assign(new Error("x"), { code: "ENFILE" }))).toBe("resource-limit");

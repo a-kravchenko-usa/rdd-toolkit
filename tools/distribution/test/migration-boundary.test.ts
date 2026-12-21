@@ -36,7 +36,7 @@ describe("no Toolkit source knows the migration protocol or the preparation proc
       const relative = path.relative(checkoutDir, file);
       let text = readFileSync(file, "utf8");
       if (relative === CONTRACT_DATA) {
-        // One literal per contract set, no more: each set names exactly one methodology version (2.3.0 added a set; the data holds one set per version it serves).
+        // One literal per contract set, no more: each set names exactly one methodology version (2.4.0 added a set; the data holds one set per version it serves).
         const sets = text.split("methodologyVersion:").length - 1;
         expect(sets, `${relative} holds at least one contract set`).toBeGreaterThan(0);
         expect(text.split(STORY_000_LITERAL).length - 1, `${relative} holds the one allowed literal exactly once in each of its ${sets} contract sets`).toBe(sets);

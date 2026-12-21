@@ -11,7 +11,6 @@ import { BUILT_PAGE, cleanupRoots, makeProject, sleep } from "./clients.js";
 // Story v2/002, slice 4: the browser-opening step of the startup (B4, FR-013, FR-014, FR-015; AC-018, AC-020).
 
 afterEach(() => cleanupRoots());
-const macIt = process.platform === "darwin" ? it : it.skip;
 
 interface Run {
   controller: AbortController;
@@ -119,14 +118,14 @@ describe("the opening of the browser", () => {
     expect(run.events.map((event) => event.kind)).toEqual(["ready"]);
   });
 
-  macIt("ends the opener's process with the instance, and at once on a forced ending", async () => {
+  it("ends the opener's process with the instance, and at once on a forced ending", async () => {
     for (const forced of [false, true]) {
       const directory = mkdtempSync(path.join(os.tmpdir(), "rdd-studio-open-step-"));
       const file = path.join(directory, "open");
       const record = path.join(directory, "pid");
       writeFileSync(file, `#!/bin/sh\necho $$ > '${record}'\nexec sleep 60\n`);
       chmodSync(file, 0o755);
-      const run = start({ open: true, opener: createSystemOpener({ executable: file, timeoutMs: 60_000 }) });
+      const run = start({ open: true, opener: createSystemOpener({ executable: file, timeoutMs: 60_000, environment: { DISPLAY: ":0" } }) });
       await run.ready;
       for (let i = 0; i < 500 && !existsSync(record); i++) await sleep(10);
       const pid = Number(readFileSync(record, "utf8").trim());

@@ -38,6 +38,19 @@ const REPORT_SOCKET = path.join("reporting", "socket.ts");
 /** Story v2.1/011, the same exception (AGENTS.md section 6, decision D-4): the modules of image attachments that write into the private tree in the temporary directory. */
 const ATTACH_TREE = path.join("attachments", "tree.ts");
 const ATTACH_OWNERSHIP = path.join("attachments", "ownership.ts");
+/** Story v2.2/004 (plan §3): Linux's lock, taken by the system's `flock` program on a descriptor Studio opened; the one module that runs a process for it. */
+const FLOCK = "flock.ts";
+/** Story v2.2/004 (FR-013): the text of the one-line Node.js program that sends a report on Linux. It runs in its own process, never in Studio's. */
+const SENDER_LITERAL = /const LINUX_SENDER = '[^\n]*';/;
+/** Story v2.2/004 (plan §3, L-4): whose connection a request came over, read from the kernel's two connection tables. */
+const PEER = "peer.ts";
+/** Story v2.2/005 (plan PD-3, decision D-2): the re-entry channel, a second user-private Unix socket, in its own folder in the temporary directory. */
+const REENTRY = path.join("launcher", "reentry.ts");
+/** Story v2.2/005 (plan PD-6): where the per-user launcher records and log are; the one server module that reads the two XDG variables. */
+const LOCATIONS = path.join("launcher", "locations.ts");
+/** Story v2.2/005 (plan PD-14, PD-6 to PD-9, PD-16): the one launcher module that runs programs, and the ones that write: the record, the fixed folder and the native items. */
+const TOOLS = path.join("launcher", "tools.ts");
+const LAUNCHER_WRITERS = ["record.ts", "folder.ts", "native-macos.ts", "native-linux.ts", "service.ts", "recovery.ts"].map((name) => path.join("launcher", name));
 
 describe("Studio server boundary (guard)", () => {
   it("finds the server sources", () => {
@@ -47,9 +60,10 @@ describe("Studio server boundary (guard)", () => {
   it("runs a process only in the opener (one fixed executable, no shell, no environment option, no standard stream) and, for terminals, in processes.ts and pty.ts alone (Story v2/004)", () => {
     for (const { file, code, name } of server()) {
       const processModules = importsOf(code).filter((module) => /^(node:)?(child_process|cluster|worker_threads)$/.test(module));
+      if (file.endsWith(TOOLS)) continue;
       // Story v2/004: the terminal modules are held to their own, narrower guards below (`/bin/ps` in processes.ts, the one `spawn` in pty.ts).
       // Story v2/011 (AGENTS.md section 6, amended 2026-12-14): Working Tree Review's one Git runner is held to its own, narrower guards below.
-      if (name === "opener.ts" || file.includes(`${path.sep}terminal${path.sep}`) || file.endsWith(GIT_RUNNER)) continue;
+      if (name === "opener.ts" || name === FLOCK || file.includes(`${path.sep}terminal${path.sep}`) || file.endsWith(GIT_RUNNER)) continue;
       expect(processModules, file).toEqual([]);
       expect(code, file).not.toMatch(/\b(spawn|spawnSync|exec|execSync|execFile|execFileSync|fork)\s*\(/);
     }
@@ -60,8 +74,43 @@ describe("Studio server boundary (guard)", () => {
     expect(code).not.toMatch(/\b(spawnSync|exec|execSync|execFile|execFileSync|fork)\s*\(/);
     expect([...code.matchAll(/"\/usr\/bin\/open"/g)]).toHaveLength(1);
     expect(code).toMatch(/const SYSTEM_OPENER = "\/usr\/bin\/open";/);
+    // Story v2.2/004: on Linux the one fixed executable is xdg-open; the program is chosen by the platform alone, never by input.
+    expect([...code.matchAll(/"\/usr\/bin\/xdg-open"/g)]).toHaveLength(1);
+    expect(code).toMatch(/const LINUX_OPENER = "\/usr\/bin\/xdg-open";/);
+    expect(code).toMatch(/options\.executable \?\? \(platform === "linux" \? LINUX_OPENER : SYSTEM_OPENER\)/);
     expect(code).toMatch(/spawn\(executable, \[launchAddress\], \{ stdio: "ignore", shell: false \}\)/);
     expect(code).not.toMatch(/shell:\s*true|\benv\s*:/);
+  });
+
+  it("runs the lock program only in flock.ts: one fixed executable, a fixed argument list, no shell, an empty environment, a limit (Story v2.2/004)", () => {
+    const code = server().find(({ name }) => name === FLOCK)?.code ?? "";
+    expect(importsOf(code).sort()).toEqual(["node:child_process", "node:fs"]);
+    expect([...code.matchAll(/\bspawnSync\(/g)]).toHaveLength(1);
+    expect(code).not.toMatch(/\b(spawn|exec|execSync|execFile|execFileSync|fork)\s*\(/);
+    expect(code).toMatch(/export const FLOCK = "\/usr\/bin\/flock";/);
+    expect(code).toMatch(/options\.executable \?\? FLOCK, \[kind === "exclusive" \? "-x" : "-s", "-n", "-E", String\(CONFLICT\), "3"\]/);
+    expect(code).toMatch(/stdio: \["ignore", "ignore", "ignore", descriptor\]/);
+    expect(code).toMatch(/env: \{\}/);
+    expect(code).toMatch(/shell: false/);
+    expect(code).toMatch(/timeout: options\.timeoutMs \?\? LIMIT_MS/);
+    // Only the lock module and the ownership proof (and the claim) use it.
+    expect(server().filter(({ code: other }) => /\bfrom "\.\.?\/flock\.js"/.test(other)).map(({ name }) => name).sort()).toEqual(["claim.ts", "ownership.ts"]);
+  });
+
+  it("reads the kernel's two connection tables only in peer.ts, and nothing else (Story v2.2/004, L-4)", () => {
+    const code = server().find(({ name }) => name === PEER)?.code ?? "";
+    expect(importsOf(code).sort()).toEqual(["node:fs", "node:http"]);
+    expect([...code.matchAll(/readFileSync\(([^)]*)\)/g)].map((match) => match[1])).toEqual(['table, "utf8"']);
+    expect(code).toMatch(/const TABLES: readonly string\[\] = \["\/proc\/net\/tcp", "\/proc\/net\/tcp6"\];/);
+    expect(code).not.toMatch(/\b(writeFile|writeFileSync|open|openSync|readdir|spawn|exec)\b\s*\(/);
+    expect(server().filter(({ code: other }) => /\/proc\/net\//.test(other)).map(({ name }) => name)).toEqual([PEER]);
+  });
+
+  it("keeps the Linux report sender to one line that connects to the address it is given, with the 2 s limit, and does nothing else (Story v2.2/004, FR-013)", () => {
+    const code = server().find(({ file }) => file.endsWith(REPORT_SOCKET))?.code ?? "";
+    expect(SENDER_LITERAL.exec(code)?.[0]).toBe(`const LINUX_SENDER = 'const s=require("net").connect(process.argv[1]);s.setTimeout(2000,()=>s.destroy());process.stdin.pipe(s);s.on("error",()=>process.exit(0));s.on("close",()=>process.exit(0))';`);
+    expect([...code.matchAll(/\bLINUX_SENDER\b/g)]).toHaveLength(2); // its declaration and its one use
+    expect(code).toMatch(/NODE_OPTIONS= \$\{quoted\(this\.nodeExecutable\)\} -e \$\{quoted\(LINUX_SENDER\)\} \$\{quoted\(this\.address\)\}/);
   });
 
   it("keeps the page free of service workers, dynamic code, absolute URLs, browser storage and Sandbox, and has it contact only its own instance", () => {
@@ -78,7 +127,11 @@ describe("Studio server boundary (guard)", () => {
     // Story v3/009 (Slice 1): `terminal/placement.ts` joins the list (an added name, nothing removed or relaxed); it keeps the page's memory of its terminal clouds for smart placement and reads, sends and stores nothing.
     // Story v2.1/011 (Slice 4): `terminal/attach/{drop,notice,protocol,transfer}.ts` join the list (added names, nothing removed or relaxed); their own guard below holds what they may and may not do.
     // Minor enhancement (Copy file content): `documents/copy-content.ts` joins the list (an added name, nothing removed or relaxed); the clipboard is named in no module outside `documents/`.
-    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "CommandLayer.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "KiteSearch.tsx", "PaperComposer.tsx", "ReviewWindow.tsx", "SearchForm.tsx", "SessionsWindow.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "WorldLayout.tsx", "browser-address.ts", "capability-store.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "copy-content.ts", "diff.ts", "drop.ts", "editor-config.ts", "facts.ts", "flow.ts", "gate.ts", "links.ts", "links.ts", "main.tsx", "navigation.ts", "notice.ts", "observation.ts", "palette.ts", "paths.ts", "placement.ts", "position.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "session.ts", "source-editor.tsx", "style-sheets.ts", "tail.ts", "terminals.ts", "theme.ts", "transfer.ts", "windows.ts", "words.ts", "words.ts", "words.ts", "xterm-view.tsx"]);
+    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "CommandLayer.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "KiteSearch.tsx", "LauncherObject.tsx", "LauncherWindows.tsx", "PaperComposer.tsx", "ReviewWindow.tsx", "SearchForm.tsx", "SessionsWindow.tsx", "StopControl.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "WorldLayout.tsx", "browser-address.ts", "capability-store.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "copy-content.ts", "diff.ts", "drop.ts", "editor-config.ts", "faces.tsx", "facts.ts", "flow.ts", "gate.ts", "links.ts", "links.ts", "main.tsx", "navigation.ts", "notice.ts", "observation.ts", "palette.ts", "paths.ts", "placement.ts", "position.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "session.ts", "source-editor.tsx", "style-sheets.ts", "tail.ts", "terminals.ts", "theme.ts", "transfer.ts", "windows.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "xterm-view.tsx"]);
+    // Story v2.2/005 (slice 2): `stop/{StopControl.tsx,controller.ts,protocol.ts,words.ts}` join the list (added names, nothing removed or relaxed). Only the controller makes a Stop message.
+    expect(page.filter(({ code }) => /\bencodeStop\(/.test(code)).map(({ file }) => file)).toEqual([path.join("src", "page", "stop", "controller.ts")]);
+    // Story v2.2/005 (slice 4): `launcher/{LauncherObject.tsx,LauncherWindows.tsx,controller.ts,faces.tsx,protocol.ts,words.ts}` join the list (added names, nothing removed or relaxed). Only the controller makes a launcher message.
+    expect(page.filter(({ code }) => /\bencodeLauncher\(/.test(code)).map(({ file }) => file)).toEqual([path.join("src", "page", "launcher", "controller.ts")]);
     for (const { file, code, name } of page) {
       expect(code, file).not.toMatch(/serviceWorker/);
       expect(code, file).not.toMatch(/\beval\s*\(|\bnew\s+Function\b/);
@@ -98,12 +151,56 @@ describe("Studio server boundary (guard)", () => {
   it("writes into the project only in claim.ts, and outside it only in reporting/socket.ts and attachments/tree.ts (with ownership.ts), inside the folders those modules made (Story v3/006, E-1; Story v2.1/011)", () => {
     const writes = /\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdir|mkdirSync|rm|rmSync|rmdir|rmdirSync|unlink|unlinkSync|rename|renameSync|ftruncate|ftruncateSync|truncate|truncateSync|writeSync|createWriteStream|copyFile|copyFileSync|symlink|symlinkSync|link|linkSync|chmod|chmodSync|utimes|utimesSync)\b/;
     for (const { file, code, name } of server()) {
-      if (name === "claim.ts" || file.endsWith(REPORT_SOCKET) || file.endsWith(ATTACH_TREE) || file.endsWith(ATTACH_OWNERSHIP)) continue;
+      // Story v2.2/005: the re-entry channel makes and removes only its own folder and socket (its guard below holds every call).
+      if (name === "claim.ts" || file.endsWith(REPORT_SOCKET) || file.endsWith(ATTACH_TREE) || file.endsWith(ATTACH_OWNERSHIP) || file.endsWith(REENTRY) || LAUNCHER_WRITERS.some((writer) => file.endsWith(writer))) continue;
       // The document modules name wire messages (`doc-link-outcomes`) in string literals; they hold no filesystem import (their own guard below), so literals are set aside here.
       // Story v2/011: the working tree's modules say why a file is kept ("link") in string literals; what they import of the filesystem is guarded below.
-      const scanned = file.includes(`${path.sep}documents${path.sep}`) || file.includes(`${path.sep}workingTree${path.sep}`) ? code.replace(/"[^"\n]*"|'[^'\n]*'|`[^`]*`/g, '""') : code;
+      // Story v2.2/005: the launcher's connection names its wire messages (`launcher-rename`) in the same way, and imports no filesystem.
+      const wire = file.endsWith(path.join("launcher", "connection.ts"));
+      if (wire) for (const module of importsOf(code)) expect(module, file).not.toMatch(/^(node:)?fs(\/promises)?$/);
+      const scanned = wire || file.includes(`${path.sep}documents${path.sep}`) || file.includes(`${path.sep}workingTree${path.sep}`) ? code.replace(/"[^"\n]*"|'[^'\n]*'|`[^`]*`/g, '""') : code;
       expect(scanned, file).not.toMatch(writes);
     }
+  });
+
+  it("in the re-entry channel, makes and removes only its own folder and its own socket, and writes nothing else (Story v2.2/005, PD-3)", () => {
+    const code = server().find(({ file }) => file.endsWith(REENTRY))?.code ?? "";
+    expect(code).toMatch(/import \{ chmodSync, lstatSync, mkdirSync, realpathSync, rmdirSync, unlinkSync \} from "node:fs";/);
+    const calls = (name: string): string[] => [...code.matchAll(new RegExp(`\\b${name}\\(([^()]*(?:\\([^()]*\\))?[^()]*)\\)`, "g"))].map((match) => match[1] ?? "");
+    expect(calls("mkdirSync")).toEqual(["this.folder, { mode: 0o700 }"]);
+    expect(calls("unlinkSync")).toEqual(["this.address", "this.address"]);
+    expect(calls("rmdirSync")).toEqual(["this.folder"]);
+    expect(calls("chmodSync")).toEqual(["this.address, 0o600"]);
+    expect(code).toContain("path.join(directory, `rdd-e-${String(uid)}`)");
+    expect(code).not.toMatch(/\bconsole\b|process\s*\.\s*(stdout|stderr)/);
+  });
+
+  it("runs the launcher's programs only in launcher/tools.ts: a closed table of fixed system programs, no shell, a time limit, an empty environment but for the file manager, ended with the instance (Story v2.2/005, PD-14)", () => {
+    const code = server().find(({ file }) => file.endsWith(TOOLS))?.code ?? "";
+    expect([...code.matchAll(/"(\/usr\/[^"]+)"/g)].map((match) => match[1])).toEqual(["/usr/bin/sips", "/usr/bin/iconutil", "/usr/bin/open", "/usr/bin/xdg-open"]);
+    expect([...code.matchAll(/\bexecFile\(/g)]).toHaveLength(1);
+    expect(code).toContain('const options = { timeout: TOOL_MS, shell: false, ...(tool === "reveal" ? {} : { env: {} }) } as const;');
+    expect(code).not.toMatch(/\bspawn\b|\bexec\(|execSync|shell\s*:\s*true|process\s*\./);
+    expect(code).toContain('for (const child of this.#running) child.kill("SIGKILL");');
+    const service = server().find(({ file }) => file.endsWith(path.join("launcher", "service.ts")))?.code ?? "";
+    expect(service).toContain("this.#tools.dispose();");
+  });
+
+  it("names the launcher's one folder only in launcher/folder.ts, and writes the launcher only there and the record only in its own folder; no launcher module writes the project (Story v2.2/005, PD-16, FR-025)", () => {
+    for (const { file, code } of server()) {
+      if (!file.includes(`${path.sep}launcher${path.sep}`)) continue;
+      expect(/["'`]Applications["'`]|["'`]applications["'`]/.test(code), file).toBe(file.endsWith(path.join("launcher", "folder.ts")));
+      if (LAUNCHER_WRITERS.some((writer) => file.endsWith(writer))) expect(code, file).not.toMatch(/\b(writeFileSync|mkdirSync|rmSync|unlinkSync|renameSync|linkSync|rmdirSync)\([^;]*\broot\b/);
+    }
+    const calls = (name: string, call: string): string[] => [...(server().find(({ file }) => file.endsWith(path.join("launcher", name)))?.code ?? "").matchAll(new RegExp(`\\b${call}\\(([^;]*)\\);`, "g"))].map((match) => match[1] ?? "");
+    expect(calls("folder.ts", "mkdirSync")).toEqual(["folder"]);
+    expect(calls("folder.ts", "rmdirSync")).toEqual(["folder"]);
+    // Story v2.2/005, slice 6 (PD-9): the service removes only what it staged, renames only its own item (for a change of letter case) and its kept-aside copy back; recovery likewise.
+    expect(calls("service.ts", "rmSync").every((call) => call.startsWith("staged, ") || call.startsWith("path.join(this.folder, stagedName("))).toBe(true);
+    expect(calls("service.ts", "renameSync")).toEqual(["item, destination", "aside, item"]);
+    expect(calls("recovery.ts", "renameSync")).toEqual(["aside, item"]);
+    expect(calls("recovery.ts", "rmSync")).toEqual(["path.join(folder, stagedName(record.id, suffix)), { recursive: true, force: true }"]);
+    for (const name of ["service.ts", "recovery.ts"]) expect(server().find(({ file }) => file.endsWith(path.join("launcher", name)))?.code, name).not.toMatch(/\b(writeFileSync|mkdirSync|linkSync|unlinkSync)\b/);
   });
 
   it("makes one private folder in reporting/socket.ts and writes, changes and removes only there (Story v3/006, E-1)", () => {
@@ -122,7 +219,12 @@ describe("Studio server boundary (guard)", () => {
   it("logs nothing in reporting/, which is given no path of the project (Story v3/006, NFR-6)", () => {
     const reporting = server().filter(({ file }) => file.includes(`${path.sep}reporting${path.sep}`));
     expect(reporting.map(({ name }) => name).sort()).toEqual(["index.ts", "socket.ts", "tracker.ts"]);
-    for (const { file, code } of reporting) {
+    for (const { file: name, code: whole } of reporting) {
+      // Story v2.2/004: the one-line program that the Linux command runs is text handed to another process; it is pinned by its own guard below and is not Studio's code.
+      const file = name;
+      // It also reads exactly two facts of the running process, in the socket module alone: the platform (which sender the command uses) and the Node.js executable.
+      const code = whole.replace(SENDER_LITERAL, "").replace("options.platform ?? process.platform", "").replace("options.nodeExecutable ?? process.execPath", "");
+      if (file.endsWith(REPORT_SOCKET)) expect([...whole.matchAll(/process\.(platform|execPath)\b/g)].map((match) => match[1])).toEqual(["platform", "execPath"]);
       expect(code, file).not.toMatch(/\bconsole\b|process\s*\.|\breport\(\{|\broot\b/);
       expect(code, file).not.toMatch(/\b(claude|codex|gemini|cursor|aider|copilot|opencode)\b/i);
     }
@@ -134,6 +236,8 @@ describe("Studio server boundary (guard)", () => {
       if (name === "assets.ts") continue;
       // Story v2.1/011: the attachment tree lists only its own folders in the temporary directory; what it reads is pinned by its own guard below.
       if (file.endsWith(ATTACH_TREE)) continue;
+      // Story v2.2/004: peer.ts reads the kernel's two connection tables (pinned by its own guard); nothing of the project.
+      if (name === PEER) continue;
       expect(code, file).not.toMatch(reads);
     }
     const assets = server().find(({ name }) => name === "assets.ts");
@@ -187,12 +291,18 @@ describe("Studio server boundary (guard)", () => {
         expect(code).not.toMatch(/\bhost\b|\bport\b|LOOPBACK|127\.|localhost/i);
         continue;
       }
+      if (file.endsWith(REENTRY)) {
+        // Story v2.2/005: the path of the private folder, and no port, host or network address
+        expect([...code.matchAll(/\.listen\(([^;]*)\);/g)].map((match) => match[1])).toEqual(["this.address, resolve"]);
+        expect(code).not.toMatch(/\bhost\b|\bport\b|LOOPBACK|127\.|localhost/i);
+        continue;
+      }
       for (const call of code.matchAll(/\.listen\(\s*([^)]*)\)/g)) {
         expect(call[1] ?? "", file).toMatch(/host\s*:\s*LOOPBACK_HOST/);
       }
     }
     const withListen = server().filter(({ code }) => /\.listen\(/.test(code));
-    expect(withListen.map(({ name }) => name).sort()).toEqual(["server.ts", "socket.ts"]);
+    expect(withListen.map(({ name }) => name).sort()).toEqual(["reentry.ts", "server.ts", "socket.ts"]);
     const host = server().find(({ name }) => name === "server.ts");
     expect(host?.code).toMatch(/export const LOOPBACK_HOST = "127\.0\.0\.1"/);
   });
@@ -200,8 +310,8 @@ describe("Studio server boundary (guard)", () => {
   it("makes no outbound connection: no client request, socket or resolver API", () => {
     for (const { file, code } of server()) {
       expect(code, file).not.toMatch(/\b(http|https)\s*\.\s*(request|get)\b|\bfetch\s*\(|\bnet\s*\.\s*(connect|createConnection)\b|\bconnect\s*\(\s*\{|\bnew\s+(Socket|WebSocket)\b/);
-      // Story v3/006 (E-1): the report socket takes the server of `node:net`, and its types, and nothing that could connect.
-      if (file.endsWith(REPORT_SOCKET)) {
+      // Story v3/006 (E-1): the report socket takes the server of `node:net`, and its types, and nothing that could connect. Story v2.2/005: so does the re-entry channel.
+      if (file.endsWith(REPORT_SOCKET) || file.endsWith(REENTRY)) {
         expect([...code.matchAll(/import ([^;]*) from "node:net";/g)].map((match) => match[1])).toEqual(["{ createServer }", "type { Server, Socket }"]);
         for (const module of importsOf(code)) expect(module, file).not.toMatch(/^(node:)?(dns|dgram|tls|https?|http2)$/);
         continue;
@@ -220,6 +330,19 @@ describe("Studio server boundary (guard)", () => {
         // Story v2/004 (PD-7): the one terminal module that reads the environment (the process's own, to give it to the shell).
         expect(code.match(/process\s*\.\s*env/g)).toHaveLength(1);
         expect(code).toMatch(/environment: \(\) => process\.env,/);
+      } else if (name === "opener.ts") {
+        // Story v2.2/004 (FR-003): the one place that looks for a graphical session on Linux: exactly `DISPLAY` and `WAYLAND_DISPLAY`, in an environment the caller may supply.
+        expect(code.match(/process\s*\.\s*env/g)).toHaveLength(1);
+        expect(code).toMatch(/options\.environment \?\? process\.env/);
+        expect([...code.matchAll(/environment\["(\w+)"\]/g)].map((match) => match[1])).toEqual(["DISPLAY", "WAYLAND_DISPLAY"]);
+      } else if (file.endsWith(LOCATIONS)) {
+        // Story v2.2/005 (PD-6, PD-11, PD-13): the two XDG variables of the per-user folders, and what a launcher records or needs of Studio's own environment: its search path and whether there is
+        // a graphical session; each in an environment the caller may supply.
+        expect(code.match(/process\s*\.\s*env/g)).toHaveLength(2);
+        expect(code).toMatch(/facts\.environment \?\? process\.env/);
+        expect(code).toMatch(/environment \?\? process\.env/);
+        expect([...code.matchAll(/base\("(\w+)"/g)].map((match) => match[1])).toEqual(["XDG_DATA_HOME", "XDG_STATE_HOME"]);
+        expect([...code.matchAll(/env\["(\w+)"\]/g)].map((match) => match[1])).toEqual(["XDG_DATA_HOME", "PATH", "DISPLAY", "WAYLAND_DISPLAY"]);
       } else if (file.endsWith(GIT_RUNNER)) {
         // Story v2/011: the environment Git is run with is Studio's own, less every `GIT_*` variable; read in one place.
         expect(code.match(/process\s*\.\s*env/g)).toHaveLength(1);
@@ -305,7 +428,7 @@ describe("Studio server boundary (guard)", () => {
   });
 
   it("reads no standard input and writes no standard stream of its own", () => {
-    for (const { file, code } of server()) expect(code, file).not.toMatch(/process\s*\.\s*(stdin|stdout|stderr)|console\s*\./);
+    for (const { file, code } of server()) expect(code.replace(SENDER_LITERAL, ""), file).not.toMatch(/process\s*\.\s*(stdin|stdout|stderr)|console\s*\./);
   });
 
   it("detects, calls and depends on no version control; the version-control NAMES appear only in the one declaration of protected names, which uses them to refuse (Story v2/005, FR-006)", () => {
@@ -326,7 +449,7 @@ describe("Studio server boundary (guard)", () => {
   it("declares dependencies on workspace packages, and as third-party runtime code on exactly `ws` and the terminal packages Story v2/004 approved (PD-1, PD-2), each with an exact version", () => {
     const pkg = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")) as { dependencies?: Record<string, string> };
     expect(Object.keys(pkg.dependencies ?? {}).filter((name) => !name.startsWith("@rdd-toolkit/"))).toEqual(["@xterm/addon-serialize", "@xterm/addon-unicode11", "@xterm/headless", "node-pty", "ws"]);
-    for (const [name, version] of Object.entries(pkg.dependencies ?? {})) if (!name.startsWith("@rdd-toolkit/")) expect(version, name).toMatch(/^\d+\.\d+\.\d+$/);
+    for (const [name, version] of Object.entries(pkg.dependencies ?? {})) if (!name.startsWith("@rdd-toolkit/")) expect(version, name).toMatch(/^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/); // exact; node-pty is a publisher pre-release since Story v2.2/004 (D-2)
     expect(Object.keys(pkg.dependencies ?? {})).not.toContain("@rdd-toolkit/sandbox");
   });
 });
@@ -351,7 +474,10 @@ describe("Studio terminal boundary (guard, Story v2/004)", () => {
     const processes = terminal().find(({ name }) => name === "processes.ts")?.code ?? "";
     expect([...processes.matchAll(/\bexecFile\(/g)]).toHaveLength(1);
     expect([...processes.matchAll(/\bexecFileSync\(/g)]).toHaveLength(1);
-    expect([...processes.matchAll(/"\/bin\/ps"/g)]).toHaveLength(2);
+    // Story v2.2/004: the literal is declared once and both runs use the declaration (a test supplies another program to stand for a missing one).
+    expect([...processes.matchAll(/"\/bin\/ps"/g)]).toHaveLength(1);
+    expect(processes).toMatch(/const PS = "\/bin\/ps";/);
+    expect([...processes.matchAll(/\bexecFile(?:Sync)?\(program, /g)]).toHaveLength(2);
     expect(processes).not.toMatch(/shell\s*:|(^|[^.\w])exec\(|execSync|spawn/);
     expect([...processes.matchAll(/process\.kill\(/g)]).toHaveLength(1);
     const pty = terminal().find(({ name }) => name === "pty.ts")?.code ?? "";
@@ -470,6 +596,12 @@ describe("Studio page terminal boundary (guard, Story v2/004)", () => {
       if (search) {
         expect([...code.matchAll(/<input\b/g)], file).toHaveLength(2);
         expect(code, file).not.toMatch(/<textarea|onSubmit|terminal/i);
+      } else if (file === path.join("src", "page", "launcher", "LauncherWindows.tsx")) {
+        // Story v2.2/005 (FR-003): the launcher's name field, in its one module; what is typed there goes only to the launcher, never to a terminal. Slice 5 (FR-005): beside it, the chooser
+        // of the one PNG file of an icon, which takes no text.
+        expect([...code.matchAll(/<input\b/g)], file).toHaveLength(2);
+        expect([...code.matchAll(/type="file"\s+accept="image\/png"/g)], file).toHaveLength(1);
+        expect(code, file).not.toMatch(/<textarea|terminal/i);
       } else if (file !== path.join("src", "page", "commands", "PaperComposer.tsx")) expect(code, file).not.toMatch(/<textarea|<input\b/i);
       expect(code, file).not.toMatch(/clipboard|navigator\.clipboard|ClipboardAddon|registerOscHandler|OSC\s*52/i);
       expect(code, file).not.toMatch(/\b(claude|codex|gemini|aider|copilot|opencode)\b/i);
@@ -801,9 +933,9 @@ describe("image attachments boundary (guard, Story v2.1/011)", () => {
     expect(attachments().map(({ name }) => name)).toEqual(expect.arrayContaining(["format.ts", "limits.ts", "ownership.ts", "store.ts", "tree.ts"]));
   });
 
-  it("references the operating system's temporary directory only in attachments/tree.ts and reporting/socket.ts (AC-024)", () => {
+  it("references the operating system's temporary directory only in attachments/tree.ts, reporting/socket.ts and launcher/reentry.ts (AC-024; Story v2.2/005)", () => {
     const users = server().filter(({ code }) => /\btmpdir\b|\bos\.tmpdir\b|["']\/tmp["']|["']\/var\/folders/.test(code));
-    expect(users.map(({ file }) => file).sort()).toEqual([path.join("src", "server", "attachments", "tree.ts"), path.join("src", "server", "reporting", "socket.ts")]);
+    expect(users.map(({ file }) => file).sort()).toEqual([path.join("src", "server", "attachments", "tree.ts"), path.join("src", "server", "launcher", "reentry.ts"), path.join("src", "server", "reporting", "socket.ts")]);
     expect([...named("tree.ts").matchAll(/os\.tmpdir\(\)/g)]).toHaveLength(1);
   });
 
@@ -816,7 +948,8 @@ describe("image attachments boundary (guard, Story v2.1/011)", () => {
     expect([...ownership.matchAll(/^export (?:async )?(?:function|const|interface|type) (\w+)/gm)].map((match) => match[1]).sort()).toEqual(["Liveness", "OWNER_FILE", "Ownership", "OwnershipOptions", "claim", "probe", "release"]);
     expect(ownership).toMatch(/const O_EXLOCK_DARWIN = 0x20;/);
     expect(ownership).toMatch(/const O_SHLOCK_DARWIN = 0x10;/);
-    expect(importsOf(ownership).sort()).toEqual(["node:fs", "node:path"]);
+    // Story v2.2/004: on Linux the lock is taken by flock.ts (its types and its function), the one module that runs the program.
+    expect(importsOf(ownership).sort()).toEqual(["../flock.js", "../flock.js", "node:fs", "node:path"]);
     for (const { file, code } of attachments()) if (!file.endsWith(ATTACH_OWNERSHIP)) expect(code, file).not.toMatch(/\bplatform\b\s*[=!]==|process\s*\.\s*platform/);
   });
 
@@ -897,5 +1030,47 @@ describe("the page's image attachments (guard, Story v2.1/011)", () => {
     expect(droppers.sort()).toEqual([path.join("terminal", "TerminalWindow.tsx"), path.join("terminal", "attach", "drop.ts")]);
     const main = page().find(({ name }) => name === "main.tsx")?.code ?? "";
     expect([...main.matchAll(/installPageGuard\(/g)]).toHaveLength(1);
+  });
+});
+
+describe("Studio launch boundary (guard, Story v2.2/005)", () => {
+  const launch = (): Source[] => sourcesIn(path.join("src", "launch"));
+
+  it("finds the launch modules", () => {
+    expect(launch().map(({ name }) => name).sort()).toEqual(["dialog.ts", "entry.ts", "host.ts", "main.ts", "messages.ts", "shim.ts"]);
+  });
+
+  it("runs programs only in host.ts (the host, by the Node it was given) and dialog.ts (fixed system programs), never through a shell", () => {
+    for (const { file, code, name } of launch()) {
+      const runs = importsOf(code).filter((module) => /^(node:)?(child_process|cluster|worker_threads)$/.test(module));
+      expect(runs.length > 0, file).toBe(name === "host.ts" || name === "dialog.ts");
+      expect(code, file).not.toMatch(/shell\s*:\s*true|(^|[^.\w])exec\(|execSync|spawnSync/);
+    }
+    const dialog = launch().find(({ name }) => name === "dialog.ts")?.code ?? "";
+    expect([...dialog.matchAll(/"(\/usr\/[^"]+)"/g)].map((match) => match[1])).toEqual(["/usr/bin/osascript", "/usr/bin/notify-send", "/usr/bin/zenity", "/usr/bin/kdialog"]);
+    const host = launch().find(({ name }) => name === "host.ts")?.code ?? "";
+    expect([...host.matchAll(/\bspawn\(([^;]*)\);/g)].map((match) => match[1])).toEqual(['node, [entry, "serve", root], { detached: true, stdio: ["ignore", "pipe", "ignore"], env: environment }']);
+  });
+
+  it("signals no process it did not start: the only signal to another is to the host's own child, and to itself on a second signal", () => {
+    for (const { file, code, name } of launch()) {
+      const signals = [...code.matchAll(/(\w+(?:\.\w+)*)\.kill\(([^)]*)\)/g)].map((match) => `${match[1]}(${match[2]})`);
+      expect(signals, file).toEqual(name === "host.ts" ? ['child("SIGTERM")'] : name === "main.ts" ? ["process(process.pid, name)"] : []);
+    }
+  });
+
+  it("names no credential word outside the address it opens, and writes no file but the log", () => {
+    for (const { file, code, name } of launch()) {
+      // ("graphical session" is the desktop's, not a page's)
+      expect(code, file).not.toMatch(/capability|cookie|(?<!graphical[- ])session|password|secret/i);
+      if (name !== "dialog.ts") expect(code, file).not.toMatch(/\b(writeFile|writeFileSync|appendFileSync|mkdirSync|rmSync|unlinkSync|renameSync|chmodSync)\b/);
+    }
+  });
+
+  it("reads the environment only to pass it on to the host and to open a browser, naming the display variables and PATH alone", () => {
+    for (const { file, code, name } of launch()) {
+      expect(code.match(/process\s*\.\s*env/g) ?? [], file).toHaveLength(name === "main.ts" ? 1 : 0);
+      expect([...code.matchAll(/environment\["(\w+)"\]/g)].map((match) => match[1]), file).toEqual(name === "main.ts" ? ["DISPLAY", "WAYLAND_DISPLAY"] : []);
+    }
   });
 });

@@ -54,8 +54,23 @@ export function preselectedAgent(commands: Commands | undefined): string | null 
   return commands.agents.some((agent) => agent.id === commands.lastAgent) ? commands.lastAgent : null;
 }
 
+/**
+ * The text as it is previewed and sent. Line breaks at its end are not part of the command: the letter adds one after a prefill so that the caret starts on a new
+ * line (`openDraft`), and whatever the user leaves after the last word is not sent either. Nothing else in the text is changed.
+ */
+export const sentText = (draft: Draft): string => draft.text.replace(/\n+$/, "");
+
+/**
+ * The text a letter opens with. A prefilled path or version is followed by one line break, so that the caret starts on a new line and what the user types
+ * begins there; Rename Version's `<source> to ` is not, because its name follows on the same line. Nothing is prefilled: the text stays empty.
+ */
+export function openingText(request: ComposerRequest): string {
+  const prefill = prefillOf(request);
+  return prefill === "" || request.command === RENAME ? prefill : `${prefill}\n`;
+}
+
 export function openDraft(request: ComposerRequest, commands?: Commands | undefined): Draft {
-  return { command: request.command, target: request.target, text: prefillOf(request), revision: 0, agent: preselectedAgent(commands), destination: "new", model: null, modelId: "", effort: null, phase: "editing" };
+  return { command: request.command, target: request.target, text: openingText(request), revision: 0, agent: preselectedAgent(commands), destination: "new", model: null, modelId: "", effort: null, phase: "editing" };
 }
 
 /** The agent the draft is for, as the project offers it now; `undefined` when none is chosen or the chosen one is not offered. */

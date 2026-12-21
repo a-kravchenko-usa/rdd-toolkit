@@ -39,6 +39,14 @@ const term = pty.spawn(shell, ["-l"], { name: "xterm-256color", cols: 80, rows: 
 term.onData((chunk) => { output += Buffer.from(chunk).toString("utf8"); });
 let exited;
 const exit = new Promise((resolve) => term.onExit((event) => { exited = event; resolve(event); }));
+// The terminal's name is this probe's only while its shell runs on it (Q-058): macOS hands a freed name to the next terminal at once, so
+// a listing without the running shell holds nothing of the probe's and nothing in it is ever signalled.
+const own = async () => {
+  if (exited !== undefined) return [];
+  const listed = await listing(tty);
+  if (listed === undefined) return undefined;
+  return exited === undefined && listed.some((entry) => entry.pid === term.pid && !entry.stat.startsWith("Z")) ? listed : [];
+};
 const waitFor = async (pattern, ms = 8000) => {
   const end = Date.now() + ms;
   while (Date.now() < end) { if (pattern.test(output)) return true; await sleep(25); }
@@ -53,24 +61,24 @@ output = "";
 term.resize(100, 30);
 term.write("stty size; echo MARK2\n");
 result.resized = await waitFor(/30 100\r?\n[\s\S]*MARK2/);
-result.idle = (await listing(tty))?.length;
+result.idle = (await own())?.length;
 output = "";
 term.write("sleep 300\n");
 let busy;
-for (let i = 0; i < 200 && (busy === undefined || busy.length < 2); i += 1) { await sleep(25); busy = await listing(tty); }
+for (let i = 0; i < 200 && (busy === undefined || busy.length < 2); i += 1) { await sleep(25); busy = await own(); }
 result.busy = busy?.length;
 const groups = [...new Set((busy ?? []).map((entry) => entry.pgid))];
 for (const group of groups) { try { process.kill(-group, "SIGHUP"); process.kill(-group, "SIGCONT"); } catch {} }
-let remaining = await listing(tty);
-for (let i = 0; i < 10 && remaining !== undefined && remaining.length > 0; i += 1) { await sleep(100); remaining = await listing(tty); }
+let remaining = await own();
+for (let i = 0; i < 10 && remaining !== undefined && remaining.length > 0; i += 1) { await sleep(100); remaining = await own(); }
 result.afterHangup = remaining?.length;
 for (const entry of remaining ?? []) { try { process.kill(entry.pid, "SIGKILL"); } catch {} }
-remaining = await listing(tty);
-for (let i = 0; i < 10 && remaining !== undefined && remaining.length > 0; i += 1) { await sleep(100); remaining = await listing(tty); }
+remaining = await own();
+for (let i = 0; i < 10 && remaining !== undefined && remaining.length > 0; i += 1) { await sleep(100); remaining = await own(); }
 result.afterKill = remaining?.length;
 await Promise.race([exit, sleep(3000)]);
 result.exited = exited !== undefined;
-try { term.kill(); } catch {}
+if (exited === undefined) { try { term.kill(); } catch {} }
 process.stdout.write(JSON.stringify(result));
 process.exit(0);
 `;
@@ -87,7 +95,7 @@ describe("node-pty from the installed package (the early feasibility gate)", () 
     expect(statSync(path.join(installed, "prebuilds", "darwin-arm64", "spawn-helper")).mode & 0o111).not.toBe(0);
     expect(statSync(path.join(installed, "prebuilds", "darwin-arm64", "pty.node")).mode & 0o111).toBe(0);
     const listed = spawnSync("/usr/bin/find", [installed, "-type", "f"], { encoding: "utf8" }).stdout.split("\n").filter((line) => line.length > 0).map((line) => path.relative(installed, line)).sort();
-    expect(listed).toEqual(["LICENSE", "lib/eventEmitter2.js", "lib/index.js", "lib/terminal.js", "lib/unixTerminal.js", "lib/utils.js", "package.json", "prebuilds/darwin-arm64/pty.node", "prebuilds/darwin-arm64/spawn-helper"]);
+    expect(listed).toEqual(["LICENSE", "lib/eventEmitter2.js", "lib/index.js", "lib/terminal.js", "lib/unixTerminal.js", "lib/utils.js", "package.json", "prebuilds/darwin-arm64/pty.node", "prebuilds/darwin-arm64/spawn-helper", "prebuilds/linux-arm64/pty.node", "prebuilds/linux-x64/pty.node"]);
   });
 
   it("loads node-pty, starts the login shell, resizes it, lists its processes by terminal, hangs them up, force-kills survivors and ends with an empty listing", () => {

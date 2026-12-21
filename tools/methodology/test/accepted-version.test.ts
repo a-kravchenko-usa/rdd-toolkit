@@ -34,6 +34,10 @@ const ACCEPTED_2_2_0 = "b0219975e47cdebdee2c6ca562a2f825a29c8ee95cc63a0f82092f8a
 // Owner's approval of 2026-12-19 of the CORRECTED candidate (the first candidate, 7b01ed8a…6221, was approved and withdrawn the same day and is not a version). Like the earlier anchors, it stays true for every later version.
 const ACCEPTED_2_3_0 = "3299ab4f7e57a30a162521c0d56ec37194ea40b76b19f9dfeb21f1966dcded9a";
 
+// Version 2.4.0 denotes the distribution with the Parent Slice verification limits and the corrected Release Blocker settlement rule (Q-059).
+// Frozen for Story v2.2/006 on the Product Owner's approval of its identities on 2026-12-21. Like the earlier anchors, it stays true for every later version.
+const ACCEPTED_2_4_0 = "87b73b51f656014c01c5118fc01e35050b1979fe0af6e6d526416468f8a506d6";
+
 async function readLedgerEntries() {
   const ledgerPath = path.join(path.dirname(methodologyLocation.manifestPath), "version-ledger.json");
   return parseLedger(await readFile(ledgerPath, "utf8")).versions;
@@ -64,6 +68,13 @@ describe("the accepted 2.3.0 distribution (permanent anchor)", () => {
   it("is still the resource set that version 2.3.0 denotes", async () => {
     const versions = await readLedgerEntries();
     expect(versions.find((entry) => entry.version === "2.3.0")).toEqual({ version: "2.3.0", identity: ACCEPTED_2_3_0 });
+  });
+});
+
+describe("the accepted 2.4.0 distribution (permanent anchor)", () => {
+  it("is still the resource set that version 2.4.0 denotes", async () => {
+    const versions = await readLedgerEntries();
+    expect(versions.find((entry) => entry.version === "2.4.0")).toEqual({ version: "2.4.0", identity: ACCEPTED_2_4_0 });
   });
 });
 

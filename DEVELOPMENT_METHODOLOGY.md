@@ -47,7 +47,7 @@ Story stage states are `Not Started`, `In Progress`, `Awaiting Approval`, and `C
 
 ### Version-Level Registries
 
-* **`knowledge/ongoing/<version>/RELEASE-BLOCKERS.md`:** Track release-blocking questions and issues, with stable references from the Story. Only the Product Owner (PO) may designate or withdraw a Release Blocker. New Release Blockers use stable IDs (`RB-007`); existing identifiers are preserved and never renumbered. For an actual fix, settlement requires the PO to consider the work verified in the project-approved release verification environment or equivalent delivery context, or the agreed forward resolution propagation in [§6](#6-version-lifecycle-operations).
+* **`knowledge/ongoing/<version>/RELEASE-BLOCKERS.md`:** Track release-blocking questions and issues, with stable references from the Story. Only the Product Owner (PO) may designate or withdraw a Release Blocker. New Release Blockers use stable IDs (`RB-007`); existing identifiers are preserved and never renumbered. Release Blocker settlement requires the Product Owner to accept appropriate verification evidence within the applicable version, or the agreed forward resolution propagation in [§6](#6-version-lifecycle-operations). Release, publication, installation, or delivery is not a condition of settlement.
 * **`knowledge/ongoing/<version>/ISSUES.md`:** Track non-blocking Issues and questions with stable IDs (`Q-042`). Agents may register new Issues as `Open`. Only the PO may defer an Issue to another version. Keep the original evidence in one location and link it from the registry. Status is version-specific. Story closure leaves Issue status unchanged unless its own evidence and authority support a transition. Released registries retain their historical statuses, with necessary reference repairs permitted.
 * **Problem identity:** An Issue or Release Blocker ID identifies one problem; an inherited row keeps the same identity across versions. Resolve an identity in the working version's registries. If it matches more than one record or registry, or an existing identifier is ambiguous, ask rather than guess.
 
@@ -193,7 +193,7 @@ Reserve a Story identity without research or specification. Accept a free-form t
 * **Actions:**
   1. Read `<NNN>-<story-name>.md`, `01-spec.md`, `AGENTS.md`, applicable project knowledge and registries, and `TEST_METHODOLOGY.md`. Inspect the relevant execution evidence before selecting tests. Use `tests/README.md` for runner and discovery details.
   2. Specify exact changes across affected architectural components, interfaces, data models, dependencies and applicable project-specific requirements.
-  3. Apply the **Test Pyramid Gate** from `TEST_METHODOLOGY.md`. Classify the surface area and define the required deterministic behavioral contracts (`SC-*`), verification layers and scenario budget according to that document.
+  3. Apply the **Test Pyramid Gate** from `TEST_METHODOLOGY.md`. Classify the surface area and define the required deterministic behavioral contracts (`SC-*`), verification layers and scenario budget according to that document. Map verification to the affected surface, and keep slice checks apart from commit, push and release checks.
   4. Write `02-plan.md` and update `<NNN>-<story-name>.md`.
 * **Gate:** Wait for product owner approval of `02-plan.md` before moving to `/rdd-sandbox` or `/rdd-tasks`.
 
@@ -214,7 +214,7 @@ Reserve a Story identity without research or specification. Accept a free-form t
   2. Each slice explicitly declares:
      * Affected data and applicable project-defined classifications (or `"none"`).
      * Affected components, interfaces, applicable product obligations, and dependencies.
-     * **Parent-Slice Verification Target:** Unit/component tests, applicable project guard checks, and exact Scenario IDs (`SC-*`) unlocked by that parent slice.
+     * **Parent-Slice Verification Target:** Unit/component tests, applicable project guard checks, and exact Scenario IDs (`SC-*`) unlocked by that parent slice. Name the narrowest checks that prove the slice, with one duration estimate, under *Parent Slice verification* in `TEST_METHODOLOGY.md`.
   3. Write `03-tasks.md` and update `<NNN>-<story-name>.md`.
 * **Gate:** Verify complete coverage of approved `FR-*`, `AC-*` and `SC-*` across parent slices before implementation.
 
@@ -225,7 +225,7 @@ Reserve a Story identity without research or specification. Accept a free-form t
   * `/rdd-implement <slice-id-or-name>`: Executes only the targeted parent slice and stops.
 * **Execution Cycle per Parent Slice:**
   1. **Implement Sub-Slices Sequentially:** Complete all sub-slices (`1.1`..`1.n`) in code without pausing to run E2E suites or showrunners mid-slice.
-  2. **Implement & Run Mapped Tests (Parent-Slice Gate):** Write/update and run the exact unit/component tests, guard checks, and `SC-*` scenarios mapped to the parent slice in `03-tasks.md`.
+  2. **Implement & Run Mapped Tests (Parent-Slice Gate):** Write/update and run the exact unit/component tests, guard checks, and `SC-*` scenarios mapped to the parent slice in `03-tasks.md`. These checks are the maximum as well as the minimum; `TEST_METHODOLOGY.md` governs additions, broad runs and time.
   3. **Execution Discipline:** Follow the execution, evidence and resource constraints in `AGENTS.md` and the deterministic execution rules in `TEST_METHODOLOGY.md`.
   4. **Failure Gate:** Apply the Implement 2-Strike Circuit Breaker defined by `AGENTS.md` and `TEST_METHODOLOGY.md`. Stop and report when the limit is reached; Nightly Net is a separate testing mode, not an exception during Implement.
    5. **Showrunner Review:** After the required tests pass, conduct an independent Show-Runner review for each user-facing Parent Slice with applicable profiles, following the Show-Runner protocol and `AGENTS.md`. Fix constitutional violations and reverify before completion. Record findings and decisions, cite applicable acceptances and present findings that require a new PO decision under the [Issue status rules](#issue-status-and-known-behavior). If independent execution is unavailable, report the limitation and obtain PO direction before completing the applicable review gate. Do not impersonate an independent reviewer.

@@ -35,7 +35,7 @@ function failing(port: ProcessesPort, count: number): ProcessesPort {
   if (count <= 0) return port;
   let remaining = count;
   const fails = (): boolean => remaining-- > 0;
-  return { ...port, list: (tty) => (fails() ? Promise.resolve({ kind: "unknown" as const }) : port.list(tty)), listSync: (tty) => (fails() ? { kind: "unknown" as const } : port.listSync(tty)) };
+  return { ...port, list: (tty, leader) => (fails() ? Promise.resolve({ kind: "unknown" as const }) : port.list(tty, leader)), listSync: (tty, leader) => (fails() ? { kind: "unknown" as const } : port.listSync(tty, leader)) };
 }
 
 /** The facts of the machine the terminal needs about the project root, taken at the start of Phase B. */

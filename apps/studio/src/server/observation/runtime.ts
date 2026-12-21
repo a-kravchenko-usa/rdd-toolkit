@@ -219,7 +219,7 @@ export class ObservationRuntime {
         if (generation === this.#generation) this.#watchFailed(code);
       },
     };
-    const real = (): Promise<WatchStart> => this.#source.watch(handlers);
+    const real = (): Promise<WatchStart> => this.#source.watch(handlers, this.#areas);
     let started: WatchStart;
     try {
       started = await (this.#hooks.watch === undefined ? real() : this.#hooks.watch(handlers, real));

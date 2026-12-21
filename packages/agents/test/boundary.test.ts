@@ -36,7 +36,8 @@ const INVOCATION_MODULE = path.join("src", "claude-code-invocation.ts");
 
 /** Exactly two operations execute a process (FR-023): the version query and the agent start. */
 const SPAWN_CALLS = 2;
-const ALLOWED_FILESYSTEM_NAMES = ["access", "constants", "open", "stat"];
+// Story v2.2/004 (FR-014): `closeSync`, `openSync` and `readSync` read the first bytes of an executable on Linux before it is started (pinned by their own guard below).
+const ALLOWED_FILESYSTEM_NAMES = ["access", "closeSync", "constants", "open", "openSync", "readSync", "stat"];
 
 describe("Agents boundary (guard, plan §1.8)", () => {
   it("finds the Agents sources", () => {
@@ -156,6 +157,13 @@ describe("Agents boundary (guard, plan §1.8)", () => {
     const code = sources().find(({ file }) => file === PROCESS_MODULE)?.code ?? "";
     const imported = [...code.matchAll(/import\s*\{([^}]*)\}\s*from\s*["']node:fs(?:\/promises)?["']/g)].flatMap((m) => (m[1] ?? "").split(",").map((n) => n.trim()));
     expect(imported.sort()).toEqual(ALLOWED_FILESYSTEM_NAMES);
+  });
+
+  it("reads the first bytes of an executable in one place, read-only, and never writes or follows anything else (Story v2.2/004, FR-014)", () => {
+    const code = sources().find(({ file }) => file === PROCESS_MODULE)?.code ?? "";
+    expect([...code.matchAll(/\bopenSync\(([^)]*)\)/g)].map((m) => m[1])).toEqual(["executable, constants.O_RDONLY | constants.O_NONBLOCK"]);
+    expect([...code.matchAll(/\breadSync\(/g)]).toHaveLength(1);
+    expect([...code.matchAll(/\bprogramRefusal\(/g)].length).toBe(3); // its definition and the two starts
   });
 
   it("names no agent credential, configuration location or environment variable, and no permission, model, settings or sandbox flag, outside the two Claude Code reporting modules", () => {

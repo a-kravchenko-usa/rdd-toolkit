@@ -38,15 +38,15 @@ const identifierIn = (stdout: string): string => /^Plan identifier: ([0-9a-f]{64
 const row = (stdout: string, target: string): string => stdout.split("\n").find((line) => line.startsWith(`  ${target} `)) ?? "";
 const rows = (root: string): string[] => snapshot(root).filter((line) => !line.startsWith(".rdd/"));
 
-describe("SC-001 (complete): initialize with Claude Code against the bundled 2.3.0, and a Story 000 does not disturb validation", () => {
-  it("installs 14 Skills and the canonical pointer, records 2.3.0, equals the distributed resources, and validates with and without Story 000", async () => {
+describe("SC-001 (complete): initialize with Claude Code against the bundled 2.4.0, and a Story 000 does not disturb validation", () => {
+  it("installs 14 Skills and the canonical pointer, records 2.4.0, equals the distributed resources, and validates with and without Story 000", async () => {
     const home = tempDir("rdd-cli-sc-home-");
     const a = tempDir("rdd-cli-sc1-a-");
     const result = await rdd(["--cwd", a, "init", "--agent", "claude-code"], { home });
     expect(result.code, result.stderr).toBe(0);
-    expect(result.stdout).toContain("Initialized with methodology 2.3.0 and integration claude-code");
+    expect(result.stdout).toContain("Initialized with methodology 2.4.0 and integration claude-code");
     const bundled = await listMethodologyResources();
-    expect(await getMethodologyVersion()).toBe("2.3.0");
+    expect(await getMethodologyVersion()).toBe("2.4.0");
     expect(bundled).toHaveLength(18);
     const skills = bundled.filter((resource) => resource.kind === "skill");
     expect(skills).toHaveLength(14);
@@ -55,7 +55,7 @@ describe("SC-001 (complete): initialize with Claude Code against the bundled 2.3
     expect(readFileSync(path.join(a, "CLAUDE.md"), "utf8")).toBe(CANONICAL);
     const manifest = await readProjectManifest(a);
     if (manifest.status !== "valid") throw new Error("expected a valid manifest");
-    expect(manifest.manifest.methodologyVersion).toBe("2.3.0");
+    expect(manifest.manifest.methodologyVersion).toBe("2.4.0");
     expect(manifest.manifest.integrations[0]?.resources.some((r) => r.path === SKILL && r.kind === "skill")).toBe(true);
     expect(manifest.manifest.integrations[0]?.resources.find((r) => r.path === "CLAUDE.md")).toMatchObject({ kind: "template", size: 84 });
 
@@ -92,7 +92,7 @@ describe("SC-001 (complete): initialize with Claude Code against the bundled 2.3
   });
 });
 
-describe("SC-002: the authenticated historical 2.0.0 project is previewed, updated to 2.3.0 and validated", () => {
+describe("SC-002: the authenticated historical 2.0.0 project is previewed, updated to 2.4.0 and validated", () => {
   it("replaces the previous pointer, the governing document and eleven Skills (the release Skill among them), creates the migration Skill, keeps a customized template, then is up to date", async () => {
     const home = tempDir("rdd-cli-sc2-home-");
     const root = historicalProject(WITH_INTEGRATION);
@@ -103,7 +103,7 @@ describe("SC-002: the authenticated historical 2.0.0 project is previewed, updat
     const preview = await rdd(["--cwd", root, "update"], { home });
     expect(preview.code, preview.stderr).toBe(0);
     expect(rows(root)).toEqual(before);
-    expect(preview.stdout.split("\n").slice(0, 2)).toEqual([`Project root: ${root}`, "Methodology: project 2.0.0, bundled 2.3.0"]);
+    expect(preview.stdout.split("\n").slice(0, 2)).toEqual([`Project root: ${root}`, "Methodology: project 2.0.0, bundled 2.4.0"]);
     expect(row(preview.stdout, "CLAUDE.md")).toMatch(/ replace +unmodified since it was recorded; the bundled file differs; permission bits 0\d{3} are kept$/);
     expect(row(preview.stdout, SKILL)).toMatch(/ create +nothing exists at this path$/);
     expect(row(preview.stdout, ".claude/skills/rdd-rename-version/SKILL.md")).toMatch(/ create +nothing exists at this path$/);
@@ -111,25 +111,25 @@ describe("SC-002: the authenticated historical 2.0.0 project is previewed, updat
     expect(row(preview.stdout, ".claude/skills/rdd-release-version/SKILL.md")).toMatch(/ replace /);
     expect(row(preview.stdout, ".claude/skills/rdd-fix/SKILL.md")).toMatch(/ replace /);
     expect(row(preview.stdout, ".claude/skills/rdd-reconcile-methodology/SKILL.md")).toMatch(/ current /);
-    expect(row(preview.stdout, "TEST_METHODOLOGY.md")).toMatch(/ current /);
+    expect(row(preview.stdout, "TEST_METHODOLOGY.md")).toMatch(/ replace /);
     // A customized template whose bundled bytes did not change is kept (not left): its record is preserved and nothing is claimed about the file.
     expect(row(preview.stdout, "PRODUCT_METHODOLOGY.md")).toMatch(/ keep +differs from its record; the methodology file did not change, so its existing record is kept; nothing is claimed about the current file$/);
     // The constitution template changed in 2.3.0 (the rename wording), so a customized one is left as it is and reported, like CLAUDE.md.
     expect(row(preview.stdout, "AGENTS.md")).toMatch(/ leave +customized template: differs from its record and from the bundled file$/);
-    expect(preview.stdout).toContain("Counts: 13 replace, 2 create, 2 current, 1 keep, 1 leave, 0 retire, 0 conflict, 2 directories to create\n");
+    expect(preview.stdout).toContain("Counts: 14 replace, 2 create, 1 current, 1 keep, 1 leave, 0 retire, 0 conflict, 2 directories to create\n");
 
     const identifier = identifierIn(preview.stdout);
     expect(identifier).toMatch(/^[0-9a-f]{64}$/);
     const applied = await rdd(["--cwd", root, "update", "--confirm", identifier], { home });
     expect(applied.code, applied.stderr).toBe(0);
-    expect(applied.stdout).toMatch(/^Updated: methodology 2\.0\.0 to 2\.3\.0: /m);
+    expect(applied.stdout).toMatch(/^Updated: methodology 2\.0\.0 to 2\.4\.0: /m);
     expect(readFileSync(path.join(root, "CLAUDE.md"), "utf8")).toBe(CANONICAL);
     expect(readFileSync(path.join(root, "AGENTS.md"), "utf8")).toBe("a customized constitution\n");
     expect(readFileSync(path.join(root, "PRODUCT_METHODOLOGY.md"), "utf8")).toBe("my own product rules\n");
     expect(readFileSync(path.join(root, ...SKILL.split("/"))).equals(Buffer.from(await readMethodologyResource(SKILL)))).toBe(true);
     const manifest = await readProjectManifest(root);
     if (manifest.status !== "valid") throw new Error("expected a valid manifest");
-    expect(manifest.manifest.methodologyVersion).toBe("2.3.0");
+    expect(manifest.manifest.methodologyVersion).toBe("2.4.0");
     expect(manifest.manifest.integrations[0]?.resources.find((r) => r.path === "CLAUDE.md")).toMatchObject({ kind: "template", size: 84, sha256: sha256(Buffer.from(CANONICAL)) });
     expect(manifest.manifest.integrations[0]?.resources.some((r) => r.path === SKILL)).toBe(true);
 
@@ -137,7 +137,7 @@ describe("SC-002: the authenticated historical 2.0.0 project is previewed, updat
     expect(validated.code, validated.stdout).toBe(0);
     expect(validated.stdout).toContain("  Errors: 0\n");
     const again = await rdd(["--cwd", root, "update"], { home });
-    expect(again.stdout).toBe(`Project root: ${root}\nAlready up to date with methodology 2.3.0. Nothing was changed.\n`);
+    expect(again.stdout).toBe(`Project root: ${root}\nAlready up to date with methodology 2.4.0. Nothing was changed.\n`);
   });
 });
 

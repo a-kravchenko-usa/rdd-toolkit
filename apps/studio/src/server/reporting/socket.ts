@@ -52,9 +52,20 @@ interface Holder {
   readonly receive: (body: string, place: number) => void;
 }
 
+/**
+ * What the command of a key runs to hand a report to the socket. macOS has `nc -U`; a standard Debian or Ubuntu installation has no `nc`, so on Linux
+ * the sender is the Node.js that runs Studio (its own executable, `NODE_OPTIONS` cleared) with a one-line script that has the same 2 s limit
+ * (Story v2.2/004, FR-013). The key stays in its file, and no key is in any argument.
+ */
+const LINUX_SENDER = 'const s=require("net").connect(process.argv[1]);s.setTimeout(2000,()=>s.destroy());process.stdin.pipe(s);s.on("error",()=>process.exit(0));s.on("close",()=>process.exit(0))';
+
 export interface ReportSocketOptions {
   /** The folder in which the private folder is made; a test supplies its own. */
   readonly directory?: string | undefined;
+  /** The platform the commands are made for; the running one by default. */
+  readonly platform?: NodeJS.Platform | undefined;
+  /** The Node.js that sends a report on Linux; the one running Studio by default. */
+  readonly nodeExecutable?: string | undefined;
   readonly now?: (() => number) | undefined;
 }
 
@@ -69,6 +80,8 @@ export class ReportSocket {
     private readonly address: string,
     private readonly server: Server,
     private readonly now: () => number,
+    private readonly platform: NodeJS.Platform,
+    private readonly nodeExecutable: string,
   ) {}
 
   /** Makes the folder and the socket. It rejects when that is not possible, and then leaves nothing. */
@@ -80,7 +93,7 @@ export class ReportSocket {
       if (Buffer.byteLength(address, "utf8") > SOCKET_PATH_BYTES) throw new Error("the path is too long for a socket");
       const server = createServer({ allowHalfOpen: true });
       server.maxConnections = REPORT_CONNECTIONS;
-      const opened = new ReportSocket(folder, address, server, options.now ?? (() => Date.now()));
+      const opened = new ReportSocket(folder, address, server, options.now ?? (() => Date.now()), options.platform ?? process.platform, options.nodeExecutable ?? process.execPath);
       server.on("connection", (socket) => opened.#accept(socket));
       await new Promise<void>((resolve, reject) => {
         server.once("error", reject);
@@ -104,12 +117,17 @@ export class ReportSocket {
     const holder: Holder = { digest: digest(key), bucket: new TokenBucket(REPORT_BURST, REPORTS_PER_SECOND, this.now), receive };
     this.#holders.add(holder);
     return {
-      command: `{ /bin/cat ${quoted(file)} - | /usr/bin/nc -U -w 2 ${quoted(this.address)}; } >/dev/null 2>&1; exit 0`,
+      command: `{ /bin/cat ${quoted(file)} - | ${this.sender()}; } >/dev/null 2>&1; exit 0`,
       revoke: () => {
         this.#holders.delete(holder);
         remove(file);
       },
     };
+  }
+
+  /** The program at the end of the pipe: `nc` on macOS, a one-line Node.js sender on Linux. */
+  private sender(): string {
+    return this.platform === "linux" ? `NODE_OPTIONS= ${quoted(this.nodeExecutable)} -e ${quoted(LINUX_SENDER)} ${quoted(this.address)}` : `/usr/bin/nc -U -w 2 ${quoted(this.address)}`;
   }
 
   /** Ends everything and removes the folder, at once and synchronously, so that a forced stop leaves nothing either. */

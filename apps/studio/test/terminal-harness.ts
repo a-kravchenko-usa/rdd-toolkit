@@ -127,11 +127,15 @@ export async function createHarness(): Promise<Harness> {
     USER: os.userInfo().username,
     RDD_TERMINAL_SENTINEL: "sentinel-value-1",
     PS1: "$ ",
+    // Linux (Story v2.2/004): the test shell is bash, which prints its first prompt within a few milliseconds, before a test that subscribes to a session's output right after
+    // it was created can listen; macOS's zsh needs far longer to start, which is what these tests were written against. The first prompt is therefore held back briefly,
+    // once, as zsh's start-up does. Nothing else changes: no start-up file is written and every later prompt is immediate.
+    ...(process.platform === "darwin" ? {} : { PROMPT_COMMAND: 'if [ -z "$RDD_FIRST_PROMPT" ]; then RDD_FIRST_PROMPT=1; sleep 0.3; fi' }),
   };
   const facility = await loadFacility();
-  if (!facility.available) throw new Error(`the terminal facility is unavailable here (${facility.reason}): pseudo-terminal tests need macOS arm64`);
+  if (!facility.available) throw new Error(`the terminal facility is unavailable here (${facility.reason}): pseudo-terminal tests need macOS arm64 or Linux x64 or arm64`);
   const limits = resolveLimits();
-  const shellPorts: ShellPorts = { ...systemShellPorts, accountShell: () => "/bin/zsh", environment: () => environment };
+  const shellPorts: ShellPorts = { ...systemShellPorts, accountShell: () => (process.platform === "darwin" ? "/bin/zsh" : "/bin/bash"), environment: () => environment };
   const processes = createSystemProcesses(limits.listingTimeoutMs, limits.listingSyncTimeoutMs, limits.listingOutputBytes);
   const ports: TerminalPorts = { spawn: facility.spawn, processes, shell: shellPorts, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), now: () => Date.now() };
   const started: TerminalSession[] = [];

@@ -16,6 +16,7 @@ import { recordBrowserCheck, recordNotRun } from "./records.js";
 import { verifyStudioTarball } from "./studio-run.js";
 import { buildReference, saveReference, verifyLinuxRuns, verifyNodeRuns } from "./verify-runs.js";
 import { repositorySource } from "./source.js";
+import { allEnvironments, parseEnvironment } from "./linux-environments.js";
 import { verifyTarball } from "./verify.js";
 import type { VerifyReport } from "./verify.js";
 
@@ -46,7 +47,7 @@ Commands:
   reference --out <file>            Run every case with the repository build and save the reference bundle.
   verify-node --tarball <file> --sha256 <hex> --evidence <dir> --node <version>=<path> ...
                                     Run the whole installed-package matrix under each Node (a sandbox-exec block when its control holds).
-  verify-linux --tarball <file> --sha256 <hex> --evidence <dir> --reference <file> --image <version>=<tag> ...
+  verify-linux --tarball <file> --sha256 <hex> --evidence <dir> --reference <file> --environment <distribution>:<arch>:<node> ...   (e.g. debian-12:arm64:22.12.0; --all-environments runs the twelve of the plan)
                                     Run it in isolated containers with no network, as a non-root user.
   verify-studio --tarball <file> --sha256 <hex> --evidence <dir>
                                     Install the tarball offline and run Studio from it, inside a network block that permits loopback only.
@@ -328,7 +329,9 @@ async function verifyLinuxCommand(argv: string[], io: Io): Promise<number> {
   const tarball = path.resolve(single(argv, "--tarball"));
   const sha = single(argv, "--sha256");
   const reference = JSON.parse(readFileSync(path.resolve(single(argv, "--reference")), "utf8")) as Parameters<typeof verifyLinuxRuns>[0]["reference"];
-  const records = verifyLinuxRuns({ tarballPath: tarball, sha256: sha, images: pairs(repeated(argv, "--image")), reference, evidenceDirectory: path.resolve(single(argv, "--evidence")), artifactSha256: sha });
+  const environments = argv.includes("--all-environments") ? allEnvironments() : repeated(argv, "--environment").map((text) => parseEnvironment(text));
+  if (environments.length === 0) throw new UsageFailure("verify-linux needs --environment <distribution>:<arch>:<node> (one or more) or --all-environments");
+  const records = verifyLinuxRuns({ tarballPath: tarball, sha256: sha, environments, reference, evidenceDirectory: path.resolve(single(argv, "--evidence")), artifactSha256: sha });
   return summarize(records, io);
 }
 

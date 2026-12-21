@@ -1,0 +1,20 @@
+# 004-linux-studio-support — Planning evidence
+
+Probes behind [02-plan.md](./02-plan.md), run on 2026-12-20 in disposable containers (Docker VM kernel `7.0.14-linuxkit`). They are not recorded test executions and not release evidence. Findings of Specify are in [01a-research.md](./01a-research.md).
+
+| # | Question | Where | Result |
+|---|---|---|---|
+| E-1 | Can `/usr/bin/flock` lock a descriptor that Node opened, and does the lock then stay with Node? | Debian 12 image, Node 20.19.0, 22.12.0, 24.24.0 arm64; 22.12.0 x64 emulated | Yes. First lock: status 0. A second open file: 75 (the conflict status asked for), shared or exclusive. After closing the first: 0. After SIGKILL of the holder, **while a child it had started was still alive**: 0. One call takes 1.4 to 1.8 ms (14.6 ms emulated). |
+| E-2 | Does opening a path one component at a time through `/proc/self/fd/<n>/<name>` refuse links everywhere? | same | Yes: link in the middle, last or as the file: `ELOOP` (with `O_DIRECTORY` the kernel says `ENOTDIR`; an `lstat` through the held parent tells the two apart). Missing: `ENOENT`. File in the middle: `ENOTDIR`. With `O_PATH` (`0x200000`) for the folders, a parent with search permission only works, as on macOS. About 9 µs per path (16 µs emulated). |
+| E-3 | Does a plain `fs.watch` on `/proc/self/fd/<n>` watch the held folder after the descriptor is closed? | same | Yes: creation, change, rename and removal reported. 2,000 folders opened and watched in 19 ms (32 ms emulated). |
+| E-4 | Does an open descriptor prevent inode reuse? | same | Yes: 50 of 50 reused without it, 0 of 50 with it. |
+| E-5 | Can two writes in quick succession get the same change time? | same | Not on this kernel (every one of about 17,000 differed). Kernels before 6.13 stamp files with a coarse clock of 1 to 4 ms [from general knowledge, not measured]; Debian 12 (6.1) and Ubuntu 24.04 (6.8) are such kernels. **The container cannot show this.** |
+| E-6 | Can Node alone deliver an agent report? | same | Yes: the body arrived whole, about 14 ms (215 ms emulated). |
+| E-7 | Which programs does a stock image have? | `ubuntu:24.04`, `debian:12`, arm64 | `flock` in both (`util-linux`: priority `required`, essential). `ps` in Ubuntu, not in the minimal Debian image (`procps`: priority `important`). No `nc`, `xdg-open` or `git` in either. |
+| E-8 | Is a terminal name reused after its shell exits? | Debian 12 image, node-pty 1.2.0-beta.19, arm64 and x64 emulated; macOS with 1.1.0 | Linux: **yes, at once** (`/dev/pts/0`, then `/dev/pts/0`), and `ps -t pts/0` then lists the new terminal's processes. macOS: not in the one run made (`ttys007`, then `ttys008`). |
+| E-9 | What changed between node-pty 1.1.0 and 1.2.0-beta.19? | unpacked tarballs | No stable 1.2.0 exists (`latest` is 1.1.0). Same license text. Unix JavaScript: compiler output differences and pixel sizes in `resize`. Native macOS code: clearer error texts (`posix_spawnp failed.` becomes `posix_spawn failed: …`) and descriptor leaks closed. Native Linux code: inherited descriptors are closed on exec. |
+| E-10 | Can Studio see which user owns a loopback connection? | Debian 12 image, Node 22.12.0 arm64; server as user 1000, clients as 1000 and 2000 | Yes, without privileges: `/proc/net/tcp` gives the client's user for an IPv4 connection, `/proc/net/tcp6` for an IPv4-mapped one; 4 of 4 correct. |
+
+**CI facts** (GitHub documentation and changelog, read through a web search): a manually dispatched workflow must exist on the default branch ([manual runs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)); `ubuntu-24.04-arm` is also available to private repositories since January 2026, and its minutes count against the plan's included ones ([changelog](https://github.blog/changelog/2026-01-29-arm64-standard-runners-are-now-available-in-private-repositories)). The repository's visibility and remaining minutes were not checked.
+
+**Impact check** (`tools/presentation impact`): it already reports changed sources for many pages before this Story, as recorded at Specify.

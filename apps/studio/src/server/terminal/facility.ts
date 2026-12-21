@@ -1,8 +1,8 @@
 import { loadPty } from "./pty.js";
 import type { PtySpawn } from "./pty.js";
 
-// Story v2/004, plan §4.1 (FR-023, NFR-5): whether this machine can provide terminals. The native component ships for macOS arm64 only;
-// anything else, or a component that is missing, cannot be loaded or is not permitted to run, is reported as a reason class and Studio
+// Story v2/004, plan §4.1 (FR-023, NFR-5): whether this machine can provide terminals. The native component ships for macOS arm64 and, since
+// Story v2.2/004, for Linux x64 and arm64 (glibc); anything else, or a component that is missing, cannot be loaded or is not permitted to run, is reported as a reason class and Studio
 // still starts, serves and shuts down as before. No message carries a path or a stack.
 
 export type UnavailableReason = "platform" | "missing" | "not-permitted" | "failed";
@@ -23,9 +23,12 @@ function classifyNative(message: string): UnavailableReason {
   return "failed";
 }
 
-/** Loads the terminal facility. Refuses before loading anything on a platform other than macOS arm64. */
+/** Whether the package carries a native terminal component for this platform and processor: macOS on arm64, Linux on x64 or arm64. */
+export const hasNativeComponent = (platform: string, arch: string): boolean => (platform === "darwin" && arch === "arm64") || (platform === "linux" && (arch === "arm64" || arch === "x64"));
+
+/** Loads the terminal facility. Refuses before loading anything where the package has no native component. */
 export async function loadFacility(platform: string = process.platform, arch: string = process.arch): Promise<Facility> {
-  if (platform !== "darwin" || arch !== "arm64") return { available: false, reason: "platform" };
+  if (!hasNativeComponent(platform, arch)) return { available: false, reason: "platform" };
   try {
     return { available: true, spawn: await loadPty() };
   } catch (error) {

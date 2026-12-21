@@ -331,7 +331,7 @@ export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, 
             </button>
           ) : null}
           {wrapped && arrange !== undefined ? (
-            <span className="ct-keys" style={{ position: placement, left: little.x + little.w - 82, top: little.y + 10 }} onPointerDown={(event) => event.stopPropagation()}>
+            <span className="ct-keys ct-keys-wrapped" style={{ position: placement, left: little.x + little.w - 72, top: little.y + 13 }} onPointerDown={(event) => event.stopPropagation()}>
               <CloudArrangeButton name={label} open={arranging} onToggle={toggleArranging} keyRef={arrangeKey} />
             </span>
           ) : null}

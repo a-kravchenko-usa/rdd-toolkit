@@ -7,6 +7,9 @@ import { INK_MS, InkClosing, DocumentWindows, FloatingWindow, PlaceholderCloud, 
 import { KiteSearch, type SearchPart } from "./search/KiteSearch.js";
 import { ReviewWindow, type ReviewActions } from "./workingTree/ReviewWindow.js";
 import { SessionsWindow } from "./sessions/SessionsWindow.js";
+import { StopDialog, StopKey, type StopPart } from "./stop/StopControl.js";
+import { LauncherObject } from "./launcher/LauncherObject.js";
+import { LauncherPanelBody, TITLES, type LauncherPart } from "./launcher/LauncherWindows.js";
 import { TITLE as SESSIONS_TITLE } from "./sessions/words.js";
 import type { WorkingTreeController, WorkingTreeModel } from "./workingTree/controller.js";
 import { PAPER_TIMING, StoryBoard, boardLabel, composerMiddle, guidanceFor, unavailableWords, vanishingPoint, type ComposerRequest } from "@rdd-toolkit/presentation/commands";
@@ -85,6 +88,10 @@ export interface WorldLayoutProps {
   readonly workingTree?: WorkingTreePart | undefined;
   /** Knowledge Search (Story v2/011); left out, no kite flies. */
   readonly search?: SearchPart | undefined;
+  /** Stop Studio (Story v2.2/005): the key in the connection chip and its confirmation. */
+  readonly stop?: StopPart | undefined;
+  /** The project's launcher (Story v2.2/005): the object at the top right and its window. */
+  readonly launcher?: (LauncherPart & { readonly project: string }) | undefined;
   /** The page's viewport; the page supplies it so a test can render at a size. */
   readonly viewport?: { readonly width: number; readonly height: number } | undefined;
 }
@@ -112,7 +119,7 @@ export function WorldLayout(props: WorldLayoutProps) {
   const resolved: Theme = environmentAt(now).ui === "day" ? "light" : "dark";
   const chrome = pastelIsometric.chrome[resolved];
   const document_ = chrome.document;
-  const stack = useWindowStack(["terminal", "review", "search", "sessions"]);
+  const stack = useWindowStack(["terminal", "review", "search", "sessions", "launcher"]);
 
   // ---- Working Tree Review: the tree in the city, and the window over the world ----------------------------------------------------------
   const working = props.workingTree;
@@ -192,6 +199,24 @@ export function WorldLayout(props: WorldLayoutProps) {
     setSessionsOpen(false);
     archiveButton.current?.focus({ preventScroll: true });
   };
+  // ---- the launcher (Story v2.2/005): the object in the top-right band, and its window ----------------------------------------------------
+  const launcher = props.launcher;
+  const launcherPanel = launcher?.model.panel ?? "closed";
+  const [launcherRect, setLauncherRect] = useState<Rect | null>(null);
+  const launcherButton = useRef<HTMLButtonElement | null>(null);
+  const launcherKeys = useRef<HTMLDivElement | null>(null);
+  const panelWas = useRef(launcherPanel);
+  useEffect(() => {
+    const was = panelWas.current;
+    panelWas.current = launcherPanel;
+    if (launcherPanel === "closed") {
+      // the focus goes back to the object when its window is put away
+      if (was !== "closed") launcherButton.current?.focus({ preventScroll: true });
+      return;
+    }
+    raiseWindow("launcher");
+    firstControl(launcherKeys.current)?.focus({ preventScroll: true });
+  }, [launcherPanel, raiseWindow]);
   const origin = useRef({ x: 0, y: 0 });
   const returnFocus = useRef<() => void>(() => undefined);
   const field = useRef<HTMLTextAreaElement | null>(null);
@@ -341,7 +366,10 @@ export function WorldLayout(props: WorldLayoutProps) {
 
       <div className="world-chips">
         <div className="world-chip world-identity">{props.identity}</div>
-        <div className="world-chip world-connection">{props.connection}</div>
+        <div className="world-chip world-connection">
+          {props.connection}
+          {props.stop === undefined ? null : <StopKey part={props.stop} />}
+        </div>
         {props.observed === undefined ? null : (
           <div className="world-chip world-observation">
             <ObservationStatusChip view={props.observed} />
@@ -495,6 +523,34 @@ export function WorldLayout(props: WorldLayoutProps) {
           buttonRef={archiveButton}
         />
       )}
+
+      {launcher === undefined ? null : <LauncherObject model={launcher.model} theme={resolved} onPress={() => launcher.controller.press()} buttonRef={launcherButton} />}
+      {launcher === undefined || launcherPanel === "closed" ? null : (
+        <FloatingWindow
+          rect={clampRect(launcherRect ?? { w: Math.min(400, view.width - 16), h: Math.min(620, view.height - 68), x: Math.max(8, view.width - Math.min(400, view.width - 16) - 12), y: 56 }, view, documentLimits)}
+          onRectChange={setLauncherRect}
+          view={view}
+          z={stack.z("launcher")}
+          onRaise={() => stack.raise("launcher")}
+          frame={document_}
+          scheme={resolved}
+          className="world-window world-launcher"
+          label={TITLES[launcherPanel]}
+        >
+          <div
+            className="world-review-keys"
+            ref={launcherKeys}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") launcher.controller.close();
+              keepFocusInside(event);
+            }}
+          >
+            <LauncherPanelBody part={launcher} project={launcher.project} style={document_} vars={vars} />
+          </div>
+        </FloatingWindow>
+      )}
+
+      {props.stop === undefined ? null : <StopDialog part={props.stop} style={document_} vars={vars} />}
     </WindowRegion>
   );
 }

@@ -86,7 +86,7 @@ What saving guarantees:
 
 - **The editor changes only what you type.** It does not indent beyond keeping the current line's leading whitespace, and it does not close brackets, continue lists, format or trim. Line endings, a byte-order mark, trailing spaces and the final newline are kept as they were. Opening and closing a document without an edit writes nothing. The Tab key is not captured, so the focus is never trapped in the editor.
 - **A save is all or nothing.** The file on disk is at every moment either the previous text or the new text.
-- **Nothing typed is lost silently.** Before a window opens another document or closes, it saves first; if it cannot, it stays open and says why. Closing or reloading the browser tab with unsaved text asks for confirmation.
+- **Nothing typed is lost silently.** Before a window opens another document or closes, it saves first; if it cannot, it stays open and says why. If the file is no longer on disk, the window can still be closed or show another document: at once when nothing is unsaved, and after you confirm that your unsaved text may be discarded otherwise. Closing or reloading the browser tab with unsaved text asks for confirmation.
 
 You can edit only an existing Markdown document under `knowledge/`. Studio does not create, rename, move or delete files; for that, use a terminal or another editor.
 

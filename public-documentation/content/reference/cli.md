@@ -10,7 +10,7 @@ The `rdd` command-line interface has seven commands. This page describes what ea
 | [`rdd update`](#update) | Moves a project to the methodology version bundled with the Toolkit | Only with `--confirm <plan-id>` |
 | [`rdd agents`](#agents) | Shows which supported AI agents are available | No |
 | [`rdd agent`](#agent) | Starts an AI agent in an initialized project | Not itself. The agent works with your permissions |
-| [`rdd studio`](#studio) | Serves RDD Studio for the project and opens it in your browser | Its own lock file, and what you save or confirm in Studio. In the development state also private copies of images you drop on an agent's terminal, in the system's temporary folder outside the project, removed when that terminal's program ends |
+| [`rdd studio`](#studio) | Serves RDD Studio for the project and opens it in your browser | Its own lock file, and what you save or confirm in Studio. In the development state also private copies of images you drop on a terminal, in the system's temporary folder outside the project, removed when that terminal's program ends. A launcher and its record, outside the project, only when you make one in the page |
 
 ## Usage summaries {#usage}
 
@@ -277,9 +277,9 @@ It exits with `0` when the agent exits with `0`, and with `1` when the agent end
 
 ## `rdd studio` {#studio}
 
-RDD Studio is **Available with limitations**: it runs on macOS only, and its full support status is on [Platforms and limitations](/docs/reference/platforms/#studio).
+RDD Studio is **Available with limitations**: it is verified on macOS, and on Linux it is supported as **Beta** in the Toolkit's development state (the verified package's Studio refuses to start on Linux); its full support status is on [Platforms and limitations](/docs/reference/platforms/#studio).
 
-Serves [RDD Studio](/docs/studio/) for the current initialized project on `127.0.0.1` and opens it in your default browser. It runs in the foreground until you stop it with Ctrl+C, and only one instance can run per project.
+Serves [RDD Studio](/docs/studio/) for the current initialized project on `127.0.0.1` and opens it in your default browser. It runs in the foreground until you stop it, with Ctrl+C or, in the development state, with [Stop Studio](/docs/studio/#stop-button) in the page, and only one instance can run per project.
 
 In the project folder, run:
 
@@ -292,11 +292,15 @@ rdd studio
 | `--port <number>` | Use exactly this port, from 1 to 65535. Without it, the operating system picks a free port |
 | `--no-open` | Start the server without opening a browser, and print the launch address instead. The launch address works once, in one browser |
 
+On Linux, `--port` also refuses a port that another program holds on all network interfaces; on macOS such a conflict is not detected. Without `--no-open`, Studio asks `xdg-open` to open the address; if there is no graphical session, `xdg-open` is missing or the connection owner cannot be determined, it prints the launch address instead.
+
+In the development state, a [launcher](/docs/studio/#launcher) that you make in Studio is not a command of `rdd`: it starts Studio through an internal path of the installed Toolkit, and enters a Studio that `rdd studio` started.
+
 A second `rdd studio` for the same project fails and names the address and process of the one that is running. The reasons Studio can refuse to start are on [Troubleshooting](/docs/reference/troubleshooting/#studio-start).
 
 | Exit code | When |
 |---|---|
-| `0` | Studio was stopped with Ctrl+C, `SIGTERM` or by closing the terminal, and shut down |
+| `0` | Studio was stopped with Ctrl+C, `SIGTERM`, by closing the terminal or, in the development state, with [Stop Studio](/docs/studio/#stop-button) in the page, and shut down |
 | `1` | Studio could not start, or stopped because of a server failure |
 | `2` | Usage error, such as a port outside 1 to 65535 |
 | `130` | The run was interrupted before Studio was serving. With `SIGTERM`, it terminates by that signal instead |

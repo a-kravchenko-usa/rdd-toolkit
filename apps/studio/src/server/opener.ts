@@ -11,6 +11,8 @@ import type { OpenResult, Opener } from "./types.js";
 
 /** The macOS command that opens an address in the default browser. */
 const SYSTEM_OPENER = "/usr/bin/open";
+/** The Linux command (package `xdg-utils`) that opens an address in the default browser (Story v2.2/004, FR-003). */
+const LINUX_OPENER = "/usr/bin/xdg-open";
 const DEFAULT_TIMEOUT_MS = 10_000;
 
 export interface SystemOpenerOptions {
@@ -18,8 +20,10 @@ export interface SystemOpenerOptions {
   executable?: string;
   /** How long the opener may take before it is ended and reported (10 s). */
   timeoutMs?: number;
-  /** The platform; anything but macOS runs nothing. */
+  /** The platform; anything but macOS and Linux runs nothing. */
   platform?: NodeJS.Platform;
+  /** The environment a graphical session is looked for in (Linux); the process's own by default. */
+  environment?: NodeJS.ProcessEnv;
 }
 
 /** The opener, with what the instance needs to end it: gently with the instance, at once on a forced ending. */
@@ -29,13 +33,18 @@ export interface SystemOpener extends Opener {
 }
 
 export function createSystemOpener(options: SystemOpenerOptions = {}): SystemOpener {
-  const executable = options.executable ?? SYSTEM_OPENER;
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const platform = options.platform ?? process.platform;
+  const executable = options.executable ?? (platform === "linux" ? LINUX_OPENER : SYSTEM_OPENER);
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   let child: ChildProcess | undefined;
 
   const open = (launchAddress: string): Promise<OpenResult> => {
-    if (platform !== "darwin") return Promise.resolve({ ok: false, reason: "opening a browser is not available on this platform" });
+    if (platform !== "darwin" && platform !== "linux") return Promise.resolve({ ok: false, reason: "opening a browser is not available on this platform" });
+    // Linux: without a graphical session `xdg-open` would try text browsers in the terminal; nothing is run, and the address is printed instead.
+    if (platform === "linux") {
+      const environment = options.environment ?? process.env;
+      if ((environment["DISPLAY"] ?? "") === "" && (environment["WAYLAND_DISPLAY"] ?? "") === "") return Promise.resolve({ ok: false, reason: "there is no graphical session to open a browser in" });
+    }
     return new Promise((resolve) => {
       let settled = false;
       const limit: { timer?: NodeJS.Timeout } = {};

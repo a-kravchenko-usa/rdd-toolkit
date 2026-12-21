@@ -9,7 +9,7 @@ import type { ProjectFileSystem } from "./project-file-system.js";
 // registration beyond this constant form (no inheritance, selection or status transition).
 
 /** The one methodology version whose initial-registration form is written here. Any other bundled version gets no version. */
-export const INITIAL_VERSION_METHODOLOGY = "2.3.0";
+export const INITIAL_VERSION_METHODOLOGY = "2.4.0";
 
 /** The registered name. It is always this. */
 export const INITIAL_VERSION_NAME = "v1";

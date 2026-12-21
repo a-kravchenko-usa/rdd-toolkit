@@ -258,7 +258,7 @@ describe("examineArea: the root bracket and the abort signal (FR-009)", () => {
 
   it("reports an unsupported platform without examining anything", async () => {
     const root = tempDir();
-    const port = createProjectFileSystem(root, { observationPlatform: { platform: "linux", release: "6.1.0" } });
+    const port = createProjectFileSystem(root, { observationPlatform: { platform: "freebsd", release: "14.0" } });
     const observation = openProjectObservation(root, { fileSystem: port });
     expect(await observation.examineArea("knowledge", { expectedRoot: { device: 1n, inode: 1n } })).toEqual({ status: "unsupported" });
   });

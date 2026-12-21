@@ -18,7 +18,8 @@ export interface GovernedByManifest {
   readonly manifest: true;
 }
 
-export type InventoryRole = "executable-root" | "verification-root";
+/** `internal-root` (Story v2.2/005): a module that the product itself starts as a process of its own, by its path: a second root of the runtime graph, not an executable of the package. */
+export type InventoryRole = "executable-root" | "verification-root" | "internal-root";
 
 export interface InventoryEntry {
   /** The path inside the package directory. */
@@ -284,18 +285,19 @@ export function parseInventory(source: string, file = "inventory.json"): Invento
       }
       let role: InventoryRole | undefined;
       if ("role" in entry) {
-        if (entry["role"] !== "executable-root" && entry["role"] !== "verification-root") {
-          throw new ContractError(file, `${at}.role is not executable-root or verification-root`);
+        if (entry["role"] !== "executable-root" && entry["role"] !== "verification-root" && entry["role"] !== "internal-root") {
+          throw new ContractError(file, `${at}.role is not executable-root, verification-root or internal-root`);
         }
         role = entry["role"];
       }
       let reason: string | undefined;
       if ("reason" in entry) reason = text(entry["reason"], file, `${at}.reason`);
-      if (role === "verification-root" && reason === undefined) {
-        throw new ContractError(file, `${at} is a verification root without a reason`);
+      const explained = role === "verification-root" || role === "internal-root";
+      if (explained && reason === undefined) {
+        throw new ContractError(file, `${at} is ${role === "internal-root" ? "an internal root" : "a verification root"} without a reason`);
       }
-      if (role !== "verification-root" && reason !== undefined) {
-        throw new ContractError(file, `${at} has a reason but is not a verification root`);
+      if (!explained && reason !== undefined) {
+        throw new ContractError(file, `${at} has a reason but is neither a verification root nor an internal root`);
       }
       return {
         path: entryPath,

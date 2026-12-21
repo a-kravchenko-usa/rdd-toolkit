@@ -63,7 +63,7 @@ If a requirement is missing or ambiguous, the methodology tells the agent to ask
 
 ## Giving the agent an image {#images}
 
-*In the development state, in Studio only.* To show the agent a screenshot or a picture, drag the floating screenshot thumbnail or an image file from the Finder onto the agent's terminal in Studio, if a Studio command started that terminal with Claude Code or Codex (Codex is **In development**). The agent shows its own placeholder for the image, such as `[Image #1]`; write your request and send it yourself, and the agent sees the image with it. Studio never sends anything for you.
+*In the development state, in Studio only.* To show the agent a screenshot or a picture, drag the floating screenshot thumbnail or an image file from the Finder onto the agent's terminal in Studio: a terminal you opened yourself and started the agent in, or one that a Studio command started with Claude Code or Codex (Codex is **In development**). The agent shows its own placeholder for the image, such as `[Image #1]`; write your request and send it yourself, and the agent sees the image with it. Studio never sends anything for you.
 
 The image is copied to a private temporary folder outside the project and stays available to the agent for the later turns of the same terminal, until its program ends. If the agent is showing a dialog rather than its prompt, drop the image again afterwards. When you attach several images at once, the agent may number them in another order than you dropped them; if the order matters, drop them one at a time. The details, the limits and what to do when an image is not attached are in [Giving an agent an image](/docs/studio/terminals/#images) and [An image was not attached](/docs/reference/troubleshooting/#studio-images).
 
@@ -92,6 +92,7 @@ The agent continues from the recorded state. If you are not sure which command c
 Started with `rdd agent`, Claude Code runs as a program you started, in your user account, in the project's root folder, with your environment unchanged. The Toolkit does not narrow or widen what it may do:
 
 - `rdd agent` passes no flag that changes permissions or approvals, selects a model, sets a sandbox mode or supplies credentials, and sets no environment variable.
+- A Studio that a [launcher](/docs/studio/#launcher) started (in the development state) finds the agents by the executable search path recorded when the launcher was made, with the same logins as in your terminal; variables you export only in interactive shell startup files are not passed on.
 - A command sent from RDD Studio may add the model and the effort you choose, and a conversation identity (`--model`, `--effort`, `--session-id`, `--resume`). It never adds a permission, approval, sandbox, credential or configuration argument, and sets no environment variable for the agent beyond the terminal's own `TERM`, `COLORTERM` and, when needed, `LC_CTYPE`.
 - Claude Code asks its own permission and trust questions. The Toolkit never answers or pre-answers them, never edits the agent's configuration and never marks a folder as trusted.
 

@@ -66,7 +66,7 @@ async function setup(extra: Record<string, string> = {}): Promise<Setup> {
     writeFileSync(file, `#!/bin/sh\necho ${name} >> '${tripwire}'\nexit 97\n`);
     chmodSync(file, 0o755);
   }
-  const env = { ZDOTDIR: home, PATH: [bin, TRIPWIRE_DIRECTORY, path.dirname(process.execPath), "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(":"), LANG: "en_US.UTF-8", RDD_FIXTURE_TERMINAL_SHELL: "/bin/zsh", ...extra };
+  const env = { ZDOTDIR: home, PATH: [bin, TRIPWIRE_DIRECTORY, path.dirname(process.execPath), "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(":"), LANG: "en_US.UTF-8", RDD_FIXTURE_TERMINAL_SHELL: process.platform === "darwin" ? "/bin/zsh" : "/bin/bash", ...extra };
   return { root, home, work, tripwire, env };
 }
 
@@ -418,15 +418,17 @@ describe("SC-001: open terminals, answer a fixture agent's prompt, work in indep
     const two = await create(wire);
     const three = await create(wire);
     for (const id of [one, two, three]) await attachWire(wire, id);
-    for (const id of [one, two, three]) await until(() => textOfWire(wire, id).includes("\x1b[?2004h") || wire.of("snapshot").some((s) => s["session"] === id && String(s["data"]).includes("%")), "the prompts");
+    for (const id of [one, two, three]) await until(() => textOfWire(wire, id).includes("\x1b[?2004h") || wire.of("snapshot").some((s) => s["session"] === id && String(s["data"]).includes(process.platform === "darwin" ? "%" : "$")), "the prompts");
     const f = (name: string): string => path.join(h.work, name);
 
     // The first session: a terminal, a login and interactive shell, the canonical root, the page's size, the environment.
-    typeInto(wire, one, "tty; [[ -o login ]] && echo IS-LOGIN; [[ -o interactive ]] && echo IS-INTERACTIVE; pwd; stty size; echo $$ > " + f("shell1.pid") + "; env\n");
+    // The scenario's shell is zsh on macOS and bash on Linux: the same facts, asked in each shell's own words.
+    const facts = process.platform === "darwin" ? "tty; [[ -o login ]] && echo IS-LOGIN; [[ -o interactive ]] && echo IS-INTERACTIVE; pwd; stty size" : "tty; shopt -q login_shell && echo IS-LOGIN; [[ $- == *i* ]] && echo IS-INTERACTIVE; pwd; stty size";
+    typeInto(wire, one, `${facts}; echo $$ > ` + f("shell1.pid") + "; env\n");
     await until(() => /\nTERM=xterm-256color\r?\n/.test(textOfWire(wire, one)) || textOfWire(wire, one).includes("COLORTERM=truecolor"), "the environment");
     await new Promise((resolve) => setTimeout(resolve, 200));
     const first = textOfWire(wire, one);
-    expect(first).toMatch(/\/dev\/ttys\d+/);
+    expect(first).toMatch(process.platform === "darwin" ? /\/dev\/ttys\d+/ : /\/dev\/pts\/\d+/);
     expect(first).toContain("IS-LOGIN");
     expect(first).toContain("IS-INTERACTIVE");
     expect(first).toContain(`${canonical}\r\n`);
@@ -737,8 +739,17 @@ describe("SC-004: reload, a lost channel and two pages: restoration and the acti
     back.send({ type: "activate", session: c });
     back.send({ type: "resize", session: c, cols: 120, rows: 40 });
     const probe = await authWire(port, launch.cookie, capability);
-    probe.send({ type: "attach", session: c });
-    await until(() => probe.of("snapshot").some((message) => message["cols"] === 120 && message["rows"] === 40), "the size of the page that was active last", 10_000);
+    // A size is applied at once only when the last one is old enough; a newer one waits for the interval (a burst is coalesced), and an attach shows the screen as it is at that
+    // moment. The probe attaches again until the size has been applied, which is the same assertion without a race on how long the interval takes (Story v2.2/004).
+    let attached = 0;
+    await until(() => {
+      if (probe.of("snapshot").some((message) => message["cols"] === 120 && message["rows"] === 40)) return true;
+      if (probe.of("snapshot").length >= attached) {
+        attached = probe.of("snapshot").length + 1;
+        probe.send({ type: "attach", session: c });
+      }
+      return false;
+    }, "the size of the page that was active last", 10_000);
 
     // 3. Closing a page changes no session; a session closed from one page is gone from the other's list.
     back.close();
@@ -768,12 +779,13 @@ describe("SC-004: reload, a lost channel and two pages: restoration and the acti
     const { wire } = await claimWire(port, await launchWire(await launchAddressOf(studio)));
     const id = await create(wire);
     await attachWire(wire, id);
+    // The wait is for the last line of the output, after a line break: the command's own echo ends in the same digits and a snapshot taken at the echo would precede any scrolling.
     typeInto(wire, id, "seq 1 4\n");
-    await until(() => textOfWire(wire, id).includes("4\r\n"), "a few lines");
+    await until(() => textOfWire(wire, id).includes("\r\n4\r\n"), "a few lines");
     await attachWire(wire, id);
     expect(pageScreen(wire, id)?.snapshot.truncated).toBe(false);
     typeInto(wire, id, "seq 1 200\n");
-    await until(() => textOfWire(wire, id).includes("200\r\n"), "many lines");
+    await until(() => textOfWire(wire, id).includes("\r\n200\r\n"), "many lines");
     await attachWire(wire, id);
     expect(pageScreen(wire, id)?.snapshot.truncated).toBe(true);
     studio.child.kill("SIGINT");
@@ -799,7 +811,8 @@ describe("SC-005: every ending of Studio with live sessions, leaving nothing [Of
     for (const id of [idle, stubborn, background, flooding]) await attachWire(wire, id);
     await new Promise((resolve) => setTimeout(resolve, 600));
     // The sentinel secret is typed into one session and printed by another; the shell of the first records the hang-up it will observe.
-    typeInto(wire, idle, `trap 'echo shell-hup >> ${files.idle}' HUP; echo $$ > ${files.shell}; echo ${secret}\n`);
+    // zsh runs the HUP trap when the terminal is hung up; bash reads the closed terminal as the end of its input and leaves with its EXIT trap, so on Linux that is the one the hang-up shows (Story v2.2/004).
+    typeInto(wire, idle, `trap 'echo shell-hup >> ${files.idle}' HUP${process.platform === "darwin" ? "" : " EXIT"}; echo $$ > ${files.shell}; echo ${secret}\n`);
     typeInto(wire, stubborn, `${JSON.stringify(process.execPath)} ${JSON.stringify(fixture("ignore-hup.mjs"))} ${JSON.stringify(files.hup)}\n`);
     typeInto(wire, background, `sleep 411 & echo $! > ${files.job}; echo ${secret}\n`);
     typeInto(wire, flooding, `sh -c 'echo $$ > ${files.flood}; exec ${JSON.stringify(process.execPath)} ${JSON.stringify(fixture("flood.mjs"))} ${String(400 * 1024 * 1024)}'\n`);

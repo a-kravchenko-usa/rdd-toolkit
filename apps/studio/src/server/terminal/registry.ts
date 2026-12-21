@@ -22,7 +22,7 @@ export interface SessionSummary {
   readonly effort?: string;
   readonly resumed?: boolean;
   readonly agent?: string;
-  /** Story v2.1/011: the terminal takes a dropped image (the agent declares how it takes a path). The declaration itself is never listed. */
+  /** Story v2.1/011, Issue Q-069: the terminal takes a dropped image (a shell, or an agent that declares how it takes a path). The declaration itself is never listed. */
   readonly images?: true;
 }
 
@@ -104,7 +104,9 @@ export class TerminalRegistry {
         label: session.label,
         state: session.state,
         ...(session.exit === undefined ? {} : { exit: session.exit }),
-        ...(session.started === undefined ? {} : { started: session.started, ...listed, ...(imageDelivery === undefined ? {} : { images: true as const }) }),
+        ...(session.started === undefined ? {} : { started: session.started, ...listed }),
+        // Issue Q-069: a shell takes an image as a native terminal does, whatever runs in it; a command-started agent only if it declares it
+        ...(session.started === undefined || imageDelivery !== undefined ? { images: true as const } : {}),
       };
     });
   }
@@ -220,6 +222,11 @@ export class TerminalRegistry {
     if (this.#retired.size > 1024) this.#retired.delete(this.#retired.values().next().value as string);
     this.#changed();
     return { outcome: "closed" };
+  }
+
+  /** Story v2.2/005 (PD-5): a Stop was accepted: every later request for a terminal is answered `shutting-down`, so that nothing the user was not shown is started. */
+  refuseNew(): void {
+    this.#shuttingDown = true;
   }
 
   /** Ends every session as FR-016 describes, in parallel, each bounded; one that does not finish in time is ended synchronously. */

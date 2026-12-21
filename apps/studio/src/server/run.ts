@@ -12,11 +12,17 @@ import { WorkingTree } from "./workingTree/service.js";
 import { readVersionStatus } from "./records.js";
 import { versionOfPath } from "@rdd-toolkit/core";
 import { createSystemOpener } from "./opener.js";
+import { ownerOfPeer, peerCheckAvailable } from "./peer.js";
 import { ActivityRegistry, createObservation, prepareObservation } from "./observation/index.js";
 import { RecordsDelivery } from "./records.js";
 import { TerminalCapability } from "./terminal/capability.js";
 import { TerminalConnection } from "./terminal/connection.js";
 import { createTerminals, terminalRootIdentity } from "./terminal/index.js";
+import { StopControl } from "./launcher/stop.js";
+import { locations } from "./launcher/locations.js";
+import { readLauncherRecord, rootKey } from "./launcher/record.js";
+import { ReentryChannel } from "./launcher/reentry.js";
+import { LauncherService } from "./launcher/service.js";
 import { OwnedResources } from "./registry.js";
 import { createAttachments } from "./attachments/index.js";
 import { ContextReporting } from "./reporting/index.js";
@@ -124,7 +130,7 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
     root: request.root,
     name: path.basename(request.root) || request.root,
     id,
-    credentials: new Credentials(),
+    credentials: new Credentials(request.hooks?.launcher?.now),
     capability: new TerminalCapability(request.hooks?.terminal?.clock?.now),
     theme: () => "system",
     assets,
@@ -177,6 +183,50 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
     await resources.disposeAll(SHUTDOWN_LIMIT_MS);
     return { status: "exclusivity-unavailable", reason: `the instance's record cannot be written (${codeOf(error)})` };
   }
+  // The re-entry channel of the project's launcher (Story v2.2/005, PD-3, P-4): only while a launcher's record exists for this project, opened before the instance is reported ready
+  // when there is one already, or when this Studio makes it. Without a record there is no new surface at all.
+  const launcherHooks = request.hooks?.launcher;
+  let reentry: ReentryChannel | undefined;
+  let ended = false;
+  const openChannel = async (): Promise<void> => {
+    if (reentry !== undefined || ended) return;
+    const platform = process.platform;
+    // Linux: the key is accepted only over a connection of the user running Studio (PD-3); without the kernel's tables nothing is issued
+    if (platform === "linux") state.entryPeer = (incoming) => ownerOfPeer(incoming, undefined, request.hooks?.peerTables) === "own";
+    const channel = await ReentryChannel.open({
+      root: request.root,
+      instance: id,
+      issue: () => {
+        if (platform === "linux" && !peerCheckAvailable(request.hooks?.peerTables)) return { refused: "no-peer-check" };
+        const entry = state.credentials.entryAddress(port);
+        return entry === undefined ? { refused: "busy" } : { address: entry };
+      },
+      directory: launcherHooks?.temporary,
+      now: launcherHooks?.now,
+      watchdogMs: launcherHooks?.watchdogMs,
+    });
+    if (channel === undefined) return;
+    if (ended || reentry !== undefined) return channel.close();
+    reentry = channel;
+    resources.own("reentry", () => channel.close());
+    forced.unshift(() => channel.close());
+  };
+  const launcher = new LauncherService({
+    root: request.root,
+    openChannel,
+    // no launcher, no channel (P-4): what was opened for it is closed with it
+    closeChannel: () => {
+      reentry?.close();
+      reentry = undefined;
+    },
+    locations: launcherHooks?.locations,
+    machine: launcherHooks?.machine,
+    toolkit: launcherHooks?.toolkit,
+    fail: launcherHooks?.fail,
+  });
+  resources.own("launcher", () => launcher.dispose());
+  const found = readLauncherRecord((launcherHooks?.locations ?? locations()).records, rootKey(request.root));
+  if (found.status === "record" && found.record.root === request.root) await openChannel();
   await pause("ready-before-open");
   if (request.signal.aborted) return interrupted();
   claim.commit();
@@ -250,7 +300,20 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
   resources.own("working-tree", () => tree.dispose(TREE_GRACE_MS));
   // Knowledge Search (Story v2/011): names from the observation, contents through Core's reader, only when a page asks
   const search = new KnowledgeSearch({ observed: () => observation.observed(), reader: () => documents.reader() });
-  state.channel.setTerminals((transport) => new TerminalConnection({ registry: terminals, capability: state.capability, limits: terminals.limits, transport, now, documents, commands, tree, search, reporting, attachments }));
+  // Stop from the page (Story v2.2/005, PD-5): it joins the race below, so that it is followed by exactly the shutdown a signal is followed by.
+  let requestStop: () => void = () => undefined;
+  const stopRequested = new Promise<void>((resolve) => {
+    requestStop = resolve;
+  });
+  const stop = new StopControl(
+    {
+      running: () => terminals.list().flatMap((session) => (session.state === "ended" ? [] : [{ id: session.id, agent: session.agent !== undefined }])),
+      idle: (id) => terminals.get(id)?.idle() ?? Promise.resolve("unknown" as const),
+      refuseNew: () => terminals.refuseNew(),
+    },
+    () => requestStop(),
+  );
+  state.channel.setTerminals((transport) => new TerminalConnection({ registry: terminals, capability: state.capability, limits: terminals.limits, transport, now, documents, commands, tree, search, reporting, attachments, stop, launcher }));
   request.hooks?.terminal?.control?.(terminals);
 
   // B4: ask the system to open the browser, never waiting for it, and say what happened.
@@ -258,7 +321,12 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
   resources.own("opener", () => {
     ending = true;
   });
-  if (request.open) {
+  // Linux (Story v2.2/004, L-4): the credential of an automatically opened address is accepted only over a connection of the user running Studio. If the kernel
+  // tables that say whose a connection is cannot be read, no browser is opened and the launch address is printed, as with `--no-open`.
+  const peerChecked = request.open && process.platform === "linux";
+  if (peerChecked && peerCheckAvailable(request.hooks?.peerTables)) state.launchPeer = (incoming) => ownerOfPeer(incoming, undefined, request.hooks?.peerTables) === "own";
+  if (peerChecked && state.launchPeer === undefined) request.report({ kind: "open-failed", reason: "the owner of a local connection cannot be determined here", launchAddress });
+  else if (request.open) {
     const opener = request.opener ?? createSystemOpener();
     // What the opener started is owned: it is ended with the instance, and at once on a forced ending.
     const { end, kill } = opener;
@@ -271,12 +339,14 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
     void opener(launchAddress).then(settle, () => settle({ ok: false, reason: "the opener failed" }));
   }
 
-  // Serving: until a signal asks for a stop or the server fails.
+  // Serving: until a signal or the page asks for a stop, or the server fails.
   server.on("error", (error) => fail(error));
   request.hooks?.serving?.({ own: (name, dispose) => resources.own(name, dispose), fail: (error) => fail(error) });
-  const outcome = await Promise.race([whenAborted(request.signal).then(() => undefined), failed]);
+  const outcome = await Promise.race([whenAborted(request.signal).then(() => undefined), stopRequested.then(() => undefined), failed]);
 
-  // Graceful shutdown, or the shutdown after a failure: the same cleanup, claim last.
+  // Graceful shutdown, or the shutdown after a failure: the same cleanup, claim last. A launch that arrives from now on is told that Studio is stopping.
+  ended = true;
+  (reentry as ReentryChannel | undefined)?.stopping();
   await resources.disposeAll(SHUTDOWN_LIMIT_WITH_TERMINALS_MS);
   return outcome === undefined ? { status: "stopped" } : { status: "failed", code: codeOf(outcome) };
 }

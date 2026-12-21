@@ -60,7 +60,7 @@ describe("with no container runtime, the Linux run records an attempted verifica
     const saved = process.env["PATH"];
     process.env["PATH"] = "";
     try {
-      const records = verifyLinuxRuns({ tarballPath: "unused.tgz", sha256: "a".repeat(64), images: { "24.22.2": "node:24.22.2-slim" }, reference: {}, evidenceDirectory: evidence, artifactSha256: "a".repeat(64) });
+      const records = verifyLinuxRuns({ tarballPath: "unused.tgz", sha256: "a".repeat(64), environments: [{ distribution: "debian-12", architecture: "arm64", node: "24.22.2" }], reference: {}, evidenceDirectory: evidence, artifactSha256: "a".repeat(64) });
       expect(records).toHaveLength(1);
       expect(records[0]).toMatchObject({ kind: "linux", outcome: "not-verified", result: "not-run", reason: "no container runtime available", artifactSha256: "a".repeat(64) });
     } finally {

@@ -53,6 +53,12 @@ export interface ConnectionOptions {
   onTreeMessage?(message: unknown): void;
   /** Knowledge Search's answers (Story v2/011). */
   onSearchMessage?(message: unknown): void;
+  /** The answers about stopping Studio (Story v2.2/005). */
+  onStopMessage?(message: unknown): void;
+  /** The launcher's state and results (Story v2.2/005). */
+  onLauncherMessage?(message: unknown): void;
+  /** A piece of the launcher's icon (binary frame kind 4). */
+  onLauncherFrame?(data: ArrayBuffer | Uint8Array): void;
   /** Takes every binary frame of terminal output (kind 1). */
   onBinary?(data: ArrayBuffer | Uint8Array): void;
   /** Takes every text message of the document surface (Story v2/005); each also proves the channel is alive. */
@@ -83,6 +89,12 @@ const COMMAND_TYPES: ReadonlySet<string> = new Set(["commands", "preview-result"
 
 /** The messages of Working Tree Review that the server sends (Story v2/011). */
 const TREE_TYPES: ReadonlySet<string> = new Set(["tree-state", "tree-diff-result", "tree-discard-result"]);
+
+/** The answers about stopping Studio (Story v2.2/005). */
+const STOP_TYPES: ReadonlySet<string> = new Set(["studio-stop-summary", "studio-stop-accepted"]);
+
+/** The launcher's state and results (Story v2.2/005). */
+const LAUNCHER_TYPES: ReadonlySet<string> = new Set(["launcher-state", "launcher-result", "launcher-icon-result", "launcher-icon-data"]);
 
 /** The messages of the document surface that the server sends (Story v2/005). */
 const DOCUMENT_TYPES: ReadonlySet<string> = new Set(["doc-refused", "doc-version", "doc-saved", "doc-written-unconfirmed", "doc-unavailable", "doc-cannot-save", "doc-read-only", "doc-link-outcomes", "settings-result"]);
@@ -168,6 +180,7 @@ export function createConnection(options: ConnectionOptions): Connection {
             armSilence();
             const kind = data instanceof Uint8Array ? data[0] : new Uint8Array(data)[0];
             if (kind === 2 || kind === 3) options.onDocumentFrame?.(data);
+            else if (kind === 4) options.onLauncherFrame?.(data);
             else options.onBinary?.(data);
           }
           return;
@@ -195,6 +208,12 @@ export function createConnection(options: ConnectionOptions): Connection {
         } else if (state === "connected" && typeof message?.type === "string" && TREE_TYPES.has(message.type)) {
           armSilence();
           options.onTreeMessage?.(message);
+        } else if (state === "connected" && typeof message?.type === "string" && STOP_TYPES.has(message.type)) {
+          armSilence();
+          options.onStopMessage?.(message);
+        } else if (state === "connected" && typeof message?.type === "string" && LAUNCHER_TYPES.has(message.type)) {
+          armSilence();
+          options.onLauncherMessage?.(message);
         } else if (state === "connected" && message?.type === "search-result") {
           armSilence();
           options.onSearchMessage?.(message);

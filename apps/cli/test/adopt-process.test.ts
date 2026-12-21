@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { listMethodologyResources, readMethodologyResource } from "@rdd-toolkit/core";
 import { snapshot, tempDir, write } from "./init-helpers.js";
-import { binPath, cleanEnv, exec, finish, fsTracePath, mockExecutable, startPausedAdopt } from "./process-helpers.js";
+import { binPath, cleanEnv, exec, finish, fsTracePath, mockExecutable, startPausedAdopt, underTerminal } from "./process-helpers.js";
 import type { Finished } from "./process-helpers.js";
 
 vi.setConfig({ testTimeout: 120_000 });
@@ -86,7 +86,8 @@ describe("determinism, output and exit codes (FR-018, NFR-1, AC-016)", () => {
     const h = home();
     const root = await project();
     const piped = await rdd(["--cwd", root, "adopt"], { home: h });
-    const tty = await exec("/usr/bin/script", ["-q", "/dev/null", process.execPath, binPath, "--cwd", root, "adopt"], { cwd: root, env: env(h), viaNode: false });
+    const terminal = underTerminal([process.execPath, binPath, "--cwd", root, "adopt"]);
+    const tty = await exec(terminal.file, terminal.args, { cwd: root, env: env(h), viaNode: false });
     expect(tty.code).toBe(0);
     const echo = "^D\b\b";
     const text = tty.stdout.startsWith(echo) ? tty.stdout.slice(echo.length) : tty.stdout;

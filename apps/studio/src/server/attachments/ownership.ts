@@ -1,13 +1,17 @@
-import { closeSync, constants, fstatSync, openSync } from "node:fs";
+import { closeSync, constants, fstatSync, openSync, unlinkSync, writeSync } from "node:fs";
 import path from "node:path";
+import { lockDescriptor } from "../flock.js";
+import type { LockResult } from "../flock.js";
 
 // Story v2.1/011 (plan 3.2, decisions P-2 and C-1): how an instance proves that it is alive, and how a later instance learns that another
 // is provably dead. A kernel lock on one file in the instance's folder, taken when the file is created and held until the process ends in
 // any way: the kernel drops it when the process dies, however it dies, and a recycled process number cannot fake it.
 //
-// THIS IS THE ONLY FILE THAT NAMES A LOCK, A FLAG OR A PLATFORM BEHAVIOR (a guard holds it). It is macOS only, exactly as Studio's own
-// exclusivity is (claim.ts): the two flag values are Darwin's, which Node does not expose. Its whole contract is the three functions
-// below. A replacement (the Linux Studio Support Story) honors the same three outcomes and touches nothing else of image attachments.
+// THIS IS THE ONLY FILE THAT NAMES A LOCK, A FLAG OR A PLATFORM BEHAVIOR (a guard holds it). On macOS the lock is taken as the file is opened,
+// with Darwin's two flag values, which Node does not expose. On Linux (Story v2.2/004, plan §3) the file is created, then locked at once by
+// `flock.ts`, then marked with one byte, because creating and locking are two steps there: a file that is still empty is therefore never
+// taken for a dead instance's, and the probe answers `unknown` for it without touching the lock. Its whole contract is the three functions
+// below, and both platforms honor the same three outcomes; nothing else of image attachments changes.
 // Nothing is decided by age, a clock or a process number.
 
 /** `O_EXLOCK` and `O_SHLOCK` on macOS. */
@@ -25,11 +29,15 @@ export interface Ownership {
 export type Liveness = "alive" | "dead" | "unknown";
 
 export interface OwnershipOptions {
-  /** The platform; only macOS is supported (a test supplies another to prove the refusal). */
+  /** The platform: macOS and Linux are supported (a test supplies another to prove the refusal). */
   readonly platform?: NodeJS.Platform | undefined;
+  /** Linux: stands in for the program that takes the lock (a test of a lock that is held, failing or answers nothing). */
+  readonly lock?: ((descriptor: number, kind: "exclusive" | "shared") => LockResult) | undefined;
 }
 
-const supported = (options?: OwnershipOptions): boolean => (options?.platform ?? process.platform) === "darwin";
+const platformOf = (options?: OwnershipOptions): NodeJS.Platform => options?.platform ?? process.platform;
+const supported = (options?: OwnershipOptions): boolean => platformOf(options) === "darwin" || platformOf(options) === "linux";
+const locker = (options?: OwnershipOptions): NonNullable<OwnershipOptions["lock"]> => options?.lock ?? ((descriptor, kind) => lockDescriptor(descriptor, kind));
 const codeOf = (error: unknown): string => ((error as NodeJS.ErrnoException | undefined)?.code ?? "UNKNOWN");
 
 /**
@@ -39,10 +47,40 @@ const codeOf = (error: unknown): string => ((error as NodeJS.ErrnoException | un
  */
 export function claim(instanceDirectory: string, options?: OwnershipOptions): Ownership | undefined {
   if (!supported(options)) return undefined;
+  if (platformOf(options) === "linux") return claimLinux(instanceDirectory, options);
   try {
     const descriptor = openSync(path.join(instanceDirectory, OWNER_FILE), constants.O_RDWR | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW | constants.O_NONBLOCK | O_EXLOCK_DARWIN, 0o600);
     return { descriptor };
   } catch {
+    return undefined;
+  }
+}
+
+/** Linux: exclusive creation, then the lock, then one byte. The byte comes only after the lock is held, so a non-empty file was locked once. */
+function claimLinux(instanceDirectory: string, options: OwnershipOptions | undefined): Ownership | undefined {
+  const file = path.join(instanceDirectory, OWNER_FILE);
+  let descriptor: number;
+  try {
+    descriptor = openSync(file, constants.O_RDWR | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW | constants.O_NONBLOCK, 0o600);
+  } catch {
+    return undefined;
+  }
+  try {
+    if (locker(options)(descriptor, "exclusive") !== "locked") throw new Error("not locked");
+    writeSync(descriptor, "1");
+    return { descriptor };
+  } catch {
+    // This instance made the file and does not hold it: the folder is its own, so the empty file goes with it rather than stay as a lock nobody holds.
+    try {
+      unlinkSync(file);
+    } catch {
+      // An empty owner file is never taken for a dead instance's (probe: unknown).
+    }
+    try {
+      closeSync(descriptor);
+    } catch {
+      // Closed with the process in any case.
+    }
     return undefined;
   }
 }
@@ -57,6 +95,14 @@ export function probe(instanceDirectory: string, options?: OwnershipOptions): Li
   if (!supported(options)) return "unknown";
   let descriptor: number | undefined;
   try {
+    if (platformOf(options) === "linux") {
+      descriptor = openSync(path.join(instanceDirectory, OWNER_FILE), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+      const stats = fstatSync(descriptor);
+      // An empty file is an owner that has not finished claiming (or never will): nothing is decided, and the lock is not touched.
+      if (!stats.isFile() || stats.uid !== process.getuid?.() || stats.size === 0) return "unknown";
+      const taken = locker(options)(descriptor, "shared");
+      return taken === "locked" ? "dead" : taken === "held" ? "alive" : "unknown";
+    }
     descriptor = openSync(path.join(instanceDirectory, OWNER_FILE), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK | O_SHLOCK_DARWIN);
     const stats = fstatSync(descriptor);
     if (!stats.isFile() || stats.uid !== process.getuid?.()) return "unknown";

@@ -63,7 +63,7 @@ In each Version Control Hub, `knowledge/ongoing/<version>/<version>.md`, four fi
 | `Created` | A date, `YYYY-MM-DD` |
 | `Released` | `—`, or a date, optionally followed by an annotation |
 
-In the development state of the methodology (methodology 2.3.0, which no released Toolkit installs; the 2.2.0 described here has no `/rdd-rename-version`), a hub renamed with that command also carries an informational line `- **Formerly:** <name> (renamed <date>)`, with one entry for each earlier name, oldest first. It is not one of the four fields above, and readers ignore it. It never shows that a rename was completed or interrupted. Methodology 2.3.0 uses the same record formats as 2.2.0.
+In the development state of the methodology (methodology 2.3.0 or later, which no released Toolkit installs; the 2.2.0 described here has no `/rdd-rename-version`), a hub renamed with that command also carries an informational line `- **Formerly:** <name> (renamed <date>)`, with one entry for each earlier name, oldest first. It is not one of the four fields above, and readers ignore it. It never shows that a rename was completed or interrupted. Methodology 2.3.0 and 2.4.0 use the same record formats as 2.2.0.
 
 For example, the hub `rdd init` writes for `v1`:
 

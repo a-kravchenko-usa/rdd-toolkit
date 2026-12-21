@@ -229,8 +229,11 @@ describe("SC-005: only the authenticated channel learns names [Guard]", () => {
   });
 });
 
+// The network block is macOS's `sandbox-exec` (network-block.ts); Linux has no equivalent in these tests, so they run on macOS only (listed with this reason).
+const macIt = process.platform === "darwin" ? it : it.skip;
+
 describe("AC-035: observation works offline, with and without a Git directory, and runs no process", () => {
-  it.each([["without", false], ["with", true]] as const)("with non-loopback connections blocked and loopback permitted, %s a .git directory: the state follows the disk and no git process is run", async (_label, withGit) => {
+  macIt.each([["without", false], ["with", true]] as const)("with non-loopback connections blocked and loopback permitted, %s a .git directory: the state follows the disk and no git process is run", async (_label, withGit) => {
     const root = await initializedProject();
     rmSync(path.join(root, "knowledge"), { recursive: true, force: true });
     mkdirSync(path.join(root, "knowledge", "a"), { recursive: true });

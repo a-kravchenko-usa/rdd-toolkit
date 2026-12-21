@@ -18,13 +18,15 @@ const STUDIO_HELP = `Usage: rdd studio [options]
 Start Studio for the RDD project in the working directory: a local, browser-based environment that
 shows the project. The working directory must be an initialized project (see rdd init and rdd adopt).
 Studio runs in the foreground: it exists exactly as long as this command. Stop it with Ctrl-C
-(SIGINT), with SIGTERM, or by closing the terminal (SIGHUP); it then shuts down and exits with status 0.
-There is no background mode, and Studio never reads standard input.
+(SIGINT), with SIGTERM, by closing the terminal (SIGHUP) or with Stop Studio in its page; it then shuts down
+and exits with status 0. This command has no background mode, and Studio never reads standard input. A
+launcher that you make in Studio's page starts Studio with no terminal; that Studio runs until you stop it.
 
 Studio listens only on the loopback address 127.0.0.1. Without --port the system chooses a free port for
 each launch; with --port <number> (1 to 65535) Studio uses exactly that port or fails, and never
 uses another one. A port that another program holds on loopback is refused. On macOS a port that
 another program holds on all network interfaces cannot be detected: Studio then shares it on loopback.
+On Linux a port held on all network interfaces is refused as well.
 
 Unless --no-open is given, Studio asks the system to open your default browser at a launch address that
 carries a single-use credential. With --no-open, or when the browser cannot be opened, the launch address
@@ -33,12 +35,12 @@ session, and the credential-free address printed at start works in it.
 
 Only one Studio runs per project. A second "rdd studio" for the same project fails and names the running
 address and process. Exclusivity is held by the running process on .rdd/studio.lock in the project;
-nothing is recorded outside the project. After a crash or a kill the next launch starts normally
-and there is nothing to clean up by hand.
+apart from a launcher you make and its record in your per-user data folder, nothing is recorded outside
+the project. After a crash or a kill the next launch starts normally and there is nothing to clean up.
 
 Terminals: in Studio you can open terminal tabs. Each runs your own login shell in the project folder, and
 only when you ask for one.
-Terminals run with your normal user permissions on this computer. Anything you or a program run here can read, change or delete anything your account can. Studio does not sandbox, restrict, monitor or approve what runs in a terminal, and shows no approval of its own for an agent's actions. Stopping Studio ends its terminals and the programs running in them; programs that detach themselves from a terminal, or that a command starts outside it (for example background servers or applications it opens), can keep running. Images you drop on an agent's terminal are copied to a private temporary folder outside the project, kept until that terminal's program ends, and read by the agent from there.
+Terminals run with your normal user permissions on this computer. Anything you or a program run here can read, change or delete anything your account can. Studio does not sandbox, restrict, monitor or approve what runs in a terminal, and shows no approval of its own for an agent's actions. Stopping Studio ends its terminals and the programs running in them; programs that detach themselves from a terminal, or that a command starts outside it (for example background servers or applications it opens), can keep running. Images you drop on a terminal are copied to a private temporary folder outside the project, kept until that terminal's program ends, and readable from there by what runs in it.
 
 Commands: when you send a command from Studio, it starts the project's recorded agent in a new terminal tab,
 with your text as its first prompt, after asking it for its version. The prompt, the model and effort you
@@ -48,7 +50,8 @@ Studio can continue a conversation it started, once its agent has ended, by star
 it. If you resume the same conversation by hand while Studio continues it, both write to one transcript.
 
 Apart from the terminals you open and the agent you send a command to, Studio starts no program except your
-system's browser opener and, when you review the working tree, the Git installed on your computer. It makes
+system's browser opener, the system's tools for a launcher you make and, when you review the working tree,
+the Git installed on your computer. It makes
 no connection to any address other than loopback, and itself changes nothing in the project except that file,
 the Knowledge documents you save in it, the files you confirm to discard in Working Tree Review and, when you
 choose a theme, .rdd/local.json.

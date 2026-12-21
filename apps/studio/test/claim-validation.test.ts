@@ -11,12 +11,13 @@ import { LOCK_FILE, makeRoot, removeAll } from "./holder.js";
 
 const created: string[] = [];
 afterEach(() => removeAll(created));
-const macIt = process.platform === "darwin" ? it : it.skip;
+// Story v2.2/004: the claim works on macOS (the lock is taken as the file opens) and on Linux (taken at once after, by flock); only another platform refuses.
+const claimIt = process.platform === "darwin" || process.platform === "linux" ? it : it.skip;
 const lockOf = (root: string): string => path.join(root, LOCK_FILE);
 const generic = { pid: undefined, address: undefined };
 
 describe("an unexpected object at the lock path is refused by its type, unopened", () => {
-  macIt("a directory", () => {
+  claimIt("a directory", () => {
     const root = makeRoot(created);
     mkdirSync(lockOf(root));
     expect(claimProject(root)).toEqual({ status: "unavailable", reason: '".rdd/studio.lock" cannot be used (it is a directory)' });
@@ -24,7 +25,7 @@ describe("an unexpected object at the lock path is refused by its type, unopened
     expect(readHolder(root)).toEqual(generic);
   });
 
-  macIt("a named pipe: refused without being opened, so nothing hangs", () => {
+  claimIt("a named pipe: refused without being opened, so nothing hangs", () => {
     const root = makeRoot(created);
     execFileSync("mkfifo", [lockOf(root)]);
     expect(claimProject(root)).toEqual({ status: "unavailable", reason: '".rdd/studio.lock" cannot be used (it is a named pipe)' });
@@ -32,7 +33,7 @@ describe("an unexpected object at the lock path is refused by its type, unopened
     expect(readHolder(root)).toEqual(generic);
   });
 
-  macIt("a Unix socket", async () => {
+  claimIt("a Unix socket", async () => {
     const root = makeRoot(created);
     const server = net.createServer();
     await new Promise<void>((resolve, reject) => {
@@ -47,7 +48,7 @@ describe("an unexpected object at the lock path is refused by its type, unopened
     }
   });
 
-  macIt("every other type, by what the path's own status reports (devices cannot be created without privileges)", () => {
+  claimIt("every other type, by what the path's own status reports (devices cannot be created without privileges)", () => {
     const root = makeRoot(created);
     writeFileSync(lockOf(root), "");
     const real = lstatSync(lockOf(root));
@@ -73,7 +74,7 @@ describe("an unexpected object at the lock path is refused by its type, unopened
 });
 
 describe("the parent directory is checked before the file", () => {
-  macIt(".rdd replaced by a symbolic link: refused, and nothing is created at the link's target", () => {
+  claimIt(".rdd replaced by a symbolic link: refused, and nothing is created at the link's target", () => {
     const root = makeRoot(created);
     const elsewhere = path.join(root, "elsewhere");
     mkdirSync(elsewhere);
@@ -83,7 +84,7 @@ describe("the parent directory is checked before the file", () => {
     expect(readdirSync(elsewhere)).toEqual([]);
   });
 
-  macIt(".rdd that is a file, or missing: refused with the reason", () => {
+  claimIt(".rdd that is a file, or missing: refused with the reason", () => {
     const root = makeRoot(created);
     rmSync(path.join(root, ".rdd"), { recursive: true });
     expect(claimProject(root)).toEqual({ status: "unavailable", reason: '".rdd" cannot be used (ENOENT)' });
@@ -91,7 +92,7 @@ describe("the parent directory is checked before the file", () => {
     expect(claimProject(root)).toEqual({ status: "unavailable", reason: '".rdd" cannot be used (it is not a directory)' });
   });
 
-  macIt(".rdd swapped for another directory between the check and the lock: retried, then the claim stands on the directory that is there", () => {
+  claimIt(".rdd swapped for another directory between the check and the lock: retried, then the claim stands on the directory that is there", () => {
     const root = makeRoot(created);
     let swapped = false;
     const outcome = claimProject(root, {
@@ -114,14 +115,14 @@ describe("the parent directory is checked before the file", () => {
 });
 
 describe("the opened descriptor is validated", () => {
-  macIt("a file that belongs to another user is refused and a file this attempt created is removed", () => {
+  claimIt("a file that belongs to another user is refused and a file this attempt created is removed", () => {
     const root = makeRoot(created);
     const outcome = claimProject(root, { uid: (process.getuid?.() ?? 0) + 1 });
     expect(outcome).toEqual({ status: "unavailable", reason: '".rdd/studio.lock" cannot be used (it belongs to another user)' });
     expect(existsSync(lockOf(root))).toBe(false);
   });
 
-  macIt("a leftover that cannot be claimed is kept byte for byte", () => {
+  claimIt("a leftover that cannot be claimed is kept byte for byte", () => {
     const root = makeRoot(created);
     const leftover = '{"format":1,"pid":77}';
     writeFileSync(lockOf(root), leftover);
@@ -129,7 +130,7 @@ describe("the opened descriptor is validated", () => {
     expect(readFileSync(lockOf(root), "utf8")).toBe(leftover);
   });
 
-  macIt("a write that fails after the lock is taken rolls the attempt back", () => {
+  claimIt("a write that fails after the lock is taken rolls the attempt back", () => {
     const root = makeRoot(created);
     const outcome = claimProject(root, {
       fileSystem: {
@@ -142,7 +143,7 @@ describe("the opened descriptor is validated", () => {
     expect(existsSync(lockOf(root))).toBe(false);
   });
 
-  macIt("a leftover is restored when its record cannot be written", () => {
+  claimIt("a leftover is restored when its record cannot be written", () => {
     const root = makeRoot(created);
     const leftover = '{"format":1,"pid":88}';
     writeFileSync(lockOf(root), leftover);

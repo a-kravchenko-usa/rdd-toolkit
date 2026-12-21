@@ -316,8 +316,8 @@ describe("Studio's refusals and two projects at once, from the installed package
 
   const mutants: Array<{ name: string; patches: Patch[]; fails: string[] }> = [
     { name: "an instance that no longer checks the origin", patches: [{ file: "lib/studio/dist/server/gate.js", from: "if (origins.length === 1 && origins[0] !==", to: "if (false && origins[0] !==" }], fails: ["security-foreign-origin-refused"] },
-    { name: "an instance that accepts any well-formed session value", patches: [{ file: "lib/studio/dist/server/session.js", from: "return crypto.timingSafeEqual(digest(candidate), this.#session);", to: "return true;" }], fails: ["security-no-or-forged-session-refused", "security-session-of-a-stopped-instance-refused", "security-two-projects-at-once"] },
-    { name: "an instance whose launch address works more than once", patches: [{ file: "lib/studio/dist/server/session.js", from: "return equal && !this.#used;", to: "return equal;" }], fails: ["security-launch-address-is-single-use"] },
+    { name: "an instance that accepts any well-formed session value", patches: [{ file: "lib/studio/dist/server/session.js", from: "let found = false;", to: "let found = true;" }], fails: ["security-no-or-forged-session-refused", "security-session-of-a-stopped-instance-refused", "security-two-projects-at-once"] },
+    { name: "an instance whose launch address works more than once", patches: [{ file: "lib/studio/dist/server/session.js", from: "const initial = crypto.timingSafeEqual(given, this.#launchDigest) && !this.#used;", to: "const initial = crypto.timingSafeEqual(given, this.#launchDigest);" }], fails: ["security-launch-address-is-single-use"] },
     // The refusal of a path outside the project holds in several layers (the wire path's validation; Core's contained reader: its segment rule, its exact-name listing, and
     // the refusal to follow a link); every one is removed, and the check then asks for files that really are outside the project.
     {
@@ -327,7 +327,8 @@ describe("Studio's refusals and two projects at once, from the installed package
         { file: "lib/studio/dist/server/documents/paths.js", from: 'if (segment === "" || segment === "." || segment === "..")', to: "if (false)" },
         { file: "lib/core/dist/documents/access.js", from: "if (!segments.every(isSafeReadSegment))", to: "if (false)" },
         { file: "lib/core/dist/documents/access.js", from: "if (!(await exactNames(segments, listing)))", to: "if (false)", count: 2 },
-        { file: "lib/core/dist/documents/access.js", from: "const FILE_FLAGS = constants.O_RDONLY | constants.O_NONBLOCK | O_NOFOLLOW_ANY;", to: "const FILE_FLAGS = constants.O_RDONLY | constants.O_NONBLOCK;" },
+        { file: "lib/core/dist/documents/access.js", // Story v2.2/004: the flag is combined in one place, `openRefusingLinks` (Linux opens through held folders instead); removing it there removes the refusal on macOS.
+        from: "fs.openSync(target, flags | O_NOFOLLOW_ANY)", to: "fs.openSync(target, flags)" },
       ],
       fails: ["security-documents-outside-the-project-refused"],
     },

@@ -30,7 +30,7 @@ export interface PaperComposerProps {
   onSend: () => void;
 }
 
-/** A letter just opened is written on after whatever it already says: a Story's path, filled in, is carried on from and not typed in front of. */
+/** A letter just opened is written on after whatever it already says: a Story's path, filled in, ends with a line break (`openingText`), so the writing starts on the next line. */
 export function startWriting(field: Pick<HTMLTextAreaElement, "value" | "focus" | "setSelectionRange">): void {
   field.focus({ preventScroll: true });
   field.setSelectionRange(field.value.length, field.value.length);

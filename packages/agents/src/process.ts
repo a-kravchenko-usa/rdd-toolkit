@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
 import { access, open, stat } from "node:fs/promises";
-import { constants } from "node:fs";
+import { closeSync, constants, openSync, readSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
@@ -10,6 +10,36 @@ import process from "node:process";
  * an agent (FR-023). It holds exactly the operations the Toolkit may run: the version query, the agent
  * start and (Story v3/007) one bounded command of the agent's own, such as its rename. Every other module is pure.
  */
+
+/**
+ * Story v2.2/004 (FR-014, plan §4): an executable file that the system cannot run as a program (no `#!` line, wrong format, empty) is not usable and is a start failure
+ * (`ENOEXEC`), on every platform. macOS refuses such a file itself. On Linux the C library's `execvp`, which Node uses, hands it to `/bin/sh` instead, so a text file with no
+ * `#!` line would be RUN as a shell script: the first bytes are therefore read before each start, and only a `#!` line, or an ELF file made for this processor, is started.
+ * A file that cannot be read is left to the system. Limit: formats registered with the kernel through `binfmt_misc` are not accepted.
+ */
+export function programRefusal(executable: string, platform: NodeJS.Platform = process.platform, arch: string = process.arch): "ENOEXEC" | undefined {
+  if (platform !== "linux") return undefined;
+  const machines: Readonly<Record<string, number>> = { x64: 0x3e, arm64: 0xb7 };
+  let descriptor: number | undefined;
+  try {
+    descriptor = openSync(executable, constants.O_RDONLY | constants.O_NONBLOCK);
+    const head = Buffer.alloc(20);
+    const read = readSync(descriptor, head, 0, head.length, 0);
+    if (read >= 2 && head[0] === 0x23 && head[1] === 0x21) return undefined;
+    if (read >= 20 && head.readUInt32BE(0) === 0x7f454c46 && head[5] === 1 && head.readUInt16LE(18) === machines[arch]) return undefined;
+    return "ENOEXEC";
+  } catch {
+    return undefined;
+  } finally {
+    if (descriptor !== undefined) {
+      try {
+        closeSync(descriptor);
+      } catch {
+        // A read-only descriptor: nothing to report.
+      }
+    }
+  }
+}
 
 /** The version query reads at most this many bytes of the agent's output. */
 export const VERSION_OUTPUT_LIMIT = 4096;
@@ -101,6 +131,8 @@ export function runAgentCommand(executable: string, args: readonly string[], opt
 function runBounded(executable: string, args: readonly string[], options: BoundedOptions): Promise<VersionQueryResult> {
   return new Promise((resolve) => {
     if (options.signal?.aborted === true) return resolve({ kind: "aborted" });
+    const refusal = programRefusal(executable);
+    if (refusal !== undefined) return resolve({ kind: "spawn-error", code: refusal });
     let child: ChildProcess;
     try {
       child = spawn(executable, [...args], { stdio: ["ignore", "pipe", "ignore"], detached: true, ...(options.cwd === undefined ? {} : { cwd: options.cwd }) });
@@ -191,6 +223,8 @@ export interface AgentProcess {
 export function startAgentProcess(executable: string, args: readonly string[], options: { cwd: string; argv0: string }): AgentProcess {
   let child: ChildProcess | undefined;
   const result = new Promise<AgentProcessResult>((resolve) => {
+    const refusal = programRefusal(executable);
+    if (refusal !== undefined) return resolve({ kind: "spawn-error", code: refusal });
     try {
       child = spawn(executable, [...args], { cwd: options.cwd, stdio: "inherit", argv0: options.argv0 });
     } catch (error) {

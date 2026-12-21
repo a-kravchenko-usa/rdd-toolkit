@@ -87,7 +87,7 @@ function reach(roots: readonly string[], edges: ReadonlyMap<string, readonly str
 
 /**
  * The module-graph closure (plan §4.3 step 3, §4.5 step 8). Roots are only the inventory's
- * `executable-root` and `verification-root` entries. Every candidate module is classified:
+ * `executable-root`, `internal-root` and `verification-root` entries. Every candidate module is classified:
  * runtime (reachable from the executable root), verification-admitted (reachable only from a
  * verification root), type-only omitted (listed in the descriptor, reachable from no root and
  * exactly `export {};`), unnecessary (reachable from no root and not listed: a failure) or
@@ -97,7 +97,8 @@ function reach(roots: readonly string[], edges: ReadonlyMap<string, readonly str
 export function analyzeClosure(input: ClosureInput): ClosureReport {
   const entries: readonly InventoryEntry[] = inventoryEntries(input.inventory);
   const declared = new Set(entries.map((entry) => entry.path));
-  const executableRoots = entries.filter((entry) => entry.role === "executable-root").map((entry) => entry.path);
+  // Story v2.2/005: an internal root is started by the product by its path, so the runtime graph begins there too
+  const executableRoots = entries.filter((entry) => entry.role === "executable-root" || entry.role === "internal-root").map((entry) => entry.path);
   const verificationRoots = entries.filter((entry) => entry.role === "verification-root").map((entry) => entry.path);
   const omitted = new Set(input.descriptor.omittedTypeOnlyModules);
   const { edges, findings } = buildGraph(input.modules, new Set(input.descriptor.vendored.map((vendored) => vendored.entry)));

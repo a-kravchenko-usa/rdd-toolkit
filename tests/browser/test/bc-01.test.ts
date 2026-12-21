@@ -86,7 +86,7 @@ describe("the baselines cover what BC-01 names", () => {
     expect(Object.keys(baseline.viewports)).toEqual(["1280x800", "800x600"]);
     for (const states of Object.values(baseline.viewports)) {
       const names = new Set(Object.values(states).flatMap((layout) => Object.keys(layout.boxes).map((name) => name.replace(/ \d+$/, ""))));
-      for (const role of ["world layer", "world drawing", "chips", "chip", "notes", "entries list", "focused entry", "release pill", "actions pill", "window", "cloud button", "cloud", "cloud close"]) expect([...names], role).toContain(role);
+      for (const role of ["world layer", "world drawing", "chips", "chip", "notes", "entries list", "focused entry", "release pill", "actions pill", "launcher object", "window", "cloud button", "cloud", "cloud close"]) expect([...names], role).toContain(role);
     }
   });
 });

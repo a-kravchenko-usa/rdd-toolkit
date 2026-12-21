@@ -194,3 +194,57 @@ describe("closing the document window (Story v2/007, VC-17; FR-013)", () => {
     expect(c.binaries).toHaveLength(0);
   });
 });
+
+describe("leaving a document whose file is gone (FR-019, FR-027)", () => {
+  const GONE = { kind: "gone", reason: "not-found" } as const;
+  async function opened() {
+    const c = make();
+    await c.controller.open({ path: "knowledge/a.md" }, { push: true });
+    c.controller.receiveFrame(content(c.idOf(), "text"));
+    return c;
+  }
+  const deleted = (c: Awaited<ReturnType<typeof opened>>): void => {
+    c.controller.checkDisk();
+    c.controller.receiveReply({ type: "doc-refused", id: c.idOf(), reason: "not-found" });
+  };
+
+  it("with nothing unsaved the window closes at once and nothing is written", async () => {
+    const c = await opened();
+    deleted(c);
+    expect(c.controller.model.session?.status).toEqual(GONE);
+    expect(await c.controller.requestClose()).toBe(true);
+    expect(c.controller.model.phase).toBe("none");
+    expect(c.binaries).toHaveLength(0);
+  });
+
+  it("with nothing unsaved another document opens in its place", async () => {
+    const c = await opened();
+    deleted(c);
+    await c.controller.open({ path: "knowledge/b.md" }, { push: true });
+    expect(c.controller.model).toMatchObject({ phase: "loading", path: "knowledge/b.md" });
+  });
+
+  it("with unsaved text it asks first: keeping it loses nothing, confirming closes without writing", async () => {
+    const c = await opened();
+    c.controller.edit("text, mine");
+    deleted(c);
+    expect(await c.controller.requestClose()).toBe(false);
+    expect(c.controller.model).toMatchObject({ phase: "open", asking: "leave", session: { text: "text, mine", status: GONE } });
+    c.controller.keepText();
+    expect(c.controller.model).toMatchObject({ asking: undefined, session: { text: "text, mine" } });
+    await c.controller.requestClose();
+    c.controller.confirmAsking();
+    expect(c.controller.model.phase).toBe("none");
+    expect(c.binaries).toHaveLength(0);
+  });
+
+  it("when the save made on closing is what finds the file gone, it asks instead of refusing", async () => {
+    const c = await opened();
+    c.controller.edit("text, mine");
+    const closing = c.controller.requestClose();
+    c.controller.receiveReply({ type: "doc-unavailable", id: c.savedId(), reason: "not-found" });
+    expect(await closing).toBe(false);
+    expect(c.controller.model).toMatchObject({ asking: "leave", session: { text: "text, mine" } });
+    expect(c.controller.model.stayed).toBeUndefined();
+  });
+});

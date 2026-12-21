@@ -165,7 +165,7 @@ describe("what an authenticated connection can do (FR-001, FR-010, FR-011)", () 
     expect(result["outcome"]).toBe("created");
     expect(registry.size).toBe(1);
     const list = client.of("terminals").at(-1) as { items: Array<{ id: string; label: string; state: string }> };
-    expect(list.items).toEqual([{ id: result["id"], label: "Terminal 1", state: "running" }]);
+    expect(list.items).toEqual([{ id: result["id"], label: "Terminal 1", state: "running", images: true }]);
     const id = result["id"] as string;
     await settledIdle(registry.get(id) as NonNullable<ReturnType<typeof registry.get>>);
     client.send({ type: "close", session: id, confirmed: false });

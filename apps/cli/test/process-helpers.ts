@@ -290,7 +290,16 @@ export interface PtyRun {
 const quote = (text: string): string => `'${text.replace(/'/g, `'\\''`)}'`;
 
 /**
- * Runs `command` under a pseudo-terminal (`/usr/bin/script -q /dev/null`, macOS syntax), so it
+ * The pseudo-terminal program's own command line for running `argv` with a controlling terminal: macOS's `script -q /dev/null <command…>`,
+ * and on Linux (Story v2.2/004) util-linux's `script -q -e -c '<command>' /dev/null` (`-e` returns the command's exit status). One place
+ * for the difference, so that the tests that need a terminal read the same on both platforms.
+ */
+export function underTerminal(argv: string[]): { file: string; args: string[] } {
+  return process.platform === "linux" ? { file: "/usr/bin/script", args: ["-q", "-e", "-c", argv.map(quote).join(" "), "/dev/null"] } : { file: "/usr/bin/script", args: ["-q", "/dev/null", ...argv] };
+}
+
+/**
+ * Runs `command` under a pseudo-terminal (`/usr/bin/script`, see {@link underTerminal}), so it
  * has a controlling terminal and an interrupt typed at the terminal reaches its foreground
  * process group. Input is fed through a FIFO, because `script` needs a pipe, not a socket, on
  * its standard input.
@@ -300,8 +309,12 @@ export function runUnderPty(command: string[], options: { cwd?: string; env?: No
   const fifo = path.join(directory, "input");
   const statusFile = path.join(directory, "status");
   execFileSync("mkfifo", [fifo]);
-  const inner = `${command.map(quote).join(" ")}; echo $? > ${quote(statusFile)}`;
-  const outer = `cat ${quote(fifo)} | /usr/bin/script -q /dev/null /bin/sh -c ${quote(inner)}`;
+  // Debian's /bin/sh (dash) is ended by the interrupt that ends its foreground command, so the status would never be written; a trap that does nothing keeps the shell
+  // alive and, as every handler, is reset to the default in the command it starts (macOS's /bin/sh already survives).
+  const guard = process.platform === "linux" ? "trap : INT; " : "";
+  const inner = `${guard}${command.map(quote).join(" ")}; echo $? > ${quote(statusFile)}`;
+  const terminal = underTerminal(["/bin/sh", "-c", inner]);
+  const outer = `cat ${quote(fifo)} | ${[terminal.file, ...terminal.args].map(quote).join(" ")}`;
   const child = spawn("/bin/sh", ["-c", outer], { cwd: options.cwd, env: options.env ?? cleanEnv(), stdio: ["ignore", "pipe", "pipe"] });
   const input = openSync(fifo, constants.O_RDWR);
   let output = "";

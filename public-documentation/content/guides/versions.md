@@ -141,7 +141,7 @@ If the recording was interrupted, invoke `/rdd-release-version` again: the agent
 
 The scope of a version can change while it is developed: a version registered as `v3` may turn out to be the incremental `v2.1`. `/rdd-rename-version` renames it without losing anything it has accumulated.
 
-In the development state of the methodology: methodology 2.3.0, which the Toolkit's development state bundles, carries this command. The methodology this Documentation describes (2.2.0) has 13 commands and does not include it, and no released Toolkit installs it.
+In the development state of the methodology: methodology 2.3.0 or later carries this command; the Toolkit's development state bundles 2.4.0. The methodology this Documentation describes (2.2.0) has 13 commands and does not include it, and no released Toolkit installs it.
 
 1. In the agent, enter the new name. When only one version is in development, this is enough:
 

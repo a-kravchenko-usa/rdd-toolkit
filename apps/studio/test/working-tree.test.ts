@@ -109,6 +109,14 @@ describe("what Studio asks Git", () => {
     }
   });
 
+  it.skipIf(!existsSync("/usr/bin/git"))("treats /usr/bin/git as the system stub only on macOS: on Linux it is Git itself, whatever developer tools exist (Story v2.2/004, FR-012)", () => {
+    const f = fake();
+    expect(locateGit(f.root, "/usr/bin", () => false, "linux").ok).toBe(true);
+    expect(locateGit(f.root, "/usr/bin", () => false, "darwin")).toEqual({ ok: false, reason: "no-git" });
+    expect(locateGit(f.root, "/usr/bin", () => true, "darwin").ok).toBe(true);
+    expect(locateGit(f.root, "", () => true, "linux")).toEqual({ ok: false, reason: "no-git" });
+  });
+
   it("lists at most 2,000 files and counts them all, and drops protected names from both", async () => {
     const paths = [...Array.from({ length: 2_005 }, (_, i) => `f${i}.txt`), ".env", "a/.ssh/k"];
     const f = fake({ status: `printf '${paths.map((file) => `? ${file}\\0`).join("")}'` });

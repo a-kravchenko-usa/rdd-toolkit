@@ -70,7 +70,7 @@ describe("a program session (VC-03)", () => {
     expect(outcome.outcome).toBe("created");
     expect(order).toEqual(["created", "listed"]);
     expect(spawned).toEqual([
-      { shell: PROGRAM.executable, args: PROGRAM.arguments, cwd: ROOT, cols: 80, rows: 24, env: { PATH: "/usr/bin", SENTINEL: "1", TERM: "xterm-256color", COLORTERM: "truecolor", LC_CTYPE: "UTF-8" } },
+      { shell: PROGRAM.executable, args: PROGRAM.arguments, cwd: ROOT, cols: 80, rows: 24, env: { PATH: "/usr/bin", SENTINEL: "1", TERM: "xterm-256color", COLORTERM: "truecolor", LC_CTYPE: process.platform === "darwin" ? "UTF-8" : "C.UTF-8" } },
     ]);
     expect(registry.list()).toMatchObject([{ state: "running", started: "rdd-plan" }]);
   });
@@ -123,6 +123,7 @@ describe("a program session (VC-03)", () => {
     const { registry, spawned } = bench();
     await registry.create(80, 24);
     expect(spawned[0]).toMatchObject({ shell: "/bin/zsh", args: ["-l"] });
-    expect(Object.keys(registry.list()[0] ?? {})).toEqual(["id", "label", "state"]);
+    // Issue Q-069: a shell takes a dropped image, so it is listed with `images`.
+    expect(Object.keys(registry.list()[0] ?? {})).toEqual(["id", "label", "state", "images"]);
   });
 });

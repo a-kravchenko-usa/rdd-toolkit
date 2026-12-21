@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DISPATCH_MESSAGE_BYTES, TEXT_BYTES } from "@rdd-toolkit/presentation/commands";
-import { NOT_CONNECTED, UNKNOWN_OUTCOME, blocker, conversationWords, currentPreview, messageBytes, openDraft, prefillOf, refusalWords, startedSentence, textWords, visibleText, edit } from "../../../src/page/commands/composer.js";
+import { NOT_CONNECTED, UNKNOWN_OUTCOME, blocker, conversationWords, currentPreview, messageBytes, openDraft, openingText, prefillOf, refusalWords, sentText, startedSentence, textWords, visibleText, edit } from "../../../src/page/commands/composer.js";
 import { PREVIEW_DEBOUNCE_MS } from "../../../src/page/commands/controller.js";
 import { parseServerMessage } from "../../../src/page/commands/protocol.js";
 import { COMMANDS, STORY, bench, dispatches, fix, newStory, planStory, registerVersion } from "./support.js";
@@ -19,6 +19,29 @@ describe("the pre-fill (FR-010)", () => {
     expect(prefillOf(planStory)).toBe(STORY);
     expect(prefillOf({ command: "rdd-specify", target: planStory.target })).toBe(`--story ${STORY}`);
     for (const request of [newStory, fix, registerVersion]) expect(prefillOf(request), request.command).toBe("");
+  });
+});
+
+describe("the caret starts on a new line after a prefill, and the command sent is unchanged", () => {
+  it("opens a prefilled Story path or version with one line break, and a blank or rename letter with none", () => {
+    expect(openDraft(planStory).text).toBe(`${STORY}\n`);
+    expect(openDraft({ command: "rdd-specify", target: planStory.target }).text).toBe(`--story ${STORY}\n`);
+    expect(openDraft(newStory).text).toBe("");
+    expect(openingText(registerVersion)).toBe("");
+    expect(openingText({ command: "rdd-rename-version", target: { kind: "version", path: "knowledge/ongoing/v3" } })).toBe("v3 to ");
+  });
+
+  it("sends the prefill without its trailing line break, and drops only the line breaks at the end", () => {
+    expect(sentText(openDraft(planStory))).toBe(STORY);
+    expect(sentText(edit(openDraft(planStory), `${STORY}\n\nmore\n`))).toBe(`${STORY}\n\nmore`);
+    expect(sentText(edit(openDraft(planStory), `${STORY}\n\n`))).toBe(STORY);
+  });
+
+  it("asks the server to preview and sends the bare command, so the message is the same as before", () => {
+    const b = bench();
+    expect(b.controller.open(planStory)).toBe("opened");
+    expect(b.sent).toEqual([{ type: "preview", request: expect.any(String), revision: 0, agent: "claude-code", command: "rdd-plan", text: STORY }]);
+    expect(messageBytes(openDraft(planStory, COMMANDS))).toBe(messageBytes({ ...openDraft(planStory, COMMANDS), text: STORY }));
   });
 });
 
@@ -83,7 +106,8 @@ describe("the text rules (FR-012)", () => {
   it("refuses a text within its bound whose message would not be within the message's, and never sends it, not even to preview", () => {
     const b = bench();
     b.controller.open(planStory);
-    const lines = "\n".repeat(TEXT_BYTES);
+    // quotes are escaped once in the message, so a text within its bound fills the message past its bound
+    const lines = "\"".repeat(TEXT_BYTES);
     b.controller.edit(lines);
     b.tick();
     expect(messageBytes(draftOf(b))).toBeGreaterThan(DISPATCH_MESSAGE_BYTES);
@@ -164,7 +188,7 @@ describe("the Send states (FR-018; T-2)", () => {
   it("returns to the sheet with the reason, the text and the choices after a confirmed refusal", () => {
     const { b, request } = readyToSend();
     b.controller.receive({ type: "dispatch-result", request, outcome: "refused", reason: "limit" });
-    expect(draftOf(b)).toMatchObject({ phase: "editing", text: STORY, model: "sonnet", words: "Nothing was started: no more terminals can be opened: the limit is reached. Close one first." });
+    expect(draftOf(b)).toMatchObject({ phase: "editing", text: `${STORY}\n`, model: "sonnet", words: "Nothing was started: no more terminals can be opened: the limit is reached. Close one first." });
     expect(b.controller.model.sentence).toBeUndefined();
     expect(b.controller.model.held).toBeUndefined();
   });
@@ -172,7 +196,7 @@ describe("the Send states (FR-018; T-2)", () => {
   it("says the outcome is not known, and nothing else, when the connection goes before the answer; it sends nothing again by itself", () => {
     const { b } = readyToSend();
     b.controller.setConnected(false);
-    expect(draftOf(b)).toMatchObject({ phase: "editing", text: STORY, model: "sonnet", words: UNKNOWN_OUTCOME });
+    expect(draftOf(b)).toMatchObject({ phase: "editing", text: `${STORY}\n`, model: "sonnet", words: UNKNOWN_OUTCOME });
     expect(UNKNOWN_OUTCOME).not.toMatch(/refused|failed|nothing was started/i);
     expect(why(b)).toBe(NOT_CONNECTED);
     b.controller.setConnected(true);

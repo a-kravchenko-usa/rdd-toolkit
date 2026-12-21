@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, renameSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, realpathSync, renameSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { constants } from "node:fs";
 import path from "node:path";
@@ -11,6 +11,13 @@ import type { DirectoryExamination, ExaminedChild } from "../src/initialization/
 // modification indicator, on real temporary trees. The mocked filesystem module only observes and, at exact steps,
 // lets a test act (swap a directory, inject an unlistable name or a failing metadata read); it never replaces a result
 // silently. Containment is stated as the PD-1 guarantee with its residual; nothing here claims absolute race-safety.
+
+// Linux (Story v2.2/004): a folder is read through the descriptor that holds it, `/proc/self/fd/<n>`. The mocks name what was read by the
+// folder's own path, so that every expectation below is about the same thing on both platforms.
+const named = (target: string): string => {
+  const held = /^\/proc\/self\/fd\/\d+/.exec(target);
+  return held === null ? target : realpathSync(held[0]) + target.slice(held[0].length);
+};
 
 const hooks = vi.hoisted(() => ({
   opens: [] as Array<{ path: string; flags: number }>,
@@ -30,15 +37,15 @@ vi.mock("node:fs/promises", async (importOriginal) => {
       return original.open(...args);
     },
     readdir: async (target: string, options?: unknown) => {
-      hooks.listings.push(String(target));
+      hooks.listings.push(named(String(target)));
       const names = (await (original.readdir as (t: string, o?: unknown) => Promise<unknown>)(target, options)) as Buffer[];
-      const result = hooks.listingOverride ? hooks.listingOverride(String(target), names) : names;
-      await hooks.afterListing?.(String(target));
+      const result = hooks.listingOverride ? hooks.listingOverride(named(String(target)), names) : names;
+      await hooks.afterListing?.(named(String(target)));
       return result;
     },
     lstat: async (target: string, options?: unknown) => {
-      hooks.metadata.push(String(target));
-      const code = hooks.metadataFailure?.(String(target));
+      hooks.metadata.push(named(String(target)));
+      const code = hooks.metadataFailure?.(named(String(target)));
       if (code !== undefined) throw Object.assign(new Error(code), { code });
       return (original.lstat as (t: string, o?: unknown) => Promise<unknown>)(target, options);
     },
@@ -107,7 +114,7 @@ describe("rootIdentity", () => {
 
   it("refuses to observe off macOS and below macOS 11, from the platform alone, touching nothing", async () => {
     const root = tempDir();
-    for (const observationPlatform of [{ platform: "linux", release: "6.1.0" }, { platform: "win32", release: "10.0" }, { platform: "darwin", release: "19.6.0" }, { platform: "darwin", release: "" }]) {
+    for (const observationPlatform of [{ platform: "freebsd", release: "14.0" }, { platform: "win32", release: "10.0" }, { platform: "darwin", release: "19.6.0" }, { platform: "darwin", release: "" }]) {
       const fileSystem = createProjectFileSystem(root, { observationPlatform });
       hooks.opens.length = 0;
       expect(await fileSystem.rootIdentity()).toEqual({ status: "unsupported" });
@@ -143,7 +150,8 @@ describe("examineDirectory: facts", () => {
     expect(JSON.stringify(result, (_k, v: unknown) => (typeof v === "bigint" ? v.toString() : v))).not.toContain(root);
   });
 
-  it("opens only directories, never a file: every open carries O_DIRECTORY and O_NOFOLLOW_ANY (AC-002 trace)", async () => {
+  // macOS only: the open flag is the mechanism there. Linux opens through held folders instead, and linux-open.test.ts holds that trace.
+  it.skipIf(process.platform !== "darwin")("opens only directories, never a file: every open carries O_DIRECTORY and O_NOFOLLOW_ANY (AC-002 trace)", async () => {
     const { root, fileSystem } = setup();
     write(root, "d/a.md", "a");
     mkdirSync(path.join(root, "d", "sub"));

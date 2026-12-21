@@ -354,14 +354,20 @@ describe("the shipped Codex adapter", () => {
     const [listed] = latest(running)["conversations"] as Json[];
     const session = running.registry.get(running.client.of("dispatch-result").at(-1)?.["session"] as string) as TerminalSession;
     const write = vi.spyOn(session, "write");
-    const runs = bench.agentRuns().length;
+    // "Starts nothing" is about the agent's own runs. The Toolkit's version query is a run of the same program, repeated whenever the observation reports a change: on Linux the
+    // watch reports one a moment after its start, which can fall in this window, so the queries are not counted (Story v2.2/004).
+    const started = (): number => bench.agentRuns().filter((run) => !(run.arguments.length === 1 && run.arguments[0] === "--version")).length;
+    // The terminal is listed as running as soon as it is created; the fixture agent writes its own record a moment later (on Linux the shell and the program start faster than the
+    // page's list changes), so the first run is waited for before the runs are counted.
+    await waitUntil(() => started() >= 1, 10_000, "the agent's own first run");
+    const runs = started();
     const spawns = bench.spawned.length;
     const message = { ...dispatch("rdd-plan", { kind: "story", path: STORY }, "go on", { kind: "running", conversation: listed?.["id"] }), agent: "codex" };
     running.client.send(message);
     expect(await answer(running.client, message.request)).toMatchObject({ outcome: "delivered", agent: "codex", session: session.id });
     expect(write).toHaveBeenCalledWith(`[$rdd-plan](${skillFile("rdd-plan")}) go on\r`);
     expect(bench.spawned.length).toBe(spawns);
-    expect(bench.agentRuns().length).toBe(runs);
+    expect(started()).toBe(runs);
     // continuing it, as a resumed conversation, is still not offered for an agent with no identity
     const resume = { ...dispatch("rdd-plan", { kind: "story", path: STORY }, "go on", { kind: "continue", conversation: listed?.["id"] }), agent: "codex" };
     running.client.send(resume);
@@ -535,12 +541,15 @@ describe("image attachments are listed per terminal (Story v2.1/011)", () => {
     expect(JSON.stringify(running.client.of("terminals"))).not.toMatch(/path-per-paste|imageDelivery|imageAttachment/);
   });
 
-  it("lists nothing for an agent that declares nothing, nor for a plain shell terminal", async () => {
+  it("lists nothing for an agent that declares nothing, and lists a shell terminal as taking images (Issue Q-069)", async () => {
     const running = await start(second(DECLARING));
     expect(await send(running, "second-agent", "x")).toMatchObject({ outcome: "started" });
     await running.client.waitFor(() => items(running).some((item) => item["agent"] === "second-agent"), "the terminal", 10_000);
     running.client.send({ type: "create", cols: 80, rows: 24 });
     await running.client.waitFor(() => items(running).length >= 2, "the shell terminal", 10_000);
-    for (const item of items(running)) expect(item).not.toHaveProperty("images");
+    for (const item of items(running)) {
+      if (item["agent"] === "second-agent") expect(item).not.toHaveProperty("images");
+      else expect(item["images"]).toBe(true);
+    }
   });
 });

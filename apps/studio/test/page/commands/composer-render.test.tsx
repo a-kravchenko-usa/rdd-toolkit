@@ -1,7 +1,7 @@
 import { createElement, createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
-import { edit, openDraft, sending, type Draft } from "../../../src/page/commands/composer.js";
+import { edit, openDraft, sending, sentText, type Draft } from "../../../src/page/commands/composer.js";
 import { PaperComposer, startWriting } from "../../../src/page/commands/PaperComposer.js";
 import { crumpleOf, dartOf, draw, heading, quartersOf } from "@rdd-toolkit/presentation/commands";
 import type { Commands } from "../../../src/page/commands/protocol.js";
@@ -79,7 +79,7 @@ function markup(draft: Draft, commands: Commands | undefined = COMMANDS, connect
 }
 
 describe("the composer (FR-010, FR-023)", () => {
-  const composed = (draft: Draft): Draft => ({ ...draft, preview: { type: "preview-result", request: "r", revision: draft.revision, outcome: "composed", prompt: `/${draft.command} ${draft.text}` } });
+  const composed = (draft: Draft): Draft => ({ ...draft, preview: { type: "preview-result", request: "r", revision: draft.revision, outcome: "composed", prompt: `/${draft.command} ${sentText(draft)}` } });
 
   it("is a labelled dialog that names the command, the agent, the target, the text, where it runs and the exact command", () => {
     const html = markup(composed(openDraft(planStory, COMMANDS)));
@@ -117,7 +117,7 @@ describe("the composer (FR-010, FR-023)", () => {
   it("keeps the last command on screen while the next is composed, and Send waits without changing its look", () => {
     const before = composed(openDraft(planStory, COMMANDS));
     const html = markup(edit(before, "changed"));
-    expect(html).toContain(`data-current="false" data-empty="false">/rdd-plan ${before.text}</pre>`);
+    expect(html).toContain(`data-current="false" data-empty="false">/rdd-plan ${sentText(before)}</pre>`);
     expect(html).not.toContain("…composing");
     expect(html).toContain('aria-disabled="true" data-waiting="true"');
     // a text that cannot be previewed shows no earlier command as if it were its own

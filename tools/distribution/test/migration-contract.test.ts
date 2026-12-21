@@ -54,13 +54,13 @@ describe("SC-006: a candidate that contradicts the documentation or methodology 
     expect(report.steps.find((step) => step.id === "inventory")?.findings.map((finding) => finding.path)).toEqual(["docs/extra.md"]);
   });
 
-  it("(d) refuses a methodology manifest that says 2.0.0 while the resources are those of 2.3.0", () => {
+  it("(d) refuses a methodology manifest that says 2.0.0 while the resources are those of 2.4.0", () => {
     const specs = validSpecs();
     const manifestPath = "lib/methodology/manifest.json";
     const original = specs.find((spec) => spec.path === `package/${manifestPath}`);
     const text = Buffer.from(original?.content ?? "").toString("utf8");
-    expect(text).toContain('"methodologyVersion": "2.3.0"');
-    const report = verifyArchive(archiveOf(replaceSpec(specs, manifestPath, { content: text.replace('"methodologyVersion": "2.3.0"', '"methodologyVersion": "2.0.0"') })));
+    expect(text).toContain('"methodologyVersion": "2.4.0"');
+    const report = verifyArchive(archiveOf(replaceSpec(specs, manifestPath, { content: text.replace('"methodologyVersion": "2.4.0"', '"methodologyVersion": "2.0.0"') })));
     const failed = report.steps.filter((step) => step.findings.length > 0);
     expect(failed.length).toBeGreaterThan(0);
     expect(failed.flatMap((step) => step.findings.map((finding) => finding.path ?? "")).some((p) => p.includes("manifest.json"))).toBe(true);

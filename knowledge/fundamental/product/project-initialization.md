@@ -122,8 +122,8 @@ The manifest records what init established; it is not a continuing guarantee, an
 ```json
 {
   "formatVersion": 1,
-  "methodologyVersion": "2.3.0",
-  "toolkitVersion": "2.1.0",
+  "methodologyVersion": "2.4.0",
+  "toolkitVersion": "2.2.0",
   "integrations": [],
   "resources": [
     { "path": "AGENTS.md", "kind": "template", "size": 15391, "sha256": "<64 lowercase hex>" }
@@ -168,7 +168,7 @@ It runs under the same exclusivity as a confirmed `rdd update` (`.rdd/update.loc
 
 ## Limitations
 
-- **The first version has one name and one form.** There is no option to choose another name or to decline it, a project initialized earlier does not receive one, and the form is written only while the bundled methodology is `2.3.0` (the form is the one methodology `2.2.0` defined, unchanged by `2.3.0`; the Core text pins the bundled version, so approving another bundled version fails a test until the form has been reviewed for it). With `--agent`, a new project also receives the `rdd-rename-version` Skill (14 Skills in all) among the integration's resources.
+- **The first version has one name and one form.** There is no option to choose another name or to decline it, a project initialized earlier does not receive one, and the form is written only while the bundled methodology is `2.4.0` (the form is the one methodology `2.2.0` defined, unchanged since; the Core text pins the bundled version, so approving another bundled version fails a test until the form has been reviewed for it). With `--agent`, a new project also receives the `rdd-rename-version` Skill (14 Skills in all) among the integration's resources.
 - The first-version behavior was verified by automated tests and process-level runs of the repository build on macOS with Node.js 24.22.2; it has **not** been run from an installed package.
 - **Hard links are required.** On a filesystem without them (for example FAT or exFAT) the publication fails with a reported reason and nothing partial; there is deliberately no non-exclusive fallback (Product Owner decision).
 - Verified on macOS with Node 24.22.2 only. The case-only-variant rule was also verified by hand on a case-sensitive APFS volume; Linux and Windows are not verified. Through the installed package (not the repository build), these commands were also verified on macOS under Node 20.19.0 and 22.12.0 and in Linux containers; see [distribution.md](distribution.md).

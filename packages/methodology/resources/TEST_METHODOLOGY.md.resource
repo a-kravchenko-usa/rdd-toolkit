@@ -60,7 +60,7 @@ Assign stable Story-local identifiers (`SC-001`, `SC-002`, ...). Preserve existi
 
 To prevent runaway interactive verification loops and token exhaustion during `/rdd-implement`, the AI agent is bound by these strict execution rules:
 
-**Parent-Slice Gate:** During `/rdd-tasks`, map the approved scenario IDs, unit/component tests, and guard checks to the parent slices that unlock them. During `/rdd-implement`, complete all sub-slices of a parent before running its required verification. Do not run E2E suites or Showrunner reviews between sub-slices. Execute the mapped checks and record actual evidence before marking the parent complete; satisfy applicable review decisions under the development methodology.
+**Parent-Slice Gate:** During `/rdd-tasks`, map the approved scenario IDs, unit/component tests, and guard checks to the parent slices that unlock them. During `/rdd-implement`, complete all sub-slices of a parent before running its required verification. Do not run E2E suites or Showrunner reviews between sub-slices. Execute the mapped checks, within the limits of *Parent Slice verification* (Section 5), and record actual evidence before marking the parent complete; satisfy applicable review decisions under the development methodology.
 
 1. **No Exploratory Tapping:** The agent is **strictly forbidden** from freely navigating or tapping around interactive test environments outside the approved steps in `02-plan.md`. The narrowly scoped exception for standalone Bug Fix investigation below does not extend to the Story Lifecycle.
 2. **Script Translation Only:** For E2E verification, the agent may only translate the approved behavioral scenarios from `02-plan.md` into deterministic test files (e.g., project-supported deterministic test scripts) and execute those specific files.
@@ -80,13 +80,43 @@ Persist failed-attempt counts and evidence in the Story execution record (using 
 
 ## 5. Test Execution Gates
 
+### Verification by lifecycle point
+
+Onion Verification is the principle of all incremental verification: start at the change and grow outward only as far as the current point requires. This table is the one statement of what runs when.
+
+| Point | What runs | Product Owner approval |
+|---|---|---|
+| **Parent Slice** | The slice's mapped checks on its affected surface, as defined below | Before any full regression suite, and when the slice's verification is estimated to exceed, or has exceeded, ten minutes in total |
+| **Commit** | The Onion, Rings 0 to 2, for the change being committed | Before a run estimated to exceed ten minutes |
+| **Push** | The fixed backbone under *Local development and pre-push* | Not needed for the backbone |
+| **Release** | The complete Onion, full regression scope and release checks | Under the Product Owner's authority |
+
+Completing a slice does not by itself require a commit Onion. A commit or push made between slices runs its own checks. The Product Owner may always order a broader run.
+
+### Parent Slice verification
+
+A slice's checks are:
+
+- static checks, such as typecheck and lint, for the affected components and their dependents;
+- the unit, component, integration and guard tests that exercise the behavior the slice changes, including direct consumers of a contract it changes;
+- the `SC-*` scenarios the slice unlocks, and any product obligation due at the slice.
+
+Depending on a changed component is not by itself a reason to run the dependent's whole suite, and running a whole component suite needs a stated reason. Regression samples belong to the commit. A narrow gate never excuses an untested change: if a behavior the slice changes has no test, write it.
+
+- **Minimum and maximum.** The approved checks are both. If the change reaches a surface the mapping missed, add the specific tests for that surface and record what was added and why. After a failure, rerun the failing tests and the tests of what the fix touched; a failure does not justify a full run.
+- **Full regression suite.** This is a run of all, or substantially all, tests of the repository or of the product, whatever command, selector or split into parts produces it. Between Parent Slices, the last one included, it is prohibited without the Product Owner's prior approval, however short it is. If a change can affect every test, such as a change to build or test configuration, name the risk and ask.
+- **Ten minutes.** The estimate covers the slice's whole verification, not each command. Above ten minutes, ask first and state what would run, why, the estimate and a narrower alternative. Without a basis for an estimate, say so and start with the narrowest checks. A command that runs unexpectedly long may finish, and its duration counts. Once the time spent on the slice exceeds ten minutes, start no further verification of it, reruns included, without approval; report what passed, what remains and the estimate for the rest.
+- **Approval.** It covers only the run it names. Approval of `03-tasks.md` covers a full or over-ten-minute run only if that run was presented separately, with its reason and estimate, when the approval was requested.
+
 ### Local development and pre-push
 
-- While implementing, verify only the affected surface and the approved Story verification plan. Keep the Parent-Slice Gate and execution limits in Section 4. For a small change that warrants device verification, use one or two relevant device flows and report the results. Additional device flows require an approved verification plan or an explicit Product Owner request.
+- While implementing, verify only the affected surface and the approved Story verification plan. Keep the Parent-Slice Gate and execution limits in Section 4 and *Parent Slice verification* above. For a small change that warrants device verification, use one or two relevant device flows and report the results. Additional device flows require an approved verification plan or an explicit Product Owner request.
 - Before committing, run the applicable Onion verification. Before a push with relevant code changes, run all repository unit tests, unit and component tests for affected workspaces, and the approved smoke journeys. Include workspace dependents and declared extra file-read dependencies in affected selection. Documentation-only pushes are exempt when their changes cannot affect executable behavior. Never bypass the mandatory local gate. Keep it short and bounded to this backbone.
 - Never run planned-only commands. Never edit code during a long test run or restart it without Product Owner authorization. Stop only processes belonging to that run.
 
 ### Onion verification
+
+The three rings below are the commit's verification. A Parent Slice takes from Rings 0 and 1 only what *Parent Slice verification* names, and nothing from Ring 2.
 
 1. **Ring 0** verifies the baseline of affected workspaces and dependents, including typechecking and the applicable unit and component tests.
 2. **Ring 1** verifies the functionality directly affected by the change.
@@ -121,7 +151,7 @@ Sort a failure before changing code:
 
 1. **Flaky:** actual evidence shows the test failed and then passed in isolation at normal priority with no intervening code change. Record failure context, rerun evidence and any suspected cause in [the flaky registry](tests/status/FLAKY.md). Handle confirmed flakiness as separate work. Avoid speculative changes to suppress a failure.
 2. **Out-of-date test:** update the expectation only when an approved behavior change makes it stale. Escalate ambiguity about intended behavior to the Product Owner.
-3. **Real bug:** fix the app, rerun the failed tests and widen to the touched feature and neighbors.
+3. **Real bug:** fix the app, rerun the failed tests and widen to the touched feature and neighbors, within the limits of the current point (Section 5).
 
 Do not delete, skip, or weaken a test to make a gate pass. Diagnostic reruns and retries remain subject to the applicable circuit breaker; classification does not grant additional attempts. Record failed attempts as well as successful reruns through the reporting mechanism.
 
@@ -133,7 +163,7 @@ The release process separates verification, delivery and any external publicatio
 - Production deployment or external publication is explicitly authorized after the approved verification gate passes.
 - Where persistent schema changes apply, follow approved compatibility, backup, migration and rollback requirements before replacing running components.
 - External submissions, legal facts, secrets and account setup remain manual where they require human authority, money or a secret.
-- A release blocker is settled only after the Product Owner considers the work verified in the project-approved release verification environment or equivalent delivery context, or through authorized forward resolution under the development methodology.
+- Release Blocker settlement requires the Product Owner to accept appropriate verification evidence within the applicable version, or the agreed forward resolution propagation in the development methodology. Release, publication, installation, or delivery is not a condition of settlement.
 
 The actual product release and its readiness decisions remain the responsibility of the human team. `/rdd-register-version` and `/rdd-release-version` are Knowledge lifecycle commands, not test or deployment commands. They must not run tests, regenerate `tests/status/TEST-STATUS.md`, or reassess completed work. Preserve recorded Story test evidence during migration. Open Issues and Release Blockers do not prevent recording an already performed release through `/rdd-release-version`.
 

@@ -86,6 +86,8 @@ export class DocumentController {
   /** Outcome of each distinct internal target of the open document's rendering (keyed by the target's project path), and the sections found missing. */
   #outcomes = new Map<string, LinkOutcome>();
   #missingSections = new Set<string>();
+  /** The heading anchors of the open document, with the text they were read from (Q-055). */
+  #anchors: { readonly text: string; readonly names: ReadonlySet<string> } | undefined;
   #probeBytes = 0;
   /** What leaving was for, while the page asks about held text. */
   #after: (() => void) | undefined;
@@ -149,10 +151,12 @@ export class DocumentController {
   async open(location: DocLocation, options: { readonly push: boolean }): Promise<void> {
     if (this.#capabilityLost) return this.#set({ phase: "restart" });
     const current = this.#session;
-    if (current !== undefined && current.path !== location.path && current.held) return this.#askToLeave(() => void this.open(location, options));
+    if (current !== undefined && current.path !== location.path && current.mustAsk) return this.#askToLeave(() => void this.open(location, options));
     if (current !== undefined && current.path !== location.path) {
       const free = await current.flush();
       if (!free) {
+        // the save just made may be what found the file gone
+        if (current.mustAsk) return this.#askToLeave(() => void this.open(location, options));
         return this.#set({ stayed: STAY_UNSAVED });
       }
     }
@@ -179,15 +183,19 @@ export class DocumentController {
    */
   async requestClose(): Promise<boolean> {
     const current = this.#session;
-    if (current !== undefined && current.held) {
+    const ask = (): void =>
       this.#askToLeave(() => {
         this.close();
         this.#navigation.leave();
       });
+    if (current !== undefined && current.mustAsk) {
+      ask();
       return false;
     }
     if (current !== undefined && !(await current.flush())) {
-      this.#set({ stayed: STAY_UNSAVED });
+      // the save just made may be what found the file gone
+      if (current.mustAsk) ask();
+      else this.#set({ stayed: STAY_UNSAVED });
       return false;
     }
     this.close();
@@ -196,7 +204,7 @@ export class DocumentController {
   }
 
   close(): void {
-    if (this.#session?.held === true) return this.#askToLeave(() => this.close());
+    if (this.#session?.mustAsk === true) return this.#askToLeave(() => this.close());
     this.#discard();
     this.#model = EMPTY;
     this.deps.changed();
@@ -410,11 +418,17 @@ export class DocumentController {
     this.#set({});
   }
 
+  /** The anchors of `text`'s headings, read again only when the text is another: reading them parses the whole document, and `linkView` asks for every link of every drawing. */
+  #anchorsOf(text: string): ReadonlySet<string> {
+    if (this.#anchors?.text !== text) this.#anchors = { text, names: new Set(renderModel(text).headings.flatMap((heading) => (heading.anchor === undefined ? [] : [heading.anchor]))) };
+    return this.#anchors.names;
+  }
+
   /** How a link is presented (FR-032, FR-033): its outcome is always visible, never silent, and never by color alone. */
   linkView = (target: string): LinkView => {
     const session = this.#session;
     if (session === undefined) return { kind: "unchecked" };
-    const anchors = new Set(renderModel(session.view().text).headings.flatMap((heading) => (heading.anchor === undefined ? [] : [heading.anchor])));
+    const anchors = this.#anchorsOf(session.view().text);
     const link = classifyLink(target, { fromPath: session.path, anchors, outcomes: this.#outcomes, missingSections: this.#missingSections });
     if (link.kind === "external") return { kind: "external", href: link.href };
     const note = link.note;

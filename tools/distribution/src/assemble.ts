@@ -149,6 +149,13 @@ async function assembleFromSources(options: StageOptions): Promise<{ files: Map<
       files.set(entry.path, readFileSync(path.join(repository, governed.source)));
     }
   }
+  // Studio's built-in launcher icons (Story v2.2/005): data files of the product, each a copy of its canonical repository source.
+  for (const entry of contract.inventory.components.flatMap((component) => component.entries)) {
+    if (!/^lib\/studio\/dist\/launcher-assets\/[a-z]+\.png$/.test(entry.path)) continue;
+    const governed = entry.governedBy;
+    if (governed === undefined || !("source" in governed)) throw new AssemblyFailure(`the launcher icon ${entry.path} names no canonical source`);
+    files.set(entry.path, readFileSync(path.join(repository, governed.source)));
+  }
   const methodology = descriptor.methodology;
   files.set(methodology.packedManifest, readFileSync(path.join(repository, methodology.manifest)));
   for (const relative of listFiles(path.join(repository, methodology.resources))) {

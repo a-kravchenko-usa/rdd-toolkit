@@ -30,12 +30,12 @@ describe("the studio-terminal disclosure", () => {
   it("tells what is typed into a running terminal truthfully, and how images are kept, in the notice and in the disclosure alike (Story v2.1/011, FR-023, AC-021)", () => {
     const text = disclosure?.description ?? "";
     // The notice (shown by Studio and printed by `rdd studio --help`) names the image copies; the disclosure opens with it unchanged
-    expect(notice).toContain("Images you drop on an agent's terminal are copied to a private temporary folder outside the project, kept until that terminal's program ends, and read by the agent from there.");
+    expect(notice).toContain("Images you drop on a terminal are copied to a private temporary folder outside the project, kept until that terminal's program ends, and readable from there by what runs in it.");
     expect(text.startsWith(notice)).toBe(true);
     // The sentence that said nothing was typed into a running terminal is out of date and is replaced by the two real cases
     expect(text).not.toContain("types nothing into a running terminal");
     expect(text).not.toContain("beside a session's effort");
-    expect(text).toContain("Studio types into a running terminal in two cases only: the command you send to a running conversation, which it types there and sends, and the path of an image you drop on an agent's terminal, which it pastes at the prompt and never sends.");
+    expect(text).toContain("Studio types into a running terminal in two cases only: the command you send to a running conversation, which it types there and sends, and the path of an image you drop on a terminal, which it pastes there and never sends.");
     expect(statementText).toContain(text);
   });
 

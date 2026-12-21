@@ -39,6 +39,8 @@ The testing methodology's **Parent-Slice Gate** decides when a slice may be mark
 - **Evidence is recorded.** Commands, outcomes, scenario identifiers and other evidence are recorded in the Story. Every test run, including failed attempts and reruns, is recorded in `tests/status/TEST-STATUS.md` through the project's reporting mechanism, and manual verification in `tests/status/TEST-STATUS-by-hand.md`. The methodology does not allow a test that did not run to be reported as passed.
 - **No weakened tests.** A test is not deleted, skipped or weakened to make a gate pass. After a fix, the affected checks run again; an earlier passing result is not reused after a relevant change.
 
+In the development state of the methodology (2.4.0, not the 2.2.0 this Documentation describes, and installed by no released Toolkit), the planned checks are the maximum as well as the minimum, and a full regression suite or more than ten minutes of slice verification needs your approval; see [Verification during a Story](/docs/guides/testing/#parent-slice).
+
 Which checks a slice gets was decided in [Plan](/docs/story-lifecycle/plan/#test-pyramid) and [Tasks](/docs/story-lifecycle/tasks/#verify).
 
 ## When a check fails {#circuit-breaker}

@@ -21,7 +21,7 @@
   },
   "vendored": [
     {"name": "ws", "version": "8.23.1", "license": "MIT", "source": "node_modules/ws", "packedAt": "lib/ws", "specifier": "ws", "entry": "lib/ws/wrapper.mjs"},
-    {"name": "node-pty", "version": "1.1.0", "license": "MIT", "source": "node_modules/node-pty", "packedAt": "lib/node-pty", "specifier": "node-pty", "entry": "lib/node-pty/lib/index.js", "nativeLoads": ["lib/node-pty/lib/utils.js"], "platformGuarded": ["lib/node-pty/lib/windowsTerminal.js"]},
+    {"name": "node-pty", "version": "1.2.0-beta.19", "license": "MIT", "source": "node_modules/node-pty", "packedAt": "lib/node-pty", "specifier": "node-pty", "entry": "lib/node-pty/lib/index.js", "nativeLoads": ["lib/node-pty/lib/utils.js"], "platformGuarded": ["lib/node-pty/lib/windowsTerminal.js"]},
     {"name": "@xterm/headless", "version": "6.0.0", "license": "MIT", "source": "node_modules/@xterm/headless", "packedAt": "lib/xterm-headless", "specifier": "@xterm/headless", "entry": "lib/xterm-headless/lib-headless/xterm-headless.js", "licenseSource": "node_modules/@xterm/xterm/LICENSE"},
     {"name": "@xterm/addon-serialize", "version": "0.14.0", "license": "MIT", "source": "node_modules/@xterm/addon-serialize", "packedAt": "lib/xterm-addon-serialize", "specifier": "@xterm/addon-serialize", "entry": "lib/xterm-addon-serialize/lib/addon-serialize.js", "licenseSource": "node_modules/@xterm/xterm/LICENSE"},
     {"name": "@xterm/addon-unicode11", "version": "0.9.0", "license": "MIT", "source": "node_modules/@xterm/addon-unicode11", "packedAt": "lib/xterm-addon-unicode11", "specifier": "@xterm/addon-unicode11", "entry": "lib/xterm-addon-unicode11/lib/addon-unicode11.js"}

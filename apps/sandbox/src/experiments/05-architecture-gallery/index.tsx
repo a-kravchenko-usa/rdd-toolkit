@@ -14,6 +14,7 @@ import { KiteDemo } from "./KiteDemo.js";
 import { planBoard } from "./planBoard.js";
 import { RocketDemo } from "./RocketDemo.js";
 import { CloseDemo } from "./CloseDemo.js";
+import { LauncherDemo } from "./launcher/LauncherDemo.js";
 import { readmeScroll } from "./readmeScroll.js";
 import { certificateBoard } from "./certificateBoard.js";
 import { patchedHouse, patchedHouseLabel } from "./patchedHouse.js";
@@ -153,6 +154,7 @@ export default function ArchitectureGallery() {
         <input placeholder="filter" value={only} onChange={(event) => setOnly(event.target.value)} style={{ width: 90 }} />
         <a href="#/index">index</a>
       </div>
+      {only === "" || "project launcher native app icon stop studio balloon flag pin parcel tile".includes(only.toLowerCase()) ? <LauncherDemo theme={theme} /> : null}
       {only === "" || "close terminal animation melt dissolve grains ink water".includes(only.toLowerCase()) ? <CloseDemo theme={theme} /> : null}
       {only === "" || "current version rocket launch".includes(only.toLowerCase()) ? <RocketDemo theme={theme} lit={lit} /> : null}
       {only === "" || "search kite square sail results".includes(only.toLowerCase()) ? <KiteDemo theme={theme} zoom={zoom} fg={fg} /> : null}

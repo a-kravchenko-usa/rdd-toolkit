@@ -113,6 +113,9 @@ export interface ProjectObservation {
   examineArea(area: string, options: ExaminationOptions): Promise<AreaExamination>;
   /** Examines one directory already known to the caller, and any subdirectory that is new or different. */
   reexamineDirectory(directory: string, options: ReexaminationOptions): Promise<DirectoryReexamination>;
-  /** Starts the change-notification watch of the root. Notifications are hints: nothing is accessed for them. */
-  watch(handlers: RootWatchHandlers): ReturnType<ProjectFileSystem["watchRoot"]>;
+  /**
+   * Starts the change-notification watch of the root. Notifications are hints: nothing is accessed for them. `areas` names the observed areas:
+   * macOS's recursive watch ignores it, Linux watches the folders of those areas one by one (Story v2.2/004).
+   */
+  watch(handlers: RootWatchHandlers, areas?: readonly string[]): ReturnType<ProjectFileSystem["watchRoot"]>;
 }

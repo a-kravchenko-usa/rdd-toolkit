@@ -171,7 +171,9 @@ describe("replaceIfUnchanged: a version is the content (AC-028)", () => {
     const s2 = setup();
     write(s2.root, "knowledge/doc.md", "one");
     const base = await load(s2, "knowledge/doc.md");
-    for (let pass = 0; pass < 3; pass++) s2.at("prepared", () => utimesSync(path.join(s2.root, "knowledge/doc.md"), new Date(1000 + pass), new Date(1000 + pass)));
+    // Linux allows one more attempt (Story v2.2/004, plan §2.4): the creation-order rule makes a replacement that met a change need a new temporary.
+    const passes = process.platform === "linux" ? 4 : 3;
+    for (let pass = 0; pass < passes; pass++) s2.at("prepared", () => utimesSync(path.join(s2.root, "knowledge/doc.md"), new Date(1000 + pass), new Date(1000 + pass)));
     // utimes changes the change time, so every final recheck differs
     expect(await s2.documents.replaceIfUnchanged("knowledge/doc.md", Buffer.from("two"), base.sha256, { maxBytes: MAX })).toEqual({ status: "busy" });
     expect(readFileSync(path.join(s2.root, "knowledge/doc.md"), "utf8")).toBe("one");

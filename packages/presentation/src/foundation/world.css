@@ -86,6 +86,8 @@
 [data-porthole] .ct-keys .ct-key-wrap { color: var(--ct-wrap-ink); background: var(--ct-wrap); --ct-edge: var(--ct-wrap-edge); }
 
 [data-porthole] .ct-wrapped { display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; padding: 17px 20px 13px; border: 0; border-radius: 24px; background: transparent; color: var(--ct-ink); text-align: left; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; cursor: pointer; touch-action: none; }
+/* A wrapped cloud has no header: its key is as small as the unwrap mark beside it, on the same line, so that it stays inside the small cloud and clear of its screen. */
+[data-porthole] .ct-keys-wrapped button { width: 24px; height: 24px; }
 [data-porthole] .ct-unwrap { position: absolute; top: 14px; right: 18px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--ct-wrap-ink); background: var(--ct-wrap); box-shadow: 0 2px 0 var(--ct-wrap-edge); }
 @media (prefers-reduced-motion: reduce) {
   [data-porthole] .ct-keys button { transition: none !important; }

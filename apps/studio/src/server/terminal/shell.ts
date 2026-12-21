@@ -62,11 +62,11 @@ const UTF8 = /utf-?8/i;
 
 /**
  * The environment of a session: the `rdd studio` process's environment unmodified, except `TERM` and `COLORTERM`, and
- * `LC_CTYPE=UTF-8` when none of `LC_ALL`, `LC_CTYPE` and `LANG` is a non-empty UTF-8 value and `LC_ALL` is empty (an explicit
+ * `LC_CTYPE=UTF-8` (`C.UTF-8` on Linux) when none of `LC_ALL`, `LC_CTYPE` and `LANG` is a non-empty UTF-8 value and `LC_ALL` is empty (an explicit
  * `LC_ALL` is the user's own choice and is respected). Nothing else is added and no value derives from the credential, the
  * session, the capability, the port or the instance.
  */
-export function terminalEnvironment(inherited: NodeJS.ProcessEnv): Record<string, string> {
+export function terminalEnvironment(inherited: NodeJS.ProcessEnv, platform: NodeJS.Platform = process.platform): Record<string, string> {
   const environment: Record<string, string> = {};
   for (const [name, value] of Object.entries(inherited)) if (value !== undefined) environment[name] = value;
   environment["TERM"] = "xterm-256color";
@@ -74,7 +74,8 @@ export function terminalEnvironment(inherited: NodeJS.ProcessEnv): Record<string
   const locale = ["LC_ALL", "LC_CTYPE", "LANG"].map((name) => environment[name] ?? "");
   const hasUtf8 = locale.some((value) => value.length > 0 && UTF8.test(value));
   const explicitAll = (environment["LC_ALL"] ?? "").length > 0;
-  if (!hasUtf8 && !explicitAll) environment["LC_CTYPE"] = "UTF-8";
+  // macOS names the locale `UTF-8`; glibc has no such locale and would fall back to the C locale, so on Linux the one that exists everywhere is `C.UTF-8` (Story v2.2/004, FR-009).
+  if (!hasUtf8 && !explicitAll) environment["LC_CTYPE"] = platform === "darwin" ? "UTF-8" : "C.UTF-8";
   return environment;
 }
 

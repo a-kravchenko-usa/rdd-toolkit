@@ -3,10 +3,13 @@
   "package": {
     "name": "rdd-toolkit",
     "description": "Command-line interface and local Studio for Reconciliation-Driven Development (RDD): structured software development with AI agents.",
+    "homepage": "https://rddtoolkit.com/",
+    "repository": {"type": "git", "url": "git+https://github.com/a-kravchenko-usa/rdd-toolkit.git"},
+    "bugs": {"url": "https://github.com/a-kravchenko-usa/rdd-toolkit/issues"},
     "license": "MIT",
     "type": "module",
     "bin": {"rdd": "bin/rdd.js"},
-    "files": ["LICENSE", "PLATFORMS.md", "THIRD-PARTY-NOTICES.md", "bin", "dist", "docs", "lib"]
+    "files": ["LICENSE", "PLATFORMS.md", "README.md", "THIRD-PARTY-NOTICES.md", "bin", "dist", "docs", "lib"]
   },
   "versionSource": "apps/cli/package.json",
   "enginesSource": "package.json",

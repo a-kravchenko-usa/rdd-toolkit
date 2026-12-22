@@ -45,6 +45,10 @@ export interface Inventory {
 export interface PackageFields {
   readonly name: string;
   readonly description: string;
+  /** The product website, the source repository and the issue tracker, as npm shows them. */
+  readonly homepage: string;
+  readonly repository: { readonly type: string; readonly url: string };
+  readonly bugs: { readonly url: string };
   readonly license: string;
   readonly type: string;
   readonly bin: Readonly<Record<string, string>>;
@@ -319,7 +323,11 @@ export function parseDescriptor(source: string, file = "descriptor.json"): Descr
   keys(root, ["format", "package", "versionSource", "enginesSource", "components", "methodology", "vendored", "bundled", "omittedTypeOnlyModules"], [], file, "the file");
   format(root, file);
   const pkg = object(root["package"], file, "package");
-  keys(pkg, ["name", "description", "license", "type", "bin", "files"], [], file, "package");
+  keys(pkg, ["name", "description", "homepage", "repository", "bugs", "license", "type", "bin", "files"], [], file, "package");
+  const packageRepository = object(pkg["repository"], file, "package.repository");
+  keys(packageRepository, ["type", "url"], [], file, "package.repository");
+  const bugs = object(pkg["bugs"], file, "package.bugs");
+  keys(bugs, ["url"], [], file, "package.bugs");
   const bin = object(pkg["bin"], file, "package.bin");
   const binEntries = Object.entries(bin).map(([name, target]) => [name, text(target, file, `package.bin.${name}`)] as const);
   const components = object(root["components"], file, "components");
@@ -329,6 +337,9 @@ export function parseDescriptor(source: string, file = "descriptor.json"): Descr
     package: {
       name: text(pkg["name"], file, "package.name"),
       description: text(pkg["description"], file, "package.description"),
+      homepage: text(pkg["homepage"], file, "package.homepage"),
+      repository: { type: text(packageRepository["type"], file, "package.repository.type"), url: text(packageRepository["url"], file, "package.repository.url") },
+      bugs: { url: text(bugs["url"], file, "package.bugs.url") },
       license: text(pkg["license"], file, "package.license"),
       type: text(pkg["type"], file, "package.type"),
       bin: Object.fromEntries(binEntries),

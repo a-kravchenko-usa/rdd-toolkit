@@ -339,7 +339,7 @@ The page is a prebuilt React and TypeScript application (laid out as the world a
 
 ## Linux (Beta, Story `v2.2/004`)
 
-**Declaration.** The Product Owner declared Linux support **Beta** on 2026-12-20, at the reconciliation of Story `v2.2/004`. On Linux, `rdd studio` and the command line have the same commands, behavior and guarantees as on macOS, apart from the differences stated below. The targets are Debian and Ubuntu on x64 and arm64 with glibc; no distribution is refused by name where the needed capabilities exist. **Beta** means that this support is verified only in the environments and tiers below, with the limitations below known and stated. It is not a release: no Toolkit package has been published ([distribution.md](distribution.md)).
+**Declaration.** The Product Owner declared Linux support **Beta** on 2026-12-20, at the reconciliation of Story `v2.2/004`. On Linux, `rdd studio` and the command line have the same commands, behavior and guarantees as on macOS, apart from the differences stated below. The targets are Debian and Ubuntu on x64 and arm64 with glibc; no distribution is refused by name where the needed capabilities exist. **Beta** means that this support is verified only in the environments and tiers below, with the limitations below known and stated. The published package `3.0.0` was not itself run on Linux ([distribution.md](distribution.md#the-published-package-300-2026-12-22)).
 
 **Verified, by evidence tier** (a statement never exceeds the tier that ran):
 

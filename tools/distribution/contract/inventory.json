@@ -349,11 +349,12 @@
     },
     {
       "name": "package-metadata-and-legal",
-      "summary": "The generated package.json, the MIT license, the platform statement and the third-party notices.",
+      "summary": "The generated package.json, the MIT license, the repository README (what npm shows as the package page), the platform statement and the third-party notices.",
       "entries": [
         {"path": "package.json", "type": "file", "executable": false},
         {"path": "LICENSE", "type": "file", "executable": false, "governedBy": {"source": "LICENSE"}},
         {"path": "PLATFORMS.md", "type": "file", "executable": false, "governedBy": {"source": "tools/distribution/contract/PLATFORMS.md"}},
+        {"path": "README.md", "type": "file", "executable": false, "governedBy": {"source": "README.md"}},
         {"path": "THIRD-PARTY-NOTICES.md", "type": "file", "executable": false, "governedBy": {"source": "THIRD-PARTY-NOTICES.md"}}
       ]
     }

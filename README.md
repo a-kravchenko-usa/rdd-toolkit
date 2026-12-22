@@ -1,7 +1,7 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/rdd-toolkit-logo-dark.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/a-kravchenko-usa/rdd-toolkit/main/docs/assets/rdd-toolkit-logo-dark.svg">
   <img src="docs/assets/rdd-toolkit-logo.svg" alt="RDD Toolkit logo" width="120" height="120">
 </picture>
 

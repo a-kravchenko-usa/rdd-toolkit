@@ -96,12 +96,17 @@ const LATER_DECLARATIONS = new Map<string, string>([
   ["lib/node-pty/prebuilds/linux-x64/pty.node", "Story v2.2/004 (decision D-2): node-pty's Linux x64 terminal component"],
   ["lib/studio/dist/server/documents/images.js", "Story v2.4/005: the image check of the document server"],
   ["lib/studio/dist/shared/image-format.js", "Story v2.4/005: the image formats shared by attachments and document images"],
+  ["README.md", "The first npm publication: the package page npm shows (Product Owner's decision, 2026-12-22)"],
 ]);
 /**
  * A third-party component whose description a later piece of work changed, with the SHA-256 of the description it approved. Any other wording, and any other
  * field of a third-party component, still fails.
  */
-const LATER_SUMMARIES = new Map<string, string>([["node-pty", "3c9d6dab773fe7522b7849551d3921b67e65aa9dcb34a088a3773a935f3364c0"]]);
+const LATER_SUMMARIES = new Map<string, string>([
+  ["node-pty", "3c9d6dab773fe7522b7849551d3921b67e65aa9dcb34a088a3773a935f3364c0"],
+  // The first npm publication: the repository README is packaged (Product Owner's decision, 2026-12-22).
+  ["package-metadata-and-legal", "48fc2400e45911116bc504bcd8f89f5c9894cdf68cac76f28a7c28dff5080494"],
+]);
 const pathsOf = (inventory: Inventory): Set<string> => new Set(inventory.components.flatMap((component) => component.entries.map((entry) => entry.path)));
 const ownPathsOf = (inventory: Inventory): Set<string> => new Set([...pathsOf(inventory)].filter((item) => !LATER_DECLARATIONS.has(item)));
 

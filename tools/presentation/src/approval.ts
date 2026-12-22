@@ -1,6 +1,6 @@
-// Approval entries (Story v3/004, plan §1.9, correction 6). The tool checks an entry's form at the tagged revision. It
+// Approval entries (Story v3/004, plan §1.9, correction 6). The tool checks an entry's form at the source revision. It
 // cannot know that a person decided: an entry is written only to record the Product Owner's verbatim statement, and
-// becomes effective when the Product Owner commits it and tags that commit. A mention is never an approval.
+// becomes effective when the Product Owner commits it. A mention is never an approval.
 import { showFile } from "./git.js";
 import { PRODUCT_OWNER } from "./manifest.js";
 
@@ -63,7 +63,7 @@ function validDate(value: string, today: string): boolean {
 
 export type ApprovalCheck = { ok: true; entry: ApprovalEntry; record: string } | { ok: false; problems: string[] };
 
-/** Checks an approval reference `path#anchor` at a revision (the release's tag) for one type and release. */
+/** Checks an approval reference `path#anchor` at a revision (the release's source) for one type and release. */
 export function checkApproval(root: string, revision: string, reference: string, type: ApprovalType, release: string, today: string): ApprovalCheck {
   const hash = reference.indexOf("#");
   if (hash <= 0) return { ok: false, problems: [`the approval reference ${reference} is not <path>#<anchor>`] };

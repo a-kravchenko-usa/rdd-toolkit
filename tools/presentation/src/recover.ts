@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSyn
 import os from "node:os";
 import path from "node:path";
 import { checkReleases } from "./check.js";
+import { releaseNumber, releaseVersion } from "./identity.js";
 import { readLedger, serialize } from "./ledger.js";
 import { layoutOf } from "./paths.js";
 
@@ -65,7 +66,7 @@ export function recover(options: RecoverOptions): RecoverOutcome {
     // No production in progress: a consistent root, or a release directory whose staging was deleted by hand.
     const ledger = readLedger(layout.ledger);
     const known = new Set(ledger.lines.map((line) => line.release));
-    const orphans = readdirSync(layout.releases).filter((entry) => /^presentation-\d+$/.test(entry) && !known.has(entry));
+    const orphans = readdirSync(layout.releases).filter((entry) => (releaseVersion(entry) !== null || releaseNumber(entry) !== null) && !known.has(entry));
     if (orphans.length > 0) {
       if (mode.mode !== "abandon") throw new RecoverRefusal([`release directories without a ledger line and without a pending entry: ${orphans.join(", ")}`, "they cannot be completed; --abandon --reason <text> records them as abandoned and removes them"]);
       for (const orphan of orphans.sort()) {

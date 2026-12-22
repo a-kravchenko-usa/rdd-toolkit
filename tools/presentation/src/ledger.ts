@@ -9,7 +9,8 @@ export interface ProducedLine {
   status: "produced";
   kind: ReleaseKind;
   baseline: boolean;
-  source: { commit: string; tag: string };
+  /** `tag` is the release identity when the Toolkit's release tag existed at production, otherwise null. */
+  source: { commit: string; tag: string | null };
   described: { revision: string; label: string };
   productRelease: string;
   methodologyVersion: string;

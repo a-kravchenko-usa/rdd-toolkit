@@ -1,6 +1,6 @@
 # Presentation release manifest, version 1
 
-The contract of the releases in this directory: what each release directory holds, its `manifest.json`, the artifacts, the release identities and the ledger. It is versioned on its own; this document defines version 1 (`manifestVersion: 1`, the contract `manifest: 1`). The tool `tools/presentation` produces and checks releases under it (`produce`, `produce-local`, `check`, `recover`, `list`). Releases are produced only at the Product Owner's checkpoints: commit, tag, production, and committing the result.
+The contract of the releases in this directory: what each release directory holds, its `manifest.json`, the artifacts, the release identities and the ledger. It is versioned on its own; this document defines version 1 (`manifestVersion: 1`, the contract `manifest: 1`). The tool `tools/presentation` produces and checks releases under it (`produce`, `produce-local`, `check`, `recover`, `list`). Releases are produced only at the Product Owner's checkpoints: commit, production, and committing the result.
 
 **Compatibility.** Version 1 is closed. Version 1 emits exactly the fields below and no other; an addition is proposed to presentation consumers first and emitted only after they adopt it. The presentation artifact, its contracts and `studioBuiltFrom`, reserved by name when version 1 was defined, are defined within version 1 (Story v3/005, decision D-3): a consumer that reads version 1 already accepts them, every existing manifest and release stays valid and unchanged, and the first release that holds the presentation artifact cites a recorded compatibility run against the consumer's actual parser and gates (section 6).
 
@@ -8,7 +8,7 @@ The contract of the releases in this directory: what each release directory hold
 
 | Path | Content |
 |---|---|
-| `presentation-<n>/` | One directory per produced release, holding exactly `manifest.json` and the tarballs it names. Never modified once produced |
+| `v<Toolkit version>/`, and the historical `presentation-<n>/` | One directory per produced release, holding exactly `manifest.json` and the tarballs it names. Never modified once produced |
 | `ledger.jsonl` | Every identity in order, one JSON line each; append-only (section 5) |
 | `MANIFEST.md` | This contract |
 
@@ -16,9 +16,13 @@ A release is handed over by copying its directory as files. No registry, network
 
 ## 2. Identities and kinds
 
-- **Ordered releases** are named `presentation-<n>`: `n` is 1, 2, 3 and so on, with no leading zero and no suffix. The authorized Git tag has the same name. Each new identity is exactly one more than the last one the ledger records, whether produced or abandoned, and no identity is ever reused. Numeric order equals the order of `a.localeCompare(b, "en", { numeric: true })`.
+- **Ordered releases** are named by the Toolkit version they are produced from: `v<MAJOR.MINOR.PATCH>`, for example `v3.0.0`, equal to the version `apps/cli/package.json` declares at the source revision. No leading zero and no pre-release suffix.
+- **One release per Toolkit version.** If the release of the current version already exists, `produce` checks it and reuses it as it is, building and writing nothing. A produced release never changes, its kind included; changed content or another kind needs a new Toolkit version. Each new identity is later than the last one the ledger records, whether produced or abandoned, and none is ever given to other content.
+- **The source** is a committed, clean revision on `main`. No tag is needed. If the Toolkit's own release tag of the same name exists, it must point at that revision and is recorded in `source.tag`; a tag set later changes nothing in the release. No separate presentation tag, branch or commit outside `main` is made for a release; the produced directory and its ledger line are committed to `main` afterwards.
+- **Numbered identities.** `presentation-1` to `presentation-10` were produced before releases took the Toolkit version. They, their tags and their ledger lines stay valid and unchanged, and no further one is produced.
+- **Order** is that of `a.localeCompare(b, "en", { numeric: true })`: numbered identities first, then Toolkit versions as they rise.
 - **Kinds:**
-  - `internal`: produced from a committed, clean revision that the tag `presentation-<n>` names, after the Documentation validator passes, with the Product Owner's recorded internal-release approval.
+  - `internal`: produced from a committed, clean revision on `main`, after the Documentation validator passes, with the Product Owner's recorded internal-release approval.
   - `public-presentation`: everything `internal` requires, plus the Product Owner's separate, recorded public-presentation decision, a currency assessment and the pre-publication source verification. It authorizes showing the named artifacts on a public website only; it is not npm publication, public repository authorization or product release authorization.
   - `local`: a local integration artifact from any working state, named `local-<UTC timestamp>`. Never in this directory or the ledger, never ordered, approved, handed over as a presentation candidate or presented publicly.
 - **The migration baseline**, `presentation-1`, is `internal` and permanently ineligible for public presentation; no artifact it produced may enter a `public-presentation` release.
@@ -31,8 +35,8 @@ A release is handed over by copying its directory as files. No registry, network
 | `release` | The identity |
 | `kind` | `internal`, `public-presentation` or `local` |
 | `publicPresentationApproval` | `null`, or for `public-presentation` `{ by: "Toolkit Product Owner", date: "YYYY-MM-DD", record: "<path#anchor>" }`, taken from the approval entry |
-| `productRelease` | `<label>@<40-hex revision>`: the product state the content describes. `<label>` is `vN` when that version's hub reads `Released` at the revision, and `vN-development` when it reads `In Development`. For `local`: `local@<HEAD>` |
-| `source` | `{ commit, tag, clean: true }` for an ordered release, whose `tag` equals `release`; for `local`, `{ commit, tag: null, clean: <actual> }` |
+| `productRelease` | `<label>@<40-hex revision>`: the product state the content describes. `<label>` is `vN` when that Knowledge version's hub reads `Released` at the revision, and `vN-development` when it reads `In Development`; `vN` is the version's name, such as `v3` or `v3.0`. For `local`: `local@<HEAD>` |
+| `source` | `{ commit, tag, clean: true }` for an ordered release, whose `tag` is `release` when the Toolkit's release tag existed at production, otherwise `null`; for `local`, `{ commit, tag: null, clean: <actual> }` |
 | `methodologyVersion` | That of the Documentation's `documentation.json` |
 | `contracts` | `{ manifest: 1 }` plus the union of the artifacts' contracts |
 | `artifacts[]` | `{ kind, package, version, file, integrity, producedBy: { release, commit } }` |
@@ -93,6 +97,8 @@ One JSON object per line, with this fixed key order:
 
 ## 6. Production and recovery
 
-**The first release with the presentation artifact.** It is produced only with `--compatibility <path#anchor>`, naming a section at the tagged revision that records a run of the consumer's actual manifest parser and gates on the existing releases and on fixture releases with and without the presentation artifact. The section holds `- **Result:** compatible` and `- **Tool sources:** <digest>`, the SHA-256 over `tools/presentation/src/` (each file as `<path>\0<SHA-256>\n` in path order) of the tool that produced the fixtures, which must equal that of the tool at the tag.
+**The first release with the presentation artifact.** It is produced only with `--compatibility <path#anchor>`, naming a section at the source revision that records a run of the consumer's actual manifest parser and gates on the existing releases and on fixture releases with and without the presentation artifact. The section holds `- **Result:** compatible` and `- **Tool sources:** <digest>`, the SHA-256 over `tools/presentation/src/` (each file as `<path>\0<SHA-256>\n` in path order) of the tool that produced the fixtures, which must equal that of the tool at the source revision.
 
-`produce` takes an exclusive staging directory (`.presentation-release-staging/`, ignored by Git) as lock and work area, runs every check before anything is placed, places the release with one rename, and appends the ledger line with a second rename, its commit point. A refusal reports every reason at once and consumes nothing. After an interruption, `recover` resolves the state it finds: it removes an unplaced staging area; for a placed release without a ledger line it completes against the pending entry (`--complete`) or records the identity as abandoned (`--abandon --reason`); a committed release is never abandoned or modified. A second `recover` reports `nothing-to-recover`.
+**Order of work.** The approval entries and every change are committed on `main`; the release is produced from that commit once it is in its final place in `main` (a squash merge replaces commits, so a source commit recorded before one is left outside `main`); the result is committed to `main`. The tool only reads Git. It refuses a source that is not in the history of the local branch `main`, and an existing tag of the release's name that is not at `HEAD`.
+
+`produce` takes an exclusive staging directory (`.presentation-release-staging/`, ignored by Git) as lock and work area, runs every check before anything is placed, places the release with one rename, and appends the ledger line with a second rename, its commit point. A refusal reports every reason at once and consumes nothing. After an interruption, `recover` resolves the state it finds: it removes an unplaced staging area; for a placed release without a ledger line it completes against the pending entry (`--complete`) or records the identity as abandoned (`--abandon --reason`); a committed release is never abandoned or modified. An abandoned identity stays used: that Toolkit version has no release. A second `recover` reports `nothing-to-recover`.

@@ -55,6 +55,7 @@ const approvals = new Map<string, string>();
 function tagged(release: string): { approval: string; commit: string } {
   if (!approvals.has(release)) approvals.set(release, repo.approve(release));
   if (repo.git("tag", "--list", release) === release) repo.git("tag", "-d", release);
+  repo.toolkitVersion(release);
   const commit = repo.commit(`source of ${release}`);
   repo.tag(release);
   return { approval: approvals.get(release)!, commit };
@@ -81,41 +82,41 @@ afterAll(() => {
 describe("production gating of the first release with the presentation artifact (IT-R15)", () => {
   it("refuses entries that are not yet provided, consuming nothing", async () => {
     stubEntries(repo);
-    const { approval } = tagged("presentation-2");
-    const problems = await refusal(produce(internal(repo, "presentation-2", approval, { describes: described, documentation: { mode: "carry", release: "presentation-1" }, presentation: { mode: "new" }, compatibility })));
+    const { approval } = tagged("v1.2.0");
+    const problems = await refusal(produce(internal(repo, "v1.2.0", approval, { describes: described, documentation: { mode: "carry", release: "v1.1.0" }, presentation: { mode: "new" }, compatibility })));
     for (const entry of ["./world", "./windows", "./commands", "./preview", "./source"]) expect(problems).toContain(`${entry} is not yet provided; an ordered release holds only a complete presentation artifact (FR-053)`);
-    expect(releases(repo)).toEqual(["MANIFEST.md", "ledger.jsonl", "presentation-1"]);
+    expect(releases(repo)).toEqual(["MANIFEST.md", "ledger.jsonl", "v1.1.0"]);
     expect(existsSync(path.join(repo.root, ".presentation-release-staging"))).toBe(false);
   }, T);
 
   it("refuses without --compatibility, with a record of another tool or result, and without the approval", async () => {
     completeEntries(repo);
-    const { approval } = tagged("presentation-2");
-    const options = (extra: object = {}) => internal(repo, "presentation-2", approval, { describes: described, documentation: { mode: "carry", release: "presentation-1" }, presentation: { mode: "new" }, ...extra });
+    const { approval } = tagged("v1.2.0");
+    const options = (extra: object = {}) => internal(repo, "v1.2.0", approval, { describes: described, documentation: { mode: "carry", release: "v1.1.0" }, presentation: { mode: "new" }, ...extra });
     expect(await refusal(produce(options()))).toMatch(/--compatibility is required: this release is the first to hold the presentation artifact/);
     expect(await refusal(produce(options({ compatibility: "records/compatibility.md#no-such-run" })))).toMatch(/no heading with that anchor/);
     expect(await refusal(produce(options({ compatibility: "records/approvals.md#approvals" })))).toMatch(/Result is null, not compatible[\s\S]*Tool sources is null/);
-    expect(await refusal(produce(options({ compatibility, approval: "records/approvals.md#approval-pa-999-internal-release-of-presentation-2" })))).toMatch(/resolves to 0 approval entries/);
+    expect(await refusal(produce(options({ compatibility, approval: "records/approvals.md#approval-pa-999-internal-release-of-v120" })))).toMatch(/resolves to 0 approval entries/);
     // A record made with another version of the tool, or that found an incompatibility.
     recordCompatibility(repo, "0".repeat(64));
-    tagged("presentation-2");
-    expect(await refusal(produce(options({ compatibility })))).toMatch(/Tool sources is "0{64}"; the release tool at presentation-2 is [0-9a-f]{64}, so the record was made with another tool/);
+    tagged("v1.2.0");
+    expect(await refusal(produce(options({ compatibility })))).toMatch(/Tool sources is "0{64}"; the release tool at v1.2.0 is [0-9a-f]{64}, so the record was made with another tool/);
     recordCompatibility(repo, digest, "incompatible");
-    tagged("presentation-2");
+    tagged("v1.2.0");
     expect(await refusal(produce(options({ compatibility })))).toMatch(/Result is "incompatible", not compatible/);
-    expect(releases(repo)).toEqual(["MANIFEST.md", "ledger.jsonl", "presentation-1"]);
+    expect(releases(repo)).toEqual(["MANIFEST.md", "ledger.jsonl", "v1.1.0"]);
   }, T);
 });
 
 describe("an internal release with a fresh presentation artifact (AC-046, AC-047, IT-R12)", () => {
   it("is produced at 1.0.0 with studioBuiltFrom and the page's evidence, and check accepts it", async () => {
     recordCompatibility(repo, digest);
-    const { approval, commit } = tagged("presentation-2");
+    const { approval, commit } = tagged("v1.2.0");
     const before = repo.gitState();
-    const result = await produce(internal(repo, "presentation-2", approval, { describes: described, documentation: { mode: "carry", release: "presentation-1" }, presentation: { mode: "new" }, compatibility }));
+    const result = await produce(internal(repo, "v1.2.0", approval, { describes: described, documentation: { mode: "carry", release: "v1.1.0" }, presentation: { mode: "new" }, compatibility }));
     expect(repo.gitState()).toBe(before);
     const presentation = result.line.artifacts.find((artifact) => artifact.kind === "presentation")!;
-    expect(presentation).toMatchObject({ package: "@rdd-toolkit/presentation", version: "1.0.0", file: "rdd-toolkit-presentation-1.0.0.tgz", producedBy: { release: "presentation-2", commit } });
+    expect(presentation).toMatchObject({ package: "@rdd-toolkit/presentation", version: "1.0.0", file: "rdd-toolkit-presentation-1.0.0.tgz", producedBy: { release: "v1.2.0", commit } });
     const bytes = readFileSync(path.join(result.directory, presentation.file));
     expect(presentation.integrity).toBe(sri(bytes));
     expect(result.line.contracts).toEqual({ manifest: 1, appearance: 1, components: 1, documentationFormat: 1, snapshot: 1 });
@@ -123,20 +124,20 @@ describe("an internal release with a fresh presentation artifact (AC-046, AC-047
     expect(Object.keys(result.line.studioBuild!.page)).toEqual([...PAGE_FILES]);
     expect(result.line.studioBuild!.inputs).toBeGreaterThan(100);
     // The manifest: studioBuiltFrom after artifacts, its keys in the order a consumer compares.
-    const manifest = manifestOf("presentation-2");
+    const manifest = manifestOf("v1.2.0");
     expect(Object.keys(manifest).at(-1)).toBe("studioBuiltFrom");
     expect(JSON.stringify(manifest["studioBuiltFrom"])).toBe(JSON.stringify({ package: presentation.package, integrity: presentation.integrity }));
     // The ledger line keeps its fixed form with the optional keys after artifacts.
     const raw = readFileSync(path.join(repo.root, "presentation-releases/ledger.jsonl"), "utf8").trim().split("\n").at(-1)!;
     expect(Object.keys(JSON.parse(raw) as object)).toEqual(["release", "status", "kind", "baseline", "source", "described", "productRelease", "methodologyVersion", "contracts", "artifacts", "studioBuiltFrom", "studioBuild", "build", "approvals", "currencyAssessment", "prePublicationVerification", "freezeStart", "drift"]);
-    expect(identityOf(bytes)).toEqual({ package: "@rdd-toolkit/presentation", version: "1.0.0", producedBy: { release: "presentation-2", commit }, contracts: { appearance: 1, snapshot: 1, components: 1 } });
+    expect(identityOf(bytes)).toEqual({ package: "@rdd-toolkit/presentation", version: "1.0.0", producedBy: { release: "v1.2.0", commit }, contracts: { appearance: 1, snapshot: 1, components: 1 } });
     expect(checkReleases(path.join(repo.root, "presentation-releases"))).toEqual([]);
-    repo.commit("commit presentation-2");
+    repo.commit("commit v1.2.0");
   }, T);
 
   it("records the page that a build from the tarball reproduces, and the package modules it is built from", async () => {
-    const line = lineOf("presentation-2");
-    const bytes = readFileSync(path.join(repo.root, "presentation-releases/presentation-2/rdd-toolkit-presentation-1.0.0.tgz"));
+    const line = lineOf("v1.2.0");
+    const bytes = readFileSync(path.join(repo.root, "presentation-releases/v1.2.0/rdd-toolkit-presentation-1.0.0.tgz"));
     const again = await verifyProvenance({ root: repo.root, revision: line.source.commit, tarball: bytes, artifact: line.studioBuiltFrom!, scratch: tempDir("rdd-it-r12-") });
     expect(again.studioBuild).toEqual(line.studioBuild);
     const files = tarballFiles(bytes);
@@ -146,8 +147,8 @@ describe("an internal release with a fresh presentation artifact (AC-046, AC-047
   }, T);
 
   it("is refused for a tarball with one altered byte of a module Studio's page is built from", async () => {
-    const line = lineOf("presentation-2");
-    const bytes = readFileSync(path.join(repo.root, "presentation-releases/presentation-2/rdd-toolkit-presentation-1.0.0.tgz"));
+    const line = lineOf("v1.2.0");
+    const bytes = readFileSync(path.join(repo.root, "presentation-releases/v1.2.0/rdd-toolkit-presentation-1.0.0.tgz"));
     const entries = readTarball(bytes).filter((entry) => entry.type === "file");
     const target = "package/dist/foundation/defaults.js";
     const altered = makeTarball(entries.map((entry) => ({ path: entry.path, data: entry.path === target ? entry.data.toString("utf8").replace(/\d/, (digit) => String((Number(digit) + 1) % 10)) : entry.data.toString("utf8") })));
@@ -161,53 +162,53 @@ describe("carrying the presentation artifact (AC-046, AC-047, IT-R12)", () => {
   it("a Documentation-only release carries it byte for byte, needs no further compatibility record, and records the same studioBuiltFrom", async () => {
     // Studio's page changes without touching the package: the same content, a later revision, and provenance still holds.
     change(repo, "apps/studio/src/page/index.html", "<title>RDD Studio</title>", "<title>RDD Studio, a later revision</title>");
-    const three = tagged("presentation-3");
-    const third = await produce(internal(repo, "presentation-3", three.approval, { describes: described, documentation: { mode: "carry", release: "presentation-2" }, presentation: { mode: "carry", release: "presentation-2" } }));
+    const three = tagged("v1.3.0");
+    const third = await produce(internal(repo, "v1.3.0", three.approval, { describes: described, documentation: { mode: "carry", release: "v1.2.0" }, presentation: { mode: "carry", release: "v1.2.0" } }));
     const carried = third.line.artifacts.find((artifact) => artifact.kind === "presentation")!;
-    const original = lineOf("presentation-2").artifacts.find((artifact) => artifact.kind === "presentation")!;
+    const original = lineOf("v1.2.0").artifacts.find((artifact) => artifact.kind === "presentation")!;
     expect(carried).toEqual(original);
-    expect(readFileSync(path.join(third.directory, carried.file)).equals(readFileSync(path.join(repo.root, "presentation-releases/presentation-2", carried.file)))).toBe(true);
+    expect(readFileSync(path.join(third.directory, carried.file)).equals(readFileSync(path.join(repo.root, "presentation-releases/v1.2.0", carried.file)))).toBe(true);
     expect(third.line.studioBuiltFrom).toEqual({ package: original.package, integrity: original.integrity });
-    expect(third.line.studioBuild!.page["index.html"]).not.toBe(lineOf("presentation-2").studioBuild!.page["index.html"]);
-    expect(third.line.studioBuild!.inputsDigest).toBe(lineOf("presentation-2").studioBuild!.inputsDigest);
-    expect(manifestOf("presentation-3")["studioBuiltFrom"]).toEqual(manifestOf("presentation-2")["studioBuiltFrom"]);
+    expect(third.line.studioBuild!.page["index.html"]).not.toBe(lineOf("v1.2.0").studioBuild!.page["index.html"]);
+    expect(third.line.studioBuild!.inputsDigest).toBe(lineOf("v1.2.0").studioBuild!.inputsDigest);
+    expect(manifestOf("v1.3.0")["studioBuiltFrom"]).toEqual(manifestOf("v1.2.0")["studioBuiltFrom"]);
     expect(checkReleases(path.join(repo.root, "presentation-releases"))).toEqual([]);
-    repo.commit("commit presentation-3");
+    repo.commit("commit v1.3.0");
   }, T);
 
   it("refuses a fresh artifact when nothing differs, and names the latest release that holds it to carry from", async () => {
-    const { approval } = tagged("presentation-4");
-    expect(await refusal(produce(internal(repo, "presentation-4", approval, { describes: described, documentation: { mode: "carry", release: "presentation-2" }, presentation: { mode: "new" } })))).toMatch(/does not differ from @rdd-toolkit\/presentation@1\.0\.0 of presentation-3: carry it with --presentation carry:presentation-3/);
+    const { approval } = tagged("v1.4.0");
+    expect(await refusal(produce(internal(repo, "v1.4.0", approval, { describes: described, documentation: { mode: "carry", release: "v1.2.0" }, presentation: { mode: "new" } })))).toMatch(/does not differ from @rdd-toolkit\/presentation@1\.0\.0 of v1.3.0: carry it with --presentation carry:v1.3.0/);
   }, T);
 
   it("refuses to carry it, by either path, once the package's source has changed, and asks for a new artifact", async () => {
     // An export no page uses: Studio's built page stays the same, and the module it is built from does not (input identity).
     repo.write("packages/presentation/src/foundation/defaults.ts", `${repo.read("packages/presentation/src/foundation/defaults.ts").toString("utf8")}\nexport const fixtureChange = 1;\n`);
-    const { approval } = tagged("presentation-4");
-    for (const carry of [{ presentation: { mode: "carry" as const, release: "presentation-2" } }, { carryArtifacts: ["presentation-3"] }]) {
-      const problems = await refusal(produce(internal(repo, "presentation-4", approval, { describes: described, documentation: { mode: "carry", release: "presentation-2" }, ...carry })));
+    const { approval } = tagged("v1.4.0");
+    for (const carry of [{ presentation: { mode: "carry" as const, release: "v1.2.0" } }, { carryArtifacts: ["v1.3.0"] }]) {
+      const problems = await refusal(produce(internal(repo, "v1.4.0", approval, { describes: described, documentation: { mode: "carry", release: "v1.2.0" }, ...carry })));
       expect(problems).toMatch(/the carried presentation artifact is no longer what Studio's page is built from: produce a new presentation artifact/);
     }
     // The page needs package content that the carried tarball lacks: an export Studio's page now uses.
-    change(repo, "packages/presentation/src/foundation/index.ts", 'export { TitleBar } from "./chrome/TitleBar.js";', 'export { TitleBar } from "./chrome/TitleBar.js";\nexport const fixtureAddition = "added after presentation-2";');
+    change(repo, "packages/presentation/src/foundation/index.ts", 'export { TitleBar } from "./chrome/TitleBar.js";', 'export { TitleBar } from "./chrome/TitleBar.js";\nexport const fixtureAddition = "added after v1.2.0";');
     change(repo, "apps/studio/src/page/App.tsx", 'import { useClock } from "@rdd-toolkit/presentation/foundation";', 'import { fixtureAddition, useClock } from "@rdd-toolkit/presentation/foundation";\nif (fixtureAddition.length === 0) throw new Error(fixtureAddition);');
-    const again = tagged("presentation-4");
-    const lacking = await refusal(produce(internal(repo, "presentation-4", again.approval, { describes: described, documentation: { mode: "carry", release: "presentation-2" }, presentation: { mode: "carry", release: "presentation-2" } })));
+    const again = tagged("v1.4.0");
+    const lacking = await refusal(produce(internal(repo, "v1.4.0", again.approval, { describes: described, documentation: { mode: "carry", release: "v1.2.0" }, presentation: { mode: "carry", release: "v1.2.0" } })));
     expect(lacking).toMatch(/provenance \(ii\): Studio's page does not build from the artifact/);
     expect(lacking).toMatch(/produce a new presentation artifact/);
-    expect(releases(repo)).toEqual(["MANIFEST.md", "ledger.jsonl", "presentation-1", "presentation-2", "presentation-3"]);
+    expect(releases(repo)).toEqual(["MANIFEST.md", "ledger.jsonl", "v1.1.0", "v1.2.0", "v1.3.0"]);
     // A new artifact is produced instead: the next minor version.
-    const fourth = await produce(internal(repo, "presentation-4", again.approval, { describes: described, documentation: { mode: "carry", release: "presentation-2" }, presentation: { mode: "new" } }));
+    const fourth = await produce(internal(repo, "v1.4.0", again.approval, { describes: described, documentation: { mode: "carry", release: "v1.2.0" }, presentation: { mode: "new" } }));
     expect(fourth.line.artifacts.find((artifact) => artifact.kind === "presentation")!.version).toBe("1.1.0");
     expect(checkReleases(path.join(repo.root, "presentation-releases"))).toEqual([]);
-    repo.commit("commit presentation-4");
+    repo.commit("commit v1.4.0");
   }, T);
 });
 
 describe("public presentation of the artifact (IT-R15, AC-049)", () => {
   it("is refused without the decision, the currency assessment and the pre-publication verification", async () => {
-    const { approval } = tagged("presentation-5");
-    const problems = await refusal(produce(internal(repo, "presentation-5", approval, { kind: "public-presentation", describes: described, documentation: { mode: "carry", release: "presentation-2" }, presentation: { mode: "carry", release: "presentation-4" } })));
+    const { approval } = tagged("v1.5.0");
+    const problems = await refusal(produce(internal(repo, "v1.5.0", approval, { kind: "public-presentation", describes: described, documentation: { mode: "carry", release: "v1.2.0" }, presentation: { mode: "carry", release: "v1.4.0" } })));
     expect(problems).toMatch(/requires --public-decision/);
     expect(problems).toMatch(/--currency is required/);
     expect(problems).toMatch(/--pre-publication is required/);
@@ -216,18 +217,18 @@ describe("public presentation of the artifact (IT-R15, AC-049)", () => {
 
 describe("the presentation kind is one package (D8-1, as accepted)", () => {
   it("refuses an artifact of the presentation kind under another name, introduced or carried, and check refuses it in a release", async () => {
-    const { approval } = tagged("presentation-5");
+    const { approval } = tagged("v1.5.0");
     const tarball = path.join(tempDir("rdd-d8-1-"), "rdd-toolkit-fixture-presentation-0.1.0.tgz");
-    const identity = { package: "@rdd-toolkit/fixture-presentation", version: "0.1.0", producedBy: { release: "presentation-5", commit: "c".repeat(40) }, contracts: { appearance: 1, snapshot: 1, components: 1 } };
+    const identity = { package: "@rdd-toolkit/fixture-presentation", version: "0.1.0", producedBy: { release: "v1.5.0", commit: "c".repeat(40) }, contracts: { appearance: 1, snapshot: 1, components: 1 } };
     writeFileSync(tarball, makeTarball([{ path: "package/package.json", data: JSON.stringify({ name: "@rdd-toolkit/fixture-presentation", version: "0.1.0", private: true }) }, { path: "package/rdd-artifact.json", data: JSON.stringify(identity) }]));
-    const problems = await refusal(produce(internal(repo, "presentation-5", approval, { describes: described, documentation: { mode: "carry", release: "presentation-2" }, seams: { introduce: [{ kind: "presentation", tarball }] } })));
+    const problems = await refusal(produce(internal(repo, "v1.5.0", approval, { describes: described, documentation: { mode: "carry", release: "v1.2.0" }, seams: { introduce: [{ kind: "presentation", tarball }] } })));
     expect(problems).toMatch(/an artifact of the presentation kind is @rdd-toolkit\/presentation, not @rdd-toolkit\/fixture-presentation/);
-    expect(releases(repo)).not.toContain("presentation-5");
+    expect(releases(repo)).not.toContain("v1.5.0");
     // A release root that holds one, however it got there, fails check.
     const copy = tempDir("rdd-d8-1-root-");
     const root = path.join(copy, "presentation-releases");
     const source = path.join(repo.root, "presentation-releases");
-    for (const entry of ["MANIFEST.md", "ledger.jsonl", "presentation-1", "presentation-2"]) cpSync(path.join(source, entry), path.join(root, entry), { recursive: true });
+    for (const entry of ["MANIFEST.md", "ledger.jsonl", "v1.1.0", "v1.2.0"]) cpSync(path.join(source, entry), path.join(root, entry), { recursive: true });
     const ledger = readFileSync(path.join(root, "ledger.jsonl"), "utf8").split("\n").slice(0, 2).join("\n");
     const two = JSON.parse(ledger.split("\n")[1]!) as ProducedLine;
     const artifact = two.artifacts.find((candidate) => candidate.kind === "presentation")!;

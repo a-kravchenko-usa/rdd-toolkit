@@ -174,10 +174,10 @@ export function eligibilityProblems(manifest: Manifest): string[] {
   if (manifest.artifacts.some((artifact) => artifact.kind === "presentation")) {
     for (const contract of PRESENTATION_CONTRACTS) if (manifest.contracts[contract] !== 1) problems.push(`gate 6, manifest contracts.${contract}: expected a supported major (1); found ${show(manifest.contracts[contract])}`);
   }
-  if (manifest.kind !== "local" && (manifest.source.tag === null || !manifest.source.clean)) {
-    problems.push(`gate 7, manifest source: expected a tagged, clean source for a ${manifest.kind} release; found ${JSON.stringify(manifest.source)}`);
+  if (manifest.kind !== "local" && !manifest.source.clean) {
+    problems.push(`gate 7, manifest source: expected a clean source for a ${manifest.kind} release; found ${JSON.stringify(manifest.source)}`);
   }
-  if (manifest.kind !== "local" && manifest.source.tag !== manifest.release) problems.push(`manifest source.tag: expected the release identity ${manifest.release}; found ${show(manifest.source.tag)}`);
+  if (manifest.kind !== "local" && manifest.source.tag !== null && manifest.source.tag !== manifest.release) problems.push(`manifest source.tag: expected null or the release identity ${manifest.release}; found ${show(manifest.source.tag)}`);
   return problems;
 }
 

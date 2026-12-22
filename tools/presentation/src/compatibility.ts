@@ -1,12 +1,12 @@
 // The compatibility gate of the first ordered release that introduces the presentation artifact (Story v3/005, Slice 9; FR-052, D-3, plan §6.4).
 // Backward compatibility is demonstrated against the consumer's actual parser and gates by a recorded run outside this repository; this module
-// only checks that the release cites such a record. The record is a Markdown section at the tagged revision, holding two fields the tool reads:
+// only checks that the release cites such a record. The record is a Markdown section at the source revision, holding two fields the tool reads:
 //
 //   - **Result:** compatible
 //   - **Tool sources:** <SHA-256 of tools/presentation/src, as `toolSourcesDigest` computes it>
 //
 // The second field binds the record to the release tool that produced its fixture releases: it must equal the digest of the tool's sources at the
-// release's tag, so that a run made with another version of the tool does not stand for this one.
+// release's source revision, so that a run made with another version of the tool does not stand for this one.
 import { createHash } from "node:crypto";
 import { anchorOf } from "./approval.js";
 import { revisionFiles, workingFiles } from "./builders/presentation.js";

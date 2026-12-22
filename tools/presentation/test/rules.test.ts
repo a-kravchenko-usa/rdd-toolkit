@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { landingCompare, localIdentity, releaseNumber } from "../src/identity.js";
+import { landingCompare, localIdentity, releaseNumber, releaseVersion, sequenceProblems } from "../src/identity.js";
 import { formatProblems, type Manifest, manifestProblems } from "../src/manifest.js";
 import { checkVersion } from "../src/version.js";
 
@@ -16,9 +16,31 @@ describe("release identities (UT-R1)", () => {
     for (let i = 0; i + 1 < identities.length; i++) expect(landingCompare(identities[i]!, identities[i + 1]!)).toBeLessThan(0);
   });
 
+  it.each(["3.0.0", "v3", "v3.0", "v03.0.0", "v3.00.0", "v3.0.0-rc.1", "v3.0.0.1", "V3.0.0", "presentation-3.0.0", "presentation-10", "local-x"])("names no Toolkit version: %s", (identity) => {
+    expect(releaseVersion(identity)).toBeNull();
+  });
+
+  it("accepts Toolkit versions, which Landing's comparator orders after every numbered identity and among themselves", () => {
+    const identities = ["presentation-1", "presentation-10", "v3.0.0", "v3.0.1", "v3.0.10", "v3.2.0", "v3.10.0", "v10.0.0"];
+    expect(identities.map(releaseVersion)).toEqual([null, null, "3.0.0", "3.0.1", "3.0.10", "3.2.0", "3.10.0", "10.0.0"]);
+    expect([...identities].reverse().sort(landingCompare)).toEqual(identities);
+  });
+
+  it("orders the ledger: numbered identities contiguous from 1, then rising Toolkit versions", () => {
+    expect(sequenceProblems([])).toEqual([]);
+    expect(sequenceProblems(["presentation-1", "presentation-2", "v3.0.0", "v3.0.1"])).toEqual([]);
+    expect(sequenceProblems(["v3.0.0"])).toEqual([]);
+    expect(sequenceProblems(["presentation-1", "presentation-3"])).toEqual([expect.stringMatching(/line 2: presentation-3 breaks the contiguous sequence .*expected presentation-2/)]);
+    expect(sequenceProblems(["presentation-1", "v3.0.0", "presentation-3"])).toEqual([expect.stringMatching(/presentation-3 is a numbered identity after v3\.0\.0/)]);
+    expect(sequenceProblems(["v3.0.1", "v3.0.0"])).toEqual([expect.stringMatching(/v3\.0\.0 is not later than v3\.0\.1/)]);
+    expect(sequenceProblems(["v3.0.0", "v3.0.0"])).toEqual([expect.stringMatching(/is not later than/)]);
+    expect(sequenceProblems(["v3.0"])).toEqual([expect.stringMatching(/is not a release identity/)]);
+  });
+
   it("names local integration artifacts in their own namespace", () => {
     expect(localIdentity(new Date("2026-12-16T21:30:05.123Z"))).toBe("local-20261216T213005Z");
     expect(releaseNumber(localIdentity(new Date()))).toBeNull();
+    expect(releaseVersion(localIdentity(new Date()))).toBeNull();
   });
 });
 
@@ -50,6 +72,10 @@ describe("manifest version 1 (UT-R2, restating Landing's gates 2, 4, 6 and 7)", 
     expect(manifestProblems(pub, identities)).toEqual([]);
   });
 
+  it("accepts an ordered release without a tag from a clean source", () => {
+    expect(manifestProblems(manifest((m) => { m["source"] = { commit: "a".repeat(40), tag: null, clean: true }; }), identities)).toEqual([]);
+  });
+
   it("accepts a local manifest with an untagged, unclean source", () => {
     expect(manifestProblems(manifest((m) => { m["kind"] = "local"; m["source"] = { commit: "a".repeat(40), tag: null, clean: false }; }), identities)).toEqual([]);
   });
@@ -70,7 +96,6 @@ describe("manifest version 1 (UT-R2, restating Landing's gates 2, 4, 6 and 7)", 
     ["a field beyond version 1", (m) => (m["studioBuiltFrom"] = { package: "x", integrity: "y" }), /studioBuiltFrom/],
     ["a contracts union that differs", (m) => (m["contracts"] = { manifest: 1, documentationFormat: 1, appearance: 1 }), /gate 4, manifest contracts: expected the union/],
     ["no manifest contract", (m) => (m["contracts"] = { documentationFormat: 1 }), /contracts\.manifest/],
-    ["an internal release without a tag", (m) => (m["source"] = { commit: "a".repeat(40), tag: null, clean: true }), /gate 7/],
     ["an unclean internal release", (m) => (m["source"] = { commit: "a".repeat(40), tag: "presentation-1", clean: false }), /gate 7/],
     ["a tag that is not the release", (m) => (m["source"] = { commit: "a".repeat(40), tag: "presentation-2", clean: true }), /source\.tag/],
   ])("refuses %s", (_, change, message) => {

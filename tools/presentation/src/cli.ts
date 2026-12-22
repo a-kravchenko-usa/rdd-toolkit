@@ -18,12 +18,15 @@ export const USAGE = `Usage: node tools/presentation/dist/cli.js <command> [opti
 
   import --evidence <dir> --digests <list> --digest-of-list <sha256> --into <workspace> --report <file>
       One-time, byte-identical import of the handed-over Documentation (Story v3/004 slice 2).
-  produce --release presentation-<n> --kind internal|public-presentation --describes <rev> --label <vN|vN-development>
+  produce --release v<Toolkit version> --kind internal|public-presentation --describes <rev> --label <vN|vN-development>
           --approval <path#anchor> --documentation new:<version>|carry:<release> [--carry-artifacts <release>]
           [--presentation new|carry:<release> [--compatibility <path#anchor>]]
           [--baseline --freeze-start <rev>] [--public-decision <ref> --currency <ref> --pre-publication <ref>]
-      Produces a release from the tagged, clean HEAD. Reads Git; never writes it. A release that holds the presentation artifact,
-      built or carried, passes the provenance step and records studioBuiltFrom; the first such release cites a compatibility record.
+      Produces the release of the current Toolkit version, such as v3.0.0, from the clean HEAD, a commit on main. A tag is not
+      needed; if the Toolkit's release tag of the same name exists, it must point at HEAD and is recorded.
+      If that release already exists, it is checked and reused: nothing is built or written.
+      Reads Git; never writes it. A release that holds the presentation artifact, built or carried,
+      passes the provenance step and records studioBuiltFrom; the first such release cites a compatibility record.
   produce-local --out <dir> [--presentation new]
       A local integration artifact from any working state, written only to <dir>. With --presentation new it also
       holds a freshly built presentation artifact.
@@ -114,7 +117,8 @@ export async function main(argv: readonly string[]): Promise<number> {
           ...(typeof options["currency"] === "string" ? { currency: options["currency"] } : {}),
           ...(typeof options["pre-publication"] === "string" ? { prePublication: options["pre-publication"] } : {}),
         });
-        console.log(`Produced ${result.release} (${result.line.kind}) at ${path.relative(repositoryRoot, result.directory)}:`);
+        const where = path.relative(repositoryRoot, result.directory);
+        console.log(result.reused ? `Reused ${result.release} (${result.line.kind}), which already exists at ${where}; nothing was built or written:` : `Produced ${result.release} (${result.line.kind}) at ${where}:`);
         for (const artifact of result.line.artifacts) console.log(`  ${artifact.file} ${artifact.integrity} (produced by ${artifact.producedBy.release})`);
         if (result.line.studioBuiltFrom) console.log(`  studioBuiltFrom ${result.line.studioBuiltFrom.package} ${result.line.studioBuiltFrom.integrity}; ${result.line.studioBuild!.inputs} package modules`);
         console.log(`  productRelease ${result.line.productRelease}; source ${result.line.source.commit}`);

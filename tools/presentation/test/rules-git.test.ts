@@ -22,6 +22,18 @@ describe("the described product release (UT-R3)", () => {
     expect(await describeRevision(repo.root, development, "v9")).toMatchObject({ ok: false });
   });
 
+  it("reads a version name with further numbers, as v3.0", async () => {
+    repo = new FixtureRepo();
+    repo.hub("v3.0", "In Development");
+    const development = repo.commit("v3.0");
+    repo.hub("v3.0", "Released");
+    const released = repo.commit("release v3.0");
+    expect(await describeRevision(repo.root, development, "v3.0-development")).toMatchObject({ ok: true, productRelease: `v3.0-development@${development}` });
+    expect(await describeRevision(repo.root, released, "v3.0")).toMatchObject({ ok: true, productRelease: `v3.0@${released}` });
+    expect(await describeRevision(repo.root, development, "v3.0")).toMatchObject({ ok: false, problem: expect.stringMatching(/the label is v3\.0-development/) });
+    for (const label of ["v3.", "v3.00", "3.0", "v3.0-beta"]) expect(await describeRevision(repo.root, development, label)).toMatchObject({ ok: false, problem: expect.stringMatching(/not vN/) });
+  });
+
   it("refuses a missing or unreadable hub, a bad label and an unknown revision", async () => {
     repo = new FixtureRepo();
     const head = repo.git("rev-parse", "HEAD");

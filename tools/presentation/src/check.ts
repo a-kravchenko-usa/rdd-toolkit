@@ -4,6 +4,7 @@ import path from "node:path";
 import { BuildRefusal, sriOf } from "./build.js";
 import { contractTable } from "./builders/presentation-checks.js";
 import { gitText, showFile } from "./git.js";
+import { sequenceProblems } from "./identity.js";
 import { readLedger, type LedgerLine, type ProducedLine, serialize } from "./ledger.js";
 import { type ArtifactIdentity, type Manifest, manifestProblems } from "./manifest.js";
 import { RELEASES } from "./paths.js";
@@ -121,9 +122,7 @@ export function checkReleases(releases: string, options: CheckOptions = {}): str
   const ledger = readLedger(path.join(releases, "ledger.jsonl"));
   problems.push(...ledger.problems);
   const lines = ledger.lines;
-  lines.forEach((line, index) => {
-    if (line.release !== `presentation-${index + 1}`) problems.push(`ledger.jsonl line ${index + 1}: ${line.release} breaks the contiguous sequence (expected presentation-${index + 1})`);
-  });
+  problems.push(...sequenceProblems(lines.map((line) => line.release)));
   const produced = new Map<string, ProducedLine>();
   for (const line of lines) {
     if (line.status === "produced") {

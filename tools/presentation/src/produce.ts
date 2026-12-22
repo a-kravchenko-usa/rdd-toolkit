@@ -14,7 +14,7 @@ import { presentationBuilder } from "./builders/presentation.js";
 import { checkReleases, identityOf, incompleteEntries, manifestOf } from "./check.js";
 import { compatibilityProblems } from "./compatibility.js";
 import { commitOf, dirtyPaths, gitText, showFile } from "./git.js";
-import { describe, localIdentity, releaseNumber } from "./identity.js";
+import { describe, landingCompare, localIdentity, releaseVersion, TOOLKIT_MANIFEST, toolkitVersionAt } from "./identity.js";
 import { readLedger, type ProducedLine, serialize } from "./ledger.js";
 import { type ArtifactIdentity, type Manifest, type ManifestArtifact, manifestProblems, PRODUCT_OWNER } from "./manifest.js";
 import { DOCUMENTATION_PACKAGE, layoutOf, PRESENTATION_PACKAGE, RELEASES, WORKSPACE } from "./paths.js";
@@ -65,6 +65,8 @@ export interface Produced {
   release: string;
   line: ProducedLine;
   directory: string;
+  /** True when the release already existed: it was checked and returned as it is, and nothing was built or written. */
+  reused: boolean;
 }
 
 const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
@@ -87,6 +89,9 @@ function referenceProblem(root: string, revision: string, reference: string | un
   }
   return null;
 }
+
+/** Whether a commit is in the history of the local branch `main`. */
+const isOnMain = (root: string, commit: string): boolean => gitText(root, ["for-each-ref", "--format=%(refname)", `--contains=${commit}`, "refs/heads/main"]).trim() !== "";
 
 /** Removes the staging directory, which is also the lock. */
 const unlock = (staging: string): void => rmSync(staging, { recursive: true, force: true });
@@ -113,17 +118,34 @@ export async function produce(options: ProduceOptions): Promise<Produced> {
     const problems: string[] = [];
     const ledger = readLedger(layout.ledger);
     problems.push(...checkReleases(layout.releases, { repository: root }).map((problem) => `releases root: ${problem}`));
-    const number = releaseNumber(release);
-    if (number === null) problems.push(`${release} is not an identity presentation-<n> (no leading zero, no suffix)`);
-    else if (number !== ledger.lines.length + 1) problems.push(`${release} is not the next identity: the ledger records ${ledger.lines.length}, so the next is presentation-${ledger.lines.length + 1}`);
+    const head = commitOf(root, "HEAD");
+    const source = head ?? "HEAD";
+    const version = releaseVersion(release);
+    if (version === null) problems.push(`${release} is not an identity v<MAJOR.MINOR.PATCH>, the Toolkit version (numbered identities are historical)`);
+    else {
+      const toolkit = toolkitVersionAt(root, source);
+      if (toolkit === null) problems.push(`the Toolkit version in ${TOOLKIT_MANIFEST} at ${source} is unreadable`);
+      else if (toolkit !== version) problems.push(`${release} is not the Toolkit version: ${TOOLKIT_MANIFEST} at ${source} declares ${toolkit}`);
+    }
+    // A release of the current Toolkit version that already exists is reused as it is: checked above, never rebuilt or overwritten. The tag and
+    // the working tree do not matter here, because nothing is produced from them.
+    const existing = ledger.lines.find((line): line is ProducedLine => line.status === "produced" && line.release === release);
+    if (existing) {
+      if (existing.kind !== options.kind) problems.push(`${release} already exists as ${existing.kind}, and a produced release never changes: ${options.kind} needs a new Toolkit version`);
+      if (problems.length > 0) throw new Refusal(problems);
+      unlock(layout.staging);
+      return { release, line: existing, directory: path.join(layout.releases, release), reused: true };
+    }
+    const last = ledger.lines.at(-1);
+    if (version !== null && last && landingCompare(last.release, release) >= 0) problems.push(`${release} is not later than ${last.release}, the last identity the ledger records${last.status === "abandoned" ? " (abandoned)" : ""}; an identity is never reused`);
     if (existsSync(path.join(layout.releases, release))) problems.push(`${RELEASES}/${release} already exists`);
     const dirty = dirtyPaths(root);
     if (dirty.length > 0) problems.push(`the working tree is not clean: ${dirty.slice(0, 10).join(", ")}${dirty.length > 10 ? ", …" : ""}`);
-    const head = commitOf(root, "HEAD");
     const tagged = commitOf(root, `refs/tags/${release}`);
-    if (!tagged) problems.push(`the tag ${release} does not exist`);
-    else if (tagged !== head) problems.push(`the tag ${release} points at ${tagged}, not HEAD ${head}`);
-    const source = head ?? "HEAD";
+    // The Toolkit's release tag is optional. One that exists names this version's commit, so the release may come from no other.
+    if (tagged && tagged !== head) problems.push(`the tag ${release} points at ${tagged}, not HEAD ${head}`);
+    if (!head) problems.push("HEAD names no commit");
+    else if (!isOnMain(root, head)) problems.push(`the source HEAD ${head} is not on main`);
     if (gitText(root, ["ls-tree", "--name-only", source, `${RELEASES}/${release}`]).trim()) problems.push(`the source revision already contains ${RELEASES}/${release}`);
     const described = await describe(root, options.describes, options.label);
     if (!described.ok) problems.push(described.problem);
@@ -197,7 +219,7 @@ export async function produce(options: ProduceOptions): Promise<Produced> {
     // The first release that holds the presentation artifact cites a passing compatibility record made with this tool (D-3, plan §6.4).
     const holdsPresentation = options.presentation !== undefined || carried.some(({ artifact }) => artifact.kind === "presentation") || (options.seams?.introduce ?? []).some((introduced) => introduced.kind === "presentation");
     const introducesPresentation = holdsPresentation && !produced.some((line) => line.artifacts.some((artifact) => artifact.kind === "presentation"));
-    if (introducesPresentation && tagged) problems.push(...compatibilityProblems(root, tag, options.compatibility));
+    if (introducesPresentation) problems.push(...compatibilityProblems(root, tag, options.compatibility));
     if (problems.length > 0) throw new Refusal(problems);
 
     // 3. Fresh build and binding; then the manifest and every check rule on the staged release.
@@ -273,7 +295,7 @@ export async function produce(options: ProduceOptions): Promise<Produced> {
       status: "produced",
       kind: options.kind,
       baseline: options.baseline === true,
-      source: { commit, tag: release },
+      source: { commit, tag: tagged ? release : null },
       described: { revision: (described as { revision: string }).revision, label: options.label },
       productRelease: (described as { productRelease: string }).productRelease,
       methodologyVersion: (JSON.parse(readFileSync(path.join(root, WORKSPACE, "documentation.json"), "utf8")) as { methodologyVersion: string }).methodologyVersion,
@@ -314,7 +336,7 @@ export async function produce(options: ProduceOptions): Promise<Produced> {
 
     // 7. Cleanup.
     unlock(layout.staging);
-    return { release, line, directory: path.join(layout.releases, release) };
+    return { release, line, directory: path.join(layout.releases, release), reused: false };
   } catch (error) {
     // A refusal consumes nothing: before placement the staging directory is simply removed.
     if (error instanceof Refusal || error instanceof BuildRefusal) {

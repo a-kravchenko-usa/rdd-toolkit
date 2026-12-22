@@ -28,7 +28,9 @@
 - **Scope.** Presentation releases in `presentation-releases/`, produced by `tools/presentation`.
 - **Activation.** Active on adoption.
 - **Non-local releases** (`internal`, `public-presentation`):
-  - are produced only with the release tool, from a committed, tagged, clean revision, after the Documentation validator passes, at the Product Owner's checkpoints: commit, tag, production, and committing the result;
+  - are named by the Toolkit version, for example `v3.0.0`, one release per version: an existing release of the current version is reused as it is, never rebuilt or overwritten, and a new release needs a new Toolkit version;
+  - are produced only with the release tool, from a committed, clean revision on `main`, after the Documentation validator passes, at the Product Owner's checkpoints: commit, production, and committing the result;
+  - need no Git tag; if the Toolkit's own release tag of the same name exists, it must point at the source revision; no separate presentation tag, branch or commit outside `main` is made for them;
   - producing one is a separate operation that the Product Owner authorizes; no Story stage produces a release implicitly;
   - an `internal` approval and a public-presentation decision are separate, recorded Product Owner decisions;
   - a public-presentation decision requires a currency assessment against the release's described product revision, the inherited pre-publication source verification, and a statement of the content's editorial status;

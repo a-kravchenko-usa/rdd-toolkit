@@ -25,6 +25,7 @@ export class FixtureRepo {
     this.write(".gitignore", "node_modules\ndist/\n*.tgz\n!presentation-releases/**/*.tgz\n.presentation-release-staging/\n");
     this.write("packages/methodology/manifest.json", JSON.stringify({ methodologyVersion: "2.2.0" }));
     this.hub("v9", versionStatus);
+    this.toolkitVersion("v1.1.0");
     this.write("presentation-releases/ledger.jsonl", "");
     this.write("presentation-releases/MANIFEST.md", "# Manifest\n");
     this.write(APPROVALS, "# Approvals\n");
@@ -34,6 +35,11 @@ export class FixtureRepo {
 
   hub(version: string, status: "In Development" | "Released"): void {
     this.write(`knowledge/ongoing/${version}/${version}.md`, `# Version ${version}\n\n- **Status:** ${status}\n\n## Stories\n\n| Story | Status |\n|---|---|\n`);
+  }
+
+  /** Declares the Toolkit version that the release identity `release` (`v1.2.0`) names; a release is produced only under its own version. */
+  toolkitVersion(release: string): void {
+    this.write("apps/cli/package.json", `${JSON.stringify({ name: "rdd-toolkit", version: release.replace(/^v/, "") }, null, 2)}\n`);
   }
 
   // `git commit` starts a detached maintenance run. It may still be working in `.git` when the folder is removed (suspected in Issue Q-049, not reproduced), so it is switched off.
@@ -72,8 +78,9 @@ export class FixtureRepo {
     return `${APPROVALS}#${heading.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").trim().replace(/\s/g, "-")}`;
   }
 
-  /** Commits, tags and returns everything `produce` needs for an internal release of the next identity. */
+  /** Declares the version, commits, tags and returns everything `produce` needs for an internal release of `release`. */
   ready(release: string): { approval: string; commit: string } {
+    this.toolkitVersion(release);
     const approval = this.approve(release);
     const commit = this.commit(`source of ${release}`);
     this.tag(release);

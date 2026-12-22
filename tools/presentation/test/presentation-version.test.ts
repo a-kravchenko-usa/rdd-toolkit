@@ -92,7 +92,7 @@ describe("carry-forward of a built artifact, in a fixture repository", () => {
   };
   const releases = (): string => path.join(repo.root, "presentation-releases");
   /** A fresh build of the fixture's working tree, as a candidate to compare with the latest produced artifact. */
-  const candidate = (): PresentationState => presentationStateOf(buildArtifact(presentationBuilder, repo.root, null, scratch(), "0.0.0", { release: "presentation-2", commit: described }).files);
+  const candidate = (): PresentationState => presentationStateOf(buildArtifact(presentationBuilder, repo.root, null, scratch(), "0.0.0", { release: "v1.2.0", commit: described }).files);
 
   beforeAll(async () => {
     repo = new FixtureRepo();
@@ -106,12 +106,12 @@ describe("carry-forward of a built artifact, in a fixture repository", () => {
     addStudio(repo);
     const compatibility = recordCompatibility(repo, addToolSources(repo));
     repo.write("public-documentation/content/introduction/index.md", Buffer.concat([repo.read("public-documentation/content/introduction/index.md"), Buffer.from("\nUpdated.\n")]));
-    const two = repo.ready("presentation-2");
-    const produced = await produce(internal(repo, "presentation-2", two.approval, { describes: described, documentation: { mode: "new", version: "1.1.0" }, presentation: { mode: "new" }, compatibility }));
+    const two = repo.ready("v1.2.0");
+    const produced = await produce(internal(repo, "v1.2.0", two.approval, { describes: described, documentation: { mode: "new", version: "1.1.0" }, presentation: { mode: "new" }, compatibility }));
     firstDirectory = produced.directory;
     const artifact = produced.line.artifacts.find((candidate) => candidate.kind === "presentation")!;
     first = { tarball: path.join(firstDirectory, artifact.file), integrity: artifact.integrity };
-    repo.commit("commit presentation-2");
+    repo.commit("commit v1.2.0");
   }, T);
 
   afterAll(() => {
@@ -121,7 +121,7 @@ describe("carry-forward of a built artifact, in a fixture repository", () => {
 
   it("reads the latest produced artifact with the bytes the ledger records", () => {
     const latest = latestPresentation(releases());
-    expect(latest).toMatchObject({ release: "presentation-2", version: "1.0.0", contracts: { appearance: 1, snapshot: 1, components: 1 }, artifact: { kind: "presentation", integrity: first.integrity } });
+    expect(latest).toMatchObject({ release: "v1.2.0", version: "1.0.0", contracts: { appearance: 1, snapshot: 1, components: 1 }, artifact: { kind: "presentation", integrity: first.integrity } });
     expect(latest!.bytes.equals(readFileSync(first.tarball))).toBe(true);
   });
 
@@ -145,35 +145,35 @@ describe("carry-forward of a built artifact, in a fixture repository", () => {
   it("a later Documentation-only release carries it forward byte for byte, without building a new artifact", async () => {
     // Story v3/005, Slice 9: the provenance step compiles the package at the source revision as Studio's build does, so a source that does not
     // compile no longer passes; the artifact itself is still carried, never rebuilt (assertion change register).
-    const three = repo.ready("presentation-3");
-    const third = await produce(internal(repo, "presentation-3", three.approval, { describes: described, documentation: { mode: "carry", release: "presentation-2" }, carryArtifacts: ["presentation-2"] }));
+    const three = repo.ready("v1.3.0");
+    const third = await produce(internal(repo, "v1.3.0", three.approval, { describes: described, documentation: { mode: "carry", release: "v1.2.0" }, carryArtifacts: ["v1.2.0"] }));
     const carried = third.line.artifacts.find((artifact) => artifact.kind === "presentation")!;
-    expect(carried.producedBy.release).toBe("presentation-2");
+    expect(carried.producedBy.release).toBe("v1.2.0");
     expect(carried.integrity).toBe(first.integrity);
     expect(readFileSync(path.join(third.directory, carried.file)).equals(readFileSync(path.join(firstDirectory, carried.file)))).toBe(true);
     expect(checkReleases(releases())).toEqual([]);
     expect(third.line.studioBuiltFrom).toEqual({ package: carried.package, integrity: carried.integrity });
-    repo.commit("commit presentation-3");
+    repo.commit("commit v1.3.0");
   }, T);
 
   it("refuses the same version for different bytes, placing nothing", async () => {
     change(repo, "packages/presentation/CONTRACTS.md", "## Not for consumers", "Another sentence.\n\n## Not for consumers");
-    const four = repo.ready("presentation-4");
-    const other = buildArtifact(presentationBuilder, repo.root, four.commit, scratch(), "1.0.0", { release: "presentation-4", commit: four.commit });
+    const four = repo.ready("v1.4.0");
+    const other = buildArtifact(presentationBuilder, repo.root, four.commit, scratch(), "1.0.0", { release: "v1.4.0", commit: four.commit });
     expect(other.integrity).not.toBe(first.integrity);
-    const failure = await produce(internal(repo, "presentation-4", four.approval, { describes: described, documentation: { mode: "carry", release: "presentation-2" }, seams: { introduce: [{ kind: "presentation", tarball: other.tarball }] } })).then(() => null, (error: unknown) => error);
+    const failure = await produce(internal(repo, "v1.4.0", four.approval, { describes: described, documentation: { mode: "carry", release: "v1.2.0" }, seams: { introduce: [{ kind: "presentation", tarball: other.tarball }] } })).then(() => null, (error: unknown) => error);
     expect(failure).toBeInstanceOf(Refusal);
     expect((failure as Refusal).problems).toContain("@rdd-toolkit/presentation@1.0.0 would be reused with different bytes");
     expect(checkReleases(releases())).toEqual([]);
-    expect(latestPresentation(releases())!.release).toBe("presentation-3");
+    expect(latestPresentation(releases())!.release).toBe("v1.3.0");
   }, T);
 
   it("does not give bytes to carry that no longer have the recorded integrity", () => {
-    const file = path.join(releases(), "presentation-3", path.basename(first.tarball));
+    const file = path.join(releases(), "v1.3.0", path.basename(first.tarball));
     const before = readFileSync(file);
     writeFileSync(file, Buffer.concat([before, Buffer.from([0])]));
     try {
-      expect(() => latestPresentation(releases())).toThrow(/presentation-3\/rdd-toolkit-presentation-1\.0\.0\.tgz differs from its ledger integrity; it cannot be carried forward/);
+      expect(() => latestPresentation(releases())).toThrow(/v1.3.0\/rdd-toolkit-presentation-1\.0\.0\.tgz differs from its ledger integrity; it cannot be carried forward/);
     } finally {
       writeFileSync(file, before);
     }

@@ -69,9 +69,9 @@ describe("local artifacts and copied directories (IT-R7)", () => {
     expect(checkReleases(copy)).toEqual([]);
     writeFileSync(path.join(copy, ".DS_Store"), "metadata");
     expect(checkReleases(copy)).toEqual([]);
-    writeFileSync(path.join(copy, "presentation-1", ".DS_Store"), "metadata");
-    expect(checkReleases(copy).join("\n")).toMatch(/presentation-1: holds .*\.DS_Store.*; expected exactly/);
-    rmSync(path.join(copy, "presentation-1", ".DS_Store"));
+    writeFileSync(path.join(copy, "v1.1.0", ".DS_Store"), "metadata");
+    expect(checkReleases(copy).join("\n")).toMatch(/v1.1.0: holds .*\.DS_Store.*; expected exactly/);
+    rmSync(path.join(copy, "v1.1.0", ".DS_Store"));
     writeFileSync(path.join(copy, "stray.txt"), "x");
     expect(checkReleases(copy)).toEqual(["stray.txt: a stray file in the releases root"]);
   }, T);

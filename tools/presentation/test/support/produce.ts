@@ -7,9 +7,9 @@ export function internal(repo: FixtureRepo, release: string, approval: string, o
   return { root: repo.root, release, kind: "internal", describes: first, label: "v9-development", approval, documentation: { mode: "new", version: "1.0.0" }, ...overrides };
 }
 
-/** Produces the migration baseline presentation-1 in a fresh fixture. */
+/** Produces the migration baseline v1.1.0 in a fresh fixture. */
 export async function baseline(repo: FixtureRepo): Promise<void> {
-  const { approval, commit } = repo.ready("presentation-1");
-  await produce(internal(repo, "presentation-1", approval, { baseline: true, freezeStart: commit }));
-  repo.commit("commit presentation-1");
+  const { approval, commit } = repo.ready("v1.1.0");
+  await produce(internal(repo, "v1.1.0", approval, { baseline: true, freezeStart: commit }));
+  repo.commit("commit v1.1.0");
 }

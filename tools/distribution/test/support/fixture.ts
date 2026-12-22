@@ -41,7 +41,6 @@ export function validPackageJson(): Record<string, unknown> {
     version: repositoryJson(contract.descriptor.versionSource)["version"],
     description: fields.description,
     license: fields.license,
-    private: fields.private,
     type: fields.type,
     bin: fields.bin,
     files: fields.files,

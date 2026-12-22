@@ -1,7 +1,7 @@
 # 001-existing-project-migration
 
 - **Name:** Existing Project Migration
-- **Version:** v2.4
+- **Version:** v3.0
 - **Origin Story:** [v2.2/001-existing-project-migration](../../../v2.2/stories/001-existing-project-migration/001-existing-project-migration.md) (copied at the release of v2.2, 2026-12-21; the source copy remains the historical record). Earlier origin: [v2.1/001-existing-project-migration](../../../v2.1/stories/001-existing-project-migration/001-existing-project-migration.md) (copied at the release of v2.1, 2026-12-20; the source copy remains the historical record. That Story was itself copied from [v2/001-existing-project-migration](../../../v2/stories/001-existing-project-migration/001-existing-project-migration.md) at the release of v2, 2026-12-15, and that one from [v1/009-existing-project-migration](../../../v1/stories/009-existing-project-migration/009-existing-project-migration.md) at the release of v1, 2026-12-07)
 
 ## Relevant tags

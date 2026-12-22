@@ -4,7 +4,6 @@
     "name": "rdd-toolkit",
     "description": "Command-line interface and local Studio for Reconciliation-Driven Development (RDD): structured software development with AI agents.",
     "license": "MIT",
-    "private": true,
     "type": "module",
     "bin": {"rdd": "bin/rdd.js"},
     "files": ["LICENSE", "PLATFORMS.md", "THIRD-PARTY-NOTICES.md", "bin", "dist", "docs", "lib"]

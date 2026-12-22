@@ -198,7 +198,7 @@ describe("the generated package.json (plan §4.3 step 5, AC-005)", () => {
     const text = generatePackageJson(contract.descriptor, TOOLKIT_VERSION, "^20.19.0 || >=22.12.0");
     expect(text.endsWith("}\n")).toBe(true);
     expect(text.includes("\r")).toBe(false);
-    expect(Object.keys(JSON.parse(text) as object)).toEqual(["name", "version", "description", "license", "private", "type", "bin", "files", "engines"]);
+    expect(Object.keys(JSON.parse(text) as object)).toEqual(["name", "version", "description", "license", "type", "bin", "files", "engines"]);
     expect(text).toBe(`${JSON.stringify(validPackageJson(), null, 2)}\n`);
   });
 

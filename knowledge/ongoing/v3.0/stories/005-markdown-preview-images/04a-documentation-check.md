@@ -6,8 +6,8 @@ Record of the check made on 2026-12-21, after the Fundamental updates of this re
 
 - **Pages.** The 20 pages that declare a source this Story changed: `knowledge/fundamental/product/studio.md`, `knowledge/fundamental/product/distribution.md`, `apps/studio/src/page/documents/DocumentWorkspace.tsx`, `apps/studio/src/server/headers.ts` and `tools/distribution/contract/PLATFORMS.md`.
 - **What was compared.** Every page's current text was searched for each changed fact: images and HTML in Preview, what Studio reads and loads, the content security policy, the document messages, the package's entry count and the copyright holder. Each statement found was compared with the current sources and, for `studio/knowledge`, with the code.
-- **What was not repeated.** The complete reading of all 40 pages, made earlier the same day (`knowledge/ongoing/v2.4/documentation-check-2026-12-21.md`), is reused for every statement that does not rest on a changed fact.
-- **A change of another piece of work.** `product/distribution.md` also carries the launch preparation's statement of the copyright holder; no page states one. The launch wording of the pages has its own record (`knowledge/ongoing/v2.4/documentation-check-2026-12-21-launch.md`) and its limits stand.
+- **What was not repeated.** The complete reading of all 40 pages, made earlier the same day (`knowledge/ongoing/v3.0/documentation-check-2026-12-21.md`), is reused for every statement that does not rest on a changed fact.
+- **A change of another piece of work.** `product/distribution.md` also carries the launch preparation's statement of the copyright holder; no page states one. The launch wording of the pages has its own record (`knowledge/ongoing/v3.0/documentation-check-2026-12-21-launch.md`) and its limits stand.
 - **Limits.** A reading check. Studio was not opened, no agent was run and no package was built.
 
 No page needed a further correction at Reconcile.

@@ -156,7 +156,7 @@ The rename command was run with a **real Claude Code** (2.1.353, headless, macOS
 
 One-time checks of Story `v2.4/004` (2026-12-21), recorded in its implementation log: a candidate was built outside the repository, the Product Owner approved its two identities, and the frozen resources, manifest and ledger equal that candidate byte for byte; the earlier ledger entries, rule sets, contract sets and historical fixtures are unchanged; one Full Tests run (ordinary tests only) passed apart from one size baseline, settled by the Product Owner (see [test-infrastructure.md](../testing/test-infrastructure.md)). `verify --development-copy --include-templates` reports only the two informational template differences.
 
-**Real-agent evidence is limited and does not cover the frozen text.** One run of Codex `0.178.0` on a **first candidate** (resource set `e218bba9…4132`), in a fresh project made by `rdd init`, stopped at Plan to ask about the missing test reporting mechanism ([record](../../ongoing/v2.4/stories/004-make-methodology-great-again/03-codex-verification.md)). The text was then corrected, and the Product Owner settled `Q-028` as `Resolved` on the corrected rules. **No agent has run on the frozen `3.0.0`.**
+**Real-agent evidence is limited and does not cover the frozen text.** One run of Codex `0.178.0` on a **first candidate** (resource set `e218bba9…4132`), in a fresh project made by `rdd init`, stopped at Plan to ask about the missing test reporting mechanism ([record](../../ongoing/v3.0/stories/004-make-methodology-great-again/03-codex-verification.md)). The text was then corrected, and the Product Owner settled `Q-028` as `Resolved` on the corrected rules. **No agent has run on the frozen `3.0.0`.**
 
 ## Limitations
 

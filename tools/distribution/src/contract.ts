@@ -46,7 +46,6 @@ export interface PackageFields {
   readonly name: string;
   readonly description: string;
   readonly license: string;
-  readonly private: boolean;
   readonly type: string;
   readonly bin: Readonly<Record<string, string>>;
   readonly files: readonly string[];
@@ -320,10 +319,9 @@ export function parseDescriptor(source: string, file = "descriptor.json"): Descr
   keys(root, ["format", "package", "versionSource", "enginesSource", "components", "methodology", "vendored", "bundled", "omittedTypeOnlyModules"], [], file, "the file");
   format(root, file);
   const pkg = object(root["package"], file, "package");
-  keys(pkg, ["name", "description", "license", "private", "type", "bin", "files"], [], file, "package");
+  keys(pkg, ["name", "description", "license", "type", "bin", "files"], [], file, "package");
   const bin = object(pkg["bin"], file, "package.bin");
   const binEntries = Object.entries(bin).map(([name, target]) => [name, text(target, file, `package.bin.${name}`)] as const);
-  if (typeof pkg["private"] !== "boolean") throw new ContractError(file, "package.private is not a boolean");
   const components = object(root["components"], file, "components");
   const methodology = object(root["methodology"], file, "methodology");
   keys(methodology, ["resources", "manifest", "ledger", "packedResources", "packedManifest"], [], file, "methodology");
@@ -332,7 +330,6 @@ export function parseDescriptor(source: string, file = "descriptor.json"): Descr
       name: text(pkg["name"], file, "package.name"),
       description: text(pkg["description"], file, "package.description"),
       license: text(pkg["license"], file, "package.license"),
-      private: pkg["private"],
       type: text(pkg["type"], file, "package.type"),
       bin: Object.fromEntries(binEntries),
       files: textList(pkg["files"], file, "package.files"),

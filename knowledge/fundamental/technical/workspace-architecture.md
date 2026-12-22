@@ -2,7 +2,7 @@
 
 ## Layout
 
-The repository is an npm-workspaces monorepo (`apps/*`, `packages/*`, `tests/reporter`, `tests/browser`, `tools/methodology`, `tools/migration-fixtures`, `tools/distribution`, `tools/presentation` and `public-documentation`). The root package is named **`rdd-toolkit-repository`**, is private and has no `version` (so a stray root `npm pack` cannot produce a second `rdd-toolkit-<version>.tgz`; the distributed package `rdd-toolkit` is built by `tools/distribution`, see [distribution.md](distribution.md)). All workspace packages are private, ESM (`"type": "module"`) and scoped `@rdd-toolkit/*`. They are versioned `0.0.0`, except the CLI package (`apps/cli`), whose `version` is the single declaration of the Toolkit version (`2.2.0`).
+The repository is an npm-workspaces monorepo (`apps/*`, `packages/*`, `tests/reporter`, `tests/browser`, `tools/methodology`, `tools/migration-fixtures`, `tools/distribution`, `tools/presentation` and `public-documentation`). The root package is named **`rdd-toolkit-repository`**, is private and has no `version` (so a stray root `npm pack` cannot produce a second `rdd-toolkit-<version>.tgz`; the distributed package `rdd-toolkit` is built by `tools/distribution`, see [distribution.md](distribution.md)). All workspace packages are private, ESM (`"type": "module"`) and scoped `@rdd-toolkit/*`. They are versioned `0.0.0`, except the CLI package (`apps/cli`), whose `version` is the single declaration of the Toolkit version (`3.0.0`).
 
 | Workspace | Package | Kind | Current content |
 |-----------|---------|------|-----------------|

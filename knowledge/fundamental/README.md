@@ -4,9 +4,9 @@ Durable, verified description of the **current** state of this repository. Futur
 
 ## Verification state
 
-Last reviewed: 2026-12-21, at commit `e20773a` (Toolkit `2.2.0` in `apps/cli/package.json`, bundled methodology `3.0.0`). Every document was read in full and its statements were compared with the code, the governing documents and the recorded evidence, to varying depth; the review ran no product tests. Each document states its own evidence and limits. The limits that matter across documents:
+Last reviewed: 2026-12-21, at commit `e20773a` (then Toolkit `2.2.0` in `apps/cli/package.json`, bundled methodology `3.0.0`). The Toolkit version is `3.0.0` since 2026-12-22; only the statements of the version were updated for it. Every document was read in full and its statements were compared with the code, the governing documents and the recorded evidence, to varying depth; the review ran no product tests. Each document states its own evidence and limits. The limits that matter across documents:
 
-- **Nothing is released.** The package is `private` and not published. No package candidate built from the current state has been verified ([product/distribution.md](product/distribution.md)).
+- **Nothing is released.** The package is not published. Since 2026-12-22 it no longer declares `private`, so npm would accept a publication. No package candidate built from the current state has been verified ([product/distribution.md](product/distribution.md)).
 - **The last candidate verified across every package gate** is that of Story `v2/012` (Toolkit `0.0.0`, methodology `2.2.0`). Later work was verified on the repository build, and Linux also from an installed development candidate, each within the scope its document states.
 - **No agent has run on the frozen methodology `3.0.0`.** Real-agent evidence for earlier versions is in [product/agent-integrations.md](product/agent-integrations.md) and [methodology/distributed-methodology.md](methodology/distributed-methodology.md).
 - **Migration of existing projects (Story 000) has no completed real-agent acceptance.**

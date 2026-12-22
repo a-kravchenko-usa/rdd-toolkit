@@ -29,7 +29,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#introduction",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#introduction",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -53,7 +53,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#introductionwhy-rdd",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#introductionwhy-rdd",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -81,7 +81,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#introductionprinciples",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#introductionprinciples",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -117,7 +117,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#getting-started",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#getting-started",
         "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
@@ -157,7 +157,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#getting-startedinstallation",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#getting-startedinstallation",
         "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
@@ -201,7 +201,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#getting-startednew-project",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#getting-startednew-project",
         "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
@@ -249,7 +249,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#getting-startedfirst-story",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#getting-startedfirst-story",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -281,7 +281,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#getting-startedexisting-project",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#getting-startedexisting-project",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -301,7 +301,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#conceptsknowledge",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#conceptsknowledge",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -357,7 +357,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#conceptsgoverning-documents",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#conceptsgoverning-documents",
         "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
@@ -425,7 +425,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#conceptsroles",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#conceptsroles",
         "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
@@ -449,7 +449,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#conceptsversions",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#conceptsversions",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -469,7 +469,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#conceptsissues-and-blockers",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#conceptsissues-and-blockers",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -513,7 +513,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#story-lifecycle",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#story-lifecycle",
         "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
@@ -541,7 +541,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#story-lifecyclespecify",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#story-lifecyclespecify",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -569,7 +569,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#story-lifecycleplan",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#story-lifecycleplan",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -601,7 +601,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#story-lifecyclesandbox",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#story-lifecyclesandbox",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -629,7 +629,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#story-lifecycletasks",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#story-lifecycletasks",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -657,7 +657,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#story-lifecycleimplement",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#story-lifecycleimplement",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -681,7 +681,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#story-lifecyclereconcile",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#story-lifecyclereconcile",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -745,7 +745,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#guidesai-agents",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#guidesai-agents",
         "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
@@ -785,7 +785,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#guidesreview-and-approve",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#guidesreview-and-approve",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -813,7 +813,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#guidesfix-a-bug",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#guidesfix-a-bug",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -845,7 +845,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#guidestesting",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#guidestesting",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -909,7 +909,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#guidesparallel-work",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#guidesparallel-work",
         "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
@@ -941,7 +941,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#guidesversions",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#guidesversions",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -973,7 +973,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#guidesproduct-methodology",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#guidesproduct-methodology",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
@@ -1001,7 +1001,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#guidesupdating",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#guidesupdating",
         "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
@@ -1085,7 +1085,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#studio",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#studio",
         "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
@@ -1105,7 +1105,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#studiovisual-world",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#studiovisual-world",
         "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
@@ -1173,7 +1173,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#studioknowledge",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#studioknowledge",
         "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
@@ -1253,7 +1253,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#studioterminals",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#studioterminals",
         "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
@@ -1333,7 +1333,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#referencecli",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#referencecli",
         "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
@@ -1425,7 +1425,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#referenceskills",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#referenceskills",
         "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
@@ -1465,7 +1465,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#referenceagent-integrations",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#referenceagent-integrations",
         "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
@@ -1545,7 +1545,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#referenceproject-structure",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#referenceproject-structure",
         "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
@@ -1581,7 +1581,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#referencerecords",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#referencerecords",
         "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
@@ -1633,7 +1633,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#referenceplatforms",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#referenceplatforms",
         "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
@@ -1773,7 +1773,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#referencetroubleshooting",
+        "record": "knowledge/ongoing/v3.0/stories/005-markdown-preview-images/04a-documentation-check.md#referencetroubleshooting",
         "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
@@ -1793,7 +1793,7 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#referenceglossary",
+        "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-21.md#referenceglossary",
         "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     }

@@ -2,7 +2,7 @@
 
 Notable changes to the released versions of RDD Toolkit. The Toolkit and the RDD methodology have separate version numbers; each entry names the methodology version that the release bundles.
 
-## Unreleased
+## 3.0.0
 
 The first public release. It bundles RDD methodology 3.0.0.
 

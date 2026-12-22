@@ -93,8 +93,9 @@ describe("one Toolkit version everywhere (FR-005, AC-005)", () => {
   it("the package metadata, rdd --version and the manifest rdd init writes are all the Toolkit version", () => {
     const install = privateGlobal();
     const { installation } = install;
-    const metadata = JSON.parse(readFileSync(path.join(installation.packageDirectory, "package.json"), "utf8")) as { version: string; license: string; engines: { node: string }; private: boolean };
-    expect(metadata).toMatchObject({ version: TOOLKIT_VERSION, license: "MIT", private: true, engines: { node: "^20.19.0 || >=22.12.0" } });
+    const metadata = JSON.parse(readFileSync(path.join(installation.packageDirectory, "package.json"), "utf8")) as { version: string; license: string; engines: { node: string } };
+    expect(metadata).toMatchObject({ version: TOOLKIT_VERSION, license: "MIT", engines: { node: "^20.19.0 || >=22.12.0" } });
+    expect(metadata).not.toHaveProperty("private");
     const project = path.join(install.root, "project");
     mkdirSync(project);
     const env = { PATH: withNode(), HOME: path.join(install.root, "home") };

@@ -1,7 +1,7 @@
 # 005-markdown-preview-images
 
 - **Name:** Project Images in Markdown Preview
-- **Version:** v2.4
+- **Version:** v3.0
 
 ## Relevant tags
 

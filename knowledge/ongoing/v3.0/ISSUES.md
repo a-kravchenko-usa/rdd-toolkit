@@ -1,4 +1,4 @@
-# Issues — v2.4
+# Issues — v3.0
 
 Non-blocking Issues and questions for this version, with stable IDs (e.g. `Q-001`). Detailed evidence stays in the originating Story; rows link to it.
 

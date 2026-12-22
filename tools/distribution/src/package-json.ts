@@ -14,7 +14,6 @@ export function generatePackageJson(descriptor: Descriptor, version: string, eng
     version,
     description: fields.description,
     license: fields.license,
-    private: fields.private,
     type: fields.type,
     bin: fields.bin,
     files: fields.files,

@@ -1,7 +1,7 @@
 # 004-make-methodology-great-again
 
 - **Name:** Make Methodology Great Again
-- **Version:** v2.4
+- **Version:** v3.0
 
 ## Relevant tags
 

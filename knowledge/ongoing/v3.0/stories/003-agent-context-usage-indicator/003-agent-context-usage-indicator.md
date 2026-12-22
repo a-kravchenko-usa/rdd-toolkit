@@ -1,7 +1,7 @@
 # 003-agent-context-usage-indicator
 
 - **Name:** Agent Context Usage Indicator
-- **Version:** v2.4
+- **Version:** v3.0
 - **Origin Story:** [v2.2/003-agent-context-usage-indicator](../../../v2.2/stories/003-agent-context-usage-indicator/003-agent-context-usage-indicator.md) (copied at the release of v2.2, 2026-12-21; the source copy remains the historical record). Earlier origin: [v2.1/006-agent-context-usage-indicator](../../../v2.1/stories/006-agent-context-usage-indicator/006-agent-context-usage-indicator.md) (copied at the release of v2.1, 2026-12-20; the source copy remains the historical record)
 
 ## Relevant tags
@@ -24,7 +24,7 @@ No explicit `+tag` was passed. All were discovered as affected.
 |---|---|---|
 | 1. Specify | Completed (approved by the Product Owner on 2026-12-17, D-1 to D-4 decided as A) | [01-spec.md](./01-spec.md), [01a-research.md](./01a-research.md) |
 | 2. Plan | Completed (approved by the Product Owner on 2026-12-17, with two added verification requirements) | [02-plan.md](./02-plan.md), [02a-planning-evidence.md](./02a-planning-evidence.md) |
-| 3. Sandbox | Completed (visual design approved by the Product Owner on 2026-12-17, exactly as presented; case `apps/sandbox/src/experiments/v2.4/003-agent-context-usage-indicator/`, route `#/v2.4/003-agent-context-usage-indicator`) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
+| 3. Sandbox | Completed (visual design approved by the Product Owner on 2026-12-17, exactly as presented; case `apps/sandbox/src/experiments/v3.0/003-agent-context-usage-indicator/`, route `#/v3.0/003-agent-context-usage-indicator`) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
 | 4. Tasks | Completed (breakdown approved by the Product Owner on 2026-12-17: seven parent slices, sequencing, dependencies, coverage and verification) | [03-tasks.md](./03-tasks.md) |
 | 5. Implement | In Progress (3 of 7 parent slices complete; next action: Slice 4, when the Product Owner resumes; suspended at a stable checkpoint on 2026-12-17) | [03-implementation-log.md](./03-implementation-log.md) |
 | 6. Reconcile | Not Started | |
@@ -54,7 +54,7 @@ No explicit `+tag` was passed. All were discovered as affected.
 
 ### 2026-12-17: Sandbox prototype ready for review
 
-- **Case:** `apps/sandbox/src/experiments/v2.4/003-agent-context-usage-indicator/`, route `#/v2.4/003-agent-context-usage-indicator`. Three looks, two places, both themes, header widths, a live contrast table. Nothing is decided yet: see [02b-sandbox-notes.md](./02b-sandbox-notes.md).
+- **Case:** `apps/sandbox/src/experiments/v3.0/003-agent-context-usage-indicator/`, route `#/v3.0/003-agent-context-usage-indicator`. Three looks, two places, both themes, header widths, a live contrast table. Nothing is decided yet: see [02b-sandbox-notes.md](./02b-sandbox-notes.md).
 - **Finding to settle:** with Claude Code's effort control present, the plan's 22 rem step hides the bar too late (the name is squeezed to about 55 px at a 392 px window). The case offers 22, 27 and 33 rem for the Product Owner to judge.
 - No change to `FR-*`, `AC-*` or the plan is proposed so far.
 

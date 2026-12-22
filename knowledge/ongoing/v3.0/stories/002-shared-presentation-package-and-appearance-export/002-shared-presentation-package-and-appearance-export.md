@@ -1,7 +1,7 @@
 # 002-shared-presentation-package-and-appearance-export
 
 - **Name:** Shared Presentation Package & Appearance Export
-- **Version:** v2.4
+- **Version:** v3.0
 - **Origin Story:** [v2.2/002-shared-presentation-package-and-appearance-export](../../../v2.2/stories/002-shared-presentation-package-and-appearance-export/002-shared-presentation-package-and-appearance-export.md) (copied at the release of v2.2, 2026-12-21; the source copy remains the historical record). Earlier origin: [v2.1/005-shared-presentation-package-and-appearance-export](../../../v2.1/stories/005-shared-presentation-package-and-appearance-export/005-shared-presentation-package-and-appearance-export.md) (copied at the release of v2.1, 2026-12-20; the source copy remains the historical record)
 
 ## Relevant tags
@@ -178,12 +178,12 @@ No explicit `+tag` was passed. All were discovered as affected:
 ### 2026-12-17: Sandbox S1 approved, Sandbox completed
 
 - **Product Owner's approval:** "Approve S1", after one change at review: the way back's offset from the bottom border in a narrow container was halved ([notes §7](./02b-sandbox-notes.md#7-product-owner-decisions)).
-- **Approved design:** [notes §2](./02b-sandbox-notes.md#2-approved-design), on the case `apps/sandbox/src/experiments/v2.4/002-shared-presentation/`. Aligned with plan Revision 2; no change to the specification or the plan.
+- **Approved design:** [notes §2](./02b-sandbox-notes.md#2-approved-design), on the case `apps/sandbox/src/experiments/v3.0/002-shared-presentation/`. Aligned with plan Revision 2; no change to the specification or the plan.
 - **Next stage.** `/rdd-tasks`, not started. S2 remains a separate decision after M7.
 
 ### 2026-12-17: Sandbox S1 prepared, awaiting approval
 
-- **Case.** `apps/sandbox/src/experiments/v2.4/002-shared-presentation/`, route `#/v2.4/002-shared-presentation`. How to open it, the proposed design and the evidence are in [02b-sandbox-notes.md](./02b-sandbox-notes.md).
+- **Case.** `apps/sandbox/src/experiments/v3.0/002-shared-presentation/`, route `#/v3.0/002-shared-presentation`. How to open it, the proposed design and the evidence are in [02b-sandbox-notes.md](./02b-sandbox-notes.md).
 - **For approval:** the way-back colours, the move-and-resize key and pad, the optional carousel chips, and scaling the world's picture in regions narrower than 640 px ([notes §2](./02b-sandbox-notes.md#2-approved-design)). Nothing is approved yet.
 - **New evidence on `Q-020`:** the lettering falls to 1.00:1 at twilight. Same Issue; no new Issue and no status change ([notes §3](./02b-sandbox-notes.md#3-findings)).
 - **No impact found** on the specification or the plan. S2 is not authorized, and Tasks has not started.

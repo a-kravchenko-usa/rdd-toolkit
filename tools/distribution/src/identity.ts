@@ -3,7 +3,7 @@ import { sortFindings } from "./finding.js";
 import type { Finding } from "./finding.js";
 
 /** The only fields the distributed `package.json` may declare (plan §4.3 step 5). Any other field is a finding. */
-export const PACKAGE_FIELDS = ["name", "version", "description", "license", "private", "type", "bin", "files", "engines"] as const;
+export const PACKAGE_FIELDS = ["name", "version", "description", "license", "type", "bin", "files", "engines"] as const;
 
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/;
 
@@ -20,9 +20,9 @@ function sameJson(a: unknown, b: unknown): boolean {
 
 /**
  * Identity and metadata of the packed `package.json` (FR-005, FR-006 static check): name,
- * version, description, license, `private: true`, type, exactly one `bin`, the inclusion list,
- * and `engines.node`, each equal to its single declaration; and no other field (so no personal
- * data, dependency, script, platform restriction or entry point).
+ * version, description, license, type, exactly one `bin`, the inclusion list,
+ * and `engines.node`, each equal to its single declaration; and no other field (so no `private`,
+ * which would make npm refuse the publication, and no personal data, dependency, script, platform restriction or entry point).
  */
 export function checkIdentity(packageJson: unknown, descriptor: Descriptor, expected: ExpectedIdentity): Finding[] {
   const findings: Finding[] = [];
@@ -46,7 +46,6 @@ export function checkIdentity(packageJson: unknown, descriptor: Descriptor, expe
   equal("bin", descriptor.package.bin, "bin-mismatch");
   equal("files", descriptor.package.files, "files-mismatch");
   equal("engines", { node: expected.engines }, "engines-mismatch");
-  if ("private" in pkg && pkg["private"] !== true) add("private-not-true", '"private" is not true: a plain publish would not be refused by npm');
   if ("version" in pkg) {
     if (typeof pkg["version"] !== "string" || !SEMVER.test(pkg["version"])) add("version-invalid", '"version" is not a semantic version');
     else if (pkg["version"] !== expected.version) add("version-mismatch", `"version" is ${pkg["version"]}, expected ${expected.version} (its single declaration)`);

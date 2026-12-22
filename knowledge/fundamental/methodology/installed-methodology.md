@@ -21,7 +21,7 @@ These files are the **development copy**: they govern work on this repository. A
 
 Current state (2026-12-21, by `verify --development-copy --include-templates`): the governing documents and all fourteen Skills equal the distributed `3.0.0` byte for byte, and the two Skill folders hold the same files. The check reports two differences, both informational: `AGENTS.md` (sections 2, 3 and 6) and `PRODUCT_METHODOLOGY.md` (PM-1 and PM-2; the template holds the heading only).
 
-**The project manifest is behind the files.** `.rdd/manifest.json` of this repository records methodology `2.4.0`, while its governing documents and Skills carry the `3.0.0` text, by the Product Owner's decision (Story `v2.4/004`, P-4): the installed Toolkit is `2.2.0` and bundles `2.4.0`, and with a manifest at `3.0.0` its Studio would have no record contracts for this project and show no Story or version states. Until a Toolkit that bundles `3.0.0` is installed and `rdd update` is run, `rdd validate` reports the changed files as `resource-modified` warnings (14 on 2026-12-21, no errors), which is expected.
+**The project manifest agrees with the files.** Since 2026-12-22 `.rdd/manifest.json` of this repository records methodology `3.0.0` and Toolkit `3.0.0`, written by a confirmed `rdd update` of the repository build at the Product Owner's direction; it replaced no methodology file. This ends the earlier decision (Story `v2.4/004`, P-4) to keep the manifest at `2.4.0`. A Toolkit that bundles an earlier methodology, such as the installed `2.2.0`, has no record contracts for `3.0.0`, so its Studio shows no Story or version states for this project until it is replaced.
 
 ## Knowledge structure currently present
 

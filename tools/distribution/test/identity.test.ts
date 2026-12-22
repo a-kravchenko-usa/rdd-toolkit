@@ -19,13 +19,13 @@ describe("package identity and metadata (FR-005, FR-006 static check, AC-005, AC
     expect(expected.version).toBe(TOOLKIT_VERSION);
     expect(expected.engines).toBe("^20.19.0 || >=22.12.0");
     expect(contract.descriptor.package.license).toBe("MIT");
-    expect(contract.descriptor.package.private).toBe(true);
+    expect(contract.descriptor.package).not.toHaveProperty("private");
     expect(Object.keys(contract.descriptor.package.bin)).toEqual(["rdd"]);
   });
 
   it("accepts a correct package.json, whose fields are exactly the allowed ones", () => {
     expect(checkIdentity(validPackageJson(), contract.descriptor, expected)).toEqual([]);
-    expect(Object.keys(validPackageJson())).toEqual(["name", "version", "description", "license", "private", "type", "bin", "files", "engines"]);
+    expect(Object.keys(validPackageJson())).toEqual(["name", "version", "description", "license", "type", "bin", "files", "engines"]);
   });
 
   it.each([
@@ -33,8 +33,8 @@ describe("package identity and metadata (FR-005, FR-006 static check, AC-005, AC
     ["version", (json: Record<string, unknown>) => ({ ...json, version: "9.9.9" }), "version-mismatch"],
     ["a non-semantic version", (json: Record<string, unknown>) => ({ ...json, version: "latest" }), "version-invalid"],
     ["license", (json: Record<string, unknown>) => ({ ...json, license: "ISC" }), "license-mismatch"],
-    ["private false", (json: Record<string, unknown>) => ({ ...json, private: false }), "private-not-true"],
-    ["private as a string", (json: Record<string, unknown>) => ({ ...json, private: "true" }), "private-not-true"],
+    ["private true, which npm refuses to publish", (json: Record<string, unknown>) => ({ ...json, private: true }), "unexpected-field"],
+    ["private false", (json: Record<string, unknown>) => ({ ...json, private: false }), "unexpected-field"],
     ["engines", (json: Record<string, unknown>) => ({ ...json, engines: { node: ">=18" } }), "engines-mismatch"],
     ["engines with another key", (json: Record<string, unknown>) => ({ ...json, engines: { node: expected.engines, npm: ">=10" } }), "engines-mismatch"],
     ["the inclusion list", (json: Record<string, unknown>) => ({ ...json, files: ["lib"] }), "files-mismatch"],

@@ -25,9 +25,9 @@ describe("the product package excludes the presentation deliverables (GT-X1)", (
     }
   });
 
-  it("no component source names them, and the descriptor's files list is unchanged", () => {
+  it("no component source names them, and the descriptor's files list is as declared", () => {
     for (const source of Object.values(contract.descriptor.components)) expect(source).not.toMatch(NAMES);
-    expect(contract.descriptor.package.files).toEqual(["LICENSE", "PLATFORMS.md", "THIRD-PARTY-NOTICES.md", "bin", "dist", "docs", "lib"]);
+    expect(contract.descriptor.package.files).toEqual(["LICENSE", "PLATFORMS.md", "README.md", "THIRD-PARTY-NOTICES.md", "bin", "dist", "docs", "lib"]);
   });
 
   it("no reviewed contract file mentions them", () => {

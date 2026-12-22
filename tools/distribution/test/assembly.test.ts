@@ -198,7 +198,7 @@ describe("the generated package.json (plan §4.3 step 5, AC-005)", () => {
     const text = generatePackageJson(contract.descriptor, TOOLKIT_VERSION, "^20.19.0 || >=22.12.0");
     expect(text.endsWith("}\n")).toBe(true);
     expect(text.includes("\r")).toBe(false);
-    expect(Object.keys(JSON.parse(text) as object)).toEqual(["name", "version", "description", "license", "type", "bin", "files", "engines"]);
+    expect(Object.keys(JSON.parse(text) as object)).toEqual(["name", "version", "description", "homepage", "repository", "bugs", "license", "type", "bin", "files", "engines"]);
     expect(text).toBe(`${JSON.stringify(validPackageJson(), null, 2)}\n`);
   });
 
@@ -217,14 +217,14 @@ describe("staging a real candidate (the demo of slice 2)", () => {
   const verify = (bytes: Buffer, sha256: string, overrides: Partial<Contract> = {}) =>
     verifyTarball({ tarball: bytes, expectedSha256: sha256, contract: { ...contract, ...overrides }, source, scanContext: SYNTHETIC_SCAN_CONTEXT });
 
-  it("assembles the 278 declared entries from the current sources and verifies them", async () => {
+  it("assembles the 279 declared entries from the current sources and verifies them", async () => {
     const { candidate, bytes } = await stage();
     expect(candidate.tarballName).toBe(TARBALL_NAME);
-    expect(candidate.files.size).toBe(278);
+    expect(candidate.files.size).toBe(279);
     const report = verify(bytes, candidate.sha256);
     expect(report.steps.filter((step) => step.status === "failed").map((step) => step.findings)).toEqual([]);
     expect(report.ok).toBe(true);
-    expect(report.entryCount).toBe(278);
+    expect(report.entryCount).toBe(279);
     expect(candidate.closure?.runtime).toHaveLength(206);
     expect(candidate.closure?.verificationAdmitted).toEqual(["dist/index.js"]);
     expect(candidate.closure?.typeOnlyOmitted).toHaveLength(4);
@@ -280,6 +280,7 @@ describe("staging a real candidate (the demo of slice 2)", () => {
     const packed = entries.find((entry) => entry.path === "package/package.json")?.content.toString("utf8");
     expect(packed).toBe(generatePackageJson(contract.descriptor, TOOLKIT_VERSION, "^20.19.0 || >=22.12.0"));
     expect(candidate.files.get("LICENSE")?.equals(source("LICENSE") as Buffer)).toBe(true);
+    expect(candidate.files.get("README.md")?.equals(source("README.md") as Buffer)).toBe(true);
     expect(entries.some((entry) => entry.path.endsWith(".d.ts") || entry.path.endsWith(".map"))).toBe(false);
   });
 

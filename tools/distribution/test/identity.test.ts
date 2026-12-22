@@ -21,11 +21,14 @@ describe("package identity and metadata (FR-005, FR-006 static check, AC-005, AC
     expect(contract.descriptor.package.license).toBe("MIT");
     expect(contract.descriptor.package).not.toHaveProperty("private");
     expect(Object.keys(contract.descriptor.package.bin)).toEqual(["rdd"]);
+    expect(contract.descriptor.package.homepage).toBe("https://rddtoolkit.com/");
+    expect(contract.descriptor.package.repository).toEqual({ type: "git", url: "git+https://github.com/a-kravchenko-usa/rdd-toolkit.git" });
+    expect(contract.descriptor.package.bugs).toEqual({ url: "https://github.com/a-kravchenko-usa/rdd-toolkit/issues" });
   });
 
   it("accepts a correct package.json, whose fields are exactly the allowed ones", () => {
     expect(checkIdentity(validPackageJson(), contract.descriptor, expected)).toEqual([]);
-    expect(Object.keys(validPackageJson())).toEqual(["name", "version", "description", "license", "type", "bin", "files", "engines"]);
+    expect(Object.keys(validPackageJson())).toEqual(["name", "version", "description", "homepage", "repository", "bugs", "license", "type", "bin", "files", "engines"]);
   });
 
   it.each([
@@ -43,7 +46,9 @@ describe("package identity and metadata (FR-005, FR-006 static check, AC-005, AC
     ["an author (personal data)", (json: Record<string, unknown>) => ({ ...json, author: "A Person <a@example.test>" }), "unexpected-field"],
     ["a main entry point", (json: Record<string, unknown>) => ({ ...json, main: "dist/index.js" }), "unexpected-field"],
     ["exports", (json: Record<string, unknown>) => ({ ...json, exports: "./dist/index.js" }), "unexpected-field"],
-    ["a repository field", (json: Record<string, unknown>) => ({ ...json, repository: "github:x/y" }), "unexpected-field"],
+    ["another repository", (json: Record<string, unknown>) => ({ ...json, repository: "github:x/y" }), "repository-mismatch"],
+    ["another website", (json: Record<string, unknown>) => ({ ...json, homepage: "https://example.test/" }), "homepage-mismatch"],
+    ["an issue tracker with an email address (personal data)", (json: Record<string, unknown>) => ({ ...json, bugs: { ...contract.descriptor.package.bugs, email: "a@example.test" } }), "bugs-mismatch"],
   ])("fails on %s", (_name, change, code) => {
     const report = verifyArchive(archiveOf(withPackageJson(change)));
     expect(report.ok).toBe(false);

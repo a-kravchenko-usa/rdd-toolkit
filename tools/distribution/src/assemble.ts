@@ -140,6 +140,7 @@ async function assembleFromSources(options: StageOptions): Promise<{ files: Map<
   if (vendoredFindings.length > 0) throw new AssemblyFailure("a vendored file subset does not satisfy the contract", vendoredFindings);
   files.set("LICENSE", readFileSync(path.join(repository, "LICENSE")));
   files.set("THIRD-PARTY-NOTICES.md", readFileSync(path.join(repository, "THIRD-PARTY-NOTICES.md")));
+  files.set("README.md", readFileSync(path.join(repository, "README.md")));
   files.set("PLATFORMS.md", readFileSync(path.join(options.contractDirectory, "PLATFORMS.md")));
   // The packaged documentation: each entry of the `documentation` component is a copy of its canonical repository source (Story 009, FR-038).
   for (const component of contract.inventory.components.filter((candidate) => candidate.name === "documentation")) {

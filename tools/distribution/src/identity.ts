@@ -3,7 +3,7 @@ import { sortFindings } from "./finding.js";
 import type { Finding } from "./finding.js";
 
 /** The only fields the distributed `package.json` may declare (plan §4.3 step 5). Any other field is a finding. */
-export const PACKAGE_FIELDS = ["name", "version", "description", "license", "type", "bin", "files", "engines"] as const;
+export const PACKAGE_FIELDS = ["name", "version", "description", "homepage", "repository", "bugs", "license", "type", "bin", "files", "engines"] as const;
 
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/;
 
@@ -20,7 +20,7 @@ function sameJson(a: unknown, b: unknown): boolean {
 
 /**
  * Identity and metadata of the packed `package.json` (FR-005, FR-006 static check): name,
- * version, description, license, type, exactly one `bin`, the inclusion list,
+ * version, description, website, repository, issue tracker, license, type, exactly one `bin`, the inclusion list,
  * and `engines.node`, each equal to its single declaration; and no other field (so no `private`,
  * which would make npm refuse the publication, and no personal data, dependency, script, platform restriction or entry point).
  */
@@ -41,6 +41,9 @@ export function checkIdentity(packageJson: unknown, descriptor: Descriptor, expe
   };
   equal("name", descriptor.package.name, "name-mismatch");
   equal("description", descriptor.package.description, "description-mismatch");
+  equal("homepage", descriptor.package.homepage, "homepage-mismatch");
+  equal("repository", descriptor.package.repository, "repository-mismatch");
+  equal("bugs", descriptor.package.bugs, "bugs-mismatch");
   equal("license", descriptor.package.license, "license-mismatch");
   equal("type", descriptor.package.type, "type-mismatch");
   equal("bin", descriptor.package.bin, "bin-mismatch");

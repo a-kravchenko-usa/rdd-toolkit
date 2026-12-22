@@ -2,14 +2,14 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/a-kravchenko-usa/rdd-toolkit/main/docs/assets/rdd-toolkit-logo-dark.svg">
-  <img src="https://raw.githubusercontent.com/a-kravchenko-usa/rdd-toolkit/main/docs/assets/rdd-toolkit-logo.svg" alt="RDD Toolkit logo" width="120" height="120">
+  <img src="docs/assets/rdd-toolkit-logo.svg" alt="RDD Toolkit logo" width="120" height="120">
 </picture>
 
 # RDD Toolkit
 
 Structured development with AI agents.
 
-[Website](https://rddtoolkit.com/) · [Documentation](https://rddtoolkit.com/docs/) · [Live demo](https://rddtoolkit.com/demo/) · [Contributing](https://github.com/a-kravchenko-usa/rdd-toolkit/blob/main/CONTRIBUTING.md)
+[Website](https://rddtoolkit.com/) · [Documentation](https://rddtoolkit.com/docs/) · [Live demo](https://rddtoolkit.com/demo/) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -42,7 +42,7 @@ The Toolkit runs on your computer and needs no account, database or cloud servic
 | AI agent | ID | Status |
 |---|---|---|
 | Claude Code | `claude-code` | Available |
-| OpenAI Codex | `codex` | Available with limitations. Tested with one Codex version, on macOS only. Read [Using RDD with OpenAI Codex](https://github.com/a-kravchenko-usa/rdd-toolkit/blob/main/docs/openai-codex.md) first |
+| OpenAI Codex | `codex` | Available with limitations. Tested with one Codex version, on macOS only. Read [Using RDD with OpenAI Codex](docs/openai-codex.md) first |
 
 A project can use either agent or both.
 
@@ -63,7 +63,7 @@ rdd agents
 
 `rdd agents` shows whether your AI agent was found. The package has no dependencies and runs no install scripts. Installing or upgrading it never changes your projects.
 
-To build the Toolkit from source, see [CONTRIBUTING.md](https://github.com/a-kravchenko-usa/rdd-toolkit/blob/main/CONTRIBUTING.md#build-and-try-the-package).
+To build the Toolkit from source, see [CONTRIBUTING.md](CONTRIBUTING.md#build-and-try-the-package).
 
 ## Quick start
 
@@ -128,7 +128,7 @@ With `--agent codex`, the agent commands are in `.agents/skills/` and there is n
 
 In RDD, a feature or change is a **Story**. It moves through six stages, each with its own agent command:
 
-![The Story lifecycle: Specify, Plan, Sandbox (optional), Tasks, Implement and Reconcile. Sandbox can be skipped or can lead back to Plan, and you can return from Implement to Sandbox.](https://raw.githubusercontent.com/a-kravchenko-usa/rdd-toolkit/main/docs/assets/story-lifecycle.png)
+![The Story lifecycle: Specify, Plan, Sandbox (optional), Tasks, Implement and Reconcile. Sandbox can be skipped or can lead back to Plan, and you can return from Implement to Sandbox.](docs/assets/story-lifecycle.png)
 
 | Stage | Command | Result |
 |---|---|---|
@@ -170,14 +170,14 @@ Review it, then run the `rdd update --confirm <plan-id>` command that it prints.
 ### Use RDD in an existing project
 
 - **The project already follows RDD:** use `rdd adopt`. At least one of its two Toolkit-managed governing documents must be identical to the bundled version. Adoption only records the files that match. It installs nothing, including the agent commands.
-- **The project has its own documentation and history:** migrating them into RDD is **experimental**. If existing files conflict with `rdd init`, the project is first prepared with the procedure in [Preparing an existing project](https://github.com/a-kravchenko-usa/rdd-toolkit/blob/main/docs/preparing-an-existing-project.md).
+- **The project has its own documentation and history:** migrating them into RDD is **experimental**. If existing files conflict with `rdd init`, the project is first prepared with the procedure in [Preparing an existing project](docs/preparing-an-existing-project.md).
 
 See [Bring an existing project](https://rddtoolkit.com/docs/getting-started/existing-project/) before you start.
 
 ## RDD Studio
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/a-kravchenko-usa/rdd-toolkit/main/docs/assets/studio-ongoing.png" alt="Studio's view of a version's Stories: one finished building and four under construction on a small planet at night, with an outline for adding a new Story" width="640">
+  <img src="docs/assets/studio-ongoing.png" alt="Studio's view of a version's Stories: one finished building and four under construction on a small planet at night, with an outline for adding a new Story" width="640">
 </p>
 <div align="center">
 
@@ -213,13 +213,13 @@ Studio is available with limitations: no browser is formally supported yet, and 
 
 ## Contributing
 
-Issues and pull requests are welcome. [CONTRIBUTING.md](https://github.com/a-kravchenko-usa/rdd-toolkit/blob/main/CONTRIBUTING.md) covers the repository layout, setup, tests and the pull request process. Everyone taking part follows the [Code of Conduct](https://github.com/a-kravchenko-usa/rdd-toolkit/blob/main/CODE_OF_CONDUCT.md).
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the repository layout, setup, tests and the pull request process. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-To report a security vulnerability, do not open a public issue. Follow [SECURITY.md](https://github.com/a-kravchenko-usa/rdd-toolkit/blob/main/SECURITY.md).
+To report a security vulnerability, do not open a public issue. Follow [SECURITY.md](SECURITY.md).
 
 ## License
 
-[MIT](https://github.com/a-kravchenko-usa/rdd-toolkit/blob/main/LICENSE), © 2026 Artem Kravchenko. Bundled third-party components are listed in [THIRD-PARTY-NOTICES.md](https://github.com/a-kravchenko-usa/rdd-toolkit/blob/main/THIRD-PARTY-NOTICES.md).
+[MIT](LICENSE), © 2026 Artem Kravchenko. Bundled third-party components are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Created by [Artem Kravchenko](https://www.linkedin.com/in/artem-kravchenko-aa2686288).
 

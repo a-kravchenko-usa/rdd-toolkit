@@ -4,7 +4,7 @@ Record of the check of the pages the impact check flags after the package gained
 
 ## Method
 
-- **What changed in the declared sources.** Only `knowledge/fundamental/product/distribution.md`: the entry count (278 to 279), the README among the package's files, the package page (README and links) and the wording of three neighboring statements. No availability term, restriction, platform or version fact changed.
+- **What changed in the declared sources.** Only `knowledge/fundamental/product/distribution.md`: the entry count (278 to 279), the README among the package's files, the package page (README and links, with how their addresses resolve) and the wording of three neighboring statements. No availability term, restriction, platform or version fact changed.
 - **Page text.** All pages were searched for the entry count, the package's file list, its metadata links, `PLATFORMS.md` and the README of the package. The one list of the package's contents, in `getting-started/installation`, names what an installation provides (the command, the methodology, Studio) and stays accurate.
 - **Reviewer and limits.** One agent, not an independent reviewer. The pages were not read again in full; every limit of the [earlier record](./documentation-check-2026-12-22-toolkit-version.md#method) still stands.
 

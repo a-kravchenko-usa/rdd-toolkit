@@ -49,12 +49,16 @@ describe("the inventory contract as authored (FR-007, plan §4.2 and F-9)", () =
     for (const omitted of contract.descriptor.omittedTypeOnlyModules) expect(paths.has(omitted), omitted).toBe(false);
   });
 
-  it("ships the repository README, whose links and images are all absolute, because the package holds none of their targets", () => {
+  it("ships the repository README, whose relative links and images name repository files, and whose picture sources are absolute (npm resolves the former against `repository`, not the latter)", () => {
     expect(entries.find((entry) => entry.path === "README.md")?.governedBy).toEqual({ source: "README.md" });
     const readme = (source("README.md") as Buffer).toString("utf8");
-    const targets = [...readme.matchAll(/\]\(([^)\s]+)\)|(?:src|srcset|href)="([^"]+)"/g)].map((match) => match[1] ?? match[2] ?? "");
-    expect(targets.length).toBeGreaterThan(0);
-    expect(targets.filter((target) => !target.startsWith("https://") && !target.startsWith("#"))).toEqual([]);
+    const targets = [...readme.matchAll(/\]\(([^)\s]+)\)|(?:src|href)="([^"]+)"/g)].map((match) => match[1] ?? match[2] ?? "");
+    const relative = targets.filter((target) => !target.startsWith("https://") && !target.startsWith("#"));
+    expect(relative.length).toBeGreaterThan(0);
+    expect(relative.filter((target) => source(target.split("#")[0] ?? "") === undefined)).toEqual([]);
+    const pictureSources = [...readme.matchAll(/srcset="([^"]+)"/g)].map((match) => match[1] ?? "");
+    expect(pictureSources.length).toBeGreaterThan(0);
+    expect(pictureSources.filter((target) => !target.startsWith("https://"))).toEqual([]);
   });
 
   it("agrees with the descriptor's inclusion list", () => {

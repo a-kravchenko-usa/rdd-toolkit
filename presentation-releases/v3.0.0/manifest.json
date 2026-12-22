@@ -1,0 +1,52 @@
+{
+  "manifestVersion": 1,
+  "release": "v3.0.0",
+  "kind": "public-presentation",
+  "publicPresentationApproval": {
+    "by": "Toolkit Product Owner",
+    "date": "2026-12-22",
+    "record": "knowledge/ongoing/v3.0/presentation-release-v3.0.0.md#approval-pa-014-public-presentation-of-v300"
+  },
+  "productRelease": "v3.0-development@08428194aa869d1ae774a921d6d73f1b34c43949",
+  "source": {
+    "commit": "08428194aa869d1ae774a921d6d73f1b34c43949",
+    "tag": null,
+    "clean": true
+  },
+  "methodologyVersion": "3.0.0",
+  "contracts": {
+    "manifest": 1,
+    "appearance": 1,
+    "components": 1,
+    "documentationFormat": 1,
+    "snapshot": 1
+  },
+  "artifacts": [
+    {
+      "kind": "documentation",
+      "package": "@rdd-toolkit/public-documentation",
+      "version": "1.5.0",
+      "file": "rdd-toolkit-public-documentation-1.5.0.tgz",
+      "integrity": "sha512-xEHCuz1UfevH2NnWcrGGbNgTEziwaDmYJsdoKvb0+Yc+JDIeAY2K0SZVerANwM7d678opn9VNxAJb/CyDJQCkg==",
+      "producedBy": {
+        "release": "v3.0.0",
+        "commit": "08428194aa869d1ae774a921d6d73f1b34c43949"
+      }
+    },
+    {
+      "kind": "presentation",
+      "package": "@rdd-toolkit/presentation",
+      "version": "1.3.0",
+      "file": "rdd-toolkit-presentation-1.3.0.tgz",
+      "integrity": "sha512-K+I8sH4ztv+teOZa5boXKMneA5nlk6iMGlpyPov9HdJkVndXw+F1o9NXxKcDMSE2ZblmmgRTcpqTG2ELy8YHmw==",
+      "producedBy": {
+        "release": "v3.0.0",
+        "commit": "08428194aa869d1ae774a921d6d73f1b34c43949"
+      }
+    }
+  ],
+  "studioBuiltFrom": {
+    "package": "@rdd-toolkit/presentation",
+    "integrity": "sha512-K+I8sH4ztv+teOZa5boXKMneA5nlk6iMGlpyPov9HdJkVndXw+F1o9NXxKcDMSE2ZblmmgRTcpqTG2ELy8YHmw=="
+  }
+}

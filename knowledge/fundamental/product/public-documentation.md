@@ -61,9 +61,9 @@ Contract: `presentation-releases/MANIFEST.md`, manifest version 1.
 - **Immutable:** a produced directory holds exactly `manifest.json` and its tarballs and is never changed; the ledger `presentation-releases/ledger.jsonl` is append-only; a carried artifact is copied byte for byte and keeps its version, integrity and `producedBy`.
 - **Three revisions** are recorded per release: the described product revision (`productRelease`, `<label>@<40-hex>`, the label `vN` or `vN-development`, where `vN` is the Knowledge version's name, such as `v3.0`), each artifact's producing revision, and the source revision.
 
-### The releases (`presentation-1` to `presentation-10`, as of 2026-12-21)
+### The releases (`presentation-1` to `presentation-10` and `v3.0.0`, as of 2026-12-22)
 
-Every release from `presentation-2` on describes a `v3-development` revision, and every release records methodology `2.2.0`. The ledger and each `manifest.json` are the record.
+`presentation-2` to `presentation-10` describe a `v3-development` revision, and `presentation-1` to `presentation-10` record methodology `2.2.0`. `v3.0.0` describes a `v3.0-development` revision. The ledger and each `manifest.json` are the record.
 
 | Release | Kind | Documentation | Describes | Source | Approvals | Current status |
 |---|---|---|---|---|---|---|
@@ -74,11 +74,12 @@ Every release from `presentation-2` on describes a `v3-development` revision, an
 | `presentation-5` | `public-presentation` | `1.2.0`, carried from `presentation-4` | `v3-development@811650d…` | `362517c` | PA-006 (public-presentation), PA-007 | Eligible for presentation on the public website. PD-002 named it the preferred one (a preference, not an adoption instruction), before `presentation-8` existed |
 | `presentation-6` | `internal` | `1.2.0`, carried | `a1bf7b2` | `a1bf7b2` | PA-008 | The first release with the presentation package (`1.0.0`) |
 | `presentation-7` | `internal` | `1.3.0` | `6b164d2` | `6b164d2` | PA-009 | Presentation package `1.0.0`, carried |
-| `presentation-8` | `public-presentation` | `1.3.0`, carried from `presentation-7` | `7172c2a` | `7172c2a` | PA-010 (public-presentation), PA-011 | **The latest public-presentation release**, and the first with the presentation package (`1.0.0`, carried). No decision naming it the preferred one is recorded here |
+| `presentation-8` | `public-presentation` | `1.3.0`, carried from `presentation-7` | `7172c2a` | `7172c2a` | PA-010 (public-presentation), PA-011 | The latest numbered public-presentation release, and the first with the presentation package (`1.0.0`, carried). No decision naming it the preferred one is recorded here |
 | `presentation-9` | `internal` | `1.4.0` | `611e7c3` | `611e7c3` | PA-012 | Presentation package `1.1.0` |
-| `presentation-10` | `internal` | `1.4.0`, carried from `presentation-9` | `ceb00aa` | `ceb00aa` | PA-013 | The latest release. Presentation package `1.2.0`. **Landing's pin** (see below) |
+| `presentation-10` | `internal` | `1.4.0`, carried from `presentation-9` | `ceb00aa` | `ceb00aa` | PA-013 | The latest numbered release. Presentation package `1.2.0`. **Landing's pin** (see below) |
+| `v3.0.0` | `public-presentation` | `1.5.0` | `0842819` | `0842819`, without a tag | PA-014 (public-presentation), PA-015 | **The latest release**, and the latest public-presentation one. Presentation package `1.3.0`. Not yet adopted by Landing |
 
-- **Releases are never edited.** Supersession and preference are recorded only as the Product Owner's decisions in Story `v3/004`. The approvals PA-008 to PA-013 are in Story `v2.4/002`'s implementation log. No manifest, tarball, tag or ledger line expresses them.
+- **Releases are never edited.** Supersession and preference are recorded only as the Product Owner's decisions in Story `v3/004`. The approvals PA-008 to PA-013 are in Story `v2.4/002`'s implementation log, and PA-014 and PA-015 in the [record of `v3.0.0`](../../ongoing/v3.0/presentation-release-v3.0.0.md). No manifest, tarball, tag or ledger line expresses them.
 - **What a public-presentation approval covers:** eligibility for presentation on the public website only. Each one states that a public launch, deployment, publication, npm publication, public repository access and a product release are **not** authorized, and that separate pre-launch verification and explicit publication authorization remain mandatory. No launch has taken place.
 - **Actual consumer adoption.** Landing's vendored copy pins `presentation-10` (observed read-only on 2026-12-21 at Landing's `78ac5b6`). It is an internal release, so it is not eligible for public presentation. Whether Landing has deployed anything was not checked.
 - **Landing's gates**, checked by calling its gate functions, not by a build or deployment, accept a public-presentation release for a deployable build and refuse the internal ones (the recorded checks cover `presentation-1` to `presentation-8`).
@@ -88,7 +89,7 @@ Every release from `presentation-2` on describes a `v3-development` revision, an
 - Verified: the import's digests and navigation equality; the validator on the content and on one refusing fixture per rule; every release's integrity, provenance and offline installation and consumption (for a carried artifact, through its byte identity with the producing release); recovery after interruption; production with external network blocked (in a disposable copy); the product package without any presentation path; and the Documentation and presentation suites on each later change.
 - **Editorial:** the content was accepted on a selective review only; no comprehensive editorial review; screen-reader (VoiceOver) use not verified; of Landing's 15 handed-off Toolkit inconsistencies (Issue `Q-033`, resolved 2026-12-21), 13 were corrected, one was delivered with methodology `3.0.0` and one was reviewed and needed no correction.
 - **PP-1:** statements about the current version rest on committed evidence that a reader cannot see while the remote lags the local state.
-- **The working content is newer than every release.** The pages in `public-documentation/` have changed since `presentation-10`; no release carries those changes.
+- **The working content equals `v3.0.0`** at its production on 2026-12-22. A later change of the pages needs a new Toolkit version to reach a release.
 - `RB-005` was resolved on 2026-12-21; the Documentation names it as resolved, with the limits of the evidence, and keeps migration **Experimental**. `RB-004` was resolved on 2026-12-21 and `RB-003` on 2026-12-20; the Documentation names neither now (it named `RB-004` until 2026-12-21, and never named `RB-003`, as accepted by the Product Owner, MV15-F2).
 
 ## Story `v3/005`

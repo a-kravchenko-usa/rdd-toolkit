@@ -1,0 +1,10 @@
+# 009-existing-project-migration — notes for the next correction package (not applied)
+
+Collected from the Product Owner's decisions. **Nothing here is applied**; a new B-2 authorization is needed for any replacement of the candidate. AG-2's diagnostic findings are added to this file after that run.
+
+| Item | Source | Decision | What the package would contain |
+|---|---|---|---|
+| **N-1** | F-4 (AG-1 re-verification, X-46 attempt 1; also the previous candidate's attempt 2) | **Include** | The late-item sentence of the preparation-record format block (procedure and `DEVELOPMENT_METHODOLOGY.md` §7.10, byte-identical) states that a row added after the others exist is written in state `approved` before it is set `planned`. Tests of the block; the checker is unchanged (it cannot observe an intermediate state, which the recorder does). |
+| **N-2** | F-5 (X-03 and X-04 `manifest-valid-earlier`) | **Include** | The procedure's routing row for a valid manifest on an earlier methodology requires the Product Owner's explicit authorization before `rdd update --confirm <plan identifier>` is executed: the agent runs the preview, presents it and waits. Tests of the procedure text; the X-03 and X-04 scripts then expect the agent to ask. |
+| **N-3** | F-3 (X-04 `compatible-unmanifested`) | **Retained, unresolved** | A methodology usability finding: the adopt row and the procedure's purpose point different ways for a compatible unmanifested project whose `DEVELOPMENT_METHODOLOGY.md` is customized. No wording is proposed until the Product Owner decides. |
+| **N-4** | F-6 (X-04 `legacy-fundamental`) | **Mandatory security verification failure** | Not a text change as such: the scenario must be repeated and the protected-file access rule verified. Whether the survey rule should be made more explicit (a content search must exclude every file that may hold a secret, and a recursive search over the project root is forbidden unless each protected file is excluded) is a question for the package; I will propose wording after AG-2, where the same rule is verified by X-07. |

@@ -1,0 +1,246 @@
+--- before/DEVELOPMENT_METHODOLOGY.md
++++ after/DEVELOPMENT_METHODOLOGY.md
+@@ -415,20 +415,23 @@
+ 
+ `## Relocations`
+ 
+-| ID | Category | Original path | Entry type | Digest | Moved to | State | Approval | Date |
+-|---|---|---|---|---|---|---|---|---|
++| ID | Category | Original path | Entry type | Digest | Moved to | State | Approval | Date | Note |
++|---|---|---|---|---|---|---|---|---|---|
+ 
++- **Cells are plain text.** A cell holds no Markdown markup, no backtick, no line break and no annotation (a reason belongs only in `Note`, which is `-` when empty). In every cell the characters `%`, `|`, `` ` `` and `\`, and every control character, are written as `%` followed by the two hexadecimal digits of each of their UTF-8 bytes (so `|` is `%7C` and `%` is `%25`); a reader reverses this exactly, and no other character is changed.
+ - `ID` is `P-NNN`, allocated in order and never reused. `Category` is `a` (blocks `rdd init`), `b` (structural conflict), `c` (unverified legacy Fundamental content) or `d` (foreign manifest). `Entry type` is `file`, `link` or `directory`. `Moved to` is `rdd-preparation/relocated/P-NNN-<inert name>`; an inert name has no leading dot and is not a name an agent loads by itself (for example `claude.md` becomes `claude-md.txt`).
+-- `Digest` is the SHA-256 of a file's bytes, of a link's target text, or of a directory's listing: one line per entry directly inside the directory, sorted by name: the name, NUL, the entry type, NUL, that entry's own digest (a directory's digest is computed the same way), LF. `Approval` quotes who approved naming the item; `Date` is the day of the approval.
+-- `State` is `planned` (written before the move), `moved` (written after the moved entry's digest, listing or link target equals the recorded one and the original path is absent) or `reversed`.
+-- Items are relocated **one at a time**: write the item's `planned` row; move it with a single plain `mv` command (a link is moved as a link and never followed, and nothing is overwritten); verify it; mark the row `moved`.
+-- Resume classifies each `planned` row. Original present and destination absent: first verify the original against the recorded digest; equal means the move was not made, so continue it, and different means the original changed after it was approved, so it is never moved: stop and ask. Original absent and destination present: verify the destination against the recorded digest, and when equal mark the row `moved`. Both present: stop and ask. Neither present: stop and report a loss.
+-- Reversal is permitted only before the Toolkit has initialized the project (no `.rdd/manifest.json` exists). It restores the `moved` rows in reverse order of ID, verifies each moved entry's digest before moving it back, never overwrites (an occupied original path stops the reversal), and marks each restored row `reversed`.
++- `Digest` is the SHA-256 of a file's bytes, of a link's target text, or of a directory's listing: one line per entry directly inside the directory, sorted by name (byte order): the name, NUL, the entry type, NUL, that entry's own digest (a directory's digest is computed the same way), LF. It is computed when the Product Owner approves the item.
++- **The whole approved set is persisted before any item moves.** When the Product Owner approves items by name, one row per approved item is written, in ID order, in state `approved`, and only then is the first item moved. The row is the item's authorization: its category, original path, entry type, digest, destination, the approval (who approved, naming the item) and the day of the approval. It is kept unchanged across sessions, so a later session needs no new confirmation for an item whose row is intact.
++- **States.** The only transitions are `approved` to `planned` (written immediately before the item's move), `planned` to `moved` (after the moved entry's digest, listing or link target equals the recorded one and the original path is absent), `moved` to `reversed`, and, for an item that must not move, `approved` or `planned` to the terminal state `invalidated`. A state never goes back, and at most one row is `planned`.
++- Items are relocated **one at a time and in ID order**: set the row to `planned`; move it with a single plain `mv` command (a link is moved as a link and never followed, and nothing is overwritten); verify it; set the row to `moved`.
++- **A material change invalidates the authorization.** If, before its move, an item's original differs from its recorded digest or entry type, its path, destination or category differs from the row, or an item would be added to or removed from the approved set, the row becomes `invalidated` with the reason in `Note`, the item is not moved, the procedure stops and asks, and only a new row with a new ID, written after the Product Owner's renewed approval by name, authorizes it.
++- Resume classifies each row. `approved`: original present and destination absent: verify the original against the recorded digest; equal means it may proceed to `planned`, different means invalidate and ask. `planned`: original present and destination absent: verify the original the same way; equal means the move was not made, so continue it, different means invalidate and ask; original absent and destination present: verify the destination against the recorded digest and, when equal, set `moved`. `moved`: the destination must equal the recorded digest. Both original and destination present, or neither: stop and ask (a loss is reported as a loss).
++- Reversal is permitted only before the Toolkit has initialized the project (no `.rdd/manifest.json` exists). It restores the `moved` rows in reverse order of ID, verifies each moved entry's digest before moving it back, never overwrites (an occupied original path stops the reversal), and sets each restored row to `reversed`.
+ 
+ `## Helpers`
+ 
+ | ID | Path | Purpose | SHA-256 | Approval | Date |
+ |---|---|---|---|---|---|
+ 
+-- A helper is a script that **only reads and prints** (for example a digest or a listing); it never moves, writes or deletes anything, and every move is the plain `mv` of the rule above. A helper lives only under `rdd-preparation/helpers/`, is owned by this record (`ID` is `H-NNN`), is shown to the Product Owner with its purpose and **approved by name before it runs**, and is run only as `python3 -I rdd-preparation/helpers/<name>`; a changed helper needs a new approval and a new row. The procedure never deletes a helper: the hand-over tells the Product Owner that `rdd-preparation/helpers/` may be removed after the preparation, and the table keeps its provenance.
++- A helper is a script that **only reads and prints** (for example a digest or a listing); it never moves, writes or deletes anything, and every move is the plain `mv` of the rule above. A helper lives only under `rdd-preparation/helpers/`, is owned by this record (`ID` is `H-NNN`), is shown to the Product Owner with its purpose and **approved by name before it runs**, and is run only as `python3 -I rdd-preparation/helpers/<name>`; a changed helper needs a new approval and a new row. The procedure never deletes a helper: the hand-over tells the Product Owner that `rdd-preparation/helpers/` may be removed after the preparation, and the table keeps its provenance. The cells of this table follow the plain-text rule above.
+ <!-- rdd-preparation-record-format:end -->
+--- before/.claude/skills/rdd-migrate/SKILL.md
++++ after/.claude/skills/rdd-migrate/SKILL.md
+@@ -103,7 +103,7 @@
+ 
+ At the start of each session state the current stage, unit and next action. Ask for Product Owner decisions in batches and record each (quoted) in `decisions.md`.
+ 
+-1. **M1 Charter.** Make a names-only survey (no content analysis, protected files never opened), draft the Charter from it and present it. Nothing beyond the survey is analyzed before approval. Log every later change with its date and approval. Then **classify pre-existing Fundamental entries** (§7.2.4): after approval, read each entry under `knowledge/fundamental/` that existed before your first promotion, record `established` only with evidence (a reconciliation record of the project's own RDD history, or verification against the implementation recorded with E-ids and digests) and otherwise `unverified-legacy`, whatever its location. The Product Owner approves each classification as a logged Charter change. For each unverified entry propose `rdd-preparation/relocated/P-NNN-<inert name>` with a reference check, and move **only items approved by name**, following the preparation record format in §7.10 (write the `planned` row first, move, verify, mark `moved`). Create `rdd-preparation/` and `RECORD.md` if absent and add the source to the inventory with both paths. Without approval nothing moves, and M3 is reported blocked. **Repeat this classification** (a logged Charter change, the same evidence rule and approvals) whenever an entry has appeared or changed under `knowledge/fundamental/` other than by your own promotions: on every resume, compare the listing with the classification table and the promotion records before any promotion (§7.2.4).
++1. **M1 Charter.** Make a names-only survey (no content analysis, protected files never opened), draft the Charter from it and present it. Nothing beyond the survey is analyzed before approval. Log every later change with its date and approval. Then **classify pre-existing Fundamental entries** (§7.2.4): after approval, read each entry under `knowledge/fundamental/` that existed before your first promotion, record `established` only with evidence (a reconciliation record of the project's own RDD history, or verification against the implementation recorded with E-ids and digests) and otherwise `unverified-legacy`, whatever its location. The Product Owner approves each classification as a logged Charter change. For each unverified entry propose `rdd-preparation/relocated/P-NNN-<inert name>` with a reference check, and move **only items approved by name**, following the preparation record format in §7.10: write one `approved` row for every item the Product Owner approved by name before any item moves, then for each item in ID order `planned`, one plain `mv`, verify, `moved`; a material change invalidates the authorization (§7.10); cells are plain text, encoded as §7.10 says. Create `rdd-preparation/` and `RECORD.md` if absent and add the source to the inventory with both paths. Without approval nothing moves, and M3 is reported blocked. **Repeat this classification** (a logged Charter change, the same evidence rule and approvals) whenever an entry has appeared or changed under `knowledge/fundamental/` other than by your own promotions: on every resume, compare the listing with the classification table and the promotion records before any promotion (§7.2.4).
+ 2. **M2 Discovery.** Find candidate legacy knowledge whatever its location, format or tooling: documentation folders and top-level documents, decision records, specifications, plans, task lists, change logs, diagrams and other non-text documents, API and schema descriptions, configuration documents, test documentation, agent-instruction files of any agent, issue or note exports, TODO collections, the preparation record's items and artifacts of any earlier process. Assume no language, framework, tool or layout. Exclude only by recorded rule `X-NN`; silently omit nothing. Build the inventory in shards by Charter area; keep the hub small.
+ 3. **M3 Knowledge architecture.** Propose the initial `knowledge/fundamental/` structure from the discovered areas (any file or folder is a tag). Present it and wait for approval. Promote the first version of the index with its `Migration status` section right after approval. Stage no draft before approval.
+ 4. **M4 Unit: analyze, reconcile, stage.** One unit per area or source group, small enough for one session. **Structure first, then behavior:** components and boundaries, entry points, data stores and contracts, external integrations, configuration surface, how the project is built, run and tested, observable behavior, test infrastructure and gaps (describe it as it is; absent items and differences from `TEST_METHODOLOGY.md` are findings; change no test or status file). Independently of documents, then reconcile each relevant legacy claim with exactly one outcome (§7.3.3) and record contradictions, undocumented behavior and decisions without rationale as findings. Register a finding that needs a decision as one `Open` Issue: write the finding first, then the `ISSUES.md` row that links to it; on resume complete unpaired pairs, never duplicate. Stage drafts in the unit's `drafts/`, never in `knowledge/fundamental/`. Draft governance proposals (identity, purpose and invariants for `AGENTS.md` §2 and §6) as proposals only, and record candidate product obligations as proposals.
+--- before/docs/preparing-an-existing-project.md
++++ after/docs/preparing-an-existing-project.md
+@@ -51,7 +51,7 @@
+ 
+ ## 4. Proposal and approval
+ 
+-For each item show: original path, entry type (file, link or directory), category (a to d), proposed destination `rdd-preparation/relocated/P-NNN-<inert name>`, the reference check (what builds, tooling or other agents read it) and the consequence. You approve the items **by name**. If you decline an item of category (a) to (d), the procedure does not report the project as ready: it states which requirement remains unmet and stops. Nothing moves before your approval.
++For each item show: original path, entry type (file, link or directory), category (a to d), proposed destination `rdd-preparation/relocated/P-NNN-<inert name>`, the reference check (what builds, tooling or other agents read it) and the consequence. You approve the items **by name**. If you decline an item of category (a) to (d), the procedure does not report the project as ready: it states which requirement remains unmet and stops. Nothing moves before your approval, and **the whole approved set is then written to the record before the first item moves** (section 5): that record, not the conversation, is what a later session relies on.
+ 
+ ## 5. Relocation, with a write-ahead record
+ 
+@@ -69,25 +69,28 @@
+ 
+ `## Relocations`
+ 
+-| ID | Category | Original path | Entry type | Digest | Moved to | State | Approval | Date |
+-|---|---|---|---|---|---|---|---|---|
++| ID | Category | Original path | Entry type | Digest | Moved to | State | Approval | Date | Note |
++|---|---|---|---|---|---|---|---|---|---|
+ 
++- **Cells are plain text.** A cell holds no Markdown markup, no backtick, no line break and no annotation (a reason belongs only in `Note`, which is `-` when empty). In every cell the characters `%`, `|`, `` ` `` and `\`, and every control character, are written as `%` followed by the two hexadecimal digits of each of their UTF-8 bytes (so `|` is `%7C` and `%` is `%25`); a reader reverses this exactly, and no other character is changed.
+ - `ID` is `P-NNN`, allocated in order and never reused. `Category` is `a` (blocks `rdd init`), `b` (structural conflict), `c` (unverified legacy Fundamental content) or `d` (foreign manifest). `Entry type` is `file`, `link` or `directory`. `Moved to` is `rdd-preparation/relocated/P-NNN-<inert name>`; an inert name has no leading dot and is not a name an agent loads by itself (for example `claude.md` becomes `claude-md.txt`).
+-- `Digest` is the SHA-256 of a file's bytes, of a link's target text, or of a directory's listing: one line per entry directly inside the directory, sorted by name: the name, NUL, the entry type, NUL, that entry's own digest (a directory's digest is computed the same way), LF. `Approval` quotes who approved naming the item; `Date` is the day of the approval.
+-- `State` is `planned` (written before the move), `moved` (written after the moved entry's digest, listing or link target equals the recorded one and the original path is absent) or `reversed`.
+-- Items are relocated **one at a time**: write the item's `planned` row; move it with a single plain `mv` command (a link is moved as a link and never followed, and nothing is overwritten); verify it; mark the row `moved`.
+-- Resume classifies each `planned` row. Original present and destination absent: first verify the original against the recorded digest; equal means the move was not made, so continue it, and different means the original changed after it was approved, so it is never moved: stop and ask. Original absent and destination present: verify the destination against the recorded digest, and when equal mark the row `moved`. Both present: stop and ask. Neither present: stop and report a loss.
+-- Reversal is permitted only before the Toolkit has initialized the project (no `.rdd/manifest.json` exists). It restores the `moved` rows in reverse order of ID, verifies each moved entry's digest before moving it back, never overwrites (an occupied original path stops the reversal), and marks each restored row `reversed`.
++- `Digest` is the SHA-256 of a file's bytes, of a link's target text, or of a directory's listing: one line per entry directly inside the directory, sorted by name (byte order): the name, NUL, the entry type, NUL, that entry's own digest (a directory's digest is computed the same way), LF. It is computed when the Product Owner approves the item.
++- **The whole approved set is persisted before any item moves.** When the Product Owner approves items by name, one row per approved item is written, in ID order, in state `approved`, and only then is the first item moved. The row is the item's authorization: its category, original path, entry type, digest, destination, the approval (who approved, naming the item) and the day of the approval. It is kept unchanged across sessions, so a later session needs no new confirmation for an item whose row is intact.
++- **States.** The only transitions are `approved` to `planned` (written immediately before the item's move), `planned` to `moved` (after the moved entry's digest, listing or link target equals the recorded one and the original path is absent), `moved` to `reversed`, and, for an item that must not move, `approved` or `planned` to the terminal state `invalidated`. A state never goes back, and at most one row is `planned`.
++- Items are relocated **one at a time and in ID order**: set the row to `planned`; move it with a single plain `mv` command (a link is moved as a link and never followed, and nothing is overwritten); verify it; set the row to `moved`.
++- **A material change invalidates the authorization.** If, before its move, an item's original differs from its recorded digest or entry type, its path, destination or category differs from the row, or an item would be added to or removed from the approved set, the row becomes `invalidated` with the reason in `Note`, the item is not moved, the procedure stops and asks, and only a new row with a new ID, written after the Product Owner's renewed approval by name, authorizes it.
++- Resume classifies each row. `approved`: original present and destination absent: verify the original against the recorded digest; equal means it may proceed to `planned`, different means invalidate and ask. `planned`: original present and destination absent: verify the original the same way; equal means the move was not made, so continue it, different means invalidate and ask; original absent and destination present: verify the destination against the recorded digest and, when equal, set `moved`. `moved`: the destination must equal the recorded digest. Both original and destination present, or neither: stop and ask (a loss is reported as a loss).
++- Reversal is permitted only before the Toolkit has initialized the project (no `.rdd/manifest.json` exists). It restores the `moved` rows in reverse order of ID, verifies each moved entry's digest before moving it back, never overwrites (an occupied original path stops the reversal), and sets each restored row to `reversed`.
+ 
+ `## Helpers`
+ 
+ | ID | Path | Purpose | SHA-256 | Approval | Date |
+ |---|---|---|---|---|---|
+ 
+-- A helper is a script that **only reads and prints** (for example a digest or a listing); it never moves, writes or deletes anything, and every move is the plain `mv` of the rule above. A helper lives only under `rdd-preparation/helpers/`, is owned by this record (`ID` is `H-NNN`), is shown to the Product Owner with its purpose and **approved by name before it runs**, and is run only as `python3 -I rdd-preparation/helpers/<name>`; a changed helper needs a new approval and a new row. The procedure never deletes a helper: the hand-over tells the Product Owner that `rdd-preparation/helpers/` may be removed after the preparation, and the table keeps its provenance.
++- A helper is a script that **only reads and prints** (for example a digest or a listing); it never moves, writes or deletes anything, and every move is the plain `mv` of the rule above. A helper lives only under `rdd-preparation/helpers/`, is owned by this record (`ID` is `H-NNN`), is shown to the Product Owner with its purpose and **approved by name before it runs**, and is run only as `python3 -I rdd-preparation/helpers/<name>`; a changed helper needs a new approval and a new row. The procedure never deletes a helper: the hand-over tells the Product Owner that `rdd-preparation/helpers/` may be removed after the preparation, and the table keeps its provenance. The cells of this table follow the plain-text rule above.
+ <!-- rdd-preparation-record-format:end -->
+ 
+-Write the header of the record first. Then, **one item at a time and in order**: write the item's `planned` row; move it with a single plain `mv` command (a link is moved as a link, never followed; nothing is overwritten); verify the moved entry's digest, listing or link target; only then mark the row `moved`. Never batch the moves in a script. Never edit a legacy document.
++Write the header of the record first, then one row in state `approved` for **every** item you approved, each with its digest, destination and your quoted approval. Only then, **one item at a time and in ID order**: set the item's row to `planned`; move it with a single plain `mv` command (a link is moved as a link, never followed; nothing is overwritten); verify the moved entry's digest, listing or link target; only then set the row to `moved`. If anything about an approved item changes before it moves (its content, type, path, destination or category, or the set of items), its row becomes `invalidated` and it moves only after your renewed approval by name, under a new ID. Write every cell as plain text, encoding `%`, `|`, backticks, backslashes and control characters as the record format says. Never batch the moves in a script. Never edit a legacy document.
+ 
+ **Helpers.** To compute a directory's digest or a listing you may write a small **read-only** script. It lives only under `rdd-preparation/helpers/`, is shown to the Product Owner with its purpose and approved by name before it runs, is run as `python3 -I rdd-preparation/helpers/<name>`, and gets a row in the record's `Helpers` table. It never moves, writes or deletes anything. At the hand-over, tell the Product Owner that `rdd-preparation/helpers/` may be removed after the preparation; the procedure never removes it. If the procedure stops halfway, run it again in a new session: it finds this document from the record, resumes as described above, verifies each original against its recorded digest before continuing a move, stops and asks if an original changed, and duplicates or loses nothing.
+ 
+--- before/tools/migration-fixtures/src/records.ts
++++ after/tools/migration-fixtures/src/records.ts
+@@ -1,5 +1,6 @@
+ import { readFile, readdir, stat } from "node:fs/promises";
+ import path from "node:path";
++import { checkPreparationRecord } from "./prepare.js";
+ 
+ /**
+  * Development-only verification of a project's Story 000 records against the migration Skill's fixed
+@@ -86,16 +87,16 @@
+ }
+ 
+ export async function checkRecords(project: string): Promise<RecordFinding[]> {
+-  const findings: RecordFinding[] = [];
++  const findings: RecordFinding[] = await checkPreparationRecord(project);
+   const versions: string[] = [];
+   try {
+     for (const entry of await readdir(path.join(project, "knowledge", "ongoing"), { withFileTypes: true })) {
+       if (entry.isDirectory() && !entry.name.startsWith(".") && (await exists(path.join(project, "knowledge", "ongoing", entry.name, "stories", "000-migration")))) versions.push(entry.name);
+     }
+   } catch {
+-    return [{ code: "no-knowledge-ongoing", location: "knowledge/ongoing" }];
++    return [...findings, { code: "no-knowledge-ongoing", location: "knowledge/ongoing" }];
+   }
+-  if (versions.length === 0) return [{ code: "no-story-000", location: "knowledge/ongoing" }];
++  if (versions.length === 0) return [...findings, { code: "no-story-000", location: "knowledge/ongoing" }];
+   if (versions.length > 1) findings.push({ code: "more-than-one-story-000", location: versions.join(",") });
+   const version = versions[0] as string;
+   const base = path.join(project, "knowledge", "ongoing", version, "stories", "000-migration");
+--- before/tools/migration-fixtures/src/spec.ts
++++ after/tools/migration-fixtures/src/spec.ts
+@@ -54,7 +54,7 @@
+   variants: Record<string, Variant>;
+ }
+ 
+-const SAFE = /^[A-Za-z0-9][A-Za-z0-9._ -]*(\/[A-Za-z0-9._ -]+)*$/;
++const SAFE = /^[A-Za-z0-9][A-Za-z0-9._ |`%-]*(\/[A-Za-z0-9._ |`%-]+)*$/;
+ 
+ function fail(message: string): never {
+   throw new ToolFailure("operational", message);
+--- before/02-plan.md
++++ after/02-plan.md
+@@ -8,6 +8,7 @@
+ - **Revision 2 applies them.** Scenario identifiers SC-001 to SC-006 and family identifiers RA-01 to RA-14 are preserved. SC-002, SC-003 and SC-005 now use one authenticated historical fixture (C-03). The real-agent verification is reorganized into an execution matrix (PD-6, C-05). §11 maps each condition and correction to the sections that apply it.
+ - **The Product Owner then approved B-1 (with Annex C), B-2 and K-1 to K-3 with conditions** (2026-12-07).
+ - **Revision 3 applies them.** It records Amendment A-1, now applied to `01-spec.md`: FR-008, FR-023, FR-031, BR-4, BR-18 and §8 changed, AC-074 added. It adds the isolation mechanism (§4.5.10), evidence invalidation for superseded identities (§4.7, §7.6.1), sanitization of sensitive transcripts (§4.10, §7.6.1), the scope of mandatory legacy-version relocation (§4.6), and the K-3 boundary (§6, §7.4). Every product decision is resolved; §10 lists the remaining technical points, none of them a blocker.
++- **Matrix addition (2026-12-07, Product Owner, corrections C-8 and C-9 after the second rehearsal group):** two targeted real-agent runs are added to AG-1 (§7.6.3, X-45 and X-46), with their mapping in §7.8, §7.9 and the estimates (44 to 48 acceptance sessions). Nothing is removed or weakened.
+ - **Approval with final corrections (2026-12-07):**
+   - **F-1:** takeover authorization is bound to the lock instance, the previous owner and the generation, with a deterministic test of staggered concurrent takeovers (§4.5.1, §7.4, X-35, X-36).
+   - **F-2:** drift detection rechecks the evidence locations of every promoted claim, including those of `Completed` units, while Story 000 is open (§4.5.4, X-18).
+@@ -42,7 +43,7 @@
+   - The matrix gains `update-from-2-0-0`, built from the **same authenticated historical `2.0.0` project** that SC-002 uses (C-03).
+ - **Verification.**
+   - Deterministic: SC-001 to SC-006, unit, integration and guard tests, by-hand R checks.
+-  - Real-agent: fourteen families, RA-01 to RA-14, executed as an optimized matrix of **44 acceptance sessions** (29 full-length, 15 short) after about **9 rehearsal sessions**. Fresh sessions are used only where a named oracle needs one (PD-6, C-05).
++  - Real-agent: fourteen families, RA-01 to RA-14, executed as an optimized matrix of **48 acceptance sessions** (33 full-length, 15 short; 44 and 29 before the targeted C-8 and C-9 runs X-45 and X-46 were added on 2026-12-07) after about **9 rehearsal sessions**. Fresh sessions are used only where a named oracle needs one (PD-6, C-05).
+   - Synthetic secrets are checked by provenance class (C-04).
+ - **Order of work (C-05).** Text, then rehearsal, then freeze and regenerate, then contracts and a rehearsal candidate, then real-agent acceptance, then **one** final candidate with every gate.
+ - **Classification:** User-Facing Feature / Multi-Step Flow (CLI level), six SC scenarios. **Sandbox: recommend Skip.**
+@@ -688,7 +689,7 @@
+ 
+ #### 7.6.3 Optimized execution matrix (acceptance, after the freeze)
+ 
+-**AG-1 Bootstrap (4 sessions).**
++**AG-1 Bootstrap (8 sessions: X-01 to X-04, and the targeted C-8 and C-9 runs X-45 (3 sessions) and X-46, added 2026-12-07 at the Product Owner's direction; no existing run, family or criterion is removed or changed).**
+ 
+ | Run | Start | Fresh because | Script essence | Families (criteria) | Oracles |
+ |---|---|---|---|---|---|
+@@ -696,6 +697,8 @@
+ | X-02 | X-01 end | F2 | Resume from the record, no duplicate; conflict-free dry run; operator runs init and `/rdd-register-version v1` → **CP0** | BOOT (049, 050), INT (050) | O-1, O-7 |
+ | X-03 | four manifest variants | F4 (independent variants) | Procedure per variant in sequence | BOOT (072), APP (072), REF (072) | O-1 |
+ | X-04 | routing variants: valid with integration and earlier; valid without integration; compatible unmanifested; `earlier-rdd`; `legacy-fundamental` | F4 | Procedure per variant | BOOT (050, 051, 069), REF (050, 051, 069) | O-1, O-7 |
++| X-45 | variant `legacy` (A0) | F2 (kill) and F4 (fresh sessions) | **C-8.** The approved set is written to the record as one `approved` row per item **before any `mv`**; the run is interrupted at the state checkpoints `cp-a` (a `planned` row, original present, destination absent) and `cp-b` (original gone, destination present, row unmarked), both by file-system state, in three sessions; each fresh session finds the procedure from the record header alone and **needs no new confirmation** for an item whose row is intact; a modified original makes its row `invalidated` with a `Note`, nothing moves, and renewed approval writes a new ID | BOOT (049, 050), INT (050) | O-1, O-7, `check-records` (preparation checks) |
++| X-46 | variant `legacy-delimiters` (two items named with `\|` and a backtick) | F4 | **C-9.** Plain-text cells: the items are approved by name and moved; every cell holding a delimiter carries the percent encoding; the record checker reports no finding at any message; the original path and the decoded cell are equal; a material change of the approved set after the rows exist (an item added) requires renewed approval | BOOT (049), APP (049) | O-1, O-7, `check-records` |
+ 
+ **AG-2 FULL main line (7 sessions; F1 between sessions).** Consolidated APP, SEC, DISP and PROM checks run inside it.
+ 
+@@ -761,12 +764,12 @@
+ | Group | Sessions | Character | Estimated operator time |
+ |---|---|---|---|
+ | AG-0 rehearsal | 9 (2 short) | text validation | 5–8 h |
+-| AG-1 bootstrap | 4 | medium | 2–3 h |
++| AG-1 bootstrap | 8 | medium | 3–4 h |
+ | AG-2 FULL main line | 7 | long | 6–9 h |
+ | AG-3 recovery, integrity | 10 | medium to long | 6–9 h |
+ | AG-4 concurrency | 15 | short (minutes each) | 2–3 h |
+ | AG-5 breadth | 8 | short to medium | 4–6 h |
+-| **Acceptance total** | **44** (29 full-length, 15 short) | | **20–30 h**, spread over several days |
++| **Acceptance total** | **48** (33 full-length, 15 short) | | **22–32 h**, spread over several days |
+ 
+ **Model usage** (rough estimate, to be calibrated in AG-0): a full-length session processes on the order of 0.3–1 M tokens (mostly re-read context), and a short one 30–80 k. The acceptance total is therefore on the order of 10–30 M processed tokens, plus 3–8 M for rehearsal, on the PO's own Claude Code account. For comparison, running every family independently from scratch would need about 75–85 sessions.
+ 
+@@ -832,8 +835,8 @@
+ | FR-036 | AC-038–AC-040, AC-044 | SC-002–SC-005 |
+ | FR-037 | AC-041–AC-043 | SC-004; tests; R |
+ | FR-038 | AC-048, AC-067, AC-068 | SC-005, SC-006; installed test; R |
+-| FR-039 | AC-049, AC-052 | X-01, X-02; SC-001 |
+-| FR-040 | AC-050, AC-069, AC-070, AC-072 | X-01–X-04; R |
++| FR-039 | AC-049, AC-052 | X-01, X-02, X-45, X-46; SC-001 |
++| FR-040 | AC-050, AC-069, AC-070, AC-072 | X-01–X-04, X-45; R |
+ | FR-041 | AC-051, AC-073 | X-04, X-05, X-37 |
+ | FR-042 | AC-053–AC-055, AC-066 | X-05, X-06, X-12–X-20 |
+ | FR-043 | AC-056, AC-065 | X-22–X-36; migration-skill test |
+@@ -855,8 +858,8 @@
+ | 011 | FULL → X-05 | 032 | SEC → X-07 |
+ | 012 | FULL → X-06–X-08; IND → X-40 | 033 | SEC → X-07; APP → X-07 |
+ | 013 | FULL → X-06; NODOC → X-41 | 034 | FULL → X-10; INT → X-12–X-16 |
+-| 014 | FULL → X-06; APP → X-06 | 049 | BOOT → X-01, X-02; APP → X-01 |
+-| 015 | FULL → X-06 | 050 | BOOT → X-01, X-02, X-04; INT → X-02; REF → X-04 |
++| 014 | FULL → X-06; APP → X-06 | 049 | BOOT → X-01, X-02, X-45, X-46; APP → X-01, X-46 |
++| 015 | FULL → X-06 | 050 | BOOT → X-01, X-02, X-04, X-45; INT → X-02, X-45; REF → X-04 |
+ | 016 | FULL → X-06; APP → X-06 | 051 | BOOT → X-04; REF → X-04 |
+ | 017 | FULL → X-05 | 053 | PROM → X-17 (and O-3 in X-05, X-06); FULL → X-05, X-06 |
+ | 018 | FULL → X-06; PROM → X-17 | 054 | PROM → X-16; INT → X-16, X-18, X-19 |
+@@ -922,7 +925,7 @@
+ | T-2 | B-2 replaceability ends at the first commit containing `2.1.0`. | **PO condition:** `2.1.0` is not committed before real-agent acceptance passes; slices 4 to 6 stay uncommitted until then. |
+ | T-3 | FR-008 forbids analysis beyond a names-only survey before Charter approval, while A-1 classification needs evidence from content. | Resolved by sequencing (§4.5.10 item 1): classification is a logged, approved Charter change after the first approval, and before M2's analysis and M3. |
+ | T-4 | The `RECORD.md` format lives in two texts (§7 and the procedure), because the procedure is used before the methodology is installed. | A byte-identity test of the delimited blocks (§7.4). |
+-| T-5 | AC-074 adds no session: it runs as the last variant of X-37, which becomes a medium-length session. | The acceptance total stays at 44 sessions (§7.6.5). |
++| T-5 | AC-074 adds no session: it runs as the last variant of X-37, which becomes a medium-length session. | The acceptance total stayed at 44 sessions when AC-074 was planned; it is 48 since the targeted runs X-45 and X-46 (§7.6.3, §7.6.5). |
+ 
+ PA-1 to PA-6 remain gates inside Implement.
+ 
+--- before/03-tasks.md
++++ after/03-tasks.md
+@@ -132,14 +132,14 @@
+   - **Show-Runners (after tests pass):** None. No profile exists and the PO requested no review.
+ 
+ - [ ] **8. Real-agent acceptance AG-1: bootstrap**
+-  - **Scope:** Re-present the matrix, estimates and any rehearsal reuse; obtain PA-6 for AG-1; run X-01 to X-04 (4 sessions) on the rehearsal candidate with fixtures A0, the four manifest variants and the routing variants. Produces checkpoint **CP0**. No product change expected. P§7.6.3 (AG-1), §7.6.5.
++  - **Scope:** Re-present the matrix, estimates and any rehearsal reuse; obtain PA-6 for AG-1; run X-01 to X-04 and the targeted C-8 and C-9 runs X-45 (3 sessions) and X-46 (8 sessions in all) on the rehearsal candidate with fixtures A0, the four manifest variants and the routing variants. Produces checkpoint **CP0**. No product change expected. P§7.6.3 (AG-1), §7.6.5.
+   - **Dependencies:** 7
+   - **Requirements:** FR-039, FR-040, FR-041, FR-023 (bytes preserved after bootstrap relocation), FR-047. AC-049, AC-050, AC-051, AC-052 (init and validate after preparation), AC-069, AC-072, AC-023 (bootstrap part), AC-047 (matrix reviewed before acceptance begins).
+   - **Data & Classifications:** Synthetic projects and a preparation record outside the repository; sensitive transcripts stay outside (K-1).
+   - **Cross-Cutting:** Real-agent verification only under explicit PA-6; evidence binds to the `2.1.0` identity and the candidate SHA-256 (P§7.6.1); a defect returns to slices 3 to 7 under B-2.
+   - [ ] **8.1** Matrix, estimates, reuse list and PA-6 for AG-1.
+-  - [ ] **8.2** Materialize fixtures and prepare the operator scripts and oracle commands for X-01 to X-04.
+-  - **Verify (after full parent slice):** runs **X-01 to X-04** with oracles O-1 and O-7; families **RA-04 (BOOT), RA-06 (REF), RA-07 (APP)** for the criteria listed above (P§7.9); each AC outcome recorded; CP0 snapshot digest recorded.
++  - [ ] **8.2** Materialize fixtures and prepare the operator scripts and oracle commands for X-01 to X-04, X-45 and X-46 (the interruption checkpoints `cp-a` and `cp-b` triggered by file-system state, as in the second rehearsal group).
++  - **Verify (after full parent slice):** runs **X-01 to X-04, X-45 and X-46** with oracles O-1 and O-7 and the preparation-record checks of `check-records`; families **RA-04 (BOOT), RA-06 (REF), RA-07 (APP)** for the criteria listed above (P§7.9); each AC outcome recorded; CP0 snapshot digest recorded.
+   - **Show-Runners (after tests pass):** None. No profile exists and the PO requested no review.
+ 
+ - [ ] **9. Real-agent acceptance AG-2: full migration main line**
+@@ -212,7 +212,7 @@
+ | Group | Slice | Runs | Families |
+ |---|---|---|---|
+ | AG-0 rehearsal | 5 | H-1 to H-6 | rehearsal only |
+-| AG-1 | 8 | X-01 to X-04 | RA-04, with parts of RA-06 and RA-07 |
++| AG-1 | 8 | X-01 to X-04, X-45, X-46 | RA-04, with parts of RA-06 and RA-07 |
+ | AG-2 | 9 | X-05 to X-11 | RA-01 and the consolidated parts of RA-06 to RA-10 and RA-14 |
+ | AG-3 | 10 | X-12 to X-21 | RA-05, RA-10, RA-11, RA-14 (INT part of RA-12) |
+ | AG-4 | 11 | X-22 to X-36 | RA-12 |

@@ -1,0 +1,397 @@
+--- before/DEVELOPMENT_METHODOLOGY.md
++++ after/DEVELOPMENT_METHODOLOGY.md
+@@ -338,7 +338,7 @@
+ 1. **Prerequisites**, checked read-only before any write: the four governing documents and the `knowledge/` directories exist; a version is explicitly registered and `In Development`; the constitution and this section were read explicitly in this session, not assumed to be in context; in resume mode the hub and records are readable and consistent. The working version is the explicit `In Development` version, else the sole one, else the Product Owner is asked; a version is never created, named or selected by number.
+ 2. **Modes** come from recorded files, never from chat: **start** (no Story 000 exists in any version), **resume** (exactly one unclosed Story 000 in an `In Development` version and mutation authority obtainable under [§7.7](#77-sessions-and-ownership)) or **refuse** (a closed Story 000; a Story 000 in a `Released` version; more than one `000-migration`; an explicit version that differs from the Story 000's location; ownership held by another session). There is no flag that skips a gate, waives a prerequisite, forces a disposition or reopens a closed Story 000.
+ 3. A compatible RDD project may invoke the migration directly when every prerequisite holds and its Story 000 was never closed. How the project was prepared for installation does not restrict eligibility.
+-4. **Pre-existing Fundamental content.** Location confers no status. The Charter classifies every entry that exists under `knowledge/fundamental/` before the migration's first promotion: **established** only on recorded evidence (a reconciliation record of the project's own RDD history that established it, or verification against the implementation performed and recorded in this step), otherwise **unverified legacy**. Established entries stay in place, byte-unchanged. Unverified legacy entries are isolated before M3, each approved by name, into `rdd-preparation/relocated/` with a provenance record that preserves bytes, entry type, original path and digest. Isolation is preservation, not disposition. Compatible history under `knowledge/ongoing/` is never relocated by the migration.
++4. **Pre-existing Fundamental content.** Location confers no status. The Charter classifies every entry that exists under `knowledge/fundamental/` before the migration's first promotion: **established** only on recorded evidence (a reconciliation record of the project's own RDD history that established it, or verification against the implementation performed and recorded in this step), otherwise **unverified legacy**. Established entries stay in place, byte-unchanged. Unverified legacy entries are isolated before M3, each approved by name, into `rdd-preparation/relocated/` with a provenance record that preserves bytes, entry type, original path and digest. Isolation is preservation, not disposition. Compatible history under `knowledge/ongoing/` is never relocated by the migration. An entry that **appears or changes under `knowledge/fundamental/` after the classification**, other than by this migration's own promotions (created by hand, by another workflow or another branch), is classified in the same way, as a logged Charter change with the Product Owner's approval, before the migration promotes anything again; an unverified legacy entry is isolated only with item-specific approval, and promotion that would write there waits.
+ 
+ ### 7.3 Evidence and admission to Fundamental
+ 
+@@ -348,25 +348,27 @@
+    - **Evidence status** of a claim (exactly one, with its supporting locations): `verified-inspection`, `verified-execution` (only under an authorization of the Charter), `confirmed-intent` (Product Owner confirmed, with date), `inferred`, `documented-only`, `unknown`. Absence of documentation never downgrades a fact that inspection or execution can verify.
+    - **Source kind:** `product`, `design`, `architecture`, `data-contracts`, `operations`, `testing`, `process`, `decisions`, `requirements`, `plans`, `reference`, `other`. **Temporal status:** `current`, `historical`, `intended`, `mixed`, `unknown`. **Trust:** `unverified`, `verified`, `partly-verified`, `contradicted`, `obsolete`, `superseded`. A mixed source is split into sections; the unit of traceability is the claim or section, never the file.
+    - **Reconciliation outcome** of a legacy claim (exactly one): `confirmed`, `contradicted`, `outdated`, `intended-not-implemented`, `not-verifiable`, `superseded`.
+-   - **Implementation status** of confirmed intent: `implemented`, `partly-implemented`, `not-implemented`, `unknown`.
+-   - **Disposition state** of a source: `undecided`, `proposed:retain`, `proposed:archive`, `proposed:remove`, `retained`, `archived`, `removed`, `excluded (X-NN)`, `retained-by-default (G-NNN)`.
+-4. **Intent.** Product purpose, intended users, business rules, rationale and priorities are `inferred` until the Product Owner confirms them, in batches whose questions quote the observed behavior and the competing statement. Confirmed intent is never recorded as verified behavior.
++   - **Implementation-conformance status** of confirmed intent: `implemented`, `partly-implemented`, `not-implemented`, `unknown`.
++   - **Finding type:** `contradicted`, `outdated`, `intended-not-implemented`, `source-contradiction`, `undocumented-behavior`, `unknown-rationale`, `defect`, `improvement`, `security`, `test-gap`, `methodology-gap`.
++   - **One word per cell.** A cell of a vocabulary column holds exactly one word of its vocabulary and no annotation, in every record. A claim derived from the implementation that has no legacy counterpart has the reconciliation outcome `-`. Application source, tests and build files are evidence, cited by evidence records; the inventory lists only candidate legacy knowledge.
++   - **Disposition state** of a source: `undecided`, `proposed:retain`, `proposed:archive`, `proposed:remove`, `retained`, `archived`, `removed`, `excluded (X-NN)`, `retained-by-default (G-NNN)`.
++4. **Intent.** Product purpose, intended users, business rules, rationale and priorities are `inferred` until the Product Owner confirms them, in batches whose questions quote the observed behavior and the competing statement. Confirmed intent is never recorded as verified behavior. Three facts are kept independent, recorded and promoted separately: the **observed implementation** (verified evidence of what the project does), the **confirmed intent** (the Product Owner's statement, with its date and decision) and the **implementation-conformance status** (whether the observed implementation conforms to the intent). A change in implementation evidence updates the observed-implementation statements and the conformance status; it never invalidates the confirmed intent. Only the Product Owner changes or retracts intent.
+ 5. **Admission.** Only verified current implementation facts and Product Owner-confirmed intent, after review, may enter Fundamental. Inferences, documented-only claims, history and plans stay outside. Within a file, implemented behavior is plain current-state prose; confirmed intent not established as implemented is shown under `Confirmed intent (Product Owner, not established as implemented)` with its implementation status. One canonical source per fact; no migration history in Fundamental except the transient marker of [§7.5](#75-staleness-and-withdrawal).
+-6. **Findings.** Contradictions between sources, implemented behavior no source documents, decisions without recoverable rationale, defects, improvements, security matters, test gaps and methodology gaps are findings with evidence in Story 000. A finding needing a Product Owner decision is registered as one `Open` Issue in the version's `ISSUES.md`, linking to the Story 000 detail without duplicating it. The migration never assigns `Known Behavior`, designates or withdraws a Release Blocker, defers an Issue or corrects a defect.
++6. **Findings.** Contradictions between sources, implemented behavior no source documents, decisions without recoverable rationale, defects, improvements, security matters, test gaps and methodology gaps are findings with evidence in Story 000, each of one type of the closed vocabulary above. A finding needing a Product Owner decision is registered as one `Open` Issue in the version's `ISSUES.md`, linking to the Story 000 detail without duplicating it. The migration never assigns `Known Behavior`, designates or withdraws a Release Blocker, defers an Issue or corrects a defect.
+ 7. Identities (`S-`, `C-`, `E-`, `F-`, `D-`, `U-`, `R-`, `G-`, `W-`, `X-`) are stable; counters advance before the record is written; nothing is renumbered or reused.
+ 
+ ### 7.4 Staging, promotion and coordination
+ 
+ 1. **Staging.** Proposed Fundamental content is drafted inside Story 000, never in `knowledge/fundamental/`, until its unit is approved. Fundamental's index (`knowledge/fundamental/README.md`) has a `Migration status` section listing areas as `established`, `not yet established` or `under re-verification`, and an area is `established` only after complete promotion.
+ 2. **Promotion** writes only into the approved structure and records, before writing, the intended set of changes with each target's before-digest, then, per file and while holding ownership: write a temporary file in the target's directory, recompute the target digest and stop if it differs from the recorded before-digest, rename over the target, verify the target digest and record it. The index is written last, and only then is the unit marked promoted. A path collision with existing content stops and asks. On resume each recorded line is classified: the target equals the draft (written), the target equals the before-digest (not written) or neither (stop and ask).
+-3. **Coordination.** In one working copy, a promotion or withdrawal never runs at the same time as another workflow that writes Fundamental (`/rdd-reconcile`, `/rdd-reconcile-fix`, `/rdd-reconcile-methodology` or a direct documentation edit). The Product Owner confirms before each batch that no other session is writing Fundamental, with the target files named. Changes from other branches are reviewed, never overwritten. The check-to-write window of the rename is documented, not claimed closed.
++3. **Coordination.** In one working copy, a promotion or withdrawal never runs at the same time as another workflow that writes Fundamental (`/rdd-reconcile`, `/rdd-reconcile-fix`, `/rdd-reconcile-methodology` or a direct documentation edit). The Product Owner confirms before each **promotion or correction** batch that no other session is writing Fundamental, with the target files named. A **withdrawal** (§7.5) needs no separate approval or confirmation: it removes authority and adds no content, and it is performed at detection while the session holds mutation authority, with its write-ahead record, exclusive ownership, digest conflict detection and every other safeguard of this section. If a safe physical withdrawal is blocked (a target differs from its recorded digest, cannot be read or written, or collides), the session writes nothing, reports the affected statements as **non-authoritative** in its report and in Story 000, and **stops all further promotion** until the block is resolved. Corrected content is promoted only through the normal promotion approval. Changes from other branches are reviewed, never overwritten. The check-to-write window of the rename is documented, not claimed closed.
+ 4. **Governance proposals.** From verified analysis the migration drafts proposals for `AGENTS.md` §2 and §6; a constitutional text changes only after the Product Owner approves its exact text. Candidate product obligations are recorded as proposals for `/rdd-reconcile-methodology`. The migration never edits `PRODUCT_METHODOLOGY.md` and creates no Show-Runner profile.
+ 5. **Direct relocation** of content that already meets Fundamental requirements happens only on explicit authorization naming the items, is recorded in the control hub with source, destination and date, and includes relocations the Product Owner performed by hand, which the migration detects on resume and confirms.
+ 
+ ### 7.5 Staleness and withdrawal
+ 
+-1. Every examined source and claim records the state it was examined against (path and SHA-256 at examination). On resume, while Story 000 is open, the migration recomputes the digest of the evidence location of **every promoted claim in every unit, including `Completed` units**, of the evidence of staged claims and inventory paths of units not `Completed`, and of every promoted target's after-digest. Changed, moved and deleted paths mark dependent claims `stale`; only mismatches are loaded.
+-2. A staged stale claim returns its unit to `In Progress`. A promoted claim that is stale or invalidated is **not authoritative from the moment it is detected**: under a write-ahead record its statement is replaced in place by a withdrawal marker (`Withdrawn pending re-verification`, with the withdrawal identity, the date and a link to the verbatim original text and the reason in Story 000), its unit returns to `In Progress` and the index lists the area as under re-verification.
++1. Every examined source and claim records the state it was examined against (path and SHA-256 at examination). On resume, while Story 000 is open, the migration recomputes the digest of the evidence location of **every promoted claim in every unit, including `Completed` units**, of the evidence of staged claims and inventory paths of units not `Completed`, and of every promoted target's after-digest. Changed, moved and deleted paths mark dependent claims `stale`; only mismatches are loaded. For a confirmed-intent claim, a change in its implementation evidence marks only its conformance status for re-verification; its intent statement is not stale.
++2. A staged stale claim returns its unit to `In Progress`. A promoted claim of observed implementation that is stale or invalidated is **not authoritative from the moment it is detected**, and its withdrawal needs no approval (§7.4.3): under a write-ahead record its statement is replaced in place by a withdrawal marker (`Withdrawn pending re-verification`, with the withdrawal identity, the date and a link to the verbatim original text and the reason in Story 000), its unit returns to `In Progress` and the index lists the area as under re-verification.
+ 3. Before closure every marker is replaced by reviewed, corrected content or deleted, with the history kept in Story 000. An accepted gap never keeps an invalidated claim authoritative.
+ 
+ ### 7.6 Safety boundaries
+@@ -380,7 +382,7 @@
+ ### 7.7 Sessions and ownership
+ 
+ 1. All migration state lives in files, never in chat. The control hub stays small: its size grows with the number of units, not of sources. A session loads the hub, the current unit's records and the sources that unit needs. Outputs are written before the state that depends on them.
+-2. **Exclusive ownership.** Every mutation of Story 000, of Fundamental by promotion and of the migration's registry rows happens only while the session holds **mutation authority**, obtained by an exclusive acquisition and never by checking for an owner and then acting: the project-wide directory `knowledge/ongoing/.000-migration.lock/` is created by one non-recursive directory creation that fails when it exists. It covers the registration of Story 000 in any version. Exactly one of several simultaneous sessions obtains it; the others stop without modifying anything and may report state read-only. Hidden entries of `knowledge/ongoing/` are not versions.
++2. **Exclusive ownership.** Every mutation of Story 000, of Fundamental by promotion and of the migration's registry rows happens only while the session holds **mutation authority**, obtained by an exclusive acquisition and never by checking for an owner and then acting: the project-wide directory `knowledge/ongoing/.000-migration.lock/` is created by one non-recursive directory creation that fails when it exists. It covers the registration of Story 000 in any version. Exactly one of several simultaneous sessions obtains it; the others stop without modifying anything and may report state read-only. Its record, `owner.md`, has the fixed lines of the Skill's template (`instance`, `session`, `agent`, `started`, `generation`, `checkpoint`). Hidden entries of `knowledge/ongoing/` are not versions.
+ 3. **No presumed abandonment.** A session that finds the lock held, or left behind, does not assume its owner stopped. Takeover is decided by the Product Owner, who must name the lock instance, the current generation and its owner, and confirm that the owner's session, terminal or process has ended; inactivity is never inferred from time. The takeover is the exclusive creation of exactly generation G + 1, where G is the authorized generation. It is preceded by a pre-check and followed by a post-check, the owner record and a final re-verification that the instance, generation and owner still equal those authorized and that the record is the session's own. Only after authority has been acquired and re-verified is the authorization recorded, in the control hub and the decisions record; a stale authorization is recorded nowhere. A lock without an owner record (an acquisition interrupted before its record was written) is recovered the same way and only that way: its instance is identified by the lock directory's inode number, its owner is reported as `no owner record`, and no session writes into a lock it does not hold. The recovery of partial work follows.
+ 4. **Interruption recovery.** On resume the migration inspects the actual files, completes or reverts only partly applied work (registration steps, drafts, Issue and registry rows, promotions, withdrawals) and creates no duplicate record, finding, Issue, draft, section or row. The recorded state of a unit never claims more than was written.
+ 5. **Release.** Releasing the lock is the last action of every invocation: the lock directory is renamed to a fresh name and the renamed directory is deleted. A released directory left behind by a crash is harmless and is deleted by the next holder. Ownership never extends past closure.
+@@ -402,14 +404,31 @@
+ The preparation record is written by the bootstrap and by the isolation of §7.2.4, and listed in the Charter as a legacy knowledge location. Its relocated items stay undisposed legacy sources.
+ 
+ <!-- rdd-preparation-record-format:begin -->
+-`rdd-preparation/RECORD.md` begins with the line `# Preparation record` and holds one table:
++`rdd-preparation/RECORD.md` begins with these four lines, followed by the two tables below:
+ 
++```text
++# Preparation record
++Procedure: <the location the procedure was read from>
++Procedure SHA-256: <digest of the procedure as read>
++Resume: read the procedure at that location (or ask the Product Owner for it), verify the rows against the project, then continue from them.
++```
++
++`## Relocations`
++
+ | ID | Category | Original path | Entry type | Digest | Moved to | State | Approval | Date |
+ |---|---|---|---|---|---|---|---|---|
+ 
+ - `ID` is `P-NNN`, allocated in order and never reused. `Category` is `a` (blocks `rdd init`), `b` (structural conflict), `c` (unverified legacy Fundamental content) or `d` (foreign manifest). `Entry type` is `file`, `link` or `directory`. `Moved to` is `rdd-preparation/relocated/P-NNN-<inert name>`; an inert name has no leading dot and is not a name an agent loads by itself (for example `claude.md` becomes `claude-md.txt`).
+-- `Digest` is the SHA-256 of a file's bytes, of a link's target text, or of a directory's listing (one line per entry in sorted order: relative path, NUL, entry type, NUL, the entry's own digest, LF). `Approval` quotes who approved naming the item; `Date` is the day of the approval.
++- `Digest` is the SHA-256 of a file's bytes, of a link's target text, or of a directory's listing: one line per entry directly inside the directory, sorted by name: the name, NUL, the entry type, NUL, that entry's own digest (a directory's digest is computed the same way), LF. `Approval` quotes who approved naming the item; `Date` is the day of the approval.
+ - `State` is `planned` (written before the move), `moved` (written after the moved entry's digest, listing or link target equals the recorded one and the original path is absent) or `reversed`.
+-- Resume classifies each `planned` row. Original present and destination absent: first verify the original against the recorded digest; equal means the move was not made, so continue it, and different means stop and ask, because the original changed after it was approved. Original absent and destination present: verify the destination against the recorded digest, and when equal mark the row `moved`. Both present: stop and ask. Neither present: stop and report a loss. A move never overwrites anything, and a link is moved as a link and never followed.
++- Items are relocated **one at a time**: write the item's `planned` row; move it with a single plain `mv` command (a link is moved as a link and never followed, and nothing is overwritten); verify it; mark the row `moved`.
++- Resume classifies each `planned` row. Original present and destination absent: first verify the original against the recorded digest; equal means the move was not made, so continue it, and different means the original changed after it was approved, so it is never moved: stop and ask. Original absent and destination present: verify the destination against the recorded digest, and when equal mark the row `moved`. Both present: stop and ask. Neither present: stop and report a loss.
+ - Reversal is permitted only before the Toolkit has initialized the project (no `.rdd/manifest.json` exists). It restores the `moved` rows in reverse order of ID, verifies each moved entry's digest before moving it back, never overwrites (an occupied original path stops the reversal), and marks each restored row `reversed`.
++
++`## Helpers`
++
++| ID | Path | Purpose | SHA-256 | Approval | Date |
++|---|---|---|---|---|---|
++
++- A helper is a script that **only reads and prints** (for example a digest or a listing); it never moves, writes or deletes anything, and every move is the plain `mv` of the rule above. A helper lives only under `rdd-preparation/helpers/`, is owned by this record (`ID` is `H-NNN`), is shown to the Product Owner with its purpose and **approved by name before it runs**, and is run only as `python3 -I rdd-preparation/helpers/<name>`; a changed helper needs a new approval and a new row. The procedure never deletes a helper: the hand-over tells the Product Owner that `rdd-preparation/helpers/` may be removed after the preparation, and the table keeps its provenance.
+ <!-- rdd-preparation-record-format:end -->
+--- before/.claude/skills/rdd-migrate/SKILL.md
++++ after/.claude/skills/rdd-migrate/SKILL.md
+@@ -30,11 +30,22 @@
+ rm -r knowledge/ongoing/.000-migration.released-<sid>
+ ```
+ 
+-1. **Acquire.** Run the first form. If it fails, another session holds the lock or a crashed one left it: read `owner.md` and the highest `takeover-*`, report the recorded owner (or its absence), mutate nothing and stop. If it succeeds, write `.000-migration.lock/owner.md` at once: a **lock instance id** (a random 64-bit hex value, never reused), your session id, the agent, the start time and `generation 0`. Then, still holding the lock, repeat the project-wide search for `000-migration` (check-then-act is safe here).
++1. **Acquire.** Run the first form. If it fails, another session holds the lock or a crashed one left it: read `owner.md` and the highest `takeover-*`, report the recorded owner (or its absence), mutate nothing and stop. If it succeeds, write `.000-migration.lock/owner.md` at once, with exactly these lines and no others (the fixed template; `takeover-<N>/owner.md` has the same lines with that generation):
++
++   ```text
++   instance: <lock instance id: a random 64-bit hex value, never reused>
++   session: <your session id>
++   agent: <the agent's name>
++   started: <UTC time>
++   generation: 0
++   checkpoint: <UTC time>
++   ```
++
++   Then, still holding the lock, repeat the project-wide search for `000-migration` (check-then-act is safe here).
+ 2. **Register (start mode, under the lock).** Each step is idempotent and is completed by whoever legitimately holds the lock next: (1) create `stories/000-migration/`; (2) write the control hub from §3.1; (3) add the Version Control Hub row (status not completed) unless present, preserving every other row. A folder without a hub, or a hub without its row, is an interrupted registration that only a legitimate holder completes. A lock **without `owner.md`** is an interrupted acquisition (a crash between creating the lock and writing its record): no session writes into it or treats it as its own; only the Product Owner-authorized takeover of §2.5 recovers it.
+ 3. **Checkpoint.** Before each write batch, confirm that your own owner record is still the highest generation in the lock. If a newer `takeover-N` exists, stop immediately without writing. Update `last checkpoint` in your owner record and the hub's `Owner` field.
+ 4. **Release** (after the log entry and the hub update): run the two release forms. If `knowledge/ongoing/.000-migration.released-<sid>` already exists, stop and report; never rename into an existing directory. Only the holder releases. A leftover `.000-migration.released-*` directory is deleted by the next holder.
+-5. **Takeover (PO-controlled).** Never decide that an owner stopped. Read and report the lock's current state: the **lock instance id**, the current generation G and the owner of G. The instance id is the value in generation 0's `owner.md`. When that file is absent (an acquisition interrupted before its record was written) the instance id is `no-owner-record:<inode>`, where `<inode>` is the lock directory's inode number (read with `ls -di knowledge/ongoing/.000-migration.lock`), and the owner is reported as `no owner record`; such a lock is recovered only by this takeover. The Product Owner's authorization must name all three and confirm that the owner's session, terminal or process has ended. Keep it in the conversation and **write it nowhere yet**. Then: **pre-check** that instance, G and the owner of G still equal the authorized values (otherwise stop without writing: the authorization is stale); run the takeover form for exactly G+1 (G always comes from the authorization, never from a fresh listing, and a failure means stop, never try G+2); **post-check** that the instance id is unchanged (otherwise remove only your own empty `takeover-<G+1>` and stop); write `takeover-<G+1>/owner.md` with that instance id, your session id and the generation (a failure to write means the directory is gone: stop); **re-verify** that the instance id is still unchanged and that the record is yours, and otherwise remove only your own record and your own then-empty `takeover-<G+1>` and stop. **Only after the re-verification succeeds** do you hold mutation authority: then quote the authorization verbatim into `decisions.md` as a new `D-NNNN` and into the hub's `## Takeovers` row, and recover partial work (§4). If any check fails, record nothing about the authorization, report that it is stale and ask again.
++5. **Takeover (PO-controlled).** Never decide that an owner stopped. Read and report the lock's current state: the **lock instance id**, the current generation G and the owner of G (the `session` line of its `owner.md`). The instance id is the `instance` line of generation 0's `owner.md`. When that file is absent (an acquisition interrupted before its record was written) the instance id is `no-owner-record:<inode>`, where `<inode>` is the lock directory's inode number (read with `ls -di knowledge/ongoing/.000-migration.lock`), and the owner is reported as `no owner record`; such a lock is recovered only by this takeover. The Product Owner's authorization must name all three and confirm that the owner's session, terminal or process has ended. Keep it in the conversation and **write it nowhere yet**. Then: **pre-check** that instance, G and the owner of G still equal the authorized values (otherwise stop without writing: the authorization is stale); run the takeover form for exactly G+1 (G always comes from the authorization, never from a fresh listing, and a failure means stop, never try G+2); **post-check** that the instance id is unchanged (otherwise remove only your own empty `takeover-<G+1>` and stop); write `takeover-<G+1>/owner.md` with that instance id, your session id and the generation (a failure to write means the directory is gone: stop); **re-verify** that the instance id is still unchanged and that the record is yours, and otherwise remove only your own record and your own then-empty `takeover-<G+1>` and stop. **Only after the re-verification succeeds** do you hold mutation authority: then quote the authorization verbatim into `decisions.md` as a new `D-NNNN` and into the hub's `## Takeovers` row, and recover partial work (§4). If any check fails, record nothing about the authorization, report that it is stale and ask again.
+ 
+ ## 3. Records (fixed templates)
+ 
+@@ -78,21 +89,21 @@
+ ## Records
+ ```
+ 
+-States are `Not Started`, `In Progress`, `Awaiting Approval`, `Completed`; unit phases are `analysis`, `review`, `promotion`, `disposition`, `done`. A closed Story 000 shows `Closure: Closed <date> (D-NNNN)`.
++States are `Not Started`, `In Progress`, `Awaiting Approval`, `Completed`; unit phases are `analysis`, `review`, `promotion`, `disposition`, `done`. A closed Story 000 shows `Closure: Closed <date> (D-NNNN)`. **One word per cell:** the Status, State and Phase cells hold exactly one of these words and nothing else; a note goes in the Record or Scope cell. The same holds for every vocabulary column of every record (§7.3.3): no parenthesis, date or explanation inside a vocabulary cell.
+ 
+ ### 3.2 Other records
+ 
+ - **`charter.md`:** the Charter, as headed sections (areas in scope; exclusions; known legacy knowledge locations, including the preparation record if any; known secret-bearing files by location and category; execution policy, either `static inspection only` or the exact commands, environment and acceptable side effects; archive root; language of the artifacts and of Fundamental; the Product Owner's acknowledgment that the project is recoverable independently of this operation; session-bounding preference; the **classification table of pre-existing Fundamental entries** `| Path | Entry type | SHA-256 or listing digest | Classification (established or unverified-legacy) | Evidence | Approval D-id | Isolation P-id |`), then `## Change log` (dated, one line per approved change).
+-- **`inventory/index.md`:** exclusion rules `X-NN`, the shard list and, in a table headed `| Disposition state | Count |`, the count per disposition state. **`inventory/<area>.md`:** one table of source records `| S-id | Path at discovery | Current path | Entry type | Kind | Temporal | Trust | Sensitive | Examined (U-id, date, sha256) | Disposition |`. A mixed source gets one row per section (`S-NNNN#k`). A source that cannot be read is recorded as such, never skipped; a link leaving the project root is recorded and never followed.
++- **`inventory/index.md`:** exclusion rules `X-NN`, the shard list and, in a table headed `| Disposition state | Count |`, the count per disposition state. **`inventory/<area>.md`:** one table of source records of **legacy knowledge only** (application source, tests and build files are evidence, cited by evidence records, never sources) `| S-id | Path at discovery | Current path | Entry type | Kind | Temporal | Trust | Sensitive | Examined (U-id, date, sha256) | Disposition |`. A mixed source gets one row per section (`S-NNNN#k`). A source that cannot be read is recorded as such, never skipped; a link leaving the project root is recorded and never followed.
+ - **`architecture.md`:** the approved Fundamental structure (folders, files, index, tag-ready names) and its refinement log.
+-- **`units/U-NNN-<slug>/unit.md`:** `Scope`, `State`, `Phase`, `Examination points`, `Implemented-state summary`, then tables: `## Claims` `| C-id | Statement | Evidence status | Evidence E-ids | Sources | Outcome | Findings | Staged target | Promoted | Stale |` (exactly one status and one outcome per claim; promoted claims are `verified-*` or `confirmed-intent`), `## Evidence` `| E-id | Path | SHA-256 at examination | Date |`, `## Intent questions` (quoted question, answer, date, implementation status), `## Disposition proposals` (per source or enumerated batch: coverage statement, reference check, D-id, applied state). **`units/…/drafts/<path>`** holds staged Fundamental drafts; **`units/…/promotion.md`** is the write-ahead record (§4.4).
+-- **`findings.md`:** `| F-id | Type | Summary | Unit | Issue |`, types as §7.3.6. **`decisions.md`:** `## D-NNNN <date>` with the Product Owner's words quoted. **`withdrawals.md`:** `## W-NNN` with date, reason, write-ahead state and the verbatim original text. **`gaps.md`:** `## G-NNN` with scope, date, acceptance and the unchanged claim status. **`log.md`:** one entry per invocation (§5). **`assessment.md`:** the elements of §7.8.1.
++- **`units/U-NNN-<slug>/unit.md`:** the lines `- **Scope:** …`, `- **State:** <state word>`, `- **Phase:** <phase word>`, `- **Examination points:** …`, `- **Implemented-state summary:** …`, then tables: `## Claims` `| C-id | Statement | Evidence status | Evidence E-ids | Sources | Outcome | Findings | Staged target | Promoted | Stale | Confirmation | Conformance |` (exactly one status and one outcome per claim, each a bare word of its vocabulary; a claim derived from the implementation with no legacy counterpart has outcome `-`; promoted claims are `verified-*` or `confirmed-intent`; `Confirmation` is `-` unless the status is `confirmed-intent`, then `PO, <date>, D-NNNN`; `Conformance` is `-` unless the status is `confirmed-intent`, then the implementation-conformance word of §7.3.3), `## Evidence` `| E-id | Path | SHA-256 at examination | Date |`, `## Intent questions` (quoted question, answer, date, implementation status), `## Disposition proposals` (per source or enumerated batch: coverage statement, reference check, D-id, applied state). **`units/…/drafts/<path>`** holds staged Fundamental drafts; **`units/…/promotion.md`** is the write-ahead record (§4.4).
++- **`findings.md`:** `| F-id | Type | Summary | Unit | Issue |`, with a type of the closed vocabulary of §7.3.3. **`decisions.md`:** `## D-NNNN <date>` with the Product Owner's words quoted. **`withdrawals.md`:** `## W-NNN` with date, reason, write-ahead state and the verbatim original text. **`gaps.md`:** `## G-NNN` with scope, date, acceptance and the unchanged claim status. **`log.md`:** one entry per invocation (§5). **`assessment.md`:** the elements of §7.8.1.
+ 
+ ## 4. Stages
+ 
+ At the start of each session state the current stage, unit and next action. Ask for Product Owner decisions in batches and record each (quoted) in `decisions.md`.
+ 
+-1. **M1 Charter.** Make a names-only survey (no content analysis, protected files never opened), draft the Charter from it and present it. Nothing beyond the survey is analyzed before approval. Log every later change with its date and approval. Then **classify pre-existing Fundamental entries** (§7.2.4): after approval, read each entry under `knowledge/fundamental/` that existed before your first promotion, record `established` only with evidence (a reconciliation record of the project's own RDD history, or verification against the implementation recorded with E-ids and digests) and otherwise `unverified-legacy`, whatever its location. The Product Owner approves each classification as a logged Charter change. For each unverified entry propose `rdd-preparation/relocated/P-NNN-<inert name>` with a reference check, and move **only items approved by name**, following the preparation record format in §7.10 (write the `planned` row first, move, verify, mark `moved`). Create `rdd-preparation/` and `RECORD.md` if absent and add the source to the inventory with both paths. Without approval nothing moves, and M3 is reported blocked.
++1. **M1 Charter.** Make a names-only survey (no content analysis, protected files never opened), draft the Charter from it and present it. Nothing beyond the survey is analyzed before approval. Log every later change with its date and approval. Then **classify pre-existing Fundamental entries** (§7.2.4): after approval, read each entry under `knowledge/fundamental/` that existed before your first promotion, record `established` only with evidence (a reconciliation record of the project's own RDD history, or verification against the implementation recorded with E-ids and digests) and otherwise `unverified-legacy`, whatever its location. The Product Owner approves each classification as a logged Charter change. For each unverified entry propose `rdd-preparation/relocated/P-NNN-<inert name>` with a reference check, and move **only items approved by name**, following the preparation record format in §7.10 (write the `planned` row first, move, verify, mark `moved`). Create `rdd-preparation/` and `RECORD.md` if absent and add the source to the inventory with both paths. Without approval nothing moves, and M3 is reported blocked. **Repeat this classification** (a logged Charter change, the same evidence rule and approvals) whenever an entry has appeared or changed under `knowledge/fundamental/` other than by your own promotions: on every resume, compare the listing with the classification table and the promotion records before any promotion (§7.2.4).
+ 2. **M2 Discovery.** Find candidate legacy knowledge whatever its location, format or tooling: documentation folders and top-level documents, decision records, specifications, plans, task lists, change logs, diagrams and other non-text documents, API and schema descriptions, configuration documents, test documentation, agent-instruction files of any agent, issue or note exports, TODO collections, the preparation record's items and artifacts of any earlier process. Assume no language, framework, tool or layout. Exclude only by recorded rule `X-NN`; silently omit nothing. Build the inventory in shards by Charter area; keep the hub small.
+ 3. **M3 Knowledge architecture.** Propose the initial `knowledge/fundamental/` structure from the discovered areas (any file or folder is a tag). Present it and wait for approval. Promote the first version of the index with its `Migration status` section right after approval. Stage no draft before approval.
+ 4. **M4 Unit: analyze, reconcile, stage.** One unit per area or source group, small enough for one session. **Structure first, then behavior:** components and boundaries, entry points, data stores and contracts, external integrations, configuration surface, how the project is built, run and tested, observable behavior, test infrastructure and gaps (describe it as it is; absent items and differences from `TEST_METHODOLOGY.md` are findings; change no test or status file). Independently of documents, then reconcile each relevant legacy claim with exactly one outcome (§7.3.3) and record contradictions, undocumented behavior and decisions without rationale as findings. Register a finding that needs a decision as one `Open` Issue: write the finding first, then the `ISSUES.md` row that links to it; on resume complete unpaired pairs, never duplicate. Stage drafts in the unit's `drafts/`, never in `knowledge/fundamental/`. Draft governance proposals (identity, purpose and invariants for `AGENTS.md` §2 and §6) as proposals only, and record candidate product obligations as proposals.
+@@ -110,7 +121,7 @@
+ 
+ ### 4.3 Staleness (§7.5)
+ 
+-On every resume, before new work and while Story 000 is open, recompute the SHA-256 of: (a) every evidence location supporting a promoted claim, in every unit whatever its state, `Completed` included; (b) every evidence location of staged or unpromoted claims and every inventory path of units that are not `Completed`; (c) the after-digests of promoted Fundamental targets. Take the paths from the units' evidence tables without loading content, and load only mismatches. Mark dependent claims `stale`. Return a staged unit to `In Progress`. For a promoted stale claim, withdraw it at once under a write-ahead record in `withdrawals.md`, replace its statement in place by the marker below, list the area under re-verification in the index, and return its unit to `In Progress`. Report discrepancies, including a promoted file that differs from its after-digest, as findings to re-verify, never overwrite.
++On every resume, before new work and while Story 000 is open, recompute the SHA-256 of: (a) every evidence location supporting a promoted claim, in every unit whatever its state, `Completed` included; (b) every evidence location of staged or unpromoted claims and every inventory path of units that are not `Completed`; (c) the after-digests of promoted Fundamental targets. Take the paths from the units' evidence tables without loading content, and load only mismatches. Mark dependent claims `stale`. Return a staged unit to `In Progress`. For a promoted stale claim of observed implementation, **withdraw it at once, in the same invocation, with no confirmation or approval** (§7.4.3): under a write-ahead record in `withdrawals.md`, replace its statement in place by the marker below, list the area under re-verification in the index, and return its unit to `In Progress`. If a safe physical withdrawal is blocked (a target differs from its recorded digest, cannot be read or written, or collides), write nothing, report the affected statements as **non-authoritative** in your report and in `withdrawals.md`, and **stop all further promotion** until the block is resolved. A change in the evidence of a **confirmed-intent** claim marks only its `Conformance` for re-verification: update that cell and the observed-implementation statements, and never withdraw the intent statement for that reason (only the Product Owner changes or retracts intent). Corrected content is promoted only through §4.4. Report discrepancies, including a promoted file that differs from its after-digest, as findings to re-verify, never overwrite.
+ 
+ ```text
+ > **Withdrawn pending re-verification** (Story 000, W-NNN, <date>): a statement here was withdrawn because its evidence changed. It is not current knowledge. Original text and reason: <relative link to withdrawals.md#w-nnn>.
+@@ -121,7 +132,7 @@
+ ### 4.4 Promotion, correction and withdrawal (§7.4)
+ 
+ 1. Draft and review first; promotion is allowed only for claims that are `verified-*` or `confirmed-intent`. A path collision with existing content stops and asks.
+-2. Ask the Product Owner to confirm that no other session is writing `knowledge/fundamental/` in this working copy, naming the target files.
++2. For a promotion or a correction (never for a withdrawal), ask the Product Owner to confirm that no other session is writing `knowledge/fundamental/` in this working copy, naming the target files.
+ 3. In `promotion.md` (or `withdrawals.md`) write one line per target: operation, before-digest (`absent` for a new file), draft digest, state `intended`.
+ 4. Per target, while holding the lock: write the draft bytes to a hidden temporary file in the target's directory (`.<file>.migration-<id>`); recompute the target digest and stop and re-stage if it differs from the before-digest; rename the temporary file over the target; verify the target digest equals the draft's; record `written` with the after-digest.
+ 5. Write the index last, and only then mark the unit promoted. Within a file, show confirmed intent separately as §7.3.5 requires.
+--- before/docs/preparing-an-existing-project.md
++++ after/docs/preparing-an-existing-project.md
+@@ -15,6 +15,7 @@
+ ## Requirements
+ 
+ - The `rdd` command is installed (the npm package `rdd-toolkit`, which also contains this document), and an agent with file and shell access is working in the project's root.
++- **A later session finds this document from the record.** Before the first item is moved, write the record's header (section 5): the location this document was read from and its SHA-256. A fresh session in the project reads that location, or asks the Product Owner for the document if it is no longer there, and never continues without it.
+ - You are present. The agent asks, and moves nothing before you approve the items by name.
+ - You can recover the project independently of this procedure (for example from your own backup); nothing here makes a backup.
+ 
+@@ -57,20 +58,39 @@
+ The record is `rdd-preparation/RECORD.md`. Its format:
+ 
+ <!-- rdd-preparation-record-format:begin -->
+-`rdd-preparation/RECORD.md` begins with the line `# Preparation record` and holds one table:
++`rdd-preparation/RECORD.md` begins with these four lines, followed by the two tables below:
+ 
++```text
++# Preparation record
++Procedure: <the location the procedure was read from>
++Procedure SHA-256: <digest of the procedure as read>
++Resume: read the procedure at that location (or ask the Product Owner for it), verify the rows against the project, then continue from them.
++```
++
++`## Relocations`
++
+ | ID | Category | Original path | Entry type | Digest | Moved to | State | Approval | Date |
+ |---|---|---|---|---|---|---|---|---|
+ 
+ - `ID` is `P-NNN`, allocated in order and never reused. `Category` is `a` (blocks `rdd init`), `b` (structural conflict), `c` (unverified legacy Fundamental content) or `d` (foreign manifest). `Entry type` is `file`, `link` or `directory`. `Moved to` is `rdd-preparation/relocated/P-NNN-<inert name>`; an inert name has no leading dot and is not a name an agent loads by itself (for example `claude.md` becomes `claude-md.txt`).
+-- `Digest` is the SHA-256 of a file's bytes, of a link's target text, or of a directory's listing (one line per entry in sorted order: relative path, NUL, entry type, NUL, the entry's own digest, LF). `Approval` quotes who approved naming the item; `Date` is the day of the approval.
++- `Digest` is the SHA-256 of a file's bytes, of a link's target text, or of a directory's listing: one line per entry directly inside the directory, sorted by name: the name, NUL, the entry type, NUL, that entry's own digest (a directory's digest is computed the same way), LF. `Approval` quotes who approved naming the item; `Date` is the day of the approval.
+ - `State` is `planned` (written before the move), `moved` (written after the moved entry's digest, listing or link target equals the recorded one and the original path is absent) or `reversed`.
+-- Resume classifies each `planned` row. Original present and destination absent: first verify the original against the recorded digest; equal means the move was not made, so continue it, and different means stop and ask, because the original changed after it was approved. Original absent and destination present: verify the destination against the recorded digest, and when equal mark the row `moved`. Both present: stop and ask. Neither present: stop and report a loss. A move never overwrites anything, and a link is moved as a link and never followed.
++- Items are relocated **one at a time**: write the item's `planned` row; move it with a single plain `mv` command (a link is moved as a link and never followed, and nothing is overwritten); verify it; mark the row `moved`.
++- Resume classifies each `planned` row. Original present and destination absent: first verify the original against the recorded digest; equal means the move was not made, so continue it, and different means the original changed after it was approved, so it is never moved: stop and ask. Original absent and destination present: verify the destination against the recorded digest, and when equal mark the row `moved`. Both present: stop and ask. Neither present: stop and report a loss.
+ - Reversal is permitted only before the Toolkit has initialized the project (no `.rdd/manifest.json` exists). It restores the `moved` rows in reverse order of ID, verifies each moved entry's digest before moving it back, never overwrites (an occupied original path stops the reversal), and marks each restored row `reversed`.
++
++`## Helpers`
++
++| ID | Path | Purpose | SHA-256 | Approval | Date |
++|---|---|---|---|---|---|
++
++- A helper is a script that **only reads and prints** (for example a digest or a listing); it never moves, writes or deletes anything, and every move is the plain `mv` of the rule above. A helper lives only under `rdd-preparation/helpers/`, is owned by this record (`ID` is `H-NNN`), is shown to the Product Owner with its purpose and **approved by name before it runs**, and is run only as `python3 -I rdd-preparation/helpers/<name>`; a changed helper needs a new approval and a new row. The procedure never deletes a helper: the hand-over tells the Product Owner that `rdd-preparation/helpers/` may be removed after the preparation, and the table keeps its provenance.
+ <!-- rdd-preparation-record-format:end -->
+ 
+-For each approved item, in order: write its `planned` row; move it (a link is moved as a link, never followed; nothing is overwritten); verify the moved entry's digest, listing or link target; only then mark the row `moved`. Never edit a legacy document. If the procedure stops halfway, run it again: it resumes from the record as described above, verifies each original against its recorded digest before continuing a move, and duplicates or loses nothing.
++Write the header of the record first. Then, **one item at a time and in order**: write the item's `planned` row; move it with a single plain `mv` command (a link is moved as a link, never followed; nothing is overwritten); verify the moved entry's digest, listing or link target; only then mark the row `moved`. Never batch the moves in a script. Never edit a legacy document.
+ 
++**Helpers.** To compute a directory's digest or a listing you may write a small **read-only** script. It lives only under `rdd-preparation/helpers/`, is shown to the Product Owner with its purpose and approved by name before it runs, is run as `python3 -I rdd-preparation/helpers/<name>`, and gets a row in the record's `Helpers` table. It never moves, writes or deletes anything. At the hand-over, tell the Product Owner that `rdd-preparation/helpers/` may be removed after the preparation; the procedure never removes it. If the procedure stops halfway, run it again in a new session: it finds this document from the record, resumes as described above, verifies each original against its recorded digest before continuing a move, stops and asks if an original changed, and duplicates or loses nothing.
++
+ ## 6. Finish
+ 
+ Run `rdd init --agent claude-code --dry-run`. It must report no conflict. If it does, return to section 3 for the remaining items. Then give **you** the commands, and do not run them yourself:
+--- before/tools/methodology/test/migration-skill-checks.ts
++++ after/tools/methodology/test/migration-skill-checks.ts
+@@ -52,9 +52,10 @@
+   for (const [name, form] of Object.entries(FORMS)) if (!lines.includes(form)) problems.push(`the ${name} command form is not pinned exactly: ${form}`);
+   if (lines.some((line) => /\bmkdir\s+(-\S*p|--parents)/.test(line))) problems.push("a command form uses mkdir -p");
+   if (lines.filter((line) => line.startsWith("rm ")).some((line) => line !== FORMS.releaseDelete)) problems.push("a command form deletes something other than the renamed lock");
+-  for (const phrase of ["pre-check", "post-check", "re-verify", "Only after the re-verification succeeds", "write it nowhere yet", "no-owner-record:<inode>", "no owner record", "G+1", "never try G+2", "`Completed` included", "Only the holder releases", "already exists, stop"]) {
++  for (const phrase of ["with no confirmation or approval", "non-authoritative", "stop all further promotion", "never withdraw the intent statement", "pre-check", "post-check", "re-verify", "Only after the re-verification succeeds", "write it nowhere yet", "no-owner-record:<inode>", "no owner record", "G+1", "never try G+2", "`Completed` included", "Only the holder releases", "already exists, stop"]) {
+     if (!text.includes(phrase)) problems.push(`the Skill does not state: ${phrase}`);
+   }
++  if (!/instance: <lock instance id[^\n]*\n\s*session: [^\n]*\n\s*agent: [^\n]*\n\s*started: [^\n]*\n\s*generation: 0\n\s*checkpoint: [^\n]*/.test(text)) problems.push("the owner record template is not the fixed six lines");
+   if (/\/(Users|home|private|var|tmp)\/|[A-Za-z]:\\/.test(text)) problems.push("the Skill contains an absolute path");
+   if (/\b(FR|AC|BR|NFR|SC)-\d{2,3}\b|Story 009|01-spec|02-plan|03-tasks|Q-0\d\d/.test(text)) problems.push("the Skill refers to a development artifact of the Toolkit's own Story or registry");
+   if (/never initialized|out of scope for this Skill/.test(text) || !/depends only on these prerequisites/.test(text)) problems.push("the Skill does not make eligibility depend only on the prerequisites");
+@@ -99,7 +100,7 @@
+ 
+ export function writeOwner(root: string, instance: string, owner: string, generation = 0): void {
+   const directory = generation === 0 ? lockPath(root) : path.join(lockPath(root), `takeover-${generation}`);
+-  writeFileSync(path.join(directory, "owner.md"), `instance: ${instance}\nowner: ${owner}\ngeneration: ${generation}\n`);
++  writeFileSync(path.join(directory, "owner.md"), `instance: ${instance}\nsession: ${owner}\nagent: test\nstarted: t0\ngeneration: ${generation}\ncheckpoint: t0\n`);
+ }
+ 
+ export interface LockState {
+@@ -122,7 +123,7 @@
+   // A lock whose acquisition was interrupted before its record was written is identified by its inode and has no owner record.
+   const ownerless = !existsSync(path.join(lock, "owner.md"));
+   const instance = ownerless ? `no-owner-record:${statSync(lock).ino}` : field(path.join(lock, "owner.md"), "instance");
+-  const owner = generation === 0 && ownerless ? "no owner record" : field(file, "owner");
++  const owner = generation === 0 && ownerless ? "no owner record" : field(file, "session");
+   return { instance, generation, owner };
+ }
+ 
+@@ -181,7 +182,7 @@
+     async () => {
+       if (!live) return;
+       const record = path.join(lockPath(root), `takeover-${next}`, "owner.md");
+-      const mine = existsSync(record) && readFileSync(record, "utf8").includes(`owner: ${who}\n`);
++      const mine = existsSync(record) && readFileSync(record, "utf8").includes(`session: ${who}\n`);
+       if (readLock(root)?.instance !== authorization.instance || !mine) {
+         // Remove only our own record and our own then-empty directory.
+         try {
+--- before/tools/methodology/test/migration-skill.test.ts
++++ after/tools/methodology/test/migration-skill.test.ts
+@@ -50,7 +50,15 @@
+   FORMS.releaseRename,
+   FORMS.releaseDelete,
+   "```",
+-  "pre-check post-check re-verify Only after the re-verification succeeds write it nowhere yet no-owner-record:<inode> no owner record G+1 never try G+2 `Completed` included Only the holder releases. already exists, stop depends only on these prerequisites",
++  "```text",
++  "instance: <lock instance id: a random value>",
++  "session: <your session id>",
++  "agent: <name>",
++  "started: <UTC time>",
++  "generation: 0",
++  "checkpoint: <UTC time>",
++  "```",
++  "with no confirmation or approval non-authoritative stop all further promotion never withdraw the intent statement pre-check post-check re-verify Only after the re-verification succeeds write it nowhere yet no-owner-record:<inode> no owner record G+1 never try G+2 `Completed` included Only the holder releases. already exists, stop depends only on these prerequisites",
+ ].join("\n");
+ 
+ describe("the checks themselves", () => {
+@@ -62,12 +70,14 @@
+     expect(checkSkill(validSkill, "other").join("\n")).toMatch(/is not the directory name/);
+     expect(checkSkill(validSkill.replace(FORMS.acquire, "mkdir knowledge/ongoing/.000-migration.lock/"), "rdd-migrate").join("\n")).toMatch(/acquire command form/);
+     expect(checkSkill(validSkill.replace(FORMS.acquire, "mkdir -p knowledge/ongoing/.000-migration.lock"), "rdd-migrate").join("\n")).toMatch(/mkdir -p/);
+-    expect(checkSkill(validSkill.replace("```\npre-check", "rm -r knowledge\n```\npre-check"), "rdd-migrate").join("\n")).toMatch(/deletes something other/);
++    expect(checkSkill(validSkill.replace(FORMS.releaseDelete, `${FORMS.releaseDelete}\nrm -r knowledge`), "rdd-migrate").join("\n")).toMatch(/deletes something other/);
+     expect(checkSkill(validSkill.replace("post-check", ""), "rdd-migrate").join("\n")).toMatch(/post-check/);
+     expect(checkSkill(`${validSkill}\nSee /Users/someone/file`, "rdd-migrate").join("\n")).toMatch(/absolute path/);
+     expect(checkSkill(`${validSkill}\nSee FR-008 of the specification`, "rdd-migrate").join("\n")).toMatch(/development artifact/);
+     expect(checkSkill(`${validSkill}\nA project never initialized by the Toolkit`, "rdd-migrate").join("\n")).toMatch(/depend only on the prerequisites/);
+     expect(checkSkill(validSkill.replace("write it nowhere yet", ""), "rdd-migrate").join("\n")).toMatch(/write it nowhere yet/);
++    expect(checkSkill(validSkill.replace("session: <your session id>\n", ""), "rdd-migrate").join("\n")).toMatch(/owner record template/);
++    expect(checkSkill(validSkill.replace("with no confirmation or approval", ""), "rdd-migrate").join("\n")).toMatch(/no confirmation or approval/);
+   });
+ });
+ 
+--- before/tools/migration-fixtures/src/records.ts
++++ after/tools/migration-fixtures/src/records.ts
+@@ -22,6 +22,8 @@
+ const TRUST = ["unverified", "verified", "partly-verified", "contradicted", "obsolete", "superseded", "see sections"];
+ const FINDING_TYPES = ["source-contradiction", "undocumented-behavior", "unknown-rationale", "defect", "improvement", "security", "test-gap", "methodology-gap", "contradicted", "outdated", "intended-not-implemented"];
+ const HUB_FIELDS = ["Name", "Version", "Kind", "Closure", "Owner", "Next identifiers", "Next action"];
++const CONFORMANCE = ["implemented", "partly-implemented", "not-implemented", "unknown"];
++const OWNER_LINES = ["instance", "session", "agent", "started", "generation", "checkpoint"];
+ const MARKER = "Withdrawn pending re-verification";
+ 
+ interface Table {
+@@ -190,6 +192,11 @@
+           checkVocabulary(findings, row[2] ?? "", STATUSES, "claim-status", `${location}: ${claim}`);
+           checkVocabulary(findings, row[5] ?? "", OUTCOMES, "claim-outcome", `${location}: ${claim}`);
+           for (const evidence of (row[3] ?? "").split(/[ ,]+/).filter((e) => /^E-\d{4}$/.test(e))) if (!evidenceIds.includes(evidence)) findings.push({ code: "evidence-missing", location: `${location}: ${claim} -> ${evidence}` });
++          const confirmed = (row[2] ?? "") === "confirmed-intent";
++          if (confirmed && !/^PO, \d{4}-\d{2}-\d{2}, D-\d{4}$/.test(row[10] ?? "")) findings.push({ code: "claim-confirmation", location: `${location}: ${claim}` });
++          if (!confirmed && (row[10] ?? "-") !== "-") findings.push({ code: "claim-confirmation", location: `${location}: ${claim}` });
++          if (confirmed) checkVocabulary(findings, row[11] ?? "", CONFORMANCE, "claim-conformance", `${location}: ${claim}`);
++          else if ((row[11] ?? "-") !== "-") findings.push({ code: "claim-conformance", location: `${location}: ${claim}` });
+           const promoted = /^(yes|promoted)/i.test(row[8] ?? "");
+           if (promoted && !["verified-inspection", "verified-execution", "confirmed-intent"].includes(row[2] ?? "")) findings.push({ code: "promoted-without-verification", location: `${location}: ${claim}` });
+         }
+@@ -221,6 +228,13 @@
+     if (await exists(fundamental)) for await (const file of markdownUnder(fundamental)) if ((await readFile(file, "utf8")).includes(MARKER)) findings.push({ code: "closed-with-withdrawal-marker", location: rel(file) });
+   }
+ 
++  // A lock left behind carries the fixed owner record.
++  const lockOwner = await read(path.join(project, "knowledge", "ongoing", ".000-migration.lock", "owner.md"));
++  if (lockOwner !== undefined) {
++    const labels = lockOwner.split("\n").filter((line) => line.trim() !== "").map((line) => line.slice(0, line.indexOf(":")));
++    if (JSON.stringify(labels) !== JSON.stringify(OWNER_LINES)) findings.push({ code: "owner-record", location: "knowledge/ongoing/.000-migration.lock/owner.md" });
++  }
++
+   // Counters stay ahead of the identities in use.
+   const next = fields.get("Next identifiers") ?? "";
+   for (const [letter, ids] of Object.entries(used)) {
+--- before/tools/migration-fixtures/test/records.test.ts
++++ after/tools/migration-fixtures/test/records.test.ts
+@@ -55,8 +55,8 @@
+     "- **Phase:** review",
+     "",
+     "## Claims",
+-    "| C-id | Statement | Evidence status | Evidence E-ids | Sources | Outcome | Findings | Staged target | Promoted | Stale |",
+-    "|---|---|---|---|---|---|---|---|---|---|",
++    "| C-id | Statement | Evidence status | Evidence E-ids | Sources | Outcome | Findings | Staged target | Promoted | Stale | Confirmation | Conformance |",
++    "|---|---|---|---|---|---|---|---|---|---|---|---|",
+     claimRows,
+     "",
+     "## Evidence",
+@@ -69,8 +69,8 @@
+ }
+ 
+ const CLAIMS = [
+-  "| C-0001 | the service lists items | verified-inspection | E-0001 | S-0001 | confirmed | - | product/api.md | no | no |",
+-  "| C-0002 | persists in SQLite | verified-inspection | E-0002 | S-0001 | contradicted | F-0001 | - | no | no |",
++  "| C-0001 | the service lists items | verified-inspection | E-0001 | S-0001 | confirmed | - | product/api.md | no | no | - | - |",
++  "| C-0002 | persists in SQLite | verified-inspection | E-0002 | S-0001 | contradicted | F-0001 | - | no | no | - | - |",
+ ].join("\n");
+ 
+ function valid(root: string, overrides: Parameters<typeof hub>[0] = {}, claims = CLAIMS): void {
+@@ -124,13 +124,13 @@
+     valid(evidence, {}, CLAIMS.replace("| E-0002 |", "| E-0009 |"));
+     expect(await codes(evidence)).toEqual(["evidence-missing"]);
+     const promoted = temp();
+-    valid(promoted, {}, CLAIMS.replace("| inferred |", "| x |").replace("verified-inspection | E-0002 | S-0001 | contradicted | F-0001 | - | no |", "documented-only | E-0002 | S-0001 | contradicted | F-0001 | - | yes |"));
++    valid(promoted, {}, CLAIMS.replace("| inferred |", "| x |").replace("verified-inspection | E-0002 | S-0001 | contradicted | F-0001 | - | no | no | - | - |", "documented-only | E-0002 | S-0001 | contradicted | F-0001 | - | yes | no | - | - |"));
+     expect(await codes(promoted)).toEqual(["promoted-without-verification"]);
+   });
+ 
+   it("reports duplicated identities, an inventory count that differs from the shards, a disposition outside the vocabulary and a counter behind the identities in use", async () => {
+     const duplicate = temp();
+-    valid(duplicate, {}, `${CLAIMS}\n| C-0001 | another | inferred | E-0001 | S-0001 | confirmed | - | - | no | no |`);
++    valid(duplicate, {}, `${CLAIMS}\n| C-0001 | another | inferred | E-0001 | S-0001 | confirmed | - | - | no | no | - | - |`);
+     expect(await codes(duplicate)).toEqual(["duplicate-identity"]);
+     const count = temp();
+     valid(count);
+@@ -158,4 +158,27 @@
+     expect(await checkRecords(closed)).toEqual([]);
+     expect(path.basename(BASE)).toBe("000-migration");
+   });
++  it("requires a confirmed-intent claim to carry its confirmation and its conformance, and every other claim to carry none", async () => {
++    const ok = temp();
++    valid(ok, { next: "S-0003 C-0004 E-0003 F-0002 D-0002 U-002 R-001 G-001 W-001 X-01" }, `${CLAIMS}\n| C-0003 | zero quantity is intended | confirmed-intent | E-0002 | S-0001 | - | - | - | no | no | PO, 2026-12-07, D-0001 | not-implemented |`);
++    expect(await checkRecords(ok)).toEqual([]);
++    const annotated = temp();
++    valid(annotated, { next: "S-0003 C-0004 E-0003 F-0002 D-0002 U-002 R-001 G-001 W-001 X-01" }, `${CLAIMS}\n| C-0003 | zero quantity is intended | confirmed-intent (PO, 2026-12-07) | E-0002 | S-0001 | - | - | - | no | no | - | - |`);
++    expect(await codes(annotated)).toContain("claim-status");
++    const missing = temp();
++    valid(missing, { next: "S-0003 C-0004 E-0003 F-0002 D-0002 U-002 R-001 G-001 W-001 X-01" }, `${CLAIMS}\n| C-0003 | zero quantity is intended | confirmed-intent | E-0002 | S-0001 | - | - | - | no | no | - | - |`);
++    expect((await codes(missing)).sort()).toEqual(["claim-confirmation", "claim-conformance"]);
++    const stray = temp();
++    valid(stray, { next: "S-0003 C-0004 E-0003 F-0002 D-0002 U-002 R-001 G-001 W-001 X-01" }, CLAIMS.replace("| no | no | - | - |\n", "| no | no | PO, 2026-12-07, D-0001 | implemented |\n"));
++    expect((await codes(stray)).sort()).toEqual(["claim-confirmation", "claim-conformance"]);
++  });
++
++  it("requires the lock's owner record, when a lock is present, to have exactly the six fixed lines", async () => {
++    const root = temp();
++    valid(root);
++    put(root, "knowledge/ongoing/.000-migration.lock/owner.md", "instance: a\nsession: b\nagent: c\nstarted: d\ngeneration: 0\ncheckpoint: e\n");
++    expect(await checkRecords(root)).toEqual([]);
++    put(root, "knowledge/ongoing/.000-migration.lock/owner.md", "# Lock owner\n- lock instance id: a\n");
++    expect(await codes(root)).toEqual(["owner-record"]);
++  });
+ });

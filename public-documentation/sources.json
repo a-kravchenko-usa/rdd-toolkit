@@ -97,7 +97,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "fd88e0d4033205e94c039efbecbdb4047cc336a7fecd998bd1f263012f81f441"
+          "sha256": "90e3e556e78a9b1dbdda58f93c9a422e8089df88d6d6c3aa9a98c3da61bf766f"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -118,7 +118,7 @@
       ],
       "verified": {
         "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-22-package-readme.md#getting-started",
-        "revision": "5e8a28b2202e174aa9557a2b46feae3550839fd3"
+        "revision": "57f9392d1f1b0e709a687a106c4e94c4bf16913a"
       }
     },
     "getting-started/installation": {
@@ -133,7 +133,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "fd88e0d4033205e94c039efbecbdb4047cc336a7fecd998bd1f263012f81f441"
+          "sha256": "90e3e556e78a9b1dbdda58f93c9a422e8089df88d6d6c3aa9a98c3da61bf766f"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -158,7 +158,7 @@
       ],
       "verified": {
         "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-22-package-readme.md#getting-startedinstallation",
-        "revision": "5e8a28b2202e174aa9557a2b46feae3550839fd3"
+        "revision": "57f9392d1f1b0e709a687a106c4e94c4bf16913a"
       }
     },
     "getting-started/new-project": {
@@ -173,7 +173,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "fd88e0d4033205e94c039efbecbdb4047cc336a7fecd998bd1f263012f81f441"
+          "sha256": "90e3e556e78a9b1dbdda58f93c9a422e8089df88d6d6c3aa9a98c3da61bf766f"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -202,7 +202,7 @@
       ],
       "verified": {
         "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-22-package-readme.md#getting-startednew-project",
-        "revision": "5e8a28b2202e174aa9557a2b46feae3550839fd3"
+        "revision": "57f9392d1f1b0e709a687a106c4e94c4bf16913a"
       }
     },
     "getting-started/first-story": {
@@ -981,7 +981,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "fd88e0d4033205e94c039efbecbdb4047cc336a7fecd998bd1f263012f81f441"
+          "sha256": "90e3e556e78a9b1dbdda58f93c9a422e8089df88d6d6c3aa9a98c3da61bf766f"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1002,7 +1002,7 @@
       ],
       "verified": {
         "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-22-package-readme.md#guidesupdating",
-        "revision": "5e8a28b2202e174aa9557a2b46feae3550839fd3"
+        "revision": "57f9392d1f1b0e709a687a106c4e94c4bf16913a"
       }
     },
     "studio": {
@@ -1065,7 +1065,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "fd88e0d4033205e94c039efbecbdb4047cc336a7fecd998bd1f263012f81f441"
+          "sha256": "90e3e556e78a9b1dbdda58f93c9a422e8089df88d6d6c3aa9a98c3da61bf766f"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -1086,7 +1086,7 @@
       ],
       "verified": {
         "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-22-package-readme.md#studio",
-        "revision": "5e8a28b2202e174aa9557a2b46feae3550839fd3"
+        "revision": "57f9392d1f1b0e709a687a106c4e94c4bf16913a"
       }
     },
     "studio/visual-world": {
@@ -1233,7 +1233,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "fd88e0d4033205e94c039efbecbdb4047cc336a7fecd998bd1f263012f81f441"
+          "sha256": "90e3e556e78a9b1dbdda58f93c9a422e8089df88d6d6c3aa9a98c3da61bf766f"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -1254,7 +1254,7 @@
       ],
       "verified": {
         "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-22-package-readme.md#studioterminals",
-        "revision": "5e8a28b2202e174aa9557a2b46feae3550839fd3"
+        "revision": "57f9392d1f1b0e709a687a106c4e94c4bf16913a"
       }
     },
     "reference/cli": {
@@ -1485,7 +1485,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "fd88e0d4033205e94c039efbecbdb4047cc336a7fecd998bd1f263012f81f441"
+          "sha256": "90e3e556e78a9b1dbdda58f93c9a422e8089df88d6d6c3aa9a98c3da61bf766f"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1546,7 +1546,7 @@
       ],
       "verified": {
         "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-22-package-readme.md#referenceproject-structure",
-        "revision": "5e8a28b2202e174aa9557a2b46feae3550839fd3"
+        "revision": "57f9392d1f1b0e709a687a106c4e94c4bf16913a"
       }
     },
     "reference/records": {
@@ -1601,7 +1601,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "fd88e0d4033205e94c039efbecbdb4047cc336a7fecd998bd1f263012f81f441"
+          "sha256": "90e3e556e78a9b1dbdda58f93c9a422e8089df88d6d6c3aa9a98c3da61bf766f"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1634,7 +1634,7 @@
       ],
       "verified": {
         "record": "knowledge/ongoing/v3.0/documentation-check-2026-12-22-package-readme.md#referenceplatforms",
-        "revision": "5e8a28b2202e174aa9557a2b46feae3550839fd3"
+        "revision": "57f9392d1f1b0e709a687a106c4e94c4bf16913a"
       }
     },
     "reference/troubleshooting": {

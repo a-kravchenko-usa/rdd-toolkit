@@ -10,7 +10,7 @@ All three commands organize the project's knowledge only. Under the methodology,
 
 ## Registering the first version {#first}
 
-In a new, empty folder, `rdd init` has already registered `v1` as `In Development`; you need to do nothing. See [Start a new project](/docs/getting-started/new-project/#initialize). This registration was verified with development builds of the Toolkit only; see [Known limitations](/docs/reference/platforms/#limitations).
+In a new, empty folder, `rdd init` has already registered `v1` as `In Development`; you need to do nothing. See [Start a new project](/docs/getting-started/new-project/#initialize). This registration was checked with development builds and, on macOS only, with the published package; see [Known limitations](/docs/reference/platforms/#limitations).
 
 In a project that has no version yet, for example one whose folder was not empty when it was initialized:
 

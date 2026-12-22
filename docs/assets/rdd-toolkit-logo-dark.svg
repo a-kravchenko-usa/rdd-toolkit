@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 3 58 58" width="512" height="512" role="img" aria-labelledby="t">
+  <title id="t">RDD Toolkit</title>
+  <!-- RDD Toolkit logo, master, for dark grounds (the site's night ink and accent). Two halves (a D and its mirror image) meet at x = 32; the R is cut out through the join, so whatever lies behind shows through. -->
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M22.5 48V16.5H33.5A9.4 9.4 0 0 1 33.5 35.3H22.5M32.5 35.3L43 48" fill="none" stroke="#000" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g mask="url(#cut)">
+    <path d="M24 3H32V61H24A21 21 0 0 1 3 40V24A21 21 0 0 1 24 3Z" fill="#f3e6dc"/>
+    <path d="M40 3H32V61H40A21 21 0 0 0 61 40V24A21 21 0 0 0 40 3Z" fill="#ffb08f"/>
+  </g>
+</svg>

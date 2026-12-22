@@ -31,7 +31,8 @@ import type { CreateOutcome, TerminalRegistry } from "./registry.js";
 /** What a connection needs from its transport (the channel provides it). */
 export interface Transport {
   send(text: string): void;
-  sendBinary(data: Buffer): void;
+  /** `sent`, when given, is called once the frame has been handed to the system (or cannot be). */
+  sendBinary(data: Buffer, sent?: () => void): void;
   close(code: number, reason: string): void;
   /**
    * Called ONCE, when the connection has just proved the capability. The channel then raises that connection's message limit to what the
@@ -317,7 +318,7 @@ export class TerminalConnection {
     this.#documents ??= documents.forConnection(
       {
         send: (text) => this.deps.transport.send(text),
-        sendBinary: (frame) => this.deps.transport.sendBinary(frame),
+        sendBinary: (frame, sent) => this.deps.transport.sendBinary(frame, sent),
         refuse: () => this.#refuse(),
       },
       this.deps.now,

@@ -1,6 +1,6 @@
 # Public Documentation and presentation releases
 
-Verified current state of the **public Documentation** of RDD and RDD Toolkit, and of the **presentation releases** that deliver it to presentation consumers such as the RDD Toolkit Landing website. Established by Story `v3/004` (2026-12-16). How it is built is in [technical/public-documentation.md](../technical/public-documentation.md).
+Verified current state of the **public Documentation** of RDD and RDD Toolkit, and of the **presentation releases** that deliver it to presentation consumers such as the RDD Toolkit Landing website. Established by Story `v3/004`. How it is built is in [technical/public-documentation.md](../technical/public-documentation.md).
 
 ## What it is
 
@@ -18,22 +18,33 @@ Verified current state of the **public Documentation** of RDD and RDD Toolkit, a
 - Navigation data: `formatVersion`, `methodologyVersion`, `navigation { siteName, home, groups }`, and `files[] { path, page }`; schema checks S-01 to S-06 run first.
 - Content rules V-01 to V-37, with Landing's semantics (the validator was ported from Landing's committed modules at `e0f52e4`, with provenance, under MIT, on the Product Owner's authorization).
 - Interfaces: `validate({ documentation, files, media }) → Problem[]` (`{ rule, file, line?, message }`, deterministic order) and `assetInventory(same) → Placeholder[]`; both pure.
-- On the current content: `validate` returns no problem; the inventory has 21 placeholders, `VA-01` to `VA-21`, all still placeholders (no screenshot or diagram has been produced).
+- On the current content: `validate` returns no problem; the inventory has 21 placeholders, `VA-01` to `VA-21`, all still placeholders: no screenshot has been produced. The one real media file is the imported diagram `media/story-lifecycle.svg`.
 
 ## Availability vocabulary
 
-Owned by the Platforms page; five terms. **In development** (approved by the Product Owner, 2026-12-16): "Being built, or present in the Toolkit's development state but not yet verified in a released package. Not currently documented as available for general use. This Documentation describes what exists and what has been verified, without providing usage instructions."
+Owned by the Platforms page; five terms. The Product Owner's definitions of 2026-12-21, which replace the earlier ones:
+
+- **Available:** implemented and available in the product version being described.
+- **Available with limitations:** implemented, with explicitly stated limitations.
+- **In development:** implementation is not yet complete.
+
+**Experimental** and **Not available** are unchanged. Publication, delivery, platform support and verification coverage are separate concerns: the pages state them separately, and none of them changes a term by itself. Implemented functionality is never **In development** only because it is not published.
 
 The Documentation keeps four product states apart:
 
 | State | Today |
 |---|---|
 | Verified released functionality | None: RDD Toolkit is not published and no released package exists |
-| Verified development-package functionality | The last verified development package (Story v2/012, December 2026), which the pages call "the verified package"; **Available** and **Available with limitations** refer to it |
-| Local committed development-state functionality | Capabilities committed and reconciled but in no verified package: the OpenAI Codex integration and adding an agent integration to an initialized project, both **In development**, with what exists and what was verified and no usage instructions |
-| Remotely available source | The repository's remote revision, which may lag the local development state (as of 2026-12-16 it is `b1ee83d`, the v2 state; finding PP-1) |
+| Verified development-package functionality | The last fully gated development package (Story `v2/012`, December 2026, methodology `2.2.0`). The pages no longer describe it: they describe the current version, and say that their test results come from builds and packages tested during its development |
+| Implemented functionality of the current version | What the pages describe, by the terms above. **Available with limitations** among others: RDD Studio, the OpenAI Codex integration, dropping an image on a terminal, and `/rdd-rename-version` with Studio's Rename Version control. **Available**: adding an agent integration to an initialized project (`rdd init --agent`). No described capability is **In development** |
+| Remotely available source | The repository's remote revision, which may lag the local development state (finding PP-1). Which revision it holds is not recorded here |
 
-**Publication restrictions**, enforced by a test on every page and in every production: no installation command for the unpublished package, and Installation states it is not available and offers nothing to run; migrating an existing project's knowledge is **Experimental**, its page states that the Release Blocker `RB-005` is open and offers nothing to run. Changing a term, its definition or a restriction needs authoritative evidence and the Product Owner's decision (PM-1). **Platform declarations** are not capability terms: the Platforms page states which operating systems the Toolkit declares as supported, by verification. Since the Product Owner's decision of 2026-12-20 (Story `v2.2/004`) Linux is declared supported as **Beta**, with its verified environments, evidence tiers and limitations stated on that page ([studio.md](studio.md#linux-beta-story-v22004)); macOS on Apple silicon stays the primary platform.
+**Publication restrictions**, enforced by a test on every page and in every production:
+
+- **Installation.** On 2026-12-21 the Product Owner had the Documentation prepared for its launch state, before the package is on npm. The pages therefore state that installation is **Available** and show one command, `npm install --global rdd-toolkit`. The guard refuses any other installation command and any wording that calls the Toolkit unpublished. **This text is ahead of the facts until the package is published**, so a presentation release that carries it is produced only after that; `presentation-10` and earlier keep the former wording.
+- **Existing projects.** Migrating an existing project's knowledge is **Experimental**; its page states that the acceptance with a real agent is not complete and offers nothing to run. This restriction was first tied to the Release Blocker `RB-005`; the blocker's resolution on 2026-12-21 did not lift it, and only the Product Owner's decision does.
+
+Changing a term, its definition or a restriction needs authoritative evidence and the Product Owner's decision (PM-1). **Platform declarations** are not capability terms: the Platforms page states which operating systems the Toolkit declares as supported, by verification. Since the Product Owner's decision of 2026-12-20 (Story `v2.2/004`) Linux is declared supported as **Beta**, with its verified environments, evidence tiers and limitations stated on that page ([studio.md](studio.md#linux-beta-story-v22004)); macOS on Apple silicon stays the primary platform.
 
 ## Currency (PM-1)
 
@@ -49,28 +60,36 @@ Contract: `presentation-releases/MANIFEST.md`, manifest version 1.
 - **Immutable:** a produced directory holds exactly `manifest.json` and its tarballs and is never changed; the ledger `presentation-releases/ledger.jsonl` is append-only; a carried artifact is copied byte for byte and keeps its version, integrity and `producedBy`.
 - **Three revisions** are recorded per release: the described product revision (`productRelease`, `<label>@<40-hex>`, the label `vN` or `vN-development`), each artifact's producing revision, and the source revision.
 
-### The releases (as of 2026-12-17)
+### The releases (`presentation-1` to `presentation-10`, as of 2026-12-21)
+
+Every release from `presentation-2` on describes a `v3-development` revision, and every release records methodology `2.2.0`. The ledger and each `manifest.json` are the record.
 
 | Release | Kind | Documentation | Describes | Source | Approvals | Current status |
 |---|---|---|---|---|---|---|
-| `presentation-1` | `internal`, the **migration baseline** | `1.0.0` (the import, byte for byte) | `v2@b1ee83d…` | `75879de` | PA-001; PD-001 permits private, password-protected Product Owner review | **Permanently internal**; never eligible for public presentation; no artifact of it may enter a public-presentation release. **Landing's current pin** |
+| `presentation-1` | `internal`, the **migration baseline** | `1.0.0` (the import, byte for byte) | `v2@b1ee83d…` | `75879de` | PA-001; PD-001 permits private, password-protected Product Owner review | **Permanently internal**; never eligible for public presentation; no artifact of it may enter a public-presentation release |
 | `presentation-2` | `internal` | `1.1.0` (the first currency update) | `v3-development@f3c5281…` | `69ac0d9` | PA-002 (internal integration, verification and authorized access-controlled review only) | Superseded: its content was corrected in `1.2.0` |
-| `presentation-3` | `public-presentation` | `1.1.0`, carried from `presentation-2` | `v3-development@f3c5281…` | `b714fd6` | PA-003 (public-presentation), PA-004 | Still eligible for presentation on the public website (PA-003 is not withdrawn). **Superseded by `presentation-5` as the preferred public-presentation release** (PD-002) |
+| `presentation-3` | `public-presentation` | `1.1.0`, carried from `presentation-2` | `v3-development@f3c5281…` | `b714fd6` | PA-003 (public-presentation), PA-004 | Still eligible for presentation on the public website (PA-003 is not withdrawn). Superseded by `presentation-5` as the preferred public-presentation release (PD-002) |
 | `presentation-4` | `internal` | `1.2.0` (the Reconcile currency update, with the MV15-F1 correction) | `v3-development@811650d…` | `f217cbd` | PA-005 (internal integration, verification and authorized access-controlled review only) | Internal; the producer of the `1.2.0` artifact |
-| `presentation-5` | `public-presentation` | `1.2.0`, carried from `presentation-4` | `v3-development@811650d…` | `362517c` | PA-006 (public-presentation), PA-007 | **The current preferred public-presentation release** for future Landing integration (PD-002: a preference, not an adoption instruction) |
+| `presentation-5` | `public-presentation` | `1.2.0`, carried from `presentation-4` | `v3-development@811650d…` | `362517c` | PA-006 (public-presentation), PA-007 | Eligible for presentation on the public website. PD-002 named it the preferred one (a preference, not an adoption instruction), before `presentation-8` existed |
+| `presentation-6` | `internal` | `1.2.0`, carried | `a1bf7b2` | `a1bf7b2` | PA-008 | The first release with the presentation package (`1.0.0`) |
+| `presentation-7` | `internal` | `1.3.0` | `6b164d2` | `6b164d2` | PA-009 | Presentation package `1.0.0`, carried |
+| `presentation-8` | `public-presentation` | `1.3.0`, carried from `presentation-7` | `7172c2a` | `7172c2a` | PA-010 (public-presentation), PA-011 | **The latest public-presentation release**, and the first with the presentation package (`1.0.0`, carried). No decision naming it the preferred one is recorded here |
+| `presentation-9` | `internal` | `1.4.0` | `611e7c3` | `611e7c3` | PA-012 | Presentation package `1.1.0` |
+| `presentation-10` | `internal` | `1.4.0`, carried from `presentation-9` | `ceb00aa` | `ceb00aa` | PA-013 | The latest release. Presentation package `1.2.0`. **Landing's pin** (see below) |
 
-- **Releases are never edited.** Supersession and preference are recorded only as the Product Owner's decisions in Story `v3/004`. No manifest, tarball, tag or ledger line expresses them.
+- **Releases are never edited.** Supersession and preference are recorded only as the Product Owner's decisions in Story `v3/004`. The approvals PA-008 to PA-013 are in Story `v2.4/002`'s implementation log. No manifest, tarball, tag or ledger line expresses them.
 - **What a public-presentation approval covers:** eligibility for presentation on the public website only. Each one states that a public launch, deployment, publication, npm publication, public repository access and a product release are **not** authorized, and that separate pre-launch verification and explicit publication authorization remain mandatory. No launch has taken place.
-- **Actual consumer adoption.** Landing pins `presentation-1` (observed read-only on 2026-12-17 at Landing's `6bab007`: release, kind and integrity equal to this repository's). `presentation-2` to `presentation-5` were handed over to the Product Owner, and Landing's adoption of them is deferred: Landing has built, promoted and deployed none of them.
-- **Landing's gates**, checked by calling its gate functions, not by a build or deployment, accept `presentation-3` and `presentation-5` for a deployable build and refuse the internal releases.
+- **Actual consumer adoption.** Landing's vendored copy pins `presentation-10` (observed read-only on 2026-12-21 at Landing's `78ac5b6`). It is an internal release, so it is not eligible for public presentation. Whether Landing has deployed anything was not checked.
+- **Landing's gates**, checked by calling its gate functions, not by a build or deployment, accept a public-presentation release for a deployable build and refuse the internal ones (the recorded checks cover `presentation-1` to `presentation-8`).
 
 ## Verification state and limitations
 
-- Verified: the import's digests and navigation equality; the validator on the content and on one refusing fixture per rule; every release's integrity, provenance and offline installation and consumption (for a carried artifact, through its byte identity with the producing release); recovery after interruption; production with external network blocked (in a disposable copy); the product package without any presentation path; the full `npm test` of 2026-12-16 (5,737 of 5,737, 7 skipped), and the Documentation and presentation suites on each later change (264 of 264 each).
-- **Editorial:** the content was accepted on a selective review only; no comprehensive editorial review; screen-reader (VoiceOver) use not verified; Landing's 15 handed-off Toolkit inconsistencies (Issue `Q-033`) are open.
-- **PP-1:** the In-development statements rest on committed evidence held only locally while the remote lags.
-- `RB-003`, `RB-004` and `RB-005` stay open; the Documentation names `RB-004` and `RB-005` and does not name `RB-003`, as accepted by the Product Owner (MV15-F2).
+- Verified: the import's digests and navigation equality; the validator on the content and on one refusing fixture per rule; every release's integrity, provenance and offline installation and consumption (for a carried artifact, through its byte identity with the producing release); recovery after interruption; production with external network blocked (in a disposable copy); the product package without any presentation path; and the Documentation and presentation suites on each later change.
+- **Editorial:** the content was accepted on a selective review only; no comprehensive editorial review; screen-reader (VoiceOver) use not verified; of Landing's 15 handed-off Toolkit inconsistencies (Issue `Q-033`, resolved 2026-12-21), 13 were corrected, one was delivered with methodology `3.0.0` and one was reviewed and needed no correction.
+- **PP-1:** statements about the current version rest on committed evidence that a reader cannot see while the remote lags the local state.
+- **The working content is newer than every release.** The pages in `public-documentation/` have changed since `presentation-10`; no release carries those changes.
+- `RB-005` was resolved on 2026-12-21; the Documentation names it as resolved, with the limits of the evidence, and keeps migration **Experimental**. `RB-004` was resolved on 2026-12-21 and `RB-003` on 2026-12-20; the Documentation names neither now (it named `RB-004` until 2026-12-21, and never named `RB-003`, as accepted by the Product Owner, MV15-F2).
 
 ## Story `v3/005`
 
-Releases may now also carry the **presentation package** (`@rdd-toolkit/presentation`, appearance, snapshot and components for a website to draw RDD Toolkit's world). It is a Toolkit deliverable outside the product package and outside this Documentation. `presentation-6` (internal) is the first release that holds it; no public-presentation release holds it yet. The Documentation's own content is unchanged in kind; PM-1 currency applies as before.
+Releases may now also carry the **presentation package** (`@rdd-toolkit/presentation`, appearance, snapshot and components for a website to draw RDD Toolkit's world). It is a Toolkit deliverable outside the product package and outside this Documentation. `presentation-6` (internal) is the first release that holds it and `presentation-8` the first public-presentation one.

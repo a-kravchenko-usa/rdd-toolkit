@@ -44,9 +44,10 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/pack" "$RUNNER_TEMP/evidence"
           node tools/distribution/dist/cli.js pack --out "$RUNNER_TEMP/pack"
-          SHA=$(sha256sum "$RUNNER_TEMP/pack/rdd-toolkit-2.1.0.tgz" | cut -d' ' -f1)
+          TARBALL="$RUNNER_TEMP/pack/rdd-toolkit-$(node -p 'require("./apps/cli/package.json").version').tgz"
+          SHA=$(sha256sum "$TARBALL" | cut -d' ' -f1)
           node tools/distribution/dist/cli.js reference --out "$RUNNER_TEMP/evidence/reference.json"
-          node tools/distribution/dist/cli.js verify-linux --tarball "$RUNNER_TEMP/pack/rdd-toolkit-2.1.0.tgz" --sha256 "$SHA" --evidence "$RUNNER_TEMP/evidence" --reference "$RUNNER_TEMP/evidence/reference.json" --environment debian-12:${{ matrix.architecture }}:22.12.0 --environment ubuntu-24.04:${{ matrix.architecture }}:22.12.0
+          node tools/distribution/dist/cli.js verify-linux --tarball "$TARBALL" --sha256 "$SHA" --evidence "$RUNNER_TEMP/evidence" --reference "$RUNNER_TEMP/evidence/reference.json" --environment debian-12:${{ matrix.architecture }}:22.12.0 --environment ubuntu-24.04:${{ matrix.architecture }}:22.12.0
       - uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4.4.3
         if: always()
         with:

@@ -250,7 +250,9 @@ Studio's Story Actions Board and Paper letter, with the rules behind them. Nothi
 
 Studio's Markdown Preview. `renderModel(text)` gives the render model of consumer-supplied Markdown, and `Preview` draws it.
 
-- Raw HTML is shown as text. Images are never loaded. External links open only on a click, in a new tab with `noopener noreferrer`. Code blocks are highlighted as in Studio.
+- Raw HTML is shown as text, except as the next rule says. External links open only on a click, in a new tab with `noopener noreferrer`. Code blocks are highlighted as in Studio.
+- Images are never loaded unless the consumer supplies them, and then only from the bytes it supplies: `Preview` takes an optional `imageView(image)` that answers `pending`, `ready` with a `Blob`, or `refused` with a reason in words. Without it an image is a marker with its alternative text and destination. The component draws a supplied image from a `blob:` address that it makes itself and revokes, never from text of the document, so a consumer that supplies images needs `img-src blob:` in its own content security policy.
+- A consumer that supplies images also asks for them in the model, with `renderModel(text, { images: true })`. Then, and only then, an `<img>`, and a `<picture>` with its `<source>` elements and one `<img>`, become images of the model, and complete HTML comments and bare `<div>` and `<p>` tags are not shown. A piece of raw HTML that holds anything else stays literal text in full. Of the attributes only `src`, `alt`, `width` and `height` of `<img>`, and `media` and `srcset` of `<source>`, reach the model. An image of the model may carry `width`, `height` and, for a theme's variant, `sources.light` and `sources.dark`; the consumer chooses the variant and names the chosen address in its `ImageView`. Without the option the model is as it was.
 - What an internal link is and does is the consumer's: its `LinkView` answers for each link, and activation calls the consumer's handler with the target and anchor.
 - There is no editor, autosave, document session, persistence or file access.
 - The root element carries `data-rdd-presentation="rdd-toolkit-presentation-marker"`. Every style rule is confined to it. Colours come from variables the consumer's element gives: `--foreground`, `--background`, `--muted`, `--accent`, `--code-background` and `--tok-*`.
@@ -299,7 +301,7 @@ Every name a contract entry exports, by entry. A test (`test/contract-document.t
 ### `./preview`
 
 - Values: `MARKER`, `Preview`, `anchorsFor`, `highlightLines`, `internalLinkProps`, `languageOfFence`, `renderModel`, `slugOf`
-- Types: `Align`, `Block`, `HighlightedPiece`, `Inline`, `LinkView`, `PreviewProps`, `RenderModel`
+- Types: `Align`, `Block`, `HighlightedPiece`, `ImageInline`, `ImageView`, `Inline`, `LinkView`, `PreviewProps`, `RenderModel`, `RenderOptions`
 
 ### `./source`
 

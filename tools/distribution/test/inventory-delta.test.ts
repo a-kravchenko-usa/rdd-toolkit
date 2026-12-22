@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -5,6 +6,7 @@ import { describe, expect, it } from "vitest";
 // Story v3/005, Slice 23 (FR-054, AC-050, TD-1): the product inventory differs from its state at Implement's start only as the Story's recorded delta says, and the delta names every added, removed or relocated
 // first-party file with its reason. A difference the register does not explain fails here, and so does a row for a difference that is not there. Nothing third-party changes.
 // The Story's folder is found by its name under any version of `knowledge/ongoing`, so that a version transition that moves the Story does not break the guard.
+// A transition that copies the Story leaves several folders: the register is read from the original, the one whose hub names no `Origin Story`.
 
 const repository = path.resolve(import.meta.dirname, "..", "..", "..");
 const STORY = "shared-presentation-package-and-appearance-export";
@@ -16,9 +18,13 @@ function verificationFolder(): string {
     if (!version.isDirectory()) continue;
     const stories = path.join(ongoing, version.name, "stories");
     if (!existsSync(stories)) continue;
-    for (const story of readdirSync(stories, { withFileTypes: true })) if (story.isDirectory() && story.name.endsWith(`-${STORY}`)) found.push(path.join(stories, story.name, "verification"));
+    for (const story of readdirSync(stories, { withFileTypes: true })) {
+      if (!story.isDirectory() || !story.name.endsWith(`-${STORY}`)) continue;
+      const hub = readFileSync(path.join(stories, story.name, `${story.name}.md`), "utf8");
+      if (!/^- \*\*Origin Story:\*\*/m.test(hub)) found.push(path.join(stories, story.name, "verification"));
+    }
   }
-  expect(found, "exactly one folder of the Story holds the register").toHaveLength(1);
+  expect(found, "exactly one original folder of the Story holds the register").toHaveLength(1);
   return found[0] as string;
 }
 
@@ -83,7 +89,19 @@ const LATER_DECLARATIONS = new Map<string, string>([
   ["lib/studio/dist/launcher-assets/wave.png", "Story v2.2/005: the launcher (a built-in icon, slice 4)"],
   ["lib/studio/dist/server/launcher/reentry.js", "Story v2.2/005: launch and re-entry (slice 3)"],
   ["lib/studio/dist/shared/launcher.js", "Story v2.2/005: launch and re-entry (slice 3)"],
+  ["lib/core/dist/initialization/linux-file-system.js", "Story v2.2/004: the Linux file-system port of initialization"],
+  ["lib/studio/dist/server/flock.js", "Story v2.2/004: the Linux instance lock"],
+  ["lib/studio/dist/server/peer.js", "Story v2.2/004: the Linux check of who holds a loopback connection"],
+  ["lib/node-pty/prebuilds/linux-arm64/pty.node", "Story v2.2/004 (decision D-2): node-pty's Linux arm64 terminal component"],
+  ["lib/node-pty/prebuilds/linux-x64/pty.node", "Story v2.2/004 (decision D-2): node-pty's Linux x64 terminal component"],
+  ["lib/studio/dist/server/documents/images.js", "Story v2.4/005: the image check of the document server"],
+  ["lib/studio/dist/shared/image-format.js", "Story v2.4/005: the image formats shared by attachments and document images"],
 ]);
+/**
+ * A third-party component whose description a later piece of work changed, with the SHA-256 of the description it approved. Any other wording, and any other
+ * field of a third-party component, still fails.
+ */
+const LATER_SUMMARIES = new Map<string, string>([["node-pty", "3c9d6dab773fe7522b7849551d3921b67e65aa9dcb34a088a3773a935f3364c0"]]);
 const pathsOf = (inventory: Inventory): Set<string> => new Set(inventory.components.flatMap((component) => component.entries.map((entry) => entry.path)));
 const ownPathsOf = (inventory: Inventory): Set<string> => new Set([...pathsOf(inventory)].filter((item) => !LATER_DECLARATIONS.has(item)));
 
@@ -146,7 +164,10 @@ describe("the product inventory against its state at Implement's start (AC-050)"
     for (const [name, component] of is) {
       const before = was.get(name) as Inventory["components"][number];
       if (!first.has(name)) {
-        expect(component, `${name} is unchanged`).toEqual(before);
+        const approved = LATER_SUMMARIES.get(name);
+        if (approved !== undefined) expect(createHash("sha256").update(component.summary ?? "", "utf8").digest("hex"), `${name}'s description is the approved one`).toBe(approved);
+        const kept = { ...component, entries: component.entries.filter((entry) => !LATER_DECLARATIONS.has(entry.path)), ...(approved === undefined ? {} : { summary: before.summary }) };
+        expect(kept, `${name} is unchanged apart from the later declarations`).toEqual(before);
         continue;
       }
       const kept = new Map(before.entries.map((entry) => [entry.path, entry]));

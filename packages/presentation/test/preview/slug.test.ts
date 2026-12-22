@@ -56,5 +56,6 @@ describe("the fragments of the repository's Knowledge links (AC-012)", () => {
     expect(checked).toBeGreaterThan(20);
     // A document may link to a heading that was renamed since (a dead anchor of the document, not of the rule): the rule must resolve nearly all.
     expect(missing.length / checked, missing.slice(0, 5).join("\n")).toBeLessThan(0.05);
-  });
+    // It parses every linked document of `knowledge/`, which only grows: a few seconds alone, more beside other files on a small machine.
+  }, 30_000);
 });

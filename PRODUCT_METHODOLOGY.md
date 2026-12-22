@@ -20,7 +20,7 @@
 - **Explicit verification.** A page's recorded source digests are refreshed only after its statements have been checked against the current sources and found accurate or corrected: page by page, citing the record of that check (`tools/presentation verify-page`), never as a bulk acceptance of changed bytes.
 - **Development and release.** The Documentation distinguishes functionality in the reconciled development state from functionality verified in a released or installable product.
 - **Product Owner decisions.**
-  - Changing an availability term, its definition or a publication restriction requires authoritative evidence and the Product Owner's decision. The restrictions cover installation, existing-project migration while `RB-005` is open, platform support and agent integrations.
+  - Changing an availability term, its definition or a publication restriction requires authoritative evidence and the Product Owner's decision. The restrictions cover installation, existing-project migration while its full acceptance is unfinished, platform support and agent integrations.
   - Removing or renaming a published page or section identifier requires the Product Owner's decision and coordination with presentation consumers.
 
 ## PM-2 Presentation releases

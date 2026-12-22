@@ -66,8 +66,12 @@ describe("watchRoot", () => {
     const seen: Array<string | undefined> = [];
     const started = await fileSystem.watchRoot({ onNotification: (p) => seen.push(p), onError: () => undefined }, PLAN);
     if (started.status === "started") closers.push(started.close);
+    // The area is created only once the stream is seen to deliver: a creation made before that is never reported again, and writing inside the area
+    // afterwards reports the file written, not the area (Issue Q-012).
+    let round = 0;
+    await waitFor(seen, (p) => p?.startsWith("live") === true, () => write(root, `live${round++}.md`, "x"));
     mkdirSync(path.join(root, "knowledge"));
-    await waitFor(seen, (p) => p === "knowledge", () => write(root, "knowledge/poke.md", `${seen.length}`));
+    await waitFor(seen, (p) => p === "knowledge");
     seen.length = 0;
     renameSync(path.join(root, "knowledge"), path.join(root, "k2"));
     await waitFor(seen, (p) => p === "k2");

@@ -59,7 +59,7 @@ const GOOD = statementOf(verified, studio, notRerunNode, notRerunNode22, notReru
 
 describe("the new claim forms have one wording each", () => {
   it("words the Studio verification, the runs that were not repeated, and the by-hand browser check", () => {
-    expect(canonicalSentence(studio, disclosures)).toBe("Studio: verified on macOS 27.2.1 (arm64) with Node.js 24.22.2, started from the installed package; the checks of Studio's page, channel, observation, documents, refusals, records, search and Working Tree ran with every non-loopback connection blocked, and its terminal, command, archive and continuous-session checks ran without that block.");
+    expect(canonicalSentence(studio, disclosures)).toBe("Studio tested on macOS 27.2.1 (arm64) with Node.js 24.22.2.");
     expect(canonicalSentence(notRerunNode, disclosures)).toBe("Not re-run for this candidate: the macOS run under Node.js 20.19.0 (the complete matrix is deferred to the integration Story).");
     expect(canonicalSentence(notRerunLinux, disclosures)).toBe("Not re-run for this candidate: the Linux run (the complete matrix is deferred to the integration Story).");
     expect(canonicalSentence({ type: "not-rerun", fields: { target: "windows", reason: "x" } }, disclosures)).toBe("Not re-run for this candidate: ? (x).");
@@ -68,7 +68,7 @@ describe("the new claim forms have one wording each", () => {
 
   it("accepts a statement of canonical claims and every disclosure, and flags a sentence that says more than its claim", () => {
     expect(checkStatementForm(parseStatement(GOOD), disclosures)).toEqual([]);
-    const stronger = GOOD.replace("Studio: verified on macOS", "Studio: fully verified on macOS");
+    const stronger = GOOD.replace("Studio tested on macOS", "Studio fully tested on macOS");
     expect(codes(checkStatementForm(parseStatement(stronger), disclosures))).toEqual(["non-canonical-claim"]);
   });
 

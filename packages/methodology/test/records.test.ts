@@ -9,10 +9,11 @@ describe("record contract selection", () => {
     expect(selectRecordContractSet("2.2.0")?.methodologyVersion).toBe("2.2.0");
     expect(selectRecordContractSet("2.3.0")?.methodologyVersion).toBe("2.3.0");
     expect(selectRecordContractSet("2.4.0")?.methodologyVersion).toBe("2.4.0");
+    expect(selectRecordContractSet("3.0.0")?.methodologyVersion).toBe("3.0.0");
   });
 
   it("selects nothing for any other version: no range, no nearest or highest version, no default", () => {
-    for (const version of ["2.0.0", "2.1.0", "2.1.9", "2.2.1", "2.3.1", "2.4.1", "3.0.0", "2.2", "v2.2.0", " 2.2.0", "2.2.0 ", "", "garbage"]) {
+    for (const version of ["2.0.0", "2.1.0", "2.1.9", "2.2.1", "2.3.1", "2.4.1", "3.0.1", "2.2", "v2.2.0", " 2.2.0", "2.2.0 ", "", "garbage"]) {
       expect(selectRecordContractSet(version), version).toBeUndefined();
     }
   });

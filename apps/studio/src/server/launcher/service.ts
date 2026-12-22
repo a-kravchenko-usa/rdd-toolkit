@@ -12,7 +12,7 @@ import { linux } from "./native-linux.js";
 import { macos } from "./native-macos.js";
 import { nodeToRecord } from "./node-path.js";
 import { checkPng } from "./png.js";
-import { ICON_FILE, NEW_ICON_FILE, WORK_FOLDER, claimRecordFolder, commitNewIcon, finishCreating, publishRecord, readCreating, readLauncherRecord, readOwnFile, recordDigest, recordFolder, removeNewIcon, removeRecordFolder, removeWorkFolder, replaceRecord, rootKey, writeCreating, writeIcon, writeNewIcon } from "./record.js";
+import { ICON_FILE, NEW_ICON_FILE, WORK_FOLDER, claimRecordFolder, commitNewIcon, finishCreating, publishRecord, readCreating, readLauncherRecord, readOwnFile, recordDigest, recordFolder, removeNewIcon, removeRecordFolder, removeWorkFolder, replaceRecord, restoreRecordFolder, rootKey, snapshotRecordFolder, writeCreating, writeIcon, writeNewIcon } from "./record.js";
 import { recoverChange } from "./recovery.js";
 import { ICON_LIMIT, iconDigest, readState } from "./state.js";
 import type { AttentionReason } from "./state.js";
@@ -184,7 +184,10 @@ export class LauncherService {
     return this.#operate<CreateResult>(() => this.#create(request), { outcome: "refused", reason: "busy" }, { outcome: "failed" });
   }
 
-  /** Creating again where the launcher there was needs attention: its record is cleared first (a changed item is left where it is), then one is made as any other. */
+  /**
+   * Creating again where the launcher there was needs attention: its record is cleared first (a changed item is left where it is), then one is made as any other. When none
+   * is made, the record and its icon copy are put back as they were (NFR-2), so the launcher is shown as before; a channel with no record left behind it is closed (P-4).
+   */
   createAgain(request: { readonly name: string; readonly icon: IconChoice; readonly uploaded?: Buffer }): Promise<CreateResult> {
     return this.#operate<CreateResult>(
       async () => {
@@ -196,12 +199,24 @@ export class LauncherService {
         if (request.icon.kind === "upload" ? request.uploaded === undefined : builtinIcon(request.icon) === undefined) return { outcome: "refused", reason: "icon" };
         const unsupported = this.#unsupported();
         if (unsupported !== undefined) return { outcome: "refused", reason: unsupported };
-        // an outdated launcher is repaired, not left behind for another
-        if (read.state === "attention" && read.reason === "outdated") return { outcome: "refused", reason: "already" };
+        // an outdated launcher is repaired, not left behind for another; one whose record cannot be read at all (another format) has nothing to repair from
+        if (read.state === "attention" && read.reason === "outdated" && read.record !== undefined) return { outcome: "refused", reason: "already" };
         // an item that stays (changed, or not known to be Studio's) keeps its name: said before the record is given up
         if (read.state === "attention" && read.reason !== "unfinished" && present(path.join(this.folder, this.#writer.itemName(named.name, "")))) return { outcome: "refused", reason: "exists" };
-        if (read.state === "attention") this.#forget();
-        return this.#create(request);
+        if (read.state !== "attention" || read.reason === "unfinished") return this.#create(request);
+        const store = recordFolder(this.#locations.records, this.#key);
+        const previous = snapshotRecordFolder(store, ICON_LIMIT);
+        this.#forget();
+        let result: CreateResult = { outcome: "failed" };
+        try {
+          result = await this.#create(request);
+        } finally {
+          if (result.outcome !== "done") {
+            restoreRecordFolder(this.#locations.records, this.#key, previous);
+            if (this.#reading().state === "none") this.#options.closeChannel?.();
+          }
+        }
+        return result;
       },
       { outcome: "refused", reason: "busy" },
       { outcome: "failed" },

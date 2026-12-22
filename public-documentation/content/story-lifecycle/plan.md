@@ -30,7 +30,7 @@ Plan does not change application code, configuration or Fundamental knowledge; i
 | Test scenarios | The verification layers and the `SC-*` scenarios. This section is mandatory |
 | Risks and mitigations | Technical edge cases, performance, dependencies and unresolved decisions, and whether Sandbox is recommended |
 
-Every functional requirement and acceptance criterion of the specification is mapped to the verification that will prove it: a unit, component, integration or guard test where an end-to-end scenario is not appropriate. The plan gives Tasks enough information to assign every scenario to a slice. In the development state of the methodology (2.4.0, not the 2.2.0 this Documentation describes, and installed by no released Toolkit), verification is mapped to the affected surface, and slice checks are kept apart from commit, push and release checks; see [Verification during a Story](/docs/guides/testing/#parent-slice).
+Every functional requirement and acceptance criterion of the specification is mapped to the verification that will prove it: a unit, component, integration or guard test where an end-to-end scenario is not appropriate. The plan gives Tasks enough information to assign every scenario to a slice. Verification is mapped to the affected surface, and slice checks are kept apart from Full Tests and from commit, push and release checks; see [Verification during a Story](/docs/guides/testing/#parent-slice).
 
 ## Choosing test layers {#test-pyramid}
 
@@ -41,6 +41,8 @@ Before any test is designed, the testing methodology's Test Pyramid Gate classif
 | Pure engine, domain or backend utility | Domain calculations, data transformations, validation, interfaces without a user interface change | Typecheck, unit tests, integration or guard tests | None |
 | User interface component or isolated visual polish | Button styling, a layout adjustment with no change to a multi-screen journey | Typecheck, unit tests, component tests | 0 or 1, only if the interaction flow changed |
 | User-facing feature or multi-step flow | A new user workflow, synchronization behavior, a multi-step configuration | Typecheck, unit tests, component tests, applicable end-to-end flows | 3 to 6 deterministic scenarios |
+
+A check or layer of this table that your project's stack does not have, such as a typecheck or component tests, is not required and blocks no stage; changed behavior is still tested. See [Before you begin](/docs/guides/testing/#before).
 
 Whatever the class, every new or changed behavioral rule is tested for the conditions it accepts and those it rejects, where they apply, at the appropriate layer and within the budget. Every new ordinary automated test has to be found by its test runner, so that it takes part in the project's gates.
 
@@ -72,7 +74,7 @@ Identifiers are local to the Story: `SC-001`, `SC-002` and so on. They are kept 
 
 ## Recommending Sandbox {#sandbox-recommendation}
 
-Among its risks, the plan states whether a [Sandbox](/docs/story-lifecycle/sandbox/) prototype is recommended and why, for example for a screen or an interaction the project has not used before. The decision is yours. Before Tasks can start, the Sandbox outcome has to be recorded: either a prototype you approved, or `Skipped` because you said so. The methodology does not let an agent assume that Sandbox was skipped.
+Among its risks, the plan states whether a [Sandbox](/docs/story-lifecycle/sandbox/) prototype is recommended and why, for example for a screen or an interaction the project has not used before. The decision is yours. Before Tasks can start, the Sandbox outcome has to be recorded: either a prototype you approved, or `Skipped` because you said so. If you skip Sandbox during Plan, the agent records it then, and Tasks can follow once you approve the plan, without a `/rdd-sandbox` command. The methodology does not let an agent assume that Sandbox was skipped.
 
 ## Revising a plan {#revisions}
 
@@ -82,7 +84,7 @@ The agent determines from the Story's records which situation it is in:
 - **Revision before approval:** you asked for changes to a plan you have not approved. Plan returns to `In Progress`, the same `02-plan.md` is revised, and the plan returns to `Awaiting Approval`.
 - **Refinement after Sandbox:** an approved prototype calls for changes to an approved plan. The plan is revised in place. Decisions and scenario identifiers that are not affected are kept, and material changes and their reasons are recorded in the hub.
 
-An earlier approval does not cover revised content: a revised plan needs your approval again. After a refinement, the affected Sandbox validation is reset to `Not Started` so that it is repeated, and documents that are now out of date cannot be used by Tasks. If implementation has already started, the agent stops and asks for your direction before revising the approved scope or invalidating work already done.
+An earlier approval does not cover revised content: a revised plan needs your approval again. After a refinement, the affected Sandbox validation is reset to `Not Started`, or to `In Progress` within an [implementation iteration](/docs/story-lifecycle/sandbox/#implementation-iteration), so that it is repeated, and documents that are now out of date cannot be used by Tasks. If implementation has already started, the agent stops and asks for your direction before revising the approved scope or invalidating work already done.
 
 **Corrections to an approved specification** are handled here too. If a Sandbox decision affects a functional requirement or an acceptance criterion, the agent presents the proposed correction to you. It changes `01-spec.md` only with your explicit approval, keeps the requirement identifiers, and records the approved correction in the hub. `/rdd-specify` is not run again, and no new Story is created. The same rule applies to any change to approved requirements found while planning: it is brought to you for approval, and an unapproved requirement is not used as input to the plan.
 

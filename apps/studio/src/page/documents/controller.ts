@@ -1,9 +1,11 @@
 import { ANCHOR_BYTES_MAX, ANCHOR_DOCUMENTS_MAX, LINK_TARGETS_MAX } from "../../shared/documents.js";
 import type { ContentHeader, LinkOutcome, RefusalReason } from "../../shared/documents.js";
 import { classifyLink, internalPaths, sectionsWanted } from "./links.js";
-import { renderModel } from "@rdd-toolkit/presentation/preview";
-import type { LinkView } from "@rdd-toolkit/presentation/preview";
-import { encodeLinks, encodeTheme } from "./protocol.js";
+import type { ImageInline, ImageView, LinkView } from "@rdd-toolkit/presentation/preview";
+import { DocumentImages, IMAGE_WORDS } from "./images.js";
+import type { Theme as ImageTheme } from "./images.js";
+import { renderDocument } from "./render.js";
+import { encodeImage, encodeLinks, encodeTheme } from "./protocol.js";
 import type { Theme } from "./theme.js";
 import { Navigation } from "./navigation.js";
 import type { DocLocation, Mode } from "./navigation.js";
@@ -44,6 +46,10 @@ export interface ControllerDeps {
   /** `id` is the request's, under which it will be answered. */
   readonly send: (text: string, id: number) => boolean;
   readonly sendBinary: (data: Uint8Array, id: number) => boolean;
+  /** Sends an image request (Story v2.4/005); left out, the Preview is given no image. */
+  readonly sendImage?: ((text: string, id: number) => boolean) | undefined;
+  /** An image request that is no longer wanted. */
+  readonly dropImage?: ((id: number) => void) | undefined;
   /** The next request identifier, where several controllers share a channel; left out, this one counts its own. */
   readonly nextId?: (() => number) | undefined;
   readonly scheduler: { set(callback: () => void, ms: number): unknown; clear(handle: unknown): void };
@@ -58,6 +64,7 @@ type Pending =
   | { readonly kind: "open"; readonly location: DocLocation; readonly push: boolean; readonly remark?: string | undefined }
   | { readonly kind: "links"; readonly path: string; readonly targets: readonly string[] }
   | { readonly kind: "probe"; readonly path: string; readonly fragments: readonly string[] }
+  | { readonly kind: "image"; readonly path: string }
   | { readonly kind: "theme" }
   | { readonly kind: "load" | "check" | "save" | "recreate"; readonly session: DocumentSession };
 
@@ -89,6 +96,10 @@ export class DocumentController {
   /** The heading anchors of the open document, with the text they were read from (Q-055). */
   #anchors: { readonly text: string; readonly names: ReadonlySet<string> } | undefined;
   #probeBytes = 0;
+  /** The images of the open document (Story v2.4/005). */
+  #images = new DocumentImages();
+  /** What the Preview last reported, to ask again for what a lost connection took. */
+  #imagesShown: { readonly images: readonly ImageInline[]; readonly theme: ImageTheme } | undefined;
   /** What leaving was for, while the page asks about held text. */
   #after: (() => void) | undefined;
   /** What the page last read about the version of the document at a path: the controller acts on a change of it, never on the same reading twice. */
@@ -173,7 +184,14 @@ export class DocumentController {
     this.#unsubscribe = undefined;
     this.#session?.dispose();
     this.#session = undefined;
-    for (const [id, pending] of this.#pending) if (pending.kind !== "open") this.#pending.delete(id);
+    for (const [id, pending] of this.#pending) {
+      if (pending.kind === "open") continue;
+      if (pending.kind === "image") this.deps.dropImage?.(id);
+      this.#pending.delete(id);
+    }
+    // opening a document again reads its images as they are then (BR-007)
+    this.#images = new DocumentImages();
+    this.#imagesShown = undefined;
   }
 
   /**
@@ -270,6 +288,13 @@ export class DocumentController {
     const frame: DocumentFrame | undefined = decodeDocumentFrame(data);
     if (frame === undefined) return;
     if (frame.kind === "content") return this.#content(frame.header.id, frame.header, frame.bytes);
+    if (frame.kind === "image") {
+      const asked = this.#pending.get(frame.id);
+      if (asked === undefined || asked.kind !== "image") return;
+      this.#pending.delete(frame.id);
+      this.#dropImages(this.#images.arrived(asked.path, frame.format, frame.bytes));
+      return this.#set({});
+    }
     const pending = this.#pending.get(frame.id);
     this.#pending.delete(frame.id);
     if (pending === undefined || pending.kind !== "save") return;
@@ -302,7 +327,7 @@ export class DocumentController {
     this.#model = { ...EMPTY, phase: "open", path: header.path, mode, anchor, position: pending.location.position };
     if (pending.push) this.#navigation.push({ path: header.path, anchor, mode, position: pending.location.position });
     else this.#navigation.replace({ path: header.path, anchor, mode, position: pending.location.position });
-    const model = header.language === "markdown" ? renderModel(textOfBytes(bytes, header.bom)) : undefined;
+    const model = header.language === "markdown" ? renderDocument(textOfBytes(bytes, header.bom)) : undefined;
     const missing = anchor !== undefined && anchor !== "" && model !== undefined && !model.headings.some((heading) => heading.anchor === anchor);
     this.#outcomes = new Map();
     this.#missingSections = new Set();
@@ -331,6 +356,11 @@ export class DocumentController {
     }
     if (pending.kind === "links") return this.#linked(pending, reply);
     if (pending.kind === "probe") return this.#set({});
+    if (pending.kind === "image") {
+      if (reply.type !== "doc-image-refused") return;
+      this.#images.refused(pending.path, reply.reason);
+      return this.#set({});
+    }
     const session = pending.session;
     switch (reply.type) {
       case "doc-refused":
@@ -378,7 +408,7 @@ export class DocumentController {
     const session = this.#session;
     if (session === undefined || session.view().header.language !== "markdown" || this.#capabilityLost) return;
     const path = session.path;
-    const model = renderModel(session.view().text);
+    const model = renderDocument(session.view().text);
     const targets = internalPaths(model.blocks, path).slice(0, LINK_TARGETS_MAX);
     if (targets.length === 0) return this.#set({});
     const id = this.#id();
@@ -401,7 +431,7 @@ export class DocumentController {
   #probeSections(path: string): void {
     const session = this.#session;
     if (session === undefined) return;
-    const wanted = sectionsWanted(renderModel(session.view().text).blocks, path, this.#outcomes);
+    const wanted = sectionsWanted(renderDocument(session.view().text).blocks, path, this.#outcomes);
     this.#probeBytes = 0;
     for (const [target, fragments] of [...wanted].slice(0, ANCHOR_DOCUMENTS_MAX)) {
       const id = this.#id();
@@ -413,14 +443,14 @@ export class DocumentController {
   #probed(pending: Extract<Pending, { kind: "probe" }>, header: ContentHeader, bytes: Uint8Array): void {
     this.#probeBytes += bytes.length;
     if (this.#probeBytes > ANCHOR_BYTES_MAX || header.language !== "markdown") return;
-    const anchors = new Set(renderModel(textOfBytes(bytes, header.bom)).headings.flatMap((heading) => (heading.anchor === undefined ? [] : [heading.anchor])));
+    const anchors = new Set(renderDocument(textOfBytes(bytes, header.bom)).headings.flatMap((heading) => (heading.anchor === undefined ? [] : [heading.anchor])));
     for (const fragment of pending.fragments) if (!anchors.has(fragment)) this.#missingSections.add(`${pending.path}#${fragment}`);
     this.#set({});
   }
 
   /** The anchors of `text`'s headings, read again only when the text is another: reading them parses the whole document, and `linkView` asks for every link of every drawing. */
   #anchorsOf(text: string): ReadonlySet<string> {
-    if (this.#anchors?.text !== text) this.#anchors = { text, names: new Set(renderModel(text).headings.flatMap((heading) => (heading.anchor === undefined ? [] : [heading.anchor]))) };
+    if (this.#anchors?.text !== text) this.#anchors = { text, names: new Set(renderDocument(text).headings.flatMap((heading) => (heading.anchor === undefined ? [] : [heading.anchor]))) };
     return this.#anchors.names;
   }
 
@@ -437,6 +467,47 @@ export class DocumentController {
     // Activation re-checks: it asks to open the target and never creates anything (EC-5); a broken or blocked link only says its fixed reason.
     const activate = open !== undefined ? () => this.#follow({ path: open.path, anchor: open.anchor }) : scrollTo !== undefined ? () => this.#set({ anchor: scrollTo, anchorMissing: false, linkNote: undefined }) : note !== undefined ? () => this.#set({ linkNote: note }) : undefined;
     return { kind: "internal", state: link.state, label: link.label, activate };
+  };
+
+  // ---- images (Story v2.4/005, FR-011, FR-012; BR-006) ----------------------------------------------------------------------------
+
+  /** The Preview shows a text that names these images: each one not yet known is asked for, of a picture only the variant of the theme shown, and nothing else is read. */
+  showImages(images: readonly ImageInline[], theme: ImageTheme): void {
+    const session = this.#session;
+    if (session === undefined || this.#capabilityLost) return;
+    this.#imagesShown = { images, theme };
+    const { ask, dropped } = this.#images.show(images, session.path, theme);
+    this.#dropImages(dropped);
+    for (const path of ask) {
+      const id = this.#id();
+      this.#pending.set(id, { kind: "image", path });
+      this.#images.asked(path, id);
+      if (!(this.deps.sendImage?.(encodeImage(id, path), id) ?? false)) {
+        this.#pending.delete(id);
+        this.#images.refused(path, "unavailable");
+      }
+    }
+    if (ask.length > 0 || dropped.length > 0) this.#set({});
+  }
+
+  /** Requests that are no longer wanted: one that still waits is never sent, and no answer to one is read. */
+  #dropImages(ids: readonly number[]): void {
+    for (const id of ids) {
+      this.#pending.delete(id);
+      this.deps.dropImage?.(id);
+    }
+  }
+
+  /** The requests in flight will never be answered: what had not arrived is *Not available now* (FR-010). */
+  #interruptImages(): void {
+    for (const [id, pending] of this.#pending) if (pending.kind === "image") this.#pending.delete(id);
+    this.#images.interrupted();
+  }
+
+  /** What the Preview draws for one image of the open document. */
+  imageView = (image: ImageInline, theme: ImageTheme): ImageView => {
+    const session = this.#session;
+    return session === undefined ? { state: "refused", reason: IMAGE_WORDS.unavailable } : this.#images.view(image, session.path, theme);
   };
 
   /** The user's choice of theme: it is applied by the page at once; this tells the server so that it is remembered for the project (the only setting). */
@@ -495,9 +566,13 @@ export class DocumentController {
   channelOpened(): void {
     this.#stopped = false;
     if (this.#session !== undefined && !this.#capabilityLost) this.#session.checkDisk();
+    // the images that had not arrived are asked for again; in Source they are asked for when Preview is shown
+    if (this.#model.mode === "preview" && this.#imagesShown !== undefined) this.showImages(this.#imagesShown.images, this.#imagesShown.theme);
   }
 
   channelClosed(stopped: boolean): void {
+    this.#interruptImages();
+    this.#set({});
     if (stopped) {
       this.#stopped = true;
       this.#session?.stopped();
@@ -509,6 +584,7 @@ export class DocumentController {
   capabilityLost(): void {
     if (this.#capabilityLost) return;
     this.#capabilityLost = true;
+    this.#interruptImages();
     this.#session?.capabilityLost();
     if (this.#session === undefined) this.#model = { ...EMPTY, phase: "restart" };
     this.#refresh();

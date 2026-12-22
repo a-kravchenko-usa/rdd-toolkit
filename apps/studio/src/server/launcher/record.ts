@@ -162,6 +162,35 @@ export function replaceRecord(folder: string, record: LauncherRecord): void {
   renameSync(draft, path.join(folder, RECORD_FILE));
 }
 
+/** What the record folder held, as bytes: the record and the icon copy, whichever can be read. */
+export interface RecordSnapshot {
+  readonly record?: Buffer;
+  readonly icon?: Buffer;
+}
+
+export function snapshotRecordFolder(folder: string, iconLimit: number): RecordSnapshot {
+  const record = readOwnFile(path.join(folder, RECORD_FILE), RECORD_BYTES);
+  const icon = readOwnFile(path.join(folder, ICON_FILE), iconLimit);
+  return { ...(typeof record === "string" ? {} : { record }), ...(typeof icon === "string" ? {} : { icon }) };
+}
+
+/**
+ * Puts a removed record folder back as it was, byte for byte, the record last so that it is whole or absent. Only where there is no folder: one that is there belongs
+ * to whatever made it (an interrupted attempt keeps its own marker), and is left alone.
+ */
+export function restoreRecordFolder(records: string, key: string, snapshot: RecordSnapshot): void {
+  if (snapshot.record === undefined || !claimRecordFolder(records, key)) return;
+  const folder = recordFolder(records, key);
+  if (snapshot.icon !== undefined) writeFileSync(path.join(folder, ICON_FILE), snapshot.icon, { flag: "wx", mode: 0o600 });
+  const draft = path.join(folder, RECORD_DRAFT);
+  writeFileSync(draft, snapshot.record, { flag: "wx", mode: 0o600 });
+  try {
+    linkSync(draft, path.join(folder, RECORD_FILE));
+  } finally {
+    unlinkSync(draft);
+  }
+}
+
 /** Removes the record: only the files Studio writes there, then the folder if nothing else is in it. */
 export function removeRecordFolder(folder: string): void {
   removeWorkFolder(folder);

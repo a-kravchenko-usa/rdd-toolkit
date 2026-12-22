@@ -22,13 +22,16 @@ const read = (root: string, relative: string): string => readFileSync(at(root, r
 
 const V1 = "knowledge/ongoing/v1";
 const HUB = `${V1}/v1.md`;
-const ENTRIES = [`${V1}/`, `${V1}/ISSUES.md`, `${V1}/RELEASE-BLOCKERS.md`, `${V1}/stories/`, HUB];
+const ENTRIES = [`${V1}/`, `${V1}/ISSUES.md`, `${V1}/RELEASE-BLOCKERS.md`, `${V1}/stories/`, `${V1}/stories/.gitkeep`, HUB];
 const HUB_FORM = /^# Version v1\n\n- \*\*Status:\*\* In Development\n- \*\*Base Version:\*\* —\n- \*\*Created:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}\n- \*\*Released:\*\* —\n\n## Stories\n\n\| Story \| Status \|\n\|---\|---\|\n$/;
 const registry = (title: string): string => `# ${title} — v1\n\n| ID | Summary | Status | Evidence |\n|---|---|---|---|\n`;
 
 function expectCompleteVersion(root: string): void {
   expect(readdirSync(at(root, V1)).sort()).toEqual(["ISSUES.md", "RELEASE-BLOCKERS.md", "stories", "v1.md"]);
-  expect(readdirSync(at(root, `${V1}/stories`))).toEqual([]);
+  // the hidden file that holds stories/ where Git keeps no empty folder (Issue Q-030)
+  expect(readdirSync(at(root, `${V1}/stories`))).toEqual([".gitkeep"]);
+  expect(read(root, `${V1}/stories/.gitkeep`)).toBe("");
+  expect(read(root, "knowledge/fundamental/.gitkeep")).toBe("");
   expect(read(root, `${V1}/ISSUES.md`)).toBe(registry("Issues"));
   expect(read(root, `${V1}/RELEASE-BLOCKERS.md`)).toBe(registry("Release Blockers"));
   expect(read(root, HUB)).toMatch(HUB_FORM);
@@ -51,7 +54,7 @@ describe("SC-001: a new empty project is ready for its first Story [Happy Path]"
     const real = await rdd(["--cwd", root, "init", "--agent", "claude-code"], h);
     expect(real).toMatchObject({ code: 0, stderr: "" });
     for (const entry of ENTRIES) expect(real.stdout).toContain(`\n  ${entry}\n`);
-    expect(real.stdout).toMatch(/\nVersion v1 is registered as In Development\.\nInitialized with methodology 2\.4\.0 and integration claude-code: \d+ created, 0 unchanged\.\n$/);
+    expect(real.stdout).toMatch(/\nVersion v1 is registered as In Development\.\nInitialized with methodology 3\.0\.0 and integration claude-code: \d+ created, 0 unchanged\.\n$/);
     expectCompleteVersion(root);
     expect(read(root, ".rdd/manifest.json")).not.toContain("knowledge/ongoing");
 
@@ -62,7 +65,7 @@ describe("SC-001: a new empty project is ready for its first Story [Happy Path]"
     const before = snapshot(root);
     const again = await rdd(["--cwd", root, "init"], h);
     expect(again.code).toBe(0);
-    expect(again.stdout).toContain("Already initialized with methodology 2.4.0. Nothing was changed");
+    expect(again.stdout).toContain("Already initialized with methodology 3.0.0. Nothing was changed");
     expect(snapshot(root)).toEqual(before);
   });
 
@@ -96,8 +99,8 @@ describe("SC-003: a real signal before the hub is published, then a rerun [Offli
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     it(`${signal} with v1.md written to its temporary file and not yet linked`, async () => {
       const [root, h, scratch] = [tempDir(), home(), tempDir("rdd-cli-v1-handshake-")];
-      // Files are written in path order: the installed files, the two registries, then the hub.
-      const paused = startPausedInit(root, `temp:${String((await installedFileCount()) + 3)}`, path.join(scratch, "reached"), h);
+      // Files are written in path order: the installed files, the placeholder of knowledge/fundamental/, the two registries, the placeholder of stories/, then the hub.
+      const paused = startPausedInit(root, `temp:${String((await installedFileCount()) + 5)}`, path.join(scratch, "reached"), h);
       await paused.reached;
       paused.child.kill(signal);
       const stopped = await finish(paused.child);
@@ -123,7 +126,7 @@ describe("SC-003: a real signal before the hub is published, then a rerun [Offli
 describe("SC-004: a half-written v1 in a project that stopped being empty [Edge Case]", () => {
   it("is refused for a preview and a real run with nothing changed, and initializes once the folder is removed", async () => {
     const [root, h, scratch] = [tempDir(), home(), tempDir("rdd-cli-v1-handshake-")];
-    const paused = startPausedInit(root, `temp:${String((await installedFileCount()) + 2)}`, path.join(scratch, "reached"), h);
+    const paused = startPausedInit(root, `temp:${String((await installedFileCount()) + 3)}`, path.join(scratch, "reached"), h);
     await paused.reached;
     paused.child.kill("SIGINT");
     expect((await finish(paused.child)).code).toBe(130);

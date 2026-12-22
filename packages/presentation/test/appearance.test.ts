@@ -20,8 +20,11 @@ afterEach(() => {
 
 const contractOf = ({ seasonFrom, seasonTo, seasonProgress, daylight, twilight, ui }: Environment): Environment => ({ seasonFrom, seasonTo, seasonProgress, daylight, twilight, ui });
 
+// The values were captured on arm64. Other CPUs round the last digit of the same formulas differently, so numbers match within 1e-12.
+const same = (value: unknown, expected: unknown): boolean => (typeof value === "number" ? Math.abs(value - (expected as number)) <= 1e-12 : value === expected);
+
 describe("environmentAt against the values of Studio's unmodified code (5a4aeb0)", () => {
-  it.each(golden.environments.map(({ timeZone, rows }) => [timeZone, rows] as const))("equals them exactly, unrounded, at every captured instant in %s", (timeZone, rows) => {
+  it.each(golden.environments.map(({ timeZone, rows }) => [timeZone, rows] as const))("equals them at every captured instant in %s", (timeZone, rows) => {
     process.env["TZ"] = timeZone;
     expect(rows.length).toBeGreaterThan(2700);
     const different: unknown[] = [];
@@ -29,7 +32,7 @@ describe("environmentAt against the values of Studio's unmodified code (5a4aeb0)
       const e = environmentAt(new Date(instant));
       const actual = [e.seasonFrom, e.seasonTo, e.seasonProgress, e.daylight, e.twilight, e.ui === "day" ? "light" : "dark", e.sun.hour, e.sun.rise, e.sun.set];
       const expected = [seasonFrom, seasonTo, seasonProgress, daylight, twilight, theme, hour, sunrise, sunset];
-      if (actual.some((value, index) => !Object.is(value, expected[index]))) different.push({ instant, actual, expected });
+      if (actual.some((value, index) => !same(value, expected[index]))) different.push({ instant, actual, expected });
     }
     expect(different.slice(0, 5)).toEqual([]);
     expect(different).toHaveLength(0);

@@ -28,7 +28,7 @@ The first line is one of these messages. A value in angle brackets stands for wh
 | `unexpected argument "<x>"` | The command was given more arguments than it takes |
 | `missing required argument <id>` | `rdd agent` was run without the agent's id |
 | `working directory must not be empty` | `--cwd` was given an empty value |
-| `unknown integration id "<id>"; supported: claude-code` | `--agent`, or the id of `rdd agent`, names an integration that does not exist. Ids are written in lowercase, without spaces |
+| `unknown integration id "<id>"; supported: <ids>` | `--agent`, or the id of `rdd agent`, names an integration that does not exist. The message ends with the ids that do: `claude-code, codex`. Ids are written in lowercase, without spaces |
 | `option "--agent" requires at least one integration id` | `--agent` was given an empty value |
 | `option "--agent" contains an empty integration id` | The list of ids has an empty element, such as two commas in a row |
 | `integration id "<id>" was specified more than once` | The list of ids names the same id twice |
@@ -142,7 +142,7 @@ No file is left half-written under its final name, and entries already created s
 
 ```output
 Project root: /Users/you/projects/example
-Already initialized with methodology 2.2.0. Nothing was changed: rdd init does not update or verify an initialized project.
+Already initialized with methodology 3.0.0. Nothing was changed: rdd init does not update or verify an initialized project.
 ```
 
 `rdd adopt` prints the same, ending `rdd adopt does not update or verify an initialized project.` Both exit with `0`.
@@ -153,20 +153,18 @@ Already initialized with methodology 2.2.0. Nothing was changed: rdd init does n
 
 ### Adding an integration is refused {#add-integration}
 
-Adding an agent integration to an initialized project is not part of the verified package; it is **In development**: see [Platforms and limitations](/docs/reference/platforms/#in-development).
-
-**What you see.** After `rdd init --agent claude-code` or `rdd adopt --agent claude-code` in an initialized project:
+**What you see.** After `rdd adopt --agent claude-code` in an initialized project:
 
 ```output
-rdd: error: the project is already initialized; adding integrations to an initialized project is not supported. Nothing was changed.
+rdd: error: the project is already initialized; to add an integration to it, run "rdd init --agent <ids>". Nothing was changed.
 ```
 
-**Cause.** In a folder that already has a valid project manifest, `rdd init` and `rdd adopt` refuse any `--agent` option, whether or not the manifest already records the integration. An integration is chosen only when a project is initialized or adopted. Nothing was changed, and the command exits with `1`.
+**Cause.** The folder already has a valid project manifest. `rdd adopt` then refuses any `--agent` option, whether or not the manifest already records the integration; `rdd init` is the command that adds one. Nothing was changed, and the command exits with `1`.
 
 **What to do.** Check whether the project already has the integration: its manifest, `.rdd/manifest.json`, lists each recorded integration under `integrations`, as described on [Project structure](/docs/reference/project-structure/#rdd).
 
 - If the manifest records `claude-code`, nothing needs adding: the integration is already recorded. To check its files, in the project folder run `rdd validate`.
-- If it does not, there is no supported way to add the integration to this project. `rdd agent claude-code` refuses to start in it, and RDD Studio cannot send commands to an agent.
+- If it does not, in the project folder run `rdd init --agent claude-code`, which adds the integration.
 
 How integrations are chosen is described in [Choosing integrations](/docs/reference/agent-integrations/#choosing).
 
@@ -194,7 +192,7 @@ Nothing was changed.
 
 ```output
 rdd: error: adoption refused because of 1 blocking finding
-  no governing document matches the bundled methodology 2.2.0, so the methodology this project follows cannot be established:
+  no governing document matches the bundled methodology 3.0.0, so the methodology this project follows cannot be established:
     DEVELOPMENT_METHODOLOGY.md: customized
     TEST_METHODOLOGY.md: customized
 Nothing was changed.
@@ -204,7 +202,7 @@ Each governing document is listed with its state: `customized`, `absent` or `unv
 
 **Cause.** The Toolkit recognizes a project's methodology only when at least one governing document is byte for byte identical to the one it bundles. Here neither is, for example because the project follows another methodology version or the documents were changed.
 
-**What to do.** Adopting such a project, and bringing it to the bundled methodology, is **Not available**; see [Platforms and limitations](/docs/reference/platforms/#not-available).
+**What to do.** Adopting such a project, and bringing it to the bundled methodology, is **Not available**; see [Platforms and limitations](/docs/reference/platforms/#not-available) and the situations compared on [Bring an existing project](/docs/getting-started/existing-project/#situations).
 
 ### The project manifest cannot be created safely {#adopt-manifest-path}
 
@@ -307,7 +305,7 @@ How to review and apply an update, and how to recover from a refusal, is describ
 
 ```output
 Project root: /Users/you/projects/example
-Already up to date with methodology 2.2.0. Nothing was changed.
+Already up to date with methodology 3.0.0. Nothing was changed.
 ```
 
 **Cause.** The project is already on the methodology version that your Toolkit bundles. An update at the same version writes nothing, with or without `--confirm`, and does not repair missing or modified files.
@@ -383,10 +381,10 @@ A confirmed update can also stop before it changes any file, with `rdd: error: t
 
 ### The project's methodology is later than the Toolkit's {#downgrade}
 
-**What you see.** For example, with a Toolkit that bundles methodology 2.2.0:
+**What you see.** For example, with a Toolkit that bundles methodology 2.2.0, in a project on 3.0.0:
 
 ```output
-rdd: error: the project records methodology 2.3.0, which is later than the bundled methodology 2.2.0; an update never downgrades. Nothing was changed.
+rdd: error: the project records methodology 3.0.0, which is later than the bundled methodology 2.2.0; an update never downgrades. Nothing was changed.
 ```
 
 **Cause.** The project records a later methodology version than the one your Toolkit bundles, for example because a newer Toolkit initialized or updated it. Moving a project to an earlier methodology version is **Not available**; see [Platforms and limitations](/docs/reference/platforms/#not-available). The command exits with `1`.
@@ -401,7 +399,7 @@ rdd: error: the project records methodology 2.3.0, which is later than the bundl
 rdd: error: the project records the integration "example-agent", and this Toolkit has no adapter for it, so the update cannot proceed. Nothing was changed.
 ```
 
-**Cause.** The project's manifest records an agent integration that your Toolkit does not support. The only integration is `claude-code`. The command exits with `1`.
+**Cause.** The project's manifest records an agent integration that your Toolkit does not support. It supports `claude-code` and `codex`. The command exits with `1`.
 
 **What to do.** The Toolkit offers no way to remove an integration from a manifest. If the manifest was edited by hand, restore it from your own backup.
 
@@ -409,13 +407,13 @@ rdd: error: the project records the integration "example-agent", and this Toolki
 
 ### Claude Code is not found {#claude-not-found}
 
-**What you see.** `rdd agents` prints:
+**What you see.** `rdd agents` shows, for Claude Code:
 
 ```output
-claude-code  Claude Code  not found
+claude-code  Claude Code   not found
 ```
 
-`rdd agent claude-code` refuses with `rdd: error: Claude Code is not available: not found on the search path`, and a command sent from RDD Studio ends with `Nothing was started: Claude Code is not available: not found on the search path.`
+A second line reports OpenAI Codex. `rdd agent claude-code` refuses with `rdd: error: Claude Code is not available: not found on the search path`, and a command sent from RDD Studio ends with `Nothing was started: Claude Code is not available: not found on the search path.`
 
 **Cause.** No program named `claude` was found on the search path, `PATH`, of the environment in which the command ran. The Toolkit uses the first match in path order and looks nowhere else.
 
@@ -426,7 +424,7 @@ claude-code  Claude Code  not found
 **What you see.** For example:
 
 ```output
-claude-code  Claude Code  not usable   the version query failed
+claude-code  Claude Code   not usable   the version query failed
 ```
 
 The reason is one of `the version query failed`, `the version query did not answer in time`, `the version query printed no version` and `the version query could not be started`. `rdd agent claude-code` refuses with `rdd: error: Claude Code is not available:` followed by the same reason. A command sent from RDD Studio ends with `Nothing was started: Claude Code is not available: it did not answer its version query.`
@@ -485,12 +483,11 @@ The message can also be `Claude Code was ended by signal <SIG>`, with the signal
 
 ### The agent does not seem to follow the methodology {#instructions-not-loaded}
 
-**What you see.** In a project with the Claude Code integration, the agent does not seem to know the project's rules, for example the constitution in `AGENTS.md`, or Claude Code's `/memory` command does not list `AGENTS.md`. In the Toolkit's checks, `/memory` listed it as imported where loading worked.
+**What you see.** In a project with the Claude Code integration, the agent does not seem to know the project's rules, for example the constitution in `AGENTS.md`, or Claude Code's `/memory` command does not list `AGENTS.md`. Where loading works, `/memory` lists it as imported.
 
-**Cause.** Not established. The Toolkit tracks this as its Issue `Q-003`. What was and was not observed:
+**Cause.** Not known. It is a known limitation:
 
-- **Observed.** The observation was made with Claude Code 2.1.337 on one macOS computer, while `CLAUDE.md` imported `AGENTS.md` alone, in a single line. With the same Claude Code version, the same settings and byte-identical project files, `AGENTS.md` was loaded in a project under the home folder. In a temporary folder, neither `AGENTS.md` nor the project's `CLAUDE.md` reached the model, whether Claude Code was started by `rdd agent` or directly.
-- **Not separated.** The folder's location and its trust history were both possible causes, and the checks did not tell them apart. The installed files and the arguments were identical in both folders.
+- **What was observed.** With identical project files, `AGENTS.md` was loaded in a project under the home folder, but in one temporary folder neither `AGENTS.md` nor the project's `CLAUDE.md` reached the model, whether Claude Code was started by `rdd agent` or directly. The folder's location and its trust history are both possible causes.
 - **Not checked.** With the current `CLAUDE.md`, which imports the four governing documents, loading has not been checked. The Toolkit makes no claim that Claude Code loads the installed files in every folder, version or computer.
 
 **What to do.** No resolution has been established. What you can check:
@@ -503,7 +500,7 @@ Where the project's folder is a temporary folder, note that this is the situatio
 
 ## Studio will not start {#studio-start}
 
-RDD Studio is **Available with limitations**: it is verified on macOS, and on Linux it is supported as **Beta** in the Toolkit's development state. See [Platforms and limitations](/docs/reference/platforms/#studio). Unless an entry says otherwise, a refusal below exits with `1`.
+RDD Studio is **Available with limitations**: it is verified on macOS, and on Linux it is supported as **Beta**. See [Platforms and limitations](/docs/reference/platforms/#studio). Unless an entry says otherwise, a refusal below exits with `1`.
 
 ### Studio is already running {#studio-running}
 
@@ -513,7 +510,7 @@ RDD Studio is **Available with limitations**: it is verified on macOS, and on Li
 rdd: error: Studio is already running for this project at http://127.0.0.1:52341/ (process 4242)
 ```
 
-While the first Studio is still starting, the message is `Studio is already starting for this project (process <pid>)`, with its process number.
+While the first Studio is still starting, the message is `Studio is already starting for this project (process <pid>)`, with its process number. When its record cannot be read, the message is `Studio is already running or starting for this project`.
 
 **Cause.** Only one Studio can serve a project at a time. The first one is not disturbed.
 
@@ -567,11 +564,11 @@ rdd: error: Studio cannot ensure that it is the only instance for this project: 
 rdd: error: Studio cannot ensure that it is the only instance for this project: ".rdd/studio.lock" cannot be used (it is a symbolic link)
 ```
 
-The reason in parentheses can also be `it has more than one hard link`, `it belongs to another user`, `it kept changing while it was being opened`, the kind of entry, such as `it is a directory`, or a system error code. When the file holds content that Studio did not write, the message ends `".rdd/studio.lock" contains data Studio did not write; remove it once no Studio is running for this project`. When the `.rdd` folder itself is the problem, it names `".rdd" cannot be used` instead.
+The reason in parentheses can also be `it has more than one hard link`, `it belongs to another user`, `it kept changing while it was being opened`, the kind of entry, such as `it is a directory`, or a system error code. When the file holds content that Studio did not write, the message ends `".rdd/studio.lock" contains data Studio did not write; remove it once no Studio is running for this project`. When the `.rdd` folder itself is the problem, it names `".rdd" cannot be used` instead. On Linux, the message can also end `exclusive access could not be established (the lock program did not answer)`: `flock` was found but did not take or refuse the lock.
 
 **Cause.** Studio keeps `.rdd/studio.lock` to make sure that only one Studio serves the project. It refuses an entry at that path that it cannot use safely, and never follows, opens or overwrites it. It also refuses when, in three attempts in a row, the entry was replaced or removed while Studio was opening it. A lock file left by a Studio that ended without cleaning up is not a problem: the next start rewrites it.
 
-**What to do.** Make sure that no `rdd studio` is running for the project, then move or remove the entry the message names, and start Studio again.
+**What to do.** Make sure that no `rdd studio` is running for the project, then move or remove the entry the message names, if it names one, and start Studio again.
 
 ### Other start failures {#studio-other}
 
@@ -607,9 +604,9 @@ The reason, the port and the key differ.
 
 ### The launcher does not open Studio {#studio-launcher}
 
-In the Toolkit's development state, a [launcher](/docs/studio/#launcher) that cannot do its work says why: in a dialog on macOS, and on Linux in a notification or dialog where the desktop provides one, otherwise in `~/.local/state/rdd-toolkit/launcher.log` (or under `XDG_STATE_HOME`).
+A [launcher](/docs/studio/#launcher) that cannot do its work says why: in a dialog on macOS, and on Linux in a notification or dialog where the desktop provides one, otherwise in `~/.local/state/rdd-toolkit/launcher.log` (or under `XDG_STATE_HOME`).
 
-**On Linux, one case says nothing.** If Node.js or RDD Toolkit is no longer where the launcher expects it, opening the launcher does nothing: no message and no log line (the Toolkit's Issue `Q-062`). Run `rdd studio` in the project; Studio shows that the launcher needs attention.
+**On Linux, one case says nothing.** If Node.js or RDD Toolkit is no longer where the launcher expects it, Studio does not open, and the launcher gives no message and writes no log line. This is an accepted limitation. Run `rdd studio` in the project; Studio shows that the launcher needs attention.
 
 | The message says | What to do |
 |---|---|
@@ -617,9 +614,11 @@ In the Toolkit's development state, a [launcher](/docs/studio/#launcher) that ca
 | This launcher was made for another version of RDD Toolkit, or for another Node.js | The same; the launcher does not start another major version of Node.js on its own |
 | The project is not where this launcher expects it | The folder was moved, renamed or deleted. Run `rdd studio` at its new place and make a launcher there. The old one does nothing |
 | What this launcher needs to open its project is gone or cannot be read | Run `rdd studio` in the project |
+| The project's folder cannot be read | Check that the folder is there and that you may open it |
 | The folder is not an RDD project any more | Run `rdd validate` in it |
 | Studio could not start, or did not become ready | Run `rdd studio` in the project for the full message |
 | A Studio already holds the project but does not answer | A Studio started with another temporary directory (`TMPDIR`) than your desktop's answers this way although it works: keep using its page, or stop it and open the launcher again. Otherwise end the process whose number the message gives, then open the launcher again. The launcher never ends it |
+| The browser could not be opened | Run `rdd studio` in the project and use the address it prints |
 | There is no graphical session | Open the launcher from your desktop |
 | Studio is running but cannot be entered from here | Use the page it was opened with, or stop it and open the launcher again |
 
@@ -629,19 +628,19 @@ In the Toolkit's development state, a [launcher](/docs/studio/#launcher) that ca
 |---|---|
 | missing | It was deleted or moved. Studio does not search for it. Create it again, or forget it |
 | altered | It was changed after Studio made it. Studio leaves it where it is. Create one under another name, or forget this one |
-| outdated | The Node.js or the Toolkit it starts moved. **Repair** rewrites it with the same name and icon. A record in a format this Toolkit does not know reads the same way, but **Repair** refuses it: **Forget** it and make the launcher again |
+| outdated | The Node.js or the Toolkit it starts moved. **Repair** rewrites it with the same name and icon. A record in a format this Toolkit does not know reads the same way, but it tells neither name nor icon, so it offers **Create again** in place of **Repair**; the old item keeps its name, so choose another |
 | unfinished | A creation was interrupted. Create it again, or forget the leftover |
 | unreadable | The launcher or its record cannot be read. Create it again, or forget the record |
 
-**Create again failed.** The old record is cleared before the new launcher is made, so the object then says **Make a launcher**. Correct the reason given and make it again. A changed launcher that Studio left in its folder keeps its name: choose another one or delete it yourself (the Toolkit's Issue `Q-064`).
+**Create again failed.** The launcher's record and icon stay as they were, and the object keeps saying Needs attention. Correct the reason given and choose **Create again** once more. A changed launcher that Studio left in its folder keeps its name: choose another one or delete it yourself.
 
-**Agents or programs are not found in a launcher-started Studio.** The launcher uses the search path recorded when it was made, and Studio does not notice later changes to it, so it does not say Needs attention (the Toolkit's Issue `Q-063`). Choose **Remove…**, then make the launcher again from a Studio started in your terminal.
+**Agents or programs are not found in a launcher-started Studio.** The launcher uses the search path recorded when it was made, and Studio does not notice later changes to it, so it does not say Needs attention. This is an accepted limitation. Choose **Remove…**, then make the launcher again from a Studio started in your terminal.
 
 **An image is not accepted as an icon.** The creation window says why: it is not a PNG, is incomplete (cut short, damaged or with data after its end), is animated, is larger than 5 MiB, is not square, or is smaller than 256 or larger than 4,096 pixels a side. Nothing is stored. Save it as a still, square PNG within those sizes and choose it again.
 
 ## Studio terminals unavailable {#studio-terminals}
 
-RDD Studio is **Available with limitations**, and its terminals are verified on Apple silicon and, for Linux (Beta, development state), in containers and on one desktop. See [Platforms and limitations](/docs/reference/platforms/#studio).
+RDD Studio is **Available with limitations**, and its terminals are verified on Apple silicon and, for Linux (Beta), on Debian 12 and Ubuntu 24.04. See [Platforms and limitations](/docs/reference/platforms/#studio).
 
 ### Terminals are unavailable {#terminals-unavailable}
 
@@ -661,9 +660,9 @@ The reason after `unavailable here:` is one of these:
 | `the terminal component could not be loaded` | The native component could not be loaded |
 | `the reason is unknown` | Studio received no reason it recognizes |
 
-**Cause.** Studio starts and serves without terminals when it cannot run them. Commands to the agent are then unavailable too, because each one starts the agent in a new terminal.
+**Cause.** Studio starts and serves without terminals when it cannot run them. Commands to the agent are then unavailable too, because each one runs in a terminal.
 
-**What to do.** Use a Mac with Apple silicon, or a Linux computer on which the terminal component is installed, for terminals and commands. Everything else in Studio works without them. On Linux a terminal's programs are listed with `ps` (package `procps`): without it Studio cannot confirm that a terminal's programs ended, and says so. For the other reasons, the Toolkit documents no remedy. Outside Studio, you can start the agent in a terminal of your own with [`rdd agent`](/docs/reference/cli/#agent).
+**What to do.** Use a Mac with Apple silicon, or a Linux computer on which the terminal component is installed, for terminals and commands. Everything else in Studio works without them. On Linux a terminal's programs are listed with `ps` (package `procps`): without it Studio cannot confirm that a terminal's programs ended, so a terminal you close can stay open, without a message. For the other reasons, the Toolkit documents no remedy. Outside Studio, you can start the agent in a terminal of your own with [`rdd agent`](/docs/reference/cli/#agent).
 
 ### A terminal cannot be opened {#terminal-not-started}
 
@@ -685,6 +684,8 @@ The reason after `unavailable here:` is one of these:
 
 **What to do.** For the limit, close a terminal you no longer need. For a moved project folder, stop Studio and start it again in the project folder. For an unusable shell, a permission or a resource limit, resolve it on your system, then press the button again. For a size that was not valid or an unknown reason, the Toolkit documents no remedy.
 
+**Input that is refused shows no message either.** A paste larger than 4 MiB is not sent, and input to a terminal whose program has ended goes nowhere. Paste a smaller text, or open a new terminal.
+
 ### A command to the agent is not sent {#commands-unavailable}
 
 **What you see.** The letter's Send does nothing and says why, or, after Send, the letter says `Nothing was started:` followed by the reason. For example:
@@ -695,13 +696,13 @@ Nothing was started: terminals are unavailable here.
 
 Other reasons include that the project records no agent integration, that an agent command is not installed in the project, such as `/rdd-plan is not installed in this project`, and that Claude Code is not available.
 
-**Cause.** A command is sent only when terminals are available, the project records the Claude Code integration, the agent command's file is installed under `.claude/skills/`, and Claude Code is available on your search path.
+**Cause.** A command is sent only when terminals are available, the project records an agent integration, the agent command's file is installed (under `.claude/skills/` for Claude Code, `.agents/skills/` for OpenAI Codex), and that agent is available on your search path.
 
-**What to do.** Resolve the reason given: see [Terminals are unavailable](#terminals-unavailable) and [Claude Code is not found](#claude-not-found). With the verified package, a project whose manifest does not record the Claude Code integration cannot gain it later (adding an integration is **In development**); see [Adding an integration is refused](#add-integration). Sending commands is described in [Sending a command to the agent](/docs/studio/terminals/#commands).
+**What to do.** Resolve the reason given: see [Terminals are unavailable](#terminals-unavailable) and [Claude Code is not found](#claude-not-found). If the project's manifest records no integration, add one with `rdd init --agent`; see [Choosing integrations](/docs/reference/agent-integrations/#choosing). Sending commands is described in [Sending a command to the agent](/docs/studio/terminals/#commands).
 
 ## An image was not attached {#studio-images}
 
-*In the development state: this belongs to Story v2.1/011, which is not released.* When an image dropped on a terminal cannot be attached, one notice along the top edge of that terminal says so. Nothing is pasted into the terminal, and no copy of that image is kept. The notice stays until you type in that terminal, press the small cross on the notice, or drop again. A drop that worked shows no message: the agent's own placeholder, such as `[Image #1]`, is the answer. See [Giving an agent an image](/docs/studio/terminals/#images).
+Dropping an image on a terminal is **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#studio). When an image dropped on a terminal cannot be attached, one notice along the top edge of that terminal says so. Nothing is pasted into the terminal, and no copy of that image is kept. The notice stays until you type in that terminal, press the small cross on the notice, or drop again. A drop that worked shows no message: the agent's own placeholder, such as `[Image #1]`, is the answer. See [Giving an agent an image](/docs/studio/terminals/#images).
 
 **What you see.** A line beginning with `Not attached:`, for example:
 
@@ -784,6 +785,6 @@ Studio has stopped. Run `rdd studio` in the project to start it again.
 Disconnected. Studio may have stopped. Run `rdd studio` in the project to start it again.
 ```
 
-**Cause.** The first appears when Studio stopped, for example with Ctrl+C or, in the development state, with [Stop Studio](/docs/studio/#stop-button) in a page. The second appears when the page lost its connection and five attempts to reconnect failed. The page keeps showing the last state it received and says that it may be out of date.
+**Cause.** The first appears when Studio stopped, for example with Ctrl+C or with [Stop Studio](/docs/studio/#stop-button) in a page. The second appears when the page lost its connection and five attempts to reconnect failed. The page keeps showing the last state it received and says that it may be out of date.
 
 **What to do.** In the project folder, start Studio again with `rdd studio`, and use the page it opens.

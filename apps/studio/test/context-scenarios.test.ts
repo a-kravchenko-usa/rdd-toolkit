@@ -92,6 +92,25 @@ const sendRaw = (text: string): Promise<void> =>
     client.on("close", () => resolve());
   });
 
+describe("the shipped Studio, with no reporting hook (Product Owner decision, 2026-12-21)", () => {
+  it("asks no agent to report: the session's arguments hold no --settings, no message is sent and no private folder is made", async () => {
+    const running = await bench.start({});
+    // From here on the temporary directory is this test's own: a private folder for reports would be made when the agent is started
+    vi.stubEnv("TMPDIR", reports);
+    try {
+      const id = await session(running);
+      expect(bench.agentRuns()[0]?.arguments.slice(0, 1)).toEqual(["--session-id"]);
+      expect(bench.agentRuns()[0]?.arguments).not.toContain("--settings");
+      await pause(QUIET);
+      expect(usages(running.client, id)).toEqual([]);
+      expect(readdirSync(reports)).toEqual([]);
+    } finally {
+      // Before the bench is disposed of: its guard compares its folders with the temporary directory
+      vi.unstubAllEnvs();
+    }
+  });
+});
+
 describe("SC-001: a working session shows its context", () => {
   it("sends nothing before the first end, then exactly one update for each end, with the agent's own figures", async () => {
     const running = await start();

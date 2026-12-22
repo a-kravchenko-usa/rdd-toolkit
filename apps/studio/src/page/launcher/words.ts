@@ -103,6 +103,7 @@ export const made = (name: string, place: string, madeFolder: boolean): string =
 
 export const ENVIRONMENT_NOTE = "Terminals in a Studio this launcher starts do not see variables you export only in interactive shell startup files. The same programs and agent logins as in your terminal are found.";
 export const PRESENT = "Present: the launcher is in place and intact.";
+export const RUNS_NOTE = "A Studio this launcher starts keeps running, with or without an open page, until you stop it with Stop Studio or your session ends.";
 
 export const CHOOSE_PNG = "Choose a PNG…";
 export const PNG_HINT = "A square PNG, 256 to 4,096 pixels a side, at most 5 MiB. It stays on this computer.";

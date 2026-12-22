@@ -1,6 +1,6 @@
 This guide covers reading and editing the project's knowledge in RDD Studio: opening documents, switching between Preview and Source, how saving works, what happens when a file changes elsewhere, and searching.
 
-RDD Studio is **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#studio). The editor and the preview were tested on their output and their state; in a browser they were checked by hand only in part, and input methods and screen readers have not been checked.
+RDD Studio is **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#studio). The editor and the preview have been tested in a browser only in part. Input methods and screen readers have not been checked.
 
 ## Before you begin {#before}
 
@@ -46,7 +46,36 @@ A Markdown document opens in **Preview**. Use the window's Preview and Source ch
 - **Preview** renders standard Markdown (CommonMark) with tables, task lists, strikethrough and links of full web addresses. Other extensions, such as footnotes or front matter, appear as their literal text. It always shows the current text in the window, including edits not saved yet.
 - **Source** shows the exact text, with highlighting for Markdown and other common formats, and is where you edit.
 
-Nothing in a document runs or is fetched: HTML in it is shown as text, and an image shows its alternative text and address, marked as not loaded by Studio. Each link in Preview says in words and with an icon what it does:
+Nothing in a document runs, and nothing is fetched from outside Studio. Preview shows [images from the project](#images) and understands a little HTML around them; all other HTML is shown as text.
+
+### Images in Preview {#images}
+
+Preview shows the images that a Markdown document names when they are files in the project. This was tested during development in test builds of the Chromium and WebKit browser engines; Safari and Chrome themselves have not been checked.
+
+- **Formats and size.** PNG, JPEG, GIF, WebP and SVG, up to 10 MiB each; an image of the first four also up to 64 million pixels. The file's content decides its format, not its name. An SVG is only drawn as a picture: a script in it does not run, and nothing it refers to is loaded.
+- **Addresses** are read like those of links: from the document's folder, or from the project's root when they start with `/`. A web address, a `data:` address and an address with a query are not loaded.
+- **HTML.** `<img>` and `<picture>` are shown. Of their attributes, `src`, `alt`, `width` and `height` of `<img>` and `media` and `srcset` of `<source>` have an effect; sizes are whole pixels, and a width may also be a percentage. A `<picture>` follows the light or dark theme that Studio is showing, whatever your system prefers. Complete HTML comments, and `<div>` or `<p>` tags that stand on their own, show nothing. A piece of HTML that holds anything else is shown as text as a whole, such as an image wrapped in an `<a>` tag.
+- **One window** shows up to 100 different image files and 64 MiB of them, in the order of the document. The rest say **Too large**.
+- **Reading.** Studio reads an image only because a document in Preview names it, and keeps no copy on disk. A file that changes while its document is open may still show its earlier content; open the document again.
+
+The text can be read before its images arrive; until then each says **Loading**. An image that cannot be shown gives its alternative text, or says that there is none, its address as the document writes it, and one reason:
+
+| Reason | When |
+|---|---|
+| Not found | There is no such file |
+| Outside the project | The address leads out of the project |
+| Symbolic link | The file, or a folder on its path, is a symbolic link |
+| Protected | The path holds a [protected name](#protected) |
+| Too large | The file or the window is over a limit above |
+| Unsupported format | The content is none of the five formats, or cannot be displayed |
+| Not a regular file, or Unreadable | It is a folder or a special file, or reading it failed |
+| Remote image | An `http` or `https` address, which Studio does not load |
+| Unsupported address | Another kind of address, `data:` included, or an address with a query |
+| Not available now | Studio is busy, stopping or disconnected. After the connection returns, the missing images are asked for again |
+
+### Links in Preview {#links}
+
+Each link in Preview says in words and with an icon what it does:
 
 | Link outcome | Meaning |
 |---|---|
@@ -67,7 +96,7 @@ A link that starts with `/` is read from the project's root folder; any other li
 
    The status shows **Unsaved changes**, then **Saving**, then **Saved**. Studio saves 1 second after your last edit, and at the latest 5 seconds into continuous editing.
 
-4. To save at once, press **Save now** or Command-S.
+4. To save at once, press **Save now** or Command-S (Control-S on Linux).
 
 The status is always one of these, in words:
 
@@ -85,7 +114,7 @@ The status is always one of these, in words:
 What saving guarantees:
 
 - **The editor changes only what you type.** It does not indent beyond keeping the current line's leading whitespace, and it does not close brackets, continue lists, format or trim. Line endings, a byte-order mark, trailing spaces and the final newline are kept as they were. Opening and closing a document without an edit writes nothing. The Tab key is not captured, so the focus is never trapped in the editor.
-- **A save is all or nothing.** The file on disk is at every moment either the previous text or the new text.
+- **A save is all or nothing.** The file on disk is at every moment either the previous text or the new text. This was tested by ending Studio by force during a save; a power loss or a crash of the operating system was not tested.
 - **Nothing typed is lost silently.** Before a window opens another document or closes, it saves first; if it cannot, it stays open and says why. If the file is no longer on disk, the window can still be closed or show another document: at once when nothing is unsaved, and after you confirm that your unsaved text may be discarded otherwise. Closing or reloading the browser tab with unsaved text asks for confirmation.
 
 You can edit only an existing Markdown document under `knowledge/`. Studio does not create, rename, move or delete files; for that, use a terminal or another editor.

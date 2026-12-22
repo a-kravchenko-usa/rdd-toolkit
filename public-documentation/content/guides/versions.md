@@ -1,6 +1,6 @@
-This guide registers versions and records releases with the agent commands `/rdd-register-version` and `/rdd-release-version`. What a version is, how versions inherit problems and what a release does to Stories are explained in [Versions and releases](/docs/concepts/versions/). What this page says the agent does is what the methodology instructs it to do.
+This guide registers versions and records releases with the agent commands `/rdd-register-version` and `/rdd-release-version`, and describes renaming a version with `/rdd-rename-version`, which is [**Available with limitations**](/docs/reference/platforms/#rename-version). What a version is, how versions inherit problems and what a release does to Stories are explained in [Versions and releases](/docs/concepts/versions/). What this page says the agent does is what the methodology instructs it to do.
 
-Both commands organize the project's knowledge only. Under the methodology, they do not inspect or change code, run tests, deploy, perform Git operations or change Fundamental knowledge.
+All three commands organize the project's knowledge only. Under the methodology, they do not inspect or change code, run tests, deploy or perform Git operations. They do not change Fundamental knowledge either, except that a rename repairs links and paths in it.
 
 ## Before you begin {#before}
 
@@ -10,7 +10,7 @@ Both commands organize the project's knowledge only. Under the methodology, they
 
 ## Registering the first version {#first}
 
-In a new, empty folder, `rdd init` has already registered `v1` as `In Development`; you need to do nothing. See [Start a new project](/docs/getting-started/new-project/#initialize). This registration was verified with the Toolkit's development build only; see [Known limitations](/docs/reference/platforms/#limitations).
+In a new, empty folder, `rdd init` has already registered `v1` as `In Development`; you need to do nothing. See [Start a new project](/docs/getting-started/new-project/#initialize). This registration was verified with development builds of the Toolkit only; see [Known limitations](/docs/reference/platforms/#limitations).
 
 In a project that has no version yet, for example one whose folder was not empty when it was initialized:
 
@@ -141,7 +141,7 @@ If the recording was interrupted, invoke `/rdd-release-version` again: the agent
 
 The scope of a version can change while it is developed: a version registered as `v3` may turn out to be the incremental `v2.1`. `/rdd-rename-version` renames it without losing anything it has accumulated.
 
-In the development state of the methodology: methodology 2.3.0 or later carries this command; the Toolkit's development state bundles 2.4.0. The methodology this Documentation describes (2.2.0) has 13 commands and does not include it, and no released Toolkit installs it.
+`/rdd-rename-version` is [**Available with limitations**](/docs/reference/platforms/#rename-version): it is part of the methodology from version 2.3.0 on and was tested with Claude Code only, in disposable test projects. A project on an earlier methodology does not have the command until it is updated; see [Update the methodology](/docs/guides/updating/).
 
 1. In the agent, enter the new name. When only one version is in development, this is enough:
 
@@ -155,9 +155,9 @@ In the development state of the methodology: methodology 2.3.0 or later carries 
    /rdd-rename-version v3 to v2.1
    ```
 
-3. Read the agent's report: what was moved, how many links and paths were repaired, what it left unchanged on purpose, and what you still have to do yourself, such as updating other working copies and branches.
+3. Read the agent's report: what was moved, how many links and paths were repaired, what it left unchanged on purpose, and what you still have to do yourself, such as updating other working copies and branches, and agent sessions that work on a Story under its old path.
 
-The name of a version is not a product version. The command changes neither a package's version number nor a tag, and it never renames a released version. If you ask for something it cannot do safely, for example a name that already exists, it refuses and changes nothing. If it was interrupted, ask for the rename again, naming both the old and the new name (`/rdd-rename-version v3 to v2.1`): it continues only when it can tell from the files what is still missing, and otherwise stops and reports.
+The name of a version is not a product version. The command changes neither a package's version number nor a tag, and it never renames a released version. Stories, fix workspaces, registries, approvals and recorded evidence are kept, and the hub records the old name. If you ask for something it cannot do safely, for example a name that already exists, it refuses and changes nothing. If it was interrupted, ask for the rename again, naming both the old and the new name (`/rdd-rename-version v3 to v2.1`): it continues only when it can tell from the files what is still missing, and otherwise stops and reports.
 
 ## Next steps {#next}
 

@@ -1,6 +1,6 @@
 # Pre-publication verification for `presentation-8` (2026-12-17)
 
-Story `v3/005`, delivery chain step 3 (FR-060, PM-2). Read-only checks made immediately before production, on the committed state that `presentation-8` will be tagged at. Inherits the procedure of Story `v3/004` ([approval-request-presentation-5.md §4](../../../../v2.1/stories/004-public-documentation-ownership-and-presentation-release/approval-request-presentation-5.md#4-pre-publication-source-verification-inherited-from-landing-story-v14-fr-036)).
+Story `v3/005`, delivery chain step 3 (FR-060, PM-2). Read-only checks made immediately before production, on the committed state that `presentation-8` will be tagged at. Inherits the procedure of Story `v3/004` ([approval-request-presentation-5.md §4](../../../../v2.1/stories/004-public-documentation-ownership-and-presentation-release/approval-request-presentation-5.md#4-pre-publication-source-verification-inherited-from-landing-story-v1004-fr-036)).
 
 ## Pre-publication verification
 

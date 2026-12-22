@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseReport, REPORT_PATH, type Report } from "../src/report.js";
 import { runAndRecord, type RunSummary } from "../src/runner.js";
-import { discoverWorkspaces, parseTurboLs, selectWorkspaces } from "../src/workspaces.js";
+import { discoverWorkspaces, selectWorkspaces } from "../src/workspaces.js";
 import { Fixture, failing, passing } from "./fixture.js";
 
 vi.setConfig({ testTimeout: 120_000 });
@@ -48,11 +48,6 @@ describe("workspace discovery", () => {
     expect(all.map((w) => w.dir)).toEqual(["packages/a", "packages/b"]);
     expect(selectWorkspaces(all, ["@fixture/b"]).map((w) => w.dir)).toEqual(["packages/b"]);
     expect(() => selectWorkspaces(all, ["nope"])).toThrow(/Unknown workspace/);
-  });
-
-  it("parses turbo ls output", () => {
-    const json = JSON.stringify({ packages: { items: [{ name: "x", path: "apps/cli" }, { name: "y", path: "packages/core" }] } });
-    expect(parseTurboLs(json)).toEqual(["apps/cli", "packages/core"]);
   });
 });
 
@@ -140,6 +135,22 @@ describe("recording real executions", () => {
     expect(summary.exitCode).toBe(1);
     expect(summary.loadFailures).toHaveLength(1);
     expect(reportText(f)).toBe(before);
+  });
+});
+
+describe("a run that leaves listed test files out (--ordinary)", () => {
+  it("runs and records everything but exactly the listed files of the listed workspace, keeping their earlier results", async () => {
+    const f = twoWorkspaces();
+    f.write("packages/a/heavy.test.js", passing("heavy works"));
+    f.write("packages/b/heavy.test.js", passing("same name elsewhere"));
+    await record(f);
+    const before = reportText(f).split("\n").find((l) => l.includes("packages/a::heavy.test.js"));
+    f.write("packages/a/heavy.test.js", failing("heavy works"));
+    const all = discoverWorkspaces(f.root);
+    const summary = await runAndRecord({ repoRoot: f.root, workspaces: all, vitestArgs: GLOBALS, exclude: new Map([["packages/a", ["heavy.test.js"]]]), stdio: "ignore", log: (line) => logs.push(line) });
+    expect(summary).toMatchObject({ passed: 3, failed: 0, exitCode: 0 });
+    expect(reportText(f).split("\n")).toContain(before);
+    expect(logs.join("\n")).toContain("Left out 1 listed complex infrastructure test files");
   });
 });
 

@@ -1,7 +1,7 @@
 import { TitleBar, type DocumentStyle } from "@rdd-toolkit/presentation/windows";
 import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import type { StopController, StopModel } from "./controller.js";
-import { AFTERWARDS, AND_WILL_END, CANCEL, CHANGED, CLOSE_LABEL, COMMAND, DIALOG_LABEL, KEY_LABEL, NOTHING_RUNS, OUTSIDE, TITLE, confirmLabel, details, running } from "./words.js";
+import { AFTERWARDS, AFTERWARDS_WITH_LAUNCHER, AND_WILL_END, CANCEL, CHANGED, CLOSE_LABEL, COMMAND, DIALOG_LABEL, KEY_LABEL, NOTHING_RUNS, OUTSIDE, TITLE, confirmLabel, details, running } from "./words.js";
 
 // Story v2.2/005 (FR-021, FR-022; AC-019, AC-020, AC-031): Stop Studio, as approved in the Sandbox: a key in the connection chip, and a confirmation that is modal in its focus rules.
 // With any terminal running the focus starts on Cancel; Escape cancels; the page behind and a stray Enter never stop anything.
@@ -37,7 +37,8 @@ export function StopKey({ part }: { part: StopPart }): ReactNode {
   );
 }
 
-export function StopDialog({ part, style, vars }: { part: StopPart; style: DocumentStyle; vars: CSSProperties }): ReactNode {
+/** `launcher`: the project has one that was verified in place; only then is it named as a way back. */
+export function StopDialog({ part, style, vars, launcher = false }: { part: StopPart; style: DocumentStyle; vars: CSSProperties; launcher?: boolean }): ReactNode {
   const root = useRef<HTMLDivElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const go = useRef<HTMLButtonElement>(null);
@@ -90,7 +91,7 @@ export function StopDialog({ part, style, vars }: { part: StopPart; style: Docum
             ) : (
               <p>{NOTHING_RUNS}</p>
             )}
-            <p className="stop-hint">{AFTERWARDS}<code>{COMMAND}</code>.</p>
+            <p className="stop-hint">{launcher ? AFTERWARDS_WITH_LAUNCHER : AFTERWARDS}<code>{COMMAND}</code>.</p>
           </div>
           <div className="stop-actions">
             <button ref={cancel} type="button" onClick={() => part.controller.cancel()} aria-disabled={shown.sent}>{CANCEL}</button>

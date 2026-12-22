@@ -550,7 +550,7 @@ export function WorldLayout(props: WorldLayoutProps) {
         </FloatingWindow>
       )}
 
-      {props.stop === undefined ? null : <StopDialog part={props.stop} style={document_} vars={vars} />}
+      {props.stop === undefined ? null : <StopDialog part={props.stop} style={document_} vars={vars} launcher={props.launcher?.model.view?.state === "present"} />}
     </WindowRegion>
   );
 }

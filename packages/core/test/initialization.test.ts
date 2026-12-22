@@ -55,6 +55,8 @@ describe("planning an empty directory (FR-003, FR-004, FR-005)", () => {
     const expected = [
       ...PROJECT_DIRECTORIES.map((p) => ({ path: p, type: "directory", action: "create" })),
       ...resources.map((r) => ({ path: r.path, type: "file", action: "create" })),
+      // the hidden file that keeps knowledge/fundamental/ where Git keeps no empty folder (Issue Q-030)
+      { path: "knowledge/fundamental/.gitkeep", type: "file", action: "create" },
       { path: PROJECT_MANIFEST_PATH, type: "file", action: "create" },
     ].sort((a, b) => (a.path < b.path ? -1 : 1));
     expect(entries).toEqual(expected);
@@ -80,7 +82,7 @@ describe("planning an empty directory (FR-003, FR-004, FR-005)", () => {
     const fixture = makeMethodology(SYNTHETIC);
     const root = tempDir();
     const result = await initializeProject({ root, toolkitVersion: TOOLKIT, dryRun: true, methodology: fixture.location });
-    expect(plan(result).filter((e) => e.type === "file").map((e) => e.path)).toEqual([PROJECT_MANIFEST_PATH, "Alpha.md", "Beta.md"]);
+    expect(plan(result).filter((e) => e.type === "file").map((e) => e.path)).toEqual([PROJECT_MANIFEST_PATH, "Alpha.md", "Beta.md", "knowledge/fundamental/.gitkeep"]);
   });
 
   it("reports the bundled methodology version in the preview", async () => {
@@ -288,13 +290,13 @@ describe("initializing an empty directory (FR-004, FR-005, FR-006, FR-007, FR-01
     const resources = await bundledInstalledResources();
     const result = await initializeProject({ root, toolkitVersion: TOOLKIT });
 
-    const expectedNames = [".rdd/", ".rdd/manifest.json", ...resources.map((r) => r.path), "knowledge/", "knowledge/fundamental/", "knowledge/ongoing/"].sort();
+    const expectedNames = [".rdd/", ".rdd/manifest.json", ...resources.map((r) => r.path), "knowledge/", "knowledge/fundamental/", "knowledge/fundamental/.gitkeep", "knowledge/ongoing/"].sort();
     expect(names(root)).toEqual(expectedNames);
     expect(result).toEqual({
       status: "initialized",
       root,
       methodologyVersion: await getMethodologyVersion(),
-      created: [".rdd/", ".rdd/manifest.json", ...resources.map((r) => r.path), "knowledge/", "knowledge/fundamental/", "knowledge/ongoing/"].sort((a, b) => {
+      created: [".rdd/", ".rdd/manifest.json", ...resources.map((r) => r.path), "knowledge/", "knowledge/fundamental/", "knowledge/fundamental/.gitkeep", "knowledge/ongoing/"].sort((a, b) => {
         const [x, y] = [a.replace(/\/$/, ""), b.replace(/\/$/, "")];
         return x < y ? -1 : x > y ? 1 : 0;
       }),
@@ -318,7 +320,7 @@ describe("initializing an empty directory (FR-004, FR-005, FR-006, FR-007, FR-01
     const fixture = makeMethodology(SYNTHETIC);
     const root = tempDir();
     await initializeProject({ root, toolkitVersion: TOOLKIT, methodology: fixture.location });
-    expect(names(root)).toEqual([".rdd/", ".rdd/manifest.json", "Alpha.md", "Beta.md", "knowledge/", "knowledge/fundamental/", "knowledge/ongoing/"]);
+    expect(names(root)).toEqual([".rdd/", ".rdd/manifest.json", "Alpha.md", "Beta.md", "knowledge/", "knowledge/fundamental/", "knowledge/fundamental/.gitkeep", "knowledge/ongoing/"]);
     expect(readFileSync(path.join(root, "Alpha.md"))).toEqual(Buffer.from(SYNTHETIC[0]?.content ?? []));
     expect(readFileSync(path.join(root, "Beta.md"), "utf8")).toBe("no trailing newline");
   });
@@ -353,7 +355,8 @@ describe("initializing an empty directory (FR-004, FR-005, FR-006, FR-007, FR-01
     await runInitialization({ root, toolkitVersion: TOOLKIT }, fileSystem);
     expect(calls.makeDirectory).toEqual([".rdd", "knowledge", "knowledge/fundamental", "knowledge/ongoing"]);
     expect(calls.publish.at(-1)).toBe(PROJECT_MANIFEST_PATH);
-    expect(calls.publish.length).toBe((await bundledInstalledResources()).length + 1);
+    // the resources, the placeholder of knowledge/fundamental/ and the manifest
+    expect(calls.publish.length).toBe((await bundledInstalledResources()).length + 2);
     expect(calls.writeTemporary).toBe(calls.publish.length);
     expect(calls.removeTemporary.length).toBe(calls.publish.length);
   });

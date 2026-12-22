@@ -487,6 +487,46 @@ describe("the file is gone, replaced or no longer showable (FR-027, AC-034)", ()
     expect(h.session.version).toBe(V(3));
   });
 
+  // Issue Q-015: the file vanishes while a save is unanswered, and the user presses Recreate in that instant.
+  const vanishedDuringSave = () => {
+    const h = harness("one");
+    h.session.edit("mine");
+    // the check goes out before the save and is answered after it: no new check is sent while a save is unanswered
+    h.session.checkDisk();
+    const check = h.last("check");
+    h.advance(2_000);
+    const save = h.last("save");
+    h.session.checkAnswer(check.id, { kind: "refused", reason: "not-found" });
+    h.session.recreate();
+    expect(h.sent.filter((entry) => entry.kind === "recreate"), "one request at a time").toHaveLength(0);
+    return { h, save };
+  };
+
+  it("sends a Recreate asked for during a save once that save is answered with the file still gone, with the text as it is then, and only once", () => {
+    const { h, save } = vanishedDuringSave();
+    h.session.recreate();
+    h.session.edit("mine, later");
+    h.session.saveAnswer(save.id, { kind: "unavailable", reason: "not-found" });
+    const recreations = h.sent.filter((entry) => entry.kind === "recreate");
+    expect(recreations).toHaveLength(1);
+    expect(new TextDecoder().decode(recreations[0]!.bytes)).toBe("mine, later");
+    h.session.saveAnswer(recreations[0]!.id, { kind: "saved", version: V(3) });
+    expect(status(h)).toBe("saved");
+    expect(h.sent.filter((entry) => entry.kind === "recreate")).toHaveLength(1);
+  });
+
+  it("drops that Recreate when the answer finds the file there, or in conflict, or never comes", () => {
+    const answers = [{ kind: "saved", version: V(2) }, { kind: "conflict", version: V(9), text: "theirs" }] as const;
+    for (const answer of answers) {
+      const { h, save } = vanishedDuringSave();
+      h.session.saveAnswer(save.id, answer);
+      expect(h.sent.filter((entry) => entry.kind === "recreate"), answer.kind).toHaveLength(0);
+    }
+    const { h } = vanishedDuringSave();
+    h.advance(600_000);
+    expect(h.sent.filter((entry) => entry.kind === "recreate"), "unanswered").toHaveLength(0);
+  });
+
   it("a file that comes back with the same content shows the document as current again", () => {
     const h = harness("one");
     h.session.checkDisk();

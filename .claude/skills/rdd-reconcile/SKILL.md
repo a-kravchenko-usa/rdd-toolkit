@@ -1,6 +1,6 @@
 ---
 name: rdd-reconcile
-description: Audit verified Story implementation against approved artifacts, consolidate durable Fundamental knowledge, reconcile version trackers, and close the existing Story; supports a read-only --propose approval gate.
+description: Audit verified Story implementation against approved artifacts, consolidate durable Fundamental knowledge, reconcile version trackers, and close the existing Story; supports a read-only proposal mode with an approval gate, activated by --propose or by an unambiguous natural-language request.
 ---
 
 # Story Reconciliation & Knowledge Consolidation
@@ -15,9 +15,9 @@ You are acting as a **Staff Systems Architect and Knowledge Curator**. Audit act
 - Bind the current execution session to the resolved Story without modifying the status of any other Story.
 - Read its Control Hub, `01-spec.md`, `02-plan.md`, `03-tasks.md`, `02b-sandbox-notes.md` if applicable, and execution evidence (including `03-implementation-log.md` if present). Inspect any existing `04-reconcile.md` when resuming.
 - Apply the Context Acquisition Protocol and tag rules to explicit `+tag` arguments and hub `Relevant tags`. Missing tags: stop and report `unknown tag: <tag>`. Apply child specificity; halt on ambiguity or conflict. Load relevant Fundamental documents progressively; do not reload the automatically supplied constitution.
-- **Entry gate:** Require current approved Specification, Plan and Tasks, Sandbox `Completed` or explicitly `Skipped`, and Implement `Completed`, with no implementation iteration open. Verify all parent-slice checkboxes, required verification and independent reviews, including finding dispositions. File existence or a checkbox alone is not proof. The absence of a full regression run is not missing verification when the approved slice checks are complete under [`TEST_METHODOLOGY.md`](../../../TEST_METHODOLOGY.md). Stop and report missing or stale evidence; do not silently waive gates.
+- **Entry gate:** Require current approved Specification, Plan and Tasks, Sandbox `Completed` or explicitly `Skipped`, and Implement `Completed`, with no implementation iteration open. Verify all parent-slice checkboxes, required verification and independent reviews, including finding dispositions. File existence or a checkbox alone is not proof. Require Full Tests evidence under [`TEST_METHODOLOGY.md`](../../../TEST_METHODOLOGY.md): it passed, the PO dispositioned what remains, or it was skipped under the documentation-only exception with its recorded justification. Stop and report missing or stale evidence; do not silently waive gates.
 - **Default:** Audit and apply authorized reconciliation without a routine approval pause. Mandatory PO decisions remain mandatory.
-- **`--propose`** (or explicit proposal/review request): perform a read-only audit and prepare exact proposed changes across Fundamental, trackers, closure report and hub. Make no repository changes before explicit approval, including stage-state updates. Report proposed `Awaiting Approval` in the response, not on disk. On approval revalidate the proposal against current repository state; if materially changed, present a revised proposal.
+- **Proposal mode (`--propose`, or an unambiguous natural-language request from the PO):** perform a read-only audit and prepare exact proposed changes across Fundamental, trackers, closure report and hub. Make no repository changes before explicit approval, including stage-state updates. Report proposed `Awaiting Approval` in the response, not on disk. On approval revalidate the proposal against current repository state; if materially changed, present a revised proposal.
 
 ## 2. Reality Audit (Spec & Plan vs. Implemented Code)
 
@@ -40,7 +40,7 @@ You are acting as a **Staff Systems Architect and Knowledge Curator**. Audit act
 - Keep unresolved entries open with accurate pointers. Cite applicable Known Behavior as an Issue disposition. Audit approved requirements, acceptance criteria and executed verification on their own evidence. Do not renumber, delete or silently downgrade tracker entries. Identify remaining release blockers for the entire version, including those associated with this Story.
 - In this audit section prepare changes; apply them only under Section 4's execution gate.
 
-## 4. Synchronize `knowledge/fundamental/` (Default vs. `--propose` Gate)
+## 4. Synchronize `knowledge/fundamental/` (Default vs. Proposal Mode Gate)
 
 - Identify durable verified product rules, architecture, data contracts, domain configurations, UX patterns and test contracts that must be promoted from Ongoing. Compare against relevant Fundamental files and their indexes, references and dependent rules. Update the canonical source rather than duplicating it.
 - Remove or revise superseded statements within authorized scope; preserve unrelated content and historical evidence in Ongoing. Never promote speculation, abandoned alternatives, temporary Sandbox details, unimplemented requirements or unresolved findings as current truth.
@@ -64,7 +64,7 @@ You are acting as a **Staff Systems Architect and Knowledge Curator**. Audit act
 
 ## Rules
 
-- Default execution is automatic only within authorized scope; `--propose` is read-only until explicit approval. Mandatory PO decisions cannot be bypassed in either mode.
+- Default execution is automatic only within authorized scope; proposal mode is read-only until explicit approval. Mandatory PO decisions cannot be bypassed in either mode.
 - Do not modify application code, erase Story history, invent verification evidence, or create a new Story. Preserve approved artifacts and identity.
 - Fundamental describes verified current state; Ongoing retains history, evidence and decisions. Avoid stale or contradictory canonical rules.
 - Keep version trackers lightweight with stable IDs. Story closure is not issue closure or release approval.

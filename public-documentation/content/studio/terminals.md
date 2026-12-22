@@ -1,12 +1,12 @@
 This guide covers the active parts of RDD Studio: opening terminals, sending an agent command to the project's agent, the Story actions, recording a release, and reviewing and discarding uncommitted changes.
 
-RDD Studio is **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#studio). Terminals are verified on Apple silicon, in Debian 12 and Ubuntu 24.04 containers and on one Ubuntu 24.04 desktop (Linux is supported as **Beta** in the Toolkit's development state; see [Platforms and limitations](/docs/reference/platforms/#os)). In the Toolkit's installed checks, the commands Studio sends reached a stand-in program, not a real agent. The arguments Studio passes to Claude Code were checked by hand with real Claude Code only in part, and no run of a methodology command from Studio with a real agent is recorded. The images of [Giving an agent an image](#images) were checked with real agents outside Studio, and once through Studio with Claude Code; see what was checked there.
+RDD Studio is **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#studio). Terminals are verified on Apple silicon and on Debian 12 and Ubuntu 24.04 (Linux is supported as **Beta**; see [Platforms and limitations](/docs/reference/platforms/#os)). Only some of the commands and options that Studio sends were tested with a real agent.
 
 ## Before you begin {#before}
 
 - **Studio is running** for the project, on a Mac with Apple silicon, or on Linux (see [Platforms and limitations](/docs/reference/platforms/#studio) for what was verified), for terminals. See [Starting Studio](/docs/studio/#start).
-- **For commands to the agent:** a computer on which terminals are available, because each command runs in a terminal, a new one unless you type it into a running session; the project records the Claude Code integration, its agent commands are installed under `.claude/skills/`, and Claude Code is installed and logged in; the Toolkit does not check the login. See [Agent integrations](/docs/reference/agent-integrations/).
-- **For New Story and recording a release:** a version recorded `In Development`, in a project on methodology 2.2.0. Without readable records, these actions are not offered.
+- **For commands to the agent:** a computer on which terminals are available, because each command runs in a terminal, a new one unless you type it into a running session; the project records an agent integration, its agent commands are installed (under `.claude/skills/` for Claude Code, `.agents/skills/` for OpenAI Codex), and that agent is installed and logged in; the Toolkit does not check the login. See [Agent integrations](/docs/reference/agent-integrations/).
+- **For New Story and recording a release:** a version recorded `In Development`, in a project on methodology 2.2.0 or later. Without readable records, these actions are not offered.
 - **For Working Tree Review:** the project is a Git repository, and Git is installed on your computer.
 
 ## Terminals {#terminals}
@@ -23,18 +23,18 @@ A terminal in Studio is an ordinary terminal: your own login shell, started in t
 
 Each terminal cloud has a header with its state, such as "Running" or "Exited · 0", its name, and three round keys: **move and resize**, **wrap**, which folds it into a small cloud showing its name, its state and the last three rows of its screen, and **close**. A wrapped cloud goes to the upper-left corner of the page, below the chips at the top left, each next one directly below the one before, when there is free room there; otherwise it stays where it was. Unwrapping it puts the whole cloud back where it stood before you wrapped it, unless you moved the small cloud in the meantime. Move a cloud by its header or body, and resize it from its rim; or use the move and resize key, which opens a small pad that moves the cloud, or changes its width or height, by 24 pixels at a press. With the pad open, the arrow keys move the cloud, Shift with an arrow resizes it, and Escape closes the pad. A wrapped cloud has the same key beside its unwrap mark, and its pad only moves it. Document windows have the same key in their title bar. In a terminal, Tab goes to the program; to leave the terminal with the keyboard, press Control+Shift+Escape, which moves the focus to the cloud's close key.
 
-- **Limits.** At most 16 terminals can run at once. Each keeps 1,000 lines of scrollback.
+- **Limits.** At most 16 terminals can run at once. Each keeps 1,000 lines of scrollback. A paste of more than 4 MiB is refused whole. The page shows no message when one of these limits refuses a terminal or a paste.
 - **Closing.** Closing a terminal ends its shell and the programs in it. If a program may still be running, Studio asks first. Once it is closed, the terminal's cloud blurs and fades away where it stood, in about half a second. A terminal whose program ended stays readable and says how it ended, until you close it.
-- **Reloading the page** ends nothing: terminals belong to the running Studio, and the page reattaches to them with their recent output. Some terminal settings, such as the scroll region and the cursor's visibility and style, are not restored until the program sets them again; the Toolkit tracks this as its Issue `Q-009`.
-- **In a Studio that a launcher started** (in the development state), terminals run with the search path recorded when the [launcher](/docs/studio/#launcher) was made; variables exported only in interactive shell startup files are not there.
-- **Stopping Studio** ends every terminal, whether you stop it with Ctrl+C or, in the development state, with [**Stop Studio**](/docs/studio/#stop-button) in the page. Stop Studio says first what is running. A program that a command started outside its terminal can keep running; the Toolkit tracks this as its Issue `Q-027`.
+- **Reloading the page** ends nothing: terminals belong to the running Studio, and the page reattaches to them with their recent output. Some terminal settings, such as the scroll region and the cursor's visibility and style, are not restored until the program sets them again. This is a known and accepted limitation.
+- **In a Studio that a launcher started**, terminals run with the search path recorded when the [launcher](/docs/studio/#launcher) was made; variables exported only in interactive shell startup files are not there.
+- **Stopping Studio** ends every terminal, whether you stop it with Ctrl+C or with [**Stop Studio**](/docs/studio/#stop-button) in the page. Stop Studio says first what is running. A program that a command started outside its terminal can keep running.
 
 Terminals have your normal permissions. The Toolkit's own statement of what that means, shown by `rdd studio --help`, reads:
 
 > [!WARNING]
 > "Terminals run with your normal user permissions on this computer. Anything you or a program run here can read, change or delete anything your account can. Studio does not sandbox, restrict, monitor or approve what runs in a terminal, and shows no approval of its own for an agent's actions. Stopping Studio ends its terminals and the programs running in them; programs that detach themselves from a terminal, or that a command starts outside it (for example background servers or applications it opens), can keep running. Images you drop on a terminal are copied to a private temporary folder outside the project, kept until that terminal's program ends, and readable from there by what runs in it."
 
-Studio does not read what a terminal prints, except to draw the last rows of a wrapped cloud and, in the development state, to know whether the program has asked for bracketed paste before an image's location is pasted (see [Giving an agent an image](#images)), and never writes terminal content to a file. On macOS, a terminal's privacy permissions are generally those of the application that started `rdd studio`. On a Mac without Apple silicon, Studio runs, but the cloud says that terminals are unavailable and why; see [Troubleshooting](/docs/reference/troubleshooting/#studio-terminals).
+Studio does not read what a terminal prints, except to draw the last rows of a wrapped cloud and to know whether the program has asked for bracketed paste before an image's location is pasted (see [Giving an agent an image](#images)), and never writes terminal content to a file. On macOS, a terminal's privacy permissions are generally those of the application that started `rdd studio`. On a Mac without Apple silicon, Studio runs, but the cloud says that terminals are unavailable and why; see [Troubleshooting](/docs/reference/troubleshooting/#studio-terminals).
 
 ```visual
 id: VA-18
@@ -47,7 +47,7 @@ alt: A terminal window shaped like a cloud, titled Terminal 1, with a Running st
 
 ## Giving an agent an image {#images}
 
-**In development.** *In the development state: this belongs to Story v2.1/011, which is not released.* A terminal takes images by drag and drop: one you opened yourself, whatever program runs in it, and one that a Studio command started with **Claude Code** or **OpenAI Codex**. In a terminal you opened yourself Studio does not look at what runs there: it pastes the location of its copy as a native terminal would, so at a plain shell prompt the location is simply inserted and nothing runs (Issue Q-069, not released). A wrapped cloud takes no drop: unwrap it first.
+**Available with limitations**, which are stated below. A terminal takes images by drag and drop: one you opened yourself, whatever program runs in it, and one that a Studio command started with **Claude Code** or **OpenAI Codex**. In a terminal you opened yourself Studio does not look at what runs there: it pastes the location of its copy as a native terminal would, so at a plain shell prompt the location is inserted and nothing runs. A wrapped cloud takes no drop: unwrap it first.
 
 1. Drag an image over the terminal: the floating thumbnail that macOS shows after a screenshot, or an image file from the Finder.
 
@@ -70,9 +70,9 @@ What Studio does, and does not do:
 Two limits of the gesture are known:
 
 - **The agent must be showing its prompt.** Studio does not look at what the agent shows. If the agent is displaying a dialog, such as an update notice, a trust question or a permission question, the pasted location goes to that dialog and may not become an attachment. Drop the image again when the prompt is back.
-- **Several images at once may be attached in a different order.** Studio pastes the images of one drop one after another, in the order the browser lists them. Claude Code 2.1.353 attached two images pasted back to back in a different order from the one pasted in two checks, and in one of them a placeholder deleted afterwards left the other image; a pause of a quarter of a second or more between the pastes gave the pasted order in the runs made, which is an observation, not a guarantee. Codex 0.178.0 kept the order in the one run made. Studio does not delay or reorder anything. If the order matters, drop the images one at a time.
+- **Several images at once may be attached in a different order.** Studio pastes the images of one drop one after another, in the order the browser lists them. Claude Code can attach them in a different order from the one pasted. Studio does not delay or reorder anything. If the order matters, drop the images one at a time.
 
-What was checked: the drag of the floating thumbnail and of a Finder file, by hand, on a probe page and not in Studio, in Safari and in Chrome on macOS (versions not recorded); with disposable sessions of Claude Code 2.1.353 and Codex 0.178.0, that an image pasted this way reaches the model and is described correctly, one and two at once; and, in the Studio started from the development source, that two images dropped on a Claude Code terminal that Studio had started reached the model, which described both correctly (the browser used was not recorded, and the same check with Codex through Studio was not made). In the Toolkit's own checks, Studio's side ran against a stand-in program, not a real agent. On Linux, dropping an image was not verified: in the one desktop check made (Ubuntu 24.04 on arm64, Firefox 155.0.1, Claude Code 2.1.353), the image was dropped on a terminal in which Claude Code had been started by hand, which did not take images then. Other agents, other browsers and other systems are not claimed.
+Dropping an image was tested on macOS with Claude Code and, in part, with OpenAI Codex: that a model describes an image dropped in Studio was not checked with Codex. It has not been verified on Linux. Other agents, other browsers and other systems are not claimed.
 
 ## Sending a command to the agent {#commands}
 
@@ -115,7 +115,7 @@ From here, the work happens in the agent's conversation in that terminal: answer
 
 **Changing the effort.** Studio has no control for it in a running terminal. Choose the effort when you start a command, and change it afterwards with the agent's own commands, typed in its terminal.
 
-**What Studio passes.** Studio starts Claude Code with the command and your text as one argument, directly and without a shell. It may add the model, the effort and a conversation identity (`--model`, `--effort`, `--session-id`, `--resume`), but never a permission, approval, sandbox or credential argument. In the development state only, Studio may also pass `--settings` with a session-only value that reports the session's context use. This belongs to an unfinished Story (v3/006, suspended): context reporting is not a completed or released feature, no indicator is shown yet, and it is attached only when you have no status line of your own. It sets no environment variable for the agent beyond the terminal's own `TERM`, `COLORTERM` and, when needed, `LC_CTYPE`. These arguments are visible to any program on your computer that lists processes. Your text is never written to the project or to Studio's output.
+**What Studio passes.** Studio starts Claude Code with the command and your text as one argument, directly and without a shell. It may add the model, the effort and a conversation identity (`--model`, `--effort`, `--session-id`, `--resume`), but never a permission, approval, sandbox or credential argument. It sets no environment variable for the agent beyond the terminal's own `TERM`, `COLORTERM` and, when needed, `LC_CTYPE`. These arguments are visible to any program on your computer that lists processes. Your text is never written to the project or to Studio's output.
 
 ```visual
 id: VA-17
@@ -143,7 +143,7 @@ The board offers guidance, which it takes from the recorded states:
 
 - **Suggested:** the stages recorded `In Progress`, or otherwise the first stage `Not Started`. For Sandbox, which is optional, the suggestion says to run it or to tell the agent to skip it.
 - **Nothing suggested** while a stage is `Awaiting Approval`, when every stage is finished, or when the version is not recorded `In Development`. A stage that awaits your approval needs your decision, not another command.
-- **Needs your direction:** the Run button is available, with a note on what to decide first.
+- **"Needs you":** the Run button is available, with a note on what to decide first.
 - **Unavailable,** with the reason: when the command is not installed, the version is recorded `Released`, the Story's Reconcile is `Completed`, or the recorded states show that the stage's own precondition is not met.
 
 The guidance only informs: Studio refuses no command because of it, and every agent command can still be entered in a terminal. The stages themselves are described in [The Story lifecycle](/docs/story-lifecycle/).
@@ -183,7 +183,7 @@ The `release` command records a release that your team has **already performed**
 
 The pill appears only on a version recorded `In Development`. The counts inform you and never disable Send.
 
-A release is shown as recorded only when the version's hub reads `Released`, not when you press Send or the agent stops. Then a short sequence plays over the world: the version's rocket flies off and becomes a satellite, and the next version's rocket, if any, rises on the pad. From then on, the version's documents open read-only; see [Released versions are read-only](/docs/studio/knowledge/#archive). No run of the release command from Studio with real Claude Code has been recorded.
+A release is shown as recorded only when the version's hub reads `Released`, not when you press Send or the agent stops. Then a short sequence plays over the world (the planet first turns to the root of the Ongoing city, wherever you are, so that you see it from the rocket's pad): the version's rocket flies off and becomes a satellite, and the next version's rocket, if any, rises on the pad. From then on, the version's documents open read-only; see [Released versions are read-only](/docs/studio/knowledge/#archive). No run of the release command from Studio with real Claude Code has been recorded.
 
 ## Approval stays in the conversation {#approval}
 
@@ -250,7 +250,7 @@ alt: A window listing changed files with a difference and a Discard Changes butt
 
 ## Renaming a version {#rename-version}
 
-The pencil next to the rocket's version name starts `/rdd-rename-version` for a version in development. It renames the RDD version's name only: no product version, package manifest or tag changes. In the development state: the control works in a project that has methodology 2.3.0 or later (the Toolkit's development state bundles 2.4.0); in a project on 2.2.0, the methodology this Documentation describes, the pencil says the command is not installed.
+The pencil next to the rocket's version name starts `/rdd-rename-version` for a version in development. It renames the RDD version's name only: no product version, package manifest or tag changes. This control is [**Available with limitations**](/docs/reference/platforms/#rename-version). It needs a project on methodology 2.3.0 or later; in a project on an earlier version, the pencil says that the command is not installed.
 
 1. Press the pencil next to the version's name. With several versions in development, press the pencil on that version's entry in the rocket's list.
 2. Type the new name in the one field of the sheet. An empty name is refused in the sheet; any other name is judged by the command.

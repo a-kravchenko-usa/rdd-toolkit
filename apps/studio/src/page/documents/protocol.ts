@@ -1,5 +1,5 @@
-import { FRAME_KIND } from "../../shared/documents.js";
-import type { CannotSaveReason, ContentHeader, LinkOutcome, ReadOnlyReason, RefusalReason } from "../../shared/documents.js";
+import { FRAME_KIND, IMAGE_FORMATS } from "../../shared/documents.js";
+import type { CannotSaveReason, ContentHeader, ImageFormat, ImageRefusal, LinkOutcome, ReadOnlyReason, RefusalReason } from "../../shared/documents.js";
 
 // Story v2/005, plan §2.3, §4 (PD-3, FR-047): the page's side of the document protocol on the live channel. Pure: it encodes what the page sends and decodes
 // and validates what it receives, and holds the fixed words of each refusal (FR-002). Nothing here touches the network.
@@ -53,6 +53,7 @@ export const RESTART_WORDS = "Documents can't be used in this browser window. St
 
 export const encodeOpen = (id: number, path: string): string => JSON.stringify({ type: "doc-open", id, path });
 export const encodeCheck = (id: number, path: string): string => JSON.stringify({ type: "doc-check", id, path });
+export const encodeImage = (id: number, path: string): string => JSON.stringify({ type: "doc-image", id, path });
 export const encodeLinks = (id: number, from: string, targets: readonly string[]): string => JSON.stringify({ type: "doc-links", id, from, targets });
 export const encodeTheme = (id: number, theme: string): string => JSON.stringify({ type: "settings-theme", id, theme });
 
@@ -73,16 +74,19 @@ export const encodeRecreate = (id: number, path: string, body: Uint8Array): Uint
 
 export type DocumentFrame =
   | { readonly kind: "content"; readonly header: ContentHeader; readonly bytes: Uint8Array }
-  | { readonly kind: "conflict"; readonly id: number; readonly version: string; readonly bytes: Uint8Array };
+  | { readonly kind: "conflict"; readonly id: number; readonly version: string; readonly bytes: Uint8Array }
+  | { readonly kind: "image"; readonly id: number; readonly format: ImageFormat; readonly bytes: Uint8Array };
 
 const SHA256 = /^[0-9a-f]{64}$/;
 const REASONS: ReadonlySet<string> = new Set(Object.keys(REFUSAL_WORDS));
 const CANNOT: ReadonlySet<string> = new Set(Object.keys(CANNOT_SAVE_WORDS));
+const IMAGE_REASONS: ReadonlySet<string> = new Set([...Object.keys(REFUSAL_WORDS), "unsupported-format"]);
+const FORMATS: ReadonlySet<string> = new Set(IMAGE_FORMATS);
 
-/** Decodes a binary document frame (kinds 2 and 3); `undefined` for anything else or anything malformed. Terminal output (kind 1) is not this module's. */
+/** Decodes a binary document frame (kinds 2, 3 and 5); `undefined` for anything else or anything malformed. Terminal output (kind 1) is not this module's. */
 export function decodeDocumentFrame(data: ArrayBuffer | Uint8Array): DocumentFrame | undefined {
   const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
-  if (bytes.length < 5 || (bytes[0] !== FRAME_KIND.content && bytes[0] !== FRAME_KIND.conflict)) return undefined;
+  if (bytes.length < 5 || (bytes[0] !== FRAME_KIND.content && bytes[0] !== FRAME_KIND.conflict && bytes[0] !== FRAME_KIND.image)) return undefined;
   const length = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(1);
   if (5 + length > bytes.length) return undefined;
   let header: unknown;
@@ -94,6 +98,10 @@ export function decodeDocumentFrame(data: ArrayBuffer | Uint8Array): DocumentFra
   if (typeof header !== "object" || header === null) return undefined;
   const record = header as Record<string, unknown>;
   const body = bytes.subarray(5 + length);
+  if (bytes[0] === FRAME_KIND.image) {
+    // a frame that does not hold the whole file is not an image
+    return typeof record["id"] === "number" && typeof record["format"] === "string" && FORMATS.has(record["format"]) && record["size"] === body.length ? { kind: "image", id: record["id"], format: record["format"] as ImageFormat, bytes: body } : undefined;
+  }
   if (bytes[0] === FRAME_KIND.conflict) {
     return typeof record["id"] === "number" && typeof record["version"] === "string" && SHA256.test(record["version"]) ? { kind: "conflict", id: record["id"], version: record["version"], bytes: body } : undefined;
   }
@@ -113,6 +121,7 @@ export function decodeDocumentFrame(data: ArrayBuffer | Uint8Array): DocumentFra
 
 export type DocumentReply =
   | { readonly type: "doc-refused"; readonly id: number; readonly reason: RefusalReason }
+  | { readonly type: "doc-image-refused"; readonly id: number; readonly reason: ImageRefusal }
   | { readonly type: "doc-version"; readonly id: number; readonly version: string }
   | { readonly type: "doc-saved"; readonly id: number; readonly version: string }
   | { readonly type: "doc-written-unconfirmed"; readonly id: number; readonly version: string; readonly reason: CannotSaveReason }
@@ -123,7 +132,7 @@ export type DocumentReply =
   | { readonly type: "settings-result"; readonly id: number; readonly remembered: boolean; readonly reason?: "invalid" | "cannot-write" };
 
 /** The message types the page accepts as document replies. */
-export const REPLY_TYPES: ReadonlySet<string> = new Set(["doc-refused", "doc-version", "doc-saved", "doc-written-unconfirmed", "doc-unavailable", "doc-cannot-save", "doc-read-only", "doc-link-outcomes", "settings-result"]);
+export const REPLY_TYPES: ReadonlySet<string> = new Set(["doc-refused", "doc-image-refused", "doc-version", "doc-saved", "doc-written-unconfirmed", "doc-unavailable", "doc-cannot-save", "doc-read-only", "doc-link-outcomes", "settings-result"]);
 
 /** Validates one decoded text message from the server; `undefined` when it is not a well-formed document reply. */
 export function parseDocumentReply(value: unknown): DocumentReply | undefined {
@@ -134,6 +143,8 @@ export function parseDocumentReply(value: unknown): DocumentReply | undefined {
   const reason = r["reason"];
   const version = r["version"];
   switch (r["type"]) {
+    case "doc-image-refused":
+      return typeof reason === "string" && IMAGE_REASONS.has(reason) ? { type: "doc-image-refused", id, reason: reason as ImageRefusal } : undefined;
     case "doc-refused":
     case "doc-unavailable":
       return typeof reason === "string" && REASONS.has(reason) ? ({ type: r["type"], id, reason } as DocumentReply) : undefined;

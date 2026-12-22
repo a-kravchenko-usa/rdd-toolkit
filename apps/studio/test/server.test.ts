@@ -28,7 +28,7 @@ const HARDENING = ["content-security-policy", "x-frame-options", "x-content-type
 
 function expectHardened(reply: Reply, port: number): void {
   for (const name of HARDENING) expect(header(reply, name), `${name} on ${reply.status}`).toBeDefined();
-  expect(header(reply, "content-security-policy")).toBe(`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' ws://127.0.0.1:${port}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`);
+  expect(header(reply, "content-security-policy")).toBe(`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' ws://127.0.0.1:${port}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`);
   expect(header(reply, "x-frame-options")).toBe("DENY");
   expect(header(reply, "x-content-type-options")).toBe("nosniff");
   expect(header(reply, "referrer-policy")).toBe("no-referrer");

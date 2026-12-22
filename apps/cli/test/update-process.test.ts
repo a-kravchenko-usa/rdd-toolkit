@@ -151,13 +151,13 @@ describe("no form of `rdd update` depends on anything outside the project (AC-02
 describe("a Toolkit upgrade alone changes nothing (AC-002, FR-002)", () => {
   it("a project recorded by another Toolkit version at the equal methodology version is up to date and not written", async () => {
     const root = tempDir("rdd-cli-up-equal-");
-    await writeEarlierProject(root, { version: "2.4.0" });
+    await writeEarlierProject(root, { version: "3.0.0" });
     const manifestFile = at(root, ".rdd/manifest.json");
     writeFileSync(manifestFile, readFileSync(manifestFile, "utf8").replace('"toolkitVersion": "0.0.0"', '"toolkitVersion": "9.9.9"'));
     const before = stableSnapshot(root);
     for (const args of [["update"], ["update", "--confirm", "b".repeat(64)]]) {
       const outcome = await rdd(["--cwd", root, ...args], home());
-      expect(outcome).toEqual({ code: 0, signal: null, stdout: `Project root: ${root}\nAlready up to date with methodology 2.4.0. Nothing was changed.\n`, stderr: "" });
+      expect(outcome).toEqual({ code: 0, signal: null, stdout: `Project root: ${root}\nAlready up to date with methodology 3.0.0. Nothing was changed.\n`, stderr: "" });
     }
     expect(stableSnapshot(root)).toEqual(before);
     expect(readText(root, ".rdd/manifest.json")).toContain('"toolkitVersion": "9.9.9"');
@@ -233,7 +233,7 @@ describe("SIGINT and SIGTERM during the application (FR-014)", () => {
       const result = await finish(paused.child);
       expect(result).toMatchObject({ code: 0, signal: null });
       expect(result.stderr).toBe("");
-      expect(result.stdout).toMatch(/^Updated: methodology 1\.0\.0 to 2\.4\.0: /m);
+      expect(result.stdout).toMatch(/^Updated: methodology 1\.0\.0 to 3\.0\.0: /m);
       expect(managedState(project.root, project.files)).toEqual(reference);
       expect(rddEntries(project.root)).toEqual(["manifest.json"]);
     });
@@ -319,6 +319,6 @@ describe("SIGKILL at each point leaves the documented state and no Toolkit asses
     expect(rddEntries(project.root)).toContain("update.lock");
     const next = await rdd(["update", "--cwd", project.root], project.home);
     expect(next.code).toBe(0);
-    expect(next.stdout).toBe(`Project root: ${project.root}\nAlready up to date with methodology 2.4.0. Nothing was changed.\nNote: ".rdd/update.lock" exists. A confirmed update will be refused while it exists; see "rdd update --help".\n`);
+    expect(next.stdout).toBe(`Project root: ${project.root}\nAlready up to date with methodology 3.0.0. Nothing was changed.\nNote: ".rdd/update.lock" exists. A confirmed update will be refused while it exists; see "rdd update --help".\n`);
   });
 });

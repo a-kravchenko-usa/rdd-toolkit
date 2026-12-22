@@ -35,7 +35,9 @@ export interface Process {
 
 /** The machine's process table: `/bin/ps` lists every process of this user and others; only those relevant to a check are ever kept. */
 export function processTable(): Process[] {
-  const result = spawnSync("/bin/ps", ["-axww", "-o", "pid=,ppid=,stat=,lstart=,command="], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  // The C locale, whatever the caller's is: under a UTF-8 locale `ps` prints a command line's non-ASCII bytes as they are, not in the `M-` notation
+  // `projectFragments` is written for, and another language would change `lstart` so that no line is read.
+  const result = spawnSync("/bin/ps", ["-axww", "-o", "pid=,ppid=,stat=,lstart=,command="], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, env: { ...process.env, LC_ALL: "C" } });
   const found: Process[] = [];
   for (const line of result.stdout.split("\n")) {
     const match = /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(\w{3} \w{3}\s+\d+ \d\d:\d\d:\d\d \d{4})\s+(.*)$/.exec(line);

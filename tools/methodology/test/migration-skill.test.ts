@@ -327,7 +327,8 @@ describe("no other workflow and no protected change inside a migration invocatio
  * content-search rule in the procedure's words. The development copy (explicit root) and, since the 2.2.0
  * freeze (Story v2/006 slice 5, Tasks revision 3), the distributed copy read through Core. Methodology 2.1.0
  * could not carry it. These are deterministic TEXT checks: they are not real-agent security acceptance and
- * they do not re-verify finding F-6 (Issue Q-024, Release Blocker RB-005), which stays open.
+ * they did not settle finding F-6 (Issue Q-024, Release Blocker RB-005), which was resolved on 2026-12-21 on a
+ * real-agent re-verification with methodology 2.3.0.
  */
 describe("correction package 3: the protected-file content-search rule in the Skill and §7.6 (N-4, DC-6)", () => {
   it("the check names each statement that is missing, and nothing else", () => {

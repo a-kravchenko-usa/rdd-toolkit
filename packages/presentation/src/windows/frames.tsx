@@ -78,7 +78,7 @@ export interface WindowRegionProps {
 export function WindowRegion({ layout, size, scheme, className, children }: WindowRegionProps) {
   const chrome = pastelIsometric.chrome[scheme];
   const vars = {
-    "--chip-bg": chrome.chipBackground, "--chip-text": chrome.chipText, "--chip-border": chrome.chipBorder, "--chip-shadow": chrome.shadow, "--chip-current-bg": chrome.currentBackground,
+    "--chip-bg": chrome.chipBackground, "--chip-text": chrome.chipText, "--chip-border": chrome.chipBorder, "--chip-hover": chrome.chipHover, "--chip-shadow": chrome.shadow, "--chip-current-bg": chrome.currentBackground,
     "--chip-current-text": chrome.currentText, "--chip-font": chrome.font,
   } as CSSProperties;
   return (

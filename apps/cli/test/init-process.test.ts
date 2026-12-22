@@ -293,8 +293,8 @@ describe("interruption at four points, by SIGINT and SIGTERM (AC-011, FR-014.4, 
     for (const [label, rawPoint] of beforeCommit) {
       it(`${signal} ${label}: the interruption outcome, no manifest, nothing partial, and a rerun converges`, async () => {
         const resources = (await listMethodologyResources()).filter((r) => r.kind === "governing" || r.kind === "template");
-        // The manifest is the last file: it follows the resources and the three files of the first version.
-        const point = rawPoint.replace("MANIFEST", String(resources.length + 4));
+        // The manifest is the last file: it follows the resources, the placeholder of knowledge/fundamental/ and the four files of the first version.
+        const point = rawPoint.replace("MANIFEST", String(resources.length + 6));
         const { root, home: h, result } = await interrupted(point, signal);
 
         if (signal === "SIGINT") expect(result).toMatchObject({ code: 130, signal: null });

@@ -1,8 +1,9 @@
-Testing in an RDD project is governed by its testing methodology, `TEST_METHODOLOGY.md`. The rules for a Story's stages are on their own pages, listed in the table below: Plan chooses the test layers and scenarios, and Implement runs them slice by slice and stops after two failed attempts. This guide covers the rest: what to run before a commit and before a push, the smoke set, continuous integration, failures, Nightly Net, recording results and releases. What it says the agent does is what the methodology instructs it to do; the same rules apply when you run the tests yourself.
+Testing in an RDD project is governed by its testing methodology, `TEST_METHODOLOGY.md`. This guide covers what is tested at each point of the work: at each parent slice, once after the last one, before a commit, before a push and before a product release. It also covers the smoke set, continuous integration, failures, Nightly Net and recording results. How a Story's stages choose and run tests is described on their own pages, listed in the table below. What this guide says the agent does is what the methodology instructs it to do; the same rules apply when you run the tests yourself.
 
 ## Before you begin {#before}
 
-- **Your project's own test setup.** The methodology prescribes no test tools. It expects the project to describe its commands and infrastructure in `tests/README.md`, and a reporting mechanism that writes the results to `tests/status/TEST-STATUS.md`. The Toolkit creates none of these files and provides no test runner or reporting mechanism; see [Project structure](/docs/reference/project-structure/#your-code).
+- **Your own stack.** The testing rules depend on no programming language, framework or technology stack, and the methodology prescribes no test tools. A check, layer or tool that your stack does not have, such as a typecheck, a linter, component tests or a simulator run, is not required: its absence blocks no stage, and a Story adds one only if that is in its scope or you ask. Changed behavior is still tested. Where a project has no test tooling yet, the Story's plan verifies that behavior in the simplest way the stack offers.
+- **Your project's own test setup.** The methodology gives two places a role: `tests/README.md` describes the project's test commands and infrastructure, and a reporting mechanism writes the results to `tests/status/TEST-STATUS.md`. The Toolkit creates neither and provides no test runner or reporting mechanism; see [Project structure](/docs/reference/project-structure/#your-code). Work can start without them: see [Before a reporting mechanism exists](#status).
 - **The recorded results.** Before selecting tests, look at the latest recorded results of the tests and suites the change affects.
 
 ## Where testing happens in RDD {#overview}
@@ -12,12 +13,13 @@ Testing in an RDD project is governed by its testing methodology, `TEST_METHODOL
 | Planning a Story | The Test Pyramid Gate: test layers and a scenario budget by the kind of change; scenarios as behavioral contracts | [Plan](/docs/story-lifecycle/plan/#test-pyramid) |
 | Implementing a Story | The Parent-Slice Gate, no exploratory tapping, the 2-Strike Circuit Breaker | [Implement](/docs/story-lifecycle/implement/#verification) |
 | Fixing a bug | Free investigation, deterministic verification, the 2-Strike Circuit Breaker | [Fix a bug](/docs/guides/fix-a-bug/#verify) |
-| Between parent slices, in the development state | Checks on the slice's affected surface only | [Verification during a Story](#parent-slice) |
-| Before a commit | Onion verification | [Before a commit](#onion) |
+| Each parent slice of a Story | Onion Testing: the tests the slice's change affects | [Verification during a Story](#parent-slice) |
+| All parent slices of a Story complete | Full Tests | [Full Tests](#full-tests) |
+| Before a commit | The Commit Gate, in three rings | [Before a commit](#onion) |
 | Before a push | A fixed backbone of tests | [Before a push](#push) |
 | On the integration branch | A repository-wide unit gate before automatic deployment | [Continuous integration](#ci) |
 | On request | Nightly Net | [Nightly Net](#nightly-net) |
-| An actual product release | The complete release checks | [Releases](#release-checks) |
+| Before an actual product release | Release Tests | [Releases](#release-checks) |
 
 Three rules apply everywhere:
 
@@ -29,33 +31,54 @@ While implementing, verify only the affected part and what the approved plan req
 
 ## Verification during a Story {#parent-slice}
 
-In the development state of the methodology (2.4.0, not the 2.2.0 this Documentation describes, and installed by no released Toolkit), Onion verification is the principle of all incremental verification: start at the change and grow outward only as far as the current point requires.
+Three levels of testing and two Git gates verify the work:
 
 | Point | What runs | Product Owner approval |
 |---|---|---|
-| Parent slice | The slice's planned checks on its affected surface | Before any full regression suite, and when the slice's verification is estimated to exceed, or has exceeded, ten minutes in total |
-| Commit | [Onion verification](#onion), rings 0 to 2, for the change being committed | Before a run estimated to exceed ten minutes |
+| Each parent slice | **Onion Testing:** the tests the slice's change affects, [ordinary or complex](#test-classes) | Before any full regression suite, and when the slice's verification is estimated to exceed, or has exceeded, ten minutes in total |
+| All parent slices complete | **[Full Tests](#full-tests):** the complete ordinary regression set, once | Not needed, at any duration |
+| Before a product release | **[Release Tests](#release-checks):** the complete applicable automated test inventory and the release checks | Always, explicitly, for a stated scope and estimate |
+| Commit | The **[Commit Gate](#onion)**, rings 0 to 2, for the change being committed | Before a run estimated to exceed ten minutes |
 | Push | The [fixed backbone](#push) | Not needed for the backbone |
-| Release | The [complete release checks](#release-checks) | Under the Product Owner's authority |
 
-A slice's checks are static checks for the affected components and their dependents; the tests of the behavior the slice changes, including direct consumers of a contract it changes; and the scenarios and obligations due at the slice. Depending on a changed component is not by itself a reason to run the dependent's whole suite, running a whole component suite needs a stated reason, and regression samples belong to the commit. A changed behavior that has no test gets one. Completing a slice does not by itself require a commit Onion, and you may always order a broader run.
+The two Git gates are independent of the three levels. Completing a slice or passing Full Tests neither requires nor authorizes a commit or a push, and a commit or push made between slices runs its own checks. You may always order a broader run.
+
+Onion Testing starts at the change and grows outward only as far as its effects reach. A slice's checks are static checks, such as typecheck and lint, for the affected components and their dependents; the tests of the behavior the slice changes, including direct consumers of a contract it changes; and the scenarios and obligations due at the slice. Depending on a changed component is not by itself a reason to run the dependent's whole suite, running a whole component suite needs a stated reason, and regression samples belong to the commit. A changed behavior that has no test gets one.
 
 - **Minimum and maximum.** The approved checks are both. A surface the plan missed gets its specific tests, recorded with the reason. After a failure, only the failing tests and the tests of what the fix touched run again.
-- **No full regression suite between slices,** the last slice included, without your prior approval, however short it is. It means all or substantially all tests of the repository or product, whatever command or split into parts produces it.
-- **Ten minutes** covers the slice's whole verification, estimated and actual. Above it, the agent asks first, with what would run, why, the estimate and a narrower alternative. A command already running may finish.
+- **No full regression suite between slices,** the last slice included, without your prior approval, however short it is. It means all or substantially all tests of the repository or product, whatever command or split into parts produces it. Full Tests is the one automatic broad run, and it follows the last slice. If a change can affect every test, such as a change to the build or test configuration, the agent names the risk and asks.
+- **Ten minutes** is the limit for the slice's whole verification, not for each command. When the estimate is higher, the agent asks first and states what would run, why, the estimate and a narrower alternative. Without a basis for an estimate, it says so and starts with the narrowest checks. A command that runs unexpectedly long may finish, and its duration counts. Once the time spent on the slice exceeds ten minutes, no further verification of it starts without your approval, reruns included.
 - **Approval covers only the run it names.** Approving the task list covers a full or over-ten-minute run only if the agent presented that run separately, with its reason and estimate.
 
-## Before a commit: Onion verification {#onion}
+### Full Tests {#full-tests}
 
-Onion verification grows outward from the change in three rings. Before a commit:
+When the last remaining parent slice has passed its own gate, every [ordinary](#test-classes) regression test of the repository runs once, as a separate step. It needs no approval, however long it takes, and its time counts toward no slice's ten minutes.
 
-1. Run **ring 0**: the baseline of the affected workspaces and their dependents, with typechecking and the applicable unit and component tests.
+- **Documentation-only Stories** may skip it when neither executable behavior nor any test expectation can be affected. A document that an automated test reads does not qualify. The reason is recorded in the Story.
+- **Failures** are classified as described [below](#failures), under the limit of two failed attempts. After a fix, the failing tests and the tests of what the fix touched run again, not the whole set. A failure the Story did not cause is recorded and presented to you for a decision; it is neither fixed silently nor ignored.
+- **Implement is complete only** when Full Tests has passed, was skipped for the reason above, or you have decided what to do about what remains. An interrupted run has not passed and is run again.
+- **The Story records** the command, the outcome, the duration, the tested revision and the state of the working tree, and that complex infrastructure tests were excluded.
+- **An implementation iteration** that adds or reworks slices makes earlier results stale, so Full Tests runs once more when all slices are complete again.
+
+### Ordinary and complex infrastructure tests {#test-classes}
+
+A **complex infrastructure test** needs an environment that must be built, started or emulated beyond the test runner and the product's own processes, such as a temporary version-control repository, a package build or installation, a container, a virtual machine or an emulated platform, **and** is named in your project's list in `tests/README.md`, or linked from there, with a reason. Every other automated test is **ordinary**, end-to-end scenarios included.
+
+The environment decides, never the duration: a slow test is not complex for being slow, and being an integration test or using a real browser does not by itself make a test complex. An agent may propose an entry, and the Product Owner approves every addition; a test is never listed to make a failing or slow run pass. A project without a list has only ordinary tests. The class decides only what Full Tests leaves out: an affected complex test still runs at its parent slice and counts toward its ten minutes.
+
+## Before a commit: the Commit Gate {#onion}
+
+The **Commit Gate** is the verification of a change before it is committed. It has three rings, which grow outward from the change:
+
+1. Run **ring 0**: the baseline of the affected workspaces and their dependents, including typechecking and the applicable unit and component tests.
 2. Run **ring 1**: the functionality the change affects directly.
 3. Run **ring 2**: bounded regression samples, rotated between runs, from other relevant areas across components.
 
-Choose the coverage of each ring by the scope and possible impact of the change. When a run exposes a real bug, fix it, run the failing tests again and widen the verification to the functionality the fix touches and its neighbors. Stop widening once verification passes without new failures, within the limit of failed attempts that applies.
+A [parent slice](#parent-slice) uses only the checks of rings 0 and 1 that its own rules name, and nothing from ring 2.
 
-An Onion run estimated to take more than ten minutes needs the Product Owner's approval before it starts. Once a long run has started, code is not edited during it, the run is not restarted without the Product Owner's authorization, and only processes that belong to it are stopped.
+Choose the coverage by the scope and possible impact of the change. When a run exposes a real bug, fix it, run the failing tests again and widen the verification to the functionality the fix touches and its neighbors. Stop widening once verification passes without new failures, within the limit of failed attempts that applies.
+
+A Commit Gate run estimated to take more than ten minutes needs the Product Owner's approval before it starts. Once a long run has started, code is not edited during it, the run is not restarted without the Product Owner's authorization, and only processes that belong to it are stopped. A recorded passing result can count for a test the gate requires, under the conditions given in [Before a push](#push).
 
 ## Before a push {#push}
 
@@ -66,6 +89,8 @@ Before a push with relevant code changes, run:
 3. the approved smoke journeys.
 
 The methodology does not allow this mandatory local gate to be bypassed, and keeps it short. A push that changes only documentation that cannot affect executable behavior is exempt. No agent command commits or pushes on its own: that needs your explicit authorization. A Nightly Net you request commits its fixes locally and never pushes; see [Nightly Net](#nightly-net).
+
+**Reusing recorded results.** The Commit Gate and the push gate may count a recorded passing result for a test it requires if the code, configuration, dependencies and execution conditions relevant to that test are unchanged since that run. The agent states which results it reuses and from which run, and every other required check still runs. If it cannot be shown that nothing relevant changed, the test runs again.
 
 ## The smoke set {#smoke}
 
@@ -105,14 +130,22 @@ During the run, under the methodology:
 
 - Tests run one after another, at normal priority, with one worker, and the requested stop time is honored.
 - Failures are classified between the parts. A failing test gets at most three attempts; remaining failures and product decisions are left for the Product Owner.
-- Each fix is verified with the applicable Onion and committed separately, in a local commit, as part of the Net you requested. Selection misses and corrections to the selection are recorded separately. One final combined Onion runs over the night's fixes, under the usual time limit and approval.
+- Each fix is verified with the [Commit Gate](#onion) and committed separately, in a local commit, as part of the Net you requested. Selection misses are recorded, and corrections to the test selection are committed separately. One final combined Commit Gate run covers the night's fixes, under the usual time limit and approval.
 - A Nightly Net never pushes. Persona, dedicated real-world and device-flow runs are included only when the Product Owner says so.
 
 The morning report states the starting commit and the state of the working tree, the parts run with their outcomes and durations, the fixes and their local commits, the final combined result, unresolved failures and decisions for the Product Owner, confirmed flaky tests, and selection misses with their corrections. An interrupted run is recorded with its stop time. The report is kept with the final local commit of the Net.
 
 ## Recording results {#status}
 
-Results are recorded in two files:
+**Before a reporting mechanism exists.** The rules about automated reporting apply once a project has an automated test. A missing reporting mechanism or `tests/README.md` is never a reason to stop, ask you or widen a Story or fix. Until your project has a mechanism:
+
+- tests run with the project's own commands;
+- every run, failures and reruns included, is recorded with its command, outcome, time and tested revision or working-tree state, in the Story's or fix's record. For a fix without working documents, that is its report;
+- `TEST-STATUS.md` is not written by hand.
+
+You decide when to set up a mechanism. From then on, everything below applies.
+
+**With a reporting mechanism,** results are recorded in two files:
 
 | File | What it records | Written by |
 |---|---|---|
@@ -129,17 +162,25 @@ For each test, `TEST-STATUS.md` records at least a stable identity that is uniqu
 
 When several people or agents run tests on different branches, `TEST-STATUS.md` can have merge conflicts. Resolving them is allowed: keep the records of different tests, and for the same test keep the result of the later actual run, with its original time and revision. Do not choose a result because its branch was merged later or because it passed, and never invent a result or a time. If the order is unclear, consult the runner's evidence, and escalate what stays unclear.
 
-The version commands `/rdd-register-version` and `/rdd-release-version` are instructed not to run tests or regenerate these files, and so is `/rdd-rename-version` in the development state of the methodology (see [Rename a version in development](/docs/guides/versions/#rename)).
+The version commands `/rdd-register-version`, `/rdd-release-version` and `/rdd-rename-version` are instructed not to run tests or regenerate `TEST-STATUS.md`; see [Register and release versions](/docs/guides/versions/).
 
 ## Releases {#release-checks}
 
-For an actual product release, the complete Onion, the full product and cross-component regression scope and the release checks run under the Product Owner's authority. This is a different thing from recording a release with `/rdd-release-version`, which runs no tests; see [Register and release versions](/docs/guides/versions/#release).
+**Release Tests** verifies an actual product release. It runs the complete applicable automated test inventory, every [complex infrastructure test](#test-classes) included, and your project's release checks. That contains everything the Commit Gate would run, so the two are not run separately for a release.
+
+- **Approval.** It starts only on your explicit approval, given on a request that states the scope and an estimate.
+- **Other checks.** The request lists, one by one, every other check that needs your separate involvement, such as manual acceptance, special real-agent experiments, and persona, real-world, load and capacity runs. You agree to or decline each. None is started unasked or left out silently.
+- **Never automatic.** No Story stage, fix, commit, push or version command starts it.
+
+This is a different thing from recording a release with `/rdd-release-version`, which runs no tests; see [Register and release versions](/docs/guides/versions/#release).
+
+Further rules for a release:
 
 - **Deployment** to automated verification environments, where your project has them, happens only after the applicable gate passes, with the approved health checks and rollback rules. Production deployment or other publication needs explicit authorization after the approved verification passes.
 - **Persistent data** with a changed schema follows the approved compatibility, backup, migration and rollback steps before running components are replaced.
 - **Manual steps stay manual** where they need human authority, money or a secret: external submissions, legal facts, secrets and account setup.
 - **Specialized tests** run only on explicit request: persona and dedicated real-world validation on the Product Owner's request, load and capacity tests with the Product Owner's authorization.
-- **A Release Blocker** is settled only when the Product Owner considers the fix verified in the project's release verification environment or an equivalent delivery context, or through the forward resolution of a recorded release; see [Issues and Release Blockers](/docs/concepts/issues-and-blockers/#release-blockers). In the development state of the methodology (2.4.0, not the 2.2.0 this Documentation describes, and installed by no released Toolkit), settlement instead requires the Product Owner to accept appropriate verification evidence within the applicable version, or that forward resolution; release, publication, installation or delivery is not a condition.
+- **A Release Blocker** is settled only when the Product Owner accepts appropriate verification evidence within the applicable version, or through the forward resolution of a recorded release. Release, publication, installation or delivery is not a condition; see [Issues and Release Blockers](/docs/concepts/issues-and-blockers/#release-blockers).
 
 ## Next steps {#next}
 

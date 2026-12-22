@@ -5,7 +5,7 @@ import type { LauncherController, LauncherModel } from "./controller.js";
 import { BUILTINS, DEFAULT_FACE, FaceTile, Picture, faceName, type Face } from "./faces.js";
 import { faceOf } from "./LauncherObject.js";
 import type { AttentionReason, UnavailableReason } from "./protocol.js";
-import { ATTENTION, CANCEL, CHANGE_ICON, CHOOSE_PNG, CREATE_AGAIN, ENVIRONMENT_NOTE, FORGET, ICON_CHANGE_HINT, INFO_TITLE, LEAD_END, LEAD_STRONG, MAKE_TITLE, NAME_REFUSAL, NEW_NAME, NEXT, PNG_HINT, PRESENT, REMOVE, REMOVE_ALTERED, REMOVE_CONFIRM, REMOVE_MISSING, RENAME, RENAME_HINT, REPAIR, UNAVAILABLE, WHY_TITLE, YOUR_IMAGE, folderWords, leadStart, removeQuestion, removeWords, revealLabel } from "./words.js";
+import { ATTENTION, CANCEL, CHANGE_ICON, CHOOSE_PNG, CREATE_AGAIN, ENVIRONMENT_NOTE, FORGET, ICON_CHANGE_HINT, INFO_TITLE, LEAD_END, LEAD_STRONG, MAKE_TITLE, NAME_REFUSAL, NEW_NAME, NEXT, PNG_HINT, PRESENT, REMOVE, REMOVE_ALTERED, REMOVE_CONFIRM, REMOVE_MISSING, RENAME, RENAME_HINT, REPAIR, RUNS_NOTE, UNAVAILABLE, WHY_TITLE, YOUR_IMAGE, folderWords, leadStart, removeQuestion, removeWords, revealLabel } from "./words.js";
 
 // Story v2.2/005 (FR-002, FR-003, FR-009; AC-002, AC-031): the launcher's interfaces, as approved in the Sandbox. Native controls with names; every refusal says its reason; nothing is
 // written until Create. The frame is the world's floating window, given by the page.
@@ -158,6 +158,8 @@ export function LauncherFacts({ part, project }: { part: LauncherPart; project: 
   if (view === undefined || view.state === "none" || view.state === "unavailable") return null;
   const attention = view.state === "attention";
   const reason = view.reason as AttentionReason | undefined;
+  // Repair rewrites with the record's own name and icon; a record of another format tells neither, so the launcher is made again instead (Issue Q-067).
+  const repairable = reason === "outdated" && view.name !== undefined;
   const busy = sending || view.state === "working";
   const current = faceOf(view, part.model.picture);
   const named = launcherName(draft);
@@ -170,7 +172,7 @@ export function LauncherFacts({ part, project }: { part: LauncherPart; project: 
           <p className="launcher-state" data-attention={attention ? "1" : undefined}>{attention ? `Needs attention: ${reason ?? ""}` : view.state === "working" ? "Working…" : PRESENT}</p>
         </div>
       </div>
-      {attention && reason !== undefined ? <p className="launcher-why">{ATTENTION[reason]} <b>{NEXT[reason]}</b></p> : null}
+      {attention && reason !== undefined ? <p className="launcher-why">{ATTENTION[reason]} <b>{reason === "outdated" && !repairable ? NEXT.unreadable : NEXT[reason]}</b></p> : null}
       <dl>
         <dt>Project</dt>
         <dd>{project}</dd>
@@ -189,8 +191,8 @@ export function LauncherFacts({ part, project }: { part: LauncherPart; project: 
           <button type="button" disabled={attention} aria-disabled={busy} onClick={() => { if (!busy) { setFace(current.kind === "builtin" ? current : DEFAULT_FACE); setPane("icon"); } }}>{CHANGE_ICON}</button>
           <button type="button" disabled={attention} aria-disabled={busy} onClick={() => { if (!busy) { setDraft(view.name ?? ""); setPane("rename"); } }}>{RENAME}</button>
           <button type="button" disabled={reason === "missing" || view.name === undefined} aria-disabled={busy} onClick={() => part.controller.reveal()}>{revealLabel(view.place)}</button>
-          {reason === "outdated" ? <button type="button" data-kind="primary" aria-disabled={busy} onClick={() => part.controller.repair()}>{REPAIR}</button> : null}
-          {attention && reason !== "outdated" ? <button type="button" data-kind="primary" aria-disabled={busy} onClick={() => part.controller.createAgain()}>{CREATE_AGAIN}</button> : null}
+          {repairable ? <button type="button" data-kind="primary" aria-disabled={busy} onClick={() => part.controller.repair()}>{REPAIR}</button> : null}
+          {attention && !repairable ? <button type="button" data-kind="primary" aria-disabled={busy} onClick={() => part.controller.createAgain()}>{CREATE_AGAIN}</button> : null}
           {attention ? <button type="button" aria-disabled={busy} onClick={() => part.controller.forget()}>{FORGET}</button> : null}
           <button type="button" data-kind="quiet" aria-disabled={busy} onClick={() => { if (!busy) setPane("remove"); }}>{REMOVE}</button>
         </div>
@@ -238,6 +240,7 @@ export function LauncherFacts({ part, project }: { part: LauncherPart; project: 
 
       <p className="launcher-error" role="alert">{refusal ?? ""}</p>
       <p className="launcher-result" role="status">{sending ? "Working…" : (notice ?? "")}</p>
+      <p className="launcher-hint">{RUNS_NOTE}</p>
       <p className="launcher-hint">{ENVIRONMENT_NOTE}</p>
     </div>
   );

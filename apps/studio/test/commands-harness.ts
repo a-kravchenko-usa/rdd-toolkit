@@ -97,7 +97,7 @@ export async function createCommandsBench(folder = "project ü"): Promise<Comman
   if (initialized.status !== "initialized") throw new Error(`the synthetic project was not initialized: ${initialized.status}`);
   const manifest = path.join(root, ".rdd", "manifest.json");
   const value = JSON.parse(readFileSync(manifest, "utf8")) as Record<string, unknown>;
-  value["methodologyVersion"] = "2.4.0"; // the bundled methodology (the harness reads records under its contract set)
+  value["methodologyVersion"] = "3.0.0"; // the bundled methodology (the harness reads records under its contract set)
   writeFileSync(manifest, `${JSON.stringify(value, null, 2)}\n`);
   write(root, "knowledge/ongoing/v1/v1.md", versionHub("Released"));
   write(root, "knowledge/ongoing/v1/stories/001-first/001-first.md", storyHub(["Completed", "Completed", "Skipped", "Completed", "Completed", "Completed"]));

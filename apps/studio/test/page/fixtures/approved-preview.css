@@ -75,6 +75,8 @@
 
 :root .preview > * { margin-inline: auto; }
 
+.preview > .table-scroll { max-width: 100%; width: fit-content; min-width: min(100%, var(--md-measure)); }
+
 .preview :is(ul, ol) { --md-pad: var(--md-indent); --md-guide-pad: 0em; padding-left: calc(var(--md-pad) + var(--md-guide-pad)); }
 
 .preview ul[data-tasks] { --md-pad: max(var(--md-indent), calc(var(--md-check-size) + var(--md-gap))); }

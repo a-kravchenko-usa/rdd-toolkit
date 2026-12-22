@@ -33,16 +33,18 @@ The following decisions belong to the Product Owner alone. The methodology tells
 | Deciding when a Documented Fix is reconciled with `/rdd-reconcile-fix`, and discarding the workspace of a fix that is abandoned | After or instead of finishing a fix | [Fix a bug](/docs/guides/fix-a-bug/#reconcile-fix) |
 | Authorizing a change outside a Story that corrects no defect, other than documentation maintenance | Any time | This page, [What an agent may decide](#agent-decisions) |
 | Accepting a behavior as Known Behavior, or approving a transition out of it | When a finding is discussed | [Issues and Release Blockers](/docs/concepts/issues-and-blockers/#known-behavior) |
-| Designating or withdrawing a Release Blocker, and considering a fix verified so that it settles | Any time in a version | [Issues and Release Blockers](/docs/concepts/issues-and-blockers/#release-blockers) |
+| Designating or withdrawing a Release Blocker, and accepting the verification evidence that settles one | Any time in a version | [Issues and Release Blockers](/docs/concepts/issues-and-blockers/#release-blockers) |
 | Deferring an Issue to another version | Any time in a version | [Issues and Release Blockers](/docs/concepts/issues-and-blockers/#authority) |
-| Naming the new name of a version in development, and which one when several are, when asking for a rename (development state of the methodology: methodology 2.3.0 or later, not in 2.2.0) | When a version's scope changes | [Rename a version in development](/docs/guides/versions/#rename) |
+| Choosing the new name of a version that is renamed while it is In Development, and naming the version when several are | When a version's scope changes | [Rename a version in development](/docs/guides/versions/#rename) |
 | Choosing the destination version of a release when several other versions are In Development | When a release is recorded | [Register and release versions](/docs/guides/versions/#release) |
 | Choosing, for each Story whose implementation has started, whether a release copies it to the destination version or leaves it | When a release is recorded | [Versions and releases](/docs/concepts/versions/#stories) |
 | Changing the constitution's rules or structure, and its Project Identity and invariants | Any time | [The governing documents](/docs/concepts/governing-documents/#changes) |
 | Adding, removing, activating or changing a rule of the Product Methodology | When the project's rules are maintained | [Agent commands](/docs/reference/skills/#rdd-reconcile-methodology) |
 | Making the decision on which the activation of a deferred Product Methodology rule depends, when its activation conditions require one | Before the deferred rule applies | [Add your own rules](/docs/guides/product-methodology/#activation) |
 | Changing a Show-Runner's standing principles, and deciding when Show-Runners disagree | When Show-Runners are configured | [Show-Runners](#show-runners) |
-| Requesting a Nightly Net, persona or real-world test runs, or load tests; approving the smoke set; allowing an Onion verification run estimated to exceed ten minutes | During testing | [Test and verify](/docs/guides/testing/) |
+| Allowing a full regression suite between parent slices, or more than ten minutes of verification for one slice | During Implement | [Test and verify](/docs/guides/testing/#parent-slice) |
+| Deciding what to do about failures that remain after Full Tests | After the last parent slice | [Test and verify](/docs/guides/testing/#full-tests) |
+| Allowing a Commit Gate run estimated to exceed ten minutes; approving Release Tests; requesting a Nightly Net, persona or real-world test runs, or load tests; approving changes to the smoke set and additions to the list of complex infrastructure tests | During testing | [Test and verify](/docs/guides/testing/) |
 | Deciding release readiness, and authorizing production deployment or other publication | Before a release | [Versions and releases](/docs/concepts/versions/#release) |
 
 Migration, which brings an existing project's accumulated knowledge into RDD as Story 000 and is **Experimental**, reserves further decisions to the Product Owner, such as approving each unit of migrated knowledge and the migration's closure. See [Bring an existing project](/docs/getting-started/existing-project/#migrate).
@@ -56,7 +58,7 @@ Within the approved scope, an agent settles on its own:
 - **Documentation maintenance** within existing authority: fixing links, removing redundancy and clarifying wording without changing meaning.
 - **Classifying a test failure** before acting on it, and correcting a real bug within the limit of two failed attempts.
 
-Reconciling a Story is not among these: Reconcile runs when you invoke it, and Implement only reports that the Story is ready for it. Once you invoke it, Reconcile by default updates Fundamental knowledge and closes the Story without a further approval, unless you ask it first to propose its changes, with `--propose`. Decisions reserved to you, such as deciding that a requirement is Deferred or Dropped, still wait for you. See [Reconcile](/docs/story-lifecycle/reconcile/).
+Reconciling a Story is not among these: Reconcile runs when you invoke it, and Implement only reports that the Story is ready for it. Once you invoke it, Reconcile by default updates Fundamental knowledge and closes the Story without a further approval, unless you ask it first to propose its changes, with `--propose` or in your own words. Decisions reserved to you, such as deciding that a requirement is Deferred or Dropped, still wait for you. See [Reconcile](/docs/story-lifecycle/reconcile/).
 
 Resolving a detail is not the same as deciding a question. If a detail turns out to change product behavior, it becomes a question for the Product Owner.
 

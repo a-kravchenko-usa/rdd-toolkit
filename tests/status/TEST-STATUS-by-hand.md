@@ -685,3 +685,30 @@ The Product Owner used the Studio built from the working tree on 7d946831cb17 (u
 **Unrelated deviations seen:** `Q-070` and `Q-071`. Transcripts and projects are kept outside the repository (`<HOME>/rdd-rb005-verify/`, on the operator's machine only).
 
 **Product Owner decision (2026-12-21):** the evidence is accepted as sufficient to resolve F-6; `RB-005` and `Q-024` are `Resolved` in v2.2.
+
+## Preview: wide top-level tables use the document window (maintenance of v2.4, Direct Fix with an approved presentation change)
+
+Executed 2026-12-21 by the Product Owner in Safari on macOS, against the Studio built from the working tree on base commit `494e9d7` with this change uncommitted (a scratch project holding copies of the v2.4 `ISSUES.md` and the `v2/011` Plan; the Safari version was not recorded). The change was approved by the Product Owner as an intentional presentation change (previously a table was held to the 720 px column), not as a defect of an earlier implementation. Its automated checks are recorded in [`TEST-STATUS.md`](TEST-STATUS.md): `preview-styles`, `documents-render`, `bc-09`, `preview-table-width` and the `sizes` preview entry.
+
+| Check | Outcome |
+|---|---|
+| Widening and narrowing a document window showing a wide Markdown table (the Issues document) | **Accepted** by the Product Owner: the table uses the window's width and scrolls only when it needs more |
+| Visual appearance of Preview with the change | **Accepted** by the Product Owner |
+| Document window resizing with the large Plan open | **Accepted** by the Product Owner, as an observation and not a measurement: no noticeable performance degradation |
+
+Not part of this entry: the recorded automated headless measurement of layout per resize step (Preview alone, Chromium and WebKit; Plan 1.3 to 2.8 ms and 3.5 to 6.6 ms, Issues 0.01 to 0.66 ms, no dropped frames) was taken with scratch scripts kept outside the repository and is reported in the hand-off of this change.
+
+## Working Tree Review: the file list and diff fill the window's height (Direct Fix)
+
+Accepted 2026-12-21 by the Product Owner in Safari on macOS, with the change uncommitted on base commit `a881de4` (the Safari version was not recorded). A Studio built from that working tree was provided for this acceptance on a scratch project with synthetic changes. The change is CSS only (`apps/studio/src/page/studio.css`); its recorded automated checks are in [`TEST-STATUS.md`](TEST-STATUS.md).
+
+| Check | Outcome |
+|---|---|
+| Behavior and visual appearance of the Git Work Tree window with the change | **Accepted** by the Product Owner: behaves exactly as intended |
+| Dragging and resizing the window | **Accepted** by the Product Owner, as an observation and not a measurement: no noticeable performance degradation |
+
+Not part of this entry: the agent's headless layout measurements (Playwright WebKit and Chromium: default, tall, short, narrow and Discard-confirmation states), taken with a scratch script kept outside the repository and reported in the hand-off of this change.
+
+## Issue Q-050: Product Owner acceptance (2026-12-21)
+
+At the release triage of 2026-12-21 the Product Owner accepted the existing Image Attachment verification coverage and stated their own successful everyday use of Studio and Image Attachment. This records that statement, not a test run: the browser, the agents, the build and the steps were not stated, and none is claimed. The items recorded as not stated under *Story v2.1/011, Terminal Image Attachments* above stay so.

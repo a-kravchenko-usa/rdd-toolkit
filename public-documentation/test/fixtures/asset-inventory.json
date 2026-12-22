@@ -32,7 +32,7 @@
     "alt": "Three versions of a Stages table: after Specify approval, during Implement, after Reconcile.",
     "url": "/docs/getting-started/first-story/",
     "file": "getting-started/first-story.md",
-    "line": 208,
+    "line": 212,
     "section": "What you have now"
   },
   {
@@ -128,7 +128,7 @@
     "alt": "Boxes for the rdd command, a local server, the browser, terminals, the agent, Git and the project folder, connected by arrows; nothing outside the computer.",
     "url": "/docs/studio/",
     "file": "studio/index.md",
-    "line": 130,
+    "line": 131,
     "section": "What Studio reads and writes"
   },
   {
@@ -176,7 +176,7 @@
     "alt": "A document window showing Conflict, a comparison of the lines only on disk and only in your version, and the buttons Keep my version and Use the disk version.",
     "url": "/docs/studio/knowledge/",
     "file": "studio/knowledge.md",
-    "line": 115,
+    "line": 144,
     "section": "When the file changes elsewhere"
   },
   {
@@ -188,7 +188,7 @@
     "alt": "The search panel with a query and a list of matching folders and documents.",
     "url": "/docs/studio/knowledge/",
     "file": "studio/knowledge.md",
-    "line": 179,
+    "line": 208,
     "section": "Searching knowledge"
   },
   {

@@ -121,3 +121,25 @@ describe("the confirmation (FR-022, AC-020)", () => {
     expect(markup).toContain('data-kind="primary" aria-disabled="false">Stop Studio</button>');
   });
 });
+
+describe("how the confirmation says to come back (Issue Q-065)", () => {
+  const confirming = (): StopController => {
+    const { controller } = kit();
+    controller.setLive(true);
+    controller.open();
+    controller.receive(summary(1, none));
+    return controller;
+  };
+  const words = (launcher?: boolean): string => renderToStaticMarkup(<StopDialog part={part(confirming())} style={pastelIsometric.chrome.light.document} vars={{}} {...(launcher === undefined ? {} : { launcher })} />);
+
+  it("names the launcher beside the command where the project has one in place", () => {
+    expect(words(true)).toContain("Open the project again from its launcher, or with <code>rdd studio</code>.");
+  });
+
+  it("names the command alone where there is none", () => {
+    for (const launcher of [false, undefined]) {
+      expect(words(launcher)).toContain("Open the project again with <code>rdd studio</code>.");
+      expect(words(launcher)).not.toContain("launcher");
+    }
+  });
+});

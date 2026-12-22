@@ -1,0 +1,30 @@
+name: Change proposal
+description: Suggest new or different behavior, including changes to the methodology.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please agree on the approach here before you write code. The maintainer decides what is accepted.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+      description: Describe a real situation in which you met it.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What should change?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What else did you consider?
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to work on this myself.

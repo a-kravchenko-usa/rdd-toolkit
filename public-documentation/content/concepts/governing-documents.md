@@ -61,4 +61,4 @@ Fundamental knowledge is not a governing document, but specialized knowledge in 
 
 ## Agent commands {#skills}
 
-The 13 agent commands are Skills: methodology files that tell the agent how to carry out one step, such as writing a specification or recording a release. They are installed with an agent integration, for Claude Code under `.claude/skills/`, and belong to the methodology like the RDD Core: `rdd validate` warns when one was modified. Each command is listed on [Agent commands](/docs/reference/skills/).
+The 14 agent commands are Skills: methodology files that tell the agent how to carry out one step, such as writing a specification or recording a release. They are installed with an agent integration, for Claude Code under `.claude/skills/`, and belong to the methodology like the RDD Core: `rdd validate` warns when one was modified. Each command is listed on [Agent commands](/docs/reference/skills/).

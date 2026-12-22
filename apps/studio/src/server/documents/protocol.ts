@@ -1,11 +1,11 @@
 import { FRAME_KIND } from "../../shared/documents.js";
 import { LINK_TARGETS_MAX } from "../../shared/documents.js";
-import type { CannotSaveReason, ContentHeader, LinkOutcome, ReadOnlyReason, RefusalReason } from "../../shared/documents.js";
+import type { CannotSaveReason, ContentHeader, ImageFormat, ImageRefusal, LinkOutcome, ReadOnlyReason, RefusalReason } from "../../shared/documents.js";
 import { isTheme } from "../../shared/theme.js";
 import type { Theme } from "../../shared/theme.js";
 
 export { FRAME_KIND };
-export type { CannotSaveReason, ContentHeader, LinkOutcome, ReadOnlyReason, RefusalReason };
+export type { CannotSaveReason, ContentHeader, ImageFormat, ImageRefusal, LinkOutcome, ReadOnlyReason, RefusalReason };
 
 // Story v2/005, plan §4 (PD-3, FR-039, FR-047): the messages of the document surface on the capability-authenticated channel. There is NO HTTP route.
 // Page to server: JSON text (`type` FIRST, so that the connection can route a message by its prefix without parsing it twice) and, for a save or a
@@ -19,6 +19,8 @@ export const DOCUMENT_MESSAGE_PREFIX = /^\{"type":"(?:doc-|settings-)/;
 export type DocumentRequest =
   | { readonly type: "doc-open"; readonly id: number; readonly path: unknown }
   | { readonly type: "doc-check"; readonly id: number; readonly path: unknown }
+  /** One image of a Preview (Story v2.4/005): the path is validated exactly as that of `doc-open`. */
+  | { readonly type: "doc-image"; readonly id: number; readonly path: unknown }
   /** The link check of one rendering (FR-033): up to 1,000 normalized project paths. `from` is the document being rendered. */
   | { readonly type: "doc-links"; readonly id: number; readonly from: unknown; readonly targets: readonly unknown[] }
   /** The user's choice of theme (FR-036): one of three words; the only setting. */
@@ -26,6 +28,7 @@ export type DocumentRequest =
 
 export type DocumentReply =
   | { readonly type: "doc-refused"; readonly id: number; readonly reason: RefusalReason }
+  | { readonly type: "doc-image-refused"; readonly id: number; readonly reason: ImageRefusal }
   | { readonly type: "doc-version"; readonly id: number; readonly version: string }
   | { readonly type: "doc-saved"; readonly id: number; readonly version: string }
   /** SG-3: the disk holds the new text (`version`); that it is stored could not be confirmed. Never reported as an untouched document. */
@@ -65,7 +68,7 @@ export function parseSaveFrame(frame: DecodedFrame): SaveRequest | undefined {
   return { kind: save ? "save" : "recreate", id, path: record["path"], base: save ? (base as string) : undefined, body: frame.body };
 }
 
-const REQUEST_KEYS: Readonly<Record<DocumentRequest["type"], readonly string[]>> = { "doc-open": ["id", "path"], "doc-check": ["id", "path"], "doc-links": ["id", "from", "targets"], "settings-theme": ["id", "theme"] };
+const REQUEST_KEYS: Readonly<Record<DocumentRequest["type"], readonly string[]>> = { "doc-open": ["id", "path"], "doc-check": ["id", "path"], "doc-image": ["id", "path"], "doc-links": ["id", "from", "targets"], "settings-theme": ["id", "theme"] };
 const MAX_ID = 2 ** 31 - 1;
 
 /** Parses one document request; `undefined` when anything about it is not valid. The path is validated separately (its refusal is an answer, not a closed connection). */
@@ -91,7 +94,7 @@ export function parseDocumentRequest(text: string): DocumentRequest | undefined 
     if (!Array.isArray(targets) || targets.length > LINK_TARGETS_MAX) return undefined;
     return { type: "doc-links", id, from: record["from"], targets };
   }
-  return { type: type as "doc-open" | "doc-check", id, path: record["path"] };
+  return { type: type as "doc-open" | "doc-check" | "doc-image", id, path: record["path"] };
 }
 
 export const encodeReply = (reply: DocumentReply): string => JSON.stringify(reply);

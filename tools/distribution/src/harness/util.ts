@@ -27,8 +27,17 @@ export function observe(command: string, args: readonly string[], options: Obser
   return { exit: result.status, signal: result.signal, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
 }
 
+/**
+ * For a tree that is compared with another run's (`acrossRuns`). A version hub records the local day `rdd init` made it (`Created`). Two runs on either side of midnight differ there and nowhere else, so that one value is
+ * not part of a tree's content; every other byte of the hub is.
+ */
+function withoutCreatedDay(relative: string, bytes: Buffer): Buffer {
+  if (!/(^|\/)knowledge\/ongoing\/([^/]+)\/\2\.md$/.test(relative)) return bytes;
+  return Buffer.from(bytes.toString("utf8").replace(/^(- \*\*Created:\*\* )[0-9]{4}-[0-9]{2}-[0-9]{2}$/m, "$1<day>"), "utf8");
+}
+
 /** A tree as `relative path` to a short description: `dir`, `file <mode> <sha256>` or `link <target>`. `.DS_Store` is ignored. */
-export function treeOf(root: string): Record<string, string> {
+export function treeOf(root: string, options: { readonly acrossRuns?: boolean } = {}): Record<string, string> {
   const found: Record<string, string> = {};
   const walk = (directory: string): void => {
     for (const name of readdirSync(directory).sort()) {
@@ -40,7 +49,7 @@ export function treeOf(root: string): Record<string, string> {
       else if (stat.isDirectory()) {
         found[`${relative}/`] = "dir";
         walk(full);
-      } else found[relative] = `file ${(stat.mode & 0o777).toString(8)} ${sha256(readFileSync(full))}`;
+      } else found[relative] = `file ${(stat.mode & 0o777).toString(8)} ${sha256(options.acrossRuns === true ? withoutCreatedDay(relative, readFileSync(full)) : readFileSync(full))}`;
     }
   };
   walk(root);

@@ -114,7 +114,8 @@ export class DocumentSession {
   #reopen: "saved" | "plain" | undefined;
   /** A save went unanswered and no later answer confirmed the disk: whether it was written is not known. */
   #uncertain = false;
-  #inFlight: { id: number; text: string; sentAt: number; kind: "save" | "recreate"; keep: boolean } | undefined;
+  /** `recreateAfter`: the user asked for Recreate while this request was unanswered. It lives with the request, so whatever gives the request up drops it too. */
+  #inFlight: { id: number; text: string; sentAt: number; kind: "save" | "recreate"; keep: boolean; recreateAfter?: boolean } | undefined;
   #pendingCheck: number | undefined;
   #pendingLoad: { id: number; reason: "update" | "conflict" } | undefined;
   #idle: unknown;
@@ -427,6 +428,8 @@ export class DocumentSession {
         this.#finishWaiters(false);
         break;
     }
+    // Only if the file is still gone now that the answer is in: `recreate` refuses otherwise, and nothing is created for a file the answer found there.
+    if (flight.recreateAfter === true) this.recreate();
     this.#changed();
   }
 
@@ -616,7 +619,12 @@ export class DocumentSession {
 
   /** Recreate with my version: the explicit creation of the file the user was editing, only when its folder is still there; never by autosave (FR-027). */
   recreate(): void {
-    if (this.#released || this.#status.kind !== "gone" || this.#inFlight !== undefined || this.#header.kind !== "knowledge-document") return;
+    if (this.#released || this.#status.kind !== "gone" || this.#header.kind !== "knowledge-document") return;
+    // One request at a time: asked for during another, it is sent when that one is answered (Issue Q-015).
+    if (this.#inFlight !== undefined) {
+      this.#inFlight.recreateAfter = true;
+      return;
+    }
     this.#send("recreate", this.#text);
   }
 

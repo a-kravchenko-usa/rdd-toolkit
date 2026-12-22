@@ -1,5 +1,5 @@
 {
- "measured": "Story v3/005, Slice 23, 2026-12-17",
+ "measured": "Story v3/005, Slice 23, 2026-12-17; `windows` again on 2026-12-21, after the growth of the approved terminal rename (v2.1/007) and smart window placement (v2.1/009); `snapshot` again on 2026-12-21, after methodology 3.0.0 added its record contract set (v2.4/004), approved by the Product Owner",
  "method": "a page that imports one entry whole, built with Studio's bundler, minified; bytes of its JavaScript and CSS, raw and gzip level 9; React and React DOM are included only where the entry imports them",
  "tolerance": 0.1,
  "react": {
@@ -16,8 +16,8 @@
    "cssGzip": 0
   },
   "snapshot": {
-   "js": 38231,
-   "jsGzip": 12457,
+   "js": 42914,
+   "jsGzip": 12531,
    "css": 0,
    "cssGzip": 0
   },
@@ -28,10 +28,10 @@
    "cssGzip": 3508
   },
   "windows": {
-   "js": 77434,
-   "jsGzip": 26570,
-   "css": 12796,
-   "cssGzip": 3428
+   "js": 86883,
+   "jsGzip": 29340,
+   "css": 14166,
+   "cssGzip": 3759
   },
   "commands": {
    "js": 56225,

@@ -10,7 +10,7 @@ The `rdd` command-line interface has seven commands. This page describes what ea
 | [`rdd update`](#update) | Moves a project to the methodology version bundled with the Toolkit | Only with `--confirm <plan-id>` |
 | [`rdd agents`](#agents) | Shows which supported AI agents are available | No |
 | [`rdd agent`](#agent) | Starts an AI agent in an initialized project | Not itself. The agent works with your permissions |
-| [`rdd studio`](#studio) | Serves RDD Studio for the project and opens it in your browser | Its own lock file, and what you save or confirm in Studio. In the development state also private copies of images you drop on a terminal, in the system's temporary folder outside the project, removed when that terminal's program ends. A launcher and its record, outside the project, only when you make one in the page |
+| [`rdd studio`](#studio) | Serves RDD Studio for the project and opens it in your browser | Its own lock file, and what you save or confirm in Studio. Also private copies of images you drop on a terminal, in the system's temporary folder outside the project, removed when that terminal's program ends. A launcher and its record, outside the project, only when you make one in the page |
 
 ## Usage summaries {#usage}
 
@@ -53,7 +53,7 @@ A command ended by `SIGTERM` terminates by that signal. `rdd studio` exits with 
 
 ## `rdd init` {#init}
 
-Turns the current folder into an RDD project. It creates the four methodology documents, the `knowledge/` folders and the project manifest `.rdd/manifest.json`. In a new, empty project it also registers the first version, `v1`. Each file is described on [Project structure](/docs/reference/project-structure/), and the whole procedure on [Start a new project](/docs/getting-started/new-project/).
+Turns the current folder into an RDD project. It creates the four methodology documents, the `knowledge/` folders and the project manifest `.rdd/manifest.json`. In a new, empty project it also registers the first version, `v1` (see [Known limitations](/docs/reference/platforms/#limitations)). Each file is described on [Project structure](/docs/reference/project-structure/), and the whole procedure on [Start a new project](/docs/getting-started/new-project/).
 
 In the project folder, run:
 
@@ -64,9 +64,9 @@ rdd init --agent claude-code
 | Option | Meaning |
 |---|---|
 | `--dry-run` | Show what would be created, and any conflicts, without writing anything |
-| `--agent <ids>` | Also install the files for these agent integrations, separated by commas. In the verified package the only id is `claude-code`; the OpenAI Codex integration is [In development](/docs/reference/platforms/#in-development) |
+| `--agent <ids>` | Also install the files for these agent integrations, separated by commas. The ids are `claude-code` and `codex`; the OpenAI Codex integration is [Available with limitations](/docs/reference/platforms/#agents) |
 
-With `--agent claude-code` it also creates `CLAUDE.md` and the 13 agent commands under `.claude/skills/`, as described on [Agent integrations](/docs/reference/agent-integrations/#claude-code). Installing them does not need Claude Code: `rdd init` never runs an agent.
+With `--agent claude-code` it also creates `CLAUDE.md` and the 14 agent commands under `.claude/skills/`, as described on [Agent integrations](/docs/reference/agent-integrations/#claude-code). With `--agent codex` it creates the same agent commands under `.agents/skills/`. Installing them does not need the agent: `rdd init` never runs one.
 
 A new, empty project is a folder whose visible entries are only ones `rdd init` creates itself. Hidden entries such as `.git` are ignored, so an empty folder, or one right after `git init`, gets `v1`. A folder that already holds a `README.md` or code does not; there, register the first version with [`/rdd-register-version`](/docs/reference/skills/#rdd-register-version).
 
@@ -88,7 +88,7 @@ Plan:
   …
   create     knowledge/ongoing/v1/v1.md
 Version v1 will be registered as In Development.
-Dry run with integration claude-code: no changes were made (43 to create, 0 unchanged, 0 conflicts).
+Dry run with integration claude-code: no changes were made (47 to create, 0 unchanged, 0 conflicts).
 ```
 
 The preview writes nothing. It exits with `0` when the real run would be accepted, and with `1`, listing each conflict, when it would be refused. It describes the folder at that moment: the real run plans again.
@@ -101,10 +101,10 @@ rdd init
 
 ```output
 Project root: /Users/you/projects/example
-Already initialized with methodology 2.2.0. Nothing was changed: rdd init does not update or verify an initialized project.
+Already initialized with methodology 3.0.0. Nothing was changed: rdd init does not update or verify an initialized project.
 ```
 
-With `--agent`, an initialized project is refused instead and nothing is changed: adding an agent integration to it is not part of the verified package, and is [In development](/docs/reference/platforms/#in-development).
+With `--agent`, it adds the listed integrations to the initialized project, or completes one that the manifest records only in part. It creates files that are missing and not recorded, records those already present and identical, and never repairs a recorded file.
 
 ## `rdd adopt` {#adopt}
 
@@ -158,7 +158,7 @@ Summary:
   Errors: 0
   Warnings: 0
   Not verified: 0
-  Recorded resources intact: 18
+  Recorded resources intact: 19
   Recorded templates edited: 0
   Present but not managed: 0
 No errors found.
@@ -178,7 +178,7 @@ Each problem has a stable code:
 | `case-variant` | Error | A name differs from a required name only by letter case |
 | `resource-modified` | Warning | A governing document or agent command differs from what was recorded. An edited template is not reported |
 | `temporary-file-present` | Warning | `.rdd/` holds a temporary file of `rdd init`, `rdd adopt` or `rdd update`, either left over or in use by a running command |
-| `record-missing`, `record-unreadable`, `record-invalid`, `record-ambiguous` | Warning | A machine-readable record does not follow its format. See [Record formats](/docs/reference/records/#warnings) |
+| `record-missing`, `record-unreadable`, `record-invalid`, `record-ambiguous` | Warning | A machine-readable record does not follow its format. Checked only for projects on methodology 2.2.0 or later. See [Record formats](/docs/reference/records/#warnings) |
 
 The knowledge layout is checked by the existence and type of entries only: every folder in `knowledge/ongoing/` is a version folder with its hub, `ISSUES.md`, `RELEASE-BLOCKERS.md` and `stories/`, and every Story folder has its hub. Checks are listed as not verified when they could not be made, for example when the project records a methodology version other than the bundled one.
 
@@ -239,16 +239,17 @@ In any folder, run:
 rdd agents
 ```
 
-When Claude Code is installed and answers its version query, the output is, for example:
+It prints one line for each agent. When both agents are installed and answer their version queries, it prints, for example:
 
 ```output
-claude-code  Claude Code  available    2.1.337 (Claude Code)
+claude-code  Claude Code   available    2.1.337 (Claude Code)
+codex        OpenAI Codex  available    codex-cli 0.178.0
 ```
 
-"available" says only that the version query answered. It says nothing about whether you are logged in. If Claude Code is not on your search path, the output is:
+"available" says only that the version query answered. It says nothing about whether you are logged in. If Claude Code is not on your search path, the line is:
 
 ```output
-claude-code  Claude Code  not found
+claude-code  Claude Code   not found
 ```
 
 If the version query fails, does not answer in time or prints no version, the state is `not usable`, followed by the reason, for example `the version query failed`. How the integration is detected is described on [Agent integrations](/docs/reference/agent-integrations/#detection).
@@ -265,7 +266,7 @@ rdd agent claude-code --prompt "/rdd-specify Add a login page"
 
 | Argument or option | Meaning |
 |---|---|
-| `<id>` | The agent to start. Required. The only id is `claude-code` |
+| `<id>` | The agent to start. Required. `claude-code` or `codex` |
 | `--prompt <text>` | A first prompt for the agent, passed as one argument. A prompt that begins with a dash is written `--prompt=<text>`. A prompt that is a single lowercase word is refused, so that it cannot be mistaken for one of the agent's own subcommands |
 
 The agent starts in the project's root folder with your terminal attached. The Toolkit waits for it and never ends it by force:
@@ -277,9 +278,9 @@ It exits with `0` when the agent exits with `0`, and with `1` when the agent end
 
 ## `rdd studio` {#studio}
 
-RDD Studio is **Available with limitations**: it is verified on macOS, and on Linux it is supported as **Beta** in the Toolkit's development state (the verified package's Studio refuses to start on Linux); its full support status is on [Platforms and limitations](/docs/reference/platforms/#studio).
+RDD Studio is **Available with limitations**: it is verified on macOS, and on Linux it is supported as **Beta**; its full support status is on [Platforms and limitations](/docs/reference/platforms/#studio).
 
-Serves [RDD Studio](/docs/studio/) for the current initialized project on `127.0.0.1` and opens it in your default browser. It runs in the foreground until you stop it, with Ctrl+C or, in the development state, with [Stop Studio](/docs/studio/#stop-button) in the page, and only one instance can run per project.
+Serves [RDD Studio](/docs/studio/) for the current initialized project on `127.0.0.1` and opens it in your default browser. It runs in the foreground until you stop it, with Ctrl+C or with [Stop Studio](/docs/studio/#stop-button) in the page, and only one instance can run per project.
 
 In the project folder, run:
 
@@ -294,13 +295,13 @@ rdd studio
 
 On Linux, `--port` also refuses a port that another program holds on all network interfaces; on macOS such a conflict is not detected. Without `--no-open`, Studio asks `xdg-open` to open the address; if there is no graphical session, `xdg-open` is missing or the connection owner cannot be determined, it prints the launch address instead.
 
-In the development state, a [launcher](/docs/studio/#launcher) that you make in Studio is not a command of `rdd`: it starts Studio through an internal path of the installed Toolkit, and enters a Studio that `rdd studio` started.
+A [launcher](/docs/studio/#launcher) that you make in Studio is not a command of `rdd`: it starts Studio through an internal path of the installed Toolkit, and enters a Studio that `rdd studio` started.
 
 A second `rdd studio` for the same project fails and names the address and process of the one that is running. The reasons Studio can refuse to start are on [Troubleshooting](/docs/reference/troubleshooting/#studio-start).
 
 | Exit code | When |
 |---|---|
-| `0` | Studio was stopped with Ctrl+C, `SIGTERM`, by closing the terminal or, in the development state, with [Stop Studio](/docs/studio/#stop-button) in the page, and shut down |
+| `0` | Studio was stopped with Ctrl+C, `SIGTERM`, by closing the terminal or with [Stop Studio](/docs/studio/#stop-button) in the page, and shut down |
 | `1` | Studio could not start, or stopped because of a server failure |
 | `2` | Usage error, such as a port outside 1 to 65535 |
 | `130` | The run was interrupted before Studio was serving. With `SIGTERM`, it terminates by that signal instead |

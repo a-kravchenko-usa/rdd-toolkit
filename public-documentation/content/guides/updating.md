@@ -1,4 +1,4 @@
-This guide moves a project to the methodology version bundled with your installed RDD Toolkit, with `rdd update`: first you review a plan, then you confirm exactly that plan. The command's options, plan actions and exit codes are listed on [CLI commands](/docs/reference/cli/#update).
+This guide moves a project from an earlier methodology version to the one bundled with your installed RDD Toolkit, with `rdd update`: first you review a plan, then you confirm exactly that plan. The command's options, plan actions and exit codes are listed on [CLI commands](/docs/reference/cli/#update).
 
 ## What an update changes {#what}
 
@@ -12,9 +12,9 @@ An update replaces or creates the project's methodology files so that they match
 It changes nothing else. Your Stories, registries and everything else in `knowledge/` are not migrated, read or changed, and no file is deleted. It never touches `.git`.
 
 - **Only on your confirmation.** Only a confirmed `rdd update` moves a project to another methodology version. Installing or upgrading the Toolkit changes no file in the project. The one other way a Toolkit feature can change methodology files, Discard Changes in RDD Studio, is described in [Changing the rules](/docs/concepts/governing-documents/#changes).
-- **Forward only.** An update moves the whole set from the version the manifest records to the one bundled version. A project already on that version is reported as up to date; a project on a later version is refused.
-- **What was verified.** The update from methodology 2.1.0 to 2.2.0 was verified on a captured 2.1.0 project. RDD Toolkit has not been published; see [Platforms and limitations](/docs/reference/platforms/#methodology-version).
-- **What is not available.** A project that was not initialized or adopted by the Toolkit has no manifest and cannot be updated. Bringing a project on an earlier methodology that the Toolkit does not recognize to the bundled version is **Not available**; see [Bring an existing project](/docs/getting-started/existing-project/#situations).
+- **Forward only.** An update moves the whole set directly from the version the manifest records, whichever earlier one it is, to the one bundled version. You cannot choose another target. A project already on that version is reported as up to date; a project on a later version is refused.
+- **What was verified.** Updating to the bundled methodology 3.0.0 is checked by the Toolkit's own automated tests, with captured projects of methodology 2.0.0 and 2.1.0. No real agent has been tested with its final text; see [Platforms and limitations](/docs/reference/platforms/#methodology-version).
+- **What is not available.** A project that was not initialized or adopted by the Toolkit has no manifest and cannot be updated. Adopting a project in which neither governing document is identical to the bundled one is **Not available**; see [Bring an existing project](/docs/getting-started/existing-project/#situations).
 
 ## Before you update {#before}
 
@@ -26,7 +26,7 @@ It changes nothing else. Your Stories, registries and everything else in `knowle
    rdd validate
    ```
 
-   A `resource-modified` warning names a governing document or agent command that you changed. If the new methodology also changes that file, the update will be refused until you deal with it; see [Files you modified](#modified).
+   A `resource-modified` warning names a governing document or agent command that you changed. If the new methodology also changes that file, the update will be refused until you deal with it; see [Files you modified](#modified). While the project is on an earlier version, two `version-not-bundled` lines under `Not verified:` are expected: the Toolkit has no earlier version to compare the files with.
 
 ## Review the plan {#plan}
 
@@ -42,26 +42,29 @@ The report names the project and both methodology versions, then gives one row p
 
 ```output
 Project root: /Users/you/projects/example
-Methodology: project 2.1.0, bundled 2.2.0
+Methodology: project 2.1.0, bundled 3.0.0
 Plan:
   .claude/skills/rdd-fix/SKILL.md                    skill (claude-code)                   replace  unmodified since it was recorded; the bundled file differs; permission bits 0644 are kept
   …
-  AGENTS.md                                          template                              current  already equal to the bundled file
+  .claude/skills/rdd-rename-version/                 directory                             create   needed for .claude/skills/rdd-rename-version/SKILL.md
+  .claude/skills/rdd-rename-version/SKILL.md         skill (claude-code)                   create   nothing exists at this path
+  …
+  AGENTS.md                                          template                              replace  unmodified since it was recorded; the bundled file differs; permission bits 0644 are kept
   CLAUDE.md                                          template (claude-code, adapter file)  current  already equal to the bundled file
   DEVELOPMENT_METHODOLOGY.md                         governing                             replace  unmodified since it was recorded; the bundled file differs; permission bits 0644 are kept
   PRODUCT_METHODOLOGY.md                             template                              current  already equal to the bundled file
-  TEST_METHODOLOGY.md                                governing                             current  already equal to the bundled file
-Counts: 13 replace, 0 create, 5 current, 0 keep, 0 leave, 0 retire, 0 conflict, 0 directories to create
+  TEST_METHODOLOGY.md                                governing                             replace  unmodified since it was recorded; the bundled file differs; permission bits 0644 are kept
+Counts: 15 replace, 1 create, 3 current, 0 keep, 0 leave, 0 retire, 0 conflict, 1 directories to create
 A replaced file becomes a new file with the same POSIX permission bits. Its owner becomes the user running the update, and ACLs, extended attributes and other hard links of the old file are not carried over, so who can actually access it may differ.
 …
-Plan identifier: 1babbe771ac07388fe26bd13746f908e1d90f05036348301897c406c590c01c3
-To apply exactly this plan, run: rdd update --confirm 1babbe771ac07388fe26bd13746f908e1d90f05036348301897c406c590c01c3
+Plan identifier: e7d50e0b5374c3af00717f70eca06cc453e50c930077d77e902c654fefd678bc
+To apply exactly this plan, run: rdd update --confirm e7d50e0b5374c3af00717f70eca06cc453e50c930077d77e902c654fefd678bc
 Report only: nothing was changed.
 ```
 
 What each action means is listed in [`rdd update`](/docs/reference/cli/#update). Check in particular which files are replaced, and whether any file is `leave` or `conflict`.
 
-- **Already up to date.** If the project is already on the bundled version, the report says `Already up to date with methodology 2.2.0. Nothing was changed.` and there is nothing to apply.
+- **Already up to date.** If the project is already on the bundled version, the report says `Already up to date with methodology 3.0.0. Nothing was changed.` and there is nothing to apply.
 - **Conflicts.** If any row is `conflict`, the whole plan is refused, the command exits with `1` and no plan identifier is printed. See [Files you modified](#modified).
 
 ## Apply the plan {#apply}
@@ -76,7 +79,7 @@ What each action means is listed in [`rdd update`](/docs/reference/cli/#update).
 3. Read the output. It lists what was changed and ends with a summary line. For the plan above:
 
    ```output
-   Updated: methodology 2.1.0 to 2.2.0: 13 replaced, 0 created, 5 current, 0 kept, 0 not managed.
+   Updated: methodology 2.1.0 to 3.0.0: 15 replaced, 1 created, 3 current, 0 kept, 0 not managed.
    ```
 
 The confirmed run plans again and applies the plan only if it is identical to the one you reviewed. If a relevant file changed in between, for example because you edited a template, it changes nothing and prints:
@@ -94,7 +97,7 @@ Then run `rdd update` again, review the new plan and confirm its identifier. If 
 
 What happens to a file you changed depends on who owns it:
 
-- **Templates are yours.** `AGENTS.md`, `PRODUCT_METHODOLOGY.md` and `CLAUDE.md` are never overwritten once you have customized them, and are never a conflict. If the new methodology changes a template you customized, the file is `leave`: it stays as it is and is no longer managed by the Toolkit afterwards. If the methodology did not change it, the file is `keep`: left as it is, with its earlier record.
+- **Templates are yours.** `AGENTS.md`, `PRODUCT_METHODOLOGY.md` and `CLAUDE.md` are never overwritten once you have customized them, and are never a conflict. If the new methodology changes a template you customized, the file is `leave`: it stays as it is and is no longer managed by the Toolkit afterwards. If the methodology did not change it, the file is `keep`: left as it is, with its earlier record. When a customized `AGENTS.md` is `leave`, bring its rules up to date yourself; see [After the update](#after).
 - **Governing documents and agent commands belong to the methodology.** If you changed one and the new methodology also changes it, the file is a `conflict`, and the whole update is refused. If the methodology did not change it, it is `keep`, and `rdd validate` goes on warning about it.
 
 For example, with a changed `DEVELOPMENT_METHODOLOGY.md`, the refusal ends:
@@ -122,9 +125,21 @@ The Toolkit replaces whole files or leaves them; it never merges your changes in
    rdd validate
    ```
 
-   The output should include `No errors found.`
+   The output should include `No errors found.` In a project that comes from a version before 2.2.0, `rdd validate` now also checks the form of some records and may show [record-format warnings](/docs/reference/records/#warnings). They are informational.
 2. Read the governing documents and agent commands that were replaced, to learn what changed in the methodology. The plan's `replace` rows name them.
-3. Commit the updated files, if the project is under version control. Whether and when to commit is your decision.
+3. If you customized `AGENTS.md`, bring its rules up to date yourself, as described below.
+4. Commit the updated files, if the project is under version control. Whether and when to commit is your decision.
+
+**A customized `AGENTS.md` keeps its old text.** The update leaves the file as it is, so some of its rules can contradict the updated governing documents until you change them. For an update to methodology 3.0.0, compare these passages with the updated documents:
+
+| Section of `AGENTS.md` | What to bring up to date | When |
+|---|---|---|
+| 7, Quality & Product Governance | The sentences that say which tests run when. Methodology 3.0.0 names Onion Testing, Full Tests, Release Tests and the Commit Gate; see [Test and verify](/docs/guides/testing/#parent-slice) | Always |
+| 9, Decision & Escalation Protocol | What settles a Release Blocker: the Product Owner accepts appropriate verification evidence, and release or delivery is not a condition; see [Release Blockers](/docs/concepts/issues-and-blockers/#release-blockers) | When the project comes from a version before 2.4.0 |
+
+In a project that comes from a version before 2.3.0, sections 3 and 5 also lack the mention of `/rdd-rename-version`. To see the current text of the whole template, initialize a separate, empty folder with `rdd init` and open its `AGENTS.md`. The complete testing rules are in `TEST_METHODOLOGY.md`. A change to the text of `AGENTS.md` is a change to your project's constitution and needs the Product Owner's approval.
+
+**A Story in progress continues under the new rules.** If a Story is already in Implement when its project is updated, [Full Tests](/docs/guides/testing/#full-tests) runs when its last parent slice completes.
 
 A replaced file keeps its permission bits, but its owner becomes the user who ran the update, and its ACLs, extended attributes and other hard links are not carried over. The update makes no claim that the agent loads the new files; see [When instructions do not load](/docs/guides/ai-agents/#instructions).
 

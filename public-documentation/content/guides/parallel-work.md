@@ -26,7 +26,7 @@ More than one version can be `In Development` at the same time, for example a ho
 1. Name the version in your request when you start new work, for example "in v1.1".
 2. Answer the agent's question when it asks which version you mean.
 
-A version is never chosen by its number. Without a name, new work goes into the only version `In Development`; if several are, the agent asks. Registering a hotfix version is described in [Register and release versions](/docs/guides/versions/#hotfix). In the development state of the methodology (2.3.0 or later, not the 2.2.0 this Documentation describes, and installed by no released Toolkit), renaming a version that is in development changes the paths of its Stories, so people working in other copies, branches or agent sessions have to catch up; see [Rename a version in development](/docs/guides/versions/#rename). With several versions in development, name the one to rename.
+A version is never chosen by its number. Without a name, new work goes into the only version `In Development`; if several are, the agent asks. Registering a hotfix version is described in [Register and release versions](/docs/guides/versions/#hotfix). Renaming a version that is in development, with `/rdd-rename-version` ([**Available with limitations**](/docs/reference/platforms/#rename-version)), changes the paths of its Stories, so people working in other copies, branches or agent sessions have to catch up; see [Rename a version in development](/docs/guides/versions/#rename). With several versions in development, name the one to rename.
 
 ## Several agents in one repository {#worktrees}
 
@@ -66,7 +66,7 @@ Each agent changes its own worktree on its own development branch, as the method
 When several people work on the project from separate computers or clones, one of them is the Orchestrator. The Orchestrator serializes allocation against the agreed shared branch, so that two people never take the same number:
 
 - **Stories.** Only the Orchestrator allocates new Story numbers, with `/rdd-register-story` or `/rdd-specify`. Each reservation is published to the shared branch before it is handed to someone else.
-- **Versions.** Registering a version is serialized by the Orchestrator, and recording a release is coordinated with the Orchestrator, against the shared branch. In the development state of the methodology, renaming a version in development is coordinated in the same way.
+- **Versions.** Registering a version is serialized by the Orchestrator, and recording a release is coordinated with the Orchestrator, against the shared branch. Renaming a version in development is coordinated in the same way.
 - **Issues and Release Blockers.** New identifiers come from the Orchestrator, not from a participant's own copy of the registries.
 
 To hand a Story to another person:

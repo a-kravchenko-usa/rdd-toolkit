@@ -12,7 +12,8 @@ import type { Settings } from "./settings.js";
 
 export interface DocumentTransport {
   send(text: string): void;
-  sendBinary(data: Buffer): void;
+  /** `sent`, when given, is called once the frame has been handed to the system (or cannot be). */
+  sendBinary(data: Buffer, sent?: () => void): void;
   /** The generic refusal: the same bytes whatever failed; closes the connection. */
   refuse(): void;
 }
@@ -31,6 +32,9 @@ export class DocumentConnection {
   readonly #saveBuckets = new Map<string, TokenBucket>();
   #inFlight = 0;
   #closed = false;
+  /** Image requests (Story v2.4/005, plan §3.3): answered one after another; how many are not yet answered. */
+  #images: Promise<void> = Promise.resolve();
+  #imagesOutstanding = 0;
 
   constructor(private readonly deps: DocumentConnectionDeps) {
     this.#bucket = new TokenBucket(deps.limits.requestBurst, deps.limits.requestPerSecond, deps.now);
@@ -55,6 +59,8 @@ export class DocumentConnection {
     if (!DOCUMENT_MESSAGE_PREFIX.test(text)) return this.#refuse();
     const request = parseDocumentRequest(text);
     if (request === undefined) return this.#refuse();
+    // images are bounded by their own delivery, one at a time, not by the request rate or the places of document requests
+    if (request.type === "doc-image") return this.#image(request.id, request.path);
     if (!this.#bucket.take() || this.#inFlight >= this.deps.limits.inFlightPerConnection) return this.#refuse();
     this.#inFlight++;
     try {
@@ -87,6 +93,33 @@ export class DocumentConnection {
     } finally {
       this.#inFlight--;
     }
+  }
+
+  /**
+   * One image (Story v2.4/005): read and sent only after the previous one has been handed to the system, so that a slow page never makes the server hold
+   * several images. A request beyond the outstanding bound closes the connection.
+   */
+  #image(id: number, path: unknown): Promise<void> {
+    if (this.#imagesOutstanding >= this.deps.limits.imageOutstanding) {
+      this.#refuse();
+      return Promise.resolve();
+    }
+    this.#imagesOutstanding++;
+    this.#images = this.#images.then(async () => {
+      try {
+        if (this.#closed) return;
+        const outcome = await this.deps.service.image(path);
+        if (this.#closed) return;
+        if (!outcome.ok) return this.#reply({ type: "doc-image-refused", id, reason: outcome.reason });
+        const frame = encodeFrame(FRAME_KIND.image, { id, format: outcome.format, size: outcome.bytes.length }, outcome.bytes);
+        await new Promise<void>((sent) => this.deps.transport.sendBinary(frame, sent));
+      } catch {
+        this.#refuse();
+      } finally {
+        this.#imagesOutstanding--;
+      }
+    });
+    return this.#images;
   }
 
   /** A binary frame of the document surface: a save or a recreation. Returns when it has been answered. */

@@ -1,4 +1,4 @@
-Implement is the fifth stage of a Story. The agent carries out the approved task list one parent slice at a time: it writes the code, runs the checks planned for that slice, has the slice reviewed where the project requires it, and only then checks it off. Two rules of the testing methodology govern its checks: the Parent-Slice Gate and the 2-Strike Circuit Breaker. What this page says the agent does is what the methodology instructs it to do.
+Implement is the fifth stage of a Story. The agent carries out the approved task list one parent slice at a time: it writes the code, runs the checks planned for that slice, has the slice reviewed where the project requires it, and only then checks it off. After the last slice it runs the project's ordinary regression tests once, as Full Tests. Two rules of the testing methodology govern its checks: the Parent-Slice Gate and the 2-Strike Circuit Breaker. What this page says the agent does is what the methodology instructs it to do.
 
 ## Running all or one slice {#modes}
 
@@ -8,7 +8,7 @@ In the agent, enter the following to implement every remaining unchecked parent 
 /rdd-implement
 ```
 
-To implement one parent slice and stop, replace `<slice-id-or-name>` with its number or its name as written in `03-tasks.md`, for example `2`:
+To implement one parent slice and stop (or continue with [Full Tests](#progress) if no slice then remains), replace `<slice-id-or-name>` with its number or its name as written in `03-tasks.md`, for example `2`:
 
 ```agent
 /rdd-implement <slice-id-or-name>
@@ -34,12 +34,13 @@ If the work turns out to need a material change of scope, requirements or archit
 
 The testing methodology's **Parent-Slice Gate** decides when a slice may be marked complete: only after the checks mapped to it in `03-tasks.md` have run and their actual results are recorded.
 
-- **Exactly the planned checks.** The agent writes or updates, and runs, the checks named under the slice's Verify: typecheck, unit, component, integration or guard tests, and the scenarios the slice makes testable.
+- **Exactly the planned checks.** The agent writes or updates, and runs, the checks named under the slice's Verify: typecheck, unit, component, integration or guard tests, and the scenarios the slice makes testable. The planned checks are the maximum as well as the minimum: if the change reaches a surface they missed, the agent adds the specific tests for it and records why.
+- **Broad runs need your approval.** From the first slice to the last, a full regression suite, or more than ten minutes of verification for one slice, needs your approval first; see [Verification during a Story](/docs/guides/testing/#parent-slice).
 - **Scenarios become scripts, nothing more.** Each `SC-*` scenario from the plan is translated faithfully into a deterministic test file for the project's test runner, and only those files are run. Freely navigating or tapping around an application or simulator outside the planned steps is not allowed during Implement.
-- **Evidence is recorded.** Commands, outcomes, scenario identifiers and other evidence are recorded in the Story. Every test run, including failed attempts and reruns, is recorded in `tests/status/TEST-STATUS.md` through the project's reporting mechanism, and manual verification in `tests/status/TEST-STATUS-by-hand.md`. The methodology does not allow a test that did not run to be reported as passed.
+- **Evidence is recorded.** Commands, outcomes, scenario identifiers and other evidence are recorded in the Story. Every test run, including failed attempts and reruns, is recorded in `tests/status/TEST-STATUS.md` through the project's reporting mechanism, and manual verification in `tests/status/TEST-STATUS-by-hand.md`. Until the project has a reporting mechanism, the runs are recorded in the Story instead; see [Recording results](/docs/guides/testing/#status). The methodology does not allow a test that did not run to be reported as passed.
 - **No weakened tests.** A test is not deleted, skipped or weakened to make a gate pass. After a fix, the affected checks run again; an earlier passing result is not reused after a relevant change.
 
-In the development state of the methodology (2.4.0, not the 2.2.0 this Documentation describes, and installed by no released Toolkit), the planned checks are the maximum as well as the minimum, and a full regression suite or more than ten minutes of slice verification needs your approval; see [Verification during a Story](/docs/guides/testing/#parent-slice).
+A check that your project's stack does not have, such as a typecheck, is not required; changed behavior is still tested.
 
 Which checks a slice gets was decided in [Plan](/docs/story-lifecycle/plan/#test-pyramid) and [Tasks](/docs/story-lifecycle/tasks/#verify).
 
@@ -90,13 +91,15 @@ Under the methodology, the hub's Implement state carries the progress as a note 
 
 The hub stays short. Detailed evidence is kept in the Story, for example in one implementation log linked from the hub. Checkpoints are recorded after sub-slices, verification and review, not only when a parent slice is complete.
 
-When one slice was requested, the agent stops after it. When all were requested, it moves to the next unchecked parent slice only after the current one has passed its gate. When every parent slice is complete, Implement is `Completed` and the agent reports that the Story is ready for [Reconcile](/docs/story-lifecycle/reconcile/). It does not start Reconcile itself.
+When one slice was requested, the agent stops after it if other slices remain. When all were requested, it moves to the next unchecked parent slice only after the current one has passed its gate.
+
+When no unchecked parent slice remains, after a run of all slices or of the last one alone, [Full Tests](/docs/guides/testing/#full-tests) runs once, as a separate step that needs no approval, however long it takes. Implement is `Completed` only when Full Tests has passed, was skipped for a documentation-only Story with the reason recorded, or you have decided what to do about its remaining failures. The agent then reports that the Story is ready for [Reconcile](/docs/story-lifecycle/reconcile/). It does not start Reconcile itself.
 
 ## Resuming {#resume}
 
 Implement can be interrupted and resumed. Under the methodology, before editing anything the agent inspects the actual code, tests, uncommitted changes, checkboxes and recorded evidence, not the previous conversation:
 
-- It continues from the first unfinished checkpoint, which can be a verification or a review when the code is already written.
+- It continues from the first unfinished checkpoint, which can be a verification or a review when the code is already written, or Full Tests when every slice is complete but its results are missing or out of date.
 - It does not reimplement a checked slice blindly. If a checked item contradicts the code or the evidence, it reports the discrepancy and resolves it within the approved scope, or asks you.
 - If the requested slice is already complete and the evidence agrees, it reports that and stops.
 - It keeps changes that are not its own.

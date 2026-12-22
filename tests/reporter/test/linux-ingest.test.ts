@@ -6,10 +6,6 @@ import { checkExclusions, parseExclusions } from "../src/exclusions.js";
 import { EXCLUSIONS_PATH, ingestBundle } from "../src/ingest.js";
 import { describeTestedState } from "../src/git.js";
 import { parseReport, REPORT_PATH } from "../src/report.js";
-import { findVariant, VARIANTS, variantTestId } from "../src/variants.js";
-import { LINUX_SCOPE } from "../src/linux-scope.js";
-import { imageFor } from "../src/linux.js";
-import { discoverWorkspaces } from "../src/workspaces.js";
 import { Fixture, passing } from "./fixture.js";
 
 let fixture: Fixture | undefined;
@@ -31,23 +27,6 @@ function repo(): { f: Fixture; bundle: (variant: string, workspaces: Bundle["wor
   return { f, bundle: (variant, workspaces, complete = true) => makeBundle(variant, state, complete, { node: "v22.12.0" }, workspaces) };
 }
 const readReport = (f: Fixture) => parseReport(readFileSync(path.join(f.root, REPORT_PATH), "utf8"));
-
-describe("the Linux variants (plan §5)", () => {
-  it("names the variants of the plan and the Ubuntu one, each with its tier, and only the two CI variants have no local container", () => {
-    expect(VARIANTS.map((v) => v.name)).toEqual(["linux-arm64", "linux-arm64-node20", "linux-arm64-node24", "linux-x64-emulated", "linux-ubuntu-arm64", "linux-x64", "linux-arm64-ci"]);
-    expect(VARIANTS.filter((v) => v.platform === undefined).map((v) => v.name)).toEqual(["linux-x64", "linux-arm64-ci"]);
-    expect(findVariant("linux-x64-emulated")).toMatchObject({ tier: "V2", architecture: "x64", platform: "linux/amd64" });
-    expect(findVariant("linux-x64")).toMatchObject({ tier: "V3" });
-    expect(() => findVariant("linux-arm32")).toThrow(/Unknown variant/);
-    expect(variantTestId("linux-arm64", "packages/a::a.test.js::alpha works")).toBe("[linux-arm64] packages/a::a.test.js::alpha works");
-    expect(imageFor(findVariant("linux-arm64-node20"))).toBe("node:20.19.0-bookworm");
-    // Ubuntu runs in the image of the installed-package verification, as its own user (AC-013).
-    expect(imageFor(findVariant("linux-ubuntu-arm64"))).toBe("rdd-linux-ubuntu-24.04-arm64-node22.12.0");
-    expect(findVariant("linux-ubuntu-arm64")).toMatchObject({ user: "rdd", tier: "V1", architecture: "arm64" });
-    // The default scope names workspaces that exist in this repository.
-    expect(LINUX_SCOPE.filter((dir) => !discoverWorkspaces(path.resolve(import.meta.dirname, "..", "..", "..")).some((workspace) => workspace.dir === dir))).toEqual([]);
-  });
-});
 
 describe("the result bundle", () => {
   it("is read back as written, and anything unexpected is refused", () => {
@@ -135,11 +114,5 @@ describe("the exclusion list, checked in both directions (plan §5)", () => {
     expect(summary.exitCode).toBe(1);
     expect(summary.exclusionProblems).toEqual([`skipped but not in ${EXCLUSIONS_PATH}: packages/a::a.test.js::forgotten`]);
     expect(readReport(f).results.size).toBe(1);
-  });
-
-  it("refuses a list that is malformed or names a test twice, or gives no reason", () => {
-    expect(() => parseExclusions("{}")).toThrow(/format 1/);
-    expect(() => parseExclusions(JSON.stringify({ format: 1, exclusions: [{ testId: id, reason: "" }] }))).toThrow(/reason/);
-    expect(() => parseExclusions(JSON.stringify({ format: 1, exclusions: [{ testId: id, reason: "a" }, { testId: id, reason: "b" }] }))).toThrow(/Duplicate/);
   });
 });

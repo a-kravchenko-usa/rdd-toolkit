@@ -63,7 +63,7 @@ export interface ConnectionOptions {
   onBinary?(data: ArrayBuffer | Uint8Array): void;
   /** Takes every text message of the document surface (Story v2/005); each also proves the channel is alive. */
   onDocumentMessage?(message: unknown): void;
-  /** Takes every binary frame of the document surface (kinds 2 and 3). */
+  /** Takes every binary frame of the document surface (kinds 2, 3 and 5). */
   onDocumentFrame?(data: ArrayBuffer | Uint8Array): void;
   silenceMs?: number;
   retryDelaysMs?: readonly number[];
@@ -97,7 +97,7 @@ const STOP_TYPES: ReadonlySet<string> = new Set(["studio-stop-summary", "studio-
 const LAUNCHER_TYPES: ReadonlySet<string> = new Set(["launcher-state", "launcher-result", "launcher-icon-result", "launcher-icon-data"]);
 
 /** The messages of the document surface that the server sends (Story v2/005). */
-const DOCUMENT_TYPES: ReadonlySet<string> = new Set(["doc-refused", "doc-version", "doc-saved", "doc-written-unconfirmed", "doc-unavailable", "doc-cannot-save", "doc-read-only", "doc-link-outcomes", "settings-result"]);
+const DOCUMENT_TYPES: ReadonlySet<string> = new Set(["doc-refused", "doc-image-refused", "doc-version", "doc-saved", "doc-written-unconfirmed", "doc-unavailable", "doc-cannot-save", "doc-read-only", "doc-link-outcomes", "settings-result"]);
 
 function parse(data: unknown): { type?: unknown; instance?: unknown } | undefined {
   if (typeof data !== "string") return undefined;
@@ -179,7 +179,7 @@ export function createConnection(options: ConnectionOptions): Connection {
           if (state === "connected" && (data instanceof ArrayBuffer || data instanceof Uint8Array)) {
             armSilence();
             const kind = data instanceof Uint8Array ? data[0] : new Uint8Array(data)[0];
-            if (kind === 2 || kind === 3) options.onDocumentFrame?.(data);
+            if (kind === 2 || kind === 3 || kind === 5) options.onDocumentFrame?.(data);
             else if (kind === 4) options.onLauncherFrame?.(data);
             else options.onBinary?.(data);
           }

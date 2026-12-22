@@ -40,21 +40,28 @@ export function parseStatement(text: string): ParsedStatement {
 }
 
 const TIER_TEXT: Readonly<Record<string, string>> = {
-  V1: "a container on an arm64 kernel",
-  V2: "an x64 userland under emulation on an arm64 kernel, not native x64",
-  V3: "native, on the kernel of the machine that ran it",
+  V1: "in a container",
+  V2: "emulated in a container on arm64",
+  V3: "native",
 };
 const DISTRIBUTION_LABEL: Readonly<Record<string, string>> = { "debian-12": "Debian 12", "ubuntu-24.04": "Ubuntu 24.04" };
 
-/** "Debian 12, arm64, Node.js 22.12.0, evidence tier V1: a container on an arm64 kernel"; `undefined` unless every field is one of the known values and the tier fits the processor. */
+/** One or more exact Node.js versions, as a claim lists them: `20.19.0` or `20.19.0,22.12.0`. */
+const NODE_VERSIONS = /^\d+\.\d+\.\d+(,\d+\.\d+\.\d+)*$/;
+const nodeText = (node: string | undefined): string => (node ?? "?").split(",").join(", ").replace(/, ([^,]*)$/, " and $1");
+
+/** The claims a claim stands for, one for each Node.js version it lists: each needs evidence of its own. */
+export const claimsPerNode = (claim: Claim): Claim[] => (claim.fields["node"] ?? "").split(",").map((node) => (claim.fields["node"] === undefined ? claim : { ...claim, fields: { ...claim.fields, node } }));
+
+/** "Debian 12 (arm64, in a container) with Node.js 22.12.0"; `undefined` unless every field is one of the known values and the tier fits the processor. */
 function linuxEnvironment(f: Readonly<Record<string, string>>): string | undefined {
   const label = DISTRIBUTION_LABEL[f["distribution"] ?? ""];
   const arch = f["arch"];
   const tier = f["tier"];
-  if (label === undefined || (arch !== "arm64" && arch !== "x64") || !/^\d+\.\d+\.\d+$/.test(f["node"] ?? "") || tier === undefined || TIER_TEXT[tier] === undefined) return undefined;
+  if (label === undefined || (arch !== "arm64" && arch !== "x64") || !NODE_VERSIONS.test(f["node"] ?? "") || tier === undefined || TIER_TEXT[tier] === undefined) return undefined;
   // Emulation is an x64 userland on an arm64 kernel; a container of the processor's own kind on an arm64 kernel is V1; V3 is native for either.
   if ((tier === "V1" && arch !== "arm64") || (tier === "V2" && arch !== "x64")) return undefined;
-  return `${label}, ${arch}, Node.js ${f["node"]}, evidence tier ${tier}: ${TIER_TEXT[tier]}`;
+  return `${label} (${arch}, ${TIER_TEXT[tier]}) with Node.js ${nodeText(f["node"])}`;
 }
 
 /**
@@ -65,23 +72,23 @@ export function canonicalSentence(claim: Pick<Claim, "type" | "fields">, disclos
   const f = claim.fields;
   switch (claim.type) {
     case "verified":
-      return `Verified: ${f["os"] ?? "?"} ${f["os-version"] ?? "?"} (${f["arch"] ?? "?"}) with Node.js ${f["node"] ?? "?"}, installed with npm ${f["npm"] ?? "?"}.`;
+      return `Command line tested on ${f["os"] ?? "?"} ${f["os-version"] ?? "?"} (${f["arch"] ?? "?"}) with Node.js ${nodeText(f["node"])} and npm ${f["npm"] ?? "?"}.`;
     case "linux": {
-      // Story v2.2/004 (FR-016, FR-017): a Linux claim names the distribution release, the processor, the Node.js version and the evidence tier, and says what the tier is.
+      // Story v2.2/004 (FR-016, FR-017): a Linux claim names the distribution release, the processor, the Node.js version and the evidence tier (in its tag), and says in words how it was run.
       // A claim without them has no canonical sentence and is therefore refused; only "not verified" names nothing, because nothing ran.
       if (f["outcome"] === "not-verified") return `Linux: not verified (${(f["reason"] ?? "?").replace(/_/g, " ")}).`;
       const where = linuxEnvironment(f);
       if (where === undefined) return undefined;
-      if (f["outcome"] === "full") return `Linux: full Linux verification (${where}).`;
-      if (f["outcome"] === "partial") return `Linux: partial Linux verification (${where}): ${f["passed"] ?? "?"} passed, ${f["failed"] ?? "?"} failed, ${f["excluded"] ?? "?"} excluded.`;
+      if (f["outcome"] === "full") return `Command line tested on ${where}.`;
+      if (f["outcome"] === "partial") return `Command line partly tested on ${where}: ${f["passed"] ?? "?"} checks passed, ${f["failed"] ?? "?"} failed, ${f["excluded"] ?? "?"} excluded.`;
       return undefined;
     }
     case "studio-linux": {
       const where = linuxEnvironment(f);
-      return where === undefined ? undefined : `Studio on Linux: verified from the installed package (${where}): started and stopped by its command, with its page's channel, observation, a document save, a terminal and Working Tree Review; terminals, Git, the opener and the lock are shown to be reported when missing. This is not a desktop or browser verification.`;
+      return where === undefined ? undefined : `Studio tested on ${where}, without a desktop or a browser.`;
     }
     case "studio":
-      return `Studio: verified on ${f["os"] ?? "?"} ${f["os-version"] ?? "?"} (${f["arch"] ?? "?"}) with Node.js ${f["node"] ?? "?"}, started from the installed package; the checks of Studio's page, channel, observation, documents, refusals, records, search and Working Tree ran with every non-loopback connection blocked, and its terminal, command, archive and continuous-session checks ran without that block.`;
+      return `Studio tested on ${f["os"] ?? "?"} ${f["os-version"] ?? "?"} (${f["arch"] ?? "?"}) with Node.js ${nodeText(f["node"])}.`;
     case "not-rerun": {
       const target = f["target"] ?? "";
       const what = target === "linux" ? "the Linux run" : /^node-\d+\.\d+\.\d+$/.test(target) ? `the macOS run under Node.js ${target.slice(5)}` : "?";

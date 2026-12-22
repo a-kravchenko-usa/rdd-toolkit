@@ -148,8 +148,8 @@ describe("preview and refusal", () => {
     expect(result.stderr).toBe("");
     expect(result.stdout).toMatch(/^Project root: .*\nPlan:\n/);
     expect(result.stdout).toContain("  create     .rdd/\n  create     .rdd/manifest.json\n");
-    expect(result.stdout).toContain("  create     knowledge/\n  create     knowledge/fundamental/\n  create     knowledge/ongoing/\n");
-    expect(result.stdout).toMatch(/Dry run: no changes were made \(14 to create, 0 unchanged, 0 conflicts\)\.\n$/);
+    expect(result.stdout).toContain("  create     knowledge/\n  create     knowledge/fundamental/\n  create     knowledge/fundamental/.gitkeep\n  create     knowledge/ongoing/\n");
+    expect(result.stdout).toMatch(/Dry run: no changes were made \(16 to create, 0 unchanged, 0 conflicts\)\.\n$/);
     expect(snapshot(root)).toEqual([]);
   });
 
@@ -246,7 +246,7 @@ describe("a real run", () => {
     expect(first.code).toBe(0);
     expect(first.stderr).toBe("");
     expect(first.stdout).toMatch(/^Project root: .*\nCreated:\n {2}\.rdd\/\n {2}\.rdd\/manifest\.json\n/);
-    expect(first.stdout).toMatch(/Initialized with methodology \d+\.\d+\.\d+: 14 created, 0 unchanged\.\n$/);
+    expect(first.stdout).toMatch(/Initialized with methodology \d+\.\d+\.\d+: 16 created, 0 unchanged\.\n$/);
     expect(first.stdout).not.toContain("Unchanged:");
     const before = snapshot(root);
     const second = await runInit(["init"], { cwd: root });
@@ -262,7 +262,7 @@ describe("a real run", () => {
     const result = await runInit(["init"], { cwd: root });
     expect(result.code).toBe(0);
     expect(result.stdout).toContain("Unchanged:\n  knowledge/\n");
-    expect(result.stdout).toMatch(/: 8 created, 1 unchanged\.\n$/);
+    expect(result.stdout).toMatch(/: 9 created, 1 unchanged\.\n$/);
     expect(snapshot(root).filter((l) => l.startsWith("notes.txt|") || l.startsWith("knowledge/user.md|")).length).toBe(2);
   });
 });

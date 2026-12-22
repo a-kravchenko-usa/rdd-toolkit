@@ -107,7 +107,7 @@ export default function Case() {
   const windowNode = (win: Win): React.ReactNode => (
     <div key={`w${String(win.id)}`} className="sw-win" style={{ left: win.rect.x, top: win.rect.y, width: win.rect.w, height: win.rect.h, zIndex: z(win.id) }} onPointerDown={() => raise(win.id)}>
       <div className="sw-title" onPointerDown={(e) => gesture(e, (dx, dy) => apply((s) => setWindowRect(s, win.id, moveRect(win.rect, dx, dy, view, documentLimits))), () => raise(win.id))}>
-        <span>{win.kind === "document" ? "Document · AGENTS.md" : "Working Tree Review"}</span>
+        <span>{win.kind === "document" ? "Document · README.md" : "Working Tree Review"}</span>
         <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => apply((s) => ({ ...s, windows: s.windows.filter((w) => w.id !== win.id) }))}>×</button>
       </div>
       <div className="sw-body">{win.rect.w.toFixed(0)} × {win.rect.h.toFixed(0)} · drag the bar, resize from any edge</div>

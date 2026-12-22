@@ -127,7 +127,7 @@ describe("Studio server boundary (guard)", () => {
     // Story v3/009 (Slice 1): `terminal/placement.ts` joins the list (an added name, nothing removed or relaxed); it keeps the page's memory of its terminal clouds for smart placement and reads, sends and stores nothing.
     // Story v2.1/011 (Slice 4): `terminal/attach/{drop,notice,protocol,transfer}.ts` join the list (added names, nothing removed or relaxed); their own guard below holds what they may and may not do.
     // Minor enhancement (Copy file content): `documents/copy-content.ts` joins the list (an added name, nothing removed or relaxed); the clipboard is named in no module outside `documents/`.
-    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "CommandLayer.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "KiteSearch.tsx", "LauncherObject.tsx", "LauncherWindows.tsx", "PaperComposer.tsx", "ReviewWindow.tsx", "SearchForm.tsx", "SessionsWindow.tsx", "StopControl.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "WorldLayout.tsx", "browser-address.ts", "capability-store.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "copy-content.ts", "diff.ts", "drop.ts", "editor-config.ts", "faces.tsx", "facts.ts", "flow.ts", "gate.ts", "links.ts", "links.ts", "main.tsx", "navigation.ts", "notice.ts", "observation.ts", "palette.ts", "paths.ts", "placement.ts", "position.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "session.ts", "source-editor.tsx", "style-sheets.ts", "tail.ts", "terminals.ts", "theme.ts", "transfer.ts", "windows.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "xterm-view.tsx"]);
+    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "CommandLayer.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "KiteSearch.tsx", "LauncherObject.tsx", "LauncherWindows.tsx", "PaperComposer.tsx", "ReviewWindow.tsx", "SearchForm.tsx", "SessionsWindow.tsx", "StopControl.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "WorldLayout.tsx", "browser-address.ts", "capability-store.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "copy-content.ts", "diff.ts", "drop.ts", "editor-config.ts", "faces.tsx", "facts.ts", "flow.ts", "gate.ts", "images.ts", "links.ts", "links.ts", "main.tsx", "navigation.ts", "notice.ts", "observation.ts", "palette.ts", "paths.ts", "placement.ts", "position.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "render.ts", "session.ts", "source-editor.tsx", "style-sheets.ts", "tail.ts", "terminals.ts", "theme.ts", "transfer.ts", "windows.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "xterm-view.tsx"]);
     // Story v2.2/005 (slice 2): `stop/{StopControl.tsx,controller.ts,protocol.ts,words.ts}` join the list (added names, nothing removed or relaxed). Only the controller makes a Stop message.
     expect(page.filter(({ code }) => /\bencodeStop\(/.test(code)).map(({ file }) => file)).toEqual([path.join("src", "page", "stop", "controller.ts")]);
     // Story v2.2/005 (slice 4): `launcher/{LauncherObject.tsx,LauncherWindows.tsx,controller.ts,faces.tsx,protocol.ts,words.ts}` join the list (added names, nothing removed or relaxed). Only the controller makes a launcher message.
@@ -678,6 +678,14 @@ describe("Studio page documents boundary (guard, Story v2/005, plan §2.3, E-1, 
       if (name === "gate.ts" || name === "windows.ts") expect(code, file).not.toMatch(/\bencode[A-Z]\w*\(|JSON\.stringify|type: "doc-|doc-open|doc-save/);
       else if (name !== "controller.ts") expect(code, file).not.toMatch(/\.send\(|\.sendBinary\(/);
     }
+  });
+
+  // Story v2.4/005 (GT-1): one render model for Preview, anchors and link checks; image requests made where every document message is made
+  it("makes the render model only in render.ts, and image requests only in the controller", () => {
+    const page = sourcesIn(path.join("src", "page"));
+    expect(page.filter(({ code }) => /\brenderModel\b/.test(code)).map(({ name }) => name)).toEqual(["render.ts"]);
+    expect(page.filter(({ code }) => /\bencodeImage\b/.test(code)).map(({ name }) => name).sort()).toEqual(["controller.ts", "protocol.ts"]);
+    for (const { file, code, name } of documents()) if (name !== "protocol.ts") expect(code, file).not.toMatch(/type: "doc-image"/);
   });
 
   it("opens a document only from an address the page holds: no path field, no listing request and no `doc-list`, `doc-search` or `doc-tree` anywhere", () => {

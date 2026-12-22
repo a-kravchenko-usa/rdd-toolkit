@@ -8,6 +8,8 @@
 .preview blockquote { margin: 0.5rem 0; padding-left: 1rem; border-left: 0.25rem solid var(--muted); }
 :where(.preview) .code-block, :where(.preview) .literal { overflow-x: auto; padding: 0.5rem; background: var(--code-background); }
 :where(.preview) .image-marker { color: var(--muted); font-style: italic; }
+/* A supplied image is never wider than the space for text, and keeps its proportions when reduced (Story v2.4/005, FR-006). */
+:where(.preview) .preview-image { max-width: 100%; height: auto; }
 :where(.preview) .link .outcome { color: var(--muted); font-size: 0.9em; }
 :where(.preview) .link { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
 :where(.preview) .link.broken, :where(.preview) .link.blocked { text-decoration: line-through; }

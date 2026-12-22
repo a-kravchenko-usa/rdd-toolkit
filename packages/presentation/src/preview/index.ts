@@ -7,7 +7,8 @@
 export { Preview, internalLinkProps } from "./Preview.js";
 export type { LinkView, PreviewProps } from "./Preview.js";
 export { renderModel } from "./markdown.js";
-export type { Align, Block, Inline, RenderModel } from "./markdown.js";
+export type { Align, Block, ImageInline, Inline, RenderModel, RenderOptions } from "./markdown.js";
+export type { ImageView } from "./PreviewImage.js";
 export { anchorsFor, slugOf } from "./slug.js";
 export { highlightLines, languageOfFence } from "../highlighting/highlight.js";
 export type { HighlightedPiece } from "../highlighting/highlight.js";

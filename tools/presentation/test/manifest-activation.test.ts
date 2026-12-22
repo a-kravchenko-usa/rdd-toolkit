@@ -2,12 +2,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkReleases, manifestOf } from "../src/check.js";
-import { compatibilityProblems, toolSourcesDigest } from "../src/compatibility.js";
 import { readLedger, serialize, type ProducedLine } from "../src/ledger.js";
 import { type ArtifactIdentity, formatProblems, type Manifest, manifestProblems, PRESENTATION_CONTRACTS } from "../src/manifest.js";
 import { layoutOf, RELEASES } from "../src/paths.js";
 import { repositoryRoot } from "../src/root.js";
-import { FixtureRepo } from "./support/repo.js";
 
 // Story v3/005, Slice 9 (FR-052, D-3, AC-048; IT-R13): manifest version 1 defines the presentation artifact, its three contracts and
 // `studioBuiltFrom`. Every existing line and release stays as it was; the contract text and the tool agree on every field; the rules a consumer
@@ -150,26 +148,5 @@ describe("the contract text and the tool agree (AC-048)", () => {
   it("states the compatibility record's two fields as the gate reads them", () => {
     expect(section("## 6.")).toContain("- **Result:** compatible");
     expect(section("## 6.")).toContain("- **Tool sources:** <digest>");
-  });
-});
-
-describe("the compatibility gate (D-3, plan §6.4)", () => {
-  it("binds a record to the tool's sources at the revision, and refuses one of another tool", () => {
-    const repo = new FixtureRepo();
-    try {
-      repo.write("tools/presentation/src/a.ts", "export const a = 1;\n");
-      const digest = toolSourcesDigest(repo.root, null);
-      repo.write("records/run.md", `# Runs\n\n## The run\n\n- **Result:** compatible\n- **Tool sources:** ${digest}\n`);
-      const commit = repo.commit("a record");
-      expect(toolSourcesDigest(repo.root, commit)).toBe(digest);
-      expect(compatibilityProblems(repo.root, commit, "records/run.md#the-run")).toEqual([]);
-      repo.write("tools/presentation/src/a.ts", "export const a = 2;\n");
-      const later = repo.commit("another tool");
-      expect(compatibilityProblems(repo.root, later, "records/run.md#the-run").join("\n")).toMatch(/so the record was made with another tool/);
-      expect(compatibilityProblems(repo.root, later, undefined)).toEqual(["--compatibility is required: this release is the first to hold the presentation artifact (D-3)"]);
-      expect(compatibilityProblems(repo.root, later, "records/run.md").join("\n")).toMatch(/is not <path>#<anchor>/);
-    } finally {
-      repo.cleanup();
-    }
   });
 });

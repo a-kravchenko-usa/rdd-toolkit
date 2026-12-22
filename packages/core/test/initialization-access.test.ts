@@ -23,14 +23,24 @@ describe("access instrumentation (AC-016, FR-008, FR-019)", () => {
     const empty = tempDir();
     expect((await run(empty)).calls.listNames).toEqual([""]);
 
+    // An ordinary project: its knowledge folders are not looked into.
     const full = tempDir();
     mkdirSync(path.join(full, "knowledge", "fundamental"), { recursive: true });
     mkdirSync(path.join(full, "knowledge", "ongoing"));
-    mkdirSync(path.join(full, ".rdd"));
     write(full, "knowledge/fundamental/user.md", "keep");
     write(full, "knowledge/deep/very/deep.md", "keep");
-    const { calls } = await run(full);
-    expect([...calls.listNames].sort()).toEqual(["", ".rdd", "knowledge"]);
+    expect([...(await run(full)).calls.listNames].sort()).toEqual(["", "knowledge"]);
+
+    // `.rdd/` without a manifest is what an interrupted run of ours leaves: only then is an existing `knowledge/fundamental/` read, for its names alone, to see whether it is empty and
+    // so needs the placeholder the interrupted run did not reach (Issue Q-030). Nothing in it is inspected or read, and `.rdd/` is listed as before.
+    const interrupted = tempDir();
+    mkdirSync(path.join(interrupted, "knowledge", "fundamental"), { recursive: true });
+    mkdirSync(path.join(interrupted, "knowledge", "ongoing"));
+    mkdirSync(path.join(interrupted, ".rdd"));
+    write(interrupted, "knowledge/fundamental/user.md", "keep");
+    const { calls } = await run(interrupted);
+    expect([...calls.listNames].sort()).toEqual(["", ".rdd", "knowledge", "knowledge/fundamental"]);
+    expect([...calls.inspect, ...calls.readPrefix].filter((p) => p.includes("user.md"))).toEqual([]);
   });
 
   it("inspects and reads only planned paths and the .rdd directory", async () => {

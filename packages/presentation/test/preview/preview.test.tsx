@@ -76,6 +76,18 @@ describe("what the entry does not hold (FR-040)", () => {
   // what Studio's page guard held of these modules while they were its own (Story v2/005, plan §2.3)
   it.each(sources)("%s builds no HTML from text and draws no element that loads or runs anything", (name) => {
     expect(code(name)).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|dangerouslySetInnerHTML|\beval\s*\(|new\s+Function/);
-    expect(code(name)).not.toMatch(/<img\b|<iframe\b|<script\b|<object\b|<embed\b|<video\b|<link\b|<meta\b|<form\b|<style\b|<svg\b/);
+    expect(code(name)).not.toMatch(/<iframe\b|<script\b|<object\b|<embed\b|<video\b|<link\b|<meta\b|<form\b|<style\b|<svg\b/);
+  });
+
+  // Story v2.4/005 (plan §6): one module draws an image, from supplied bytes; no other module of these may draw one or make an address for bytes
+  it.each(sources)("%s draws an image and makes a byte address only if it is PreviewImage.tsx", (name) => {
+    if (name !== "preview/PreviewImage.tsx") expect(code(name)).not.toMatch(/<img\b|createObjectURL|revokeObjectURL|\bblob:|\bdata:/);
+  });
+
+  it("gives the one image element only an address made there from a supplied Blob", () => {
+    const component = code("preview/PreviewImage.tsx");
+    expect([...component.matchAll(/<img\b/g)]).toHaveLength(1);
+    expect([...component.matchAll(/\bsrc=\{([^}]*)\}/g)].map((match) => match[1])).toEqual(["url"]);
+    expect([...component.matchAll(/createObjectURL\(([^)]*)\)/g)].map((match) => match[1])).toEqual(["props.blob"]);
   });
 });

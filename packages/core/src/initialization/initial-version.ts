@@ -9,7 +9,7 @@ import type { ProjectFileSystem } from "./project-file-system.js";
 // registration beyond this constant form (no inheritance, selection or status transition).
 
 /** The one methodology version whose initial-registration form is written here. Any other bundled version gets no version. */
-export const INITIAL_VERSION_METHODOLOGY = "2.4.0";
+export const INITIAL_VERSION_METHODOLOGY = "3.0.0";
 
 /** The registered name. It is always this. */
 export const INITIAL_VERSION_NAME = "v1";
@@ -24,6 +24,15 @@ const ISSUES_NAME = "ISSUES.md";
 const BLOCKERS_NAME = "RELEASE-BLOCKERS.md";
 const HUB_NAME = `${INITIAL_VERSION_NAME}.md`;
 const HUB = `${VERSION}/${HUB_NAME}`;
+/**
+ * Git does not track an empty directory, so a project committed right after `rdd init` would lose `stories/` and fail `rdd validate` once cloned (Issue Q-030). The folder
+ * is created with this one empty hidden file, which holds it in place. It is a hidden name: it is not a Story, and the examination of the folder ignores it.
+ */
+const KEEP_NAME = ".gitkeep";
+const KEEP = `${STORIES}/${KEEP_NAME}`;
+/** The same file in `knowledge/fundamental/`, the other folder that init leaves empty. */
+const FUNDAMENTAL_KEEP = `${FUNDAMENTAL}/${KEEP_NAME}`;
+const KEEP_BYTES = new Uint8Array(0);
 
 /** The project-relative path of the version's folder. */
 export const INITIAL_VERSION_PATH = VERSION;
@@ -89,8 +98,8 @@ const visible = (names: readonly string[]): string[] => names.filter((name) => !
 export type InitialVersionState =
   | { readonly kind: "absent" }
   | { readonly kind: "empty" }
-  | { readonly kind: "incomplete"; readonly registries: number }
-  | { readonly kind: "complete"; readonly hub: Uint8Array }
+  | { readonly kind: "incomplete"; readonly registries: number; readonly keep: boolean }
+  | { readonly kind: "complete"; readonly hub: Uint8Array; readonly keep: boolean }
   | { readonly kind: "foreign" };
 
 const FOREIGN: InitialVersionState = { kind: "foreign" };
@@ -122,6 +131,41 @@ async function listed(listings: Listings, path: string): Promise<boolean | undef
   return listing.ok ? listing.names.includes(path.slice(path.lastIndexOf("/") + 1)) : undefined;
 }
 
+/** Whether `path`, a name listed in its parent, is the empty regular file that is a placeholder: `undefined` when that cannot be told. Anything else with that name is the user's. */
+async function isEmptyPlaceholder(fileSystem: ProjectFileSystem, path: string): Promise<boolean | undefined> {
+  try {
+    const info = await fileSystem.inspect(path);
+    return info !== undefined && info.type === "file" && info.size === 0;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The placeholder of `knowledge/fundamental/` (Issue Q-030), planned where this run creates the folder, and nothing more is read than the run reads already (the root and `knowledge/`).
+ * A folder that exists is not looked into, so nothing of the user's is read, with one exception: after an interrupted run of ours, which leaves `.rdd/` without a manifest (the manifest is
+ * the last file), an existing folder that is empty (its names are read, and `.gitkeep` is taken only when it is empty) gets the file the interrupted run did not reach, so that a rerun
+ * converges. For a new empty project the version's decision adds it to an existing empty folder. Read-only; `undefined` where anything cannot be examined or nothing is to be added.
+ */
+export async function decideFundamentalKeep(fileSystem: ProjectFileSystem, listings: Listings): Promise<PlannedEntry | undefined> {
+  const entry: PlannedEntry = { path: FUNDAMENTAL_KEEP, type: "file", bytes: KEEP_BYTES };
+  const knowledge = await listed(listings, KNOWLEDGE);
+  if (knowledge === undefined) return undefined;
+  if (!knowledge) return entry;
+  if ((await visibleNamesOf(fileSystem, listings, KNOWLEDGE)) === undefined) return undefined;
+  const fundamental = await listed(listings, FUNDAMENTAL);
+  if (fundamental === undefined) return undefined;
+  if (!fundamental) return entry;
+  // The folder is there: it is ours only if an interrupted run of ours made it.
+  if ((await listed(listings, ".rdd")) !== true) return undefined;
+  const names = await visibleNamesOf(fileSystem, listings, FUNDAMENTAL);
+  if (names === undefined || names.length > 0) return undefined;
+  const kept = await listed(listings, FUNDAMENTAL_KEEP);
+  if (kept === undefined) return undefined;
+  if (kept && (await isEmptyPlaceholder(fileSystem, FUNDAMENTAL_KEEP)) !== true) return undefined;
+  return entry;
+}
+
 /** Classifies the version's path. Read-only, non-recursive, and it follows no link. */
 export async function examineInitialVersion(fileSystem: ProjectFileSystem, listings: Listings): Promise<InitialVersionState> {
   for (const path of [KNOWLEDGE, ONGOING, VERSION]) {
@@ -140,16 +184,23 @@ export async function examineInitialVersion(fileSystem: ProjectFileSystem, listi
   if (members.length > order.length || !order.slice(0, members.length).every((name) => members.includes(name))) return FOREIGN;
   const stories = await visibleNamesOf(fileSystem, listings, STORIES);
   if (stories === undefined || stories.length > 0) return FOREIGN;
+  // The hidden file that holds `stories/` is ours only when it is empty; whatever else is there is not touched (and makes the version not ours).
+  const keep = await listed(listings, KEEP);
+  if (keep === undefined) return FOREIGN;
+  if (keep) {
+    const bytes = await fileBytes(fileSystem, KEEP, KEEP_BYTES.length);
+    if (bytes === undefined || !sameBytes(bytes, KEEP_BYTES)) return FOREIGN;
+  }
 
   const registries = Math.min(members.length - 1, REGISTRIES.length);
   for (const expected of REGISTRIES.slice(0, registries)) {
     const bytes = await fileBytes(fileSystem, `${VERSION}/${expected.name}`, expected.bytes.length);
     if (bytes === undefined || !sameBytes(bytes, expected.bytes)) return FOREIGN;
   }
-  if (members.length < order.length) return { kind: "incomplete", registries };
+  if (members.length < order.length) return { kind: "incomplete", registries, keep };
 
   const hub = await fileBytes(fileSystem, HUB, HUB_BEFORE_DAY.length + DAY_LENGTH + HUB_AFTER_DAY.length);
-  return hub !== undefined && isHub(hub) ? { kind: "complete", hub } : FOREIGN;
+  return hub !== undefined && isHub(hub) ? { kind: "complete", hub, keep } : FOREIGN;
 }
 
 /**
@@ -176,6 +227,8 @@ export async function isNewEmptyProject(fileSystem: ProjectFileSystem, listings:
     const names = await visibleNamesOf(fileSystem, listings, path);
     if (names === undefined || !names.every((name) => allowed.includes(name))) return false;
   }
+  // The placeholder of `knowledge/fundamental/` is hidden and so not content, but only while it is empty: a `.gitkeep` that holds anything is the user's.
+  if ((await listed(listings, FUNDAMENTAL)) === true && (await listed(listings, FUNDAMENTAL_KEEP)) === true && (await isEmptyPlaceholder(fileSystem, FUNDAMENTAL_KEEP)) !== true) return false;
   return true;
 }
 
@@ -202,9 +255,22 @@ export async function decideInitialVersion(fileSystem: ProjectFileSystem, listin
   const entries: PlannedEntry[] = [
     ...INITIAL_VERSION_DIRECTORIES.map((path): PlannedEntry => ({ path, type: "directory" })),
     ...REGISTRIES.map((r): PlannedEntry => ({ path: `${VERSION}/${r.name}`, type: "file", bytes: r.bytes })),
+    { path: FUNDAMENTAL_KEEP, type: "file", bytes: KEEP_BYTES },
+    { path: KEEP, type: "file", bytes: KEEP_BYTES },
     // An existing hub is planned with its own bytes, so it is unchanged whatever day it says.
     { path: HUB, type: "file", bytes: state.kind === "complete" ? state.hub : hubBytes(day) },
   ];
-  const present = state.kind === "absent" ? 0 : state.kind === "empty" ? 1 : state.kind === "complete" ? entries.length : 2 + state.registries;
-  return { kind: "register", entries, absent: new Set(entries.slice(present).map((entry) => entry.path)) };
+  // What exists already, by path: the creation order is the directories, then the files in path order (the hub last), and the hidden file is not a visible member, so it is asked for.
+  const exists = new Set<string>();
+  if (state.kind !== "absent") exists.add(VERSION);
+  if (state.kind === "incomplete" || state.kind === "complete") {
+    exists.add(STORIES);
+    const registries = state.kind === "complete" ? REGISTRIES.length : state.registries;
+    for (const r of REGISTRIES.slice(0, registries)) exists.add(`${VERSION}/${r.name}`);
+    if (state.keep) exists.add(KEEP);
+    if (state.kind === "complete") exists.add(HUB);
+  }
+  // The placeholder of knowledge/fundamental/ is a file of this run's own, whatever state the version is in; it exists already only where an earlier run of ours published it.
+  if ((await listed(listings, KNOWLEDGE)) === true && (await listed(listings, FUNDAMENTAL)) === true && (await listed(listings, FUNDAMENTAL_KEEP)) === true) exists.add(FUNDAMENTAL_KEEP);
+  return { kind: "register", entries, absent: new Set(entries.filter((entry) => !exists.has(entry.path)).map((entry) => entry.path)) };
 }

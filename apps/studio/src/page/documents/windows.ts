@@ -9,7 +9,7 @@ import type { DocLocation, Navigation } from "./navigation.js";
 import { decodeDocumentFrame, parseDocumentReply } from "./protocol.js";
 import type { Theme } from "./theme.js";
 
-export type WindowsDeps = Omit<ControllerDeps, "send" | "sendBinary" | "nextId" | "navigation"> & Outlet & { readonly navigation: Navigation };
+export type WindowsDeps = Omit<ControllerDeps, "send" | "sendBinary" | "sendImage" | "dropImage" | "nextId" | "navigation"> & Outlet & { readonly navigation: Navigation };
 
 export interface DocumentWindow {
   /** The window's identity: it does not change when the window is unpinned. */
@@ -51,6 +51,8 @@ export class DocumentWindows {
       ...this.deps,
       send: (text, id) => this.#gate.send(text, id),
       sendBinary: (data, id) => this.#gate.sendBinary(data, id),
+      sendImage: (text, id) => this.#gate.sendImage(text, id),
+      dropImage: (id) => this.#gate.dropImage(id),
       nextId: () => this.#nextId++,
       changed: () => this.#changed(),
     });

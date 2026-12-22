@@ -1,4 +1,4 @@
-This tutorial takes one small feature through a complete Story, from the first request to a closed Story, with the optional Sandbox stage skipped. Following it requires an installed RDD Toolkit, which is not yet publicly available; see [Installation](/docs/getting-started/installation/).
+This tutorial takes one small feature through a complete Story, from the first request to a closed Story, with the optional Sandbox stage skipped. Following it requires an installed RDD Toolkit; see [Installation](/docs/getting-started/installation/).
 
 What this page says the agent does is what the methodology instructs it to do. Everything the agent prints, and every file excerpt, is an illustrative example: an agent's responses vary between runs, and the files it writes in your project will be worded differently.
 
@@ -15,7 +15,7 @@ On the way you give one request, answer one question, approve three documents, s
 ## Before you begin {#before}
 
 - **An initialized project with a described identity.** Complete [Start a new project](/docs/getting-started/new-project/), including section 2 and section 6 of `AGENTS.md`, and keep Claude Code running in the project folder, started with `rdd agent claude-code`.
-- **Code to change.** The example's website is in `site/`, with an About page, and its Fundamental knowledge has one document, `knowledge/fundamental/product/pages.md`, that describes the pages. In your own project, choose a change of a similar size.
+- **Code to change.** The example's website is in `site/`, with an About page, and its Fundamental knowledge has one document, `knowledge/fundamental/product/pages.md`, that describes the pages. The example also assumes that the project has a typecheck and tests. Where a project has none, the methodology does not require them first: the plan verifies the change in the simplest way the project's technology offers. In your own project, choose a change of a similar size.
 - **Time to read.** You read a specification, a plan and a task list before any code is written, and the report at the end.
 
 ## 1. Specify {#specify}
@@ -137,8 +137,11 @@ On the way you give one request, answer one question, approve three documents, s
      - **Requirements:** FR-001, FR-002, AC-001, AC-002
      - **Data & Classifications:** The page's recorded update date, already public; no project-defined classification applies (plan, cross-cutting requirements)
      - **Cross-Cutting:** Invariant 2, no third-party requests: the line loads nothing
-     - **Verify (after full parent slice):** Typecheck; unit tests of the date format; component tests of the About page with and without a recorded date; no scenario: the plan defines none (isolated visual change)
+     - **Verify (after full parent slice):** Typecheck; unit tests of the date format; component tests of the About page with and without a recorded date; no scenario: the plan defines none (isolated visual change); about 1 minute
      - **Show-Runners (after tests pass):** None: the project has no Show-Runner profiles
+
+   ## After All Slices
+   - **Full Tests:** about 2 minutes
    ```
 
 2. Read `03-tasks.md`. Check that every `FR-` and `AC-` identifier appears in a slice, and that each parent slice names the checks that prove it. See [Coverage check](/docs/story-lifecycle/tasks/#coverage).
@@ -159,11 +162,12 @@ On the way you give one request, answer one question, approve three documents, s
    /rdd-implement
    ```
 
-   The agent writes the code of slice 1, then runs exactly the checks named under its Verify and records the results. Only when they pass does it check the slice off in `03-tasks.md`. The project has no Show-Runner profiles, so no independent review follows. When every parent slice is complete, the agent marks Implement `Completed` and reports that the Story is ready for Reconcile; it does not start Reconcile itself. For example:
+   The agent writes the code of slice 1, then runs exactly the checks named under its Verify and records the results. Only when they pass does it check the slice off in `03-tasks.md`. The project has no Show-Runner profiles, so no independent review follows. When every parent slice is complete, the agent runs [Full Tests](/docs/guides/testing/#full-tests), the project's ordinary tests as a whole, once and without asking you. When they pass, it marks Implement `Completed` and reports that the Story is ready for Reconcile; it does not start Reconcile itself. For example:
 
    ```text
    Slice 1, Show the last update on the About page: complete.
    Verification: typecheck passed; unit tests of the date format passed; component tests of the About page passed. Evidence recorded in 03-implementation-log.md.
+   Full Tests: passed. Command, duration and tested revision recorded in 03-implementation-log.md.
    Implement: Completed. The Story is ready for /rdd-reconcile.
    ```
 
@@ -179,7 +183,7 @@ On the way you give one request, answer one question, approve three documents, s
    /rdd-reconcile
    ```
 
-   The agent checks that every stage before it is complete and that the slice's evidence is recorded. It audits each requirement and criterion against that evidence, writes the verified result into Fundamental knowledge, updates the records of `v1`, writes `04-reconcile.md` and marks `6. Reconcile` `Completed`, which closes the Story. By default it needs no further approval. To review every change before anything is written, enter `/rdd-reconcile --propose` instead; see [Proposing first](/docs/story-lifecycle/reconcile/#propose). For example:
+   The agent checks that every stage before it is complete and that the evidence of the slice and of Full Tests is recorded. It audits each requirement and criterion against that evidence, writes the verified result into Fundamental knowledge, updates the records of `v1`, writes `04-reconcile.md` and marks `6. Reconcile` `Completed`, which closes the Story. By default it needs no further approval. To review every change before anything is written, enter `/rdd-reconcile --propose` instead; see [Proposing first](/docs/story-lifecycle/reconcile/#propose). For example:
 
    ```text
    Audit: FR-001, FR-002, AC-001, AC-002 Implemented.

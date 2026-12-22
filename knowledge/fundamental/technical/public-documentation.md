@@ -20,7 +20,7 @@ Technical description of the public Documentation workspace and the presentation
 
 ## `tools/presentation/` (`@rdd-toolkit/presentation-tools`)
 
-Development tooling, `private`, `files: []`, never distributed; depends on `@rdd-toolkit/public-documentation`, `@rdd-toolkit/core`, `@rdd-toolkit/methodology` and `typescript`. CLI `node tools/presentation/dist/cli.js <command>`; exit 0 success, 1 refusal or finding, 2 usage error.
+Development tooling, `private`, `files: []`, never distributed; depends on `@rdd-toolkit/public-documentation`, `@rdd-toolkit/core`, `@rdd-toolkit/methodology` and `typescript`, and for development on `@rdd-toolkit/distribution-tools`. CLI `node tools/presentation/dist/cli.js <command>`; exit 0 success, 1 refusal or finding, 2 usage error.
 
 | Command | What it does | Writes |
 |---|---|---|

@@ -58,7 +58,11 @@ const read = (root: string, relative: string): string => readFileSync(path.join(
 const exists = (root: string, relative: string): boolean => existsSync(path.join(root, ...relative.split("/")));
 const directory = (root: string, relative: string): void => void mkdirSync(path.join(root, ...relative.split("/")), { recursive: true });
 
-/** The five states an interrupted run can leave at the version's path, built by hand. */
+const KEEP = `${V1}/stories/.gitkeep`;
+const FUNDAMENTAL = "knowledge/fundamental";
+const FUNDAMENTAL_KEEP = `${FUNDAMENTAL}/.gitkeep`;
+
+/** The states an interrupted run can leave at the version's path, built by hand (and a version of a Toolkit before the hidden file, Issue Q-030). */
 const STATES: Array<[string, (root: string) => void]> = [
   ["absent", () => undefined],
   ["empty", (root) => directory(root, V1)],
@@ -79,11 +83,30 @@ const STATES: Array<[string, (root: string) => void]> = [
     },
   ],
   [
+    "both registries and the keep",
+    (root) => {
+      directory(root, `${V1}/stories`);
+      write(root, ISSUES, issuesText);
+      write(root, BLOCKERS, blockersText);
+      write(root, KEEP, "");
+    },
+  ],
+  [
+    "complete without the keep",
+    (root) => {
+      directory(root, `${V1}/stories`);
+      write(root, ISSUES, issuesText);
+      write(root, BLOCKERS, blockersText);
+      write(root, HUB, hubText("2026-11-30"));
+    },
+  ],
+  [
     "complete",
     (root) => {
       directory(root, `${V1}/stories`);
       write(root, ISSUES, issuesText);
       write(root, BLOCKERS, blockersText);
+      write(root, KEEP, "");
       write(root, HUB, hubText("2026-11-30"));
     },
   ],
@@ -96,7 +119,10 @@ const stateNamed = (name: string): ((root: string) => void) => {
 
 function expectCompleteVersion(root: string, day: string): void {
   expect(readdirSync(path.join(root, ...V1.split("/"))).sort()).toEqual(["ISSUES.md", "RELEASE-BLOCKERS.md", "stories", "v1.md"]);
-  expect(readdirSync(path.join(root, ...V1.split("/"), "stories"))).toEqual([]);
+  // the hidden file that holds `stories/` where Git keeps no empty folder: nothing else, and empty
+  expect(readdirSync(path.join(root, ...V1.split("/"), "stories"))).toEqual([".gitkeep"]);
+  expect(read(root, KEEP)).toBe("");
+  expect(read(root, FUNDAMENTAL_KEEP)).toBe("");
   expect(read(root, ISSUES)).toBe(issuesText);
   expect(read(root, BLOCKERS)).toBe(blockersText);
   expect(read(root, HUB)).toBe(hubText(day));
@@ -137,17 +163,19 @@ describe("state recognition", () => {
   const expected: Record<string, unknown> = {
     absent: { kind: "absent" },
     empty: { kind: "empty" },
-    "stories only": { kind: "incomplete", registries: 0 },
-    "one registry": { kind: "incomplete", registries: 1 },
-    "both registries": { kind: "incomplete", registries: 2 },
-    complete: { kind: "complete", hub: new TextEncoder().encode(hubText("2026-11-30")) },
+    "stories only": { kind: "incomplete", registries: 0, keep: false },
+    "one registry": { kind: "incomplete", registries: 1, keep: false },
+    "both registries": { kind: "incomplete", registries: 2, keep: false },
+    "both registries and the keep": { kind: "incomplete", registries: 2, keep: true },
+    "complete without the keep": { kind: "complete", hub: new TextEncoder().encode(hubText("2026-11-30")), keep: false },
+    complete: { kind: "complete", hub: new TextEncoder().encode(hubText("2026-11-30")), keep: true },
   };
   for (const [name, build] of STATES) {
     it(name, async () => {
       const root = tempDir();
       build(root);
       const state = await classify(root);
-      expect(state.kind === "complete" ? { kind: state.kind, hub: new Uint8Array(state.hub) } : state).toEqual(expected[name]);
+      expect(state.kind === "complete" ? { kind: state.kind, hub: new Uint8Array(state.hub), keep: state.keep } : state).toEqual(expected[name]);
     });
   }
 
@@ -158,10 +186,18 @@ describe("state recognition", () => {
     write(root, `${V1}/stories/.DS_Store`, "finder");
     expect((await classify(root)).kind).toBe("complete");
   });
+
+  it("takes the hidden file that holds stories/ only when it is empty (Q-030)", async () => {
+    const root = tempDir();
+    stateNamed("complete")(root);
+    expect((await classify(root)).kind).toBe("complete");
+    write(root, KEEP, "mine\n");
+    expect((await classify(root)).kind).toBe("foreign");
+  });
 });
 
 describe("a new empty project (FR-001, FR-002, FR-004, FR-007)", () => {
-  it("previews the five entries and the registration, and writes nothing", async () => {
+  it("previews the six entries and the registration, and writes nothing", async () => {
     const root = tempDir();
     const result = await init(root, DAY, { dryRun: true });
     expect(result.status).toBe("previewed");
@@ -172,6 +208,7 @@ describe("a new empty project (FR-001, FR-002, FR-004, FR-007)", () => {
       [ISSUES, "create"],
       [BLOCKERS, "create"],
       [`${V1}/stories`, "create"],
+      [KEEP, "create"],
       [HUB, "create"],
     ]);
     expect(snapshot(root)).toEqual([]);
@@ -231,10 +268,83 @@ describe("a new empty project (FR-001, FR-002, FR-004, FR-007)", () => {
       build(root);
       const files = snapshot(root).filter((line) => line.split("|")[1] === "f");
       expect(await init(root, LATER)).toMatchObject({ status: "initialized", initialVersion: "v1" });
-      expectCompleteVersion(root, name === "complete" ? "2026-11-30" : LATER);
+      expectCompleteVersion(root, name.startsWith("complete") ? "2026-11-30" : LATER);
       for (const line of files) expect(snapshot(root)).toContain(line);
     });
   }
+});
+
+// Issue Q-030: the hidden placeholder of knowledge/fundamental/. It is planned when the run creates the folder or finds it empty, and never beside anything of the user's.
+describe("the placeholder of knowledge/fundamental/ (Q-030)", () => {
+  const plannedKeep = async (root: string, dryRun = true): Promise<string | undefined> => {
+    const result = await init(root, DAY, { dryRun });
+    if (result.status !== "previewed" && result.status !== "refused") throw new Error(result.status);
+    return result.plan.find((entry) => entry.path === FUNDAMENTAL_KEEP)?.action;
+  };
+
+  it("is created, empty, in a new empty project, and in a project that is not new when the folder is not there", async () => {
+    for (const build of [() => undefined, (root: string) => write(root, "README.md", "# Mine\n"), (root: string) => write(root, "src/app.ts", "export {};\n")]) {
+      const root = tempDir();
+      build(root);
+      expect(await plannedKeep(root)).toBe("create");
+      expect(await init(root, DAY)).toMatchObject({ status: "initialized" });
+      expect(read(root, FUNDAMENTAL_KEEP)).toBe("");
+      expect(readdirSync(path.join(root, ...FUNDAMENTAL.split("/")))).toEqual([".gitkeep"]);
+    }
+  });
+
+  it("is created in a folder that exists and is empty", async () => {
+    const root = tempDir();
+    directory(root, FUNDAMENTAL);
+    await init(root);
+    expect(read(root, FUNDAMENTAL_KEEP)).toBe("");
+  });
+
+  it("is never planned beside anything of the user's, and changes nothing there", async () => {
+    const root = tempDir();
+    write(root, `${FUNDAMENTAL}/product.md`, "mine\n");
+    expect(await plannedKeep(root)).toBeUndefined();
+    const before = snapshot(root).filter((line) => line.startsWith(FUNDAMENTAL));
+    expect((await init(root, DAY)).status).toBe("initialized");
+    expect(snapshot(root).filter((line) => line.startsWith(FUNDAMENTAL))).toEqual(before);
+    expect(exists(root, FUNDAMENTAL_KEEP)).toBe(false);
+  });
+
+  it("takes an empty one that is already there as its own, and a rerun after an interruption leaves it unchanged", async () => {
+    const root = tempDir();
+    write(root, FUNDAMENTAL_KEEP, "");
+    expect(await plannedKeep(root)).toBe("unchanged");
+    expect(await init(root, DAY)).toMatchObject({ status: "initialized", initialVersion: "v1" });
+  });
+
+  it("does not take one that holds anything: it is the user's, is left as it is, and the project is not new and empty", async () => {
+    const root = tempDir();
+    write(root, FUNDAMENTAL_KEEP, "mine\n");
+    expect(await plannedKeep(root)).toBeUndefined();
+    const result = await init(root, DAY);
+    expect(result.status).toBe("initialized");
+    expect(result).not.toHaveProperty("initialVersion");
+    expect(read(root, FUNDAMENTAL_KEEP)).toBe("mine\n");
+    expect(exists(root, V1)).toBe(false);
+  });
+
+  it("does not make a project that already has a visible folder in knowledge/ongoing/ count as new, with or without it", async () => {
+    const root = tempDir();
+    write(root, FUNDAMENTAL_KEEP, "");
+    write(root, "knowledge/ongoing/v7/v7.md", "mine\n");
+    const result = await init(root, DAY);
+    expect(result).not.toHaveProperty("initialVersion");
+  });
+});
+
+describe("the interrupted-run states and the placeholder of knowledge/fundamental/ (Q-030)", () => {
+  it("leaves the placeholder where an interrupted run put it", async () => {
+    const root = tempDir();
+    write(root, FUNDAMENTAL_KEEP, "");
+    stateNamed("both registries")(root);
+    expect(await init(root, LATER)).toMatchObject({ status: "initialized", initialVersion: "v1" });
+    expectCompleteVersion(root, LATER);
+  });
 });
 
 describe("records (FR-006)", () => {
@@ -349,6 +459,7 @@ describe("SC-005: a v1 that is not ours is never touched (FR-008, FR-009)", () =
     ["an extra visible file", (root) => (complete(root), write(root, `${V1}/notes.md`, "mine\n"))],
     ["a case variant of a registry name", (root) => (directory(root, `${V1}/stories`), write(root, `${V1}/issues.md`, issuesText))],
     ["a stories/ that is not empty", (root) => (complete(root), write(root, `${V1}/stories/001-a/001-a.md`, "mine\n"))],
+    ["a hidden file in stories/ that is not empty", (root) => (complete(root), write(root, KEEP, "mine\n"))],
     ["a stories that is a file", (root) => write(root, `${V1}/stories`, "mine\n")],
     ["an impossible day", (root) => (complete(root), write(root, HUB, hubText("2026-13-40")))],
     ["a regular file at v1", (root) => write(root, V1, "mine\n")],
@@ -443,7 +554,7 @@ describe("SC-003: interrupted at every seed step, resumed on a later day (FR-008
   it("has seed steps before the commit point", () => {
     expect(first).toBeGreaterThanOrEqual(0);
     expect(commit).toBeGreaterThan(first);
-    expect(operations.slice(first, commit).filter(([operation, argument]) => operation === "publish" && argument.startsWith(V1)).map(([, argument]) => argument)).toEqual([ISSUES, BLOCKERS, HUB]);
+    expect(operations.slice(first, commit).filter(([operation, argument]) => operation === "publish" && argument.startsWith(V1)).map(([, argument]) => argument)).toEqual([ISSUES, BLOCKERS, KEEP, HUB]);
   });
 
   for (let index = first; index <= commit; index++) {
@@ -564,7 +675,7 @@ describe("access bounds (NFR-2, NFR-3)", () => {
     expect(calls.readPrefix).toEqual([]);
   });
 
-  it("lists only the named areas and the version's own folders, reads only its three files, and enters nothing else", async () => {
+  it("lists only the named areas and the version's own folders, reads only its four files, and enters nothing else", async () => {
     const root = tempDir();
     directory(root, "knowledge/fundamental");
     stateNamed("complete")(root);
@@ -572,7 +683,7 @@ describe("access bounds (NFR-2, NFR-3)", () => {
     const { fileSystem, calls } = recording(createProjectFileSystem(root));
     await runInitialization(request(root, DAY, { dryRun: true }), fileSystem);
     expect([...new Set(calls.listNames)].sort()).toEqual(["", "knowledge", "knowledge/fundamental", "knowledge/ongoing", V1, `${V1}/stories`]);
-    expect(calls.readPrefix.filter((p) => p.startsWith("knowledge/")).filter((p) => ![ISSUES, BLOCKERS, HUB].includes(p))).toEqual([]);
+    expect(calls.readPrefix.filter((p) => p.startsWith("knowledge/")).filter((p) => ![ISSUES, BLOCKERS, KEEP, HUB].includes(p))).toEqual([]);
     expect([...calls.inspect, ...calls.readPrefix, ...calls.listNames].filter((p) => p.startsWith(".git"))).toEqual([]);
   });
 

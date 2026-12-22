@@ -163,7 +163,7 @@ Both are drawn by `TerminalWindow.tsx` inside the existing `<section className="
 - **The cue:** a local React state `dragging`, true between `dragenter` and `dragleave`/`drop` over an eligible window; a lightweight ring and a short label ("Drop to attach"). It is not drawn over an ineligible or ended terminal, nor over a wrapped (small) cloud, which has no drop target at all (spec edge case; wrapped state hides the window).
 - **The notice:** the newest failure of a drop in that terminal, as a short sentence with its cause, in an element with `role="status"` and `aria-live="polite"`, with a text label and an icon (never color alone), shown until the next drop, a keypress in that terminal or a close control, whichever comes first, **without a timer** (NFR-1). A drop that succeeds shows **no** success text (FR-007: Studio does not claim receipt); the cue simply ends, and the agent's placeholder appears.
 - **CSS:** in `studio.css` (relative units only, a guard), theme-keyed, reduced-motion safe.
-- **The Sandbox decides** the look, placement, wording and behavior on a wrapped cloud ([section 10](#10-sandbox-recommendation-and-plan)); those are not requirements.
+- **The Sandbox decides** the look, placement, wording and behavior on a wrapped cloud ([section 10](#102-sandbox-recommendation-and-plan)); those are not requirements.
 
 `packages/presentation` is **not changed**: the cue and the notice are in the consumer's (Studio's) terminal body, so the shared presentation package gains no capability and the public Landing consumer shows no drop target (*Presentation deliverables*).
 

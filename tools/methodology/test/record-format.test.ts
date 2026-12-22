@@ -86,11 +86,13 @@ describe("the procedure states what `rdd adopt` does and does not do (F-3)", () 
     expect(procedure).toMatch(/Adoption \*\*installs and creates nothing\*\*: it does not install the missing Skills \(including `\/rdd-migrate`\), does not create `CLAUDE\.md`, `knowledge\/` or any other file, and does not add integration files/);
     expect(procedure).toMatch(/`rdd update` reports the project as up to date and installs nothing/);
     expect(procedure).toMatch(/the hand-over of section 6 \(`rdd init`\) does not apply to an adopted project/);
-    expect(procedure).toMatch(/Without `--agent` no integration is recorded at all, and an agent integration cannot be added to an initialized project later \(Issue `Q-006`\)/);
+    expect(procedure).toMatch(/Without `--agent` no integration is recorded at all; it can be added later in the same way/);
+    expect(procedure).toMatch(/It applies only when the manifest records the methodology version this Toolkit bundles/);
+    expect(procedure).not.toMatch(/cannot be added to an initialized project/);
     expect(procedure).not.toMatch(/`rdd adopt`[^.\n]*\b(installs|adds|provides) the Skills/);
   });
   it("preserves the other routes and the minimum-relocation statement", () => {
-    expect(procedure).toMatch(/\| A valid manifest \*\*without\*\* the integration \| \*\*Limitation: an agent integration cannot be added to an initialized project\*\*/);
+    expect(procedure).toMatch(/\| A valid manifest \*\*without\*\* the `claude-code` integration \| Nothing is relocated\. The integration can be added with `rdd init --agent claude-code`/);
     expect(procedure).toMatch(/A legacy agent instruction file moves only when you explicitly ask for it, naming it \(category e\)/);
   });
 });

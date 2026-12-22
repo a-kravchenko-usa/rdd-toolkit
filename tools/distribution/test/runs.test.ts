@@ -53,6 +53,31 @@ describe("the installation fingerprint detects a change (FR-017)", () => {
   });
 });
 
+describe("a tree compared with another run's (Issue Q-026)", () => {
+  const project = (day: string, status = "In Development"): string => {
+    const root = mkdtempSync(path.join(os.tmpdir(), "dist-runs-day-"));
+    temporary.push(root);
+    mkdirSync(path.join(root, "knowledge", "ongoing", "v1"), { recursive: true });
+    writeFileSync(path.join(root, "knowledge", "ongoing", "v1", "v1.md"), `# Version v1\n\n- **Status:** ${status}\n- **Created:** ${day}\n`);
+    writeFileSync(path.join(root, "notes.md"), `- **Created:** ${day}\n`);
+    return root;
+  };
+  const hub = "knowledge/ongoing/v1/v1.md";
+  const across = (root: string): Record<string, string> => treeOf(root, { acrossRuns: true });
+
+  it("ignores the day a version hub was created, and nothing else of the hub or of any other file", () => {
+    const before = project("2026-12-31");
+    const after = project("2027-01-01");
+    expect(across(after)[hub]).toBe(across(before)[hub]);
+    expect(across(after)["notes.md"]).not.toBe(across(before)["notes.md"]);
+    expect(across(project("2026-12-31", "Released"))[hub]).not.toBe(across(before)[hub]);
+  });
+
+  it("keeps the day where a tree is compared with itself", () => {
+    expect(treeOf(project("2027-01-01"))[hub]).not.toBe(treeOf(project("2026-12-31"))[hub]);
+  });
+});
+
 describe("with no container runtime, the Linux run records an attempted verification with its reason, and npm test needs no Docker (FR-018, FR-017)", () => {
   it("records not-verified with an explicit reason when Docker is absent from the search path", () => {
     const evidence = mkdtempSync(path.join(os.tmpdir(), "dist-runs-ev-"));

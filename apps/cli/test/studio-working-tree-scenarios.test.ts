@@ -22,7 +22,8 @@ async function start(options: { repository?: boolean; broken?: boolean } = {}) {
   const home = scratch("rdd-tree-home-");
   const work = scratch("rdd-tree-work-");
   const log = path.join(work, "git.log");
-  const git = (...args: string[]): void => void execFileSync(real!, args, { cwd: root, env: { PATH: process.env["PATH"] ?? "", HOME: home, GIT_CONFIG_NOSYSTEM: "1", GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.invalid", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.invalid" }, stdio: "ignore" });
+  // `git commit` starts a detached maintenance run. It may still be working in `.git` when the folder is removed (suspected in Issue Q-049, not reproduced), so it is switched off.
+  const git = (...args: string[]): void => void execFileSync(real!, ["-c", "maintenance.auto=false", "-c", "gc.auto=0", ...args], { cwd: root, env: { PATH: process.env["PATH"] ?? "", HOME: home, GIT_CONFIG_NOSYSTEM: "1", GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.invalid", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.invalid" }, stdio: "ignore" });
   if (options.repository !== false) {
     git("init", "-q", "-b", "main");
     git("add", "-A");

@@ -1,8 +1,8 @@
-The methodology includes 13 agent commands, all beginning with `/rdd-`. This page lists, for each one, what it is for, how to invoke it, what it needs and what it leaves behind. What each stage means is explained on its own page in [The Story lifecycle](/docs/story-lifecycle/).
+The methodology includes 14 agent commands, all beginning with `/rdd-`. This page lists, for each one, what it is for, how to invoke it, what it needs and what it leaves behind. What each stage means is explained on its own page in [The Story lifecycle](/docs/story-lifecycle/).
 
 ## How agent commands work {#how}
 
-An agent command is a Skill: a methodology file that tells the AI agent how to carry out one step. The [Claude Code integration](/docs/reference/agent-integrations/#claude-code) installs all 13 in the project, at `.claude/skills/<name>/SKILL.md`.
+An agent command is a Skill: a methodology file that tells the AI agent how to carry out one step. The [Claude Code integration](/docs/reference/agent-integrations/#claude-code) installs all 14 in the project, at `.claude/skills/<name>/SKILL.md`; the OpenAI Codex integration installs the same files at `.agents/skills/<name>/SKILL.md`, where they are invoked with `$` instead of `/`.
 
 - **Where you enter them:** at the AI agent's prompt, for example in a Claude Code session started with `rdd agent claude-code`, not in a terminal shell. RDD Studio can also send them to the agent.
 - **Arguments:** after the command name, in words. A few commands also take a flag, such as `--story` or `--propose`, and most accept tags such as `+product/import` (see [Common behaviors](#common)).
@@ -24,7 +24,7 @@ An agent command is a Skill: a methodology file that tells the AI agent how to c
 | [`/rdd-reconcile-fix`](#rdd-reconcile-fix) | Bug Fix | Reconciles a Documented Fix and removes its workspace | The workspace removed |
 | [`/rdd-register-version`](#rdd-register-version) | Versions | Registers a new version | A version `In Development` |
 | [`/rdd-release-version`](#rdd-release-version) | Versions | Records a release that has already happened | The version `Released` |
-| [`/rdd-rename-version`](#rdd-rename-version) | Versions, development state | Renames a version that is in development | The version under its new name |
+| [`/rdd-rename-version`](#rdd-rename-version) | Versions, **Available with limitations** | Renames a version that is in development | The version under its new name |
 | [`/rdd-reconcile-methodology`](#rdd-reconcile-methodology) | Product Methodology | Maintains the project's own rules | An updated `PRODUCT_METHODOLOGY.md` |
 | [`/rdd-migrate`](#rdd-migrate) | Migration, **Experimental** | Brings an existing project's accumulated knowledge into RDD | Not documented while experimental |
 
@@ -134,7 +134,7 @@ In the agent, enter:
 | Lifecycle | Story lifecycle, stage 4 |
 | Arguments | None; optionally tags |
 | Requires | An approved specification and plan, and Sandbox `Completed` or `Skipped` |
-| Result | `03-tasks.md` with numbered parent slices and their sub-slices, after a check that every requirement, acceptance criterion and test scenario is covered; Tasks `Awaiting Approval`, then `Completed` after your approval. The slice format is on [Record formats](/docs/reference/records/#tasks) |
+| Result | `03-tasks.md` with numbered parent slices and their sub-slices, each naming the narrowest checks that prove it and one time estimate, after a check that every requirement, acceptance criterion and test scenario is covered. The estimate for Full Tests is stated once, apart from the slices. Tasks is `Awaiting Approval`, then `Completed` after your approval. The slice format is on [Record formats](/docs/reference/records/#tasks) |
 | Next | `/rdd-implement` |
 
 ## `/rdd-implement` {#rdd-implement}
@@ -158,8 +158,8 @@ To implement one parent slice and stop, replace `<slice-id-or-name>` with its nu
 | Lifecycle | Story lifecycle, stage 5 |
 | Arguments | None, or one parent slice; optionally tags |
 | Requires | An approved specification, plan and tasks; Sandbox `Completed` or `Skipped`; every slice the selected one depends on already complete |
-| Result | For each parent slice: the code, its planned verification, an independent Show-Runner review where profiles apply, and its checkbox checked. The hub shows progress, for example `In Progress (2 of 5 parent slices complete; next action: slice 3)`. Implement is `Completed` when every parent slice is |
-| Stops | When a check fails a second time, and when a change of scope, requirements or architecture would be needed. It reports and waits for you |
+| Result | For each parent slice: the code, its planned verification, an independent Show-Runner review where profiles apply, and its checkbox checked. The hub shows progress, for example `In Progress (2 of 5 parent slices complete; next action: slice 3)`. After the last slice, Full Tests runs once, without asking: every ordinary regression test of the repository. Implement is `Completed` when Full Tests has passed, was skipped because the Story changes documentation only, or you have decided about what remains. See [Test and verify](/docs/guides/testing/) |
+| Stops | When a check fails a second time, and when a change of scope, requirements or architecture would be needed. It also asks before a full regression run between slices, and before one slice's verification takes more than ten minutes. It reports and waits for you |
 | Next | `/rdd-reconcile`, which it never starts by itself |
 
 ## `/rdd-reconcile` {#rdd-reconcile}
@@ -178,13 +178,15 @@ To review the proposed changes before anything is written, enter instead:
 /rdd-reconcile --propose
 ```
 
+An unambiguous request in your own words has the same effect.
+
 | Item | Detail |
 |---|---|
 | Lifecycle | Story lifecycle, stage 6 |
-| Arguments | None, or `--propose`; optionally tags |
-| Requires | Implement `Completed`, its recorded verification, and no implementation iteration open |
+| Arguments | None, or `--propose` or the same request in words; optionally tags |
+| Requires | Implement `Completed`, its recorded verification with the Full Tests result, and no implementation iteration open |
 | Result | `04-reconcile.md`, which classifies each requirement, criterion and scenario as Implemented, Changed, Partial, Deferred or Dropped; updated Fundamental knowledge and registries; `6. Reconcile` `Completed`, which is what closes the Story; the Story's row in the Version Control Hub `Completed` |
-| With `--propose` | Reads only, and presents every proposed change. It writes them only after your explicit approval |
+| Proposing first | Reads only, and presents every proposed change. It writes them only after your explicit approval |
 
 ## `/rdd-fix` {#rdd-fix}
 
@@ -226,7 +228,7 @@ In the agent, enter the command followed by the problem's identifier. Replace `<
 | Arguments | One problem identifier |
 | Requires | The fix's workspace, and the fix's own verification complete. Without a workspace it reports that there is nothing to reconcile |
 | Result | Lasting knowledge moved into Fundamental knowledge, if there is any; problem records updated within the agent's authority; references to the workspace repaired; the workspace removed, and `fixes/` too when it becomes empty |
-| Does not | Settle a Release Blocker, accept Known Behavior, defer a problem or deploy anything |
+| Does not | Settle or withdraw a Release Blocker, accept Known Behavior, defer a problem or deploy anything |
 
 ## `/rdd-register-version` {#rdd-register-version}
 
@@ -278,9 +280,9 @@ You can name the released version, the destination version or a new version's na
 
 ## `/rdd-rename-version` {#rdd-rename-version}
 
-Renames a version that is `In Development`: its folder, its hub and its Sandbox case folder, and every link and path that points into it. The Stories, fix workspaces, Issues, Release Blockers, statuses, approvals and test evidence are kept as they were. Only the RDD version's name changes: no product version, package manifest, Git tag or release artifact is read or changed. See [Rename a version](/docs/guides/versions/#rename).
+It is **Available with limitations**: part of the methodology since version 2.3.0, and tested with Claude Code only. See [Platforms and limitations](/docs/reference/platforms/#rename-version).
 
-In the development state of the methodology: methodology 2.3.0 or later carries this command; the Toolkit's development state bundles 2.4.0. The methodology this Documentation describes (2.2.0) has 13 commands and does not include it, and no released Toolkit installs it.
+Renames a version that is `In Development`: its folder, its hub and its Sandbox case folder, and every link and path that points into it. The Stories, fix workspaces, Issues, Release Blockers, statuses, approvals and test evidence are kept as they were. Only the RDD version's name changes: no product version, package manifest, Git tag or release artifact is read or changed. See [Rename a version](/docs/guides/versions/#rename).
 
 In the agent, enter the new name. If exactly one version is in development, that is all the command needs. Replace `<new-version>` with the name you choose:
 
@@ -298,8 +300,8 @@ When several versions are in development, name the one to rename. Replace `<vers
 |---|---|
 | Lifecycle | Versions |
 | Arguments | The new name and, when several versions are in development, the version to rename, written `<version> to <new-version>` |
-| Requires | A version recorded `In Development`, and a new name that is not used yet by any entry of `knowledge/ongoing/` (letter case ignored) and is a safe folder name: no spaces, slashes, brackets, parentheses, `<`, `>`, `#`, `?` or `%`, and not starting with a dot |
-| Refuses, and changes nothing | A missing new name; several versions in development and none named; no version in development; a version that does not exist or is `Released`; a name that is taken or not safe; a request it cannot read unambiguously; a migration in progress |
+| Requires | A version recorded `In Development`, and a new name that is not used yet by any entry of `knowledge/ongoing/` (letter case ignored) and is a safe folder name: no spaces, slashes, brackets, parentheses, `<`, `>`, `#`, `?` or `%`, not starting with a dot, and not a name RDD uses itself, such as `stories` |
+| Refuses, and changes nothing | A missing new name; several versions in development and none named; no version in development; a version that does not exist or is `Released`; a name that is taken or not safe; a request it cannot read unambiguously; a Sandbox folder already in the way; a document it would have to repair but cannot read; a migration in progress |
 | Result | The version folder and hub under the new name; links, link text that repeats the path, and paths written as code that point into the version repaired in the project's Markdown knowledge, including released versions and Fundamental knowledge; a `Formerly` line in the hub naming the old name and the date; the `Version` field of each of the version's Story hubs set to the new name |
 | Does not | Change statuses, identifiers, approvals or evidence; rewrite names that appear only as words ("Story v3/002"), quoted output or look-alike text; touch product versions, manifests, tags, source files, tests or `tests/status/`; run Git |
 | Afterwards | Its report lists what it repaired and what it deliberately left. Other working copies and branches, and agent sessions that use the old Story paths, have to catch up |
@@ -330,7 +332,7 @@ To add or change a rule, replace `<instructions>` with what the rule should requ
 
 ## `/rdd-migrate` {#rdd-migrate}
 
-**Experimental.** This Documentation gives no invocation for `/rdd-migrate` while the Toolkit's Release Blocker `RB-005` is open: a mandatory security verification of the migration procedure failed with a real agent. See [Platforms and limitations](/docs/reference/platforms/#experimental).
+**Experimental.** This Documentation gives no invocation for `/rdd-migrate` while migration is Experimental: its acceptance with a real agent is unfinished. See [Platforms and limitations](/docs/reference/platforms/#experimental).
 
 It is meant to bring the accumulated knowledge of an existing project into RDD, as a special Story numbered 000. Legacy documentation is treated as evidence to verify, not as truth, and only verified knowledge and intent you confirm reach Fundamental knowledge.
 

@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ConfirmationTracker, latestRelease, releaseCaption, sequenceEnd, shortcutState, type Latest } from "../../src/world/versions.js";
 import type { Facts, VersionFacts } from "../../src/world/facts.js";
+import { approachStep } from "../../src/world/quickJump.js";
 import { FLIGHT_MS, QUIET_MS, ReleaseSequence, SEQUENCE_MS, SequenceQueue, createAnimator, farSky, sequenceAt, liftOff, type Scheduler } from "../../src/foundation/index.js";
 
 // Story v2/011, slice 5 (VC-04, VC-07, VC-08; FR-008 to FR-011, FR-015, AC-008 to AC-010, AC-014, AC-030; PD-4, PD-17): which adopted records confirm a release, how the sequence ends,
@@ -153,5 +154,41 @@ describe("one sequence at a time (FR-011)", () => {
     expect(moving.animator.pending()).toBe(0);
     moving.advance(SEQUENCE_MS);
     expect(other.current).toBeNull();
+  });
+
+  it("stands at its first frame while the consumer leads in, moves once when let go, and a stopped one never moves", () => {
+    const { animator, advance } = clock();
+    const goes: (() => void)[] = [];
+    const queue = new SequenceQueue(animator, () => 0, () => undefined, undefined, (_, go) => void goes.push(go));
+    queue.play(["v4"]);
+    advance(SEQUENCE_MS);
+    expect(queue.current).toMatchObject({ batch: ["v4"], p: 0 });
+    expect(animator.pending()).toBe(0);
+    goes[0]!();
+    advance(2850);
+    goes[0]!();
+    expect(queue.current?.p).toBeCloseTo(0.5, 3);
+    queue.stop();
+    queue.play(["v5"]);
+    queue.stop();
+    goes[1]!();
+    expect(queue.current).toBeNull();
+    expect(animator.pending()).toBe(0);
+  });
+});
+
+describe("a confirmed release is taken to the pad before it launches", () => {
+  const there = { city: "ongoing", depth: 0, atRest: true, index: 2, place: 2, arrived: false, centred: false } as const;
+
+  it.each([
+    ["at the pad's place", {}, "launch"],
+    ["inside a folder, before the flip", { depth: 2 }, "wait"],
+    ["in the other city", { city: "fundamental" }, "wait"],
+    ["while the planet moves", { atRest: false }, "wait"],
+    ["at the root, scrolled elsewhere", { index: 6 }, "center"],
+    ["at the root, already asked to scroll", { index: 6, centred: true }, "launch"],
+    ["left again after arriving", { depth: 1, arrived: true }, "launch"],
+  ] as const)("%s", (_, change, expected) => {
+    expect(approachStep({ ...there, ...change })).toBe(expected);
   });
 });

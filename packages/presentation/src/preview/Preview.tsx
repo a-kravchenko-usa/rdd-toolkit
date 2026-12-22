@@ -1,13 +1,15 @@
-import { useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { highlightLines, languageOfFence } from "../highlighting/highlight.js";
 import { MARKER } from "../windows/marker.js";
-import type { Block, Inline, RenderModel } from "./markdown.js";
+import type { Block, ImageInline, Inline, RenderModel } from "./markdown.js";
+import { PreviewImage } from "./PreviewImage.js";
+import type { ImageView } from "./PreviewImage.js";
 
 // Story v2/005, plan §2.3 (FR-008 to FR-011, FR-032, FR-033; AC-009 to AC-012, AC-041): the rendered view. It builds React ELEMENTS from the render model only:
 // no `dangerouslySetInnerHTML`, no `innerHTML`, no `id` or `name` taken from document text (a heading carries only its position, `data-heading`, and anchors are
-// resolved through the model in memory, so a heading cannot clobber an element of the page). An image is NEVER loaded: it is shown as a marker with its
-// alternative text and destination. Raw HTML is shown as the literal text it is. Links are shown with their outcome in WORDS and an icon, never by color alone.
+// resolved through the model in memory, so a heading cannot clobber an element of the page). The Preview loads no image of its own: without `imageView` an image is a
+// marker with its alternative text and destination, and with it only the bytes the consumer supplies are drawn (Story v2.4/005, `PreviewImage.tsx`). Raw HTML is shown as the literal text it is. Links are shown with their outcome in WORDS and an icon, never by color alone.
 
 /** How a link is presented: decided by the page (FR-032, FR-033). */
 export type LinkView =
@@ -22,6 +24,23 @@ export interface PreviewProps {
   readonly anchor?: string | undefined;
   /** The heading (by position in the document) to scroll to, when the place is restored after a mode switch. */
   readonly heading?: number | undefined;
+  /** Supplies the document's images (Story v2.4/005). Without it no image is shown: each is a marker. */
+  readonly imageView?: ((image: ImageInline) => ImageView) | undefined;
+}
+
+/** The consumer's `imageView`, for every image however deep in the document it stands. */
+const Images = createContext<PreviewProps["imageView"]>(undefined);
+
+/** One image: the marker, unless the consumer supplies images. */
+function Image(props: { image: ImageInline }): ReactNode {
+  const imageView = useContext(Images);
+  const item = props.image;
+  if (imageView !== undefined) return <PreviewImage image={item} view={imageView(item)} />;
+  return (
+    <span className="image-marker">
+      [image: {item.alt === "" ? "no alternative text" : item.alt} — {item.target} — not loaded by Studio]
+    </span>
+  );
 }
 
 const ICONS: Record<string, string> = { opens: "→", broken: "✕", blocked: "⊘", "not-checked": "?", unsupported: "∅", inert: "∅" };
@@ -62,11 +81,7 @@ function Inlines(props: { items: readonly Inline[]; linkView: PreviewProps["link
       case "br":
         return <br key={index} />;
       case "image":
-        return (
-          <span key={index} className="image-marker">
-            [image: {item.alt === "" ? "no alternative text" : item.alt} — {item.target} — not loaded by Studio]
-          </span>
-        );
+        return <Image key={index} image={item} />;
       case "link": {
         const view = props.linkView(item.target);
         if (view.kind === "external") {
@@ -202,7 +217,9 @@ export function Preview(props: PreviewProps) {
   }, [props.anchor, props.heading, props.model]);
   return (
     <div className="preview" data-rdd-presentation={MARKER} ref={container} aria-label="Rendered document" role="document">
-      <Blocks items={props.model.blocks} linkView={props.linkView} />
+      <Images.Provider value={props.imageView}>
+        <Blocks items={props.model.blocks} linkView={props.linkView} />
+      </Images.Provider>
     </div>
   );
 }

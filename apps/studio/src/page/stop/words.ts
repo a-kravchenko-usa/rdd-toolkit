@@ -12,6 +12,8 @@ export const OUTSIDE = "Programs a terminal started outside itself may keep runn
 export const NOTHING_RUNS = "Nothing is running in Studio. It will stop and its address will stop answering.";
 /** The command between these two is shown as code. */
 export const AFTERWARDS = "Your browser tabs stay open and say “Studio has stopped.” Open the project again with ";
+/** The same where the project has a launcher that is in place (Issue Q-065). */
+export const AFTERWARDS_WITH_LAUNCHER = "Your browser tabs stay open and say “Studio has stopped.” Open the project again from its launcher, or with ";
 export const COMMAND = "rdd studio";
 export const ALL_IDLE = "All of them are idle.";
 

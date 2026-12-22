@@ -47,7 +47,7 @@ If materially new evidence or consequences appear, they are presented against th
 A Release Blocker has one of three statuses: `Open`, `Resolved` and `Withdrawn`.
 
 - **Designation.** Only the Product Owner designates a problem as a Release Blocker, and only the Product Owner withdraws one.
-- **Settlement.** A Release Blocker counts as resolved only when the Product Owner considers the fix verified in the environment the project approved for release verification, or an equivalent delivery context. During a recorded release, a resolution can also be carried forward from the released version; see [Versions and releases](/docs/concepts/versions/#release). In the development state of the methodology (2.4.0, not the 2.2.0 this Documentation describes, and installed by no released Toolkit), settlement requires the Product Owner to accept appropriate verification evidence within the applicable version, or the agreed forward resolution; release, publication, installation or delivery is not a condition of settlement.
+- **Settlement.** A Release Blocker is settled as resolved only when the Product Owner accepts appropriate verification evidence within the version concerned. During a recorded release, a resolution can also be carried forward from the released version; see [Versions and releases](/docs/concepts/versions/#release). Releasing, publishing, installing or delivering the product is not a condition of settlement.
 - **Withdrawal.** `Withdrawn` records that the Product Owner removed the classification, with the rationale, date and scope. It does not mean the problem was fixed. If the Product Owner also accepts the underlying behavior, the corresponding Issue records it as Known Behavior, and both records refer to each other.
 
 Open Release Blockers do not prevent the release from being recorded in the project's knowledge. Whether to release the product is decided by your team, and release readiness is the Product Owner's decision.
@@ -71,7 +71,7 @@ The original evidence of a problem is kept in one place, usually the Story where
 | Assign `Known Behavior`, or approve any transition out of it | The Product Owner only |
 | Defer an Issue to another version | The Product Owner only |
 | Designate or withdraw a Release Blocker | The Product Owner only |
-| Settle a Release Blocker as resolved | The Product Owner, on verification, or by carrying a resolution forward when a release is recorded |
+| Settle a Release Blocker as resolved | The Product Owner, by accepting appropriate verification evidence, or by carrying a resolution forward when a release is recorded |
 | Allocate a new identifier when several people work in separate copies of the repository | The Orchestrator |
 
 Decisions about problems are part of the wider division of decisions described on [Roles and decisions](/docs/concepts/roles/#reserved).

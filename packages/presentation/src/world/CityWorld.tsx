@@ -1,11 +1,11 @@
-import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { usePlaceControl, useWorldEvents, type Place, type WorldHandle, type WorldObserve } from "./control.js";
 import { actionBeside, actionLabel, activate, boardAt, emptyLevelOf, releaseAt, versionsOf, captionOf, cityConfigOf, cityOfId, crumbsOf, displayName, follow, levelOf, lightable, listOf, nextIndex, objectOf, roleOf, shouldAdopt, statusLines, worldOfArea, type CityState, type Followed, type WorldState } from "./city.js";
 import { initialFacts } from "./facts.js";
 import type { Facts } from "./facts.js";
 import type { ObservationView } from "./view.js";
 import { OPENING_PLACE, README_PLACE, ROCKET_PLACE, TREE_PLACE, type ActionRequest } from "./ongoing.js";
-import { useQuickJump } from "./quickJump.js";
+import { approachStep, useQuickJump } from "./quickJump.js";
 import { ShortcutButton } from "./ShortcutButton.js";
 import { treeLabel, treeName, type WorldTreeState } from "./tree-words.js";
 import { targetOf, type Found } from "./target.js";
@@ -35,6 +35,8 @@ export interface CityProps {
   sky: SkyState;
   viewport: Viewport;
   chrome: ChromeStyle;
+  /** The chips' colour without its transparency, which the caption and the entries are read against (`--chip-surface`). */
+  chipSurface?: string | undefined;
   /** The open document's project-relative path, or `undefined`: the billboard with this path is shown open. */
   openPath: string | undefined;
   /** Open a Markdown document by its project-relative path. */
@@ -123,7 +125,7 @@ const paperWidthOf = (hub: Placed, object: WorldObject | undefined): number =>
 
 type Row = { kind: "entry"; id: string; index: number; label: string; command?: ActionRequest["command"] | undefined; board?: string | undefined; on?: string | undefined } | { kind: "journey"; to: CityId; label: string };
 
-export const CityWorld = memo(function CityWorld({ view, facts: given, theme, season, sky, viewport, chrome, openPath, onOpen, actions = true, onAction, unavailable, storyBoard, tree, readme, found, place, defaultPlace, onPlaceChange, userNavigation = true, keyTarget, observe, handle, still: forcedStill = false }: CityProps) {
+export const CityWorld = memo(function CityWorld({ view, facts: given, theme, season, sky, viewport, chrome, chipSurface, openPath, onOpen, actions = true, onAction, unavailable, storyBoard, tree, readme, found, place, defaultPlace, onPlaceChange, userNavigation = true, keyTarget, observe, handle, still: forcedStill = false }: CityProps) {
   // the newest state: rebuilt only when the tree or whether a tree is shown changes, not when the status or the activity does
   const facts = given ?? NO_FACTS;
   const area = view.areas.find((a) => a.name === "knowledge")?.view;
@@ -276,16 +278,26 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
   const versions = useMemo(() => versionsOf(drawn.ongoing), [drawn]);
   const rocket = rocketShortcut(drawn.facts, versions);
   const latestShortcut = satelliteShortcut(drawn.facts, versions);
+  const resting = nav.atRest && !live.playing && !nav.turning && !nav.travelling;
   const jump = useQuickJump({
     nav,
-    atRest: nav.atRest && !live.playing && !nav.turning && !nav.travelling,
+    atRest: resting,
     entriesAt: (c, p) => levelOf(drawn[c], p),
     entryId: (c, p) => `${cityConfigOf(c).path}/${p.join("/")}`,
     opening: (c) => (c === "ongoing" ? OPENING_PLACE : undefined),
     say: (text, p) => setNotice({ text, at: p.join("/") }),
   });
+  // a confirmed release on its way to the pad: its sequence stands at its first frame until the planet is there
+  const approach = useRef<{ go: () => void; arrived: boolean; centred: boolean } | null>(null);
+  const [approaches, setApproaches] = useState(0);
+  const launchNow = (): void => {
+    const pending = approach.current;
+    approach.current = null;
+    pending?.go();
+  };
   const goTo = (version: VersionRef | undefined): void => {
     if (!userNavigation) return;
+    launchNow();
     jump(version === undefined ? { city: "ongoing", path: [], name: "", words: "The latest release cannot be determined." } : { city: "ongoing", path: [version.name], name: version.name });
   };
   // a chosen search result (Story v2/011): judged against the state drawn when it is chosen; the same one-flip jump as the shortcuts, which waits for the planet to rest
@@ -294,6 +306,7 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
     const chosen = found?.chosen;
     if (chosen === undefined || chosen.serial === answered.current) return;
     answered.current = chosen.serial;
+    launchNow();
     const to = targetOf(chosen.result, {
       directories: { ongoing: cityConfigOf("ongoing").path, fundamental: cityConfigOf("fundamental").path },
       drawn: (c) => drawn[c].kind === "city",
@@ -303,7 +316,8 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
     else if (to.kind === "open") onOpen(to.path);
     else found?.say(to.words);
   }, [found, drawn, jump, onOpen]);
-  // a CONFIRMED release (Story v2/011): only the records adopted here confirm one; its sequence plays once, over the world, wherever the user is
+  // a CONFIRMED release (Story v2/011): only the records adopted here confirm one; its sequence plays once. From any level or city the planet first flips to Ongoing's root, so that the
+  // launch is seen from its pad; where the consumer disallows user navigation the planet is not moved and the sequence plays over what is in view.
   const world = useRef({ facts: drawn.facts, versions });
   world.current = { facts: drawn.facts, versions };
   const animator = useAnimator();
@@ -312,9 +326,28 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
     const after = latestRelease(now.facts, now.versions.map((version) => version.path));
     const nameOf = (path: string): string => now.versions.find((version) => version.path === path)?.name ?? path.slice(path.lastIndexOf("/") + 1);
     const undated = batch.some((path) => now.facts.kind !== "read" || typeof now.facts.versions[path]?.released !== "string");
-    setNotice({ text: releaseCaption(batch, after, nameOf, undated), at: navRef.current.path.join("/") });
-    return { join: sequenceEnd(after, batch) === "join", stood: batch.map((path) => ({ name: nameOf(path), path })) };
-  }, (phase) => events.transition({ kind: "release", phase, level: levelKey(navRef.current.city, navRef.current.path) }));
+    return { caption: releaseCaption(batch, after, nameOf, undated), join: sequenceEnd(after, batch) === "join", stood: batch.map((path) => ({ name: nameOf(path), path })) };
+  }, (phase) => events.transition({ kind: "release", phase, level: levelKey(navRef.current.city, navRef.current.path) }), (run, go) => {
+    const launchHere = (): void => {
+      setNotice({ text: run.caption, at: navRef.current.path.join("/") });
+      go();
+    };
+    if (!userNavigation) return launchHere();
+    approach.current = { go: launchHere, arrived: false, centred: false };
+    setApproaches((n) => n + 1);
+    jump({ city: "ongoing", path: [], name: "" });
+  });
+  useEffect(() => {
+    const pending = approach.current;
+    if (pending === null) return;
+    const now = navRef.current;
+    const step = approachStep({ city: now.city, depth: now.path.length, atRest: resting, index: Math.round(now.offset / approved.layout.spacing), place: OPENING_PLACE, arrived: pending.arrived, centred: pending.centred });
+    if (now.city === "ongoing" && now.path.length === 0) pending.arrived = true;
+    if (step === "center") {
+      pending.centred = true;
+      now.center(OPENING_PLACE);
+    } else if (step === "launch") launchNow();
+  }, [approaches, resting, city, path]);
   const tracker = useRef<ConfirmationTracker | null>(null);
   tracker.current ??= new ConfirmationTracker();
   useLayoutEffect(() => {
@@ -407,6 +440,7 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
       events.resetting();
       placement.cancel();
       live.cancel();
+      approach.current = null;
       sequence.stop();
       setNotice(null);
       setRetry((n) => n + 1);
@@ -638,7 +672,8 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
         const width = Math.max(130, inSky.drawn.length * 6.3 + 18);
         return <ShortcutButton shortcut={inSky} unavailable={!state.satelliteAvailable} closeOn={playing?.serial} style={{ left: skySpot.x - width / 2, top: skySpot.y - 34, width, height: 80 }} onGo={goTo} onLit={setSatelliteLit} />;
       })()}
-      <div className="world-notes">
+      {/* the surface the words here are read against, set where they are so that it holds in a page's own region too (Studio's), not only in the contained world */}
+      <div className="world-notes" style={chipSurface === undefined ? undefined : ({ "--chip-surface": chipSurface } as CSSProperties)}>
         {lines.length === 0 ? null : (
           <div className="world-caption" role="status" aria-live="polite">
             {lines.map((line) => <p key={line}>{line}</p>)}

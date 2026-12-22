@@ -1,0 +1,32 @@
+# Checks a pull request: the build, types, lint and the fast subset of the unit tests (`npm run prepush`). It is a first signal for contributors and does not
+# replace the tests of the change or the gates of TEST_METHODOLOGY.md. It reads the repository, holds no secret, and publishes and writes nothing.
+name: Pull request
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Types, lint and fast tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22.12.0
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build
+        run: TURBO_TELEMETRY_DISABLED=1 npm run build
+      - name: Types, lint and fast tests
+        run: npm run prepush

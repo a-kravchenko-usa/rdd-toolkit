@@ -71,6 +71,16 @@ export function stepJump(to: Resolved, nav: JumpNav, entriesAt: EntriesAt, openi
   return true;
 }
 
+/**
+ * What a confirmed release does next on its way to the launch pad, once the one flip to Ongoing's root has been asked for: wait, bring the pad's place into view, or launch.
+ * A user who leaves the root after arriving is not held: the launch then plays where they are.
+ */
+export function approachStep(at: { city: CityId; depth: number; atRest: boolean; index: number; place: number; arrived: boolean; centred: boolean }): "wait" | "center" | "launch" {
+  if (at.city !== "ongoing" || at.depth > 0) return at.arrived ? "launch" : "wait";
+  if (!at.atRest) return "wait";
+  return at.index === at.place || at.centred ? "launch" : "center";
+}
+
 /** The page's one quick-jump: ask for a target; it is taken there as soon as the planet is at rest. */
 export function useQuickJump(options: {
   nav: JumpNav;

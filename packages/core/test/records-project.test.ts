@@ -117,7 +117,7 @@ describe("the file-level reader over a project of the selected version (AC-018, 
 });
 
 describe("Unsupported: no contract set, nothing opened (AC-018, EC-011, EC-015)", () => {
-  it.each(["2.0.0", "2.1.0", "3.0.0", "2.2.1", "1.0.0"])("reads `unsupported` for manifest version %s and opens no contracted document", async (version) => {
+  it.each(["2.0.0", "2.1.0", "3.0.1", "2.2.1", "1.0.0"])("reads `unsupported` for manifest version %s and opens no contracted document", async (version) => {
     const root = await recordsProject(version);
     const { result, trace } = await readTraced(root);
     expect(result).toEqual({ status: "unsupported" });

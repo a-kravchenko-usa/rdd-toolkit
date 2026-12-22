@@ -4,6 +4,12 @@ import path from "node:path";
 // `packages/agents/src/claude-code-reporting.ts`, `claude-code-settings.ts`). The installed-package check of the arguments a command starts the agent with stays exact: the four
 // original arguments, unchanged and in order, with nothing added, or, only where reporting can be attached, exactly that one pair in front of them.
 
+/**
+ * Whether the shipped Studio attaches context reporting at all. It does not until Story v2.4/003 is finished (Product Owner decision, 2026-12-21; `apps/studio/src/server/run.ts`),
+ * so the installed-package check expects the four original arguments and nothing else.
+ */
+export const REPORTING_ACTIVE: boolean = false;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** The reporting command: a status-line and hook command that sends one key file and the payload to the instance's private socket (apps/studio/src/server/reporting/socket.ts). */
 const REPORTING_COMMAND = /^\{ \/bin\/cat '[^'\n]+' - \| \/usr\/bin\/nc -U -w 2 '[^'\n]+'; \} >\/dev\/null 2>&1; exit 0$/;

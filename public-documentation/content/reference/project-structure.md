@@ -2,7 +2,7 @@ An RDD project is your own repository with a few files and folders added. This p
 
 ## At a glance {#tree}
 
-For example, a project initialized in an empty folder with `rdd init --agent claude-code` contains the following. Only one of the 13 agent command folders is shown:
+For example, a project initialized in an empty folder with `rdd init --agent claude-code` contains the following. Only one of the 14 agent command folders is shown:
 
 ```text
 example/
@@ -12,7 +12,7 @@ example/
 ├── PRODUCT_METHODOLOGY.md         your own rules: a template
 ├── TEST_METHODOLOGY.md            the testing methodology: governing
 ├── .claude/
-│   └── skills/                    the 13 agent commands, one folder each
+│   └── skills/                    the 14 agent commands, one folder each
 │       └── rdd-specify/
 │           └── SKILL.md
 ├── .rdd/
@@ -36,7 +36,7 @@ caption: An RDD project's files and who writes them.
 alt: A folder tree of an RDD project with labels for the Toolkit, the agent and the user.
 ```
 
-Your application code, tests and other files sit beside these. In a folder that was not empty, `rdd init` creates no `v1`; see [`rdd init`](/docs/reference/cli/#init).
+Your application code, tests and other files sit beside these. `rdd init` also leaves an empty hidden file, `.gitkeep`, in `knowledge/fundamental/` and in `v1/stories/`. In a folder that was not empty, `rdd init` creates no `v1`; see [`rdd init`](/docs/reference/cli/#init).
 
 ## Root files {#root}
 
@@ -55,7 +55,7 @@ What each document governs, and the order of authority between them, is explaine
 
 ## `.claude/` {#claude}
 
-Present only with the Claude Code integration. `.claude/skills/<name>/SKILL.md` holds one agent command per folder, 13 in all, copied byte for byte from the bundled methodology. They belong to the methodology, like the governing documents: `rdd validate` warns when one was modified.
+Present only with the Claude Code integration. `.claude/skills/<name>/SKILL.md` holds one agent command per folder, 14 in all, copied byte for byte from the bundled methodology. They belong to the methodology, like the governing documents: `rdd validate` warns when one was modified.
 
 Anything else you keep in `.claude/`, such as other skills or settings, is never read or changed by the Toolkit. See [Agent integrations](/docs/reference/agent-integrations/#claude-code) and [Agent commands](/docs/reference/skills/).
 
@@ -65,8 +65,8 @@ The Toolkit's own folder. Do not edit the manifest by hand; remove a leftover `u
 
 | Entry | Written by | What it is |
 |---|---|---|
-| `manifest.json` | `rdd init`, a confirmed `rdd adopt`, a confirmed `rdd update` | The project manifest: which methodology version the project uses and which files the Toolkit installed or recorded. A valid manifest is what makes a folder an initialized project |
-| `update.lock` | A confirmed `rdd update`, while it runs | Keeps two confirmed updates from running at once. If one is left behind after a crash, a confirmed update is refused until you remove it, once you are sure no update is running |
+| `manifest.json` | `rdd init`, a confirmed `rdd adopt`, a confirmed `rdd update`; also `rdd init --agent` in an initialized project | The project manifest: which methodology version the project uses and which files the Toolkit installed or recorded. A valid manifest is what makes a folder an initialized project |
+| `update.lock` | A confirmed `rdd update`, while it runs | Keeps two confirmed updates from running at once. `rdd init --agent` also uses it when it adds an integration to an initialized project. If one is left behind after a crash, a confirmed update is refused until you remove it, once you are sure no update is running |
 | `studio.lock` | `rdd studio`, while it runs | Keeps a second Studio from serving the same project. It holds no credential |
 | `init-<16 hex>.tmp` | `rdd init`, `rdd adopt` and `rdd update`, during a write | A temporary file. One that remains, after a crash or while a command runs, is reported by `rdd validate` as a warning; the Toolkit never removes what it did not create |
 
@@ -75,21 +75,21 @@ For example, the manifest of a project initialized without an agent integration:
 ```json
 {
   "formatVersion": 1,
-  "methodologyVersion": "2.2.0",
-  "toolkitVersion": "0.0.0",
+  "methodologyVersion": "3.0.0",
+  "toolkitVersion": "2.2.0",
   "integrations": [],
   "resources": [
     {
       "path": "AGENTS.md",
       "kind": "template",
-      "size": 15391,
-      "sha256": "19de09f93458c7a43d74b2ff62e14593c4a37ba1b3ca6c22201a3b874def0e70"
+      "size": 16152,
+      "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
     },
     {
       "path": "DEVELOPMENT_METHODOLOGY.md",
       "kind": "governing",
-      "size": 87221,
-      "sha256": "a28a9c12a94a3fbf6a70738290d0497daec344ca933ea7ac49e064de1a91d39f"
+      "size": 93280,
+      "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
     },
     {
       "path": "PRODUCT_METHODOLOGY.md",
@@ -100,8 +100,8 @@ For example, the manifest of a project initialized without an agent integration:
     {
       "path": "TEST_METHODOLOGY.md",
       "kind": "governing",
-      "size": 19725,
-      "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+      "size": 29340,
+      "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
     }
   ]
 }
@@ -110,7 +110,7 @@ For example, the manifest of a project initialized without an agent integration:
 | Field | Meaning |
 |---|---|
 | `formatVersion` | The manifest's format, `1` |
-| `methodologyVersion` | The methodology version the project uses, such as `2.2.0` |
+| `methodologyVersion` | The methodology version the project uses, such as `3.0.0` |
 | `toolkitVersion` | The version of the Toolkit that last wrote the manifest. Recorded only; it decides nothing |
 | `integrations` | One entry per agent integration, with its `id` and its `resources`. Empty without an integration |
 | `resources` | Each methodology file the Toolkit manages: its `path`, its `kind` (`governing`, `template` or `skill`), its `size` in bytes and its `sha256` checksum |
@@ -119,7 +119,7 @@ The manifest holds no time, user, computer or absolute path. It records what the
 
 ## `knowledge/fundamental/` {#fundamental}
 
-What is true about your product now: its behavior, design, architecture and testing, verified and kept current. It is empty after `rdd init`, and its structure is yours to choose. Every file or folder in it can be used as a tag, such as `+product/import`.
+What is true about your product now: its behavior, design, architecture and testing, verified and kept current. It holds no knowledge after `rdd init`, and its structure is yours to choose. Every file or folder in it can be used as a tag, such as `+product/import`.
 
 It is changed through reconciliation, by [`/rdd-reconcile`](/docs/reference/skills/#rdd-reconcile) and [`/rdd-reconcile-fix`](/docs/reference/skills/#rdd-reconcile-fix), and by direct documentation maintenance. When the project uses Show-Runners, their profiles live in `knowledge/fundamental/show-runners/`, with a `README.md` that describes them. See [Add your own rules](/docs/guides/product-methodology/#show-runners).
 
@@ -131,7 +131,7 @@ One folder per version, for work in progress and its history.
 
 | Entry | What it is | Written by |
 |---|---|---|
-| `<version>.md` | The Version Control Hub: the version's status, base version, dates and a summary table of its Stories | `/rdd-register-version`, `/rdd-release-version`, `/rdd-rename-version` (development state: its title and a `Formerly` line) and Story commands for their own row. `rdd init` writes `v1/v1.md` in a new, empty project |
+| `<version>.md` | The Version Control Hub: the version's status, base version, dates and a summary table of its Stories | `/rdd-register-version`, `/rdd-release-version`, `/rdd-rename-version` (its title and a `Formerly` line; [**Available with limitations**](/docs/reference/platforms/#rename-version)) and Story commands for their own row. `rdd init` writes `v1/v1.md` in a new, empty project |
 | `ISSUES.md` | The version's Issues | Agent commands, and decisions you make |
 | `RELEASE-BLOCKERS.md` | The version's Release Blockers | Agent commands. Only you designate or withdraw a Release Blocker |
 | `stories/` | One folder per Story | Story commands |
@@ -172,7 +172,7 @@ While a migration session works, it holds the hidden folder `knowledge/ongoing/.
 RDD prescribes no layout for your application. The Toolkit creates no `.gitignore`, commits nothing and adds nothing to your code.
 
 - **Sandbox.** Prototypes go into one isolated folder that your project defines in its governing knowledge, for example in `AGENTS.md`. `/rdd-sandbox` asks you to approve one if none is defined.
-- **Test records.** The testing methodology expects a few files of its own, such as `tests/status/TEST-STATUS.md` for the latest test results. Your project's test tooling produces them; the Toolkit does not create them. See [Test and verify](/docs/guides/testing/#status).
+- **Test records.** The testing methodology expects a few files of its own, such as `tests/status/TEST-STATUS.md` for the latest test results. Your project's test tooling produces them; the Toolkit does not create them. The methodology's reporting requirements apply once the project has an automated test, and a missing reporting mechanism blocks no stage: until there is one, results are recorded in the Story's or fix's own record. See [Test and verify](/docs/guides/testing/#status).
 
 ## Who writes what {#writers}
 
@@ -181,9 +181,9 @@ RDD prescribes no layout for your application. The Toolkit creates no `.gitignor
 | `AGENTS.md`, `PRODUCT_METHODOLOGY.md` | `rdd init` | You; `PRODUCT_METHODOLOGY.md` also through `/rdd-reconcile-methodology` |
 | `DEVELOPMENT_METHODOLOGY.md`, `TEST_METHODOLOGY.md` | `rdd init` | A confirmed `rdd update` only |
 | `CLAUDE.md`, `.claude/skills/` | `rdd init --agent claude-code` | A confirmed `rdd update`; you may add to `CLAUDE.md` |
-| `.rdd/manifest.json` | `rdd init`, a confirmed `rdd adopt` | A confirmed `rdd update` only |
+| `.rdd/manifest.json` | `rdd init`, a confirmed `rdd adopt` | A confirmed `rdd update`; also `rdd init --agent` |
 | `.rdd/update.lock`, `.rdd/studio.lock` | `rdd update --confirm`, `rdd studio` | Removed by the same command when it ends |
-| `knowledge/fundamental/` | `rdd init`, as an empty folder | `/rdd-reconcile`, `/rdd-reconcile-fix`, and documentation maintenance |
+| `knowledge/fundamental/` | `rdd init`, without knowledge in it | `/rdd-reconcile`, `/rdd-reconcile-fix`, and documentation maintenance |
 | `knowledge/ongoing/<version>/` | `/rdd-register-version`, `/rdd-release-version`; `rdd init` for `v1` in a new, empty project | Agent commands |
 | Story folders | `/rdd-register-story`, `/rdd-specify` | The stage commands |
 | Fix workspaces | `/rdd-fix` | `/rdd-fix`; removed by `/rdd-reconcile-fix` |

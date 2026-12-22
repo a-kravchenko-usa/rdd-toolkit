@@ -1,16 +1,18 @@
 import { createHash } from "node:crypto";
 import type { ExactReadResult, ProjectDocuments } from "@rdd-toolkit/core";
 import { languageOfPath, analyzeText } from "./text.js";
+import { checkImage } from "./images.js";
 import type { DocumentLimits } from "./limits.js";
 import { kindOf, validateWirePath } from "./paths.js";
 import { isProtected } from "./protected.js";
-import type { CannotSaveReason, ContentHeader, LinkOutcome, ReadOnlyReason, RefusalReason } from "./protocol.js";
+import type { CannotSaveReason, ContentHeader, ImageFormat, ImageRefusal, LinkOutcome, ReadOnlyReason, RefusalReason } from "./protocol.js";
 
 // Story v2/005, plan §2.2 (FR-002, FR-004 to FR-006, FR-016, FR-040, FR-042): the operations over Core's document access. Every refusal is one of the
 // fixed classes and says nothing about anything outside the project; a protected path is refused BEFORE any filesystem access; nothing is kept
 // after a request (no copy, cache or index of content, FR-040).
 
 export type OpenOutcome = { readonly ok: true; readonly header: Omit<ContentHeader, "id">; readonly bytes: Uint8Array } | { readonly ok: false; readonly reason: RefusalReason };
+export type ImageOutcome = { readonly ok: true; readonly format: ImageFormat; readonly bytes: Uint8Array } | { readonly ok: false; readonly reason: ImageRefusal };
 export type CheckOutcome = { readonly ok: true; readonly version: string } | { readonly ok: false; readonly reason: RefusalReason };
 
 /** How a save or a recreation ended (plan §4): each maps to exactly one reply. */
@@ -105,6 +107,8 @@ export interface Archive {
 
 export class DocumentService {
   readonly gate: ContentGate;
+  /** Images have their own places (Story v2.4/005, plan §3.3): reading and checking them never holds back a document or a save. */
+  readonly imageGate: ContentGate;
   #stopping = false;
   /** One chain per project-relative path: every write of a path waits for the one before it. */
   readonly #chains = new Map<string, Promise<void>>();
@@ -118,6 +122,7 @@ export class DocumentService {
     private readonly archive?: Archive,
   ) {
     this.gate = new ContentGate(limits);
+    this.imageGate = new ContentGate({ running: limits.imageRunning, queued: limits.imageQueued, writeBytesInFlight: limits.writeBytesInFlight });
   }
 
   /** New operations are answered `stopping` from now on (the instance is ending, plan §2.4). */
@@ -161,6 +166,26 @@ export class DocumentService {
         size: read.bytes.length,
       },
     };
+  }
+
+  /**
+   * One image of a Preview (Story v2.4/005, FR-003, FR-004, FR-010; BR-005): the rules of {@link open} in the same order (stopping, path form, protected name before
+   * any filesystem access, then Core's exact read under the image limit), and the bytes judged by their structure. Nothing is kept after the request.
+   */
+  async image(wirePath: unknown): Promise<ImageOutcome> {
+    if (this.stopping) return { ok: false, reason: "stopping" };
+    const segments = validateWirePath(wirePath, this.limits);
+    if (segments === undefined) return { ok: false, reason: "outside" };
+    if (isProtected(segments)) return { ok: false, reason: "protected" };
+    const core = this.core;
+    if (core === undefined) return { ok: false, reason: "unreadable" };
+    const outcome = await this.imageGate.run(0, async (): Promise<ImageOutcome> => {
+      const read = await core.readExact(segments.join("/"), { maxBytes: this.limits.maxImageBytes });
+      if (read.status !== "read") return { ok: false, reason: reasonOf(read) ?? "unreadable" };
+      const checked = checkImage(read.bytes, this.limits.maxImagePixels);
+      return checked.ok ? { ok: true, format: checked.format, bytes: read.bytes } : { ok: false, reason: checked.reason };
+    });
+    return outcome === "busy" ? { ok: false, reason: "busy" } : outcome;
   }
 
   /**

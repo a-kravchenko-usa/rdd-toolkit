@@ -6,10 +6,11 @@ import { classifyPublication, OWNED_ENTRIES, STAGING_PREFIX, stagingAreasIn } fr
 import { sha256OfBytes } from "../src/inventory.js";
 import { newWorkspace, prebuiltFilesFile, removeWorkspaces, runPack, startPack } from "./support/pack-process.js";
 import type { Workspace } from "./support/pack-process.js";
+import { TARBALL_NAME, TOOLKIT_VERSION } from "./support/version.js";
 
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
-const NAME = "rdd-toolkit-2.1.0.tgz";
+const NAME = TARBALL_NAME;
 let files = "";
 let digest = "";
 beforeAll(async () => {
@@ -57,8 +58,8 @@ describe("preserving what exists, and refusing what cannot be done (AC-002 (a), 
     expect(sha256OfBytes(published)).toBe(digest);
     expect(result.stdout).toContain(`sha256 ${digest}`);
     expect(result.stdout).toContain(`size ${String(published.length)}`);
-    expect(result.stdout).toContain("files 276");
-    expect(result.stdout).toContain("version 2.1.0");
+    expect(result.stdout).toContain("files 278");
+    expect(result.stdout).toContain(`version ${TOOLKIT_VERSION}`);
     expect(result.stdout).toContain("published and verified");
     expect(stagingAreasIn(w.stagingRoot)).toEqual([]);
   });

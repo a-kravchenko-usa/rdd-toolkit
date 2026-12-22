@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "methodologyVersion": "2.2.0",
+  "methodologyVersion": "3.0.0",
   "navigation": {
     "siteName": "RDD Toolkit",
     "home": {
@@ -70,9 +70,8 @@
             "kind": "page",
             "slug": "installation",
             "title": "Installation",
-            "description": "What RDD Toolkit requires and what its package contains. Installation is not yet publicly available.",
-            "written": true,
-            "status": "Not yet publicly available"
+            "description": "How to install RDD Toolkit, what it requires and what its package contains.",
+            "written": true
           },
           {
             "kind": "page",
@@ -309,7 +308,7 @@
             "kind": "page",
             "slug": "skills",
             "title": "Agent commands",
-            "description": "The 13 /rdd-* agent commands: when to use each, and their arguments.",
+            "description": "The 14 /rdd-* agent commands: when to use each, and their arguments.",
             "written": true
           },
           {

@@ -2,7 +2,9 @@
   "name": "rdd-toolkit-repository",
   "private": true,
   "description": "Reconciliation-Driven Development toolkit: CLI and Studio.",
+  "homepage": "https://rddtoolkit.com/",
   "license": "MIT",
+  "author": "Artem Kravchenko",
   "type": "module",
   "packageManager": "npm@11.19.1",
   "engines": {

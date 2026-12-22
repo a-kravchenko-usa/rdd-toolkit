@@ -48,7 +48,7 @@ describe("produce internal (IT-R1)", () => {
     expect(ledger.lines).toHaveLength(1);
     const line = ledger.lines[0] as ProducedLine;
     expect(Object.keys(line)).toEqual(["release", "status", "kind", "baseline", "source", "described", "productRelease", "methodologyVersion", "contracts", "artifacts", "build", "approvals", "currencyAssessment", "prePublicationVerification", "freezeStart", "drift"]);
-    expect(line).toMatchObject({ release: "presentation-1", status: "produced", kind: "internal", baseline: true, source: { commit, tag: "presentation-1" }, described: { revision: described, label: "v9-development" }, productRelease: `v9-development@${described}`, methodologyVersion: "2.2.0", contracts: { manifest: 1, documentationFormat: 1 }, approvals: { internal: approval, publicPresentation: null }, freezeStart: commit, drift: [] });
+    expect(line).toMatchObject({ release: "presentation-1", status: "produced", kind: "internal", baseline: true, source: { commit, tag: "presentation-1" }, described: { revision: described, label: "v9-development" }, productRelease: `v9-development@${described}`, methodologyVersion: "3.0.0", contracts: { manifest: 1, documentationFormat: 1 }, approvals: { internal: approval, publicPresentation: null }, freezeStart: commit, drift: [] });
     const artifact = line.artifacts[0]!;
     expect(artifact.producedBy).toEqual({ release: "presentation-1", commit });
     expect(described).not.toBe(commit);
@@ -56,7 +56,7 @@ describe("produce internal (IT-R1)", () => {
     expect(artifact.integrity).toBe(`sha512-${createHash("sha512").update(bytes).digest("base64")}`);
     expect(identityOf(bytes)).toEqual({ package: artifact.package, version: "1.0.0", producedBy: artifact.producedBy, contracts: { documentationFormat: 1 } });
     const manifest = JSON.parse(readFileSync(path.join(result.directory, "manifest.json"), "utf8")) as Record<string, unknown>;
-    expect(manifest).toEqual({ manifestVersion: 1, release: "presentation-1", kind: "internal", publicPresentationApproval: null, productRelease: `v9-development@${described}`, source: { commit, tag: "presentation-1", clean: true }, methodologyVersion: "2.2.0", contracts: { manifest: 1, documentationFormat: 1 }, artifacts: line.artifacts });
+    expect(manifest).toEqual({ manifestVersion: 1, release: "presentation-1", kind: "internal", publicPresentationApproval: null, productRelease: `v9-development@${described}`, source: { commit, tag: "presentation-1", clean: true }, methodologyVersion: "3.0.0", contracts: { manifest: 1, documentationFormat: 1 }, artifacts: line.artifacts });
     const files = readTarball(bytes).map((entry) => entry.path);
     expect(files).toContain("package/dist/index.js");
     expect(files).toContain("package/dist/index.d.ts");

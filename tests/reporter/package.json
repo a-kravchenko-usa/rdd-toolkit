@@ -10,5 +10,11 @@
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
+  },
+  "rddTest": {
+    "extraReads": [
+      "tests/complex-tests.json",
+      "tools/distribution/vitest.config.ts"
+    ]
   }
 }

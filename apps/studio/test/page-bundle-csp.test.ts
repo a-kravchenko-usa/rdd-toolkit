@@ -99,7 +99,7 @@ describe("the policy and headers are unchanged (AC-030, NFR-2)", () => {
   it("equals the values recorded by Story 002 byte for byte; script-src stays 'self' with no inline, eval, nonce, hash or remote source", () => {
     const headers = hardeningHeaders(51234);
     expect(headers).toEqual({
-      "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' ws://127.0.0.1:51234; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' ws://127.0.0.1:51234; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
       "X-Frame-Options": "DENY",
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "no-referrer",

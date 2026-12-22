@@ -308,9 +308,11 @@ export function App(props: { ticket?: string | undefined }) {
   /** The workspace of one window: what is done in it is done by its own controller. */
   const workspaceOf = (window: DocumentWindow) => {
     const of = () => documents?.of(window.key);
+    const shown = of();
     return (
       <DocumentWorkspace
         model={window.model}
+        theme={theme}
         actions={{
           onMode: (mode, position) => of()?.setMode(mode, position),
           onEdit: (text) => of()?.edit(text),
@@ -326,6 +328,8 @@ export function App(props: { ticket?: string | undefined }) {
           onKeepText: () => of()?.keepText(),
           onClearDiscarded: () => of()?.clearDiscarded(),
           linkView: (target) => of()?.linkView(target) ?? { kind: "unchecked" },
+          imageView: shown === undefined ? undefined : (image) => shown.imageView(image, theme),
+          onImages: (images) => of()?.showImages(images, theme),
           compare: (pageText, diskText) => <Compare pageText={pageText} diskText={diskText} />,
         }}
       />

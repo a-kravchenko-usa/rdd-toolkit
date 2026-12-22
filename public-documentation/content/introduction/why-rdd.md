@@ -42,13 +42,13 @@ RDD asks for a few things. It fits where they are available:
 
 - **One-off scripts and throwaway prototypes.** Writing and approving a specification and a plan can cost more than the work itself.
 - **Work where no one will review specifications.** The gates exist so that a person decides. If approvals are given without reading, the safeguard they provide is missing.
-- **An environment without a supported agent.** The methodology's rules apply to any AI agent, but RDD Toolkit supports one agent integration, Claude Code; a second, for OpenAI Codex, is **In development**. See [Platforms and limitations](/docs/reference/platforms/#agents).
+- **An environment without a supported agent.** The methodology's rules apply to any AI agent, but RDD Toolkit has integrations only for Claude Code and OpenAI Codex, and the second is **Available with limitations**. See [Platforms and limitations](/docs/reference/platforms/#agents).
 
 ## Costs {#costs}
 
 RDD adds work of its own, and it is worth knowing it in advance:
 
-- **Time at the gates.** You read and approve a specification and a plan before code is written, and answer the questions that are product decisions.
+- **Time at the gates.** You read and approve a specification, a plan and a task list before code is written, and answer the questions that are product decisions.
 - **Documents to maintain.** Each Story leaves a folder of documents, and Fundamental knowledge has to be kept current. Reconciliation is the step that updates it, and it is part of every Story.
 - **Stops.** The methodology tells the agent to stop and ask instead of guessing, and to stop after a check fails twice during implementation. Each stop needs your attention before work continues.
-- **Verification.** Each slice of implementation passes its planned verification before it is marked complete, which adds tests and test runs to every Story.
+- **Verification.** Each slice of implementation passes its planned verification before it is marked complete, and after the last slice the project's ordinary tests run once as a whole, unless the Story changes documentation only. This adds tests and test runs to a Story.

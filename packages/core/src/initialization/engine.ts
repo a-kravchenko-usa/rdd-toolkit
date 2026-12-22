@@ -3,7 +3,7 @@ import path from "node:path";
 import { apply } from "./apply.js";
 import { runCompletion } from "./completion.js";
 import { manifestIntegrations, readBundled, resolveSources, resourceRecord, validateIntegrations } from "./bundled.js";
-import { INITIAL_VERSION_DIRECTORIES, INITIAL_VERSION_METHODOLOGY, INITIAL_VERSION_NAME, INITIAL_VERSION_PATH, decideInitialVersion, isCalendarDay } from "./initial-version.js";
+import { INITIAL_VERSION_DIRECTORIES, INITIAL_VERSION_METHODOLOGY, INITIAL_VERSION_NAME, INITIAL_VERSION_PATH, decideFundamentalKeep, decideInitialVersion, isCalendarDay } from "./initial-version.js";
 import type { InitialVersionDecision } from "./initial-version.js";
 import { examineManifest } from "./manifest-examination.js";
 import { INSTALLED_RESOURCE_KINDS, classifyPlan, createListings } from "./plan.js";
@@ -80,12 +80,15 @@ export async function runInitialization(request: InitializationRequest, fileSyst
     }),
   );
 
-  const installed = plannedEntries(bundled.resources, integrations, manifestBytes);
+  const base = plannedEntries(bundled.resources, integrations, manifestBytes);
   const decision: InitialVersionDecision =
     request.initialVersion !== undefined && bundled.version === INITIAL_VERSION_METHODOLOGY
-      ? await decideInitialVersion(fileSystem, listings, installed, request.initialVersion.created)
+      ? await decideInitialVersion(fileSystem, listings, base, request.initialVersion.created)
       : { kind: "none" };
-  const planned = decision.kind === "register" ? [...installed, ...decision.entries] : installed;
+  // A new empty project's version decision carries the placeholder of knowledge/fundamental/ itself; any other run adds it only where it creates that folder.
+  const keep = decision.kind === "register" ? undefined : await decideFundamentalKeep(fileSystem, listings);
+  const installed = keep === undefined ? base : [...base, keep];
+  const planned = decision.kind === "register" ? [...base, ...decision.entries] : installed;
   const plan = withInitialVersion(await classifyPlan(fileSystem, listings, planned), decision);
   const registering = decision.kind === "register" && !plan.some((entry) => entry.action === "conflict");
 

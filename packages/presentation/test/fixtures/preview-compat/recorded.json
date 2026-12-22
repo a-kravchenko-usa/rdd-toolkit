@@ -1,0 +1,80 @@
+[
+  {
+    "name": "a markdown image in a paragraph",
+    "source": "Before ![a lamp](lamp.png) after.",
+    "model": "{\"blocks\":[{\"t\":\"p\",\"c\":[{\"t\":\"text\",\"v\":\"Before \"},{\"t\":\"image\",\"alt\":\"a lamp\",\"target\":\"lamp.png\"},{\"t\":\"text\",\"v\":\" after.\"}]}],\"headings\":[]}",
+    "markup": "<div class=\"preview\" data-rdd-presentation=\"rdd-toolkit-presentation-marker\" aria-label=\"Rendered document\" role=\"document\"><p>Before <span class=\"image-marker\">[image: a lamp — lamp.png — not loaded by Studio]</span> after.</p></div>"
+  },
+  {
+    "name": "a markdown image without alternative text",
+    "source": "![](lamp.png)",
+    "model": "{\"blocks\":[{\"t\":\"p\",\"c\":[{\"t\":\"image\",\"alt\":\"\",\"target\":\"lamp.png\"}]}],\"headings\":[]}",
+    "markup": "<div class=\"preview\" data-rdd-presentation=\"rdd-toolkit-presentation-marker\" aria-label=\"Rendered document\" role=\"document\"><p><span class=\"image-marker\">[image: no alternative text — lamp.png — not loaded by Studio]</span></p></div>"
+  },
+  {
+    "name": "reference images, defined and not",
+    "source": "![a lamp][l] and ![nothing][missing]\n\n[l]: docs/lamp.png \"title\"",
+    "model": "{\"blocks\":[{\"t\":\"p\",\"c\":[{\"t\":\"image\",\"alt\":\"a lamp\",\"target\":\"docs/lamp.png\"},{\"t\":\"text\",\"v\":\" and ![nothing][missing]\"}]}],\"headings\":[]}",
+    "markup": "<div class=\"preview\" data-rdd-presentation=\"rdd-toolkit-presentation-marker\" aria-label=\"Rendered document\" role=\"document\"><p><span class=\"image-marker\">[image: a lamp — docs/lamp.png — not loaded by Studio]</span> and ![nothing][missing]</p></div>"
+  },
+  {
+    "name": "an image inside a link, a list, a table, a quotation and a heading",
+    "source": "# ![mark](m.png) Heading\n\n[![badge](b.svg)](https://example.test/x)\n\n- ![item](i.gif)\n\n> ![quoted](q.webp)\n\n| a |\n|---|\n| ![cell](c.jpg) |",
+    "model": "{\"blocks\":[{\"t\":\"heading\",\"depth\":1,\"c\":[{\"t\":\"image\",\"alt\":\"mark\",\"target\":\"m.png\"},{\"t\":\"text\",\"v\":\" Heading\"}],\"anchor\":\"mark-heading\",\"line\":1,\"index\":0},{\"t\":\"p\",\"c\":[{\"t\":\"link\",\"target\":\"https://example.test/x\",\"c\":[{\"t\":\"image\",\"alt\":\"badge\",\"target\":\"b.svg\"}]}]},{\"t\":\"list\",\"ordered\":false,\"tight\":true,\"start\":\"(undefined)\",\"items\":[{\"checked\":\"(undefined)\",\"c\":[{\"t\":\"p\",\"c\":[{\"t\":\"image\",\"alt\":\"item\",\"target\":\"i.gif\"}]}]}]},{\"t\":\"quote\",\"c\":[{\"t\":\"p\",\"c\":[{\"t\":\"image\",\"alt\":\"quoted\",\"target\":\"q.webp\"}]}]},{\"t\":\"table\",\"align\":[\"(undefined)\"],\"head\":[[{\"t\":\"text\",\"v\":\"a\"}]],\"rows\":[[[{\"t\":\"image\",\"alt\":\"cell\",\"target\":\"c.jpg\"}]]]}],\"headings\":[{\"index\":0,\"line\":1,\"anchor\":\"mark-heading\",\"depth\":1}]}",
+    "markup": "<div class=\"preview\" data-rdd-presentation=\"rdd-toolkit-presentation-marker\" aria-label=\"Rendered document\" role=\"document\"><h1 data-heading=\"0\"><span class=\"image-marker\">[image: mark — m.png — not loaded by Studio]</span> Heading</h1><p><a href=\"https://example.test/x\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"link external\"><span class=\"image-marker\">[image: badge — b.svg — not loaded by Studio]</span> <span class=\"outcome\">(External: opens in a new tab)</span></a></p><ul><li><span class=\"item-text\"><span class=\"image-marker\">[image: item — i.gif — not loaded by Studio]</span></span></li></ul><blockquote><p><span class=\"image-marker\">[image: quoted — q.webp — not loaded by Studio]</span></p></blockquote><div class=\"table-scroll\" role=\"region\" aria-label=\"Table\" tabindex=\"0\"><table><thead><tr><th>a</th></tr></thead><tbody><tr><td><span class=\"image-marker\">[image: cell — c.jpg — not loaded by Studio]</span></td></tr></tbody></table></div></div>"
+  },
+  {
+    "name": "remote, data and query addresses",
+    "source": "![r](https://example.test/a.png) ![d](data:image/png;base64,AAAA) ![q](a.png?x=1)",
+    "model": "{\"blocks\":[{\"t\":\"p\",\"c\":[{\"t\":\"image\",\"alt\":\"r\",\"target\":\"https://example.test/a.png\"},{\"t\":\"text\",\"v\":\" \"},{\"t\":\"image\",\"alt\":\"d\",\"target\":\"data:image/png;base64,AAAA\"},{\"t\":\"text\",\"v\":\" \"},{\"t\":\"image\",\"alt\":\"q\",\"target\":\"a.png?x=1\"}]}],\"headings\":[]}",
+    "markup": "<div class=\"preview\" data-rdd-presentation=\"rdd-toolkit-presentation-marker\" aria-label=\"Rendered document\" role=\"document\"><p><span class=\"image-marker\">[image: r — https://example.test/a.png — not loaded by Studio]</span> <span class=\"image-marker\">[image: d — data:image/png;base64,AAAA — not loaded by Studio]</span> <span class=\"image-marker\">[image: q — a.png?x=1 — not loaded by Studio]</span></p></div>"
+  },
+  {
+    "name": "an HTML image on its own line",
+    "source": "<img src=\"a.png\" alt=\"A\" width=\"120\" height=\"120\">",
+    "model": "{\"blocks\":[{\"t\":\"literal\",\"v\":\"<img src=\\\"a.png\\\" alt=\\\"A\\\" width=\\\"120\\\" height=\\\"120\\\">\"}],\"headings\":[]}",
+    "markup": "<div class=\"preview\" data-rdd-presentation=\"rdd-toolkit-presentation-marker\" aria-label=\"Rendered document\" role=\"document\"><pre class=\"literal\">&lt;img src=&quot;a.png&quot; alt=&quot;A&quot; width=&quot;120&quot; height=&quot;120&quot;&gt;</pre></div>"
+  },
+  {
+    "name": "an HTML image within a line",
+    "source": "Text <img src=\"a.png\" alt=\"A\"> more.",
+    "model": "{\"blocks\":[{\"t\":\"p\",\"c\":[{\"t\":\"text\",\"v\":\"Text \"},{\"t\":\"text\",\"v\":\"<img src=\\\"a.png\\\" alt=\\\"A\\\">\"},{\"t\":\"text\",\"v\":\" more.\"}]}],\"headings\":[]}",
+    "markup": "<div class=\"preview\" data-rdd-presentation=\"rdd-toolkit-presentation-marker\" aria-label=\"Rendered document\" role=\"document\"><p>Text &lt;img src=&quot;a.png&quot; alt=&quot;A&quot;&gt; more.</p></div>"
+  },
+  {
+    "name": "a picture inside a wrapper",
+    "source": "<div align=\"center\">\n\n<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"dark.svg\">\n  <img src=\"light.svg\" alt=\"Logo\">\n</picture>\n\n# Name\n\n</div>",
+    "model": "{\"blocks\":[{\"t\":\"literal\",\"v\":\"<div align=\\\"center\\\">\"},{\"t\":\"literal\",\"v\":\"<picture>\\n  <source media=\\\"(prefers-color-scheme: dark)\\\" srcset=\\\"dark.svg\\\">\\n  <img src=\\\"light.svg\\\" alt=\\\"Logo\\\">\\n</picture>\"},{\"t\":\"heading\",\"depth\":1,\"c\":[{\"t\":\"text\",\"v\":\"Name\"}],\"anchor\":\"name\",\"line\":8,\"index\":0},{\"t\":\"literal\",\"v\":\"</div>\"}],\"headings\":[{\"index\":0,\"line\":8,\"anchor\":\"name\",\"depth\":1}]}",
+    "markup": "<div class=\"preview\" data-rdd-presentation=\"rdd-toolkit-presentation-marker\" aria-label=\"Rendered document\" role=\"document\"><pre class=\"literal\">&lt;div align=&quot;center&quot;&gt;</pre><pre class=\"literal\">&lt;picture&gt;\n  &lt;source media=&quot;(prefers-color-scheme: dark)&quot; srcset=&quot;dark.svg&quot;&gt;\n  &lt;img src=&quot;light.svg&quot; alt=&quot;Logo&quot;&gt;\n&lt;/picture&gt;</pre><h1 data-heading=\"0\">Name</h1><pre class=\"literal\">&lt;/div&gt;</pre></div>"
+  },
+  {
+    "name": "a paragraph wrapper around an image and emphasis",
+    "source": "<p align=\"center\">\n  <img src=\"s.png\" alt=\"S\" width=\"640\">\n</p>\n<p align=\"center\"><em>Caption.</em></p>",
+    "model": "{\"blocks\":[{\"t\":\"literal\",\"v\":\"<p align=\\\"center\\\">\\n  <img src=\\\"s.png\\\" alt=\\\"S\\\" width=\\\"640\\\">\\n</p>\\n<p align=\\\"center\\\"><em>Caption.</em></p>\"}],\"headings\":[]}",
+    "markup": "<div class=\"preview\" data-rdd-presentation=\"rdd-toolkit-presentation-marker\" aria-label=\"Rendered document\" role=\"document\"><pre class=\"literal\">&lt;p align=&quot;center&quot;&gt;\n  &lt;img src=&quot;s.png&quot; alt=&quot;S&quot; width=&quot;640&quot;&gt;\n&lt;/p&gt;\n&lt;p align=&quot;center&quot;&gt;&lt;em&gt;Caption.&lt;/em&gt;&lt;/p&gt;</pre></div>"
+  },
+  {
+    "name": "comments, block and inline",
+    "source": "<!-- an opening comment -->\n\nA line <!-- aside --> with one.\n\n<!--\nseveral lines\n-->",
+    "model": "{\"blocks\":[{\"t\":\"literal\",\"v\":\"<!-- an opening comment -->\"},{\"t\":\"p\",\"c\":[{\"t\":\"text\",\"v\":\"A line \"},{\"t\":\"text\",\"v\":\"<!-- aside -->\"},{\"t\":\"text\",\"v\":\" with one.\"}]},{\"t\":\"literal\",\"v\":\"<!--\\nseveral lines\\n-->\"}],\"headings\":[]}",
+    "markup": "<div class=\"preview\" data-rdd-presentation=\"rdd-toolkit-presentation-marker\" aria-label=\"Rendered document\" role=\"document\"><pre class=\"literal\">&lt;!-- an opening comment --&gt;</pre><p>A line &lt;!-- aside --&gt; with one.</p><pre class=\"literal\">&lt;!--\nseveral lines\n--&gt;</pre></div>"
+  },
+  {
+    "name": "an unfinished comment",
+    "source": "Text.\n\n<!-- never closed\n\nmore",
+    "model": "{\"blocks\":[{\"t\":\"p\",\"c\":[{\"t\":\"text\",\"v\":\"Text.\"}]},{\"t\":\"literal\",\"v\":\"<!-- never closed\\n\\nmore\"}],\"headings\":[]}",
+    "markup": "<div class=\"preview\" data-rdd-presentation=\"rdd-toolkit-presentation-marker\" aria-label=\"Rendered document\" role=\"document\"><p>Text.</p><pre class=\"literal\">&lt;!-- never closed\n\nmore</pre></div>"
+  },
+  {
+    "name": "a linked HTML image and a script",
+    "source": "<a href=\"x\"><img src=\"a.png\"></a>\n\n<script>window.planted = 1</script>",
+    "model": "{\"blocks\":[{\"t\":\"p\",\"c\":[{\"t\":\"text\",\"v\":\"<a href=\\\"x\\\">\"},{\"t\":\"text\",\"v\":\"<img src=\\\"a.png\\\">\"},{\"t\":\"text\",\"v\":\"</a>\"}]},{\"t\":\"literal\",\"v\":\"<script>window.planted = 1</script>\"}],\"headings\":[]}",
+    "markup": "<div class=\"preview\" data-rdd-presentation=\"rdd-toolkit-presentation-marker\" aria-label=\"Rendered document\" role=\"document\"><p>&lt;a href=&quot;x&quot;&gt;&lt;img src=&quot;a.png&quot;&gt;&lt;/a&gt;</p><pre class=\"literal\">&lt;script&gt;window.planted = 1&lt;/script&gt;</pre></div>"
+  },
+  {
+    "name": "code that looks like HTML",
+    "source": "`<img src=\"a.png\">` and\n\n```\n<!-- kept -->\n<div>\n```",
+    "model": "{\"blocks\":[{\"t\":\"p\",\"c\":[{\"t\":\"code\",\"v\":\"<img src=\\\"a.png\\\">\"},{\"t\":\"text\",\"v\":\" and\"}]},{\"t\":\"code\",\"lang\":\"(undefined)\",\"v\":\"<!-- kept -->\\n<div>\"}],\"headings\":[]}",
+    "markup": "<div class=\"preview\" data-rdd-presentation=\"rdd-toolkit-presentation-marker\" aria-label=\"Rendered document\" role=\"document\"><p><code>&lt;img src=&quot;a.png&quot;&gt;</code> and</p><pre class=\"code-block\" tabindex=\"0\"><code><span>&lt;!-- kept --&gt;\n</span><span>&lt;div&gt;</span></code></pre></div>"
+  }
+]

@@ -82,21 +82,24 @@ describe.each(ENGINES)("SC-002, a Studio journey on a synthetic project, in %s",
         await page.locator("button.world-actions").click();
         const board = page.getByRole("dialog", { name: "Story actions" });
         await board.waitFor(WAIT);
-        expect(await board.locator("li", { hasText: "Plan" }).first().locator(".sab-next").textContent()).toBe("suggested");
+        // the row is found by its stage's own name: another row's reason may name that stage too ("corrections go through Plan")
+        expect(await board.locator("li", { has: page.locator("b", { hasText: /^Plan$/ }) }).locator(".sab-next").textContent()).toBe("suggested");
         await board.getByRole("button", { name: /^Run Plan: starts \/rdd-plan/ }).click();
         const letter = page.locator(".paper-form");
         await letter.waitFor(WAIT);
         const claude = AGENT_DESCRIPTORS.find((agent) => agent.id === "claude-code")!;
         const composed = composeCommand(claude.invocation, "rdd-plan", STORY, undefined);
         expect(composed.outcome).toBe("composed");
-        expect(await letter.locator("textarea").inputValue()).toBe(STORY);
+        // the letter adds one line break after what it prefills, so that the caret starts on a new line; the preview and what is sent leave it out
+        expect(await letter.locator("textarea").inputValue()).toBe(`${STORY}\n`);
         await expect.poll(() => letter.locator(".paper-preview").textContent(), WAIT).toBe(composed.outcome === "composed" ? composed.prompt : undefined);
         await letter.getByRole("button", { name: "Cancel" }).click();
         await letter.waitFor({ state: "detached", ...WAIT });
         expect(studio.agentStarts(), "the agent was not started").toBe(0);
 
         // 4. the window is moved by the keyboard and resized by single presses; the world does not move
-        const world = async (): Promise<string[]> => [await page.locator('[aria-label="Folder path"]').innerText(), (await page.locator(".world-caption").first().textContent()) ?? ""];
+        // a caption is drawn only when there is something to say, so it is read as it is, present or not
+        const world = async (): Promise<string[]> => [await page.locator('[aria-label="Folder path"]').innerText(), ...(await page.locator(".world-caption").allTextContents())];
         const standing = await world();
         let expected = pinnedPlace(VIEW, false);
         near(await box(page, "aside.fw"), expected);

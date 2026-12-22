@@ -127,7 +127,7 @@ describe.each(ENGINES)("in %s (BC-12, second half)", (engine) => {
       expect(await page.locator("#appearance").textContent()).toMatch(/^true [1-9][0-9]*$/);
       const names = JSON.parse((await page.locator("#exports").textContent()) ?? "[]") as string[];
       expect(names).toEqual(node.exports["./foundation"]);
-      expect(names.length).toBe(224);
+      expect(names.length).toBe(227);
       expect(recording.consoleErrors).toEqual([]);
       expect(recording.pageErrors).toEqual([]);
       expect(await recording.violations()).toEqual([]);

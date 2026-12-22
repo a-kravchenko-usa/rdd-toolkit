@@ -34,6 +34,14 @@ export const DEFAULT_DOCUMENT_LIMITS = {
   drainMs: 2_000,
   /** How many bytes the link check reads of each target to decide whether it is text (plan PD-6d). */
   probePrefixBytes: 8 * KIB,
+  /** An image of a Preview (Story v2.4/005, D-1), and the pixels a raster image may claim before it is `too-large`. */
+  maxImageBytes: 10 * MIB,
+  maxImagePixels: 64_000_000,
+  /** Image reads of the instance: running at once, then waiting; above the queue, `busy`. Separate from the content operations, so images never delay a document or a save. */
+  imageRunning: 2,
+  imageQueued: 16,
+  /** Image requests of one connection that are not yet answered (one is sent at a time); above it the connection is refused and closed. */
+  imageOutstanding: 2,
 } as const;
 
 export type DocumentLimits = { -readonly [Key in keyof typeof DEFAULT_DOCUMENT_LIMITS]: number };

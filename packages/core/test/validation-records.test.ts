@@ -139,7 +139,7 @@ describe("what is not reported (AC-023, AC-030)", () => {
 });
 
 describe("a version without a contract set, the disabled layer and fault containment (AC-023, AC-025, SD-1)", () => {
-  it.each(["2.0.0", "2.1.0", "3.0.0"])("gives a deep-equal result, with recordsExamined false and no record notice, for methodology %s whether the layer is enabled or disabled", async (version) => {
+  it.each(["2.0.0", "2.1.0", "3.0.1"])("gives a deep-equal result, with recordsExamined false and no record notice, for methodology %s whether the layer is enabled or disabled", async (version) => {
     const root = await conforming(version);
     write(root, "knowledge/ongoing/v2/v2.md", "garbage that would be a warning under a contract");
     const on = await run(root);

@@ -50,7 +50,7 @@ SC-001, SC-003, SC-004 (in the part this release has), SC-005 and SC-006 pass in
 
 ## For the Product Owner: the manual checks (24.3)
 
-None performed; recorded as not performed in [tests/status/TEST-STATUS-by-hand.md](../../../../../tests/status/TEST-STATUS-by-hand.md).
+None performed; recorded as not performed in [tests/status/TEST-STATUS-by-hand.md](../../../../../../tests/status/TEST-STATUS-by-hand.md).
 
 1. **Studio before and after (AC-003).** Build the baseline Studio and a synthetic project exactly as in the log's [reproduction steps](../03-implementation-log.md#reproducing-the-baseline-studio-for-the-slice-24-comparison), then run `node apps/cli/bin/rdd.js --cwd "$PROJECT" studio` from the repository root for "after" (one Studio per project at a time; compare at about the same time of day). Look for a difference that is not on this list of approved ones: **the way back's colors** (the sign's face, rim, lettering and hover, both themes, with the lettering at 4.5:1 or more: `Q-020`, values in the Slice 16 record); **the move and resize key** (a third round key on every document window's title bar and on the terminal cloud, with a pad of four arrows; Enter opens it, arrows move, Shift and arrows resize, Escape closes it); and nothing else in the world, the board, the letter, Preview, Source, the windows' drag and resize, the terminal cloud, search, the release sequence or the live changes. The automated layout comparison (BC-01) found no box more than 0.5 px away at 1280 x 800 and 800 x 600 in either engine.
 2. **VoiceOver (AC-061)**, if wanted: the consumer case (`npm run dev -w @rdd-toolkit/sandbox`, route `#/v2.1/005-shared-presentation`) and Studio. Report "not performed" otherwise. The automated checks are not this.

@@ -5,7 +5,7 @@ import { sortFindings } from "./finding.js";
 import type { Finding } from "./finding.js";
 import { sha256OfBytes } from "./inventory.js";
 import type { PlatformEvidence } from "./harness/platform.js";
-import { checkStatementForm, parseStatement } from "./statement.js";
+import { checkStatementForm, claimsPerNode, parseStatement } from "./statement.js";
 
 /** One mandatory gate command with its independently observed exit status (FR-021, plan §4.9). */
 export interface GateRecord {
@@ -162,7 +162,7 @@ export function checkConsistency(input: { statementText: string; tarballSha256: 
       if (sequenceOf(gate) === undefined && !said(gate)) findings.push({ code: "required-gate-missing", path: gate, message: `the ${gate} gate has no record and the statement does not say that its run was not made for this candidate` });
     }
   }
-  for (const claim of parsed.claims) {
+  for (const claim of parsed.claims.flatMap(claimsPerNode)) {
     const fields = claim.fields as Record<string, string>;
     if (claim.type === "verified" && !supportsVerified(fields, boundRuns)) {
       findings.push({ code: "unsupported-claim", path: `PLATFORMS.md:${String(claim.line)}`, message: `no passed run supports node=${fields["node"] ?? "?"} on ${fields["os"] ?? "?"} ${fields["os-version"] ?? "?"} (${fields["arch"] ?? "?"}) with npm ${fields["npm"] ?? "?"}` });

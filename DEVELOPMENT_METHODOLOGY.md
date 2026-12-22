@@ -193,7 +193,7 @@ Reserve a Story identity without research or specification. Accept a free-form t
 * **Actions:**
   1. Read `<NNN>-<story-name>.md`, `01-spec.md`, `AGENTS.md`, applicable project knowledge and registries, and `TEST_METHODOLOGY.md`. Inspect the relevant execution evidence before selecting tests. Use `tests/README.md` for runner and discovery details.
   2. Specify exact changes across affected architectural components, interfaces, data models, dependencies and applicable project-specific requirements.
-  3. Apply the **Test Pyramid Gate** from `TEST_METHODOLOGY.md`. Classify the surface area and define the required deterministic behavioral contracts (`SC-*`), verification layers and scenario budget according to that document. Map verification to the affected surface, and keep slice checks apart from commit, push and release checks.
+  3. Apply the **Test Pyramid Gate** from `TEST_METHODOLOGY.md`. Classify the surface area and define the required deterministic behavioral contracts (`SC-*`), verification layers and scenario budget according to that document. Map verification to the affected surface, and keep slice checks apart from Full Tests and from commit, push and release checks.
   4. Write `02-plan.md` and update `<NNN>-<story-name>.md`.
 * **Gate:** Wait for product owner approval of `02-plan.md` before moving to `/rdd-sandbox` or `/rdd-tasks`.
 
@@ -204,6 +204,7 @@ Reserve a Story identity without research or specification. Accept a free-form t
   1. Build self-contained prototypes exclusively inside the project-defined isolated Sandbox root, organized by `<version>/<NNN>-<story-name>/` (up to 2–3 variants when exploring alternatives). Establish the root with PO approval before use if not configured.
   2. Validate applicable interaction, usability, performance and technical feasibility criteria with the product owner.
   3. Record approved prototype decisions in `02b-sandbox-notes.md` without modifying production packages.
+* **Skipping Sandbox:** Only the Product Owner's explicit decision skips Sandbox; an agent never assumes it. The agent that receives the decision, during Plan or in the Sandbox stage, records `Skipped` in the Story hub. No separate `/rdd-sandbox` invocation is required to record it: when Sandbox is skipped during Plan, `/rdd-tasks` may follow directly once `02-plan.md` is approved. The states of an implementation iteration (Stage 5) are unchanged.
 * **Gate:** If approved Sandbox decisions require changes to the existing plan, return to `/rdd-plan` within the same Story. Revise the plan, obtain Product Owner approval, and repeat `/rdd-sandbox` as necessary. This iterative cycle may continue until the plan and Sandbox are aligned. Once approved, proceed to `/rdd-tasks`. Never invoke `/rdd-specify` as part of this iteration. The Story identity and directory must remain unchanged. Sandbox is also where the optional implementation iteration of Stage 5 begins.
 
 ### Stage 4: `/rdd-tasks` — Thin Vertical Slice Decomposition
@@ -214,7 +215,7 @@ Reserve a Story identity without research or specification. Accept a free-form t
   2. Each slice explicitly declares:
      * Affected data and applicable project-defined classifications (or `"none"`).
      * Affected components, interfaces, applicable product obligations, and dependencies.
-     * **Parent-Slice Verification Target:** Unit/component tests, applicable project guard checks, and exact Scenario IDs (`SC-*`) unlocked by that parent slice. Name the narrowest checks that prove the slice, with one duration estimate, under *Parent Slice verification* in `TEST_METHODOLOGY.md`.
+     * **Parent-Slice Verification Target:** Unit/component tests, applicable project guard checks, and exact Scenario IDs (`SC-*`) unlocked by that parent slice. Name the narrowest checks that prove the slice, with one duration estimate, under *Parent Slice verification* in `TEST_METHODOLOGY.md`. State the estimate of Full Tests once, separately from the slices, for information.
   3. Write `03-tasks.md` and update `<NNN>-<story-name>.md`.
 * **Gate:** Verify complete coverage of approved `FR-*`, `AC-*` and `SC-*` across parent slices before implementation.
 
@@ -222,7 +223,7 @@ Reserve a Story identity without research or specification. Accept a free-form t
 
 * **Invocation Modes:**
   * `/rdd-implement` (no arguments): Executes all remaining unchecked parent slices in `03-tasks.md` sequentially.
-  * `/rdd-implement <slice-id-or-name>`: Executes only the targeted parent slice and stops.
+  * `/rdd-implement <slice-id-or-name>`: Executes only the targeted parent slice and stops. If no slice then remains, Full Tests follows.
 * **Execution Cycle per Parent Slice:**
   1. **Implement Sub-Slices Sequentially:** Complete all sub-slices (`1.1`..`1.n`) in code without pausing to run E2E suites or showrunners mid-slice.
   2. **Implement & Run Mapped Tests (Parent-Slice Gate):** Write/update and run the exact unit/component tests, guard checks, and `SC-*` scenarios mapped to the parent slice in `03-tasks.md`. These checks are the maximum as well as the minimum; `TEST_METHODOLOGY.md` governs additions, broad runs and time.
@@ -230,20 +231,30 @@ Reserve a Story identity without research or specification. Accept a free-form t
   4. **Failure Gate:** Apply the Implement 2-Strike Circuit Breaker defined by `AGENTS.md` and `TEST_METHODOLOGY.md`. Stop and report when the limit is reached; Nightly Net is a separate testing mode, not an exception during Implement.
    5. **Showrunner Review:** After the required tests pass, conduct an independent Show-Runner review for each user-facing Parent Slice with applicable profiles, following the Show-Runner protocol and `AGENTS.md`. Fix constitutional violations and reverify before completion. Record findings and decisions, cite applicable acceptances and present findings that require a new PO decision under the [Issue status rules](#issue-status-and-known-behavior). If independent execution is unavailable, report the limitation and obtain PO direction before completing the applicable review gate. Do not impersonate an independent reviewer.
   6. **Check Off & Sync:** Once required verification and review decisions are satisfied, mark the parent slice complete in `03-tasks.md` and update `<NNN>-<story-name>.md`.
+* **Full Tests:** When no unchecked parent slice remains, in either mode, run Full Tests under `TEST_METHODOLOGY.md` as a separate step. Implement becomes `Completed` only when its gate there is satisfied.
 * **Optional Implementation Iteration (Sandbox → Tasks → Implement → Sandbox):** After implementation has begun, the Product Owner may authorize a return to `/rdd-sandbox` within the same Story to refine the solution and to add or revise Tasks.
   1. **Authorization.** Only the Product Owner's explicit authorization returns the Story from Implement to Sandbox; an agent never decides it. An iteration never invokes `/rdd-specify`, creates a Story or changes the Story identity. Record the authorization (quoted), the reason, the date and the expected affected slices as a numbered iteration in `02b-sandbox-notes.md`, and reference it in the Story hub.
-  2. **Preservation.** Completed slices stay checked, and implementation changes, verification evidence, review decisions and the iteration history are preserved. During the iteration the hub shows Sandbox `In Progress` and Implement `In Progress` (paused) until the revised Tasks are approved. The Plan–Sandbox loop still applies: if the iteration's Sandbox decisions require changes to requirements or the plan, return to `/rdd-plan` within the same Story under the Stage 3 gate.
-  3. **Tasks.** When the iteration's Sandbox is `Completed`, `/rdd-tasks` may add parent slices (their numbers continue the existing numbering) and revise only the slices the iteration affects. Unrelated completed slices are neither reopened nor reset. A completed slice that the iteration affects is reopened or followed by an explicit rework slice, as the Product Owner approves. Coverage of `FR-*`, `AC-*` and `SC-*` is verified again for the revised breakdown.
-  4. **Implement and reverify.** `/rdd-implement` executes the added or revised slices under the unchanged rules of this stage. Completed implementation that the iteration affects is reverified at its parent-slice gate (tests and applicable review); stale passing evidence is not reused after a relevant change.
+  2. **Preservation.** Completed slices stay checked, and implementation changes, verification evidence, review decisions and the iteration history are preserved. During the iteration the hub shows the states below. The Plan–Sandbox loop still applies: if the iteration's Sandbox decisions require changes to requirements or the plan, return to `/rdd-plan` within the same Story under the Stage 3 gate.
+  3. **Tasks.** Preparation of Tasks does not begin while Sandbox is `In Progress`, although the Tasks stage already reads `In Progress`. Completing Sandbox depends only on the approval of the Sandbox. When the iteration's Sandbox is `Completed`, `/rdd-tasks` may add parent slices (their numbers continue the existing numbering) and revise only the slices the iteration affects. Unrelated completed slices are neither reopened nor reset. A completed slice that the iteration affects is reopened or followed by an explicit rework slice, as the Product Owner approves. Coverage of `FR-*`, `AC-*` and `SC-*` is verified again for the revised breakdown.
+  4. **Implement and reverify.** `/rdd-implement` executes the added or revised slices under the unchanged rules of this stage. Completed implementation that the iteration affects is reverified at its parent-slice gate (tests and applicable review); stale passing evidence is not reused after a relevant change. Earlier Full Tests evidence is stale.
   5. **Closure.** An iteration ends when Sandbox, Tasks and Implement are `Completed` again; a further iteration repeats the loop on a new explicit authorization. `/rdd-reconcile` remains the final stage: it starts only when no iteration is open and its existing completion requirements are satisfied.
+
+  The stage states of an iteration are:
+
+  | Event | Sandbox | Tasks | Implement |
+  |---|---|---|---|
+  | The Product Owner authorizes the iteration | `In Progress` | `In Progress` | `In Progress` (paused) |
+  | The revised Sandbox is approved | `Completed` | `In Progress` | `In Progress` (paused) |
+  | The revised Tasks are presented | `Completed` | `Awaiting Approval` | `In Progress` (paused) |
+  | The revised Tasks are approved | `Completed` | `Completed` | `In Progress` (may resume) |
 
 ### Stage 6: `/rdd-reconcile` — Reality Audit & Story Closure
 
 * **Invocation Modes:**
   * `/rdd-reconcile` (default): Executes directly without an additional reconciliation approval gate, subject to PO-reserved decisions and constitutional constraints.
-  * `/rdd-reconcile --propose`: Presents proposed Fundamental edits for approval before applying them. Do not mark the Story reconciled until the approved updates are applied.
+  * Proposal mode (`/rdd-reconcile --propose`, or an unambiguous natural-language request from the Product Owner to see the proposed changes first): Presents proposed Fundamental edits for approval before applying them. Do not mark the Story reconciled until the approved updates are applied.
 * **Actions:**
-  1. Audit implemented code and tests against `01-spec.md` and `02-plan.md` (`Implemented`, `Changed`, `Partial`, `Deferred`, `Dropped`). Verify against actual implementation; never describe planned or deferred work as current truth.
+  1. Audit implemented code and tests against `01-spec.md` and `02-plan.md` (`Implemented`, `Changed`, `Partial`, `Deferred`, `Dropped`). Require the Full Tests evidence of Stage 5. Verify against actual implementation; never describe planned or deferred work as current truth.
   2. Update version tracker entries tied to this Story under the [registry rules](#version-level-registries). Cite applicable `Known Behavior` Issue IDs separately from requirement outcomes and test results.
   3. Synchronize durable architectural, product, and test updates into `knowledge/fundamental/`, respecting each document’s purpose and structure. Reconcile existing statements instead of accumulating duplicates; preserve unresolved work in Ongoing.
   4. Write `04-reconcile.md`, mark Reconcile `Completed` in `<NNN>-<story-name>.md`, mark the Story completed in the Version Control Hub, and report any remaining open release blockers for `<version>`.

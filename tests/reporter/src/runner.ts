@@ -13,6 +13,8 @@ export interface RunOptions {
   workspaces: readonly Workspace[];
   /** Extra arguments forwarded to `vitest run` in every workspace (file filters, `-t`, ...). */
   vitestArgs?: readonly string[];
+  /** Test files left out of a run, per workspace directory and relative to it (the listed complex infrastructure tests). */
+  exclude?: ReadonlyMap<string, readonly string[]>;
   /** Repo-relative path of the report. */
   reportPath?: string;
   /** Repo-relative paths ignored when fingerprinting the working tree. */
@@ -81,7 +83,7 @@ export interface ExecutedWorkspace {
 }
 
 /** Runs vitest in each selected workspace, in order, and parses its output. Records nothing. */
-export async function executeWorkspaces(opts: Pick<RunOptions, "repoRoot" | "workspaces" | "vitestArgs" | "stdio" | "log">): Promise<ExecutedWorkspace[]> {
+export async function executeWorkspaces(opts: Pick<RunOptions, "repoRoot" | "workspaces" | "vitestArgs" | "exclude" | "stdio" | "log">): Promise<ExecutedWorkspace[]> {
   const log = opts.log ?? ((line: string) => console.log(line));
   // Vitest reports real paths (e.g. /private/var on macOS), so compare against real paths.
   const realRepoRoot = realpathSync(opts.repoRoot);
@@ -92,7 +94,8 @@ export async function executeWorkspaces(opts: Pick<RunOptions, "repoRoot" | "wor
       const jsonFile = path.join(tmp, `${index}.json`);
       const workspaceRoot = path.join(realRepoRoot, ws.dir);
       log(`\n=== ${ws.dir} (${ws.name})`);
-      const code = await runVitest(workspaceRoot, jsonFile, opts.vitestArgs ?? [], opts.stdio ?? "inherit");
+      const excluded = (opts.exclude?.get(ws.dir) ?? []).flatMap((file) => ["--exclude", file]);
+      const code = await runVitest(workspaceRoot, jsonFile, [...excluded, ...(opts.vitestArgs ?? [])], opts.stdio ?? "inherit");
       if (!existsSync(jsonFile)) {
         out.push({ dir: ws.dir, name: ws.name, executed: [], notExecuted: [], loadFailures: [], vitestExit: code, noResult: true });
         continue;
@@ -173,6 +176,10 @@ export async function runAndRecord(opts: RunOptions): Promise<RunSummary> {
   }
 
   log(`\nRecorded ${summary.passed + summary.failed} executed tests (${summary.passed} passed, ${summary.failed} failed) at ${before.revision.slice(0, 12)} / ${before.tree}.`);
+  if (opts.exclude !== undefined) {
+    const left = opts.workspaces.reduce((n, ws) => n + (opts.exclude?.get(ws.dir)?.length ?? 0), 0);
+    log(`Left out ${left} listed complex infrastructure test files (tests/complex-tests.json).`);
+  }
   if (summary.notExecuted.length > 0) log(`Not executed (skipped, todo or filtered out; previous results preserved): ${summary.notExecuted.length}`);
   for (const f of summary.loadFailures) log(`Test file failed to load (its tests were not executed): ${f}`);
   for (const c of summary.crashed) log(`No result produced: ${c}`);

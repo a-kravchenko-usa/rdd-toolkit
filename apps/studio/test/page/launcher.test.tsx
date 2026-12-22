@@ -248,6 +248,20 @@ describe("managing (FR-009 to FR-012)", () => {
     expect(markup).toContain('aria-label="Icon: RDD Studio"');
   });
 
+  // Issue Q-067: a record of another format is "outdated" with no name to repair from.
+  it("offers to make a record of another format again, never to repair it", () => {
+    const markup = facts({ state: "attention", reason: "outdated", place });
+    expect(offered(markup)).toContain("Create again…");
+    expect(offered(markup)).not.toContain("Repair");
+    expect(markup).toContain("Create it again, or forget the record.");
+    expect(markup).not.toContain("Repair rewrites it");
+  });
+
+  // Issue Q-066 (specification section 10): the window says that a launcher-started Studio stays.
+  it("says that a Studio the launcher starts runs until it is stopped", () => {
+    for (const view of [views.present, attention("missing")]) expect(facts(view)).toContain("keeps running, with or without an open page, until you stop it with Stop Studio");
+  });
+
   it("names the file manager of the platform", () => {
     expect(offered(facts({ ...views.present, place: "~/.local/share/applications" }))).toContain("Show in file manager");
   });

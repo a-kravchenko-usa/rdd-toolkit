@@ -5,6 +5,7 @@ import { installGlobalStyle, installProjectLocal, npmEnvironment } from "../../s
 import type { Installation } from "../../src/harness/install.js";
 import { sha256 } from "../../src/harness/util.js";
 import { shared } from "./shared.js";
+import { TARBALL_NAME } from "./version.js";
 
 const roots: string[] = [];
 
@@ -51,7 +52,7 @@ export function withRoot<T>(action: (root: string) => T): T {
 /** Copies the shared tarball into `root` and refuses to go on when its SHA-256 is not the expected one (FR-021). */
 export function privateTarball(root: string, expectedSha256: string = shared().sha256): string {
   mkdirSync(root, { recursive: true });
-  const copy = path.join(root, "rdd-toolkit-2.1.0.tgz");
+  const copy = path.join(root, TARBALL_NAME);
   copyFileSync(shared().tarball, copy);
   const actual = sha256(readFileSync(copy));
   if (actual !== expectedSha256) throw new Error(`digest mismatch: expected ${expectedSha256}, actual ${actual}`);

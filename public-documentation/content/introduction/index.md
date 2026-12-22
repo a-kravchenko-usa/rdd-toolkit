@@ -38,9 +38,9 @@ The name covers two things, and it helps to keep them apart:
 - **The methodology** is a set of documents that lives in your repository: the rules an agent follows, plus agent commands such as `/rdd-specify` that run each step. See [The governing documents](/docs/concepts/governing-documents/).
 - **RDD Toolkit** is software around it. The [`rdd` command-line interface](/docs/reference/cli/) installs the methodology files into a project, checks and updates them, checks for and starts the AI agent, and starts [RDD Studio](/docs/studio/), a local visual app for an RDD project.
 
-This Documentation describes methodology 2.2.0 and RDD Toolkit as examined for it. The Toolkit has not been published, and RDD Studio is available with limitations; [Platforms and limitations](/docs/reference/platforms/) states what is available and what is not.
+This Documentation describes methodology 3.0.0 and RDD Toolkit as examined for it. RDD Studio is available with limitations; [Platforms and limitations](/docs/reference/platforms/) states what is available and what is not.
 
-The source code of the Toolkit is in the [RDD Toolkit repository](https://github.com/ARTEM-KRAVCHENKO-IT-CORP/rdd_toolkit).
+RDD Toolkit is open source, under the MIT license. To install it, see [Installation](/docs/getting-started/installation/).
 
 ## Where to go next {#next}
 

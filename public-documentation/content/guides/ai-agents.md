@@ -1,6 +1,6 @@
 This guide covers the day-to-day work with an AI agent in an RDD project: starting a session, giving requests, keeping the agent on the right Story and the right knowledge, resuming after a break, and what stays with you. What this page says the agent does is what the methodology instructs it to do.
 
-Claude Code is the supported agent; an OpenAI Codex integration is **In development**. See [Agent integrations](/docs/reference/agent-integrations/#supported).
+This guide uses Claude Code. OpenAI Codex is also supported, and its integration is **Available with limitations**. See [Agent integrations](/docs/reference/agent-integrations/#supported).
 
 ## Before you begin {#before}
 
@@ -63,7 +63,7 @@ If a requirement is missing or ambiguous, the methodology tells the agent to ask
 
 ## Giving the agent an image {#images}
 
-*In the development state, in Studio only.* To show the agent a screenshot or a picture, drag the floating screenshot thumbnail or an image file from the Finder onto the agent's terminal in Studio: a terminal you opened yourself and started the agent in, or one that a Studio command started with Claude Code or Codex (Codex is **In development**). The agent shows its own placeholder for the image, such as `[Image #1]`; write your request and send it yourself, and the agent sees the image with it. Studio never sends anything for you.
+Giving the agent an image is **Available with limitations** and works in Studio only. To show the agent a screenshot or a picture, drag the floating screenshot thumbnail or an image file from the Finder onto the agent's terminal in Studio: a terminal you opened yourself and started the agent in, or one that a Studio command started with Claude Code or Codex. The agent shows its own placeholder for the image, such as `[Image #1]`; write your request and send it yourself, and the agent sees the image with it. Studio does not submit the request for you.
 
 The image is copied to a private temporary folder outside the project and stays available to the agent for the later turns of the same terminal, until its program ends. If the agent is showing a dialog rather than its prompt, drop the image again afterwards. When you attach several images at once, the agent may number them in another order than you dropped them; if the order matters, drop them one at a time. The details, the limits and what to do when an image is not attached are in [Giving an agent an image](/docs/studio/terminals/#images) and [An image was not attached](/docs/reference/troubleshooting/#studio-images).
 
@@ -92,9 +92,9 @@ The agent continues from the recorded state. If you are not sure which command c
 Started with `rdd agent`, Claude Code runs as a program you started, in your user account, in the project's root folder, with your environment unchanged. The Toolkit does not narrow or widen what it may do:
 
 - `rdd agent` passes no flag that changes permissions or approvals, selects a model, sets a sandbox mode or supplies credentials, and sets no environment variable.
-- A Studio that a [launcher](/docs/studio/#launcher) started (in the development state) finds the agents by the executable search path recorded when the launcher was made, with the same logins as in your terminal; variables you export only in interactive shell startup files are not passed on.
-- A command sent from RDD Studio may add the model and the effort you choose, and a conversation identity (`--model`, `--effort`, `--session-id`, `--resume`). It never adds a permission, approval, sandbox, credential or configuration argument, and sets no environment variable for the agent beyond the terminal's own `TERM`, `COLORTERM` and, when needed, `LC_CTYPE`.
-- Claude Code asks its own permission and trust questions. The Toolkit never answers or pre-answers them, never edits the agent's configuration and never marks a folder as trusted.
+- A Studio that a [launcher](/docs/studio/#launcher) started finds the agents by the executable search path recorded when the launcher was made, with the same logins as in your terminal; variables you export only in interactive shell startup files are not passed on.
+- A command sent from RDD Studio may add the model and the effort you choose, and a conversation identity (`--model`, `--effort`, `--session-id`, `--resume`). It never adds a permission, approval, sandbox or credential argument, and sets no environment variable for the agent beyond the terminal's own `TERM`, `COLORTERM` and, when needed, `LC_CTYPE`. See [What Studio passes](/docs/studio/terminals/#commands).
+- Claude Code asks its own permission and trust questions. The Toolkit never answers or pre-answers them, never edits the agent's configuration files and never marks a folder as trusted.
 
 The methodology adds rules for the agent on top of that. The constitution tells it never to infer authorization that was not given: not to spend money, disclose secrets, transfer personal data, or perform operations on external accounts, legal matters or infrastructure without authorization. No agent command commits, pushes or deploys on its own: that needs your explicit authorization, and some commands never do it. These are instructions to the agent; the Toolkit does not enforce them.
 
@@ -106,12 +106,12 @@ The agent stops and asks, with the evidence and a recommendation, when it meets 
 
 ## When instructions do not load {#instructions}
 
-`CLAUDE.md` holds four imports, one for each governing document; see [The `claude-code` integration](/docs/reference/agent-integrations/#claude-code). The Toolkit's checks with real Claude Code were made while `CLAUDE.md` imported `AGENTS.md` alone, in a single line. They found that loading depends on the environment: with the same Claude Code version and byte-identical project files, `AGENTS.md` was loaded in a project under the home folder but not in a temporary folder. The cause is not established. With the current four imports, loading has not been checked, and the Toolkit makes no claim that Claude Code loads the installed files in every folder, version or computer. The Toolkit tracks this as its Issue `Q-003`.
+`CLAUDE.md` holds four imports, one for each governing document; see [The `claude-code` integration](/docs/reference/agent-integrations/#claude-code). The Toolkit's checks with real Claude Code were made while `CLAUDE.md` imported `AGENTS.md` alone, in a single line. They found that loading depends on the environment: with the same Claude Code version and byte-identical project files, `AGENTS.md` was loaded in a project under the home folder but not in a temporary folder. The cause is not established. With the current four imports, loading has not been checked, and the Toolkit makes no claim that Claude Code loads the installed files in every folder, version or computer. It is accepted as a known limitation of the Toolkit: nothing was corrected.
 
 If the agent does not seem to follow the methodology:
 
 1. Open `CLAUDE.md` in the project folder and check that it still holds the four imports. `rdd validate` raises no finding when `CLAUDE.md` is edited, because it is a template: it only counts edited templates.
-2. Check whether Claude Code has loaded the documents. In the Toolkit's own checks, made with the earlier single import, Claude Code's `/memory` command listed `AGENTS.md` as imported where loading worked (Claude Code 2.1.337).
+2. Check whether Claude Code has loaded the documents. Where loading works, Claude Code's `/memory` command lists `AGENTS.md` as imported.
 3. If they are not loaded, see [Troubleshooting](/docs/reference/troubleshooting/#instructions).
 
 Two further settings of Claude Code affect what it loads: a `CLAUDE.md` in your home folder's `.claude/` is loaded in every project, and a personal skill with the same name as an agent command takes precedence over the project's. See [Known limitations](/docs/reference/agent-integrations/#limitations).

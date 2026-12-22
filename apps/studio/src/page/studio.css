@@ -257,7 +257,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 
 /* Story v2/011: the Working Tree Review window. The colours are the document window's own tokens. */
 .world-review-keys { display: contents; }
-.review { display: flex; flex-direction: column; gap: 0.6rem; min-height: 100%; }
+.review { display: flex; flex-direction: column; gap: 0.6rem; min-height: 100%; container-type: inline-size; }
 .review-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; font-weight: 600; }
 .review-buttons { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; }
 .review button { font: inherit; color: inherit; background: transparent; border: 0.0625rem solid var(--accent); border-radius: 0.35rem; padding: 0.25rem 0.6rem; cursor: pointer; }
@@ -283,6 +283,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .review-diff pre div { padding: 0 0.6rem; white-space: pre; }
 .review-diff pre div[data-line="added"] { background: rgba(63, 157, 99, 0.2); }
 .review-diff pre div[data-line="removed"] { background: rgba(200, 70, 60, 0.2); }
+/* Side by side (the width at which the two panes no longer wrap: 14rem + 22rem + the gap), they take all the height the window has left, and each scrolls by itself. Their 14rem basis keeps them usable in a short window, which then scrolls as a whole. */
+@container (min-width: 36.75rem) {
+  .review-split { flex: 1 0 14rem; min-height: 0; flex-wrap: nowrap; align-items: stretch; }
+  .review-files { max-height: none; min-height: 0; }
+  .review-diff { display: flex; flex-direction: column; min-height: 0; }
+  .review-diff pre { flex: 1 1 0; min-height: 0; max-height: none; }
+}
 
 /* Story v2/011: the search kite, and what is written on the opened sail. The sail's colours arrive as variables from the drawing. */
 .search-kite-drawing, .search-sail-drawing { position: fixed; left: 0; top: 0; pointer-events: none; }

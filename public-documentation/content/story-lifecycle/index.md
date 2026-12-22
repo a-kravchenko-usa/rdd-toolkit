@@ -33,7 +33,7 @@ The Story's hub records the state of each stage in a table. There are five state
 | `Not Started` | The stage has not begun |
 | `In Progress` | The stage is being worked on, including after you asked for changes |
 | `Awaiting Approval` | The stage's result waits for your explicit approval. During Implement, it means a finding waits for your decision |
-| `Completed` | The stage is finished: approved, or for Implement, every parent slice is complete. For Reconcile, it means the Story is closed |
+| `Completed` | The stage is finished: approved, or for Implement, every parent slice is complete and [Full Tests](/docs/guides/testing/#full-tests) has passed, was skipped for a documentation-only Story, or left only failures that you have decided on. For Reconcile, it means the Story is closed |
 | `Skipped` | Sandbox only: you decided that this Story needs no prototype |
 
 **A Story is closed only when its Reconcile stage is `Completed`.** That a stage's document exists does not make the stage complete, and the version's summary table of Stories does not close a Story either.
@@ -48,7 +48,7 @@ The agent does not run from the idea to the end on its own. Under the methodolog
 2. After **Plan**, it waits for you to approve the plan.
 3. If **Sandbox** is performed, it waits for you to approve the prototype. If you decide to skip Sandbox, you say so, and the agent records `Skipped`.
 4. After **Tasks**, it first checks that the slices cover every approved requirement, acceptance criterion and test scenario, then waits for you to approve the task list. Implement starts only with an approved specification, plan and task list, and Sandbox `Completed` or `Skipped`.
-5. During **Implement**, each parent slice has to pass its planned verification before it is checked off. A check that fails twice stops the work and is reported to you, and a finding that needs a decision waits for yours.
+5. During **Implement**, each parent slice has to pass its planned verification before it is checked off. A check that fails twice stops the work and is reported to you, and a finding that needs a decision waits for yours. After the last slice, [Full Tests](/docs/guides/testing/#full-tests) runs the project's ordinary regression tests once, without asking for approval.
 6. **Reconcile** runs when you invoke it and, when its checks pass, closes the Story. By default it needs no further approval; if you ask with `--propose`, it shows you its proposed changes first. Decisions reserved to you still wait for you.
 
 Your approval is explicit, usually given in words in the conversation with the agent; the agent then records it in the Story's hub. A file that exists is never an approval. How to review each result and phrase a decision is described in [Review and approve work](/docs/guides/review-and-approve/#approve).

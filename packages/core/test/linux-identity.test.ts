@@ -29,6 +29,19 @@ if (existsSync("/dev/shm")) {
 
 const descriptors = (): number => readdirSync("/proc/self/fd").length;
 
+/** Whether this process holds `file` open. A count cannot show it: the garbage collector may close an earlier test's descriptor meanwhile. */
+const holds = (file: string): boolean => {
+  const wanted = statSync(file);
+  return readdirSync("/proc/self/fd").some((fd) => {
+    try {
+      const open = statSync(`/proc/self/fd/${fd}`);
+      return open.dev === wanted.dev && open.ino === wanted.ino;
+    } catch {
+      return false; // the descriptor that listed the directory is already closed
+    }
+  });
+};
+
 function project(make: () => string): string {
   const root = make();
   mkdirSync(path.join(root, ".rdd"));
@@ -60,7 +73,7 @@ describe.skipIf(!linux).each(places)("a file deleted and recreated is not taken 
     const before = descriptors();
     const port = createProjectFileSystem(root);
     expect(await port.establishCoordination()).toEqual({ status: "established" });
-    expect(descriptors(), "the published state is held until its release").toBeGreaterThan(before);
+    expect(holds(path.join(root, UPDATE_LOCK_PATH)), "the published state is held until its release").toBe(true);
     const record = port.heldCoordination() as NonNullable<ReturnType<typeof port.heldCoordination>>;
     expect(await port.releaseCoordination(record)).toEqual({ status: "released" });
     expect(existsSync(path.join(root, UPDATE_LOCK_PATH))).toBe(false);
@@ -70,10 +83,9 @@ describe.skipIf(!linux).each(places)("a file deleted and recreated is not taken 
   it("refuses to publish, verify as intact or remove a temporary that was replaced by another file of the same name, and leaves that file", async () => {
     const root = project(make);
     const port = createProjectFileSystem(root);
-    const before = descriptors();
     const prepared = await port.writeTemporary(new TextEncoder().encode("mine"));
-    expect(descriptors(), "the temporary is held until its record is dropped").toBeGreaterThan(before);
     const file = path.join(root, prepared.path);
+    expect(holds(file), "the temporary is held until its record is dropped").toBe(true);
     for (let round = 0; round < 20; round++) {
       unlinkSync(file);
       writeFileSync(file, `theirs ${round}`);

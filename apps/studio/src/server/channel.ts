@@ -87,8 +87,10 @@ export function createChannel(options: { instance: string; heartbeatMs: number; 
       send: (text) => {
         if (client.readyState === client.OPEN) client.send(text);
       },
-      sendBinary: (data) => {
-        if (client.readyState === client.OPEN) client.send(data, { binary: true });
+      sendBinary: (data, sent) => {
+        // `ws` calls back once the frame is written out, or with the error that stopped it: either way the sender may go on
+        if (client.readyState === client.OPEN) client.send(data, { binary: true }, sent === undefined ? undefined : () => sent());
+        else sent?.();
       },
       close: (code, reason) => client.close(code, reason),
       authenticated: () => void raisePayloadLimit(client, authenticatedPayload),

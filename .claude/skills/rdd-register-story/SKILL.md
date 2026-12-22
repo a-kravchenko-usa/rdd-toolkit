@@ -66,7 +66,7 @@ Do not infer requirements or tags from the title. Do not mark Specify as In Prog
 ## 4. Update Version Control Hub
 
 - Read `knowledge/ongoing/<version>/<version>.md` before mutation. If the hub or its Stories table is missing or inconsistent, stop and ask rather than inventing a replacement.
-- Add exactly one linked row to its existing Stories table, pointing to the new Story Control Hub and marking the Story as not completed, using the established table format. Preserve all existing rows, metadata, and version status.
+- Add exactly one linked row to its existing Stories table, pointing to the new Story Control Hub and marking the Story as `Not Completed`, using the established table format. Preserve all existing rows, metadata, and version status.
 - The Story Control Hub remains authoritative for stage progress; the Version Control Hub is a summary.
 - Treat creation of the Story files and the hub row as one registration operation. If interrupted, report partial state and resume the same reservation only when unambiguous; never allocate another number merely to retry.
 
@@ -75,6 +75,6 @@ Do not infer requirements or tags from the title. Do not mark Specify as In Prog
 - Do not research, inspect application code, plan, prototype, implement, test, or modify Fundamental or issue and release-blocker registries. The only version-level update is the Stories table in the selected Version Control Hub.
 - Do not change the state of any other Story or set a repository-wide Active Story.
 - Report the allocated identity, full directory path, both created files, and the updated Version Control Hub. State that Specify remains Not Started.
-- Provide the handoff invocation: `/rdd-specify --story <version>/stories/<NNN>-<story-name> <requirements>`.
+- Provide the handoff invocation: `/rdd-specify --story knowledge/ongoing/<version>/stories/<NNN>-<story-name>/ <requirements>`.
 - In distributed development, the Orchestrator must publish the reservation and the assigned participant must obtain it before specification begins. Do not claim publication unless verified.
 - **Record contracts:** the Story Control Hub you initialize and the Version Control Hub row you add are machine-readable records; write them as [Machine-Readable Record Contracts](../../../DEVELOPMENT_METHODOLOGY.md#machine-readable-record-contracts) defines. At the end of the stage (or invocation), after the records are updated and before handing control back, apply its agent self-validation rule once.

@@ -1,10 +1,11 @@
-import { useId, useMemo, useRef } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 import type { DocumentKind } from "../../shared/documents.js";
 import type { WorkspaceModel } from "./controller.js";
 import { Preview } from "@rdd-toolkit/presentation/preview";
-import type { LinkView } from "@rdd-toolkit/presentation/preview";
-import { renderModel } from "@rdd-toolkit/presentation/preview";
+import type { ImageInline, ImageView, LinkView } from "@rdd-toolkit/presentation/preview";
+import { imagesOf } from "./images.js";
+import { renderDocument } from "./render.js";
 import { headingAtLine, lineOfHeading } from "./position.js";
 import { CANNOT_SAVE_WORDS, READ_ONLY_WORDS, REFUSAL_WORDS, RESTART_WORDS, STOPPED_WORDS } from "./protocol.js";
 import type { Status } from "./session.js";
@@ -78,18 +79,26 @@ export interface WorkspaceActions {
   readonly onKeepText: () => void;
   readonly onClearDiscarded: () => void;
   readonly linkView: (target: string) => LinkView;
+  /** What the Preview draws for an image (Story v2.4/005), and the report of the images it shows. Left out, the Preview shows markers. */
+  readonly imageView?: ((image: ImageInline) => ImageView) | undefined;
+  readonly onImages?: ((images: readonly ImageInline[]) => void) | undefined;
   /** The comparison of a conflict (slice 9): a rendered node, or nothing. */
   readonly compare?: ((pageText: string, diskText: string) => ReactNode) | undefined;
 }
 
-export function DocumentWorkspace(props: { model: WorkspaceModel; actions: WorkspaceActions }) {
-  const { model, actions } = props;
+export function DocumentWorkspace(props: { model: WorkspaceModel; actions: WorkspaceActions; theme?: "light" | "dark" | undefined }) {
+  const { model, actions, theme } = props;
   const session = model.session;
   const topLine = useRef<() => number>(() => 1);
   const previewHost = useRef<HTMLDivElement | null>(null);
   // several windows stand at once (FR-033): each has a view-mode group of its own
   const modeGroup = useId();
-  const markdown = useMemo(() => (session === undefined || session.header.language !== "markdown" ? undefined : renderModel(session.text)), [session?.text, session?.header.language]);
+  const markdown = useMemo(() => (session === undefined || session.header.language !== "markdown" ? undefined : renderDocument(session.text)), [session?.text, session?.header.language]);
+  // the images are asked for when Preview shows a text, when that text changes and when Studio's theme changes, never while typing in Source (FR-012, FR-007)
+  const shown = model.mode === "preview" ? markdown : undefined;
+  useEffect(() => {
+    if (shown !== undefined) actions.onImages?.(imagesOf(shown.blocks));
+  }, [shown, theme]);
 
   if (model.phase === "none") {
     return (
@@ -191,7 +200,7 @@ export function DocumentWorkspace(props: { model: WorkspaceModel; actions: Works
       {status.kind === "gone" ? <p className="doc-previous">Previous content, not current:</p> : null}
       <div className="doc-body" ref={previewHost}>
         {mode === "preview" && markdown !== undefined ? (
-          <Preview model={markdown} linkView={actions.linkView} anchor={model.anchor} heading={model.anchor === undefined ? headingAtLine(markdown.headings, model.position ?? 1) : undefined} />
+          <Preview model={markdown} linkView={actions.linkView} imageView={actions.imageView} anchor={model.anchor} heading={model.anchor === undefined ? headingAtLine(markdown.headings, model.position ?? 1) : undefined} />
         ) : (
           <SourceEditor
             key={`${session.path}:${session.header.language}:${session.header.lineEnding}:${String(session.editable)}`}

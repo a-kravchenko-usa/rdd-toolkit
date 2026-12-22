@@ -45,8 +45,8 @@ function listing(root: string): string[] {
 
 const sha = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
 
-/** What `rdd init` adds to an empty directory besides the core entries: its first version. */
-const FIRST_VERSION = ["knowledge/ongoing/v1/", "knowledge/ongoing/v1/ISSUES.md", "knowledge/ongoing/v1/RELEASE-BLOCKERS.md", "knowledge/ongoing/v1/stories/", "knowledge/ongoing/v1/v1.md"];
+/** What `rdd init` adds to an empty directory besides the core entries and the hidden file of knowledge/fundamental/: its first version. */
+const FIRST_VERSION = ["knowledge/ongoing/v1/", "knowledge/ongoing/v1/ISSUES.md", "knowledge/ongoing/v1/RELEASE-BLOCKERS.md", "knowledge/ongoing/v1/stories/", "knowledge/ongoing/v1/stories/.gitkeep", "knowledge/ongoing/v1/v1.md"];
 
 describe("SC-001: preview, initialize, rerun on an empty folder [Happy Path]", () => {
   it("previews without writing, initializes exactly the planned tree, then reports already initialized", async () => {
@@ -71,7 +71,7 @@ describe("SC-001: preview, initialize, rerun on an empty folder [Happy Path]", (
     const init = await rdd(["--cwd", target, "init"], home);
     expect(init.code).toBe(0);
     expect(init.stderr).toBe("");
-    expect(listing(target)).toEqual([".rdd/", ".rdd/manifest.json", ...resources.map((r) => r.path), "knowledge/", "knowledge/fundamental/", "knowledge/ongoing/", ...FIRST_VERSION].sort());
+    expect(listing(target)).toEqual([".rdd/", ".rdd/manifest.json", ...resources.map((r) => r.path), "knowledge/", "knowledge/fundamental/", "knowledge/fundamental/.gitkeep", "knowledge/ongoing/", ...FIRST_VERSION].sort());
     for (const resource of resources) {
       expect(Buffer.from(readFileSync(path.join(target, ...resource.path.split("/")))).equals(Buffer.from(resource.bytes)), resource.path).toBe(true);
     }
@@ -82,7 +82,7 @@ describe("SC-001: preview, initialize, rerun on an empty folder [Happy Path]", (
     expect(manifest["methodologyVersion"]).toMatch(/^\d+\.\d+\.\d+$/);
     expect(manifest["resources"]).toEqual(resources.map((r) => ({ path: r.path, kind: r.kind, size: r.bytes.length, sha256: sha(r.bytes) })));
     const createdBlock = init.stdout.split("Created:\n")[1]?.split("\nVersion v1 is registered as In Development.\nInitialized")[0]?.split("\n").map((l) => l.trim()) ?? [];
-    expect(createdBlock).toEqual([".rdd/", ".rdd/manifest.json", ...resources.map((r) => r.path), "knowledge/", "knowledge/fundamental/", "knowledge/ongoing/", ...FIRST_VERSION].sort((a, b) => (a.replace(/\/$/, "") < b.replace(/\/$/, "") ? -1 : 1)));
+    expect(createdBlock).toEqual([".rdd/", ".rdd/manifest.json", ...resources.map((r) => r.path), "knowledge/", "knowledge/fundamental/", "knowledge/fundamental/.gitkeep", "knowledge/ongoing/", ...FIRST_VERSION].sort((a, b) => (a.replace(/\/$/, "") < b.replace(/\/$/, "") ? -1 : 1)));
 
     // Step 3
     const before = snapshot(target);

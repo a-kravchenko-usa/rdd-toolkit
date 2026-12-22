@@ -7,7 +7,7 @@ import { PASTEABLE_PATH } from "./limits.js";
 import { OWNER_FILE, claim, probe, release } from "./ownership.js";
 import type { Ownership, OwnershipOptions } from "./ownership.js";
 
-// Story v2.1/011 (plan 3.1, 3.2, 3.4; FR-015, FR-019, FR-020, BR-9; the exception of AGENTS.md section 6, decision D-4): the private tree of
+// Story v2.1/011 (plan 3.1, 3.2, 3.4; FR-015, FR-019, FR-020, BR-9; the exception of the Project Constitution section 6, decision D-4): the private tree of
 // stored images in the operating system's temporary directory. THIS IS THE ONLY MODULE THAT NAMES THE TEMPORARY DIRECTORY and the one that
 // makes, validates and removes the tree (a guard holds it):
 //

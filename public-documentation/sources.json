@@ -5,239 +5,239 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "8914bc59c0d54c5699cd551b1006236001ec5fa209dd54de22abb7fd9a69c5e8"
+          "sha256": "13cc895a838e62c0e7f99a7ae764a08c07358e83a01e15e86c6af2fefbdeaec9"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+          "sha256": "2a365c30ad3904c18536be1a163abee15fca04f534b409c7dc2d8d7edf048f04"
         },
         {
           "path": "packages/methodology/manifest.json",
-          "sha256": "4be19d39fc4e0b4e17d3b9dd2c31576ceab585694a7d885621e6b521d2efdc2e"
+          "sha256": "d6e445971c863900ab4319b7477a8155417c7754bdebc4e584cc5693cd83c30d"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#introduction",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#introduction",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "introduction/why-rdd": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#introductionwhy-rdd",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#introductionwhy-rdd",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "introduction/principles": {
       "sources": [
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
-          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+          "sha256": "dbe9461a07ace09ee29dc242db5fb4a0ad25ef61e183f69a3bde182cf35c15f2"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
-          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+          "sha256": "131c289beb27c3a8be8beacf9924a4183bdf95bbcad8643b21c867602ad7c6aa"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#introductionprinciples",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#introductionprinciples",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "getting-started": {
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "8914bc59c0d54c5699cd551b1006236001ec5fa209dd54de22abb7fd9a69c5e8"
+          "sha256": "13cc895a838e62c0e7f99a7ae764a08c07358e83a01e15e86c6af2fefbdeaec9"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "4b168dee229fe67da646d1fff1fa944c4fe908b0be8c7a231bdeda042ab506c7"
+          "sha256": "bbbc54f1431917c6616c447a50e8645dd1cadbf59689b5675534f0bcd029ac5a"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#getting-started",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#getting-started",
+        "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
     "getting-started/installation": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+          "sha256": "2a365c30ad3904c18536be1a163abee15fca04f534b409c7dc2d8d7edf048f04"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "4b168dee229fe67da646d1fff1fa944c4fe908b0be8c7a231bdeda042ab506c7"
+          "sha256": "bbbc54f1431917c6616c447a50e8645dd1cadbf59689b5675534f0bcd029ac5a"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "24967d14a49fa0bbc344d1a54b67fcbe7acc02d7467d9df118d0062c5855482d"
+          "sha256": "7922c89c69d8c5a15a96739505b894fc3f5b8fc3a39429b43ecdb263a1c185e3"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "638b40bbb47c60796ee05c17933172564a9f82c8d6195bb9fb1d5b5c87727be8"
+          "sha256": "d87ff322281d7f35ff1ed21898474d1e4899876c9da68ea648dad0c922ef3cf6"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#getting-startedinstallation",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#getting-startedinstallation",
+        "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
     "getting-started/new-project": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+          "sha256": "2a365c30ad3904c18536be1a163abee15fca04f534b409c7dc2d8d7edf048f04"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "4b168dee229fe67da646d1fff1fa944c4fe908b0be8c7a231bdeda042ab506c7"
+          "sha256": "bbbc54f1431917c6616c447a50e8645dd1cadbf59689b5675534f0bcd029ac5a"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
-          "sha256": "b64fe5953ce77ea4dd9cc25d3e21c07582f3e58686543c494d7039f9f39c897d"
+          "sha256": "5e731db249b4805875a5fadc3cdb3b94d07693400c4fd4e821580b701e362fb0"
         },
         {
           "path": "packages/methodology/manifest.json",
-          "sha256": "4be19d39fc4e0b4e17d3b9dd2c31576ceab585694a7d885621e6b521d2efdc2e"
+          "sha256": "d6e445971c863900ab4319b7477a8155417c7754bdebc4e584cc5693cd83c30d"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
-          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+          "sha256": "619ec50ef16d035be62805b3114f4fee25ef1fb01568e388c75425d7ec9dc18f"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#getting-startednew-project",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#getting-startednew-project",
+        "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
     "getting-started/first-story": {
       "sources": [
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+          "sha256": "83a176a6299b4f92ec30b4658af930d7bc7cbdb1dfca87475b536057230ace79"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
-          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+          "sha256": "dbe9461a07ace09ee29dc242db5fb4a0ad25ef61e183f69a3bde182cf35c15f2"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
-          "sha256": "f77c10b243942ca984e1f4140123d6030b4062ff8d3a84030036a1089a7ddee0"
+          "sha256": "b8265dd49647fea5eca2dea29bc9762f2aa241d7ca93ff5cbf2b07eafee07226"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
-          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+          "sha256": "33ba2a105e49c0f5665384642e0a37596046ba1de96efc2fa234ac4198797ff6"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
-          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+          "sha256": "619ec50ef16d035be62805b3114f4fee25ef1fb01568e388c75425d7ec9dc18f"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
@@ -245,55 +245,55 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
-          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+          "sha256": "131c289beb27c3a8be8beacf9924a4183bdf95bbcad8643b21c867602ad7c6aa"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#getting-startedfirst-story",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#getting-startedfirst-story",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "getting-started/existing-project": {
       "sources": [
         {
           "path": "docs/preparing-an-existing-project.md",
-          "sha256": "52d8fbe94fb8e9d2e25b3a03791cde4cc7009e28ec6c8d7ce2a677bc34f4d0c4"
+          "sha256": "13ffd1f7dbd619f6f92c044e93b11ef50788805372f6c831491a6905d47e8ad0"
         },
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "8914bc59c0d54c5699cd551b1006236001ec5fa209dd54de22abb7fd9a69c5e8"
+          "sha256": "13cc895a838e62c0e7f99a7ae764a08c07358e83a01e15e86c6af2fefbdeaec9"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#getting-startedexisting-project",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#getting-startedexisting-project",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "concepts/knowledge": {
       "sources": [
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
@@ -301,51 +301,51 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#conceptsknowledge",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#conceptsknowledge",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "concepts/governing-documents": {
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "8914bc59c0d54c5699cd551b1006236001ec5fa209dd54de22abb7fd9a69c5e8"
+          "sha256": "13cc895a838e62c0e7f99a7ae764a08c07358e83a01e15e86c6af2fefbdeaec9"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+          "sha256": "2a365c30ad3904c18536be1a163abee15fca04f534b409c7dc2d8d7edf048f04"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "24967d14a49fa0bbc344d1a54b67fcbe7acc02d7467d9df118d0062c5855482d"
+          "sha256": "7922c89c69d8c5a15a96739505b894fc3f5b8fc3a39429b43ecdb263a1c185e3"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
-          "sha256": "b64fe5953ce77ea4dd9cc25d3e21c07582f3e58686543c494d7039f9f39c897d"
+          "sha256": "5e731db249b4805875a5fadc3cdb3b94d07693400c4fd4e821580b701e362fb0"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "packages/methodology/manifest.json",
-          "sha256": "4be19d39fc4e0b4e17d3b9dd2c31576ceab585694a7d885621e6b521d2efdc2e"
+          "sha256": "d6e445971c863900ab4319b7477a8155417c7754bdebc4e584cc5693cd83c30d"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile-methodology/SKILL.md.resource",
@@ -353,51 +353,51 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
-          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+          "sha256": "619ec50ef16d035be62805b3114f4fee25ef1fb01568e388c75425d7ec9dc18f"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#conceptsgoverning-documents",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#conceptsgoverning-documents",
+        "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
     "concepts/roles": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource",
-          "sha256": "e250859a492627973b64bd25add4edec38d1ce190412e91faffc4f8e59804e51"
+          "sha256": "4bd0a77d4c78b936531ea62b4e205dd81210fb57cfcd1eaf4e95520c61213dff"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+          "sha256": "83a176a6299b4f92ec30b4658af930d7bc7cbdb1dfca87475b536057230ace79"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-migrate/SKILL.md.resource",
-          "sha256": "30b98a76e4cbf4c7281498793093c7c854980a10c07d98d7f3b1df2119274b94"
+          "sha256": "cfddd8d9d77e6ac46f2533cf6dc978c4a9200e89bff614abe7b2beca80cd3aae"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
-          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+          "sha256": "dbe9461a07ace09ee29dc242db5fb4a0ad25ef61e183f69a3bde182cf35c15f2"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile-fix/SKILL.md.resource",
@@ -409,7 +409,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
-          "sha256": "f77c10b243942ca984e1f4140123d6030b4062ff8d3a84030036a1089a7ddee0"
+          "sha256": "b8265dd49647fea5eca2dea29bc9762f2aa241d7ca93ff5cbf2b07eafee07226"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-version/SKILL.md.resource",
@@ -421,87 +421,87 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
-          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+          "sha256": "131c289beb27c3a8be8beacf9924a4183bdf95bbcad8643b21c867602ad7c6aa"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#conceptsroles",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#conceptsroles",
+        "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
     "concepts/versions": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#conceptsversions",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#conceptsversions",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "concepts/issues-and-blockers": {
       "sources": [
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#conceptsissues-and-blockers",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#conceptsissues-and-blockers",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "story-lifecycle": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+          "sha256": "83a176a6299b4f92ec30b4658af930d7bc7cbdb1dfca87475b536057230ace79"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
-          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+          "sha256": "dbe9461a07ace09ee29dc242db5fb4a0ad25ef61e183f69a3bde182cf35c15f2"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
-          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+          "sha256": "33ba2a105e49c0f5665384642e0a37596046ba1de96efc2fa234ac4198797ff6"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
-          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+          "sha256": "619ec50ef16d035be62805b3114f4fee25ef1fb01568e388c75425d7ec9dc18f"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
@@ -509,31 +509,31 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
-          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+          "sha256": "131c289beb27c3a8be8beacf9924a4183bdf95bbcad8643b21c867602ad7c6aa"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#story-lifecycle",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#story-lifecycle",
+        "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
     "story-lifecycle/specify": {
       "sources": [
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
-          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+          "sha256": "dbe9461a07ace09ee29dc242db5fb4a0ad25ef61e183f69a3bde182cf35c15f2"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
-          "sha256": "f77c10b243942ca984e1f4140123d6030b4062ff8d3a84030036a1089a7ddee0"
+          "sha256": "b8265dd49647fea5eca2dea29bc9762f2aa241d7ca93ff5cbf2b07eafee07226"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
-          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+          "sha256": "33ba2a105e49c0f5665384642e0a37596046ba1de96efc2fa234ac4198797ff6"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
@@ -541,195 +541,195 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#story-lifecyclespecify",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#story-lifecyclespecify",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "story-lifecycle/plan": {
       "sources": [
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
-          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+          "sha256": "dbe9461a07ace09ee29dc242db5fb4a0ad25ef61e183f69a3bde182cf35c15f2"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
-          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+          "sha256": "619ec50ef16d035be62805b3114f4fee25ef1fb01568e388c75425d7ec9dc18f"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#story-lifecycleplan",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#story-lifecycleplan",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "story-lifecycle/sandbox": {
       "sources": [
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+          "sha256": "83a176a6299b4f92ec30b4658af930d7bc7cbdb1dfca87475b536057230ace79"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
-          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+          "sha256": "dbe9461a07ace09ee29dc242db5fb4a0ad25ef61e183f69a3bde182cf35c15f2"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
-          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+          "sha256": "619ec50ef16d035be62805b3114f4fee25ef1fb01568e388c75425d7ec9dc18f"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
-          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+          "sha256": "131c289beb27c3a8be8beacf9924a4183bdf95bbcad8643b21c867602ad7c6aa"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#story-lifecyclesandbox",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#story-lifecyclesandbox",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "story-lifecycle/tasks": {
       "sources": [
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+          "sha256": "83a176a6299b4f92ec30b4658af930d7bc7cbdb1dfca87475b536057230ace79"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
-          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+          "sha256": "131c289beb27c3a8be8beacf9924a4183bdf95bbcad8643b21c867602ad7c6aa"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#story-lifecycletasks",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#story-lifecycletasks",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "story-lifecycle/implement": {
       "sources": [
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+          "sha256": "83a176a6299b4f92ec30b4658af930d7bc7cbdb1dfca87475b536057230ace79"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
-          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+          "sha256": "33ba2a105e49c0f5665384642e0a37596046ba1de96efc2fa234ac4198797ff6"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#story-lifecycleimplement",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#story-lifecycleimplement",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "story-lifecycle/reconcile": {
       "sources": [
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+          "sha256": "83a176a6299b4f92ec30b4658af930d7bc7cbdb1dfca87475b536057230ace79"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
-          "sha256": "f77c10b243942ca984e1f4140123d6030b4062ff8d3a84030036a1089a7ddee0"
+          "sha256": "b8265dd49647fea5eca2dea29bc9762f2aa241d7ca93ff5cbf2b07eafee07226"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#story-lifecyclereconcile",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#story-lifecyclereconcile",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "guides/ai-agents": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
-          "sha256": "b64fe5953ce77ea4dd9cc25d3e21c07582f3e58686543c494d7039f9f39c897d"
+          "sha256": "5e731db249b4805875a5fadc3cdb3b94d07693400c4fd4e821580b701e362fb0"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource",
-          "sha256": "e250859a492627973b64bd25add4edec38d1ce190412e91faffc4f8e59804e51"
+          "sha256": "4bd0a77d4c78b936531ea62b4e205dd81210fb57cfcd1eaf4e95520c61213dff"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+          "sha256": "83a176a6299b4f92ec30b4658af930d7bc7cbdb1dfca87475b536057230ace79"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
-          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+          "sha256": "dbe9461a07ace09ee29dc242db5fb4a0ad25ef61e183f69a3bde182cf35c15f2"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
-          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+          "sha256": "33ba2a105e49c0f5665384642e0a37596046ba1de96efc2fa234ac4198797ff6"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource",
@@ -741,39 +741,39 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
-          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+          "sha256": "131c289beb27c3a8be8beacf9924a4183bdf95bbcad8643b21c867602ad7c6aa"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#guidesai-agents",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#guidesai-agents",
+        "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
     "guides/review-and-approve": {
       "sources": [
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource",
-          "sha256": "e250859a492627973b64bd25add4edec38d1ce190412e91faffc4f8e59804e51"
+          "sha256": "4bd0a77d4c78b936531ea62b4e205dd81210fb57cfcd1eaf4e95520c61213dff"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+          "sha256": "83a176a6299b4f92ec30b4658af930d7bc7cbdb1dfca87475b536057230ace79"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
-          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+          "sha256": "dbe9461a07ace09ee29dc242db5fb4a0ad25ef61e183f69a3bde182cf35c15f2"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
-          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+          "sha256": "619ec50ef16d035be62805b3114f4fee25ef1fb01568e388c75425d7ec9dc18f"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
@@ -781,31 +781,31 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
-          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+          "sha256": "131c289beb27c3a8be8beacf9924a4183bdf95bbcad8643b21c867602ad7c6aa"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#guidesreview-and-approve",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#guidesreview-and-approve",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "guides/fix-a-bug": {
       "sources": [
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource",
-          "sha256": "e250859a492627973b64bd25add4edec38d1ce190412e91faffc4f8e59804e51"
+          "sha256": "4bd0a77d4c78b936531ea62b4e205dd81210fb57cfcd1eaf4e95520c61213dff"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile-fix/SKILL.md.resource",
@@ -813,31 +813,31 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#guidesfix-a-bug",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#guidesfix-a-bug",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "guides/testing": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "24967d14a49fa0bbc344d1a54b67fcbe7acc02d7467d9df118d0062c5855482d"
+          "sha256": "7922c89c69d8c5a15a96739505b894fc3f5b8fc3a39429b43ecdb263a1c185e3"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource",
@@ -845,55 +845,55 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#guidestesting",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#guidestesting",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "guides/parallel-work": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+          "sha256": "2a365c30ad3904c18536be1a163abee15fca04f534b409c7dc2d8d7edf048f04"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "24967d14a49fa0bbc344d1a54b67fcbe7acc02d7467d9df118d0062c5855482d"
+          "sha256": "7922c89c69d8c5a15a96739505b894fc3f5b8fc3a39429b43ecdb263a1c185e3"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource",
-          "sha256": "e250859a492627973b64bd25add4edec38d1ce190412e91faffc4f8e59804e51"
+          "sha256": "4bd0a77d4c78b936531ea62b4e205dd81210fb57cfcd1eaf4e95520c61213dff"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+          "sha256": "83a176a6299b4f92ec30b4658af930d7bc7cbdb1dfca87475b536057230ace79"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
-          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+          "sha256": "dbe9461a07ace09ee29dc242db5fb4a0ad25ef61e183f69a3bde182cf35c15f2"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
-          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+          "sha256": "33ba2a105e49c0f5665384642e0a37596046ba1de96efc2fa234ac4198797ff6"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-version/SKILL.md.resource",
@@ -909,27 +909,27 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#guidesparallel-work",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#guidesparallel-work",
+        "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
     "guides/versions": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
-          "sha256": "b64fe5953ce77ea4dd9cc25d3e21c07582f3e58686543c494d7039f9f39c897d"
+          "sha256": "5e731db249b4805875a5fadc3cdb3b94d07693400c4fd4e821580b701e362fb0"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-version/SKILL.md.resource",
@@ -941,27 +941,27 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#guidesversions",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#guidesversions",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "guides/product-methodology": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "24967d14a49fa0bbc344d1a54b67fcbe7acc02d7467d9df118d0062c5855482d"
+          "sha256": "7922c89c69d8c5a15a96739505b894fc3f5b8fc3a39429b43ecdb263a1c185e3"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
-          "sha256": "b64fe5953ce77ea4dd9cc25d3e21c07582f3e58686543c494d7039f9f39c897d"
+          "sha256": "5e731db249b4805875a5fadc3cdb3b94d07693400c4fd4e821580b701e362fb0"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/PRODUCT_METHODOLOGY.md.resource",
@@ -973,36 +973,36 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3/stories/010-rename-in-development-version/04a-documentation-check.md#guidesproduct-methodology",
-        "revision": "c67f4bcd95185d1dcb39098cb38bc0c74263472b"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#guidesproduct-methodology",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     },
     "guides/updating": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "4b168dee229fe67da646d1fff1fa944c4fe908b0be8c7a231bdeda042ab506c7"
+          "sha256": "bbbc54f1431917c6616c447a50e8645dd1cadbf59689b5675534f0bcd029ac5a"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "24967d14a49fa0bbc344d1a54b67fcbe7acc02d7467d9df118d0062c5855482d"
+          "sha256": "7922c89c69d8c5a15a96739505b894fc3f5b8fc3a39429b43ecdb263a1c185e3"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
-          "sha256": "b64fe5953ce77ea4dd9cc25d3e21c07582f3e58686543c494d7039f9f39c897d"
+          "sha256": "5e731db249b4805875a5fadc3cdb3b94d07693400c4fd4e821580b701e362fb0"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#guidesupdating",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#guidesupdating",
+        "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
     "studio": {
@@ -1013,7 +1013,7 @@
         },
         {
           "path": "packages/presentation/src/commands/PaperComposer.tsx",
-          "sha256": "766aff3080088631023d887c3f16fb02c9a0d23b99d2b4ad479793120e885000"
+          "sha256": "5868110ecb354aa15b9d874d98d7b2336f924bd29512ef70c39d421b6ec675e5"
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
@@ -1021,7 +1021,7 @@
         },
         {
           "path": "packages/presentation/src/commands/composer.ts",
-          "sha256": "bfcfaf7abb5e92c8ccc703133bc7f27541bf70bf12a98fabe37d1cace1413773"
+          "sha256": "f18fbf65547c1e0cbcb96ab0902b0d49f3f607c633b913c267d236ae16cb4238"
         },
         {
           "path": "packages/presentation/src/commands/guided.ts",
@@ -1029,7 +1029,7 @@
         },
         {
           "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
-          "sha256": "48795307f29a049e6fad7a78a948b7c3dda856ed0dddc1243a4b1f734f0991ca"
+          "sha256": "4115697cbc02a1c9736a6e6096fe24f7ba7e5bb124fb8231f0878faf3e9a0f4d"
         },
         {
           "path": "apps/studio/src/page/documents/editor-config.ts",
@@ -1053,27 +1053,27 @@
         },
         {
           "path": "packages/presentation/src/foundation/chrome/cloud/Cloud.tsx",
-          "sha256": "feafde6d1773b95efe19f5e909bd19ae6ad074647fb150cb9b4d55e9bf118bc6"
+          "sha256": "a7a79f29595c8cbe8e9fabcfc4994961e93211de10f61a975f4dc0bd81000267"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+          "sha256": "2a365c30ad3904c18536be1a163abee15fca04f534b409c7dc2d8d7edf048f04"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "4b168dee229fe67da646d1fff1fa944c4fe908b0be8c7a231bdeda042ab506c7"
+          "sha256": "bbbc54f1431917c6616c447a50e8645dd1cadbf59689b5675534f0bcd029ac5a"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "412ca67e980f85bfd9540547f234f92deacdf315086831965a4e35e19a51f469"
+          "sha256": "1064f8cb8a5155b6dd9a89e96b5c05dd7e63da0d8b8d1b8a905a591692527aba"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1081,32 +1081,32 @@
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "638b40bbb47c60796ee05c17933172564a9f82c8d6195bb9fb1d5b5c87727be8"
+          "sha256": "d87ff322281d7f35ff1ed21898474d1e4899876c9da68ea648dad0c922ef3cf6"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#studio",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#studio",
+        "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
     "studio/visual-world": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "412ca67e980f85bfd9540547f234f92deacdf315086831965a4e35e19a51f469"
+          "sha256": "1064f8cb8a5155b6dd9a89e96b5c05dd7e63da0d8b8d1b8a905a591692527aba"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#studiovisual-world",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#studiovisual-world",
+        "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
     "studio/knowledge": {
@@ -1117,7 +1117,7 @@
         },
         {
           "path": "packages/presentation/src/commands/PaperComposer.tsx",
-          "sha256": "766aff3080088631023d887c3f16fb02c9a0d23b99d2b4ad479793120e885000"
+          "sha256": "5868110ecb354aa15b9d874d98d7b2336f924bd29512ef70c39d421b6ec675e5"
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
@@ -1125,7 +1125,7 @@
         },
         {
           "path": "packages/presentation/src/commands/composer.ts",
-          "sha256": "bfcfaf7abb5e92c8ccc703133bc7f27541bf70bf12a98fabe37d1cace1413773"
+          "sha256": "f18fbf65547c1e0cbcb96ab0902b0d49f3f607c633b913c267d236ae16cb4238"
         },
         {
           "path": "packages/presentation/src/commands/guided.ts",
@@ -1133,7 +1133,7 @@
         },
         {
           "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
-          "sha256": "48795307f29a049e6fad7a78a948b7c3dda856ed0dddc1243a4b1f734f0991ca"
+          "sha256": "4115697cbc02a1c9736a6e6096fe24f7ba7e5bb124fb8231f0878faf3e9a0f4d"
         },
         {
           "path": "apps/studio/src/page/documents/editor-config.ts",
@@ -1157,15 +1157,15 @@
         },
         {
           "path": "packages/presentation/src/foundation/chrome/cloud/Cloud.tsx",
-          "sha256": "feafde6d1773b95efe19f5e909bd19ae6ad074647fb150cb9b4d55e9bf118bc6"
+          "sha256": "a7a79f29595c8cbe8e9fabcfc4994961e93211de10f61a975f4dc0bd81000267"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "412ca67e980f85bfd9540547f234f92deacdf315086831965a4e35e19a51f469"
+          "sha256": "1064f8cb8a5155b6dd9a89e96b5c05dd7e63da0d8b8d1b8a905a591692527aba"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1173,8 +1173,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#studioknowledge",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#studioknowledge",
+        "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
     "studio/terminals": {
@@ -1185,7 +1185,7 @@
         },
         {
           "path": "packages/presentation/src/commands/PaperComposer.tsx",
-          "sha256": "766aff3080088631023d887c3f16fb02c9a0d23b99d2b4ad479793120e885000"
+          "sha256": "5868110ecb354aa15b9d874d98d7b2336f924bd29512ef70c39d421b6ec675e5"
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
@@ -1193,7 +1193,7 @@
         },
         {
           "path": "packages/presentation/src/commands/composer.ts",
-          "sha256": "bfcfaf7abb5e92c8ccc703133bc7f27541bf70bf12a98fabe37d1cace1413773"
+          "sha256": "f18fbf65547c1e0cbcb96ab0902b0d49f3f607c633b913c267d236ae16cb4238"
         },
         {
           "path": "packages/presentation/src/commands/guided.ts",
@@ -1201,7 +1201,7 @@
         },
         {
           "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
-          "sha256": "48795307f29a049e6fad7a78a948b7c3dda856ed0dddc1243a4b1f734f0991ca"
+          "sha256": "4115697cbc02a1c9736a6e6096fe24f7ba7e5bb124fb8231f0878faf3e9a0f4d"
         },
         {
           "path": "apps/studio/src/page/documents/editor-config.ts",
@@ -1225,23 +1225,23 @@
         },
         {
           "path": "packages/presentation/src/foundation/chrome/cloud/Cloud.tsx",
-          "sha256": "feafde6d1773b95efe19f5e909bd19ae6ad074647fb150cb9b4d55e9bf118bc6"
+          "sha256": "a7a79f29595c8cbe8e9fabcfc4994961e93211de10f61a975f4dc0bd81000267"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "4b168dee229fe67da646d1fff1fa944c4fe908b0be8c7a231bdeda042ab506c7"
+          "sha256": "bbbc54f1431917c6616c447a50e8645dd1cadbf59689b5675534f0bcd029ac5a"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "412ca67e980f85bfd9540547f234f92deacdf315086831965a4e35e19a51f469"
+          "sha256": "1064f8cb8a5155b6dd9a89e96b5c05dd7e63da0d8b8d1b8a905a591692527aba"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1249,12 +1249,12 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#studioterminals",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#studioterminals",
+        "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
     "reference/cli": {
@@ -1281,7 +1281,7 @@
         },
         {
           "path": "apps/cli/src/commands/studio.ts",
-          "sha256": "bdab36efae0d4b128094485b2739cf6ce53d8908c89fb8c628e5eb68c3a79c69"
+          "sha256": "41ca4184d1cc27a803f13bc65200914518b51c43348ffb57839b75b73a285a2a"
         },
         {
           "path": "apps/cli/src/commands/update.ts",
@@ -1297,31 +1297,31 @@
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+          "sha256": "2a365c30ad3904c18536be1a163abee15fca04f534b409c7dc2d8d7edf048f04"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "24967d14a49fa0bbc344d1a54b67fcbe7acc02d7467d9df118d0062c5855482d"
+          "sha256": "7922c89c69d8c5a15a96739505b894fc3f5b8fc3a39429b43ecdb263a1c185e3"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
-          "sha256": "b64fe5953ce77ea4dd9cc25d3e21c07582f3e58686543c494d7039f9f39c897d"
+          "sha256": "5e731db249b4805875a5fadc3cdb3b94d07693400c4fd4e821580b701e362fb0"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1329,63 +1329,63 @@
         },
         {
           "path": "packages/methodology/manifest.json",
-          "sha256": "4be19d39fc4e0b4e17d3b9dd2c31576ceab585694a7d885621e6b521d2efdc2e"
+          "sha256": "d6e445971c863900ab4319b7477a8155417c7754bdebc4e584cc5693cd83c30d"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#referencecli",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#referencecli",
+        "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
     "reference/skills": {
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "8914bc59c0d54c5699cd551b1006236001ec5fa209dd54de22abb7fd9a69c5e8"
+          "sha256": "13cc895a838e62c0e7f99a7ae764a08c07358e83a01e15e86c6af2fefbdeaec9"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "packages/methodology/manifest.json",
-          "sha256": "4be19d39fc4e0b4e17d3b9dd2c31576ceab585694a7d885621e6b521d2efdc2e"
+          "sha256": "d6e445971c863900ab4319b7477a8155417c7754bdebc4e584cc5693cd83c30d"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-fix/SKILL.md.resource",
-          "sha256": "e250859a492627973b64bd25add4edec38d1ce190412e91faffc4f8e59804e51"
+          "sha256": "4bd0a77d4c78b936531ea62b4e205dd81210fb57cfcd1eaf4e95520c61213dff"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+          "sha256": "83a176a6299b4f92ec30b4658af930d7bc7cbdb1dfca87475b536057230ace79"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-migrate/SKILL.md.resource",
-          "sha256": "30b98a76e4cbf4c7281498793093c7c854980a10c07d98d7f3b1df2119274b94"
+          "sha256": "cfddd8d9d77e6ac46f2533cf6dc978c4a9200e89bff614abe7b2beca80cd3aae"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
-          "sha256": "512faf08830e3b6d9bdc6129c18e6b3e9a4c511dfb3136b44559fd95b3efa478"
+          "sha256": "dbe9461a07ace09ee29dc242db5fb4a0ad25ef61e183f69a3bde182cf35c15f2"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile-fix/SKILL.md.resource",
@@ -1397,11 +1397,11 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
-          "sha256": "f77c10b243942ca984e1f4140123d6030b4062ff8d3a84030036a1089a7ddee0"
+          "sha256": "b8265dd49647fea5eca2dea29bc9762f2aa241d7ca93ff5cbf2b07eafee07226"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
-          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+          "sha256": "33ba2a105e49c0f5665384642e0a37596046ba1de96efc2fa234ac4198797ff6"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-version/SKILL.md.resource",
@@ -1413,7 +1413,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
-          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+          "sha256": "619ec50ef16d035be62805b3114f4fee25ef1fb01568e388c75425d7ec9dc18f"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
@@ -1421,39 +1421,39 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
-          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+          "sha256": "131c289beb27c3a8be8beacf9924a4183bdf95bbcad8643b21c867602ad7c6aa"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#referenceskills",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#referenceskills",
+        "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
     "reference/agent-integrations": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "24967d14a49fa0bbc344d1a54b67fcbe7acc02d7467d9df118d0062c5855482d"
+          "sha256": "7922c89c69d8c5a15a96739505b894fc3f5b8fc3a39429b43ecdb263a1c185e3"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
-          "sha256": "b64fe5953ce77ea4dd9cc25d3e21c07582f3e58686543c494d7039f9f39c897d"
+          "sha256": "5e731db249b4805875a5fadc3cdb3b94d07693400c4fd4e821580b701e362fb0"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1461,71 +1461,71 @@
         },
         {
           "path": "packages/methodology/manifest.json",
-          "sha256": "4be19d39fc4e0b4e17d3b9dd2c31576ceab585694a7d885621e6b521d2efdc2e"
+          "sha256": "d6e445971c863900ab4319b7477a8155417c7754bdebc4e584cc5693cd83c30d"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#referenceagent-integrations",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#referenceagent-integrations",
+        "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
     "reference/project-structure": {
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "8914bc59c0d54c5699cd551b1006236001ec5fa209dd54de22abb7fd9a69c5e8"
+          "sha256": "13cc895a838e62c0e7f99a7ae764a08c07358e83a01e15e86c6af2fefbdeaec9"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+          "sha256": "2a365c30ad3904c18536be1a163abee15fca04f534b409c7dc2d8d7edf048f04"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "4b168dee229fe67da646d1fff1fa944c4fe908b0be8c7a231bdeda042ab506c7"
+          "sha256": "bbbc54f1431917c6616c447a50e8645dd1cadbf59689b5675534f0bcd029ac5a"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "24967d14a49fa0bbc344d1a54b67fcbe7acc02d7467d9df118d0062c5855482d"
+          "sha256": "7922c89c69d8c5a15a96739505b894fc3f5b8fc3a39429b43ecdb263a1c185e3"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
-          "sha256": "b64fe5953ce77ea4dd9cc25d3e21c07582f3e58686543c494d7039f9f39c897d"
+          "sha256": "5e731db249b4805875a5fadc3cdb3b94d07693400c4fd4e821580b701e362fb0"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "412ca67e980f85bfd9540547f234f92deacdf315086831965a4e35e19a51f469"
+          "sha256": "1064f8cb8a5155b6dd9a89e96b5c05dd7e63da0d8b8d1b8a905a591692527aba"
         },
         {
           "path": "packages/methodology/manifest.json",
-          "sha256": "4be19d39fc4e0b4e17d3b9dd2c31576ceab585694a7d885621e6b521d2efdc2e"
+          "sha256": "d6e445971c863900ab4319b7477a8155417c7754bdebc4e584cc5693cd83c30d"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
-          "sha256": "95aeeff90447d769583a08386d70b2cad9bc048aff1a676854582fe9b8cbe1e5"
+          "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
-          "sha256": "2a2f2de4f2f7ad1b4bedb58bf0eaa8a2b4860df1fa6ef1b25991c06821fd33d2"
+          "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile-methodology/SKILL.md.resource",
@@ -1537,39 +1537,39 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
-          "sha256": "70f03000cab067cb896b630842aca084c7ca0c012740636a3c902f19024b6364"
+          "sha256": "619ec50ef16d035be62805b3114f4fee25ef1fb01568e388c75425d7ec9dc18f"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
-          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+          "sha256": "131c289beb27c3a8be8beacf9924a4183bdf95bbcad8643b21c867602ad7c6aa"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#referenceproject-structure",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#referenceproject-structure",
+        "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
     "reference/records": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/project-validation.md",
-          "sha256": "b64fe5953ce77ea4dd9cc25d3e21c07582f3e58686543c494d7039f9f39c897d"
+          "sha256": "5e731db249b4805875a5fadc3cdb3b94d07693400c4fd4e821580b701e362fb0"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "ff9c32ff4ef4ca744b9f5b3b54ba0e6423db6e38352377ac57adf632b647ef46"
+          "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "cdab3aef8dcb6f00ed4d104a2d7be807b2162125e3db58878f68e97f9a18fee9"
+          "sha256": "83a176a6299b4f92ec30b4658af930d7bc7cbdb1dfca87475b536057230ace79"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
-          "sha256": "78cba41200d7049aab7d6eb9aedfbe015c246132352c7f85ab925e2b41f96f67"
+          "sha256": "33ba2a105e49c0f5665384642e0a37596046ba1de96efc2fa234ac4198797ff6"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-version/SKILL.md.resource",
@@ -1577,64 +1577,64 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
-          "sha256": "7f386e55b1df0ce8cfbb901f0a3752f89a0fadd33542fc215e48c9ff3112f8c5"
+          "sha256": "131c289beb27c3a8be8beacf9924a4183bdf95bbcad8643b21c867602ad7c6aa"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#referencerecords",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#referencerecords",
+        "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
     "reference/platforms": {
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "8914bc59c0d54c5699cd551b1006236001ec5fa209dd54de22abb7fd9a69c5e8"
+          "sha256": "13cc895a838e62c0e7f99a7ae764a08c07358e83a01e15e86c6af2fefbdeaec9"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+          "sha256": "2a365c30ad3904c18536be1a163abee15fca04f534b409c7dc2d8d7edf048f04"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "4b168dee229fe67da646d1fff1fa944c4fe908b0be8c7a231bdeda042ab506c7"
+          "sha256": "bbbc54f1431917c6616c447a50e8645dd1cadbf59689b5675534f0bcd029ac5a"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "24967d14a49fa0bbc344d1a54b67fcbe7acc02d7467d9df118d0062c5855482d"
+          "sha256": "7922c89c69d8c5a15a96739505b894fc3f5b8fc3a39429b43ecdb263a1c185e3"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
-          "sha256": "b64fe5953ce77ea4dd9cc25d3e21c07582f3e58686543c494d7039f9f39c897d"
+          "sha256": "5e731db249b4805875a5fadc3cdb3b94d07693400c4fd4e821580b701e362fb0"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "412ca67e980f85bfd9540547f234f92deacdf315086831965a4e35e19a51f469"
+          "sha256": "1064f8cb8a5155b6dd9a89e96b5c05dd7e63da0d8b8d1b8a905a591692527aba"
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "638b40bbb47c60796ee05c17933172564a9f82c8d6195bb9fb1d5b5c87727be8"
+          "sha256": "d87ff322281d7f35ff1ed21898474d1e4899876c9da68ea648dad0c922ef3cf6"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#referenceplatforms",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#referenceplatforms",
+        "revision": "3175526664a8ad89257853c5b6e7609f090b8874"
       }
     },
     "reference/troubleshooting": {
@@ -1661,7 +1661,7 @@
         },
         {
           "path": "apps/cli/src/commands/studio.ts",
-          "sha256": "bdab36efae0d4b128094485b2739cf6ce53d8908c89fb8c628e5eb68c3a79c69"
+          "sha256": "41ca4184d1cc27a803f13bc65200914518b51c43348ffb57839b75b73a285a2a"
         },
         {
           "path": "apps/cli/src/commands/update-output.ts",
@@ -1681,7 +1681,7 @@
         },
         {
           "path": "apps/studio/src/page/WorldLayout.tsx",
-          "sha256": "882aa26367829a23280b8cb47713c405fee85567f1bf5476aae0d35865601329"
+          "sha256": "f2d36be6bf3440a4aee4aa2c6d9a870b5ff79c4cb313efdcb2e78f5f81eebeba"
         },
         {
           "path": "apps/studio/src/page/components.tsx",
@@ -1689,7 +1689,7 @@
         },
         {
           "path": "apps/studio/src/server/claim.ts",
-          "sha256": "fef227a24f9b2e83ab568b8bd356e32c6f3fa77f4867f37cc193e2852339849c"
+          "sha256": "32ca7120c01f08799d6ee38a35ea1fc4cd853cb9b297394d0e3f45e57dee5a15"
         },
         {
           "path": "apps/studio/src/server/gate.ts",
@@ -1697,51 +1697,51 @@
         },
         {
           "path": "apps/studio/src/server/headers.ts",
-          "sha256": "347fed93f8effe4773b9fd8869bb16f0a45d64802d686825e5a53908112885fe"
+          "sha256": "7862d9682fe04799a1e5a5e5ad9788435035f5fa0c4c3562c9a1cf3e728ed15d"
         },
         {
           "path": "apps/studio/src/server/opener.ts",
-          "sha256": "f57da6bc7338dc61812d8e8675351889c9a75d4948f46d9dbbbabdf82a115d26"
+          "sha256": "32907e5d87433154bebee7f60b06288f416c16d8d1936807da7a89b28e0d80b7"
         },
         {
           "path": "apps/studio/src/server/run.ts",
-          "sha256": "e63ddd3255029bb2ec5122596bfdf76486aa8526d7b210c083face9477121649"
+          "sha256": "6ed0d02c2d1df205fc6039f5aa139acbdb8c9e4164ec4304dc4df7fb28a47dc3"
         },
         {
           "path": "apps/studio/src/server/server.ts",
-          "sha256": "447b3d643899e819f6aee31afecb4ac82d8276e24b70cbd3e9a84c0482e41ba2"
+          "sha256": "84a8713ffddb844888f89999ea527af5456bd9249a0998a1980ca7f3c8d46182"
         },
         {
           "path": "apps/studio/src/server/session.ts",
-          "sha256": "93bfb2de5885e75559f13849fb4720acb2126e8f024a71c1ed0bb07b81320a75"
+          "sha256": "91f35bf517e2fa16b37d323447ff3abd004cfcf78000f037fd9f5e8775817f04"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "a11a0792a8b739e9f4cde3301ee7242c927dd3542fd14b52d8debd17270fe45e"
+          "sha256": "2a365c30ad3904c18536be1a163abee15fca04f534b409c7dc2d8d7edf048f04"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "24967d14a49fa0bbc344d1a54b67fcbe7acc02d7467d9df118d0062c5855482d"
+          "sha256": "7922c89c69d8c5a15a96739505b894fc3f5b8fc3a39429b43ecdb263a1c185e3"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "d8c36ef2f6ece2124a05d9ba3dac411bcb2b42d107e06f5306246ae9538f8030"
+          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
-          "sha256": "b64fe5953ce77ea4dd9cc25d3e21c07582f3e58686543c494d7039f9f39c897d"
+          "sha256": "5e731db249b4805875a5fadc3cdb3b94d07693400c4fd4e821580b701e362fb0"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "06882c4df39069c22123bb299fa669f3ea175eba30aca5e1e2050fce0887b682"
+          "sha256": "055a460286c88d5e47a713bb920f7999663a04a806ffb623a2a082b844bff5bd"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1773,28 +1773,28 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#referencetroubleshooting",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/stories/005-markdown-preview-images/04a-documentation-check.md#referencetroubleshooting",
+        "revision": "9456365430dffbd7dfee6ea63721d5c1d1e62f0f"
       }
     },
     "reference/glossary": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "8fbf3bae6beedbef4bfc8765c30d8dd341f8c793faed939bd6aa3b431542872c"
+          "sha256": "d19f0087b917cfae1091c2e18787ab03932b4f6681f685166a163a468e6cfec9"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "46900b50bebc534ae9d09478a4dc30f8b075dbe2332b8f0bc6b84144196f59b6"
+          "sha256": "2f923b5f57c2ef9417efe7cf076876de688541010194ed85efedb7f411d6a349"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "412ca67e980f85bfd9540547f234f92deacdf315086831965a4e35e19a51f469"
+          "sha256": "1064f8cb8a5155b6dd9a89e96b5c05dd7e63da0d8b8d1b8a905a591692527aba"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v2.1/stories/011-terminal-image-attachments/04a-documentation-check.md#referenceglossary",
-        "revision": "20c9623f40036e6a277a4fa4720e4a1d1512c9fd"
+        "record": "knowledge/ongoing/v2.4/documentation-check-2026-12-21.md#referenceglossary",
+        "revision": "4894c7d1d8f6f2b0712525f220a37b1877eb346e"
       }
     }
   }

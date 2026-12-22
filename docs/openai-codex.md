@@ -2,7 +2,7 @@
 
 RDD Toolkit works with two agents: Claude Code and OpenAI Codex. A project can have either or both. This page covers Codex: how to use it, what has been verified, and what to watch out for.
 
-> **Read this first.** A full Story has been run on a real Codex, from Specify to Reconcile. A project straight from `rdd init` is not enough for that: see [Before your first Story](#before-your-first-story). [What has been verified](#what-has-been-verified) says what was checked and how.
+> **Read this first.** A full Story has been run on a real Codex, from Specify to Reconcile, with methodology 2.2.0 and in a project prepared for it: see [Before your first Story](#before-your-first-story). No real agent has run with the methodology the Toolkit bundles now, 3.0.0. [What has been verified](#what-has-been-verified) says what was checked and how.
 
 ## Setting up
 
@@ -32,12 +32,14 @@ This installs the RDD Skills into `.agents/skills/`, where Codex looks for a pro
 
 ## Before your first Story
 
-Methodology 2.2.0 expects a few things of a project by the time code is written. `rdd init` does not create them, and without them Codex will stop and ask you instead of implementing:
+`rdd init` installs the methodology. It does not set up your project's development tools or describe your project. Prepare these before you start:
 
-- **Git, with a commit.** Test results are recorded against the commit they ran on, and a new Story number is checked against your shared branch. Planning works without Git; in our runs, getting through Implement did not.
-- **A test command that records its results** in `tests/status/TEST-STATUS.md`, described in `tests/README.md`. `TEST_METHODOLOGY.md` says what it has to record.
-- **A typecheck command**, for the kinds of change the methodology requires one for.
+- **Git, with a commit.** Test results are recorded against the commit they ran on, and a new Story number is checked against your shared branch.
 - **Your project described in `AGENTS.md`, section 2**: what it is, what it is written in, and whether you work alone. Until that is filled in, the agent is told not to choose a technology.
+
+**You do not have to build testing tools first.** With methodology 3.0.0, a project without a typecheck command, or without a command that records test results in `tests/status/TEST-STATUS.md`, can go ahead: the agent runs the tests you have and records each run in the Story. When you want automatic recording, `TEST_METHODOLOGY.md` says what it has to record.
+
+This differs from methodology 2.2.0, where a real Codex stopped before writing code in projects straight from `rdd init`. The corrected rules have not been tried with a real agent. If Codex still stops to ask about test reporting, answer it as you see fit: the rules no longer require a mechanism you do not have.
 
 Codex will also ask before it lists the processes running on your computer. `AGENTS.md` tells agents to look at them before they start work, and that is outside Codex's sandbox. It is Codex's own prompt, and it is yours to answer.
 
@@ -52,6 +54,8 @@ $rdd-plan
 ```
 
 The methodology's documents write commands the Claude Code way, as `/rdd-plan`. In Codex that is `$rdd-plan`.
+
+**In a Codex session that is already running.** The letter also lists the Codex terminals that Studio started and that are still running. Choose one, and Studio types the command into that session and sends it. The model and reasoning effort stay as they are there. This has been tested with a stand-in program only, not with a real Codex.
 
 ## How Studio names a Skill
 
@@ -107,7 +111,7 @@ Both apply to that session only and change nothing in your Codex configuration.
 
 ## Changing them while Codex is running
 
-The **Change** button on a Codex terminal types `/model` at Codex's prompt and sends nothing. Press Enter to open Codex's menu. **In that menu the two keys do different things:**
+Studio has no control for this. Type `/model` at Codex's prompt and press Enter to open Codex's menu. **In that menu the two keys do different things:**
 
 | Key | What it does |
 |---|---|
@@ -140,16 +144,16 @@ Three different things can be stopped, and closing a terminal does not stop all 
 
 ## Two places where the methodology still says Claude
 
-Methodology 2.2.0 was written when Claude Code was the only agent:
+The methodology is the same for both agents, and two places in it follow Claude Code:
 
 - Commands are written as `/rdd-plan`. In Codex, type `$rdd-plan`. The full Story runs on Codex were made this way, and the wording did not get in the way.
-- The `rdd-migrate` Skill prints a path under `.claude/`. No real-agent run exercised it: migrating a project with Codex has not been verified.
+- `DEVELOPMENT_METHODOLOGY.md` names the file of the `rdd-migrate` Skill by its path under `.claude/`. In a project set up for Codex only, that file is under `.agents/skills/`. Migrating a project with Codex has not been verified.
 
 ## What has been verified
 
 **Checked against a real Codex 0.178.0 on macOS**, during development, using small test Skills in throwaway projects:
 
-- A Skill named in the initial prompt loads and runs, in a folder without Git
+- A Skill named in the initial prompt loads and runs
 - Naming the Skill by path loads the project's Skill when a personal Skill has the same name
 - `AGENTS.md` is loaded, and is not loaded in a folder marked untrusted
 - A `$name` in the user's text loads that Skill too
@@ -165,7 +169,7 @@ Methodology 2.2.0 was written when Claude Code was the only agent:
 - Studio's letter, warnings, refusals and controls
 - All of the above from the packed npm package
 
-**Run end to end on a real Codex 0.178.0 on macOS**, with the methodology's own Skills, on one very small Story, in projects set up as in [Before your first Story](#before-your-first-story):
+**Run end to end on a real Codex 0.178.0 on macOS**, with the methodology's own Skills, on one very small Story, once each. The methodology was version 2.2.0, and the projects had Git with a commit, a test command that records its results, a typecheck command and a filled-in `AGENTS.md`:
 
 - The full lifecycle on Codex: Specify, Plan, Tasks, Implement and Reconcile
 - Codex stopped at each approval gate and waited
@@ -173,6 +177,6 @@ Methodology 2.2.0 was written when Claude Code was the only agent:
 - A handoff: Claude Code wrote the spec, plan and tasks, a new Codex session implemented them, and a new Claude Code session reconciled the Story, with nothing passed between them but the files
 - `/rdd-plan` sent from Studio, with a model and a reasoning effort chosen in the letter
 
-**Not verified:** sending the other methodology commands from Studio to a real Codex, and migrating a project with Codex.
+**Not verified:** a Story with methodology 3.0.0, sending the other methodology commands from Studio to a real Codex, and migrating a project with Codex.
 
 **Not checked at all:** any Codex version other than 0.178.0, and Codex on anything other than macOS.

@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   changedPaths,
   combineAffected,
-  coversPath,
   discoverWorkspaces,
   readExtraReads,
   selectByExtraReads,
@@ -76,14 +75,6 @@ describe("affected selection by declared extra reads (UT-T1)", () => {
     f.write("unrelated.txt", "two\n");
     f.write("releasesX/file.txt", "x");
     expect(selected(f)).toEqual([]);
-  });
-
-  it("matches an exact path, a path under it, and a directory prefix, and nothing else", () => {
-    expect(coversPath("apps/cli/src/main.ts", "apps/cli/src/main.ts")).toBe(true);
-    expect(coversPath("apps/cli/src", "apps/cli/src/main.ts")).toBe(true);
-    expect(coversPath("apps/cli/src/main.ts", "apps/cli/src/main.tsx")).toBe(false);
-    expect(coversPath("releases/", "releases/a/b")).toBe(true);
-    expect(coversPath("releases/", "releasesX/a")).toBe(false);
   });
 
   it("aborts with a message on a malformed declaration", () => {

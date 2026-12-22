@@ -1,6 +1,6 @@
-This guide turns an empty folder into an RDD project, connects Claude Code to it and describes the project for the agent. You need RDD Toolkit installed first, which is not yet publicly available; see [Installation](/docs/getting-started/installation/).
+This guide turns an empty folder into an RDD project, connects Claude Code to it and describes the project for the agent. You need RDD Toolkit installed first; see [Installation](/docs/getting-started/installation/).
 
-The example project is called `example`, a small website for an invented community garden. Paths such as `/Users/you/projects/example` are illustrative.
+The example project is called `example`, a small website for an invented community garden. Paths such as `/Users/you/projects/example` are illustrative. The output shown is that of the current version of the Toolkit.
 
 ## Before you begin {#before}
 
@@ -28,7 +28,7 @@ Plan:
   …
   create     knowledge/ongoing/v1/v1.md
 Version v1 will be registered as In Development.
-Dry run with integration claude-code: no changes were made (43 to create, 0 unchanged, 0 conflicts).
+Dry run with integration claude-code: no changes were made (47 to create, 0 unchanged, 0 conflicts).
 ```
 
 `(claude-code)` marks the files of the Claude Code integration. If the preview lists a `conflict`, the real run would be refused and nothing would be changed: move the named file out of the folder and preview again.
@@ -51,7 +51,7 @@ Created:
   …
   knowledge/ongoing/v1/v1.md
 Version v1 is registered as In Development.
-Initialized with methodology 2.2.0 and integration claude-code: 43 created, 0 unchanged.
+Initialized with methodology 3.0.0 and integration claude-code: 47 created, 0 unchanged.
 ```
 
 ```visual
@@ -63,7 +63,7 @@ caption: Initializing an empty folder with the Claude Code integration.
 alt: Terminal output listing the created files and "Version v1 is registered as In Development."
 ```
 
-The folder now holds the four methodology documents, the 13 agent commands for Claude Code, the project manifest and an empty knowledge area with a first version, `v1`. For example, at the top level:
+The folder now holds the four methodology documents, the 14 agent commands for Claude Code, the project manifest and an empty knowledge area with a first version, `v1`. For example, at the top level:
 
 ```text
 example/
@@ -80,7 +80,7 @@ example/
         └── v1/
 ```
 
-What each file is, and who writes it, is listed on [Project structure](/docs/reference/project-structure/#tree). Because the folder was new and empty, `rdd init` also registered `v1` as `In Development`, so the first Story can start without registering a version. Registering `v1` this way was verified with the Toolkit's development build only, not from an installed package; see [Known limitations](/docs/reference/platforms/#limitations).
+What each file is, and who writes it, is listed on [Project structure](/docs/reference/project-structure/#tree). Because the folder was new and empty, `rdd init` also registered `v1` as `In Development`, so the first Story can start without registering a version.
 
 ## 3. Check the project {#check}
 
@@ -147,7 +147,7 @@ Claude Code finds the agent commands, such as `/rdd-specify`, as project skills.
 
 ## Put it under version control {#git}
 
-`rdd init` never reads or changes `.git` or `.gitignore`, and creates no `.gitignore`. Whether and when to put the project under version control, and to commit the initialized files, is your decision. Under the methodology, Git operations stay under your control: no agent command commits, pushes or deploys on its own.
+`rdd init` never reads or changes `.git` or `.gitignore`, and creates no `.gitignore`. In the two folders it leaves empty, `knowledge/fundamental/` and `knowledge/ongoing/v1/stories/`, it creates an empty hidden file named `.gitkeep`, because Git does not keep empty folders. Whether and when to put the project under version control, and to commit the initialized files, is your decision. Under the methodology, Git operations stay under your control: no agent command commits, pushes or deploys on its own.
 
 ## Next steps {#next}
 

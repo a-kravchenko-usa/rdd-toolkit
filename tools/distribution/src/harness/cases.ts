@@ -136,7 +136,9 @@ export function runCase(definition: CaseDef, subject: Subject, workRoot: string)
   const [project, home, emptyBin, stubBin] = ["project", "home", "empty-bin", "stub-bin"].map((name) => path.join(root, name)) as [string, string, string, string];
   for (const directory of [project, home, emptyBin, stubBin]) mkdirSync(directory, { recursive: true });
   const observations: Observation[] = [];
-  let baseline = { project: treeOf(project), home: treeOf(home) };
+  // These trees are compared with those of the other build's run of the same case, which may fall on another day.
+  const projectState = (): Record<string, string> => treeOf(project, { acrossRuns: true });
+  let baseline = { project: projectState(), home: treeOf(home) };
 
   const run = (args: readonly string[], options: { cwdFlag?: boolean; path?: "empty" | "stub" } = {}): Observation => {
     const searchPath = options.path === "stub" ? stubBin : emptyBin;
@@ -160,11 +162,11 @@ export function runCase(definition: CaseDef, subject: Subject, workRoot: string)
     historical: (name) => materializeHistorical(name, name === "methodology-2.0.0-claude-code-project" ? ["claude-code"] : [], project),
     removeManifest: () => rmSync(path.join(project, ".rdd"), { recursive: true, force: true }),
     mark: () => {
-      baseline = { project: treeOf(project), home: treeOf(home) };
+      baseline = { project: projectState(), home: treeOf(home) };
     },
   };
   definition.run(context);
-  const projectTree = treeOf(project);
+  const projectTree = projectState();
   const homeTree = treeOf(home);
   return {
     id: definition.id,

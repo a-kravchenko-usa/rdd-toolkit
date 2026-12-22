@@ -85,7 +85,7 @@ export interface StudioHooks {
   documents?: DocumentHooks;
   /** Test seams of the command dispatch (Story v2/010). */
   commands?: CommandHooks;
-  /** Test seams of the context reporting (Story v3/006). */
+  /** Test seams of the context reporting (Story v3/006). Reporting is switched off without them, so also in the shipped command. */
   reporting?: ReportingHooks;
   /** Test seams of image attachments (Story v2.1/011). */
   attachments?: AttachmentHooks;

@@ -25,9 +25,18 @@ async function enter(page: Page, name: RegExp): Promise<void> {
   await page.keyboard.press("Enter");
 }
 
+/**
+ * Opens the Story's board by the keyboard. An open terminal may stand over the board's button: a terminal takes the first free place under the placeholders
+ * (Story v2.1/009), and that button is not among the places it keeps clear of.
+ */
+async function openBoard(page: Page): Promise<void> {
+  await page.locator("button.world-actions").focus();
+  await page.keyboard.press("Enter");
+}
+
 /** Runs Plan for the Story from its board: opens the letter, sends it as a new conversation and waits for the terminal's cloud. */
 async function sendPlan(page: Page, terminals: number): Promise<void> {
-  await page.locator("button.world-actions").click();
+  await openBoard(page);
   const board = page.getByRole("dialog", { name: "Story actions" });
   await board.waitFor(WAIT);
   await board.getByRole("button", { name: /^Run Plan: starts \/rdd-plan/ }).click();
@@ -95,14 +104,14 @@ describe.each(ENGINES)("SC-001, the archive cloud and the Session Management win
         expect(await rows.nth(1).getAttribute("data-state")).toBe("running");
         expect(await rows.first().innerText()).toContain("Suggested");
         expect(await rows.first().innerText()).toContain("ended by itself");
-        expect(await rows.nth(1).innerText()).toContain("is still running Claude Code: end it first");
+        expect(await rows.nth(1).innerText()).toContain("is still running Claude Code: Send types the command into it");
         expect(await window_.innerText()).toContain("2 sessions in this project");
         const words = await window_.locator(".sess-words").allInnerTexts();
 
         // 6. the dispatch form says the same of the same conversations
         await page.keyboard.press("Escape");
         await window_.waitFor({ state: "detached", ...WAIT });
-        await page.locator("button.world-actions").click();
+        await openBoard(page);
         await page.getByRole("dialog", { name: "Story actions" }).getByRole("button", { name: /^Run Plan: starts \/rdd-plan/ }).click();
         const letter = page.locator(".paper-form");
         await letter.waitFor(WAIT);
@@ -193,7 +202,7 @@ describe.each(ENGINES)("SC-002, renaming a session and seeing the name everywher
         expect(studio.agentRenames()).toBe(2);
         await page.keyboard.press("Escape");
         await window_.waitFor({ state: "detached", ...WAIT });
-        await page.locator("button.world-actions").click();
+        await openBoard(page);
         await page.getByRole("dialog", { name: "Story actions" }).getByRole("button", { name: /^Run Plan: starts \/rdd-plan/ }).click();
         const letter = page.locator(".paper-form");
         await letter.waitFor(WAIT);

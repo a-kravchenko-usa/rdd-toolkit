@@ -1,5 +1,7 @@
 # RDD Toolkit — Execution Roadmap
 
+> Historical planning input for the first versions, kept for reference. It is not current and describes no plan for future releases. Moved here from the repository root on 2026-12-21; its content below is unchanged.
+
 **Status:** Agreed implementation plan, not an implementation report.  
 **Working repository name:** `rdd-toolkit`  
 **License:** MIT · **Product language:** English · **Primary platform:** macOS

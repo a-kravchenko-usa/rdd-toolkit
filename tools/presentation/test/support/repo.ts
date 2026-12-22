@@ -36,8 +36,9 @@ export class FixtureRepo {
     this.write(`knowledge/ongoing/${version}/${version}.md`, `# Version ${version}\n\n- **Status:** ${status}\n\n## Stories\n\n| Story | Status |\n|---|---|\n`);
   }
 
+  // `git commit` starts a detached maintenance run. It may still be working in `.git` when the folder is removed (suspected in Issue Q-049, not reproduced), so it is switched off.
   git(...args: string[]): string {
-    const result = spawnSync("git", ["-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", ...args], { cwd: this.root, encoding: "utf8" });
+    const result = spawnSync("git", ["-c", "maintenance.auto=false", "-c", "gc.auto=0", "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", ...args], { cwd: this.root, encoding: "utf8" });
     if (result.status !== 0) throw new Error(`git ${args.join(" ")}: ${result.stderr}`);
     return result.stdout.trim();
   }

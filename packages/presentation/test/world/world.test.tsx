@@ -6,6 +6,7 @@ import { validateSnapshot } from "../../src/snapshot/validate.js";
 import * as composition from "../../src/world/CityWorld.js";
 import { factsOf, initialFacts } from "../../src/world/facts.js";
 import { MARKER, World, type WorldHandlers, type WorldProps } from "../../src/world/index.js";
+import { opaque } from "../../src/foundation/chrome/tokens.js";
 
 // Story v3/005, Slice 10: the world as a consumer uses it (FR-009, FR-014, FR-015, FR-018, FR-043; AC-007, AC-013, AC-014, AC-017). The composition's own rules are tested by the
 // suites that moved here with it; these cases hold what `World` adds: the snapshot it draws from, the handlers it offers, and what it does with a snapshot it cannot draw.
@@ -67,7 +68,7 @@ describe("what the world is drawn from (FR-011, FR-018, AC-017)", () => {
     const snapshot = snapshotWith(records);
     expect(validateSnapshot(snapshot)).toEqual([]);
     const direct = renderToStaticMarkup(
-      <composition.CityWorld {...scene} view={{ status: "", possiblyOutOfDate: undefined, showTree: true, areas: [{ name: "knowledge", view: snapshot.knowledge as never }], activity: [] }} facts={factsOf(records)} openPath={undefined} onOpen={nothing} onAction={nothing} />,
+      <composition.CityWorld {...scene} chipSurface={opaque(scene.chrome.chipBackground)} view={{ status: "", possiblyOutOfDate: undefined, showTree: true, areas: [{ name: "knowledge", view: snapshot.knowledge as never }], activity: [] }} facts={factsOf(records)} openPath={undefined} onOpen={nothing} onAction={nothing} />,
     );
     expect(render({ snapshot, handlers: { openDocument: nothing, action: nothing } })).toBe(direct);
   });

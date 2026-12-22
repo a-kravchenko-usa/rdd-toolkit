@@ -264,12 +264,15 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
   observation.start();
   records.start();
 
-  // Context reporting (Story v3/006): nothing is made until an agent that can report is started. Registered before the terminals, so it ends after them;
-  // a forced ending removes its private folder too.
-  const reporting = new ContextReporting(request.hooks?.reporting);
-  resources.own("reporting", () => reporting.dispose());
-  forced.unshift(() => reporting.dispose());
-  request.hooks?.reporting?.control?.(reporting);
+  // Context reporting (Story v3/006, continued as v2.4/003): switched off until that Story shows it on the page (Product Owner decision, 2026-12-21). It exists
+  // only when a test asks for it; the shipped command passes no hooks, so no agent is asked to report and nothing is made. When it exists: nothing is made
+  // until an agent that can report is started; registered before the terminals, so it ends after them; a forced ending removes its private folder too.
+  const reporting = request.hooks?.reporting === undefined ? undefined : new ContextReporting(request.hooks.reporting);
+  if (reporting !== undefined) {
+    resources.own("reporting", () => reporting.dispose());
+    forced.unshift(() => reporting.dispose());
+    request.hooks?.reporting?.control?.(reporting);
+  }
 
   // Image attachments (Story v2.1/011): the private tree in the temporary directory is made here, so that its lock is held for the instance's life.
   // Registered before the terminals, so it ends after them: a session whose process end is confirmed has then already removed its images, and a
@@ -286,7 +289,7 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
   const terminals = createTerminals({ root: request.root, expectedRoot: terminalRoot, hooks: request.hooks?.terminal });
   resources.own("terminals", () => terminals.disposeAll());
   forced.unshift(() => terminals.forceEndSync());
-  terminals.subscribe(() => reporting.retain((id) => terminals.get(id) !== undefined));
+  if (reporting !== undefined) terminals.subscribe(() => reporting.retain((id) => terminals.get(id) !== undefined));
   const now = request.hooks?.terminal?.clock?.now ?? (() => Date.now());
   // Registered after the terminals, so it is disposed before them: a detection in flight is ended and nothing further is started.
   if (request.hooks?.commands?.disabled !== true) {

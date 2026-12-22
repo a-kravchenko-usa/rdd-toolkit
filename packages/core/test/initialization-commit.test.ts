@@ -25,9 +25,12 @@ const expectInstalled = async (root: string): Promise<void> => {
 };
 
 /** Every file this run installs before the manifest, sorted by path (the order in which they are published). */
+/** The hidden file that keeps `knowledge/fundamental/` where Git keeps no empty folder (Issue Q-030): created with the folder, published after the resources and before the manifest. */
+const PLACEHOLDER = "knowledge/fundamental/.gitkeep";
+
 async function installedFiles(): Promise<string[]> {
   const tree = SOURCES.length > 0 ? await skillSourceTree() : { directories: [], files: [] };
-  return [...(await resourcesPromise).map((r) => r.path), ...tree.files].sort();
+  return [...(await resourcesPromise).map((r) => r.path), ...tree.files, PLACEHOLDER].sort();
 }
 
 const resourcesPromise = bundledInstalledResources();

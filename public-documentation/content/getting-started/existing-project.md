@@ -1,5 +1,5 @@
 > [!WARNING]
-> Migrating an existing project's accumulated knowledge into RDD is currently experimental. A Release Blocker of RDD Toolkit that concerns it, `RB-005`, is still open, so this page gives no migration or preparation instructions. Adopting a project that already follows RDD is a different task, and it is available.
+> Migrating an existing project's accumulated knowledge into RDD is currently experimental. Its acceptance with a real agent is not complete, so this page gives no migration or preparation instructions. Adopting a project that already follows RDD is a different task, and it is available.
 
 A project that already exists can come to RDD in more than one way, and they are not the same task. This page explains which situation applies to your project, what adoption does, and what migration involves. The current status of each is owned by [Platforms and limitations](/docs/reference/platforms/#summary).
 
@@ -7,13 +7,13 @@ A project that already exists can come to RDD in more than one way, and they are
 
 | Your project | What applies | Status |
 |---|---|---|
-| It was initialized by RDD Toolkit: it has a valid project manifest, `.rdd/manifest.json` | Nothing to attach: `rdd init` and `rdd adopt` report it as already initialized and change nothing | **Available** |
+| It was initialized by RDD Toolkit: it has a valid project manifest, `.rdd/manifest.json` | Nothing to attach: `rdd init` and `rdd adopt`, run without `--agent`, report it as already initialized and change nothing | **Available** |
 | It already follows RDD but was not set up by the Toolkit, and at least one of its governing documents is identical to the one the Toolkit bundles | Adoption: the Toolkit records which methodology files it can manage | **Available** |
 | It has accumulated knowledge, such as documentation, decisions or plans, that you want to bring into RDD | Migration, as Story 000 | **Experimental** |
 
 Migration is defined by what it brings in, not by the project's history: it brings an existing project's accumulated knowledge into RDD. That includes a project that has never used RDD; under the methodology, a project that already follows RDD can also be migrated when the migration's prerequisites hold.
 
-A project in which neither governing document (`DEVELOPMENT_METHODOLOGY.md`, `TEST_METHODOLOGY.md`) is identical to the bundled one cannot be adopted. A project on an earlier methodology is not refused for that reason alone: it is refused only when neither governing document matches. Bringing a project that cannot be adopted to the bundled methodology is **Not available**; see [Not available](/docs/reference/platforms/#not-available).
+A project in which neither governing document (`DEVELOPMENT_METHODOLOGY.md`, `TEST_METHODOLOGY.md`) is identical to the bundled one cannot be adopted. A project on an earlier methodology is not refused for that reason alone: it is refused only when neither governing document matches. Adopting such a project is **Not available**; see [Not available](/docs/reference/platforms/#not-available). The way to bring it to the bundled methodology is to prepare it, initialize it and migrate its knowledge, which is **Experimental**; see [Migrating an existing project's knowledge](#migrate).
 
 ## Adopting a project that already follows RDD {#adopt}
 
@@ -21,7 +21,7 @@ Adoption is **Available**. It attaches RDD Toolkit to a project that already con
 
 What adoption checks:
 
-- Each methodology document of the bundled methodology 2.2.0 is compared with the project's file at the same path, byte for byte, and reported as `identical`, `customized`, `absent` or `unverifiable`.
+- Each methodology document of the bundled methodology 3.0.0 is compared with the project's file at the same path, byte for byte, and reported as `identical`, `customized`, `absent` or `unverifiable`.
 - Adoption is refused only when the location of the project manifest cannot be used safely, or when no governing document (`DEVELOPMENT_METHODOLOGY.md` or `TEST_METHODOLOGY.md`) is identical to the bundled one.
 - It reads nothing inside `knowledge/fundamental/` or `knowledge/ongoing/`, and does not judge the project's Stories, versions or registries.
 
@@ -35,7 +35,7 @@ What adoption does not do:
 - It installs nothing: no missing methodology document, no agent commands and no `CLAUDE.md`. It creates no other file, and repairs, converts or migrates none.
 - It does not certify that the project is complete, consistent or ready for development.
 
-**The agent integration is chosen at adoption.** With the Claude Code integration selected, adoption examines that integration's files and records the identical ones. If none is identical, the integration is recorded without files: the agent commands are then not installed, and no Toolkit command installs them while the project stays on the bundled methodology version. Without the integration, it cannot be added to the project later with the verified package (adding one is **In development**). See [Choosing integrations](/docs/reference/agent-integrations/#choosing).
+**The agent integration is chosen at adoption.** With the Claude Code integration selected, adoption examines that integration's files and records the identical ones. If none is identical, the integration is recorded without files: adoption does not install the agent commands. To add an integration to the project later, or complete one that was recorded without files, use `rdd init --agent`. See [Choosing integrations](/docs/reference/agent-integrations/#choosing).
 
 Adoption runs no agent and does not need Claude Code.
 
@@ -80,7 +80,7 @@ Migration is **Experimental**: see [Current status](#status). This section descr
 
 Migration is **Experimental**.
 
-- **A mandatory security verification failed.** A real agent failed the mandatory security verification of the migration's protected-file rule: it ran a recursive content search over a project without excluding the protected files. The rule's text was corrected afterwards, and the corrected rule shipped with methodology 2.2.0 has not been verified with a real agent. RDD Toolkit tracks this as its Release Blocker `RB-005`, which is open. Only a real agent repeating the scenario can pass this verification, and no acceptance can waive it.
-- **Acceptance is unfinished.** The real-agent acceptance of the migration agent command, `/rdd-migrate`, and of the preparation procedure, as shipped with methodology 2.2.0, has not been completed.
+- **Acceptance is unfinished.** Testing of the migration agent command, `/rdd-migrate`, and of the preparation procedure with real agents is not complete. It is limited so far to Claude Code and an earlier methodology version; OpenAI Codex was not tested.
+- **The protected-file rule is a written instruction.** An agent can fail to follow it, and nothing technically prevents an agent from opening or searching a protected file.
 
-This Documentation therefore makes no claim that a migration keeps an agent away from files that can hold secrets, and gives no runnable migration or preparation instructions while `RB-005` is open. [Agent commands](/docs/reference/skills/#rdd-migrate) lists `/rdd-migrate` without an invocation.
+This Documentation therefore makes no claim that a migration keeps an agent away from files that can hold secrets, and gives no runnable migration or preparation instructions while migration is Experimental. [Agent commands](/docs/reference/skills/#rdd-migrate) lists `/rdd-migrate` without an invocation.

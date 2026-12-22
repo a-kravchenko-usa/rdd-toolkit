@@ -36,8 +36,11 @@ The breakdown is a numbered list of **parent slices**: `1.`, `2.` and so on. A s
   - **Cross-Cutting:** N/A
   - [ ] **1.1 Build the file from the table**
   - [ ] **1.2 Offer the file for download**
-  - **Verify (after full parent slice):** Typecheck; unit tests of the CSV builder; component test of the export menu; SC-001
+  - **Verify (after full parent slice):** Typecheck of the web application; `csv-builder.test.ts`; `export-menu.test.ts`; SC-001; about 2 minutes
   - **Show-Runners (after tests pass):** None: the project has no Show-Runner profiles
+
+## After All Slices
+- **Full Tests:** about 6 minutes
 ```
 
 The checkboxes record progress during Implement. A parent slice's box is checked only when the whole slice, including its verification, is complete, and a checked box means recorded as complete, not verified. The exact form that software reads is on [Record formats](/docs/reference/records/#tasks).
@@ -55,7 +58,7 @@ Each parent slice states:
 | Requirements | The `FR-` and `AC-` identifiers it delivers and verifies |
 | Data & Classifications | The data it affects and any project-defined classification, with a reference to the plan's reasoning, or `None` |
 | Cross-Cutting | The cross-cutting obligations and the project's own rules that apply to it, and their deliverables, or `N/A` |
-| Verify | The exact checks that run after the whole parent slice is implemented |
+| Verify | The exact checks that run after the whole parent slice is implemented, with one duration estimate |
 | Show-Runners | The Show-Runner profiles that review it, or `None` with the reason |
 
 Each item refers to the specification and the plan rather than copying them. An obligation that applies to a slice is completed within that slice, not deferred silently. Where the project's own rules require work or checks, these are assigned to the responsible slice or checkpoint.
@@ -64,12 +67,12 @@ Each item refers to the specification and the plan rather than copying them. An 
 
 Under the methodology, verification is attached to parent slices only, not to sub-slices:
 
-- **Verify** names the exact automated checks, such as typecheck and unit, component, integration or guard tests, and the scenario identifiers from the plan that the slice makes testable, such as `SC-001`. The kinds of test follow the plan's [Test Pyramid Gate](/docs/story-lifecycle/plan/#test-pyramid). When a slice needs no scenario, it says `None` with the reason. Scenario steps are not repeated here, and no exploratory tests are added.
+- **Verify** names the narrowest exact checks that prove the slice, written so that they can be run as named, such as typecheck and unit, component, integration or guard tests, and the scenario identifiers from the plan that the slice makes testable, such as `SC-001`. The kinds of test follow the plan's [Test Pyramid Gate](/docs/story-lifecycle/plan/#test-pyramid). When a slice needs no scenario, it says `None` with the reason. Scenario steps are not repeated here, and no exploratory tests are added.
 - **Show-Runners** names the profiles that review the slice. A review is required for every parent slice that users can see when a profile applies to it; `None` is allowed only when no profile applies, with the reason. You can ask for an additional review. See [Show-Runners](/docs/concepts/roles/#show-runners).
 
-In the development state of the methodology (2.4.0, not the 2.2.0 this Documentation describes, and installed by no released Toolkit), Verify names the narrowest checks that prove the slice, so that they run as written, with one duration estimate; see [Verification during a Story](/docs/guides/testing/#parent-slice).
+Verify also gives one duration estimate for the slice, and a reason when it runs a whole component's test suite. A full regression suite is not scheduled for a slice unless it is presented to you separately, with its reason and estimate, and so is slice verification of more than ten minutes: approving the task list otherwise authorizes neither. See [Verification during a Story](/docs/guides/testing/#parent-slice). [Full Tests](/docs/guides/testing/#full-tests), which follows the last slice, is not a slice check and needs no approval: the task list states its estimate once, separately, under `After All Slices`.
 
-All of these run only after the full parent slice is implemented; see [Verification gate](/docs/story-lifecycle/implement/#verification).
+The checks and reviews of a slice run only after the full parent slice is implemented; see [Verification gate](/docs/story-lifecycle/implement/#verification).
 
 ## Coverage check {#coverage}
 

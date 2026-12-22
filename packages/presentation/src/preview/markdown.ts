@@ -8,12 +8,15 @@ import { gfmStrikethrough } from "micromark-extension-gfm-strikethrough";
 import { gfmTable } from "micromark-extension-gfm-table";
 import { gfmTaskListItem } from "micromark-extension-gfm-task-list-item";
 import type { Definition, PhrasingContent, Root, RootContent } from "mdast";
+import { readHtml } from "./html-images.js";
 import { anchorsFor } from "./slug.js";
 
 // Story v2/005, plan §2.3, E-3 (FR-008, FR-009, FR-010, FR-011; AC-009, AC-010, AC-012): Markdown to a RENDER MODEL, never to HTML. The model holds text, structure
 // and the raw destination of links and images; it holds no string that could become markup, so nothing a document says can create an element, an attribute or a
 // handler. CommonMark with exactly four GitHub extensions (tables, task lists, strikethrough, literal autolinks); anything else, including raw HTML, is
 // LITERAL TEXT, never dropped and never interpreted. Footnotes, math, definition lists and front matter are not enabled, so their syntax stays text.
+// Story v2.4/005: with the option `images`, a small subset of raw HTML is read as images, comments and wrapper tags are hidden (`html-images.ts`), and everything
+// else stays literal. Without the option the model is as described above, unchanged.
 
 export type Inline =
   | { readonly t: "text"; readonly v: string }
@@ -22,8 +25,23 @@ export type Inline =
   | { readonly t: "br" }
   /** An explicit link or an autolink with an `http(s)://` address: the raw destination, decoded by the parser, resolved later by the page (FR-032). */
   | { readonly t: "link"; readonly target: string; readonly c: readonly Inline[] }
-  /** An image is NEVER loaded (FR-009): its alternative text and its destination are shown as text. */
-  | { readonly t: "image"; readonly alt: string; readonly target: string };
+  | ImageInline;
+
+/**
+ * An image of the document: its alternative text and its destination as written. The model never loads anything and holds no image; a consumer that supplies
+ * images (Story v2.4/005) is asked for each, and without one the alternative text and destination are shown as text.
+ */
+export interface ImageInline {
+  readonly t: "image";
+  readonly alt: string;
+  readonly target: string;
+  /** A requested width: whole pixels, or a percentage such as `50%`. */
+  readonly width?: number | string | undefined;
+  /** A requested height in whole pixels. */
+  readonly height?: number | undefined;
+  /** The addresses of a `<picture>`'s variants for a theme; the consumer chooses, and `target` is the fallback. */
+  readonly sources?: { readonly light?: string | undefined; readonly dark?: string | undefined } | undefined;
+}
 
 export type Align = "left" | "right" | "center" | undefined;
 
@@ -67,7 +85,13 @@ const textOf = (inlines: readonly Inline[]): string =>
     })
     .join("");
 
-export function renderModel(source: string): RenderModel {
+export interface RenderOptions {
+  /** For a consumer that supplies images (Story v2.4/005): HTML images and pictures become images of the model, and comments and bare `<div>`/`<p>` tags are not shown. */
+  readonly images?: boolean | undefined;
+}
+
+export function renderModel(source: string, options: RenderOptions = {}): RenderModel {
+  const images = options.images === true;
   const tree: Root = fromMarkdown(source, { extensions: EXTENSIONS, mdastExtensions: MDAST });
   const definitions = new Map<string, Definition>();
   const collect = (nodes: readonly RootContent[]): void => {
@@ -84,7 +108,48 @@ export function renderModel(source: string): RenderModel {
     return start === undefined || end === undefined ? "" : source.slice(start, end);
   };
 
-  const inlines = (nodes: readonly PhrasingContent[]): Inline[] => nodes.flatMap((node): Inline[] => inline(node));
+  const inlines = (nodes: readonly PhrasingContent[]): Inline[] => (images && nodes.some((node) => node.type === "html") ? withHtml(nodes) : nodes.flatMap((node): Inline[] => inline(node)));
+
+  /**
+   * A line of text that holds HTML: neighboring tags with only spaces between them are one piece, read together, so that `<a><img></a>` is one piece and stays text.
+   * Within a line a wrapper tag is hidden only when its piece also holds an image.
+   */
+  function withHtml(nodes: readonly PhrasingContent[]): Inline[] {
+    const result: Inline[] = [];
+    let removed = false;
+    for (let at = 0; at < nodes.length; at++) {
+      const node = nodes[at] as PhrasingContent;
+      if (node.type !== "html") {
+        result.push(...inline(node));
+        continue;
+      }
+      let piece = node.value;
+      let end = at;
+      for (let next = at + 1; next < nodes.length; next++) {
+        const other = nodes[next] as PhrasingContent;
+        if (other.type === "html") {
+          piece += nodes.slice(end + 1, next).map((between) => (between as { value: string }).value).join("") + other.value;
+          end = next;
+        } else if (other.type !== "text" || other.value.trim() !== "") break;
+      }
+      const read = readHtml(piece);
+      if (read.kind === "tags" && (read.content.length > 0 || !read.wrappers)) {
+        removed ||= read.content.length === 0;
+        result.push(...read.content);
+      } else result.push(...nodes.slice(at, end + 1).flatMap((part): Inline[] => inline(part)));
+      at = end;
+    }
+    return removed ? trimmed(result) : result;
+  }
+
+  /** Where a hidden piece stood at the start or the end of a line, no space is left behind. */
+  function trimmed(list: Inline[]): Inline[] {
+    const first = list[0];
+    if (first?.t === "text") list[0] = { t: "text", v: first.v.trimStart() };
+    const last = list[list.length - 1];
+    if (last?.t === "text") list[list.length - 1] = { t: "text", v: last.v.trimEnd() };
+    return list.filter((item) => item.t !== "text" || item.v !== "");
+  }
 
   function inline(node: PhrasingContent): Inline[] {
     switch (node.type) {
@@ -135,8 +200,11 @@ export function renderModel(source: string): RenderModel {
         headings.push({ index, line: node.position?.start.line ?? 1, depth: node.depth, text: textOf(c) });
         return [{ t: "heading", depth: node.depth, c, anchor: undefined, line: node.position?.start.line ?? 1, index }];
       }
-      case "paragraph":
-        return [{ t: "p", c: inlines(node.children) }];
+      case "paragraph": {
+        const c = inlines(node.children);
+        // a paragraph with nothing left to show is not drawn
+        return c.length === 0 ? [] : [{ t: "p", c }];
+      }
       case "blockquote":
         return [{ t: "quote", c: node.children.flatMap(block) }];
       case "list":
@@ -150,8 +218,11 @@ export function renderModel(source: string): RenderModel {
         const cells = (row: typeof head): Inline[][] => (row === undefined ? [] : row.children.map((cell) => inlines(cell.children)));
         return [{ t: "table", align: (node.align ?? []).map((a) => a ?? undefined), head: cells(head), rows: rows.map(cells) }];
       }
-      case "html":
-        return [{ t: "literal", v: node.value }];
+      case "html": {
+        const read = images ? readHtml(node.value) : undefined;
+        if (read?.kind !== "tags") return [{ t: "literal", v: node.value }];
+        return read.content.length === 0 ? [] : [{ t: "p", c: read.content }];
+      }
       case "definition":
         return [];
       default:

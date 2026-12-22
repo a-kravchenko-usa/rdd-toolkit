@@ -24,6 +24,8 @@ const ACCEPTED: Readonly<Record<string, string>> = {
   // Methodology 2.4.0: the same Knowledge layout as 2.3.0 (testing and settlement rules change no layout); the identity was approved by the
   // Product Owner for Story v2.2/006 on 2026-12-21 and differs from 2.3.0 only because it includes the methodology version.
   "2.4.0": "e3e97820b7d1dd851730b98df2797c5d4f231e6f8a2210550802a6786fbcf02e",
+  // Methodology 3.0.0: the same Knowledge layout as 2.4.0; the identity was approved by the Product Owner on 2026-12-21 (Story v2.4/004).
+  "3.0.0": "e523d4688612fcdce93a1ab9f21a5125d654960dd20cc822bf70234e1eedb888",
 };
 
 describe("the accepted structural rule sets (permanent anchor, development-time only)", () => {

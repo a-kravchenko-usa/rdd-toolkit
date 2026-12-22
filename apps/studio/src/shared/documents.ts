@@ -1,4 +1,5 @@
 import type { Language } from "@rdd-toolkit/core";
+import type { RasterFormat } from "./image-format.js";
 
 // Story v2/005 (plan §4): the vocabulary the server and the page share about documents: the fixed classes of reason, the kinds, the shape of a content header
 // and the binary frame kinds. Types and constants only; no behavior, so the page and the server cannot drift apart.
@@ -44,8 +45,23 @@ export interface ContentHeader {
   readonly size: number;
 }
 
-/** Binary frame kinds. Server to page: 2 `doc-content`, 3 `doc-conflict`. Page to server: 16 `doc-save`, 17 `doc-recreate`. (Kind 1 is terminal output.) */
-export const FRAME_KIND = { content: 2, conflict: 3, save: 16, recreate: 17 } as const;
+/** Binary frame kinds. Server to page: 2 `doc-content`, 3 `doc-conflict`, 5 `doc-image`. Page to server: 16 `doc-save`, 17 `doc-recreate`. (Kind 1 is terminal output.) */
+export const FRAME_KIND = { content: 2, conflict: 3, image: 5, save: 16, recreate: 17 } as const;
+
+/** The formats of the images Preview shows (Story v2.4/005, FR-004), as the server judged them from the bytes. */
+export type ImageFormat = RasterFormat | "svg";
+
+export const IMAGE_FORMATS: readonly ImageFormat[] = ["png", "jpeg", "gif", "webp", "svg"];
+
+/** Why a project image was not sent: a class of reason a document has, or content that is none of the formats. */
+export type ImageRefusal = RefusalReason | "unsupported-format";
+
+/** The JSON header of a `doc-image` frame; the exact bytes of the file follow it. */
+export interface ImageHeader {
+  readonly id: number;
+  readonly format: ImageFormat;
+  readonly size: number;
+}
 
 /** One link's outcome as the server decided it (FR-033). Never says anything about a location outside the project. */
 export type LinkOutcome = { readonly state: "opens"; readonly kind: DocumentKind } | { readonly state: "not-found" } | { readonly state: "blocked"; readonly reason: RefusalReason };

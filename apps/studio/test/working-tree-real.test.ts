@@ -49,8 +49,9 @@ function repository(options: { commit?: boolean; files?: Record<string, string>;
   const marks = path.join(work, "marks");
   for (const directory of [root, home, marks]) mkdirSync(directory, { recursive: true });
   const environment = { PATH: process.env["PATH"] ?? "", HOME: home, XDG_CONFIG_HOME: home };
+  // `git commit` starts a detached maintenance run. It may still be working in `.git` when the folder is removed (suspected in Issue Q-049, not reproduced), so it is switched off.
   const git = (...args: string[]): string =>
-    execFileSync(gitProgram!, args, { cwd: top, encoding: "utf8", env: { ...environment, GIT_CONFIG_NOSYSTEM: "1", GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.invalid", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.invalid" }, stdio: ["ignore", "pipe", "pipe"] });
+    execFileSync(gitProgram!, ["-c", "maintenance.auto=false", "-c", "gc.auto=0", ...args], { cwd: top, encoding: "utf8", env: { ...environment, GIT_CONFIG_NOSYSTEM: "1", GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.invalid", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.invalid" }, stdio: ["ignore", "pipe", "pipe"] });
   const write = (file: string, content: string | Buffer): void => {
     const target = path.join(root, ...file.split("/"));
     mkdirSync(path.dirname(target), { recursive: true });

@@ -1,4 +1,4 @@
-import { agentArgumentProblems, reportingExpected } from "./agent-arguments.js";
+import { REPORTING_ACTIVE, agentArgumentProblems, reportingExpected } from "./agent-arguments.js";
 import { chmodSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync, mkdirSync, symlinkSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -137,10 +137,10 @@ export async function checkInstalledCommands(input: CommandsChecksInput): Promis
     const planned = await dispatch(wire, "rdd-plan", { kind: "story", path: READY_STORY }, "001-building");
     await wire.until(() => standIn.starts().length >= 1, 15_000);
     const first = standIn.starts()[0];
-    const withReporting = reportingExpected(root, input.home, readSettingsFile);
+    const withReporting = REPORTING_ACTIVE && reportingExpected(root, input.home, readSettingsFile);
     const problems = first === undefined ? ["the stand-in was not started"] : agentArgumentProblems(first.argv, "/rdd-plan 001-building", withReporting);
     const exact = problems.length === 0;
-    check("commands-accepted-reaches-the-agent-exactly", planned?.["outcome"] === "started" && exact && first?.cwd === root, planned?.["outcome"] === "started" ? `the stand-in was started once with ${JSON.stringify(first?.argv ?? [])} (${withReporting ? "context reporting can be attached: the --settings pair, then the four original arguments" : "context reporting cannot be attached: the four original arguments"}${exact ? ", as the adapter contract says" : `; ${problems.join("; ")}`}) in ${first?.cwd === root ? "the canonical project root" : `${first?.cwd ?? "no directory"} (expected the canonical root)`}` : `the dispatch was answered ${JSON.stringify(planned)}`);
+    check("commands-accepted-reaches-the-agent-exactly", planned?.["outcome"] === "started" && exact && first?.cwd === root, planned?.["outcome"] === "started" ? `the stand-in was started once with ${JSON.stringify(first?.argv ?? [])} (${withReporting ? "context reporting can be attached: the --settings pair, then the four original arguments" : "context reporting is not attached: the four original arguments"}${exact ? ", as the adapter contract says" : `; ${problems.join("; ")}`}) in ${first?.cwd === root ? "the canonical project root" : `${first?.cwd ?? "no directory"} (expected the canonical root)`}` : `the dispatch was answered ${JSON.stringify(planned)}`);
 
     // 2. The delivered world does not change when the agent ran and wrote nothing.
     await sleep(1500);

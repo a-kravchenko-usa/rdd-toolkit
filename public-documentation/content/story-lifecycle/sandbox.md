@@ -39,7 +39,7 @@ The Story's hub stays concise: the stage state, the relevant tags, a short histo
 
 ## Skipping Sandbox {#skip}
 
-Sandbox is optional. When you tell the agent that a Story does not need a prototype, the agent records `Skipped` as the Sandbox state in the hub, and no prototype is created. `Skipped` is a state only Sandbox can have.
+Sandbox is optional. When you tell the agent that a Story does not need a prototype, the agent records `Skipped` as the Sandbox state in the hub, and no prototype is created. You can say so during Plan or in the Sandbox stage: the agent you tell records it, so you do not need to run `/rdd-sandbox` only to skip it. `Skipped` is a state only Sandbox can have.
 
 Skipping is your explicit decision: the methodology does not let an agent assume it. Before Tasks, the Sandbox outcome must be recorded, and Tasks and Implement start only when Sandbox is `Completed` or `Skipped`.
 
@@ -71,9 +71,18 @@ Once Implement has started, you can still return to Sandbox to refine the soluti
 An iteration works within the same Story:
 
 - **It is recorded.** Your authorization, quoted, with the reason, the date and the slices expected to be affected, is recorded as a numbered iteration in `02b-sandbox-notes.md` and referenced in the hub.
-- **Completed work is kept.** Completed slices stay checked, and the implementation, verification evidence, review decisions and earlier iterations are preserved. While the prototype is refined, the hub shows Sandbox `In Progress` and Implement `In Progress`, paused.
+- **Completed work is kept.** Completed slices stay checked, and the implementation, verification evidence, review decisions and earlier iterations are preserved. While the prototype is refined, the hub shows Sandbox and Tasks `In Progress`, and Implement `In Progress`, paused.
 - **Plan is involved when needed.** If the iteration's decisions change requirements or the plan, the loop with Plan above applies.
 - **Tasks are revised selectively.** Once the iteration's Sandbox is `Completed`, `/rdd-tasks` adds parent slices, whose numbers continue the existing ones, and revises only the slices the iteration affects. Completed slices that are not affected are neither reopened nor reset. A completed slice that is affected is reopened or followed by a rework slice, as you approve. Coverage of requirements, criteria and scenarios is checked again, and you approve the revised tasks.
-- **Affected work is verified again.** `/rdd-implement` runs the added or revised slices. Completed work the iteration affects is verified again at its parent-slice gate; earlier passing results are not reused after a relevant change.
+- **Affected work is verified again.** `/rdd-implement` runs the added or revised slices. Completed work the iteration affects is verified again at its parent-slice gate; earlier passing results are not reused after a relevant change. Earlier [Full Tests](/docs/guides/testing/#full-tests) results are stale too, so Full Tests runs once more when all slices are complete again.
+
+The hub shows these states during an iteration. Preparing the tasks does not begin while Sandbox is `In Progress`, although Tasks already reads `In Progress`.
+
+| Event | Sandbox | Tasks | Implement |
+|---|---|---|---|
+| You authorize the iteration | `In Progress` | `In Progress` | `In Progress` (paused) |
+| You approve the revised Sandbox | `Completed` | `In Progress` | `In Progress` (paused) |
+| The revised tasks are presented | `Completed` | `Awaiting Approval` | `In Progress` (paused) |
+| You approve the revised tasks | `Completed` | `Completed` | `In Progress` (may resume) |
 
 The iteration ends when Sandbox, Tasks and Implement are `Completed` again. Another iteration needs a new authorization. [Reconcile](/docs/story-lifecycle/reconcile/) starts only when no iteration is open.

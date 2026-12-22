@@ -128,6 +128,12 @@ export function unknownWords(node: Entry): string[] {
   return words;
 }
 
+/**
+ * A technical placeholder: the empty `.gitkeep` that `rdd init` leaves so that Git keeps a folder that would otherwise be empty (Issue Q-030). It is not content, so the world draws
+ * nothing for it and a folder that holds only it reads as empty. A `.gitkeep` that holds anything, or whose size is not known, is an ordinary file and is drawn.
+ */
+export const isPlaceholder = (entry: Entry): boolean => entry.type === "file" && entry.name === ".gitkeep" && entry.size === 0;
+
 const isMarkdown = (entry: Entry): boolean => entry.type === "file" && entry.name.endsWith(".md");
 const markerOf = (entry: Entry): Marker => (entry.type === "file" ? "file" : entry.type === "symbolic" ? "link" : "other");
 
@@ -157,6 +163,7 @@ function visit(
   // The entries above a child that the recognizer may look at: none for the city's own children; the chain down to this node otherwise.
   const childChain = names.length === 0 ? [] : [...chain, node];
   for (const child of node.children ?? []) {
+    if (isPlaceholder(child)) continue;
     const childNames = [...names, child.name];
     const childId = `${id}/${child.name}`;
     if (child.type === "directory") {

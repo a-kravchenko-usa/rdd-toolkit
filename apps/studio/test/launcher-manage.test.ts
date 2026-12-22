@@ -249,6 +249,40 @@ describe("a launcher that needs attention (FR-011, FR-013; AC-010, AC-011, SC-00
     expect(readdirSync(folder).sort()).toEqual([itemName("Decoy"), itemName("Docs"), itemName("Manual")].sort());
   });
 
+  // Issue Q-064 (NFR-2, P-4): making it again gives up the old record first; a failure afterwards must leave what there was.
+  it("that was deleted keeps its record and icon when making it again fails or is refused, at every step", async () => {
+    await made();
+    await service().changeIcon({ kind: "builtin", id: "leaf" });
+    rmSync(itemPath(), { recursive: true });
+    const before = everything();
+    for (const step of ["claim", "creating", "icon", "stage", "publish", "verify", "record"] as const) {
+      const failing = service({ fail: (at: CreationStep) => at === step });
+      expect(await failing.createAgain({ name: "Manual", icon: { kind: "default" } }), step).toEqual({ outcome: "failed" });
+      expect(everything(), step).toEqual(before);
+      expect(failing.view(), step).toMatchObject({ state: "attention", reason: "missing", name: "Docs", icon: { kind: "builtin", id: "leaf" } });
+    }
+    // a refusal of the folder, which comes before anything is made
+    rmSync(folder, { recursive: true });
+    writeFileSync(folder, "a file stands where the folder should");
+    const launchers = service();
+    expect((await launchers.createAgain({ name: "Manual", icon: { kind: "default" } })).outcome).toBe("refused");
+    expect(launchers.view()).toMatchObject({ state: "attention", name: "Docs" });
+    expect(closed, "a launcher's record is still there: its channel stays").toBe(0);
+  });
+
+  // Issue Q-067: a record of another format tells neither the name nor the icon, so there is nothing to repair from and it is made again.
+  it("whose record is of another format refuses Repair and is made again", async () => {
+    const launchers = await made();
+    writeFileSync(path.join(store(), "record.json"), JSON.stringify({ ...record(), format: 2 }));
+    expect(launchers.view()).toEqual({ state: "attention", reason: "outdated", place: expect.any(String) });
+    expect(await launchers.repair()).toEqual({ outcome: "refused", reason: "not-present" });
+    // the old item stays where it is, so it keeps its name
+    expect(await launchers.createAgain({ name: "Docs", icon: { kind: "default" } })).toEqual({ outcome: "refused", reason: "exists" });
+    expect(await launchers.createAgain({ name: "Manual", icon: { kind: "default" } })).toMatchObject({ outcome: "done" });
+    expect(launchers.view()).toMatchObject({ state: "present", name: "Manual" });
+    expect(readdirSync(folder).sort()).toEqual([itemName("Decoy"), itemName("Docs"), itemName("Manual")].sort());
+  });
+
   it("that is outdated is rewritten by Repair with the same name and icon", async () => {
     const launchers = await made();
     await launchers.changeIcon({ kind: "builtin", id: "leaf" });

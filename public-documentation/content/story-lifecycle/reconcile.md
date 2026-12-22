@@ -10,7 +10,7 @@ Reconcile runs when you invoke it. Implement only reports that the Story is read
 /rdd-reconcile
 ```
 
-Under the methodology, Reconcile first checks its entry conditions: an approved specification, plan and task list; Sandbox `Completed` or `Skipped`; Implement `Completed`, with no implementation iteration open; and, for every parent slice, its checkbox, its required verification, its reviews and the decisions on their findings. A file that exists or a checked box alone is not proof. If evidence is missing or out of date, the agent stops and reports it.
+Under the methodology, Reconcile first checks its entry conditions: an approved specification, plan and task list; Sandbox `Completed` or `Skipped`; Implement `Completed`, with no implementation iteration open; and, for every parent slice, its checkbox, its required verification, its reviews and the decisions on their findings. They also include the evidence of [Full Tests](/docs/guides/testing/#full-tests): passed, skipped with its recorded reason, or its remaining failures decided by you. A file that exists or a checked box alone is not proof. If evidence is missing or out of date, the agent stops and reports it.
 
 ## The audit {#audit}
 
@@ -69,6 +69,8 @@ To review every change before anything is written, enter in the agent instead:
 ```agent
 /rdd-reconcile --propose
 ```
+
+You can also ask in your own words, for example "Reconcile this Story, but show me the proposed changes first". An unambiguous request has the same effect.
 
 In this mode the agent audits without writing: it presents the exact proposed changes to Fundamental, the trackers, the report and the hub, and changes nothing in the project, not even a stage state, until you approve. On your approval it checks the proposal again against the current state of the project; if that changed materially, it presents a revised proposal for approval.
 

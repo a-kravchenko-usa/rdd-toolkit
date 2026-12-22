@@ -184,6 +184,7 @@ export const World = memo(function World({ snapshot, observation, handlers, open
         view={view}
         facts={facts}
         theme={scene.theme}
+        chipSurface={opaque(scene.chrome.chipBackground)}
         season={scene.season}
         sky={scene.sky}
         viewport={viewport}
@@ -219,7 +220,7 @@ export const World = memo(function World({ snapshot, observation, handlers, open
       data-rdd-presentation={MARKER}
       data-theme-ui={scene.theme}
       {...(reduced ? { "data-motion": "reduced" } : {})}
-      style={{ "--chip-bg": chrome.chipBackground, "--chip-surface": opaque(chrome.chipBackground), "--chip-text": chrome.chipText, "--chip-border": chrome.chipBorder, "--chip-shadow": chrome.shadow, "--chip-current-bg": chrome.currentBackground, "--chip-current-text": chrome.currentText, "--chip-font": chrome.font } as React.CSSProperties}
+      style={{ "--chip-bg": chrome.chipBackground, "--chip-surface": opaque(chrome.chipBackground), "--chip-text": chrome.chipText, "--chip-border": chrome.chipBorder, "--chip-hover": chrome.chipHover, "--chip-shadow": chrome.shadow, "--chip-current-bg": chrome.currentBackground, "--chip-current-text": chrome.currentText, "--chip-font": chrome.font } as React.CSSProperties}
     >
       {world}
     </Region>

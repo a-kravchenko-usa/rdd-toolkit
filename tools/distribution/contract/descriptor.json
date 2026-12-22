@@ -2,7 +2,7 @@
   "format": 1,
   "package": {
     "name": "rdd-toolkit",
-    "description": "Reconciliation-Driven Development toolkit: the rdd command-line interface.",
+    "description": "Command-line interface and local Studio for Reconciliation-Driven Development (RDD): structured software development with AI agents.",
     "license": "MIT",
     "private": true,
     "type": "module",

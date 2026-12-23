@@ -149,7 +149,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
@@ -157,8 +157,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#getting-startedinstallation",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-getting-startedinstallation",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "getting-started/new-project": {
@@ -329,7 +329,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "packages/methodology/manifest.json",
@@ -357,8 +357,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#conceptsgoverning-documents",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-conceptsgoverning-documents",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "concepts/roles": {
@@ -369,7 +369,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -425,8 +425,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#conceptsroles",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-conceptsroles",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "concepts/versions": {
@@ -477,7 +477,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
@@ -513,8 +513,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#story-lifecycle",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-story-lifecycle",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "story-lifecycle/specify": {
@@ -701,7 +701,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -745,8 +745,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#guidesai-agents",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-guidesai-agents",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "guides/review-and-approve": {
@@ -865,7 +865,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -909,8 +909,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#guidesparallel-work",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-guidesparallel-work",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "guides/versions": {
@@ -993,7 +993,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -1001,8 +1001,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#guidesupdating",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-guidesupdating",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "studio": {
@@ -1069,11 +1069,11 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "1064f8cb8a5155b6dd9a89e96b5c05dd7e63da0d8b8d1b8a905a591692527aba"
+          "sha256": "116e43c1c920755b108d3f150dce5ec624418750faa96bd045ee22bfbcb2d990"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1085,19 +1085,19 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#studio",
-        "revision": "74111de6b25c80e4467e8a74348d034532660ba9"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-studio",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "studio/visual-world": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "1064f8cb8a5155b6dd9a89e96b5c05dd7e63da0d8b8d1b8a905a591692527aba"
+          "sha256": "116e43c1c920755b108d3f150dce5ec624418750faa96bd045ee22bfbcb2d990"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
@@ -1105,8 +1105,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#studiovisual-world",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-studiovisual-world",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "studio/knowledge": {
@@ -1161,11 +1161,11 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "1064f8cb8a5155b6dd9a89e96b5c05dd7e63da0d8b8d1b8a905a591692527aba"
+          "sha256": "116e43c1c920755b108d3f150dce5ec624418750faa96bd045ee22bfbcb2d990"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1173,8 +1173,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#studio-knowledge",
-        "revision": "74111de6b25c80e4467e8a74348d034532660ba9"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-studioknowledge",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "studio/terminals": {
@@ -1237,11 +1237,11 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "1064f8cb8a5155b6dd9a89e96b5c05dd7e63da0d8b8d1b8a905a591692527aba"
+          "sha256": "116e43c1c920755b108d3f150dce5ec624418750faa96bd045ee22bfbcb2d990"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1253,8 +1253,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#studio-terminals",
-        "revision": "74111de6b25c80e4467e8a74348d034532660ba9"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-studioterminals",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "reference/cli": {
@@ -1321,7 +1321,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1333,8 +1333,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referencecli",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referencecli",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "reference/skills": {
@@ -1353,7 +1353,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "packages/methodology/manifest.json",
@@ -1425,8 +1425,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referenceskills",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referenceskills",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "reference/agent-integrations": {
@@ -1453,7 +1453,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1465,8 +1465,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referenceagent-integrations",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referenceagent-integrations",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "reference/project-structure": {
@@ -1505,11 +1505,11 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "1064f8cb8a5155b6dd9a89e96b5c05dd7e63da0d8b8d1b8a905a591692527aba"
+          "sha256": "116e43c1c920755b108d3f150dce5ec624418750faa96bd045ee22bfbcb2d990"
         },
         {
           "path": "packages/methodology/manifest.json",
@@ -1545,8 +1545,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referenceproject-structure",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referenceproject-structure",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "reference/records": {
@@ -1557,7 +1557,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
@@ -1581,8 +1581,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referencerecords",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referencerecords",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "reference/platforms": {
@@ -1621,11 +1621,11 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "1064f8cb8a5155b6dd9a89e96b5c05dd7e63da0d8b8d1b8a905a591692527aba"
+          "sha256": "116e43c1c920755b108d3f150dce5ec624418750faa96bd045ee22bfbcb2d990"
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
@@ -1633,8 +1633,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referenceplatforms",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referenceplatforms",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "reference/troubleshooting": {
@@ -1741,7 +1741,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "e913b56449bcc8d7d11244d3629db4bb3fc509f17bb0d521a277fdd35107fb75"
+          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1773,8 +1773,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reference-troubleshooting",
-        "revision": "74111de6b25c80e4467e8a74348d034532660ba9"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referencetroubleshooting",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     },
     "reference/glossary": {
@@ -1789,12 +1789,12 @@
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "1064f8cb8a5155b6dd9a89e96b5c05dd7e63da0d8b8d1b8a905a591692527aba"
+          "sha256": "116e43c1c920755b108d3f150dce5ec624418750faa96bd045ee22bfbcb2d990"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referenceglossary",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referenceglossary",
+        "revision": "b9b20929be76ec72619d110626ad52755739d241"
       }
     }
   }

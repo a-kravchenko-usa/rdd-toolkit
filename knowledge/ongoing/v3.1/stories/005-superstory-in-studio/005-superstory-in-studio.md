@@ -27,7 +27,7 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 3. Sandbox | Completed (approved by the Product Owner on 2026-12-23) | [02b-sandbox-notes.md](./02b-sandbox-notes.md), case `apps/sandbox/src/experiments/v3.1/005-superstory-in-studio/`, route `#/v3.1/005-superstory-in-studio` |
 | 4. Tasks | Completed (approved by the Product Owner on 2026-12-23, with one rule added) | [03-tasks.md](./03-tasks.md) |
 | 5. Implement | Completed (6 of 6 parent slices; Full Tests: 7,720 of 7,722 passed; SC-005 fixed afterwards, `Q-080` left open by the Product Owner's decision) | [03-implementation-log.md](./03-implementation-log.md), [documentation-check.md](./documentation-check.md) |
-| 6. Reconcile | In Progress (Fundamental updated, 19 pages checked; next action: their verification against the committed sources) | [04-reconcile.md](./04-reconcile.md) |
+| 6. Reconcile | Completed (2026-12-23) | [04-reconcile.md](./04-reconcile.md) |
 
 ## Key Decisions / Open Questions
 

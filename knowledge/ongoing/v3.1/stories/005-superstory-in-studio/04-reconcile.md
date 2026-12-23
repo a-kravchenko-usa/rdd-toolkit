@@ -48,7 +48,7 @@ Decisions made within the approved scope during slice 3 are in the [log](./03-im
 
 ## Product obligations
 
-- **PM-1: confirmed.** Slice 6 edited seven pages and verified four. After the Fundamental changes `impact` named 19 pages; each was checked and none needed an edit ([record](./documentation-check.md#reconcile-the-fundamental-changes-of-the-story)). Their verification against the committed sources follows this commit, and the Story closes only with it.
+- **PM-1: confirmed.** Slice 6 edited seven pages and verified four. After the Fundamental changes `impact` named 19 pages; each was checked and none needed an edit ([record](./documentation-check.md#reconcile-the-fundamental-changes-of-the-story)). All 19 were then verified page by page against the committed sources (`b9b2092`); `impact` shows no drift, and the Documentation's four checks passed (89 tests).
 - **PM-2:** no presentation release was produced.
 
 ## Fundamental knowledge updated

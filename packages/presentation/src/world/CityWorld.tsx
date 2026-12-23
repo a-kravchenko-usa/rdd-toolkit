@@ -8,11 +8,12 @@ import { OPENING_PLACE, README_PLACE, ROCKET_PLACE, TREE_PLACE, type ActionReque
 import { approachStep, useQuickJump } from "./quickJump.js";
 import { ShortcutButton } from "./ShortcutButton.js";
 import { treeLabel, treeName, type WorldTreeState } from "./tree-words.js";
+import { outOfDateAt, type PartDifference } from "./superstory.js";
 import { targetOf, type Found } from "./target.js";
 import { renameRequestOf, rocketShortcut, satelliteShortcut, type VersionRef } from "./shortcuts.js";
 import { ConfirmationTracker, latestRelease, releaseCaption, sequenceEnd, shortcutState, type Stage } from "./versions.js";
 import {
-  BackSigns, Breadcrumbs, FruitTree, PadRocket, renamePlateCentre, readmeScroll, ReleaseSequence, Scene, SkySatellite, WorldBoundary, above, approved, cornerLayout, farSky, groundedAt, sequenceAt, levelKey, liftOff, satelliteSpot, useAnimator, useReleaseSequence, pastelIsometric, releaseTab, releaseTabFrame, storyCardWidth, RAISE, PAPER_WIDTH, PAPER_START, still, stillSurface, trackOf, useLiveChanges, useNavigation, useOrientation, wilderness,
+  BackSigns, Breadcrumbs, FruitTree, PadRocket, renamePlateCentre, readmeScroll, ReleaseSequence, Scene, SkySatellite, WorldBoundary, above, approved, cornerLayout, farSky, groundedAt, sequenceAt, levelKey, liftOff, satelliteSpot, useAnimator, useReleaseSequence, pastelIsometric, releaseTab, releaseTabFrame, storyCardWidth, superstoryHubWidth, hubOf, RAISE, PAPER_WIDTH, PAPER_START, still, stillSurface, trackOf, useLiveChanges, useNavigation, useOrientation, wilderness,
   type BackLevel, type BoardOrigin, type ChromeStyle, type CityId, type ItemRole, type Placed, type SeasonState, type SkyState, type Theme, type Viewport, type WorldObject,
 } from "../foundation/index.js";
 
@@ -56,6 +57,13 @@ export interface CityProps {
     | {
         label: (story: string) => string;
         render: (board: { from: BoardOrigin; story: string; activation: number; returnFocus: () => void }) => ReactNode;
+      }
+    | undefined;
+  /** The board of a Superstory's two commands (Story v3.1/005): without it a Superstory shows no actions. */
+  superstoryBoard?:
+    | {
+        label: (superstory: string, outOfDate: readonly PartDifference[]) => string;
+        render: (board: { from: BoardOrigin; superstory: string; outOfDate: readonly PartDifference[]; activation: number; returnFocus: () => void }) => ReactNode;
       }
     | undefined;
   /** Why a command cannot be run here, in words, or `undefined`: said with the action's name. */
@@ -120,12 +128,13 @@ const NAME: Readonly<Record<CityId, string>> = { ongoing: "Ongoing", fundamental
 /** How wide the paper of the document that carries a pill is: the Story's hub card by its name, a framed document, or a billboard's panel. */
 const paperWidthOf = (hub: Placed, object: WorldObject | undefined): number =>
   object?.kind === "control-console" ? storyCardWidth(hub.name, typeof object.story === "string" && object.story !== "" ? object.story : undefined)
+  : object?.kind === "superstory-hub" ? superstoryHubWidth(hub.name, hubOf(object.hub))
   : object === undefined ? approved.layout.poleLength + approved.layout.panelLength - RAISE - PAPER_START
   : PAPER_WIDTH;
 
-type Row = { kind: "entry"; id: string; index: number; label: string; command?: ActionRequest["command"] | undefined; board?: string | undefined; on?: string | undefined } | { kind: "journey"; to: CityId; label: string };
+type Row = { kind: "entry"; id: string; index: number; label: string; command?: ActionRequest["command"] | undefined; board?: string | undefined; superstory?: true; on?: string | undefined } | { kind: "journey"; to: CityId; label: string };
 
-export const CityWorld = memo(function CityWorld({ view, facts: given, theme, season, sky, viewport, chrome, chipSurface, openPath, onOpen, actions = true, onAction, unavailable, storyBoard, tree, readme, found, place, defaultPlace, onPlaceChange, userNavigation = true, keyTarget, observe, handle, still: forcedStill = false }: CityProps) {
+export const CityWorld = memo(function CityWorld({ view, facts: given, theme, season, sky, viewport, chrome, chipSurface, openPath, onOpen, actions = true, onAction, unavailable, storyBoard, superstoryBoard, tree, readme, found, place, defaultPlace, onPlaceChange, userNavigation = true, keyTarget, observe, handle, still: forcedStill = false }: CityProps) {
   // the newest state: rebuilt only when the tree or whether a tree is shown changes, not when the status or the activity does
   const facts = given ?? NO_FACTS;
   const area = view.areas.find((a) => a.name === "knowledge")?.view;
@@ -267,7 +276,11 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
   const [releaseLit, setReleaseLit] = useState(false);
   const releaseButton = useRef<HTMLButtonElement | null>(null);
   // the Actions button of the Story in view (Story v2/011, FR-032): its pill stands on the Story's hub card, with a button of its own over it; the board comes out of it
-  const board = turn === null && storyBoard !== undefined ? boardAt(drawn[city], path) : undefined;
+  // A Superstory's stands on its hub in the same way (Story v3.1/005), with the board that its own handler renders.
+  const hasBoard = (spec: { readonly superstory?: true }): boolean => (spec.superstory === true ? superstoryBoard : storyBoard) !== undefined;
+  const offered = turn === null ? boardAt(drawn[city], path) : undefined;
+  const board = offered !== undefined && hasBoard(offered) ? offered : undefined;
+  const boardLabelOf = (story: string, superstory: boolean): string | undefined => (superstory ? superstoryBoard?.label(story, outOfDateAt(drawn.facts, story)) : storyBoard?.label(story));
   const carrier = board === undefined ? undefined : buildings.find((building) => building.id === board.on);
   const [actionsLit, setActionsLit] = useState(false);
   const actionsButton = useRef<HTMLButtonElement | null>(null);
@@ -457,8 +470,9 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
 
   // the entries as a list of native buttons, for the keyboard and for assistive technology (PD-7): one tab stop with a roving focus; the focused entry is centred and selected,
   // and shows as a chip with its complete name and state (DEP-2). At a city's root the list also holds the control for the journey to the other city.
-  const boards = storyBoard !== undefined;
-  const entries = useMemo(() => listOf(here, path, openPath, boards), [here, path, openPath, boards]);
+  const storyBoards = storyBoard !== undefined;
+  const superstoryBoards = superstoryBoard !== undefined;
+  const entries = useMemo(() => listOf(here, path, openPath, (spec) => (spec.superstory === true ? superstoryBoards : storyBoards)), [here, path, openPath, storyBoards, superstoryBoards]);
   const rows = useMemo((): Row[] => {
     const list: Row[] = entries.map((item) => ({ kind: "entry", ...item }));
     if (path.length > 0) return list;
@@ -572,7 +586,7 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
           );
         })()}
         {board === undefined || actionsAt === undefined ? null : (() => {
-          const label = storyBoard!.label(board.story);
+          const label = boardLabelOf(board.story, board.superstory === true);
           return (
             <button
               type="button"
@@ -660,11 +674,14 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
           );
         })()}
       </div>
-      {storyBoard === undefined || board === undefined || actionsAt === undefined ? null : (
-        <div key={board.id}>
-          {storyBoard.render({ from: { x: actionsAt.x, y: actionsAt.y, width: actionsAt.width, height: actionsAt.height, angle: actionsAt.angle }, story: board.story, activation: activations[board.id] ?? 0, returnFocus: () => boardOpener.current() })}
-        </div>
-      )}
+      {board === undefined || actionsAt === undefined ? null : (() => {
+        const common = { from: { x: actionsAt.x, y: actionsAt.y, width: actionsAt.width, height: actionsAt.height, angle: actionsAt.angle }, activation: activations[board.id] ?? 0, returnFocus: () => boardOpener.current() };
+        return (
+          <div key={board.id}>
+            {board.superstory === true ? superstoryBoard?.render({ ...common, superstory: board.story, outOfDate: outOfDateAt(drawn.facts, board.story) }) : storyBoard?.render({ ...common, story: board.story })}
+          </div>
+        );
+      })()}
       <div className="world-trail">
         <Breadcrumbs chrome={chrome} names={crumbsOf(turn === null ? path : turn.to, NAME[city])} disabled={turning} onNavigate={(depth) => { if (userNavigation) nav.go(path.slice(0, depth)); }} inline />
       </div>
@@ -725,7 +742,7 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
                     else if (userNavigation) nav.travelTo(row.to);
                   }}
                 >
-                  {row.kind !== "entry" ? row.label : row.board !== undefined ? (storyBoard?.label(row.board) ?? row.label) : named(row.label, row.command)}
+                  {row.kind !== "entry" ? row.label : row.board !== undefined ? (boardLabelOf(row.board, row.superstory === true) ?? row.label) : named(row.label, row.command)}
                 </button>
                 {(() => {
                   // a real repair workshop offers its command beside the entry, in the focused entry only (FR-007)

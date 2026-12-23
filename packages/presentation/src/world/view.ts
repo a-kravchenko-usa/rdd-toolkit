@@ -50,3 +50,15 @@ export const PRESENCE_WORDS: Readonly<Record<Presence, string>> = {
   symbolic: "not observable: it is a link",
   "not-directory": "not observable: it is not a folder",
 };
+
+/** A name as the page draws it: each control and direction-formatting character becomes U+FFFD, so a name cannot reorder, hide or overlap other text (FR-006, BR-7). Ids and paths are never altered. */
+export function displayName(name: string): string {
+  let out = "";
+  for (const char of name) {
+    const code = char.codePointAt(0) ?? 0;
+    const unsafe =
+      code <= 0x1f || (code >= 0x7f && code <= 0x9f) || code === 0x061c || code === 0x200e || code === 0x200f || (code >= 0x202a && code <= 0x202e) || (code >= 0x2066 && code <= 0x2069);
+    out += unsafe ? "�" : char;
+  }
+  return out;
+}

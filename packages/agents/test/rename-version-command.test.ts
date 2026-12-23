@@ -9,8 +9,8 @@ const claude = findAgentAdapter("claude-code") as AgentAdapter;
 const codex = findAgentAdapter("codex") as AgentAdapter;
 
 describe("the command contract with /rdd-rename-version", () => {
-  it("lists ten commands, the new one last, and recognizes it", () => {
-    expect(COMMAND_IDS).toHaveLength(10);
+  it("lists twelve commands since Story v3.1/005, this one last, and recognizes it", () => {
+    expect(COMMAND_IDS).toHaveLength(12);
     expect(COMMAND_IDS.at(-1)).toBe("rdd-rename-version");
     expect(isCommandId("rdd-rename-version")).toBe(true);
     expect(isCommandId("rdd-rename")).toBe(false);
@@ -29,5 +29,28 @@ describe("the command contract with /rdd-rename-version", () => {
     const skillPath = ".agents/skills/rdd-rename-version/SKILL.md";
     const prompt = codex.invocation.commandPrompt?.("rdd-rename-version", "v3 to v2.1", { root: "/project", skillPath });
     expect(prompt).toBe(`[$rdd-rename-version](/project/${skillPath}) v3 to v2.1`);
+  });
+});
+
+describe("the command contract with a Superstory's two commands (Story v3.1/005, FR-021 to FR-023)", () => {
+  it("takes a Superstory for both, a `stories/` folder for a new one, and a Superstory for a new Story in it", () => {
+    for (const id of ["rdd-superstory", "rdd-sync-superstory"]) expect(isCommandId(id)).toBe(true);
+    expect(COMMAND_TARGETS["rdd-superstory"]).toEqual(["superstory", "stories"]);
+    expect(COMMAND_TARGETS["rdd-sync-superstory"]).toEqual(["superstory"]);
+    expect(COMMAND_TARGETS["rdd-specify"]).toEqual(["stories", "story", "superstory"]);
+    for (const id of ["rdd-plan", "rdd-sandbox", "rdd-tasks", "rdd-implement", "rdd-reconcile"] as const) expect(COMMAND_TARGETS[id], id).toEqual(["story"]);
+  });
+
+  it("needs no further text for what is done to a Superstory, and some for a new Story in it and for a new one", () => {
+    expect([needsText("superstory", "rdd-superstory"), needsText("superstory", "rdd-sync-superstory"), needsText("superstory", "rdd-specify"), needsText("stories", "rdd-superstory"), needsText("story")]).toEqual([false, false, true, true, false]);
+  });
+
+  it("is composed by both adapters with their own rule", () => {
+    const path = "knowledge/ongoing/v2/stories/004-game";
+    for (const id of ["rdd-superstory", "rdd-sync-superstory"] as const) {
+      expect(claude.invocation.commandPrompt?.(id, path)).toBe(`/${id} ${path}`);
+      const skillPath = `.agents/skills/${id}/SKILL.md`;
+      expect(codex.invocation.commandPrompt?.(id, path, { root: "/project", skillPath })).toBe(`[$${id}](/project/${skillPath}) ${path}`);
+    }
   });
 });

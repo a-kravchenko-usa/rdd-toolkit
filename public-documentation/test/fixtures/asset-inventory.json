@@ -164,7 +164,7 @@
     "alt": "Skyscrapers of different heights for folders and billboards for documents.",
     "url": "/docs/studio/visual-world/",
     "file": "studio/visual-world.md",
-    "line": 92,
+    "line": 110,
     "section": "The Fundamental city"
   },
   {
@@ -212,7 +212,7 @@
     "alt": "A composer titled with the command, with the user's text, the choice of where it runs, the exact command, and Cancel and Send buttons.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 120,
+    "line": 122,
     "section": "Sending a command to the agent"
   },
   {
@@ -224,7 +224,7 @@
     "alt": "A board listing six stages with their recorded states and one suggested action.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 151,
+    "line": 153,
     "section": "Story actions"
   },
   {
@@ -236,7 +236,7 @@
     "alt": "A window listing changed files with a difference and a Discard Changes button.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 234,
+    "line": 255,
     "section": "Reviewing working-tree changes"
   },
   {

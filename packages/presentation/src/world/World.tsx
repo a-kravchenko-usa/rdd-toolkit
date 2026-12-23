@@ -1,6 +1,6 @@
-import { memo, useMemo, useState, type ReactNode, type Ref } from "react";
+import { memo, useEffect, useMemo, useState, type ReactNode, type Ref } from "react";
 import {
-  ReducedMotionContext, Region, approved, cornerLayout, daylightWindow, hourOf, pastelIsometric, seasonAt, skyAt, useClock, useRegionSize, useViewportSize,
+  ReducedMotionContext, Region, approved, browserScheduler, cornerLayout, daylightWindow, hourOf, pastelIsometric, seasonAt, skyAt, useClock, useRegionSize, useViewportSize,
   type BoardOrigin, type ChromeStyle, type SeasonState, type SkyState, type Theme, type Viewport,
 } from "../foundation/index.js";
 import { opaque } from "../foundation/chrome/tokens.js";
@@ -11,6 +11,8 @@ import { CityWorld, MARKER, OpenCountry } from "./CityWorld.js";
 import type { Place, WorldHandle, WorldObserve } from "./control.js";
 import { factsOf, initialFacts, type Facts } from "./facts.js";
 import type { ActionRequest } from "./ongoing.js";
+import { DifferenceDelay } from "./superstory-hint.js";
+import { differenceKeys, withOutOfDate, type PartDifference } from "./superstory.js";
 import type { Found } from "./target.js";
 import type { WorldTreeState } from "./tree-words.js";
 import type { AreaView, ObservationView } from "./view.js";
@@ -51,6 +53,15 @@ export interface WorldBoard {
   readonly render: (board: { from: BoardOrigin; story: string; activation: number; returnFocus: () => void }) => ReactNode;
 }
 
+/**
+ * The actions board of a Superstory (Story v3.1/005): a handler of its own, so that a consumer of `board` is never given a Superstory for a Story. `outOfDate` holds the parts whose row and own hub
+ * have differed for two minutes, and is empty while the table is not said to be out of date.
+ */
+export interface WorldSuperstoryBoard {
+  readonly label: (superstory: string, outOfDate: readonly PartDifference[]) => string;
+  readonly render: (board: { from: BoardOrigin; superstory: string; outOfDate: readonly PartDifference[]; activation: number; returnFocus: () => void }) => ReactNode;
+}
+
 /** What the consumer does when the user asks for something. Each is optional; an action point without its handler is not offered. */
 export interface WorldHandlers {
   /** Open a Markdown document by its project-relative path. */
@@ -61,6 +72,8 @@ export interface WorldHandlers {
   readonly actionUnavailable?: ((command: ActionRequest["command"]) => string | undefined) | undefined;
   /** The Story Actions Board of the Story in view. */
   readonly board?: WorldBoard | undefined;
+  /** The actions board of the Superstory in view. Left out, a Superstory shows no actions. */
+  readonly superstoryBoard?: WorldSuperstoryBoard | undefined;
   /** Working Tree Review's tree. */
   readonly tree?: WorldTree | undefined;
   /** The Project README scroll. Left out, there is none. */
@@ -148,6 +161,16 @@ export function sceneAt(time: { readonly now: Date } | { readonly environment: W
 
 const realClock = (): Date => new Date();
 
+const NOTHING_SHOWN: ReadonlySet<string> = new Set();
+/** The facts with what has lasted long enough to be said of a Superstory's table (Story v3.1/005, plan 3.4). The time is counted while the world is mounted, and a page without a Superstory schedules nothing. */
+function useOutOfDate(facts: Facts): Facts {
+  const [shown, setShown] = useState(NOTHING_SHOWN);
+  const [delay] = useState(() => new DifferenceDelay(browserScheduler, setShown));
+  useEffect(() => delay.adopt(differenceKeys(facts)), [delay, facts]);
+  useEffect(() => () => delay.dispose(), [delay]);
+  return useMemo(() => withOutOfDate(facts, shown), [facts, shown]);
+}
+
 export const World = memo(function World({ snapshot, observation, handlers, openPath, found, time, motion, layout = "viewport", keyboard, size, place, defaultPlace, onPlaceChange, userNavigation, observe, ref }: WorldProps) {
   const problem = useMemo(() => (snapshot === undefined ? undefined : validateSnapshot(snapshot)[0]), [snapshot]);
   const valid = problem === undefined ? snapshot : undefined;
@@ -157,7 +180,7 @@ export const World = memo(function World({ snapshot, observation, handlers, open
   const possiblyOutOfDate = problem === undefined ? observation?.possiblyOutOfDate : undefined;
   const showTree = problem === undefined && (observation?.showTree ?? snapshot !== undefined);
   const view = useMemo((): ObservationView => ({ status, possiblyOutOfDate, showTree, areas: area === undefined ? [] : [{ name: "knowledge", view: area }], activity: [] }), [status, possiblyOutOfDate, showTree, area]);
-  const facts = valid === undefined ? NO_FACTS : factsOf(valid.records);
+  const facts = useOutOfDate(valid === undefined ? NO_FACTS : factsOf(valid.records));
 
   // the time: held as given, or read from a clock that is renewed every minute
   const environment = time !== undefined && "environment" in time ? time.environment : undefined;
@@ -195,6 +218,7 @@ export const World = memo(function World({ snapshot, observation, handlers, open
         onAction={handlers?.action}
         unavailable={handlers?.actionUnavailable}
         storyBoard={handlers?.board}
+        superstoryBoard={handlers?.superstoryBoard}
         tree={handlers?.tree === undefined ? undefined : treePart(handlers.tree)}
         readme={handlers?.readme}
         found={found}

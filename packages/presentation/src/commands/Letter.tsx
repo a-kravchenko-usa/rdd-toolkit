@@ -41,6 +41,10 @@ export interface LetterProps {
   readonly onModel: (value: string | null) => void;
   readonly onEffort: (value: string | null) => void;
   readonly onDestination: (value: Draft["destination"]) => void;
+  /** "Superstory" was chosen, or "Story" again, in a version's New Story letter (Story v3.1/005). Left out, the letter does not offer the choice. */
+  readonly onSuperstory?: ((superstory: boolean) => void) | undefined;
+  /** A part, or another Story, was chosen in a Superstory's New Story letter. */
+  readonly onPart?: ((choice: string) => void) | undefined;
   /** The user asked to send. Nothing moves until the draft's phase says `started`. */
   readonly onSend: () => void;
   /** A cancelled letter has folded away. */
@@ -108,6 +112,7 @@ export function Letter(props: LetterProps) {
           onAgent={props.onAgent} onModelId={props.onModelId} onModel={props.onModel}
           onEffort={props.onEffort}
           onDestination={props.onDestination}
+          onSuperstory={props.onSuperstory} onPart={props.onPart}
           onCancel={cancel}
           onSend={() => { if (!closing.current) props.onSend(); }}
         />

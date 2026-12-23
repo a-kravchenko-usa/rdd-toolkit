@@ -15,6 +15,8 @@
 .paper-where { border: none; padding: 0; margin: 12px 0 0; }
 .paper-where legend { padding: 0; margin: 12px 0 6px; font: italic 13px/1 ui-serif, "New York", Georgia, serif; color: var(--paper-muted); }
 .paper-option { display: block; margin: 4px 0; }
+/* What a New Story letter starts (Story v3.1/005): the sentence about a Superstory stands under its choice. */
+.paper-start-note { margin-left: 22px; }
 /* The earlier conversations: each a card that says whether it can be carried on; the one chosen is ringed on its own edge, so that the scrolling list cuts none of the ring. */
 .paper-past-head { margin: 8px 0 6px; font: italic 13px/1 ui-serif, "New York", Georgia, serif; color: var(--paper-muted); }
 .paper-past { list-style: none; margin: 0; padding: 2px; max-height: 136px; overflow: auto; display: flex; flex-direction: column; gap: 6px; scrollbar-width: thin; }

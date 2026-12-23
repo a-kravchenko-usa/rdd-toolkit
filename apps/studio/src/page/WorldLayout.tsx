@@ -2,7 +2,7 @@ import { environmentAt } from "@rdd-toolkit/presentation/appearance";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ActivityNotes, ObservationStatusChip, OpenCountry, World, factsOf, firstControl, initialFacts, keepFocusInside, type WorldHandlers } from "@rdd-toolkit/presentation/world";
 import type { Snapshot } from "@rdd-toolkit/presentation/snapshot";
-import { CommandLayer } from "./commands/CommandLayer.js";
+import { CommandLayer, partsOf } from "./commands/CommandLayer.js";
 import { INK_MS, InkClosing, DocumentWindows, FloatingWindow, PlaceholderCloud, TitleBar, archivePlace, WindowRegion, clampRect, cloudsTop as cloudsTopOf, documentLimits, isNarrow, placeholderPlace, readBounds, useWindowStack, type DocumentView, type Rect } from "@rdd-toolkit/presentation/windows";
 import { KiteSearch, type SearchPart } from "./search/KiteSearch.js";
 import { ReviewWindow, type ReviewActions } from "./workingTree/ReviewWindow.js";
@@ -12,7 +12,7 @@ import { LauncherObject } from "./launcher/LauncherObject.js";
 import { LauncherPanelBody, TITLES, type LauncherPart } from "./launcher/LauncherWindows.js";
 import { TITLE as SESSIONS_TITLE } from "./sessions/words.js";
 import type { WorkingTreeController, WorkingTreeModel } from "./workingTree/controller.js";
-import { PAPER_TIMING, StoryBoard, boardLabel, composerMiddle, guidanceFor, unavailableWords, vanishingPoint, type ComposerRequest } from "@rdd-toolkit/presentation/commands";
+import { PAPER_TIMING, StoryBoard, SuperstoryBoard, boardLabel, composerMiddle, guidanceFor, superstoryBoardLabel, superstoryGuidance, unavailableWords, vanishingPoint, type ComposerRequest } from "@rdd-toolkit/presentation/commands";
 import type { CommandsController, CommandsModel } from "./commands/controller.js";
 import type { Theme } from "./documents/theme.js";
 import type { ObservationView } from "./observation";
@@ -217,6 +217,8 @@ export function WorldLayout(props: WorldLayoutProps) {
     raiseWindow("launcher");
     firstControl(launcherKeys.current)?.focus({ preventScroll: true });
   }, [launcherPanel, raiseWindow]);
+  /** The facts as last delivered, for a letter that is opened from them. */
+  const latestFacts = useRef(initialFacts());
   const origin = useRef({ x: 0, y: 0 });
   const returnFocus = useRef<() => void>(() => undefined);
   const field = useRef<HTMLTextAreaElement | null>(null);
@@ -231,7 +233,9 @@ export function WorldLayout(props: WorldLayoutProps) {
       }
       origin.current = at ?? { x: view.width * 0.18, y: view.height * 0.75 };
       returnFocus.current = back;
-      controller.open(request);
+      // a New Story in a Superstory opens with the parts it can be started for (Story v3.1/005)
+      const { target } = request;
+      controller.open(request, request.command === "rdd-specify" && target.kind === "superstory" && target.path !== null ? partsOf(latestFacts.current, target.path) : undefined);
     },
     [commands?.controller, view.width, view.height],
   );
@@ -240,6 +244,7 @@ export function WorldLayout(props: WorldLayoutProps) {
   // ---- the Story Actions Board: the records as last delivered and the installed commands, drawn in its slot ---------------------------------
   const records = props.city?.snapshot?.records;
   const facts = records === undefined ? undefined : factsOf(records);
+  latestFacts.current = facts ?? initialFacts();
   const storyBoard = useMemo(() => {
     if (commands === undefined) return undefined;
     const controller = commands.controller;
@@ -264,13 +269,33 @@ export function WorldLayout(props: WorldLayoutProps) {
       ),
     };
   }, [commands?.controller, facts, unavailable, view, resolved, sky, document_, openComposer]);
+  // the board of a Superstory's two commands (Story v3.1/005): the world says which differences are shown, and so what is suggested
+  const superstoryBoard = useMemo((): WorldHandlers["superstoryBoard"] => {
+    if (commands === undefined) return undefined;
+    const controller = commands.controller;
+    const said = facts ?? initialFacts();
+    return {
+      label: (superstory, outOfDate) => superstoryBoardLabel(superstory, superstoryGuidance(said, superstory, outOfDate, unavailable)),
+      render: ({ superstory, outOfDate, returnFocus: back, ...at }) => (
+        <SuperstoryBoard
+          {...at}
+          view={view} theme={resolved} doc={document_}
+          superstory={superstory} guidance={superstoryGuidance(said, superstory, outOfDate, unavailable)}
+          composerOut={() => controller.model.draft !== undefined}
+          focusComposer={() => field.current?.focus()}
+          returnFocus={back}
+          onRun={(command, from) => openComposer({ command, target: { kind: "superstory", path: superstory } }, from, back)}
+        />
+      ),
+    };
+  }, [commands?.controller, facts, unavailable, view, resolved, document_, openComposer]);
 
   // ---- the world's handlers: Studio's controllers behind the package's `World` (Story v3/005, Slice 10) -----------------------------
   const city = props.city;
   const onOpen = city?.onOpen;
   const openReadme = props.readme?.onOpen;
   const readmePart = useMemo(() => (openReadme === undefined ? undefined : { onOpen: () => openReadme() }), [openReadme]);
-  const handlers = useMemo((): WorldHandlers => ({ openDocument: onOpen, action: openComposer, actionUnavailable: unavailable, board: storyBoard, tree: treePart, readme: readmePart }), [onOpen, openComposer, unavailable, storyBoard, treePart, readmePart]);
+  const handlers = useMemo((): WorldHandlers => ({ openDocument: onOpen, action: openComposer, actionUnavailable: unavailable, board: storyBoard, superstoryBoard, tree: treePart, readme: readmePart }), [onOpen, openComposer, unavailable, storyBoard, superstoryBoard, treePart, readmePart]);
   const cityView = city?.view;
   const observation = useMemo(() => (cityView === undefined ? undefined : { status: cityView.status, possiblyOutOfDate: cityView.possiblyOutOfDate, showTree: cityView.showTree }), [cityView]);
 

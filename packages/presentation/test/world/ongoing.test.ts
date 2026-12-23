@@ -504,3 +504,169 @@ describe("the Project README scroll's place in Ongoing's root level (Story v3/00
     }
   });
 });
+
+// ---- Story v3.1/005 (Superstory in Studio), slices 1.2 and 1.4 (UT-5, UT-6; FR-001, FR-002, FR-007, FR-017 to FR-020, FR-031, NFR-1, NFR-2, NFR-5; AC-001, AC-008, AC-015, AC-016, AC-018) ---------------------
+
+import type { HubProblem, StoryFacts, SuperstoryFacts } from "../../src/world/facts.js";
+
+describe("a Superstory and its nested Stories (v3.1/005)", () => {
+  const GAME = P("v2", "stories", "004-game");
+  const MOVES = `${GAME}/001-moves`;
+  const stages = rows("Completed", "Awaiting Approval");
+  const tree = (...inside: Entry[]): Entry =>
+    dir("ongoing", version("v2", dir("stories",
+      story("001-a", dir("001-inner", file("001-inner.md"), file("01-spec.md"))),
+      dir("004-game", story("001-moves", dir("001-deeper", file("001-deeper.md"))), dir("002-scores"), dir("000-migration", file("x.md")), dir("notes", file("n.md")), file("004-game.md"), file("a-note.md"), ...inside),
+      dir("005-plain", file("01-spec.md")))));
+  const table: SuperstoryFacts = { closed: null, parts: [{ part: { number: "001", name: "moves" }, status: "In Progress" }, { part: { number: "003", name: "themes" }, status: "Not Started" }] };
+  const factsWith = (stories: Record<string, Partial<StoryFacts>>, superstories?: Record<string, SuperstoryFacts>): Facts => {
+    const facts = readFacts({ stories: Object.fromEntries(Object.entries(stories).map(([path, over]) => [path, { stages, slices: [true], ...over }])) });
+    return facts.kind !== "read" || superstories === undefined ? facts : { ...facts, superstories };
+  };
+  const GOOD = factsWith({ [S1]: {}, [MOVES]: {}, [`${GAME}/002-scores`]: { stages: rows("Completed") } }, { [GAME]: table });
+  const cityOn = (facts: Facts, node = tree()): CityState => cityOf(viewOf(node), ongoingCity(facts));
+  const recIn = (facts: Facts, id: string) => { const s = cityOn(facts); return s.kind === "city" ? s.city.info.get(id)?.rec : undefined; };
+  const kindIn = (facts: Facts, id: string) => recIn(facts, id)?.kind;
+  const labels = (facts: Facts, ...path: string[]): string[] => listOf(cityOn(facts), path, undefined).map((item) => item.label);
+  const label = (facts: Facts, name: string): string | undefined => labels(facts, "v2", "stories").find((text) => text.startsWith(`${name},`));
+
+  it("is what the records say it is, and never what its name or its content say (FR-001)", () => {
+    expect(kindIn(GOOD, GAME)).toBe("superstory");
+    expect(objectOf(cityOn(GOOD), GAME)).toEqual({ kind: "superstory", flag: { icon: "waiting", text: "0/2" } });
+    // the same tree, read as a Story
+    expect(kindIn(factsWith({ [GAME]: {} }), GAME)).toBe("story");
+    expect(kindIn(GOOD, S1)).toBe("story");
+  });
+
+  it("holds Stories: a nested Story and its documents are those of an ordinary one, drawn from its own hub (FR-002, FR-008)", () => {
+    expect(objectOf(cityOn(GOOD), MOVES)).toEqual({ kind: "construction-site", stages: { floors: ["completed", "awaiting-approval", "not-started", "not-started", "not-started"] } });
+    expect(objectOf(cityOn(GOOD), `${MOVES}/001-moves.md`)).toMatchObject({ kind: "control-console", story: "moves", stages: { floors: ["completed", "awaiting-approval", "not-started", "not-started", "not-started"] } });
+    expect(objectOf(cityOn(GOOD), `${MOVES}/03-tasks.md`)).toEqual({ kind: "tasks-station", slices: [true] });
+    expect(objectOf(cityOn(GOOD), `${MOVES}/01-spec.md`)).toEqual({ kind: "target-monument" });
+    expect(kindIn(GOOD, `${GAME}/002-scores`)).toBe("story");
+    // the same words as an ordinary Story with the same records
+    expect(recIn(GOOD, MOVES)).toEqual({ ...recIn(GOOD, S1) });
+    expect(labels(GOOD, "v2", "stories", "004-game", "001-moves")).toContain("03-tasks.md, task list, 1 of 1 parent slice checked (recorded)");
+  });
+
+  it("recognizes nothing else and nothing deeper: a numbered folder in an ordinary or in a nested Story stays a folder (AC-001)", () => {
+    for (const id of [`${S1}/001-inner`, `${S1}/001-inner/001-inner.md`, `${S1}/001-inner/01-spec.md`, `${MOVES}/001-deeper`, `${MOVES}/001-deeper/001-deeper.md`, `${GAME}/000-migration`, `${GAME}/notes`, `${GAME}/notes/n.md`, `${GAME}/a-note.md`]) {
+      expect(kindIn(GOOD, id), id).toBeUndefined();
+    }
+  });
+
+  it("judges by the parent alone, so that deeper nesting would need no change here (NFR-5, AC-018)", () => {
+    const deeper = factsWith({ [`${MOVES}/001-deeper`]: {} }, { [GAME]: table, [MOVES]: { closed: null, parts: [] } });
+    expect([kindIn(deeper, MOVES), kindIn(deeper, `${MOVES}/001-deeper`), kindIn(deeper, `${MOVES}/001-deeper/001-deeper.md`), kindIn(deeper, `${MOVES}/001-moves.md`)]).toEqual(["superstory", "story", "story-hub", "superstory-hub"]);
+  });
+
+  it("is entered, and its hub stands first, then the folders, then the other files (FR-007)", () => {
+    const s = cityOn(GOOD);
+    expect(activate(s, GAME)).toEqual({ kind: "enter", path: ["v2", "stories", "004-game"] });
+    expect(levelOf(s, ["v2", "stories", "004-game"])?.map((entry) => entry.id)).toEqual([...["004-game.md", "001-moves", "002-scores", "000-migration", "notes", "a-note.md"].map((name) => `${GAME}/${name}`), "@action/new-story/v2/stories/004-game"]);
+    expect(activate(s, `${GAME}/004-game.md`)).toEqual({ kind: "open", path: `${GAME}/004-game.md` });
+  });
+
+  it("says every state in the entries' list, and in the caption while it is selected (FR-031, AC-015)", () => {
+    const said = "0 of 2 parts finished, 1 in progress, 1 not started, 001 awaits your approval, not closed (recorded)";
+    expect(label(GOOD, "004-game")).toBe(`004-game, Superstory, ${said}`);
+    expect(labels(GOOD, "v2", "stories", "004-game")[0]).toBe("004-game.md, Superstory hub, 0 of 2 parts finished, not closed (recorded); parts: 001 moves in progress; 003 themes not started, no folder yet");
+    expect(objectOf(cityOn(GOOD), `${GAME}/004-game.md`)).toEqual({ kind: "superstory-hub", hub: { rows: [{ number: "001", name: "moves", status: "in-progress" }, { number: "003", name: "themes", status: "no-folder" }], count: "0 of 2 parts finished", closure: "not closed" } });
+    // the city shows no object for a part without a folder (FR-010)
+    expect((levelOf(cityOn(GOOD), ["v2", "stories", "004-game"]) ?? []).some((entry) => entry.id.includes("003-themes"))).toBe(false);
+    expect(captionOf(cityOn(GOOD), ["v2", "stories"], GAME)).toContain(`004-game: ${said}.`);
+    expect(captionOf(cityOn(GOOD), ["v2", "stories"], null).join(" ")).not.toContain("004-game");
+  });
+
+  it("has a board of its own on its hub, and each nested Story the board of a Story (FR-021, NFR-6)", () => {
+    const s = cityOn(GOOD);
+    const boards = s.kind === "city" ? s.city.boards : new Map();
+    expect(boards.get("v2/stories/004-game")).toEqual({ id: "@board/v2/stories/004-game", story: GAME, superstory: true, on: `${GAME}/004-game.md` });
+    expect(boards.get("v2/stories/004-game/001-moves")).toEqual({ id: "@board/v2/stories/004-game/001-moves", story: MOVES, on: `${MOVES}/001-moves.md` });
+    expect(boards.get("v2/stories/001-a")).not.toHaveProperty("superstory");
+    const rowsOf = (boards: Parameters<typeof listOf>[3]) => listOf(s, ["v2", "stories", "004-game"], undefined, boards).filter((item) => item.board !== undefined);
+    expect(rowsOf(true)).toEqual([expect.objectContaining({ label: "Superstory actions", board: GAME, superstory: true, on: `${GAME}/004-game.md` })]);
+    // a consumer that has a board for Stories only
+    expect(rowsOf((board) => board.superstory !== true)).toEqual([]);
+  });
+
+  const NEITHER = "the hub shows neither a Story nor a Superstory. Open the hub and correct its sections: a Superstory has Parts and no Stages";
+  it.each([
+    ["missing", "the hub is missing. Put 004-game.md back from Git or a backup"],
+    ["unreadable", "the hub cannot be read. Check that 004-game.md opens, or put it back from Git or a backup"],
+    ["ambiguous", NEITHER],
+    ["neither", NEITHER],
+  ] as [HubProblem, string][])("a hub that is %s gives the neutral building, the reason and true advice, and ordinary folders inside (FR-017, FR-018, FR-020, AC-008)", (hub, advice) => {
+    const facts = factsWith({ [GAME]: { hub } });
+    const s = cityOn(facts);
+    expect(objectOf(s, GAME)).toEqual({ kind: "unknown-hub" });
+    expect(label(facts, "004-game")).toBe(`004-game, folder, no information: ${advice}`);
+    expect(captionOf(s, ["v2", "stories"], GAME)).toContain(`004-game: no information, ${advice}.`);
+    expect(advice).not.toMatch(/\/rdd-|Discard/);
+    expect(activate(s, GAME).kind).toBe("enter");
+    for (const name of ["001-moves", "001-moves/01-spec.md", "004-game.md", "002-scores"]) expect(kindIn(facts, `${GAME}/${name}`), name).toBeUndefined();
+    // no board of either kind, inside or one level deeper
+    expect(s.kind === "city" && [...s.city.boards.keys()].filter((key) => key.includes("004-game"))).toEqual([]);
+  });
+
+  it("while the records are not there, stands for a Story folder with numbered folders in it, with that reason and no advice (FR-019)", () => {
+    for (const [facts, why] of [[initialFacts(), "not read yet"], [{ kind: "failed" }, "the records could not be read"]] as [Facts, string][]) {
+      expect(label(facts, "004-game")).toBe(`004-game, folder, no information: ${why}`);
+      expect(kindIn(facts, `${GAME}/001-moves`)).toBeUndefined();
+      expect(kindIn(facts, P("v2", "stories", "005-plain"))).toBe("story");
+    }
+    // a methodology without a record contract defines no Superstory: nothing changes (NFR-2)
+    expect(kindIn({ kind: "unsupported" }, GAME)).toBe("story");
+  });
+
+  it("an ordinary Story without a hub looks as it always did (FR-017)", () => {
+    const facts = factsWith({ [P("v2", "stories", "005-plain")]: { stages: rows({ no: "missing" }, { no: "missing" }, { no: "missing" }, { no: "missing" }, { no: "missing" }, { no: "missing" }) } });
+    expect(objectOf(cityOn(facts), P("v2", "stories", "005-plain"))).toEqual({ kind: "construction-site", stages: undefined });
+  });
+
+  it("draws no name of the hub raw: a name that could reorder text is shown safely (FR-018)", () => {
+    const name = "004-a\u202eb";
+    const facts = factsWith({ [P("v2", "stories", name)]: { hub: "missing" } });
+    const s = cityOn(facts, dir("ongoing", version("v2", dir("stories", dir(name, dir("001-x"))))));
+    expect(listOf(s, ["v2", "stories"], undefined).map((item) => item.label).join()).not.toContain("\u202e");
+    expect(listOf(s, ["v2", "stories"], undefined)[0]?.label).toContain("Put 004-a�b.md back");
+  });
+
+  it("keeps the user in the folder while its hub is gone, and gives everything back with the next record (FR-020)", () => {
+    const place = { path: ["v2", "stories", "004-game"], selectedId: MOVES, centerIndex: 1 };
+    const lost = cityOn(factsWith({ [GAME]: { hub: "missing" } }));
+    expect(follow(cityOn(GOOD), lost, place)).toMatchObject({ kind: "stay", selectedId: MOVES });
+    expect(follow(lost, cityOn(GOOD), place)).toMatchObject({ kind: "stay", selectedId: MOVES });
+    expect(kindIn(GOOD, MOVES)).toBe("story");
+  });
+
+  it("a part whose row reads Paused says so on its building and in words, and nothing else about it changes (FR-033, AC-020)", () => {
+    const parts = (status: "Paused" | "In Progress"): Record<string, SuperstoryFacts> => ({ [GAME]: { closed: null, parts: [{ part: { number: "001", name: "moves" }, status }, { part: { number: "002", name: "scores" }, status: "In Progress" }] } });
+    const same = { [MOVES]: {}, [`${GAME}/002-scores`]: {}, [S1]: {} };
+    const paused = factsWith(same, parts("Paused"));
+    const running = factsWith(same, parts("In Progress"));
+    const running1 = recIn(running, MOVES)!;
+    expect(recIn(paused, MOVES)).toEqual({ ...running1, object: { ...running1.object, paused: true }, state: `paused, ${running1.state}`, note: "paused (recorded)" });
+    expect(running1.object).not.toHaveProperty("paused");
+    // the other part with the same stages, an ordinary Story, and the part's own documents are as they are without a pause
+    for (const id of [`${GAME}/002-scores`, S1, `${MOVES}/001-moves.md`, `${MOVES}/03-tasks.md`]) expect(recIn(paused, id), id).toEqual(recIn(running, id));
+    expect(labels(paused, "v2", "stories", "004-game").find((text) => text.startsWith("001-moves"))).toMatch(/^001-moves, Story, paused, Specify completed, /);
+    expect(captionOf(cityOn(paused), ["v2", "stories", "004-game"], MOVES)).toContain("001-moves: paused (recorded).");
+    // no sign without a table or a row that can be read
+    for (const table of [{ no: "invalid" } as const, [{ part: { no: "invalid" } as const, status: "Paused" as const }]]) expect(recIn(factsWith(same, { [GAME]: { closed: null, parts: table } }), MOVES)?.object).not.toHaveProperty("paused");
+  });
+
+  it("ends with one New Story action in a version recorded In Development, which starts a part of it; elsewhere it is absent and the level says why (FR-023, AC-010)", () => {
+    const at = (facts: Facts) => ({ last: levelOf(cityOn(facts), ["v2", "stories", "004-game"])?.at(-1)?.id, words: captionOf(cityOn(facts), ["v2", "stories", "004-game"], null).filter((line) => line.startsWith("No New Story action")) });
+    expect(at(GOOD)).toEqual({ last: "@action/new-story/v2/stories/004-game", words: [] });
+    expect(activate(cityOn(GOOD), "@action/new-story/v2/stories/004-game")).toEqual({ kind: "action", request: { command: "rdd-specify", target: { kind: "superstory", path: GAME } } });
+    expect(objectOf(cityOn(GOOD), "@action/new-story/v2/stories/004-game")).toEqual({ kind: "ghost-building" });
+    // the version's own action is where it was, and a nested Story's level has none
+    expect(activate(cityOn(GOOD), "@action/new-story/v2")).toMatchObject({ request: { target: { kind: "stories" } } });
+    expect(levelOf(cityOn(GOOD), ["v2", "stories", "004-game", "001-moves"])?.some((entry) => entry.id.startsWith("@action/"))).toBe(false);
+    for (const [status, why] of [["Released", "No New Story action: v2 is recorded Released."], [{ no: "invalid" }, "No New Story action: v2's status cannot be read."]] as [Recorded<VersionStatus>, string][]) {
+      const base = GOOD.kind === "read" ? { ...GOOD, versions: { [V2]: { ...GOOD.versions[V2]!, status } } } : GOOD;
+      expect(at(base)).toEqual({ last: `${GAME}/a-note.md`, words: [why] });
+    }
+  });
+});

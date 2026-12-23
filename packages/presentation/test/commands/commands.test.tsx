@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { pastelIsometric, skyAt, approved, planetOf } from "../../src/foundation/index.js";
 import {
-  AGENT_DESCRIPTORS, BoardPanel, COMMAND_IDS, MARKER, PaperComposer, STAGES, StoryBoard, blocker, composeCommand, edit, guide, guidanceFor, guidedInput, offeredAgent, openDraft, previewed,
+  AGENT_DESCRIPTORS, BoardPanel, COMMAND_IDS, MARKER, PaperComposer, STAGES, StoryBoard, blocker, boardLabel, composeCommand, edit, guide, guidanceFor, guidedInput, offeredAgent, openDraft, prefillOf, previewed, refusalWords, targetLine,
   textWords, type Commands, type Draft, type PaperComposerProps,
 } from "../../src/commands/index.js";
 import * as invocation from "@rdd-toolkit/agents/invocation";
@@ -149,13 +149,57 @@ describe("what the entry does not hold (AC-034, AC-035)", () => {
     expect(forbidden.test(sample)).toBe(true);
   });
 
+  // Story v3.1/005 (assertion change): `world/superstory.ts`, the pure rules about a Superstory's facts, so that the counting rule and the pause have one implementation
   it("imports no Studio module: React, the foundation, the marker, type shapes and the agents' browser-safe entry only", () => {
-    for (const name of sources) for (const match of code(name).matchAll(/from\s*["']([^"']+)["']/g)) expect(match[1], name).toMatch(/^(react|\.\/[A-Za-z-]+\.js|\.\.\/foundation\/index\.js|\.\.\/world\/index\.js|\.\.\/windows\/marker\.js|@rdd-toolkit\/agents\/invocation|\.\.\/\.\.\/\.\.\/core\/src\/shared\/targets\.js)$/);
+    for (const name of sources) for (const match of code(name).matchAll(/from\s*["']([^"']+)["']/g)) expect(match[1], name).toMatch(/^(react|\.\/[A-Za-z-]+\.js|\.\.\/foundation\/index\.js|\.\.\/world\/(?:index|superstory)\.js|\.\.\/windows\/marker\.js|@rdd-toolkit\/agents\/invocation|\.\.\/\.\.\/\.\.\/core\/src\/shared\/targets\.js)$/);
   });
 
   it("holds the guidance in one module, read by the board alone", () => {
     const importers = sources.filter((name) => name !== "index.ts" && /from "\.\/guided\.js"/.test(code(name)));
     expect(importers).toEqual(["StoryBoard.tsx"]);
     expect(sources.filter((name) => /corrections go through Plan|needs an approved plan/.test(code(name)))).toEqual(["guided.ts"]);
+  });
+});
+
+describe("the board and the letter of a nested Story (Story v3.1/005, FR-008, FR-027, FR-028, FR-033; AC-005, AC-012, AC-020)", () => {
+  const GAME = "knowledge/ongoing/v1/stories/004-game";
+  const PART = `${GAME}/001-moves`;
+  const stages: Term[] = ["Completed", "Not Started", "Not Started", "Not Started", "Not Started", "Not Started"];
+  const nested = (status: "Paused" | "In Progress"): Facts => {
+    const facts = developing(stages);
+    if (facts.kind !== "read") throw new Error("read facts");
+    return { ...facts, stories: { ...facts.stories, [PART]: { stages, slices: { no: "missing" } } }, superstories: { [GAME]: { closed: null, parts: [{ part: { number: "001", name: "moves" }, status }] } } };
+  };
+  const guidance = (facts: Facts, story: string) => guidanceFor(facts, story, nowhere);
+  const markup = (facts: Facts, story: string): string => renderToStaticMarkup(<BoardPanel story={story} guidance={guidance(facts, story)} theme="light" sky={sky} onRun={idle} />);
+
+  it("has the rows, the suggestion and the note of an ordinary Story with the same records, and is told apart by its numbers", () => {
+    const ordinary = guidance(nested("In Progress"), STORY);
+    expect(guidance(nested("In Progress"), PART)).toEqual(ordinary);
+    expect(markup(nested("In Progress"), PART)).toContain('<div class="sab-kicker">Story 004/001</div>');
+    expect(markup(nested("In Progress"), STORY)).toContain('<div class="sab-kicker">Story</div>');
+    expect(boardLabel(PART, ordinary)).toBe("Story actions for 001-moves (Story 004/001); Plan suggested");
+    expect(boardLabel(STORY, ordinary)).toBe("Story actions for 001-lantern; Plan suggested");
+  });
+
+  it("says that a paused one is paused, and offers and suggests exactly what the other does", () => {
+    const paused = guidance(nested("Paused"), PART);
+    expect(paused).toEqual({ ...guidance(nested("In Progress"), PART), paused: true });
+    expect(boardLabel(PART, paused)).toBe("Story actions for 001-moves (Story 004/001); paused; Plan suggested");
+    expect(markup(nested("Paused"), PART)).toBe(markup(nested("In Progress"), PART).replace("Story 004/001", "Story 004/001 · paused"));
+  });
+
+  it("writes the letter with the full path, and names it in the head; an ordinary Story's letter is as it was", () => {
+    expect(prefillOf({ command: "rdd-plan", target: { kind: "story", path: PART } })).toBe(PART);
+    expect(prefillOf({ command: "rdd-specify", target: { kind: "story", path: PART } })).toBe(`--story ${PART}`);
+    expect(targetLine("rdd-plan", { kind: "story", path: PART })).toBe(`Story 004/001 · ${PART}`);
+    expect(targetLine("rdd-plan", { kind: "story", path: STORY })).toBe(STORY);
+    expect(targetLine("rdd-fix", { kind: "none", path: null })).toBeUndefined();
+  });
+
+  it("says what the folder no longer is when a command is refused for it (FR-026)", () => {
+    const words = (path: string) => refusalWords("target-changed", openDraft({ command: "rdd-plan", target: { kind: "story", path } }), undefined);
+    expect(words(PART)).toBe("Nothing was started: 001-moves is no longer recorded as a Story of a Superstory.");
+    expect(words(GAME)).toBe("Nothing was started: 004-game is a Superstory now, and no longer a Story.");
   });
 });

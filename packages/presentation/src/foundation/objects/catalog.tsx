@@ -15,11 +15,15 @@ import { headquarters } from "./headquarters.js";
 import { acceptanceCertificate, implementationJournal, noticeBoard, tasksStation, warningBeacon } from "./records.js";
 import { hubPermit } from "./hubPermit.js";
 import { raised } from "./paper.js";
+import { pausedBanner } from "./pausedBanner.js";
 import { citySign, type CitySign } from "./sign.js";
 import { constructionSite } from "./site.js";
 import { STAGE_STATUSES, type BlockerState, type StoryStages, type VersionState } from "./states.js";
 import { storyCard } from "./storyCard.js";
+import { FLAG_ICONS, superstoryBuilding, type SuperstoryFlag } from "./superstory.js";
+import { HUB_ROW_STATUSES, superstoryHub, type SuperstoryHubState } from "./superstoryHub.js";
 import { observationTower } from "./tower.js";
+import { unknownHubBuilding } from "./unknownHub.js";
 import { repairBay, repairWorkshop } from "./workshop.js";
 
 // THE OBJECT CATALOGUE (Story v2/007): which object stands for an entry, and in what state, as the CONSUMER says it. The foundation does not recognize anything:
@@ -39,7 +43,14 @@ export type WorldObject =
   /** A version's hub document: a permit stamped with the recorded state, or "not recorded" for no information. */
   | { kind: "version-craft"; state: VersionState | undefined }
   | { kind: "factory" }
-  | { kind: "construction-site"; stages: StoryStages | undefined }
+  /** A Story. `paused` hangs the "paused" banner on its front (Story v3.1/005). */
+  | { kind: "construction-site"; stages: StoryStages | undefined; paused?: boolean | undefined }
+  /** A Superstory (Story v3.1/005): its flag, one icon or none and a short text or none; `undefined` is "no information". */
+  | { kind: "superstory"; flag: SuperstoryFlag | undefined }
+  /** A Superstory's hub document (Story v3.1/005): its parts, count and closure; `undefined` is "no information". */
+  | { kind: "superstory-hub"; hub: SuperstoryHubState | undefined }
+  /** A folder whose hub cannot be used, so that it is neither a Story nor a Superstory. */
+  | { kind: "unknown-hub" }
   | { kind: "cargo-terminal" }
   /** A Story's hub document. `story` is the Story's name without its number; left out, the drawing takes it from the file's name. */
   | { kind: "control-console"; stages: StoryStages | undefined; story?: string | undefined }
@@ -121,6 +132,29 @@ const blockerOf = (state: unknown): BlockerState => (state === "open" || state =
 const versionOf = (state: unknown): VersionState | undefined => (state === "in-development" || state === "released" ? state : undefined);
 const nameOf = (story: unknown): string | undefined => (typeof story === "string" && story !== "" ? story : undefined);
 
+/** The longest text a flag is asked to carry: "no information" has 14 characters. */
+const MAX_FLAG_TEXT = 20;
+const NO_INFORMATION: SuperstoryFlag = { text: "no information" };
+/** A flag as it is told, or the one that says there is no information: a flag with nothing on it, or with something it does not know, claims nothing. */
+function flagOf(flag: unknown): SuperstoryFlag {
+  const { icon, text } = (flag ?? {}) as SuperstoryFlag;
+  const known = (icon === undefined || (FLAG_ICONS as readonly unknown[]).includes(icon)) && (text === undefined || (typeof text === "string" && text !== "" && text.length <= MAX_FLAG_TEXT));
+  return known && (icon ?? text) !== undefined ? { icon, text } : NO_INFORMATION;
+}
+
+const NO_HUB: SuperstoryHubState = { rows: undefined, count: "parts: no information", closure: "closure: no information" };
+const isRow = (row: unknown): boolean => {
+  const { number, name, status } = (row ?? {}) as { number?: unknown; name?: unknown; status?: unknown };
+  return typeof number === "string" && typeof name === "string" && (HUB_ROW_STATUSES as readonly unknown[]).includes(status);
+};
+/** A well-formed state of a Superstory's hub, or the one that says there is no information. */
+export function hubOf(hub: unknown): SuperstoryHubState {
+  const { rows, count, closure, differs } = (hub ?? {}) as Partial<Record<keyof SuperstoryHubState, unknown>>;
+  if (typeof count !== "string" || typeof closure !== "string" || (rows !== undefined && !(Array.isArray(rows) && rows.every(isRow)))) return NO_HUB;
+  const { number, row, own } = (differs ?? {}) as { number?: unknown; row?: unknown; own?: unknown };
+  return differs === undefined || [number, row, own].every((word) => typeof word === "string") ? (hub as SuperstoryHubState) : NO_HUB;
+}
+
 /** The generic symbols the world always had: a building for a folder, a billboard for a file. The fallback of everything below. */
 export const genericObject = (b: Placed, ctx: SceneContext, skin: WorldSkin): ReactNode => (b.kind === "file" ? skin.billboard(b, ctx) : skin.building(b, ctx));
 
@@ -128,7 +162,9 @@ export const genericObject = (b: Placed, ctx: SceneContext, skin: WorldSkin): Re
 function neutral(object: WorldObject): WorldObject {
   switch (object.kind) {
     case "version-craft": return { kind: "version-craft", state: undefined };
-    case "construction-site": return { kind: "construction-site", stages: undefined };
+    case "construction-site": return { kind: "construction-site", stages: undefined, paused: object.paused };
+    case "superstory": return { kind: "superstory", flag: undefined };
+    case "superstory-hub": return { kind: "superstory-hub", hub: undefined };
     case "control-console": return { kind: "control-console", stages: undefined, story: object.story };
     case "tasks-station": return { kind: "tasks-station", slices: undefined };
     case "acceptance-certificate": return { kind: "acceptance-certificate", stages: undefined };
@@ -146,7 +182,10 @@ function drawObject(object: WorldObject, b: Placed, ctx: SceneContext): ReactNod
     // every flat document but the easel, which stands on its own legs, is raised to where a billboard's panel begins
     case "version-craft": return raised(b, ctx, (at) => hubPermit(at, ctx, versionOf(object.state)));
     case "factory": return factory(b, ctx);
-    case "construction-site": return constructionSite(b, ctx, stagesOf(object.stages));
+    case "construction-site": return object.paused === true ? <>{constructionSite(b, ctx, stagesOf(object.stages))}{pausedBanner(b, ctx)}</> : constructionSite(b, ctx, stagesOf(object.stages));
+    case "superstory": return superstoryBuilding(b, ctx, flagOf(object.flag));
+    case "superstory-hub": return superstoryHub(b, ctx, hubOf(object.hub));
+    case "unknown-hub": return unknownHubBuilding(b, ctx);
     case "cargo-terminal": return cargoTerminal(b, ctx);
     case "control-console": return raised(b, ctx, (at) => storyCard(at, ctx, { name: nameOf(object.story), stages: stagesOf(object.stages) }));
     case "target-monument": return raised(b, ctx, (at) => targetMonument(at, ctx));

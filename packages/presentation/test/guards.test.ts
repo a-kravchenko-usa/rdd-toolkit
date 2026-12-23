@@ -138,7 +138,7 @@ describe("the built output", () => {
     }
     const reached = [...seen].map((file) => path.relative(path.join(root, "dist"), file).split(path.sep).join("/"));
     expect(reached.filter((file) => !file.startsWith("foundation/")).sort()).toEqual(["appearance/environment.js", "appearance/palette.js"]);
-    expect(reached.filter((file) => file.startsWith("foundation/")).length).toBe(86);
+    expect(reached.filter((file) => file.startsWith("foundation/")).length).toBe(90); // 86, and the four drawings of Story v3.1/005
     expect([...bare].sort()).toEqual(["react", "react-dom", "react/jsx-runtime"]);
     expect(existsSync(path.join(root, "dist", "foundation", "world.css"))).toBe(true);
   });

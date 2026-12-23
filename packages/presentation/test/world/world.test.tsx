@@ -204,3 +204,17 @@ describe("the entries list and the marker (FR-015, FR-043, AC-014)", () => {
     expect(MARKER).toBe("rdd-toolkit-presentation-marker");
   });
 });
+
+describe("a Superstory in the snapshot (Story v3.1/005, FR-001, NFR-1, NFR-4)", () => {
+  const GAME = `${V2}/stories/002-harbour`;
+  it("gives its closure and its parts as facts, and a snapshot without one gives exactly the facts it always gave", () => {
+    const base = read();
+    if (base.status !== "read") throw new Error("read records");
+    const superstories = [{ path: GAME, closed: "2026-12-23", parts: [{ part: { number: "001", name: "quay" }, status: "Paused" as const }, { part: { no: "invalid" as const }, status: { no: "invalid" as const } }] }];
+    expect(factsOf({ ...base, superstories })).toEqual({ ...factsOf(base), superstories: { [GAME]: { closed: "2026-12-23", parts: superstories[0]!.parts } } });
+    expect(factsOf(base)).not.toHaveProperty("superstories");
+    expect(factsOf({ ...base, superstories: [] })).toEqual(factsOf(base));
+    const lost = factsOf({ ...base, stories: [{ ...base.stories[0]!, hub: "missing" }] });
+    expect(lost.kind === "read" && lost.stories[STORY]).toMatchObject({ hub: "missing" });
+  });
+});

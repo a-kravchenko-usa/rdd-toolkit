@@ -86,7 +86,9 @@ Studio can start the project's agent with an agent command. It can send ten of t
 | Report a defect | `/rdd-fix` |
 | `release` | `/rdd-release-version` |
 
-The tenth, `/rdd-rename-version`, is sent by the Rename Version pencil next to the rocket's version name; see [Renaming a version](#rename-version). What each command does is on [Agent commands](/docs/reference/skills/). A control is available only when the project records the integration and the command's file is installed; otherwise the control says why.
+In the development state of RDD Toolkit, Studio can send twelve: `/rdd-superstory` and `/rdd-sync-superstory` belong to [Superstories](#superstories), which are **In development** and in no released version yet.
+
+The tenth of the published version, `/rdd-rename-version`, is sent by the Rename Version pencil next to the rocket's version name; see [Renaming a version](#rename-version). What each command does is on [Agent commands](/docs/reference/skills/). A control is available only when the project records the integration and the command's file is installed; otherwise the control says why.
 
 Every control opens the same composer, the **letter**:
 
@@ -169,6 +171,25 @@ Three further controls start work that does not belong to one Story yet. They op
 
 The letter of New Story does not add the version to the command. If more than one version is in development, name it in your text; if you do not, the methodology instructs the agent to ask which one.
 
+## Superstory actions {#superstories}
+
+**In development.** The controls in this section exist only in RDD Toolkit's repository and are in no released version yet. See [Platforms and limitations](/docs/reference/platforms/#in-development). What a Superstory is, is on [Superstories](/docs/guides/parallel-work/#superstories); how Studio draws one is on [The visual world](/docs/studio/visual-world/#superstories).
+
+| Control | Where it stands | What it sends |
+|---|---|---|
+| Superstory actions | A dashed `actions` pill beside the Superstory's parts list | `/rdd-superstory`, to change the Superstory, or `/rdd-sync-superstory`, to refresh its table, each with the Superstory's folder path. Further text is optional |
+| New Story inside a Superstory | A ghost building at the end of a Superstory's level, in a version recorded `In Development` | `/rdd-specify --superstory` with the Superstory's folder path, then the part you choose or your description |
+| "Superstory" in the letter of New Story | The letter of a version's `stories/` level, when `/rdd-superstory` is installed | `/rdd-superstory` with your text, to create one |
+
+- **A Superstory has no Story actions:** its stages are those of its parts. Each part has the ordinary Story actions board, and its commands carry its full folder path. A paused part says so on its board and keeps its commands.
+- **Choosing a part.** The letter lists the approved parts that have no folder yet, and "Another Story". Nothing is selected, and **Send** waits for your choice. If a chosen part can no longer be started, the letter says so and asks again.
+- **Suggested:** only the refresh, and only while Studio says that the table is out of date.
+- **Unavailable:** in a version recorded `Released`, both commands are withheld with the reason, and the New Story control is absent.
+- **Checked again at Send.** Studio reads the records from the disk before it starts anything. If the folder is no longer the Story or the Superstory that the letter names, nothing starts and the letter keeps your text.
+- **Names.** A terminal started for part `001` of Superstory `004` is headed "Story 004/001", and one for the Superstory "Superstory 004".
+
+These controls were tested with a stand-in for the agent, not with Claude Code or OpenAI Codex.
+
 ## Recording a release {#release}
 
 The `release` command records a release that your team has **already performed**. Studio releases, deploys and publishes nothing. What a release records, and what happens to Stories and problems, is in [Register and release versions](/docs/guides/versions/#release).
@@ -176,7 +197,7 @@ The `release` command records a release that your team has **already performed**
 1. In the Ongoing city, enter the version's headquarters.
 2. Press the dashed **`release`** pill on the version's permit.
 
-   The letter opens with the version's name in the text. Its head says that the command only records a release, and what the records say about the version: Stories whose Reconcile is not `Completed`, open Release Blockers and open Issues. A count that cannot be read in full is said as unknown or as "at least" a number, never as zero.
+   The letter opens with the version's name in the text. Its head says that the command only records a release, and what the records say about the version: Stories whose Reconcile is not `Completed`, open Release Blockers and open Issues. A count that cannot be read in full is said as unknown or as "at least" a number, never as zero. In the development state of RDD Toolkit, a [Superstory](#superstories) that is not closed is named first, and the Stories outside it are counted as "other Stories".
 
 3. Press **Send**.
 4. In the agent's terminal, answer its questions, such as what to do with Stories in progress.

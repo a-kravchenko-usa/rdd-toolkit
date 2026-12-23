@@ -1,7 +1,7 @@
 import { createElement, createRef, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
-import { RELEASE_RECORDS_ONLY, blocker, edit, openDraft, refusalWords, releaseRecorded, sending, textWords } from "../../../src/page/commands/composer.js";
+import { RELEASE_RECORDS_ONLY, blocker, edit, openDraft, previewed, refusalWords, releaseRecorded, sending, textWords } from "../../../src/page/commands/composer.js";
 import { PaperComposer } from "../../../src/page/commands/PaperComposer.js";
 import { appliesTo } from "../../../src/page/terminal/TerminalCloud.js";
 import { contrast } from "../../../src/page/terminal/palette.js";
@@ -96,5 +96,29 @@ describe("the release letter", () => {
     expect(refusalWords("target-gone", sent, COMMANDS)).toBe("Nothing was started: v2 is no longer there.");
     expect(refusalWords("version-not-in-development", sent, COMMANDS)).toBe("Nothing was started: v2 is not recorded In Development.");
     expect(appliesTo("rdd-release-version", "knowledge/ongoing/v2")).toBe("Version v2");
+  });
+});
+
+describe("the release letter names an unclosed Superstory first (Story v3.1/005, FR-030, AC-014, UT-10)", () => {
+  const known = (count: number) => ({ kind: "known" as const, count });
+  const rest = { blockers: known(0), issues: known(2) };
+  const REST = "0 Release Blockers open; 2 Issues open.";
+  const one = { number: "004", parts: "2 of 4 parts finished", closure: "not-closed" } as const;
+
+  it("says exactly the sentence of today without one", () => {
+    expect(releaseRecorded("v2", { unclosed: known(3), ...rest })).toBe(`Recorded for v2: 3 Stories not completed; ${REST}`);
+    expect(releaseRecorded("v2", { unclosed: known(1), ...rest })).toBe(`Recorded for v2: 1 Story not completed; ${REST}`);
+  });
+
+  it("names one with its count, several by their numbers, and an unreadable closure as unknown, and then the other Stories", () => {
+    expect(releaseRecorded("v2", { unclosed: known(0), superstories: [one], ...rest })).toBe(`Recorded for v2: 1 Superstory not closed (2 of 4 parts finished); 0 other Stories not completed; ${REST}`);
+    expect(releaseRecorded("v2", { unclosed: known(1), superstories: [one, { number: "006", parts: "0 of 3 parts finished", closure: "not-closed" }], ...rest })).toBe(`Recorded for v2: 2 Superstories not closed (004: 2 of 4 parts finished, 006: 0 of 3 parts finished); 1 other Story not completed; ${REST}`);
+    expect(releaseRecorded("v2", { unclosed: known(0), superstories: [{ ...one, closure: "unknown" }], ...rest })).toBe(`Recorded for v2: 1 Superstory whose closure is unknown; 0 other Stories not completed; ${REST}`);
+    expect(releaseRecorded("v2", { unclosed: { kind: "at-least", count: 1 }, superstories: [one, { ...one, number: "006", closure: "unknown" }], ...rest })).toBe(`Recorded for v2: 1 Superstory not closed (2 of 4 parts finished); 1 Superstory whose closure is unknown; at least 1 other Story not completed, some not readable; ${REST}`);
+  });
+
+  it("only informs: nothing about a Superstory blocks Send", () => {
+    const draft = previewed({ ...openDraft({ command: "rdd-release-version", target: { kind: "version", path: "knowledge/ongoing/v2" } }, COMMANDS), revision: 0 }, { type: "preview-result", request: "r", revision: 0, outcome: "composed", prompt: "/rdd-release-version v2" });
+    expect(blocker(draft, COMMANDS, true)).toBeUndefined();
   });
 });

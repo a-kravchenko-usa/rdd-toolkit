@@ -27,6 +27,30 @@ export interface StoryFacts {
   stages: Recorded<StageTerm>[];
   /** The parent slices' checked states in list order, or why there are none. */
   slices: boolean[] | { no: Reason };
+  /** Why this folder, which holds numbered folders of its own, has no usable hub (Story v3.1/005); absent for every other Story. */
+  hub?: HubProblem;
+}
+
+export type HubProblem = "missing" | "unreadable" | "ambiguous" | "neither";
+export type PartStatus = "Proposed" | "Not Started" | "In Progress" | "Paused" | "Completed" | "Removed";
+/** A part whose row and own hub give different statuses (Story v3.1/005, FR-013). */
+export interface PartDifference {
+  readonly number: string;
+  /** The nested Story's path. */
+  readonly path: string;
+  readonly row: PartStatus;
+  readonly own: PartStatus;
+}
+/** One row of a Superstory's parts table (Story v3.1/005): the part it names ("003" and "high-scores") and its recorded status. */
+export interface PartFacts {
+  part: { number: string; name: string } | { no: Reason };
+  status: Recorded<PartStatus>;
+}
+export interface SuperstoryFacts {
+  /** The recorded date of the closure, `null` for `Not Closed`, or why there is neither. */
+  closed: Recorded<string> | null;
+  /** The parts in the table's order, or why there are none. */
+  parts: PartFacts[] | { no: Reason };
 }
 
 /** What is held. `pending` until there are records; `unsupported` and `failed` carry no state at all. */
@@ -34,7 +58,7 @@ export type Facts =
   | { kind: "pending" }
   | { kind: "unsupported" }
   | { kind: "failed" }
-  | { kind: "read"; development: boolean; versions: Record<string, VersionFacts>; stories: Record<string, StoryFacts> };
+  | { kind: "read"; development: boolean; versions: Record<string, VersionFacts>; stories: Record<string, StoryFacts>; /** Only where the project has one. */ superstories?: Record<string, SuperstoryFacts>; /** What the world adds to the records (never the records themselves): the differences that have lasted long enough to be said, by Superstory. */ outOfDate?: Record<string, readonly PartDifference[]> };
 
 export const initialFacts = (): Facts => ({ kind: "pending" });
 
@@ -53,9 +77,17 @@ function read(records: RecordsMessage): Facts {
   }
   const stories: Record<string, StoryFacts> = {};
   for (const item of records.stories) {
-    stories[item.path] = { stages: item.stages.map((stage) => recorded<StageTerm>(stage)), slices: "no" in item.slices ? { no: item.slices.no } : [...item.slices] };
+    stories[item.path] = { stages: item.stages.map((stage) => recorded<StageTerm>(stage)), slices: "no" in item.slices ? { no: item.slices.no } : [...item.slices], ...(item.hub === undefined ? {} : { hub: item.hub }) };
   }
-  return { kind: "read", development: records.development, versions, stories };
+  if (records.superstories === undefined || records.superstories.length === 0) return { kind: "read", development: records.development, versions, stories };
+  const superstories: Record<string, SuperstoryFacts> = {};
+  for (const { path, closed, parts } of records.superstories) {
+    superstories[path] = {
+      closed: closed === null ? null : recorded<string>(closed),
+      parts: "no" in parts ? { no: parts.no } : parts.map(({ part, status }) => ({ part: "no" in part ? { no: part.no } : { number: part.number, name: part.name }, status: recorded<PartStatus>(status) })),
+    };
+  }
+  return { kind: "read", development: records.development, versions, stories, superstories };
 }
 
 const known = new WeakMap<Snapshot["records"], Facts>();

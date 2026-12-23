@@ -29,3 +29,8 @@
 .sab-note[data-suggested="true"] { color: var(--sab-accent); }
 /* In a contained region the board and its veil stand against the region (Story v3/005, FR-033). */
 .rdd-region[data-layout="contained"] :is(.sab-drawing, .sab-veil, .sab-panel) { position: absolute; }
+/* A Superstory's board (Story v3.1/005): the line under its name, and two taller rows, each with its command. As approved in the Sandbox. */
+.sab-summary { margin-top: 2px; font-size: 13px; color: var(--sab-muted); }
+.sab-commands { margin-top: 10px; gap: 8px; }
+.sab-commands li { min-height: 62px; }
+.sab-command { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }

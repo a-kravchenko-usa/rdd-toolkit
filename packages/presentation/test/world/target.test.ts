@@ -37,3 +37,10 @@ describe("where a result leads", () => {
   });
 });
 
+it("leads into a Superstory and to a nested Story as to any other folder (Story v3.1/005, FR-007)", () => {
+  const levels: Record<string, string[]> = { "v1/stories": ["004-game"], "v1/stories/004-game": ["004-game/004-game.md", "004-game/001-moves"], "v1/stories/004-game/001-moves": ["004-game/001-moves/01-spec.md"] };
+  const cities: Cities = { directories: { ongoing: "knowledge/ongoing", fundamental: "knowledge/fundamental" }, drawn: () => true, entriesAt: (_city, path) => levels[path.join("/")]?.map((id) => ({ id: `knowledge/ongoing/v1/stories/${id}` })) };
+  const GAME = "knowledge/ongoing/v1/stories/004-game";
+  expect(targetOf({ path: `${GAME}/001-moves`, kind: "folder" }, cities)).toMatchObject({ kind: "jump", target: { path: ["v1", "stories", "004-game", "001-moves"] } });
+  expect(targetOf({ path: `${GAME}/001-moves/01-spec.md`, kind: "document" }, cities)).toMatchObject({ target: { path: ["v1", "stories", "004-game", "001-moves"], select: `${GAME}/001-moves/01-spec.md` } });
+});

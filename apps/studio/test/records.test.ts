@@ -108,8 +108,8 @@ describe("what the message states (FR-019, FR-029, SD-9)", () => {
   });
 
   // Story v3.1/004 (Superstory), slice 2.3 (FR-041, AC-015): Core lists a Superstory, then its nested Stories as ordinary Stories with their full
-  // paths. The message carries the nested Stories by path and no Superstory, with no change to Studio's source.
-  it("carries Stories nested in a Superstory by their full path, and never the Superstory itself", () => {
+  // paths. Since Story v3.1/005 the message also carries the Superstory, beside the Stories and never as one of them.
+  it("carries Stories nested in a Superstory by their full path, and the Superstory beside them, never as a Story", () => {
     const nested = (folder: string, hubStages: ReturnType<typeof stages>) => ({
       ...story(folder, hubStages, value([{ number: 1, checked: false }])),
       path: `knowledge/ongoing/v2/stories/002-game/${folder}`,
@@ -123,14 +123,15 @@ describe("what the message states (FR-019, FR-029, SD-9)", () => {
         nested("002-scores", stages("Completed", "Completed", "Skipped", "Completed", "In Progress", "Not Started")),
       ],
     });
-    const message = messageOf(records, "2.1.0") as unknown as { stories: Array<{ path: string; stages: unknown[] }> };
+    const message = messageOf(records, "2.1.0") as unknown as { stories: Array<{ path: string; stages: unknown[] }>; superstories: unknown };
     expect(message.stories.map((entry) => entry.path)).toEqual([
       "knowledge/ongoing/v2/stories/001-a",
       "knowledge/ongoing/v2/stories/002-game/001-movement",
       "knowledge/ongoing/v2/stories/002-game/002-scores",
     ]);
     expect(message.stories[2]?.stages).toEqual(["Completed", "Completed", "Skipped", "Completed", "In Progress", "Not Started"]);
-    expect(JSON.stringify(message)).not.toContain("superstory");
+    expect(message.superstories).toEqual([{ path: "knowledge/ongoing/v2/stories/002-game", closed: null, parts: [] }]);
+    expect(messageOf(read(), "2.1.0")).not.toHaveProperty("superstories");
   });
 
   it("gives each non-value its reason class and never a default", () => {
@@ -198,7 +199,9 @@ describe("when it reads (PD-2)", () => {
     const r = rig(() => Promise.resolve(read()));
     r.delivery.start();
     await settle();
-    const relevant = ["knowledge", "knowledge/ongoing", "knowledge/ongoing/v2", "knowledge/ongoing/v2/stories/001-a/001-a.md", "knowledge/ongoing/v2/stories/001-a/03-tasks.md"];
+    const relevant = ["knowledge", "knowledge/ongoing", "knowledge/ongoing/v2", "knowledge/ongoing/v2/stories/001-a/001-a.md", "knowledge/ongoing/v2/stories/001-a/03-tasks.md",
+      // Story v3.1/005 (FR-029, AC-013, IT-2): a Superstory's hub, and a nested Story's hub and task list
+      "knowledge/ongoing/v2/stories/002-game/002-game.md", "knowledge/ongoing/v2/stories/002-game/001-moves/001-moves.md", "knowledge/ongoing/v2/stories/002-game/001-moves/03-tasks.md"];
     for (const path of relevant) {
       const before = r.reads.count;
       r.answer.next = () => Promise.resolve(read({ version: `2.2.${r.reads.count}` }));
@@ -207,7 +210,7 @@ describe("when it reads (PD-2)", () => {
       expect(r.reads.count, path).toBe(before + 1);
     }
     const before = r.reads.count;
-    for (const path of ["knowledge/fundamental/a.md", "knowledge/ongoing/v2/stories/001-a/evidence/run/x.md", "knowledge/ongoing-other", "elsewhere"]) r.delivery.notice(changes(put(path)));
+    for (const path of ["knowledge/fundamental/a.md", "knowledge/ongoing/v2/stories/001-a/evidence/run/x.md", "knowledge/ongoing/v2/stories/002-game/001-moves/evidence/x.md", "knowledge/ongoing/v2/stories/002-game/notes/001-a/x.md", "knowledge/ongoing-other", "elsewhere"]) r.delivery.notice(changes(put(path)));
     r.delivery.notice(changes({ op: "remove", path: "knowledge/fundamental/a.md" }));
     r.delivery.notice("not json");
     r.delivery.notice(JSON.stringify({ type: "activity", items: [] }));

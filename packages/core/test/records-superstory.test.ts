@@ -9,7 +9,8 @@ import { readStoryHub, readSuperstoryHub, hubKindOf } from "../src/records/docum
 import { readSuperstoryClosure } from "../src/records/values.js";
 import { createListings } from "../src/initialization/entry-examination.js";
 import { createProjectFileSystem } from "../src/initialization/project-file-system.js";
-import { validateProject } from "../src/index.js";
+import { messageOf, validateProject } from "../src/index.js";
+import type { RecordsMessage } from "../src/index.js";
 import { write } from "./initialization-helpers.js";
 import { editManifest, makeProject, traced } from "./validation-helpers.js";
 import { ALL_COMPLETED, registry, stageRows, storyHub, versionHub } from "./records-helpers.js";
@@ -316,5 +317,133 @@ describe("validation with the Superstory contract (FR-040, AC-014)", () => {
     expect(result.findings.filter((finding) => finding.severity === "warning").map((finding) => [finding.path, finding.contract, finding.code])).toEqual([
       ["knowledge/ongoing/v2/stories/002-snake-game/003-high-scores/003-high-scores.md", "C1", "record-missing"],
     ]);
+  });
+});
+
+// Story v3.1/005 (Superstory in Studio), slice 1.1 (FR-002, FR-012, FR-017, NFR-1, NFR-2, NFR-4; AC-001, AC-008, AC-016, AC-017; UT-1): what the records message says of a Superstory, and nothing more.
+
+describe("the records message with a Superstory (v3.1/005, UT-1)", () => {
+  const SUPER = "knowledge/ongoing/v2/stories/002-snake-game";
+  const HUB = `${SUPER}/002-snake-game.md`;
+  async function message(root: string, set: RecordContractSet = SET): Promise<Extract<RecordsMessage, { status: "read" }>> {
+    const built = messageOf({ status: "read", methodologyVersion: set.methodologyVersion, ...(await read(root, set)) }, "3.1.0");
+    if (built.status !== "read") throw new Error("expected read records");
+    return built;
+  }
+  const partsOf = async (root: string, rows: readonly string[]) => {
+    write(root, HUB, superstoryHub(rows));
+    return (await message(root)).superstories?.[0]?.parts;
+  };
+
+  it("carries the path, the closure and each part's number, name and status in the table's order, beside its nested Stories", async () => {
+    const built = await message(await superstoryProject());
+    expect(built.superstories).toEqual([
+      {
+        path: SUPER,
+        closed: null,
+        parts: [
+          { part: { number: "001", name: "movement" }, status: "Completed" },
+          { part: { number: "002", name: "movement" }, status: "Paused" },
+          { part: { number: "003", name: "high-scores" }, status: "Not Started" },
+          { part: { number: "004", name: "themes" }, status: "Proposed" },
+          { part: { number: "005", name: "sounds" }, status: "Removed" },
+        ],
+      },
+    ]);
+    expect(built.stories.map((story) => story.path)).toEqual(["knowledge/ongoing/v2/stories/001-a", `${SUPER}/001-movement`, `${SUPER}/002-movement`]);
+    expect(built.stories.every((story) => !("hub" in story))).toBe(true);
+  });
+
+  it("sends no annotation, dependency, name, goal, decision or current state (BR-4, AC-017)", async () => {
+    const text = JSON.stringify(await message(await superstoryProject()));
+    for (const kept of ["growth is wrong", "Q-001", "declined", "no audio", "Snake game", "playable", "arrow keys", "2026-12-22", "Depends"]) expect(text, kept).not.toContain(kept);
+  });
+
+  it("gives the closing date, and why a closure cannot be read", async () => {
+    const root = await superstoryProject();
+    const closedOf = async (closure: string) => {
+      write(root, HUB, superstoryHub(["| 001-movement | — | Completed |"], closure));
+      return (await message(root)).superstories?.[0]?.closed;
+    };
+    expect(await closedOf("Closed 2026-12-22")).toBe("2026-12-22");
+    expect(await closedOf("Not Closed")).toBeNull();
+    expect(await closedOf("Closed soon")).toEqual({ no: "invalid" });
+    write(root, HUB, superstoryHub(["| 001-movement | — | Completed |"]).replace("- **Closure:** Not Closed\n", ""));
+    expect((await message(root)).superstories?.[0]?.closed).toEqual({ no: "missing" });
+  });
+
+  it("reads a part's name plain or as a link with exactly that text, and any other cell as invalid, its text never sent", async () => {
+    const root = await superstoryProject();
+    const long = `003-${"a".repeat(251)}`;
+    const named = await partsOf(root, ["| 003-high-scores | — | Paused |", "| [004-a.b_ü](./004-a.b_ü/004-a.b_ü.md) | — | Paused |", `| ${long} | — | Paused |`]);
+    expect(named).toEqual([
+      { part: { number: "003", name: "high-scores" }, status: "Paused" },
+      { part: { number: "004", name: "a.b_ü" }, status: "Paused" },
+      { part: { number: "003", name: "a".repeat(251) }, status: "Paused" },
+    ]);
+    const cells = ["003-high-scores (secret note)", "[003-a](./a.md) secret", "[003-a](x)[secret](y)", "**003-a**", "`003-a`", "000-a", "03-a", "0003-a", "003", "003-", "003-a/b", "003-a\\b", "[003-a b](./x.md)", "[003-a]", "secret", "", `${long}a`];
+    const refused = await partsOf(root, cells.map((cell) => `| ${cell} | — | Completed |`));
+    expect(refused).toEqual(cells.map(() => ({ part: { no: "invalid" }, status: "Completed" })));
+  });
+
+  it("gives a row whose status cannot be read its reason, keeps the others, and gives a table that cannot be read one reason", async () => {
+    const root = await superstoryProject();
+    expect(await partsOf(root, ["| 001-movement | — | Completed |", "| 002-movement | — | Done |"])).toEqual([
+      { part: { number: "001", name: "movement" }, status: "Completed" },
+      { part: { number: "002", name: "movement" }, status: { no: "invalid" } },
+    ]);
+    write(root, HUB, superstoryHub(["| 001-movement | — | Completed |"]).replace("| Part | Depends on | Status |", "| Item | Depends on | State |"));
+    expect((await message(root)).superstories?.[0]?.parts).toEqual({ no: "invalid" });
+  });
+
+  it("says why a folder with numbered folders of its own has no usable hub: missing, unreadable, both sections, neither", async () => {
+    const root = await superstoryProject();
+    const hubOf = async () => {
+      const built = await message(root);
+      expect(built.superstories).toBeUndefined();
+      // nothing inside is read as a Story while the hub cannot be used
+      expect(built.stories.map((story) => story.path)).toEqual(["knowledge/ongoing/v2/stories/001-a", SUPER]);
+      return built.stories[1]?.hub;
+    };
+    const both = superstoryHub(["| 001-movement | — | Completed |"], "Not Closed", ["## Stages", "", "| Stage | Status |", "|---|---|", "| 1. Specify | Completed |", ""]);
+    write(root, HUB, both);
+    expect(await hubOf()).toBe("ambiguous");
+    write(root, HUB, "# 002-snake-game\n\n- **Name:** Snake game\n\nNothing else.\n");
+    expect(await hubOf()).toBe("neither");
+    write(root, HUB, Uint8Array.of(0x23, 0x20, 0xff, 0xfe, 0x0a));
+    expect(await hubOf()).toBe("unreadable");
+    rmSync(path.join(root, HUB));
+    expect(await hubOf()).toBe("missing");
+  });
+
+  it("says nothing of the hub of any other folder: one without numbered folders, one with a broken stage table, one without the name form, and a nested Story", async () => {
+    const root = await superstoryProject();
+    mkdirSync(path.join(root, "knowledge/ongoing/v2/stories/003-no-hub/notes"), { recursive: true });
+    mkdirSync(path.join(root, "knowledge/ongoing/v2/stories/003-no-hub/000-migration"), { recursive: true });
+    mkdirSync(path.join(root, "knowledge/ongoing/v2/stories/notes/001-inner"), { recursive: true });
+    mkdirSync(path.join(root, `${SUPER}/003-high-scores/001-deeper`), { recursive: true });
+    write(root, "knowledge/ongoing/v2/stories/004-broken/004-broken.md", "# x\n\n## Stages\n\nNo table.\n");
+    mkdirSync(path.join(root, "knowledge/ongoing/v2/stories/004-broken/001-inner"), { recursive: true });
+    const built = await message(root);
+    expect(built.stories.map((story) => story.path)).toContain(`${SUPER}/003-high-scores`);
+    expect(built.stories.filter((story) => "hub" in story)).toEqual([]);
+  });
+
+  it("adds no member without a Superstory, nor under a contract set that defines none (NFR-1, NFR-2)", async () => {
+    const root = await superstoryProject();
+    const earlier = await message(root, BUNDLED);
+    expect(Object.keys(earlier)).toEqual(["type", "status", "development", "versions", "stories"]);
+    expect(earlier.stories.map((story) => Object.keys(story))).toEqual([["path", "stages", "slices"], ["path", "stages", "slices"]]);
+    rmSync(path.join(root, SUPER), { recursive: true });
+    expect(await message(root)).toEqual(await message(root, BUNDLED));
+    expect(JSON.stringify(await message(root))).toBe(JSON.stringify(await message(root, BUNDLED)));
+  });
+
+  it("raises no new warning for any of it: `rdd validate` reads as before (plan 3.1)", async () => {
+    const root = await superstoryProject();
+    write(root, HUB, superstoryHub(["| 001-movement and a note | — | Completed |", "| 000-x | — | Paused |"]));
+    const result = await validateProject({ root, recordContracts: [SET] });
+    if (result.status !== "validated") throw new Error(result.status);
+    expect(result.findings.filter((finding) => finding.path === HUB)).toEqual([]);
   });
 });

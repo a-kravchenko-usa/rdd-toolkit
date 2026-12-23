@@ -124,6 +124,7 @@ export interface SessionItem {
   readonly exit?: ExitInfo;
   readonly started?: string;
   readonly target?: string;
+  readonly targetKind?: "superstory";
   readonly effort?: string;
   readonly resumed?: boolean;
   readonly agent?: string;

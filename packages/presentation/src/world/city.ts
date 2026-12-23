@@ -1,4 +1,4 @@
-import { PRESENCE_WORDS } from "./view.js";
+import { PRESENCE_WORDS, displayName } from "./view.js";
 import type { AreaView, Entry, ObservationView } from "./view.js";
 import { initialFacts } from "./facts.js";
 import type { Facts } from "./facts.js";
@@ -57,19 +57,8 @@ export const ONGOING_CITY: CityConfig = ongoingCity();
 function withoutActions(config: CityConfig): CityConfig {
   return Object.fromEntries(Object.entries(config).filter(([key]) => key !== "actions" && key !== "release")) as unknown as CityConfig;
 }
+export { displayName };
 export const cityConfigOf = (id: CityId): CityConfig => (id === "ongoing" ? ONGOING_CITY : FUNDAMENTAL_CITY);
-
-/** A name as the page draws it: each control and direction-formatting character becomes U+FFFD, so a name cannot reorder, hide or overlap other text (FR-006, BR-7). Ids and paths are never altered. */
-export function displayName(name: string): string {
-  let out = "";
-  for (const char of name) {
-    const code = char.codePointAt(0) ?? 0;
-    const unsafe =
-      code <= 0x1f || (code >= 0x7f && code <= 0x9f) || code === 0x061c || code === 0x200e || code === 0x200f || (code >= 0x202a && code <= 0x202e) || (code >= 0x2066 && code <= 0x2069);
-    out += unsafe ? "�" : char;
-  }
-  return out;
-}
 
 type Marker = "file" | "link" | "other";
 
@@ -190,8 +179,9 @@ function visit(
   const entry: WorldFolder = { kind: "folder", id, name: displayName(node.name), docs, children: folders, files, ...(unknown ? { unknown: true } : {}) };
   info.set(id, { kind: "folder", name: node.name, path: names, tower: config.id === "fundamental" && names.length === 1 && names[0] === TOWER && id === `${FUNDAMENTAL_PATH}/${TOWER}`, enterable, unknown, words: unknown ? unknownWords(node) : [], partial, ...(bare ? { bare } : {}), ...(rec === undefined ? {} : { rec }) });
   if (enterable) {
-    // Inside a version folder the hub stands first, then the folders, then the other files (FR-009, SD-8); every other level keeps the baseline's order.
-    const hub = rec?.kind === "version" ? files.find((file) => info.get(file.id)?.rec?.kind === "hub") : undefined;
+    // Inside a version folder the hub stands first, then the folders, then the other files (FR-009, SD-8), and so does a Superstory's (Story v3.1/005); every other level keeps the baseline's order.
+    const first = rec?.kind === "version" ? "hub" : rec?.kind === "superstory" ? "superstory-hub" : undefined;
+    const hub = first === undefined ? undefined : files.find((file) => info.get(file.id)?.rec?.kind === first);
     levels.set(names.join("/"), hub === undefined ? [...folders, ...files] : [hub, ...folders, ...files.filter((file) => file !== hub)]);
   }
   return { entry, docs, partial };
@@ -266,13 +256,16 @@ function addBoards(config: CityConfig, levels: Map<string, readonly (WorldFolder
     if (board === undefined) continue;
     const documents = entries.filter((entry) => info.get(entry.id)?.kind === "markdown");
     const kind = (wanted: string) => documents.find((entry) => info.get(entry.id)?.rec?.kind === wanted);
-    const on = kind("story-hub") ?? kind("spec") ?? documents[0];
+    // a Superstory's stands on its hub alone, which is what makes the folder one
+    const on = board.superstory === true ? kind("superstory-hub") : (kind("story-hub") ?? kind("spec") ?? documents[0]);
     if (on === undefined) continue;
     boards.set(key, { ...board, on: on.id });
-    info.set(board.id, { kind: "board", name: "Story actions", path: [], tower: false, enterable: false, unknown: false, words: [], story: board.story });
+    info.set(board.id, { kind: "board", name: boardName(board), path: [], tower: false, enterable: false, unknown: false, words: [], story: board.story });
   }
   return boards;
 }
+
+const boardName = (board: BoardSpec): string => (board.superstory === true ? "Superstory actions" : "Story actions");
 
 /** The board of the level at `path`, or `undefined`. */
 export const boardAt = (state: CityState, path: readonly string[]): OfferedBoard | undefined => (state.kind === "city" ? state.city.boards.get(path.join("/")) : undefined);
@@ -535,6 +528,8 @@ export interface ListItem {
   command?: ActionRequest["command"];
   /** For a board's entry: the Story it is the board of. */
   board?: string;
+  /** The board is a Superstory's. */
+  superstory?: true;
   /** For an action that belongs to a document: the document to select while it has the focus. */
   on?: string;
 }
@@ -556,7 +551,7 @@ function kindWords(info: Info, open: boolean): string {
 export const actionLabel = (request: ActionRequest, name: string): string => `${name}: action, starts /${request.command}`;
 
 /** What the level in view holds, one item per object the user can reach (not the sign), in the level's order. `openPath` is the open document's path. */
-export function listOf(state: CityState, path: readonly string[], openPath: string | undefined, boards = true): ListItem[] {
+export function listOf(state: CityState, path: readonly string[], openPath: string | undefined, boards: boolean | ((board: BoardSpec) => boolean) = true): ListItem[] {
   try {
     const entries = levelOf(state, path);
     if (state.kind !== "city" || entries === undefined) return [];
@@ -569,9 +564,10 @@ export function listOf(state: CityState, path: readonly string[], openPath: stri
     });
     // the board's entry follows the document its button stands on
     // without terminals there is no board to open, so no row for it either (EC-23)
-    const board = boards ? state.city.boards.get(path.join("/")) : undefined;
+    const found = state.city.boards.get(path.join("/"));
+    const board = found !== undefined && (typeof boards === "boolean" ? boards : boards(found)) ? found : undefined;
     const carrier = board === undefined ? -1 : items.findIndex((item) => item.id === board.on);
-    if (board !== undefined && carrier >= 0) items.splice(carrier + 1, 0, { id: board.id, index: items[carrier]!.index, label: "Story actions", board: board.story, on: board.on });
+    if (board !== undefined && carrier >= 0) items.splice(carrier + 1, 0, { id: board.id, index: items[carrier]!.index, label: boardName(board), board: board.story, on: board.on, ...(board.superstory === true ? { superstory: true } : {}) });
     // the Release action's entry follows the hub it belongs to
     const release = state.city.releases.get(path.join("/"));
     const on = release === undefined ? -1 : items.findIndex((item) => item.id === release.hub);

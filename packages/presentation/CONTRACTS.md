@@ -99,7 +99,7 @@ interface AreaViewNode {
 type Reason = "missing" | "unreadable" | "invalid" | "ambiguous";
 type SnapshotRecords =
   | { type: "records"; status: "pending" | "unsupported" | "failed" }
-  | { type: "records"; status: "read"; development: boolean; versions: VersionFact[]; stories: StoryFact[] };
+  | { type: "records"; status: "read"; development: boolean; versions: VersionFact[]; stories: StoryFact[]; superstories?: SuperstoryFact[] };
 interface VersionFact {
   path: string;                                          // project-relative, of the version's folder
   status: "In Development" | "Released" | { no: Reason };
@@ -111,6 +111,16 @@ interface StoryFact {
   path: string;                                          // project-relative, of the Story's folder
   stages: Array<string | { no: Reason }>;                // six: Specify, Plan, Sandbox, Tasks, Implement, Reconcile
   slices: boolean[] | { no: Reason };                    // the parent slices' checked states, in list order
+  hub?: "missing" | "unreadable" | "ambiguous" | "neither"; // why a folder that holds numbered folders of its own has no usable hub
+}
+interface SuperstoryFact {                               // only when the project has a Superstory
+  path: string;                                          // project-relative, of the Superstory's folder
+  closed: string | null | { no: Reason };                // YYYY-MM-DD; null where the record says "Not Closed"
+  parts: PartFact[] | { no: Reason };                    // the rows of its parts table, in order
+}
+interface PartFact {
+  part: { number: string; name: string } | { no: Reason }; // "003" and "high-scores"
+  status: "Proposed" | "Not Started" | "In Progress" | "Paused" | "Completed" | "Removed" | { no: Reason };
 }
 
 interface Problem { rule: string; path: string; message: string }
@@ -126,6 +136,7 @@ The type declarations are read-only; the listing above leaves `readonly` out. `R
 ### What a snapshot says
 
 - A fact is a value or exactly one reason. "No information" is never zero, `Not Started`, "none open" or a default. A recorded state is what the project's records say; it is not verified.
+- A Superstory is an entry of `superstories` and never one of `stories`; its nested Stories are entries of `stories` under their full paths. `superstories` is absent from a project that has none, and a consumer that does not know it draws the project as before. No annotation, reason or other text of a Superstory's hub is in a snapshot.
 - `methodology.declared` is the methodology version whose record contracts produced the records. It is `null` when records were not read, and also when the producer is not told the version. `methodology.bundled` is the version whose contracts the producer bundles, or `null` where it does not know it.
 - `methodology.development` is `boolean | null`. With records that were read it is their own fact. Otherwise it is `null`, unknown: `false` is only ever a confirmed fact.
 
@@ -168,6 +179,12 @@ The type declarations are read-only; the listing above leaves `readonly` out. `R
 | `S2-stages` | A Story's `stages` are an array of six entries, in the contract's order. |
 | `S2-stage-term` | Each stage is `Not Started`, `In Progress`, `Awaiting Approval`, `Completed` or one reason; the third, Sandbox, may also be `Skipped`. |
 | `S2-slices` | A Story's `slices` are an array of booleans or one reason. |
+| `S2-superstories` | Records that were read may have `superstories`, an array of objects, each with a `path` that is a string and not empty. |
+| `S2-closure` | A Superstory's `closed` is `null`, a date written `YYYY-MM-DD`, or one reason. |
+| `S2-parts` | A Superstory's `parts` are one reason, or an array of objects with `part` and `status` and nothing else. |
+| `S2-part` | A part's `part` is one reason, or an object with `number`, three digits other than `000`, and `name`, a string without spaces or slashes, together at most 255 characters with the hyphen between them, and nothing else. |
+| `S2-part-status` | A part's `status` is `Proposed`, `Not Started`, `In Progress`, `Paused`, `Completed`, `Removed` or one reason. |
+| `S2-hub` | A Story's `hub`, where given, is `missing`, `unreadable`, `ambiguous` or `neither`. |
 | `S3-methodology` | `methodology` is an object. |
 | `S3-declared` | `methodology.declared` is a string that is not empty, or `null`. |
 | `S3-bundled` | `methodology.bundled` is a string that is not empty, or `null`. |
@@ -188,7 +205,7 @@ Studio's two-city world, drawn from a snapshot. Every prop of `World` is optiona
 |---|---|---|
 | `snapshot` | What is drawn (`snapshot` 1). An invalid snapshot draws the open country and says which rule it breaks. | The open country. |
 | `observation` | The consumer's words about how current the snapshot is: `status`, `possiblyOutOfDate`, `showTree`. | A given snapshot is presented as it is. |
-| `handlers` | `openDocument`, `action`, `actionUnavailable`, `board`, `tree`, `readme` (the Project README scroll: when supplied it stands on a place of its own before the fruit tree; left out, there is none and no place for it). An action point without its handler is not drawn and not listed. **Rename Version pencil** (Story `v3/010`): an optional capability of `action` and nothing else: with `action` supplied, the pad rocket's name label has a pencil plate beside it while exactly one version is recorded `In Development`, and each entry of the rocket's list has a pencil while several are; pressing one calls `action` with `{ command: "rdd-rename-version", target: { kind: "version", path } }`, and `actionUnavailable("rdd-rename-version")` disables it and says why. Without `action` there is no pencil, and the package never renames anything. The letter (`Letter`) shows that command's draft as a compact form with one field for the new name; its text is `<source> to <name>`. | No action point. |
+| `handlers` | `openDocument`, `action`, `actionUnavailable`, `board`, `superstoryBoard` (the actions of a Superstory: its `label` and `render` are also given the parts whose row and own hub have differed for two minutes; left out, a Superstory shows no actions, and `board` is never given one), `tree`, `readme` (the Project README scroll: when supplied it stands on a place of its own before the fruit tree; left out, there is none and no place for it). An action point without its handler is not drawn and not listed. **Rename Version pencil** (Story `v3/010`): an optional capability of `action` and nothing else: with `action` supplied, the pad rocket's name label has a pencil plate beside it while exactly one version is recorded `In Development`, and each entry of the rocket's list has a pencil while several are; pressing one calls `action` with `{ command: "rdd-rename-version", target: { kind: "version", path } }`, and `actionUnavailable("rdd-rename-version")` disables it and says why. Without `action` there is no pencil, and the package never renames anything. The letter (`Letter`) shows that command's draft as a compact form with one field for the new name; its text is `<source> to <name>`. | No action point. |
 | `openPath` | The document shown as open. | None. |
 | `found` | A search result to go to, judged once per `serial`. | None. |
 | `time` | `{ now: Date }` holds an instant, `{ now: () => Date }` is read as a clock and renewed every minute, `{ environment }` holds the values of `appearance` 1. | The user's clock, renewed every minute and when the page becomes visible. |
@@ -204,7 +221,7 @@ Studio's two-city world, drawn from a snapshot. Every prop of `World` is optiona
 - The root element carries `data-rdd-presentation="rdd-toolkit-presentation-marker"`: the region in `contained`, the world's layer in `viewport`.
 - A drawing failure shows the open country with a sentence until a new snapshot or a reset.
 - Client-only for hydration: it imports in Node and renders to static markup without a DOM, and text is measured differently on a server.
-- Also exported: `OpenCountry`, `displayName`, `factsOf`, `initialFacts`, `lifecycleOf`, `releaseFacts`, `treeLabel`, `treeName`, `ActivityNotes`, `ObservationStatusChip`, the focus helpers of a window's keys, and the types of all of the above.
+- Also exported: `OpenCountry`, `displayName`, `factsOf`, `initialFacts`, `lifecycleOf`, `releaseFacts`, `startableParts`, `treeLabel`, `treeName`, `ActivityNotes`, `ObservationStatusChip`, the focus helpers of a window's keys, and the types of all of the above.
 
 ## `./windows` (contract `components` 1)
 
@@ -235,11 +252,12 @@ Studio's Story Actions Board and Paper letter, with the rules behind them. Nothi
 | Export | What it is |
 |---|---|
 | `StoryBoard`, `BoardPanel`, `boardLabel`, `runName` | The board: its unfolding and folding, its six rows from a `Guidance`, the suggested row and the foot note. `onRun(command, at)` is the consumer's. |
+| `SuperstoryBoard`, `SuperstoryPanel`, `superstoryBoardLabel`, `superstoryRunName`, `superstoryGuidance` | A Superstory's board on the same frame: two rows, `/rdd-superstory` and `/rdd-sync-superstory`, and no stage command. The second is suggested only for the differences the world hands over. |
 | `guide`, `guidedInput`, `guidanceFor`, `STAGES` | The suggestion and availability rules, as pure functions of a Story's recorded facts and a consumer-supplied availability. Graphical guidance only: the methodology decides what may run. |
-| `Letter`, `PaperComposer` | The letter with its flight, crumple and fold. `Letter` takes a draft, the offered agents and handlers; `onSend` asks, `onCancel` and `onSent` follow the movements. `PaperComposer` is the sheet alone, for a consumer that drives `useFlight` itself. |
-| `openDraft`, `prefillOf`, `edit`, `chooseAgent`, `chooseModel`, `chooseEffort`, `chooseDestination`, `blocker`, `unavailableWords` and the other functions of a draft | Pure. `blocker` and `textWords` take an optional `SendLimit` for a consumer whose own message has a size bound. |
+| `Letter`, `PaperComposer` | The letter with its flight, crumple and fold. `Letter` takes a draft, the offered agents and handlers; `onSend` asks, `onCancel` and `onSent` follow the movements. Two optional handlers belong to a Superstory: `onSuperstory` offers "Story" or "Superstory" in a version's New Story letter, where an offered agent has `/rdd-superstory`; `onPart` takes the choice of a Superstory's New Story letter, whose draft holds the approved parts without a folder (`startableParts`) and is kept current with `offerParts`. `PaperComposer` is the sheet alone, for a consumer that drives `useFlight` itself. |
+| `openDraft`, `prefillOf`, `edit`, `chooseSuperstory`, `choosePart`, `offerParts`, `chooseAgent`, `chooseModel`, `chooseEffort`, `chooseDestination`, `blocker`, `unavailableWords` and the other functions of a draft | Pure. `blocker` and `textWords` take an optional `SendLimit` for a consumer whose own message has a size bound. |
 | `AGENT_DESCRIPTORS`, `composeCommand`, `offeredAgent`, `COMMAND_IDS`, `textProblem`, `TYPED_MODEL` | The agents package's browser-safe composition. Codex's command text holds a project root: a consumer gives a synthetic `root` and `skillPath`. |
-| `targetSegments`, `versionOfPath` | The path shapes of a version, a Story and a Story's folder. |
+| `targetSegments`, `isNestedPath`, `targetWords`, `versionOfPath` | The path shapes of a version, a `stories/` folder, and a Story's or a Superstory's folder; whether a Story lies in a Superstory; and the words that name a target ("Story 001", "Story 004/001", "Superstory 004"). A path cannot say whether a numbered folder is a Story or a Superstory: its kind travels with it. |
 
 - The board's and the letter's roots carry `data-rdd-presentation="rdd-toolkit-presentation-marker"`.
 - Key, resize and visibility listeners are attached only while the board or a letter is out. In a contained region the board's Escape is read from the region.
@@ -281,12 +299,12 @@ Every name a contract entry exports, by entry. A test (`test/contract-document.t
 ### `./snapshot`
 
 - Values: `SNAPSHOT_RULES`, `deriveSnapshot`, `snapshotOf`, `validateSnapshot`
-- Types: `AreaView`, `AreaViewNode`, `DateFact`, `DeriveSnapshotOptions`, `IncompleteWire`, `Problem`, `ProjectFile`, `ReasonClass`, `RecordsMessage`, `RegistryFact`, `Snapshot`, `SnapshotRecords`, `StoryFact`, `Term`, `VersionFact`, `WirePresence`, `WireType`
+- Types: `AreaView`, `AreaViewNode`, `DateFact`, `DeriveSnapshotOptions`, `IncompleteWire`, `PartFact`, `Problem`, `ProjectFile`, `ReasonClass`, `RecordsMessage`, `RegistryFact`, `Snapshot`, `SnapshotRecords`, `StoryFact`, `SuperstoryFact`, `Term`, `VersionFact`, `WirePresence`, `WireType`
 
 ### `./world`
 
-- Values: `ActivityNotes`, `FAILED_WORDS`, `MARKER`, `NO_SNAPSHOT_WORDS`, `ObservationStatusChip`, `OpenCountry`, `World`, `displayName`, `factsOf`, `firstControl`, `initialFacts`, `invalidSnapshotWords`, `keepFocusInside`, `lifecycleOf`, `releaseFacts`, `treeLabel`, `treeName`, `wrapTarget`
-- Types: `ActionRequest`, `ActivityItem`, `Count`, `Facts`, `Found`, `Lifecycle`, `ObservationView`, `Place`, `Reason`, `Recorded`, `RegistryFacts`, `ReleaseFacts`, `StageTerm`, `StoryFacts`, `TransitionEvent`, `VersionFacts`, `VersionStatus`, `WorldBoard`, `WorldEntryRef`, `WorldEnvironment`, `WorldFind`, `WorldHandle`, `WorldHandlers`, `WorldMotion`, `WorldObservation`, `WorldObserve`, `WorldProps`, `WorldReadme`, `WorldTime`, `WorldTree`, `WorldTreeState`
+- Values: `ActivityNotes`, `FAILED_WORDS`, `MARKER`, `NO_SNAPSHOT_WORDS`, `ObservationStatusChip`, `OpenCountry`, `World`, `displayName`, `factsOf`, `firstControl`, `initialFacts`, `invalidSnapshotWords`, `keepFocusInside`, `lifecycleOf`, `releaseFacts`, `startableParts`, `treeLabel`, `treeName`, `wrapTarget`
+- Types: `ActionRequest`, `ActivityItem`, `Count`, `Facts`, `Found`, `HubProblem`, `Lifecycle`, `ObservationView`, `PartDifference`, `PartFacts`, `PartStatus`, `Place`, `Reason`, `Recorded`, `RegistryFacts`, `ReleaseFacts`, `StageTerm`, `StoryFacts`, `SuperstoryFacts`, `TransitionEvent`, `UnclosedSuperstory`, `VersionFacts`, `VersionStatus`, `WorldBoard`, `WorldEntryRef`, `WorldEnvironment`, `WorldFind`, `WorldHandle`, `WorldHandlers`, `WorldMotion`, `WorldObservation`, `WorldObserve`, `WorldProps`, `WorldReadme`, `WorldSuperstoryBoard`, `WorldTime`, `WorldTree`, `WorldTreeState`
 
 ### `./windows`
 
@@ -295,8 +313,8 @@ Every name a contract entry exports, by entry. A test (`test/contract-document.t
 
 ### `./commands`
 
-- Values: `AGENT_DESCRIPTORS`, `AT_REST`, `AWAITING_PREVIEW`, `BoardController`, `BoardPanel`, `CHOOSE_AGENT`, `COMMAND_IDS`, `COMMAND_TARGETS`, `DISPATCH_MESSAGE_BYTES`, `FOLDED`, `FOLD_MS`, `FlightController`, `Letter`, `MARKER`, `NOT_CONNECTED`, `PAPER_TIMING`, `PaperComposer`, `RELEASE_RECORDS_ONLY`, `SEND`, `STAGES`, `STAGE_COMMANDS`, `StoryBoard`, `TEXT_BYTES`, `TYPED_MODEL`, `UNFOLD_MS`, `UNKNOWN_OUTCOME`, `UNREADABLE`, `UNRECOGNIZABLE`, `agentOf`, `answered`, `blocker`, `boardLabel`, `chooseAgent`, `chooseDestination`, `chooseEffort`, `chooseModel`, `composeCommand`, `composerMiddle`, `continuable`, `conversationWords`, `crumpleOf`, `currentPreview`, `dartOf`, `destinationOf`, `draftUnavailableWords`, `draw`, `edit`, `effortChangeFor`, `guidanceFor`, `guide`, `guidedInput`, `heading`, `isBlank`, `isCommandId`, `listedConversations`, `lost`, `needsText`, `offeredAgent`, `openDraft`, `openingText`, `paperDuration`, `prefillOf`, `preselectedAgent`, `previewed`, `quartersOf`, `refusalWords`, `releaseRecorded`, `runName`, `sameRequest`, `sending`, `sentText`, `shownPreview`, `stale`, `startWriting`, `startedSentence`, `targetSegments`, `textProblem`, `textWords`, `typeModel`, `unavailableWords`, `unrecognizable`, `useFlight`, `utf8Bytes`, `vanishingPoint`, `versionOfPath`, `visibleText`
-- Types: `Access`, `Agent`, `BoardState`, `Choice`, `CommandId`, `CommandState`, `Commands`, `ComposedCommand`, `ComposerRequest`, `Conversation`, `ConversationState`, `Destination`, `DispatchResult`, `Draft`, `Flight`, `Guidance`, `GuidedInput`, `GuidedRow`, `GuidedStage`, `LetterProps`, `Movement`, `OfferedAgent`, `OfferedCommand`, `PanelProps`, `PaperComposerProps`, `PaperStage`, `PreviewResult`, `SendLimit`, `StoryBoardProps`, `Target`, `TargetKind`, `TextProblem`
+- Values: `AGENT_DESCRIPTORS`, `ANOTHER_STORY`, `AT_REST`, `AWAITING_PREVIEW`, `BoardController`, `BoardPanel`, `CHOOSE_AGENT`, `CHOOSE_PART`, `COMMAND_IDS`, `COMMAND_TARGETS`, `DISPATCH_MESSAGE_BYTES`, `FOLDED`, `FOLD_MS`, `FlightController`, `Letter`, `MARKER`, `NOT_CONNECTED`, `PAPER_TIMING`, `PaperComposer`, `RELEASE_RECORDS_ONLY`, `SEND`, `STAGES`, `STAGE_COMMANDS`, `StoryBoard`, `SuperstoryBoard`, `SuperstoryPanel`, `TEXT_BYTES`, `TYPED_MODEL`, `UNFOLD_MS`, `UNKNOWN_OUTCOME`, `UNREADABLE`, `UNRECOGNIZABLE`, `agentOf`, `answered`, `blocker`, `boardLabel`, `chooseAgent`, `chooseDestination`, `chooseEffort`, `chooseModel`, `choosePart`, `chooseSuperstory`, `composeCommand`, `composerMiddle`, `continuable`, `conversationWords`, `crumpleOf`, `currentPreview`, `dartOf`, `destinationOf`, `draftUnavailableWords`, `draw`, `edit`, `effortChangeFor`, `guidanceFor`, `guide`, `guidedInput`, `heading`, `isBlank`, `isCommandId`, `isNestedPath`, `listedConversations`, `lost`, `needsText`, `offerParts`, `offeredAgent`, `offersSuperstory`, `openDraft`, `openingText`, `paperDuration`, `prefillOf`, `preselectedAgent`, `previewed`, `quartersOf`, `refusalWords`, `releaseRecorded`, `runName`, `sameRequest`, `sending`, `sentText`, `shownPreview`, `stale`, `startWriting`, `startedSentence`, `superstoryBoardLabel`, `superstoryGuidance`, `superstoryRunName`, `targetLine`, `targetSegments`, `targetWords`, `textProblem`, `textWords`, `typeModel`, `unavailableWords`, `unrecognizable`, `useFlight`, `utf8Bytes`, `vanishingPoint`, `versionOfPath`, `visibleText`
+- Types: `Access`, `Agent`, `BoardState`, `Choice`, `CommandId`, `CommandState`, `Commands`, `ComposedCommand`, `ComposerRequest`, `Conversation`, `ConversationState`, `Destination`, `DispatchResult`, `Draft`, `Flight`, `Guidance`, `GuidedInput`, `GuidedRow`, `GuidedStage`, `LetterProps`, `Movement`, `OfferedAgent`, `OfferedCommand`, `PanelProps`, `PaperComposerProps`, `PaperStage`, `PreviewResult`, `SendLimit`, `StoryBoardProps`, `SuperstoryAccess`, `SuperstoryBoardProps`, `SuperstoryGuidance`, `SuperstoryRow`, `Target`, `TargetKind`, `TextProblem`
 
 ### `./preview`
 

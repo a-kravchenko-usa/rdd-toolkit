@@ -98,7 +98,7 @@ When one Story needs another's result, the order is yours to set: for example, f
 
 ## Superstories {#superstories}
 
-Superstories are **In development**. They exist only in the development state of methodology 3.1.0 in RDD Toolkit's repository and are in no released version yet: the published Toolkit bundles methodology 3.0.0, which has none. RDD Studio does not show them yet. See [Platforms and limitations](/docs/reference/platforms/#in-development).
+Superstories are **In development**. They exist only in the development state of methodology 3.1.0 in RDD Toolkit's repository and are in no released version yet: the published Toolkit bundles methodology 3.0.0, which has none. RDD Studio shows them in the same development state only; see [Superstories in the Ongoing city](/docs/studio/visual-world/#superstories). See [Platforms and limitations](/docs/reference/platforms/#in-development).
 
 A Superstory groups related Stories under one goal. It is a folder in a version's `stories/`, numbered like a Story, whose only own file is its hub. The hub holds the goal, the shared decisions, the list of parts with their order, dependencies and status, and a short current state. Its parts are ordinary, complete Stories one level deeper, at `stories/<NNN>-<superstory>/<NNN>-<story-name>/`; a Superstory is never a part, and nesting is one level only.
 

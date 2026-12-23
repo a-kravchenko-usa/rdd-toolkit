@@ -136,6 +136,30 @@ describe("records are a value or exactly one reason (FR-009)", () => {
   });
 });
 
+describe("a Superstory's records (Story v3.1/005, UT-2)", () => {
+  const rulesOf = (superstories: unknown) => validateSnapshot({ ...base(), records: { ...base().records, superstories } }).map((problem) => [problem.rule, problem.path.replace("$.records.superstories", "")]);
+  const one = (over: object) => [{ path: "knowledge/ongoing/v2/stories/002-harbour", closed: null, parts: [], ...over }];
+  const part = (value: unknown) => one({ parts: [{ part: value, status: "Paused" }] });
+
+  it("a snapshot without the new members stays valid, and an empty list of them is one too", () => {
+    expect(base().records).not.toHaveProperty("superstories");
+    expect(rulesOf(undefined)).toEqual([]);
+    expect(rulesOf([])).toEqual([]);
+  });
+
+  it.each([null, {}, "x"])("%j is no list of Superstories", (value) => expect(rulesOf(value)).toEqual([["S2-superstories", ""]]));
+  it.each([null, 3, {}, { path: 4 }])("%j is no Superstory", (value) => expect(rulesOf([value])).toEqual([["S2-superstories", "[0]"]]));
+  it.each([undefined, "2026-1-2", false, { no: "neither" }])("%j is no closure", (closed) => expect(rulesOf(one({ closed }))).toEqual([["S2-closure", "[0].closed"]]));
+  it.each([undefined, null, {}, { no: "x" }])("%j are no parts", (parts) => expect(rulesOf(one({ parts }))).toEqual([["S2-parts", "[0].parts"]]));
+
+  it.each([
+    [undefined], ["001-moves"], [{ number: "000", name: "a" }], [{ number: "1", name: "a" }], [{ number: "001" }], [{ number: "001", name: "" }], [{ number: "001", name: "a b" }],
+    [{ number: "001", name: "a/b" }], [{ number: "001", name: "a".repeat(252) }], [{ number: "001", name: "a", note: "x" }],
+  ])("%j names no part", (value) => expect(rulesOf(part(value))).toEqual([["S2-part", "[0].parts[0].part"]]));
+
+  it("accepts the longest name a folder can have", () => expect(rulesOf(part({ number: "001", name: "a".repeat(251) }))).toEqual([]));
+});
+
 describe("methodology.development: unknown is not a confirmed false", () => {
   const read = (development: boolean) => ({ type: "records", status: "read", development, versions: [], stories: [] }) as const;
   const versions = { declared: "2.2.0", bundled: "2.2.0" };

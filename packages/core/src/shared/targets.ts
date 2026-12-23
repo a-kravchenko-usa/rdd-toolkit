@@ -8,7 +8,7 @@ export const STORIES_FOLDER = "stories";
 /** `<NNN>-<name>`, three digits other than 000 (Story v2/009, SD-4). */
 export const STORY_FOLDER_NAME = /^(?!000)\d{3}-.+$/;
 
-export type TargetKind = "story" | "stories" | "version" | "none";
+export type TargetKind = "story" | "superstory" | "stories" | "version" | "none";
 /** The kind of a `stories/` folder, where a New Story is started. */
 export const STORIES_LEVEL = "stories" satisfies TargetKind;
 
@@ -16,16 +16,47 @@ export const STORIES_LEVEL = "stories" satisfies TargetKind;
 // eslint-disable-next-line no-control-regex
 const NOT_A_NAME = /^$|^\.\.?$|[\\\u0000-\u001f\u007f]/;
 
+/** Where a Story's own folders begin in a path: after `knowledge/ongoing/<v>/stories`. */
+const FIRST_NUMBERED = 4;
+
+/** Whether every one of these names is a numbered folder's. */
+const allNumbered = (names: readonly string[]): boolean => names.every((name) => STORY_FOLDER_NAME.test(name));
+
 /**
- * The segments of a Story's folder (`knowledge/ongoing/<v>/stories/<NNN>-<name>`), of a `stories/` folder
- * (`knowledge/ongoing/<v>/stories`) or of a version's folder (`knowledge/ongoing/<v>`), or `undefined` when the path does not have that shape.
+ * The segments of a Story's or a Superstory's folder (`knowledge/ongoing/<v>/stories/<NNN>-<name>`, or numbered folders within it at any depth: Story v3.1/005), of a `stories/` folder
+ * (`knowledge/ongoing/<v>/stories`) or of a version's folder (`knowledge/ongoing/<v>`), or `undefined` when the path does not have that shape. A path alone cannot say whether a numbered folder
+ * is a Story or a Superstory: its kind always travels with it and is checked against the records.
  */
-export function targetSegments(kind: "story" | "stories" | "version", path: string): readonly string[] | undefined {
+export function targetSegments(kind: "story" | "superstory" | "stories" | "version", path: string): readonly string[] | undefined {
   const segments = path.split("/");
-  if (segments.length !== (kind === "story" ? 5 : kind === "stories" ? 4 : 3) || segments.some((segment) => NOT_A_NAME.test(segment))) return undefined;
-  if (segments[0] !== ONGOING_SEGMENTS[0] || segments[1] !== ONGOING_SEGMENTS[1] || (kind !== "version" && segments[3] !== STORIES_FOLDER)) return undefined;
-  if (kind === "story" && !STORY_FOLDER_NAME.test(segments[4] as string)) return undefined;
-  return segments;
+  const numbered = kind === "story" || kind === "superstory";
+  if (numbered ? segments.length <= FIRST_NUMBERED : segments.length !== (kind === "stories" ? FIRST_NUMBERED : FIRST_NUMBERED - 1)) return undefined;
+  if (segments.some((segment) => NOT_A_NAME.test(segment)) || segments[0] !== ONGOING_SEGMENTS[0] || segments[1] !== ONGOING_SEGMENTS[1]) return undefined;
+  if (kind !== "version" && segments[3] !== STORIES_FOLDER) return undefined;
+  return allNumbered(segments.slice(FIRST_NUMBERED)) ? segments : undefined;
+}
+
+/** Whether a Story's path lies in a Superstory: its folder is not directly in `stories/`. */
+export const isNestedPath = (path: string): boolean => path.split("/").length > FIRST_NUMBERED + 1;
+
+/** Whether a file at this path stands in a Story's or a Superstory's own folder: every folder between `stories/` and it is a numbered one, at any depth (Story v3.1/005, FR-029). */
+export function isStoryFile(path: string): boolean {
+  const segments = path.split("/");
+  return segments.length > FIRST_NUMBERED + 1 && targetSegments("story", segments.slice(0, -1).join("/")) !== undefined;
+}
+
+/**
+ * What a command is about, in words (Story v3.1/005, FR-028), or `undefined` for a path of no known shape: the one place that names a target, so that a nested Story is told apart from an ordinary
+ * one with the same number, and a Superstory from both. `kind` left out, the path's shape alone decides, and a numbered folder is a Story.
+ */
+export function targetWords(command: string, path: string, kind?: TargetKind): string | undefined {
+  const version = targetSegments("version", path)?.at(-1);
+  if (version !== undefined) return `Version ${version}`;
+  if (targetSegments("stories", path) !== undefined) return command === "rdd-superstory" ? "New Superstory" : "New Story";
+  const numbers = targetSegments("story", path)?.slice(FIRST_NUMBERED).map((name) => name.slice(0, 3)).join("/");
+  if (numbers === undefined) return undefined;
+  if (kind !== "superstory") return `Story ${numbers}`;
+  return command === "rdd-specify" ? `New Story in Superstory ${numbers}` : `Superstory ${numbers}`;
 }
 
 /** The version folder a path is, or stands beneath (Story v2/011), or `undefined` for a path that is neither. It does not ask whether the folder is a version. */

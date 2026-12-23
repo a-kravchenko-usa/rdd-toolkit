@@ -4,8 +4,8 @@ import { DISPATCH_MESSAGE_BYTES, blocker as letterBlocker, destinationOf, sentTe
 
 export {
   AWAITING_PREVIEW, CHOOSE_AGENT, NOT_CONNECTED, RELEASE_RECORDS_ONLY, UNKNOWN_OUTCOME,
-  agentOf, answered, chooseAgent, chooseDestination, chooseEffort, chooseModel, continuable, conversationWords, currentPreview, destinationOf, draftUnavailableWords, edit, effortChangeFor,
-  listedConversations, lost, openDraft, openingText, prefillOf, preselectedAgent, previewed, refusalWords, releaseRecorded, sameRequest, sending, sentText, shownPreview, stale, startedSentence, typeModel, unavailableWords, visibleText,
+  agentOf, answered, chooseAgent, chooseDestination, chooseEffort, chooseModel, choosePart, chooseSuperstory, continuable, conversationWords, currentPreview, destinationOf, draftUnavailableWords, edit, effortChangeFor,
+  listedConversations, lost, offerParts, openDraft, openingText, prefillOf, preselectedAgent, previewed, refusalWords, releaseRecorded, sameRequest, sending, sentText, shownPreview, stale, startedSentence, typeModel, unavailableWords, visibleText,
 } from "@rdd-toolkit/presentation/commands";
 export type { ComposerRequest, Draft } from "@rdd-toolkit/presentation/commands";
 

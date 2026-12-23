@@ -6,13 +6,13 @@ import type { AgentAdapter, CommandLocation } from "@rdd-toolkit/agents";
 import { readProjectManifest } from "@rdd-toolkit/core";
 import { COMMAND_IDS, isBlank, needsText, textProblem } from "@rdd-toolkit/agents";
 import type { CommandId } from "@rdd-toolkit/agents";
-import { ONGOING_SEGMENTS, STORIES_LEVEL, targetSegments } from "@rdd-toolkit/core";
+import { ONGOING_SEGMENTS, STORIES_LEVEL, isNestedPath, targetSegments } from "@rdd-toolkit/core";
 import { ConversationBook } from "./conversations.js";
 import type { Conversation } from "./conversations.js";
 import type { AgentItem, CommandsMessage, DispatchMessage, DispatchResult, PreviewMessage, PreviewResult, RefusalClass, RenameMessage, RenameRefusal, RenameResult, Target, UnavailableCommands } from "./commands-protocol.js";
 import { DEFAULT_INTERVALS } from "./observation/types.js";
 import type { Scheduler } from "./observation/types.js";
-import { readVersionStatus } from "./records.js";
+import { readRecordedFolder, readVersionStatus } from "./records.js";
 import type { ContextReporting, ReportingSlot } from "./reporting/index.js";
 import { terminalNameOf } from "./terminal/protocol.js";
 import type { TerminalRegistry } from "./terminal/registry.js";
@@ -79,6 +79,13 @@ const defaultScheduler: Scheduler = {
 };
 
 const IN_DEVELOPMENT = "In Development";
+const RELEASED = "Released";
+
+/** Whether the text of a New Story in a Superstory names that Superstory and then says something: which part, or what the Story is (Story v3.1/005, plan 5.2). */
+const namesNewPart = (text: string, superstory: string): boolean => {
+  const start = `--superstory ${superstory}`;
+  return text.startsWith(start) && /^\s+\S/.test(text.slice(start.length));
+};
 
 /** Story v3/007: the time an agent's name change command is given, and the grace after it. A name change is one file write: far less than this. */
 const RENAME_LIMIT_MS = 15_000;
@@ -271,6 +278,21 @@ export class CommandService {
       const status = await (this.#hooks.versionStatus ?? readVersionStatus)(this.#root, segments.slice(0, 3).join("/"));
       if (status !== IN_DEVELOPMENT) return status === undefined ? "version-unreadable" : "version-not-in-development";
     }
+    if (target.kind === "story") {
+      // What the folder is now, from the records on disk (Story v3.1/005, FR-026). A nested Story is one only while its Superstory reads as one; for an ordinary Story, records that cannot be read
+      // refuse nothing, as before.
+      const recorded = await readRecordedFolder(this.#root, target.path as string);
+      if (isNestedPath(target.path as string) ? recorded?.nested !== true : recorded?.kind === "superstory") return "target-changed";
+    }
+    if (target.kind === "superstory") {
+      const recorded = await readRecordedFolder(this.#root, target.path as string);
+      if (recorded?.kind !== "superstory") return "target-changed";
+      if (command === "rdd-specify") {
+        // a new Story in it: only in a version recorded In Development, and never without saying which (FR-023, FR-024)
+        if (recorded.versionStatus !== IN_DEVELOPMENT) return recorded.versionStatus === undefined ? "version-unreadable" : "version-not-in-development";
+        if (!namesNewPart(text, target.path as string)) return "blank";
+      } else if (recorded.versionStatus === RELEASED) return "version-not-in-development";
+    }
     const read = await this.#refresh();
     // The agent the user named, and no other: one that is no longer offered is a refusal, never a substitution (Story v3/002, FR-014).
     const adapter = read.adapters.get(message.agent);
@@ -279,7 +301,7 @@ export class CommandService {
     const item = offered.commands.find((candidate) => candidate.id === command);
     if (item?.available !== true) return item?.reason === "not-supported" ? "prompt-refused" : "command-unavailable";
     if (textProblem(text) !== undefined) return "text";
-    if (needsText(target.kind) && isBlank(text)) return "blank";
+    if (needsText(target.kind, command) && isBlank(text)) return "blank";
     // A continued conversation is given no model and no effort: it keeps the agent's own.
     const { model, effort } = destination.kind === "new" ? destination : { model: null, effort: null };
     if (destination.kind === "running" && (model !== null || effort !== null)) return "choice";
@@ -308,7 +330,7 @@ export class CommandService {
       reporting?.slot.revoke();
       return "choice";
     }
-    const outcome = await this.#registry.create(message.cols, message.rows, { executable: detection.executable, arguments: invocation.arguments, started: command, details: { agent: adapter.id, ...(target.path === null ? {} : { target: target.path }), ...(effort === null ? {} : { effort }), ...(continued === undefined ? {} : { resumed: true }), ...(adapter.invocation.imageAttachment === undefined ? {} : { imageDelivery: adapter.invocation.imageAttachment.delivery }) } }, (session) => {
+    const outcome = await this.#registry.create(message.cols, message.rows, { executable: detection.executable, arguments: invocation.arguments, started: command, details: { agent: adapter.id, ...(target.path === null ? {} : { target: target.path }), ...(target.kind === "superstory" ? { targetKind: target.kind } : {}), ...(effort === null ? {} : { effort }), ...(continued === undefined ? {} : { resumed: true }), ...(adapter.invocation.imageAttachment === undefined ? {} : { imageDelivery: adapter.invocation.imageAttachment.delivery }) } }, (session) => {
       reporting?.slot.bind(session.id);
       respond(
         {

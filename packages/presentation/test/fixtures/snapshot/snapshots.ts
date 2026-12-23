@@ -83,10 +83,25 @@ export const accepted: ReadonlyArray<readonly [string, unknown]> = [
     s.records.versions = ["missing", "unreadable", "invalid", "ambiguous"].map((reason) => ({ path: `knowledge/ongoing/${reason}`, status: { no: reason }, released: { no: reason }, issues: { no: reason }, blockers: { open: 1, unknownRows: reason } }));
     s.records.stories = ["missing", "unreadable", "invalid", "ambiguous"].map((reason) => ({ path: `knowledge/ongoing/${reason}/stories/001-a`, stages: Array(6).fill({ no: reason }), slices: { no: reason } }));
   })],
+  ["Superstories in every form, and every reason a hub cannot be used (Story v3.1/005)", broken((s) => {
+    s.records.superstories = [
+      { path: "knowledge/ongoing/v2/stories/002-harbour", closed: null, parts: ["Proposed", "Not Started", "In Progress", "Paused", "Completed", "Removed", { no: "invalid" }].map((status, i) => ({ part: { number: `00${i + 1}`, name: "a-part" }, status })) },
+      { path: "knowledge/ongoing/v2/stories/003-harbour", closed: "2026-12-23", parts: [{ part: { no: "invalid" }, status: "Completed" }] },
+      { path: "knowledge/ongoing/v2/stories/004-harbour", closed: { no: "missing" }, parts: { no: "ambiguous" } },
+      { path: "knowledge/ongoing/v2/stories/005-harbour", closed: null, parts: [] },
+    ];
+    s.records.stories = ["missing", "unreadable", "ambiguous", "neither"].map((hub) => ({ ...s.records.stories[0], path: `knowledge/ongoing/v2/stories/001-${hub}`, hub }));
+  })],
   ["no versions and no Stories", broken((s) => ((s.records.versions = []), (s.records.stories = [])))],
   ["exactly 20,000 entries", withEntries(20_000)],
   ["exactly 32 levels", withLevels(32)],
 ];
+
+/** The base with one Superstory of one part, and a fault built into it. */
+const superstory = (change: (one: Loose) => void): unknown => broken((s) => {
+  s.records.superstories = [{ path: "knowledge/ongoing/v2/stories/002-harbour", closed: null, parts: [{ part: { number: "001", name: "moves" }, status: "Paused" }] }];
+  change(s.records.superstories[0]);
+});
 
 /** One refusing fixture per rule: it breaks that rule and no other, at the path given. */
 export const refused: ReadonlyArray<readonly [rule: string, path: string, fixture: () => unknown]> = [
@@ -119,6 +134,12 @@ export const refused: ReadonlyArray<readonly [rule: string, path: string, fixtur
   ["S2-stages", "$.records.stories[0].stages", () => broken((s) => (s.records.stories[0].stages = ["Completed"]))],
   ["S2-stage-term", "$.records.stories[0].stages[0]", () => broken((s) => (s.records.stories[0].stages[0] = "Skipped"))],
   ["S2-slices", "$.records.stories[0].slices", () => broken((s) => (s.records.stories[0].slices = [true, "yes"]))],
+  ["S2-superstories", "$.records.superstories[0]", () => superstory((one) => (one.path = ""))],
+  ["S2-closure", "$.records.superstories[0].closed", () => superstory((one) => (one.closed = "Closed"))],
+  ["S2-parts", "$.records.superstories[0].parts[0]", () => superstory((one) => (one.parts[0].note = "waits for Q-001"))],
+  ["S2-part", "$.records.superstories[0].parts[0].part", () => superstory((one) => (one.parts[0].part.name = "moves (paused)"))],
+  ["S2-part-status", "$.records.superstories[0].parts[0].status", () => superstory((one) => (one.parts[0].status = "Paused (2026-12-23)"))],
+  ["S2-hub", "$.records.stories[0].hub", () => broken((s) => (s.records.stories[0].hub = "invalid"))],
   ["S3-methodology", "$.methodology", () => broken((s) => (s.methodology = null))],
   ["S3-declared", "$.methodology.declared", () => broken((s) => (s.methodology.declared = 2))],
   ["S3-bundled", "$.methodology.bundled", () => broken((s) => (s.methodology.bundled = ""))],

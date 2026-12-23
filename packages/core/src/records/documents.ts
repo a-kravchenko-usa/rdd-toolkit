@@ -182,16 +182,23 @@ function readStageRows(lines: readonly Line[], spec: StageSpec, contract: Contra
   });
 }
 
-function kindOfLines(lines: readonly Line[], set: RecordContractSet): HubKind {
+function kindOfLines(lines: readonly Line[], set: RecordContractSet): HubKind | "neither" {
   if (set.superstory === undefined) return "story";
   const parts = sectionsOf(lines, set.superstory.parts.heading).length > 0;
   const stages = sectionsOf(lines, set.storyStages.heading).length > 0;
   if (parts && stages) return "ambiguous";
-  return parts ? "superstory" : "story";
+  return parts ? "superstory" : stages ? "story" : "neither";
 }
 
 export function hubKindOf(text: string, set: RecordContractSet): HubKind {
-  return kindOfLines(readLines(text), set);
+  const kind = kindOfLines(readLines(text), set);
+  return kind === "neither" ? "story" : kind;
+}
+
+/** Why a text that can be read is the hub of nothing (Story v3.1/005, FR-017): both sections, or neither; `undefined` when it has exactly one. A set without C10 knows no such text. */
+export function hubProblemOf(text: string, set: RecordContractSet): "ambiguous" | "neither" | undefined {
+  const kind = kindOfLines(readLines(text), set);
+  return kind === "ambiguous" || kind === "neither" ? kind : undefined;
 }
 
 /** C1 and C7: the Story Control Hub. A hub with both the stage and the parts sections (under C10) has ambiguous stages, one issue. */

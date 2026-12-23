@@ -108,7 +108,7 @@ Adopting a project that already follows RDD is a different task, and it is **Ava
 
 ## In development {#in-development}
 
-**Superstories are In development.** A Superstory groups related Stories under one goal. Its rules, the record format of its hub, the agent commands `/rdd-superstory` and `/rdd-sync-superstory` and their reading by `rdd validate` exist only in the development state of methodology 3.1.0 in RDD Toolkit's repository. They are in no released version: the published Toolkit bundles methodology 3.0.0, which has none, and RDD Studio does not show Superstories yet. They were verified with Claude Code only, in prepared sessions and on one small real project, and not with OpenAI Codex or on a large project. See [Superstories](/docs/guides/parallel-work/#superstories).
+**Superstories are In development.** A Superstory groups related Stories under one goal. Its rules, the record format of its hub, the agent commands `/rdd-superstory` and `/rdd-sync-superstory`, their reading by `rdd validate` and their [place in RDD Studio](/docs/studio/visual-world/#superstories) exist only in RDD Toolkit's repository, in the development state of methodology 3.1.0 and of the Toolkit. They are in no released version: the published Toolkit bundles methodology 3.0.0, which has none, and its Studio does not show Superstories. They were verified with Claude Code only, in prepared sessions and on one small real project, and not with OpenAI Codex or on a large project. Studio's part was tested on synthetic projects with a stand-in for the agent. See [Superstories](/docs/guides/parallel-work/#superstories).
 
 ## Not available {#not-available}
 

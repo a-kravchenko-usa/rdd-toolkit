@@ -189,6 +189,19 @@ describe("the expanded board (VC-12)", () => {
     expect(boardLabel(STORY, guidance)).toBe("Story actions for 003-export-reports; Implement suggested");
   });
 
+  it("is a nested Story's board too, told apart by its numbers, with a pause said and nothing withheld for it (Story v3.1/005, FR-008, FR-033)", () => {
+    const GAME = "knowledge/ongoing/v2/stories/004-game";
+    const PART = `${GAME}/003-export-reports`;
+    const stages: StageTerm[] = ["Completed", "Not Started", "Not Started", "Not Started", "Not Started", "Not Started"];
+    const base = facts(stages);
+    if (base.kind !== "read") throw new Error("read facts");
+    const nested: Facts = { ...base, stories: { ...base.stories, [PART]: { stages, slices: [] } }, superstories: { [GAME]: { closed: null, parts: [{ part: { number: "003", name: "export-reports" }, status: "Paused" }] } } };
+    const guidance = guidanceFor(nested, PART, installed);
+    expect(boardLabel(PART, guidance)).toBe("Story actions for 003-export-reports (Story 004/003); paused; Plan suggested");
+    expect(guidance.rows).toEqual(guidanceFor(nested, STORY, installed).rows);
+    expect(renderToStaticMarkup(<BoardPanel story={PART} guidance={guidance} theme="light" onRun={() => undefined} />)).toContain("Story 004/003 · paused");
+  });
+
   it("says a state cannot be read, and suggests nothing", () => {
     const guidance = guidanceFor({ kind: "failed" }, STORY, installed);
     const html = renderToStaticMarkup(<BoardPanel story={STORY} guidance={guidance} theme="dark" onRun={() => undefined} />);

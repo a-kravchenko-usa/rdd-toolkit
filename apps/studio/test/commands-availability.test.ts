@@ -42,7 +42,7 @@ const skill = (root: string, command: string): string => path.join(root, ".claud
 const unavailable = (message: CommandsMessage): string[] => (message.status === "available" ? (message.agents[0]?.commands ?? []).filter((item) => !item.available).map((item) => item.id) : ["(all)"]);
 
 describe("command availability (VC-02)", () => {
-  it("offers the ten commands, the adapter's choices and no conversation in a project with the integration and every Skill", async () => {
+  it("offers the twelve commands, the adapter's choices and no conversation in a project with the integration and every Skill", async () => {
     const { latest } = await watching(await project());
     const message = latest();
     expect(message).toMatchObject({ type: "commands", status: "available", agents: [{ id: "claude-code", displayName: "Claude Code" }], lastAgent: null, conversations: [] });
@@ -56,13 +56,13 @@ describe("command availability (VC-02)", () => {
     expect(Object.keys(agent.choices.models[0] ?? {})).toEqual(["id", "label"]);
   });
 
-  it("says /rdd-rename-version is not installed in a project that records no such Skill (a project on methodology 2.2.0), and the other nine are available (Story v3/010, SC-003 case c)", async () => {
+  it("says /rdd-rename-version is not installed in a project that records no such Skill (a project on methodology 2.2.0), and the others are available (Story v3/010, SC-003 case c)", async () => {
     const { latest } = await watching(await project(true, false));
     const message = latest();
     if (message.status !== "available") throw new Error("not available");
     const items = message.agents[0]?.commands ?? [];
     expect(items.filter((item) => !item.available).map((item) => item.id)).toEqual(["rdd-rename-version"]);
-    expect(items).toHaveLength(10);
+    expect(items).toHaveLength(12);
   });
 
   it("says not installed for a Skill that is removed, a link or a folder, and picks a restored file up again", async () => {

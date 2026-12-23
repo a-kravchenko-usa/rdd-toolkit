@@ -1,5 +1,5 @@
 import type { AreaPresence, IncompleteMarker, ObservedNode } from "../observation/types.js";
-import type { ProjectRecords, StoryRecords, VersionRecords } from "../records/read.js";
+import type { HubProblem, ProjectRecords, StoryRecords, VersionRecords } from "../records/read.js";
 
 // The records message and the observation's wire form (v3/005, plan-contracts §4 and §7.2): moved unchanged out of Studio's server
 // (`server/records.ts`, `server/observation/model.ts` and `server/observation/types.ts`), so that Studio's server and the browser-safe
@@ -32,12 +32,28 @@ export interface StoryFact {
   /** The six rows of the Story Control Hub in contract order. */
   readonly stages: readonly Term[];
   readonly slices: readonly boolean[] | { readonly no: ReasonClass };
+  /** Why this folder, which holds numbered folders of its own, has no usable hub (Story v3.1/005, FR-017); absent for every other Story. */
+  readonly hub?: HubProblem;
+}
+
+/** One row of a Superstory's parts table (Story v3.1/005): the part its cell names, and the recorded status; never an annotation. */
+export interface PartFact {
+  readonly part: { readonly number: string; readonly name: string } | { readonly no: ReasonClass };
+  readonly status: Term;
+}
+
+export interface SuperstoryFact {
+  readonly path: string;
+  /** The date of the closure, `null` for `Not Closed`, or why there is neither. */
+  readonly closed: DateFact;
+  /** The parts in the table's order. */
+  readonly parts: readonly PartFact[] | { readonly no: ReasonClass };
 }
 
 export type RecordsMessage =
   | { readonly type: "records"; readonly status: "unsupported" }
   | { readonly type: "records"; readonly status: "failed" }
-  | { readonly type: "records"; readonly status: "read"; readonly development: boolean; readonly versions: readonly VersionFact[]; readonly stories: readonly StoryFact[] };
+  | { readonly type: "records"; readonly status: "read"; readonly development: boolean; readonly versions: readonly VersionFact[]; readonly stories: readonly StoryFact[]; readonly superstories?: readonly SuperstoryFact[] };
 
 const REASONS: readonly string[] = ["missing", "unreadable", "invalid", "ambiguous"];
 const reasonOf = (kind: string): ReasonClass => (REASONS.includes(kind) ? (kind as ReasonClass) : "invalid");
@@ -80,6 +96,32 @@ function storyOf(story: Extract<StoryRecords, { kind: "story" }>): StoryFact {
     path: story.path,
     stages: story.hub.stages.map((stage) => termOf(stage.state)),
     slices: slices.kind === "value" ? slices.value.map((slice) => slice.checked) : { no: reasonOf(slices.kind) },
+    ...(story.hubProblem === undefined ? {} : { hub: story.hubProblem }),
+  };
+}
+
+/** The longest name of one folder. */
+const MAX_PART = 255;
+/** A part's folder name: three digits other than 000, a hyphen, and a name without spaces, control characters or slashes. */
+// eslint-disable-next-line no-control-regex
+const PART_NAME = /^(?!000)(\d{3})-([^\s/\\\u0000-\u001f\u007f]+)$/;
+/** A link, whose text is judged as the name. */
+const PART_LINK = /^\[([^[\]]+)\]\([^\s()]+\)$/;
+
+/** What a `Part` cell names: the plain name, or a link with exactly that text. Anything else is no name, so that no other text of the cell is ever sent (BR-4). */
+function partOf(cell: string): PartFact["part"] {
+  const trimmed = cell.trim();
+  const text = PART_LINK.exec(trimmed)?.[1] ?? trimmed;
+  const match = text.length <= MAX_PART ? PART_NAME.exec(text) : null;
+  return match === null ? { no: "invalid" } : { number: match[1] as string, name: match[2] as string };
+}
+
+function superstoryOf({ path, hub }: Extract<StoryRecords, { kind: "superstory" }>): SuperstoryFact {
+  const { closure, parts } = hub;
+  return {
+    path,
+    closed: closure.kind === "value" ? (closure.value.closed ? closure.value.date : null) : { no: reasonOf(closure.kind) },
+    parts: parts.kind === "value" ? parts.value.map((row) => ({ part: partOf(row.part), status: termOf(row.status) })) : { no: reasonOf(parts.kind) },
   };
 }
 
@@ -106,12 +148,17 @@ export function messageOf(records: ProjectRecords, bundled: string | undefined):
   const development = bundled === undefined ? true : (newerThan(records.methodologyVersion, bundled) ?? true);
   const versions: VersionFact[] = [];
   const stories: StoryFact[] = [];
+  const superstories: SuperstoryFact[] = [];
   for (const version of records.versions) {
     versions.push({ path: version.path, status: termOf(version.hub.status), released: dateOf(version.hub.releasedOn), issues: registryOf(version.issueRegistry), blockers: registryOf(version.releaseBlockerRegistry) });
     // Story 000 (the migration) draws no state (SD-9): its record is dropped.
-    for (const story of version.stories) if (story.kind === "story") stories.push(storyOf(story));
+    for (const story of version.stories) {
+      if (story.kind === "story") stories.push(storyOf(story));
+      else if (story.kind === "superstory") superstories.push(superstoryOf(story));
+    }
   }
-  return { type: "records", status: "read", development, versions, stories };
+  // A project without a Superstory gives the message it always gave (Story v3.1/005, NFR-1).
+  return { type: "records", status: "read", development, versions, stories, ...(superstories.length === 0 ? {} : { superstories }) };
 }
 
 // From `server/observation/types.ts` and `server/observation/model.ts` (Story v2/003, plan §4.3, PD-3): the observed state as a

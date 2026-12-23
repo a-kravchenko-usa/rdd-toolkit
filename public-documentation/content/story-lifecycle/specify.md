@@ -34,7 +34,7 @@ You can also name parts of Fundamental knowledge for the agent to read first, as
 
 A tag that does not exist stops the command with `unknown tag: <tag>`; see [Tags](/docs/concepts/knowledge/#tags). In work shared by several people, only the Orchestrator allocates new Story numbers; see [Roles and decisions](/docs/concepts/roles/#orchestrator).
 
-In the development state of the methodology, `--superstory <identity>` makes the new Story a part of a [Superstory](/docs/guides/parallel-work/#superstories); Superstories are **In development** and in no released version yet.
+In the development state of the methodology, `--superstory <identity>` makes the new Story a part of a [Superstory](/docs/guides/parallel-work/#superstories); Superstories are **In development** and in no released version yet. In that state, the New Story control [inside a Superstory](/docs/studio/terminals/#superstories) in RDD Studio writes this option for you.
 
 From this point the Story's identity is its full folder path, `knowledge/ongoing/<version>/stories/<NNN>-<story-name>/`, and it does not change during the Story's normal work; only an authorized version transition can relocate or renumber it.
 

@@ -48,6 +48,8 @@ export interface Guidance {
   readonly note: string;
   /** The stages suggested, in order. */
   readonly suggested: readonly Stage[];
+  /** The Story is a part whose row in its Superstory's table reads `Paused` (Story v3.1/005, FR-033). It is said, and changes no row and no suggestion. */
+  readonly paused?: true;
 }
 
 const offered: Access = { kind: "offered" };

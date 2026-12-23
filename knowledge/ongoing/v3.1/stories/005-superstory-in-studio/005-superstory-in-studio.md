@@ -25,7 +25,7 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 2. Plan | Completed (approved by the Product Owner on 2026-12-23, with one change applied; corrected after the Sandbox and approved again the same day) | [02-plan.md](./02-plan.md) |
 | 3. Sandbox | Completed (approved by the Product Owner on 2026-12-23) | [02b-sandbox-notes.md](./02b-sandbox-notes.md), case `apps/sandbox/src/experiments/v3.1/005-superstory-in-studio/`, route `#/v3.1/005-superstory-in-studio` |
 | 4. Tasks | Completed (approved by the Product Owner on 2026-12-23, with one rule added) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | Not Started | |
+| 5. Implement | In Progress (5 of 6 parent slices complete; next action: verify the four pages against the committed sources, then Full Tests) | [03-implementation-log.md](./03-implementation-log.md), [documentation-check.md](./documentation-check.md) |
 | 6. Reconcile | Not Started | |
 
 ## Key Decisions / Open Questions
@@ -51,4 +51,6 @@ No explicit `+tag` was passed. All were discovered as affected.
 - **2026-12-23, tasks written** and presented: six slices in the order of the plan, with the release letter as a small slice of its own. No slice is estimated above ten minutes.
 - **2026-12-23, tasks approved by the Product Owner** with one rule for everything visible: the approved drawings are carried over from the Sandbox code, not redrawn or improved, and compared with the Sandbox before a slice is completed; what cannot be carried over unchanged is shown to the Product Owner first. **Implement is started by the Product Owner with its own command.**
 - **2026-12-23, methodology correction approved in full** by the Product Owner: changes 1 to 18, the identity `a1789d6c…` and thirteen agent sessions. Applied; all thirteen checks passed. The first version of the thirteenth was wrong: it expected Reconcile to begin while a decision of the Product Owner was open, which the rules exclude. The Product Owner approved a corrected check, which passed ([section 6](./methodology-correction-paused.md#6-application-and-agent-sessions-2026-12-23)).
+- **2026-12-23, the flag's print at night** (Product Owner, in slice 1): it keeps the day's cream `#fff8ec`. The Sandbox's night cream gave 4.29:1, below the 4.5:1 that the city requires. Nothing else of the flag changes.
+- **2026-12-23, recorded sizes and commits** (Product Owner): the new sizes of `snapshot`, `world` and `commands` are approved, and two commits on `v3.1` are allowed: this Story's work, then the verification of the pages.
 - This Story and [004-superstory](../004-superstory/004-superstory.md) must ship in the same Toolkit release (its specification, section 4).

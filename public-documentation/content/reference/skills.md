@@ -347,7 +347,7 @@ It is meant to bring the accumulated knowledge of an existing project into RDD, 
 
 ## Superstory commands {#superstory-commands}
 
-**In development.** `/rdd-superstory` and `/rdd-sync-superstory` exist only in the development state of methodology 3.1.0 and are in no released version yet; the published Toolkit does not install them. See [Platforms and limitations](/docs/reference/platforms/#in-development).
+**In development.** `/rdd-superstory` and `/rdd-sync-superstory` exist only in the development state of methodology 3.1.0 and are in no released version yet; the published Toolkit does not install them. In the same development state, RDD Studio can send both; see [Superstory actions](/docs/studio/terminals/#superstories). See [Platforms and limitations](/docs/reference/platforms/#in-development).
 
 | Command | What it does |
 |---|---|

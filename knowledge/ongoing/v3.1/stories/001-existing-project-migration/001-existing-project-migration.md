@@ -29,11 +29,12 @@
 | 2. Plan | Completed (Revision 3 approved 2026-12-07 with final corrections F-1 to F-3; packages B-2/1 and B-2/2 applied; correction package 3 approved and applied 2026-12-14 for the `2.2.0` freeze) | [02-plan.md](./02-plan.md) |
 | 3. Sandbox | Skipped (Product Owner, 2026-12-07: no interactive UI) | |
 | 4. Tasks | Completed (Revision 1 approved 2026-12-07 with clarifications TA-1 to TA-3) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | Completed (2026-12-23: 8 of 8 parent slices; slices 8 to 12 and the old slice 13 removed by the Product Owner, not passed; Full Tests not run, by the Product Owner's decision; Reconcile not started) | [03-implementation-log.md](./03-implementation-log.md) |
-| 6. Reconcile | Not Started | |
+| 5. Implement | Completed (2026-12-23: 8 of 8 parent slices) | [03-implementation-log.md](./03-implementation-log.md) |
+| 6. Reconcile | Completed (2026-12-23) | [04-reconcile.md](./04-reconcile.md) |
 
 ## Key Decisions / Open Questions
 
+- **2026-12-23: the Story is closed** on the Product Owner's acceptance. Slices 8 to 12, the old slice 13 and Full Tests at closure were not run, by their decisions, and are not reopened ([reconciliation](./04-reconcile.md)).
 - **2026-12-23: the Product Owner is closing this Story.** They ran `/rdd-migrate` on a real project, it works, and that is their acceptance of the Story; it replaces the remaining real-agent checks. Slices 8 to 12 and the old slice 13 are removed, not run and not passed (the old slice 13 also because 3.0.0 is published). The only remaining work is the new slice 13: migration becomes **Available** in every public text, with instructions for a first-time user. The methodology text and the command do not change. Reconcile is not started. The entries below describe their own dates, including the deferred acceptance that this decision ends ([tasks](./03-tasks.md), [log](./03-implementation-log.md)).
 - **2026-12-21: pointer, not a change to this Story's progress.** F-6 was re-verified with a real agent on methodology `2.3.0` ([record](../../../../../tests/status/TEST-STATUS-by-hand.md)), and the Product Owner resolved `Q-024` and `RB-005` in v2.2 on that evidence. Limits: Claude Code only, one model, macOS, a synthetic project; compliance is instruction-based. It is not the full migration acceptance: slice 8 stays reopened and the real-agent acceptance stays deferred. The entries below describe their own dates.
 - **2026-12-14: the Product Owner accepted correction package 3 and its deterministic verification results, including the expected PD3-1 failure, and suspended this Story** ([log](./03-implementation-log.md)).

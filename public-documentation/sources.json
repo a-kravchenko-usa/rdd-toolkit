@@ -153,12 +153,12 @@
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "68df19c224287004b3577b61ed03e809b7f82da2ab13cf54adf2a33b78e89ac4"
+          "sha256": "3940e195ed34e89c7d6e827ca28b9e7311cfde63a9f8f6d15edbc048b30855ef"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-getting-startedinstallation",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#getting-startedinstallation",
+        "revision": "d1c0def395ccc279d56110eb178c5bd6ca05d374"
       }
     },
     "getting-started/new-project": {
@@ -1109,12 +1109,12 @@
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "68df19c224287004b3577b61ed03e809b7f82da2ab13cf54adf2a33b78e89ac4"
+          "sha256": "3940e195ed34e89c7d6e827ca28b9e7311cfde63a9f8f6d15edbc048b30855ef"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-studio",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#studio",
+        "revision": "d1c0def395ccc279d56110eb178c5bd6ca05d374"
       }
     },
     "studio/visual-world": {
@@ -1657,12 +1657,12 @@
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "68df19c224287004b3577b61ed03e809b7f82da2ab13cf54adf2a33b78e89ac4"
+          "sha256": "3940e195ed34e89c7d6e827ca28b9e7311cfde63a9f8f6d15edbc048b30855ef"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referenceplatforms",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#referenceplatforms",
+        "revision": "d1c0def395ccc279d56110eb178c5bd6ca05d374"
       }
     },
     "reference/troubleshooting": {

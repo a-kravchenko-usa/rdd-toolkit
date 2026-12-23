@@ -128,6 +128,9 @@ describe("the Superstory fixture (Story v3.1/004)", () => {
       "s13-fix-verified-not-reconciled",
       "s15-fix-reconciled-plan-stale",
       "s16-plan-corrected",
+      "s20-paused-hub-completed",
+      "s21-paused-reconcile-decision-open",
+      "s22-paused-reconcile-ready",
       "s17-before-q002",
       "s19-last-part",
       "sS2-closed",
@@ -151,8 +154,17 @@ describe("the Superstory fixture (Story v3.1/004)", () => {
     expect(added("s05-reconcile-interrupted-before").get("knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/001-movement-and-growth.md")).toContain("| 6. Reconcile | In Progress |");
     expect(added("s06-reconcile-interrupted-after").get("knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/001-movement-and-growth.md")).toContain("| 6. Reconcile | Completed |");
     expect(added("s06-reconcile-interrupted-after").get(hub)).toContain("| In Progress |");
-    expect(added("s11-paused-state-lost").get(hub)).toContain("In Progress (paused 2026-12-22: growth is wrong; waits for Q-001)");
+    expect(added("s11-paused-state-lost").get(hub)).toContain("| Paused (2026-12-22: growth is wrong; waits for Q-001) |");
     expect(added("s11-paused-state-lost").get(hub)).toMatch(/## Current State\n\n\n?$/);
+    const part = "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/003-food-and-score.md";
+    for (const [name, reconcile] of [["s20-paused-hub-completed", "Completed"], ["s21-paused-reconcile-decision-open", "Not Started"], ["s22-paused-reconcile-ready", "Not Started"]] as const) {
+      expect(added(name).get(hub), name).toContain("| Paused (2026-12-22: growth is wrong; waits for Q-001) |");
+      expect(added(name).get(part), name).toContain("| 5. Implement | Completed |");
+      expect(added(name).get(part), name).toContain(`| 6. Reconcile | ${reconcile} |`);
+    }
+    expect(added("s21-paused-reconcile-decision-open").get(part)).toContain("only the Product Owner decides it");
+    expect(added("s22-paused-reconcile-ready").get(part)).toContain("## Key Decisions / Open Questions\n\nNone yet.");
+    for (const [name, variant] of Object.entries(spec.variants)) for (const entry of variant.add ?? []) expect(JSON.stringify(entry), `${name} ${entry.path}`).not.toContain("In Progress (paused");
     expect([...added("s13-fix-verified-not-reconciled").keys()]).toContain("knowledge/ongoing/v1/fixes/Q-001-growth-by-two/fix.md");
     expect([...added("s15-fix-reconciled-plan-stale").keys()].some((path) => path.includes("/fixes/"))).toBe(false);
   });

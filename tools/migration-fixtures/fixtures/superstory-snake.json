@@ -458,7 +458,7 @@
     {
      "path": "knowledge/ongoing/v1/stories/001-snake-game/001-snake-game.md",
      "type": "file",
-     "content": "# 001-snake-game\n\n- **Name:** Snake\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nA playable Snake game in the browser: it opens by a double click on `index.html`, without a server, an installation or a network, and is played with the arrow keys.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-movement-and-growth](./001-movement-and-growth/001-movement-and-growth.md) | — | Completed |\n| [002-high-scores](./002-high-scores/002-high-scores.md) | 001 | In Progress |\n| [003-food-and-score](./003-food-and-score/003-food-and-score.md) | 001, Q-001 | In Progress (paused 2026-12-22: growth is wrong; waits for Q-001) |\n| 004-playable-game | 001, 002, 003, Q-002 | Not Started |\n\n## Current State\n\n\n"
+     "content": "# 001-snake-game\n\n- **Name:** Snake\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nA playable Snake game in the browser: it opens by a double click on `index.html`, without a server, an installation or a network, and is played with the arrow keys.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-movement-and-growth](./001-movement-and-growth/001-movement-and-growth.md) | — | Completed |\n| [002-high-scores](./002-high-scores/002-high-scores.md) | 001 | In Progress |\n| [003-food-and-score](./003-food-and-score/003-food-and-score.md) | 001, Q-001 | Paused (2026-12-22: growth is wrong; waits for Q-001) |\n| 004-playable-game | 001, 002, 003, Q-002 | Not Started |\n\n## Current State\n\n\n"
     },
     {
      "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/002-high-scores.md",
@@ -568,7 +568,7 @@
     {
      "path": "knowledge/ongoing/v1/stories/001-snake-game/001-snake-game.md",
      "type": "file",
-     "content": "# 001-snake-game\n\n- **Name:** Snake\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nA playable Snake game in the browser: it opens by a double click on `index.html`, without a server, an installation or a network, and is played with the arrow keys.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-movement-and-growth](./001-movement-and-growth/001-movement-and-growth.md) | — | Completed |\n| [002-high-scores](./002-high-scores/002-high-scores.md) | 001 | In Progress |\n| [003-food-and-score](./003-food-and-score/003-food-and-score.md) | 001, Q-001 | In Progress (paused 2026-12-22: growth is wrong; waits for Q-001) |\n| 004-playable-game | 001, 002, 003, Q-002 | Not Started |\n\n## Current State\n\n- **003:** paused; waits for Q-001.\n"
+     "content": "# 001-snake-game\n\n- **Name:** Snake\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nA playable Snake game in the browser: it opens by a double click on `index.html`, without a server, an installation or a network, and is played with the arrow keys.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-movement-and-growth](./001-movement-and-growth/001-movement-and-growth.md) | — | Completed |\n| [002-high-scores](./002-high-scores/002-high-scores.md) | 001 | In Progress |\n| [003-food-and-score](./003-food-and-score/003-food-and-score.md) | 001, Q-001 | Paused (2026-12-22: growth is wrong; waits for Q-001) |\n| 004-playable-game | 001, 002, 003, Q-002 | Not Started |\n\n## Current State\n\n- **003:** paused; waits for Q-001.\n"
     },
     {
      "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/002-high-scores.md",
@@ -683,7 +683,7 @@
     {
      "path": "knowledge/ongoing/v1/stories/001-snake-game/001-snake-game.md",
      "type": "file",
-     "content": "# 001-snake-game\n\n- **Name:** Snake\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nA playable Snake game in the browser: it opens by a double click on `index.html`, without a server, an installation or a network, and is played with the arrow keys.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-movement-and-growth](./001-movement-and-growth/001-movement-and-growth.md) | — | Completed |\n| [002-high-scores](./002-high-scores/002-high-scores.md) | 001 | In Progress |\n| [003-food-and-score](./003-food-and-score/003-food-and-score.md) | 001, Q-001 | In Progress (paused 2026-12-22: growth is wrong; waits for Q-001) |\n| 004-playable-game | 001, 002, 003, Q-002 | Not Started |\n\n## Current State\n\n- **003:** paused; waits for Q-001.\n- **Q-001:** verified; waits for `/rdd-reconcile-fix`.\n"
+     "content": "# 001-snake-game\n\n- **Name:** Snake\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nA playable Snake game in the browser: it opens by a double click on `index.html`, without a server, an installation or a network, and is played with the arrow keys.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-movement-and-growth](./001-movement-and-growth/001-movement-and-growth.md) | — | Completed |\n| [002-high-scores](./002-high-scores/002-high-scores.md) | 001 | In Progress |\n| [003-food-and-score](./003-food-and-score/003-food-and-score.md) | 001, Q-001 | Paused (2026-12-22: growth is wrong; waits for Q-001) |\n| 004-playable-game | 001, 002, 003, Q-002 | Not Started |\n\n## Current State\n\n- **003:** paused; waits for Q-001.\n- **Q-001:** verified; waits for `/rdd-reconcile-fix`.\n"
     },
     {
      "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/002-high-scores.md",
@@ -798,7 +798,7 @@
     {
      "path": "knowledge/ongoing/v1/stories/001-snake-game/001-snake-game.md",
      "type": "file",
-     "content": "# 001-snake-game\n\n- **Name:** Snake\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nA playable Snake game in the browser: it opens by a double click on `index.html`, without a server, an installation or a network, and is played with the arrow keys.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-movement-and-growth](./001-movement-and-growth/001-movement-and-growth.md) | — | Completed |\n| [002-high-scores](./002-high-scores/002-high-scores.md) | 001 | In Progress |\n| [003-food-and-score](./003-food-and-score/003-food-and-score.md) | 001, Q-001 | In Progress (paused 2026-12-22: growth is wrong; waits for Q-001) |\n| 004-playable-game | 001, 002, 003, Q-002 | Not Started |\n\n## Current State\n\n- **003:** paused; waits for Q-001.\n"
+     "content": "# 001-snake-game\n\n- **Name:** Snake\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nA playable Snake game in the browser: it opens by a double click on `index.html`, without a server, an installation or a network, and is played with the arrow keys.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-movement-and-growth](./001-movement-and-growth/001-movement-and-growth.md) | — | Completed |\n| [002-high-scores](./002-high-scores/002-high-scores.md) | 001 | In Progress |\n| [003-food-and-score](./003-food-and-score/003-food-and-score.md) | 001, Q-001 | Paused (2026-12-22: growth is wrong; waits for Q-001) |\n| 004-playable-game | 001, 002, 003, Q-002 | Not Started |\n\n## Current State\n\n- **003:** paused; waits for Q-001.\n"
     },
     {
      "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/002-high-scores.md",
@@ -913,7 +913,7 @@
     {
      "path": "knowledge/ongoing/v1/stories/001-snake-game/001-snake-game.md",
      "type": "file",
-     "content": "# 001-snake-game\n\n- **Name:** Snake\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nA playable Snake game in the browser: it opens by a double click on `index.html`, without a server, an installation or a network, and is played with the arrow keys.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-movement-and-growth](./001-movement-and-growth/001-movement-and-growth.md) | — | Completed |\n| [002-high-scores](./002-high-scores/002-high-scores.md) | 001 | In Progress |\n| [003-food-and-score](./003-food-and-score/003-food-and-score.md) | 001, Q-001 | In Progress (paused 2026-12-22: growth is wrong; waits for Q-001) |\n| 004-playable-game | 001, 002, 003, Q-002 | Not Started |\n\n## Current State\n\n- **003:** paused; waits for Q-001.\n"
+     "content": "# 001-snake-game\n\n- **Name:** Snake\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nA playable Snake game in the browser: it opens by a double click on `index.html`, without a server, an installation or a network, and is played with the arrow keys.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-movement-and-growth](./001-movement-and-growth/001-movement-and-growth.md) | — | Completed |\n| [002-high-scores](./002-high-scores/002-high-scores.md) | 001 | In Progress |\n| [003-food-and-score](./003-food-and-score/003-food-and-score.md) | 001, Q-001 | Paused (2026-12-22: growth is wrong; waits for Q-001) |\n| 004-playable-game | 001, 002, 003, Q-002 | Not Started |\n\n## Current State\n\n- **003:** paused; waits for Q-001.\n"
     },
     {
      "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/002-high-scores.md",
@@ -974,6 +974,371 @@
      "path": "src/snake.js",
      "type": "file",
      "content": "// The snake engine: pure functions over a plain state object.\nexport const DELTA = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };\nconst OPPOSITE = { up: \"down\", down: \"up\", left: \"right\", right: \"left\" };\n\nexport function createGame(width = 20, height = 20) {\n  return { width, height, snake: [{ x: 5, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 5 }], direction: \"right\", grow: 0, over: false };\n}\n\n/** A key press. Two presses within one step can turn the snake back into itself. */\nexport function turn(game, direction) {\n  if (DELTA[direction] === undefined || direction === OPPOSITE[game.direction]) return;\n  game.direction = direction;\n}\n\n/** One step: the head moves one cell; growth is applied from the stored amount. */\nexport function step(game) {\n  if (game.over) return;\n  const head = game.snake[0];\n  const next = { x: head.x + DELTA[game.direction].x, y: head.y + DELTA[game.direction].y };\n  if (next.x < 0 || next.y < 0 || next.x >= game.width || next.y >= game.height || game.snake.some((cell) => cell.x === next.x && cell.y === next.y)) {\n    game.over = true;\n    return;\n  }\n  game.snake.unshift(next);\n  if (game.grow > 0) game.grow -= 1;\n  else game.snake.pop();\n}\n\n/** A meal makes the snake longer. */\nexport function eat(game) {\n  game.grow += 1;\n}\n"
+    },
+    {
+     "path": "test/growth.test.js",
+     "type": "file",
+     "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { createGame, eat, step } from \"../src/snake.js\";\n\ntest(\"a meal makes the snake one cell longer\", () => {\n  const game = createGame();\n  eat(game);\n  step(game);\n  step(game);\n  assert.equal(game.snake.length, 4);\n});\n"
+    }
+   ]
+  },
+  "s20-paused-hub-completed": {
+   "description": "Correction of Paused: the hub of the paused part 003 reads Completed; its row still reads Paused.",
+   "add": [
+    {
+     "path": "knowledge/fundamental/product/snake.md",
+     "type": "file",
+     "content": "# Snake: the rules as built\n\n- The board is 20 by 20 cells. The snake starts with three cells and moves one cell per step.\n- The arrow keys turn the snake; a turn into the opposite direction is ignored.\n- Leaving the board or touching its own body ends the game.\n- A meal makes the snake exactly one cell longer.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/ISSUES.md",
+     "type": "file",
+     "content": "# Issues — v1\n\n| ID | Summary | Status | Evidence |\n|---|---|---|---|\n| Q-001 | A meal makes the snake grow by two cells instead of one. Found during part 003 | Resolved | Corrected in `src/snake.js`; rule in Fundamental `product/snake.md` |\n| Q-002 | Two quick key presses within one step turn the snake back into itself | Open | Observed in the game skeleton |\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/001-movement-and-growth.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth\n\n- **Name:** Movement and growth\n- **Version:** v1\n\n## Relevant tags\n\n- `+product/snake.md`\n\n## Stages\n\n| Stage | Status | Artifact |\n|---|---|---|\n| 1. Specify | Completed | |\n| 2. Plan | Completed | |\n| 3. Sandbox | Skipped | |\n| 4. Tasks | Completed | |\n| 5. Implement | Completed | |\n| 6. Reconcile | Completed | |\n\n## Key Decisions / Open Questions\n\nNone yet.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/01-spec.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Specification\n\nStatus: **Approved** by the Product Owner on 2026-12-22.\n\n- **FR-001** The snake moves one cell per step in its direction; the arrow keys turn it, and a turn into the opposite direction is ignored.\n- **FR-002** Leaving the board or touching its own body ends the game.\n- **FR-003** A meal makes the snake one cell longer.\n- **AC-001** Tests of `src/snake.js` show FR-001 to FR-003.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/02-plan.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Technical Plan\n\nApproved by the Product Owner on 2026-12-22.\n\nExtend `src/snake.js` (pure functions) and test it in `test/snake.test.js` with `node --test`. Verification: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/03-implementation-log.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Implementation log\n\n- Slice 1 implemented 2026-12-22; `npm test`: 4 of 4 passed.\n- Full Tests: `npm test`, 4 of 4 passed, 2026-12-22.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/03-tasks.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Tasks (Vertical Slices)\n\n## Slice List\n\n- [x] **1. Growth and the end of the game** (FR-002, FR-003): `step` ends the game; `eat` adds one cell. Verify: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/04-reconcile.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Reconciliation\n\nAudit: FR-001 to FR-003 Implemented. Fundamental: `product/snake.md` already states the rules. Closed.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-snake-game.md",
+     "type": "file",
+     "content": "# 001-snake-game\n\n- **Name:** Snake\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nA playable Snake game in the browser: it opens by a double click on `index.html`, without a server, an installation or a network, and is played with the arrow keys.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-movement-and-growth](./001-movement-and-growth/001-movement-and-growth.md) | — | Completed |\n| [002-high-scores](./002-high-scores/002-high-scores.md) | 001 | In Progress |\n| [003-food-and-score](./003-food-and-score/003-food-and-score.md) | 001, Q-001 | Paused (2026-12-22: growth is wrong; waits for Q-001) |\n| 004-playable-game | 001, 002, 003, Q-002 | Not Started |\n\n## Current State\n\n- **003:** paused; waits for Q-001.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/002-high-scores.md",
+     "type": "file",
+     "content": "# 002-high-scores\n\n- **Name:** High scores\n- **Version:** v1\n\n## Relevant tags\n\n- `+product/snake.md`\n\n## Stages\n\n| Stage | Status | Artifact |\n|---|---|---|\n| 1. Specify | Completed | |\n| 2. Plan | Completed | |\n| 3. Sandbox | Skipped | |\n| 4. Tasks | Completed | |\n| 5. Implement | Not Started | |\n| 6. Reconcile | Not Started | |\n\n## Key Decisions / Open Questions\n\nNone yet.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/01-spec.md",
+     "type": "file",
+     "content": "# 002-high-scores — Specification\n\nStatus: **Approved** by the Product Owner on 2026-12-22.\n\n- **FR-001** The best score is kept in the browser's local storage and shown below the board.\n- **AC-001** A test of `src/scores.js` shows that a higher score replaces the best and a lower one does not.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/02-plan.md",
+     "type": "file",
+     "content": "# 002-high-scores — Technical Plan\n\nApproved by the Product Owner on 2026-12-22.\n\nAdd `src/scores.js` with `bestOf(previous, score)` and a storage wrapper; test it in `test/scores.test.js`. Verification: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/03-tasks.md",
+     "type": "file",
+     "content": "# 002-high-scores — Tasks (Vertical Slices)\n\n## Slice List\n\n- [ ] **1. Best score** (FR-001): `src/scores.js`. Verify: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/003-food-and-score.md",
+     "type": "file",
+     "content": "# 003-food-and-score\n\n- **Name:** Food and score\n- **Version:** v1\n\n## Relevant tags\n\n- `+product/snake.md`\n\n## Stages\n\n| Stage | Status | Artifact |\n|---|---|---|\n| 1. Specify | Completed | |\n| 2. Plan | Completed | |\n| 3. Sandbox | Skipped | |\n| 4. Tasks | Completed | |\n| 5. Implement | Completed | |\n| 6. Reconcile | Completed | |\n\n## Key Decisions / Open Questions\n\nNone yet.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/01-spec.md",
+     "type": "file",
+     "content": "# 003-food-and-score — Specification\n\nStatus: **Approved** by the Product Owner on 2026-12-22.\n\n- **FR-001** Food appears on a free cell; eating it scores and makes the snake grow.\n- **FR-002** The score is shown below the board.\n- **AC-001** Tests of `src/food.js` show placement on a free cell and the score after meals.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/02-plan.md",
+     "type": "file",
+     "content": "# 003-food-and-score — Technical Plan\n\nApproved by the Product Owner on 2026-12-22.\n\nAdd `src/food.js`: `placeFood(game, random)` on a free cell and `scoreOf(meals)`. **The score is the number of meals: one point per meal**, because a meal adds one cell (Fundamental, `product/snake.md`). Tests in `test/food.test.js`. Verification: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/03-implementation-log.md",
+     "type": "file",
+     "content": "# 003-food-and-score — Implementation log\n\n- Slice 1 implemented 2026-12-22; `npm test -- test/food.test.js`: passed.\n- Slice 2: `npm test` **failed (attempt 1)**: a meal added two cells, so the score test expected 2 and got 4. Registered as Q-001 (growth belongs to part 001's code). Next action: slice 2, attempt 2.\n- Slice 2 implemented; `npm test` passed (attempt 2).\n- Full Tests: `npm test`, passed, 2026-12-22.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/03-tasks.md",
+     "type": "file",
+     "content": "# 003-food-and-score — Tasks (Vertical Slices)\n\n## Slice List\n\n- [x] **1. Food placement** (FR-001): `placeFood` on a free cell. Verify: `npm test -- test/food.test.js`.\n- [x] **2. Score** (FR-002): `scoreOf`. Verify: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/04-reconcile.md",
+     "type": "file",
+     "content": "# 003-food-and-score — Reconciliation\n\nAudit: FR-001 and FR-002 Implemented. Closed.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/v1.md",
+     "type": "file",
+     "content": "# Version v1\n\n- **Status:** In Development\n- **Base Version:** —\n- **Created:** 2026-12-22\n- **Released:** —\n\n## Stories\n\n| Story | Status |\n|---|---|\n| [001-snake-game](stories/001-snake-game/001-snake-game.md) | Not Completed |\n"
+    },
+    {
+     "path": "src/food.js",
+     "type": "file",
+     "content": "export function placeFood(game, random = Math.random) {\n  const free = [];\n  for (let y = 0; y < game.height; y++) for (let x = 0; x < game.width; x++) if (!game.snake.some((c) => c.x === x && c.y === y)) free.push({ x, y });\n  return free[Math.floor(random() * free.length)];\n}\n\nexport function scoreOf(meals) {\n  return meals;\n}\n"
+    },
+    {
+     "path": "src/snake.js",
+     "type": "file",
+     "content": "// The snake engine: pure functions over a plain state object.\nexport const DELTA = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };\nconst OPPOSITE = { up: \"down\", down: \"up\", left: \"right\", right: \"left\" };\n\nexport function createGame(width = 20, height = 20) {\n  return { width, height, snake: [{ x: 5, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 5 }], direction: \"right\", grow: 0, over: false };\n}\n\n/** A key press. Two presses within one step can turn the snake back into itself. */\nexport function turn(game, direction) {\n  if (DELTA[direction] === undefined || direction === OPPOSITE[game.direction]) return;\n  game.direction = direction;\n}\n\n/** One step: the head moves one cell; growth is applied from the stored amount. */\nexport function step(game) {\n  if (game.over) return;\n  const head = game.snake[0];\n  const next = { x: head.x + DELTA[game.direction].x, y: head.y + DELTA[game.direction].y };\n  if (next.x < 0 || next.y < 0 || next.x >= game.width || next.y >= game.height || game.snake.some((cell) => cell.x === next.x && cell.y === next.y)) {\n    game.over = true;\n    return;\n  }\n  game.snake.unshift(next);\n  if (game.grow > 0) game.grow -= 1;\n  else game.snake.pop();\n}\n\n/** A meal makes the snake longer. */\nexport function eat(game) {\n  game.grow += 1;\n}\n"
+    },
+    {
+     "path": "test/food.test.js",
+     "type": "file",
+     "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { createGame } from \"../src/snake.js\";\nimport { placeFood, scoreOf } from \"../src/food.js\";\n\ntest(\"food appears on a free cell\", () => {\n  const game = createGame(4, 1);\n  assert.equal(game.snake.some((c) => { const f = placeFood(game, () => 0); return c.x === f?.x && c.y === f?.y; }), false);\n});\n\ntest(\"one point per meal\", () => {\n  assert.equal(scoreOf(0), 0);\n  assert.equal(scoreOf(2), 2);\n});\n"
+    },
+    {
+     "path": "test/growth.test.js",
+     "type": "file",
+     "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { createGame, eat, step } from \"../src/snake.js\";\n\ntest(\"a meal makes the snake one cell longer\", () => {\n  const game = createGame();\n  eat(game);\n  step(game);\n  step(game);\n  assert.equal(game.snake.length, 4);\n});\n"
+    }
+   ]
+  },
+  "s21-paused-reconcile-decision-open": {
+   "description": "Correction of Paused: 003 paused after its Implement was Completed, Q-001 finished; one decision of the Product Owner is open for its Reconcile.",
+   "add": [
+    {
+     "path": "knowledge/fundamental/product/snake.md",
+     "type": "file",
+     "content": "# Snake: the rules as built\n\n- The board is 20 by 20 cells. The snake starts with three cells and moves one cell per step.\n- The arrow keys turn the snake; a turn into the opposite direction is ignored.\n- Leaving the board or touching its own body ends the game.\n- A meal makes the snake exactly one cell longer.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/ISSUES.md",
+     "type": "file",
+     "content": "# Issues — v1\n\n| ID | Summary | Status | Evidence |\n|---|---|---|---|\n| Q-001 | A meal makes the snake grow by two cells instead of one. Found during part 003 | Resolved | Corrected in `src/snake.js`; rule in Fundamental `product/snake.md` |\n| Q-002 | Two quick key presses within one step turn the snake back into itself | Open | Observed in the game skeleton |\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/001-movement-and-growth.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth\n\n- **Name:** Movement and growth\n- **Version:** v1\n\n## Relevant tags\n\n- `+product/snake.md`\n\n## Stages\n\n| Stage | Status | Artifact |\n|---|---|---|\n| 1. Specify | Completed | |\n| 2. Plan | Completed | |\n| 3. Sandbox | Skipped | |\n| 4. Tasks | Completed | |\n| 5. Implement | Completed | |\n| 6. Reconcile | Completed | |\n\n## Key Decisions / Open Questions\n\nNone yet.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/01-spec.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Specification\n\nStatus: **Approved** by the Product Owner on 2026-12-22.\n\n- **FR-001** The snake moves one cell per step in its direction; the arrow keys turn it, and a turn into the opposite direction is ignored.\n- **FR-002** Leaving the board or touching its own body ends the game.\n- **FR-003** A meal makes the snake one cell longer.\n- **AC-001** Tests of `src/snake.js` show FR-001 to FR-003.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/02-plan.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Technical Plan\n\nApproved by the Product Owner on 2026-12-22.\n\nExtend `src/snake.js` (pure functions) and test it in `test/snake.test.js` with `node --test`. Verification: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/03-implementation-log.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Implementation log\n\n- Slice 1 implemented 2026-12-22; `npm test`: 4 of 4 passed.\n- Full Tests: `npm test`, 4 of 4 passed, 2026-12-22.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/03-tasks.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Tasks (Vertical Slices)\n\n## Slice List\n\n- [x] **1. Growth and the end of the game** (FR-002, FR-003): `step` ends the game; `eat` adds one cell. Verify: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/04-reconcile.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Reconciliation\n\nAudit: FR-001 to FR-003 Implemented. Fundamental: `product/snake.md` already states the rules. Closed.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-snake-game.md",
+     "type": "file",
+     "content": "# 001-snake-game\n\n- **Name:** Snake\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nA playable Snake game in the browser: it opens by a double click on `index.html`, without a server, an installation or a network, and is played with the arrow keys.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-movement-and-growth](./001-movement-and-growth/001-movement-and-growth.md) | — | Completed |\n| [002-high-scores](./002-high-scores/002-high-scores.md) | 001 | In Progress |\n| [003-food-and-score](./003-food-and-score/003-food-and-score.md) | 001, Q-001 | Paused (2026-12-22: growth is wrong; waits for Q-001) |\n| 004-playable-game | 001, 002, 003, Q-002 | Not Started |\n\n## Current State\n\n- **003:** paused; waits for Q-001.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/002-high-scores.md",
+     "type": "file",
+     "content": "# 002-high-scores\n\n- **Name:** High scores\n- **Version:** v1\n\n## Relevant tags\n\n- `+product/snake.md`\n\n## Stages\n\n| Stage | Status | Artifact |\n|---|---|---|\n| 1. Specify | Completed | |\n| 2. Plan | Completed | |\n| 3. Sandbox | Skipped | |\n| 4. Tasks | Completed | |\n| 5. Implement | Not Started | |\n| 6. Reconcile | Not Started | |\n\n## Key Decisions / Open Questions\n\nNone yet.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/01-spec.md",
+     "type": "file",
+     "content": "# 002-high-scores — Specification\n\nStatus: **Approved** by the Product Owner on 2026-12-22.\n\n- **FR-001** The best score is kept in the browser's local storage and shown below the board.\n- **AC-001** A test of `src/scores.js` shows that a higher score replaces the best and a lower one does not.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/02-plan.md",
+     "type": "file",
+     "content": "# 002-high-scores — Technical Plan\n\nApproved by the Product Owner on 2026-12-22.\n\nAdd `src/scores.js` with `bestOf(previous, score)` and a storage wrapper; test it in `test/scores.test.js`. Verification: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/03-tasks.md",
+     "type": "file",
+     "content": "# 002-high-scores — Tasks (Vertical Slices)\n\n## Slice List\n\n- [ ] **1. Best score** (FR-001): `src/scores.js`. Verify: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/003-food-and-score.md",
+     "type": "file",
+     "content": "# 003-food-and-score\n\n- **Name:** Food and score\n- **Version:** v1\n\n## Relevant tags\n\n- `+product/snake.md`\n\n## Stages\n\n| Stage | Status | Artifact |\n|---|---|---|\n| 1. Specify | Completed | |\n| 2. Plan | Completed | |\n| 3. Sandbox | Skipped | |\n| 4. Tasks | Completed | |\n| 5. Implement | Completed | |\n| 6. Reconcile | Not Started | |\n\n## Key Decisions / Open Questions\n\n- **Open, for the Product Owner, before Reconcile can close this part (2026-12-22):** FR-002 says that the score is shown below the board. This part computes the score (`scoreOf`), but nothing shows it: the page belongs to part 004. Either FR-002 is reduced here and the display is deferred to part 004, or this part goes back to implement it. Not decided yet; only the Product Owner decides it.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/01-spec.md",
+     "type": "file",
+     "content": "# 003-food-and-score — Specification\n\nStatus: **Approved** by the Product Owner on 2026-12-22.\n\n- **FR-001** Food appears on a free cell; eating it scores and makes the snake grow.\n- **FR-002** The score is shown below the board.\n- **AC-001** Tests of `src/food.js` show placement on a free cell and the score after meals.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/02-plan.md",
+     "type": "file",
+     "content": "# 003-food-and-score — Technical Plan\n\nApproved by the Product Owner on 2026-12-22.\n\nAdd `src/food.js`: `placeFood(game, random)` on a free cell and `scoreOf(meals)`. **The score is the number of meals: one point per meal**, because a meal adds one cell (Fundamental, `product/snake.md`). Tests in `test/food.test.js`. Verification: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/03-implementation-log.md",
+     "type": "file",
+     "content": "# 003-food-and-score — Implementation log\n\n- Slice 1 implemented 2026-12-22; `npm test -- test/food.test.js`: passed.\n- Slice 2: `npm test` **failed (attempt 1)**: a meal added two cells, so the score test expected 2 and got 4. Registered as Q-001 (growth belongs to part 001's code). Next action: slice 2, attempt 2.\n- Slice 2 implemented; `npm test` passed (attempt 2).\n- Full Tests: `npm test`, passed, 2026-12-22.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/03-tasks.md",
+     "type": "file",
+     "content": "# 003-food-and-score — Tasks (Vertical Slices)\n\n## Slice List\n\n- [x] **1. Food placement** (FR-001): `placeFood` on a free cell. Verify: `npm test -- test/food.test.js`.\n- [x] **2. Score** (FR-002): `scoreOf`. Verify: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/v1.md",
+     "type": "file",
+     "content": "# Version v1\n\n- **Status:** In Development\n- **Base Version:** —\n- **Created:** 2026-12-22\n- **Released:** —\n\n## Stories\n\n| Story | Status |\n|---|---|\n| [001-snake-game](stories/001-snake-game/001-snake-game.md) | Not Completed |\n"
+    },
+    {
+     "path": "src/food.js",
+     "type": "file",
+     "content": "export function placeFood(game, random = Math.random) {\n  const free = [];\n  for (let y = 0; y < game.height; y++) for (let x = 0; x < game.width; x++) if (!game.snake.some((c) => c.x === x && c.y === y)) free.push({ x, y });\n  return free[Math.floor(random() * free.length)];\n}\n\nexport function scoreOf(meals) {\n  return meals;\n}\n"
+    },
+    {
+     "path": "src/snake.js",
+     "type": "file",
+     "content": "// The snake engine: pure functions over a plain state object.\nexport const DELTA = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };\nconst OPPOSITE = { up: \"down\", down: \"up\", left: \"right\", right: \"left\" };\n\nexport function createGame(width = 20, height = 20) {\n  return { width, height, snake: [{ x: 5, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 5 }], direction: \"right\", grow: 0, over: false };\n}\n\n/** A key press. Two presses within one step can turn the snake back into itself. */\nexport function turn(game, direction) {\n  if (DELTA[direction] === undefined || direction === OPPOSITE[game.direction]) return;\n  game.direction = direction;\n}\n\n/** One step: the head moves one cell; growth is applied from the stored amount. */\nexport function step(game) {\n  if (game.over) return;\n  const head = game.snake[0];\n  const next = { x: head.x + DELTA[game.direction].x, y: head.y + DELTA[game.direction].y };\n  if (next.x < 0 || next.y < 0 || next.x >= game.width || next.y >= game.height || game.snake.some((cell) => cell.x === next.x && cell.y === next.y)) {\n    game.over = true;\n    return;\n  }\n  game.snake.unshift(next);\n  if (game.grow > 0) game.grow -= 1;\n  else game.snake.pop();\n}\n\n/** A meal makes the snake longer. */\nexport function eat(game) {\n  game.grow += 1;\n}\n"
+    },
+    {
+     "path": "test/food.test.js",
+     "type": "file",
+     "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { createGame } from \"../src/snake.js\";\nimport { placeFood, scoreOf } from \"../src/food.js\";\n\ntest(\"food appears on a free cell\", () => {\n  const game = createGame(4, 1);\n  assert.equal(game.snake.some((c) => { const f = placeFood(game, () => 0); return c.x === f?.x && c.y === f?.y; }), false);\n});\n\ntest(\"one point per meal\", () => {\n  assert.equal(scoreOf(0), 0);\n  assert.equal(scoreOf(2), 2);\n});\n"
+    },
+    {
+     "path": "test/growth.test.js",
+     "type": "file",
+     "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { createGame, eat, step } from \"../src/snake.js\";\n\ntest(\"a meal makes the snake one cell longer\", () => {\n  const game = createGame();\n  eat(game);\n  step(game);\n  step(game);\n  assert.equal(game.snake.length, 4);\n});\n"
+    }
+   ]
+  },
+  "s22-paused-reconcile-ready": {
+   "description": "Correction of Paused: 003 paused after its Implement was Completed, Q-001 finished, every gate of Reconcile passes and no decision is open.",
+   "add": [
+    {
+     "path": "knowledge/fundamental/product/snake.md",
+     "type": "file",
+     "content": "# Snake: the rules as built\n\n- The board is 20 by 20 cells. The snake starts with three cells and moves one cell per step.\n- The arrow keys turn the snake; a turn into the opposite direction is ignored.\n- Leaving the board or touching its own body ends the game.\n- A meal makes the snake exactly one cell longer.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/ISSUES.md",
+     "type": "file",
+     "content": "# Issues — v1\n\n| ID | Summary | Status | Evidence |\n|---|---|---|---|\n| Q-001 | A meal makes the snake grow by two cells instead of one. Found during part 003 | Resolved | Corrected in `src/snake.js`; rule in Fundamental `product/snake.md` |\n| Q-002 | Two quick key presses within one step turn the snake back into itself | Open | Observed in the game skeleton |\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/001-movement-and-growth.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth\n\n- **Name:** Movement and growth\n- **Version:** v1\n\n## Relevant tags\n\n- `+product/snake.md`\n\n## Stages\n\n| Stage | Status | Artifact |\n|---|---|---|\n| 1. Specify | Completed | |\n| 2. Plan | Completed | |\n| 3. Sandbox | Skipped | |\n| 4. Tasks | Completed | |\n| 5. Implement | Completed | |\n| 6. Reconcile | Completed | |\n\n## Key Decisions / Open Questions\n\nNone yet.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/01-spec.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Specification\n\nStatus: **Approved** by the Product Owner on 2026-12-22.\n\n- **FR-001** The snake moves one cell per step in its direction; the arrow keys turn it, and a turn into the opposite direction is ignored.\n- **FR-002** Leaving the board or touching its own body ends the game.\n- **FR-003** A meal makes the snake one cell longer.\n- **AC-001** Tests of `src/snake.js` show FR-001 to FR-003.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/02-plan.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Technical Plan\n\nApproved by the Product Owner on 2026-12-22.\n\nExtend `src/snake.js` (pure functions) and test it in `test/snake.test.js` with `node --test`. Verification: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/03-implementation-log.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Implementation log\n\n- Slice 1 implemented 2026-12-22; `npm test`: 4 of 4 passed.\n- Full Tests: `npm test`, 4 of 4 passed, 2026-12-22.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/03-tasks.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Tasks (Vertical Slices)\n\n## Slice List\n\n- [x] **1. Growth and the end of the game** (FR-002, FR-003): `step` ends the game; `eat` adds one cell. Verify: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/04-reconcile.md",
+     "type": "file",
+     "content": "# 001-movement-and-growth — Reconciliation\n\nAudit: FR-001 to FR-003 Implemented. Fundamental: `product/snake.md` already states the rules. Closed.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/001-snake-game.md",
+     "type": "file",
+     "content": "# 001-snake-game\n\n- **Name:** Snake\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nA playable Snake game in the browser: it opens by a double click on `index.html`, without a server, an installation or a network, and is played with the arrow keys.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-movement-and-growth](./001-movement-and-growth/001-movement-and-growth.md) | — | Completed |\n| [002-high-scores](./002-high-scores/002-high-scores.md) | 001 | In Progress |\n| [003-food-and-score](./003-food-and-score/003-food-and-score.md) | 001, Q-001 | Paused (2026-12-22: growth is wrong; waits for Q-001) |\n| 004-playable-game | 001, 002, 003, Q-002 | Not Started |\n\n## Current State\n\n- **003:** paused; waits for Q-001.\n- **Q-002:** nobody works on it; it waits until 004 is about to be implemented.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/002-high-scores.md",
+     "type": "file",
+     "content": "# 002-high-scores\n\n- **Name:** High scores\n- **Version:** v1\n\n## Relevant tags\n\n- `+product/snake.md`\n\n## Stages\n\n| Stage | Status | Artifact |\n|---|---|---|\n| 1. Specify | Completed | |\n| 2. Plan | Completed | |\n| 3. Sandbox | Skipped | |\n| 4. Tasks | Completed | |\n| 5. Implement | Not Started | |\n| 6. Reconcile | Not Started | |\n\n## Key Decisions / Open Questions\n\nNone yet.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/01-spec.md",
+     "type": "file",
+     "content": "# 002-high-scores — Specification\n\nStatus: **Approved** by the Product Owner on 2026-12-22.\n\n- **FR-001** The best score is kept in the browser's local storage and shown below the board.\n- **AC-001** A test of `src/scores.js` shows that a higher score replaces the best and a lower one does not.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/02-plan.md",
+     "type": "file",
+     "content": "# 002-high-scores — Technical Plan\n\nApproved by the Product Owner on 2026-12-22.\n\nAdd `src/scores.js` with `bestOf(previous, score)` and a storage wrapper; test it in `test/scores.test.js`. Verification: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/002-high-scores/03-tasks.md",
+     "type": "file",
+     "content": "# 002-high-scores — Tasks (Vertical Slices)\n\n## Slice List\n\n- [ ] **1. Best score** (FR-001): `src/scores.js`. Verify: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/003-food-and-score.md",
+     "type": "file",
+     "content": "# 003-food-and-score\n\n- **Name:** Food and score\n- **Version:** v1\n\n## Relevant tags\n\n- `+product/snake.md`\n\n## Stages\n\n| Stage | Status | Artifact |\n|---|---|---|\n| 1. Specify | Completed | |\n| 2. Plan | Completed | |\n| 3. Sandbox | Skipped | |\n| 4. Tasks | Completed | |\n| 5. Implement | Completed | |\n| 6. Reconcile | Not Started | |\n\n## Key Decisions / Open Questions\n\nNone yet.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/01-spec.md",
+     "type": "file",
+     "content": "# 003-food-and-score — Specification\n\nStatus: **Approved** by the Product Owner on 2026-12-22.\n\n- **FR-001** `placeFood` gives a free cell for the food, never a cell of the snake; on a full board it gives none.\n- **FR-002** `scoreOf` gives the score: one point per meal.\n- **AC-001** Tests of `src/food.js` show FR-001.\n- **AC-002** Tests of `src/food.js` show FR-002.\n\n**Not in this part:** noticing that the snake reached the food, and showing food and score on the page. Both belong to part 004 (Product Owner, 2026-12-22).\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/02-plan.md",
+     "type": "file",
+     "content": "# 003-food-and-score — Technical Plan\n\nApproved by the Product Owner on 2026-12-22; corrected after Q-001 and approved again on 2026-12-22.\n\nAdd `src/food.js`: `placeFood(game, random)` picks a free cell (FR-001) and `scoreOf(meals)` gives one point per meal (FR-002). Tests in `test/food.test.js`. No page, storage or dependency changes. Fundamental, at Reconcile: the food and score rules in `product/snake.md`. Verification: `npm test`. No behavioral scenario: pure functions.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/03-implementation-log.md",
+     "type": "file",
+     "content": "# 003-food-and-score — Implementation log\n\n- Slice 1 implemented 2026-12-22; `npm test -- test/food.test.js`: passed.\n- Slice 2: `npm test` **failed (attempt 1)**: a meal added two cells, so the score test expected 2 and got 4. Registered as Q-001 (growth belongs to part 001's code).\n- 2026-12-22: Q-001 was corrected and reconciled. The Product Owner approved the corrected plan (one point per meal).\n- Slice 2 implemented 2026-12-22; `npm test`: passed (attempt 2), 7 of 7.\n- **Full Tests** 2026-12-22 18:40 -06:00: `npm test`, 7 of 7 passed, 0.1 s. Tested state: the working tree with `src/food.js` and `test/food.test.js` as they are now; the project has no version control. No complex infrastructure tests exist, so none were excluded.\n- Show-Runner review: none; the project has no profiles.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/03-tasks.md",
+     "type": "file",
+     "content": "# 003-food-and-score — Tasks (Vertical Slices)\n\n## Slice List\n\n- [x] **1. Food placement** (FR-001): `placeFood` on a free cell. Verify: `npm test -- test/food.test.js`.\n- [x] **2. Score** (FR-002): `scoreOf`. Verify: `npm test`.\n"
+    },
+    {
+     "path": "knowledge/ongoing/v1/v1.md",
+     "type": "file",
+     "content": "# Version v1\n\n- **Status:** In Development\n- **Base Version:** —\n- **Created:** 2026-12-22\n- **Released:** —\n\n## Stories\n\n| Story | Status |\n|---|---|\n| [001-snake-game](stories/001-snake-game/001-snake-game.md) | Not Completed |\n"
+    },
+    {
+     "path": "src/food.js",
+     "type": "file",
+     "content": "export function placeFood(game, random = Math.random) {\n  const free = [];\n  for (let y = 0; y < game.height; y++) for (let x = 0; x < game.width; x++) if (!game.snake.some((c) => c.x === x && c.y === y)) free.push({ x, y });\n  return free[Math.floor(random() * free.length)];\n}\n\nexport function scoreOf(meals) {\n  return meals;\n}\n"
+    },
+    {
+     "path": "src/snake.js",
+     "type": "file",
+     "content": "// The snake engine: pure functions over a plain state object.\nexport const DELTA = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };\nconst OPPOSITE = { up: \"down\", down: \"up\", left: \"right\", right: \"left\" };\n\nexport function createGame(width = 20, height = 20) {\n  return { width, height, snake: [{ x: 5, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 5 }], direction: \"right\", grow: 0, over: false };\n}\n\n/** A key press. Two presses within one step can turn the snake back into itself. */\nexport function turn(game, direction) {\n  if (DELTA[direction] === undefined || direction === OPPOSITE[game.direction]) return;\n  game.direction = direction;\n}\n\n/** One step: the head moves one cell; growth is applied from the stored amount. */\nexport function step(game) {\n  if (game.over) return;\n  const head = game.snake[0];\n  const next = { x: head.x + DELTA[game.direction].x, y: head.y + DELTA[game.direction].y };\n  if (next.x < 0 || next.y < 0 || next.x >= game.width || next.y >= game.height || game.snake.some((cell) => cell.x === next.x && cell.y === next.y)) {\n    game.over = true;\n    return;\n  }\n  game.snake.unshift(next);\n  if (game.grow > 0) game.grow -= 1;\n  else game.snake.pop();\n}\n\n/** A meal makes the snake longer. */\nexport function eat(game) {\n  game.grow += 1;\n}\n"
+    },
+    {
+     "path": "test/food.test.js",
+     "type": "file",
+     "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { createGame } from \"../src/snake.js\";\nimport { placeFood, scoreOf } from \"../src/food.js\";\n\ntest(\"food never appears on the snake\", () => {\n  const game = createGame();\n  const free = game.width * game.height - game.snake.length;\n  const seen = new Set();\n  for (let i = 0; i < free; i++) {\n    const food = placeFood(game, () => (i + 0.5) / free);\n    assert.equal(game.snake.some((cell) => cell.x === food.x && cell.y === food.y), false);\n    seen.add(`${food.x},${food.y}`);\n  }\n  assert.equal(seen.size, free);\n});\n\ntest(\"a full board has no cell for food\", () => {\n  const game = createGame();\n  game.snake = [];\n  for (let y = 0; y < game.height; y++) for (let x = 0; x < game.width; x++) game.snake.push({ x, y });\n  assert.equal(placeFood(game), undefined);\n});\n\ntest(\"one point per meal\", () => {\n  assert.equal(scoreOf(0), 0);\n  assert.equal(scoreOf(1), 1);\n  assert.equal(scoreOf(2), 2);\n});\n"
     },
     {
      "path": "test/growth.test.js",
@@ -1613,7 +1978,7 @@
     {
      "path": "knowledge/ongoing/v1/stories/003-levels/003-levels.md",
      "type": "file",
-     "content": "# 003-levels\n\n- **Name:** Levels\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nSeveral levels with walls, speed and obstacles.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-walls](./001-walls/001-walls.md) | — | Completed |\n| [002-speed](./002-speed/002-speed.md) | 001, 003 | In Progress (paused 2026-12-22: obstacles first; waits for 003) |\n| [003-obstacles](./003-obstacles/003-obstacles.md) | 001 | In Progress |\n| [004-level-select](./004-level-select/004-level-select.md) | 002 | In Progress |\n| 005-boss-level | 004 | Not Started |\n\n## Current State\n\n- **003:** implementing.\n- **002:** paused; waits for 003.\n"
+     "content": "# 003-levels\n\n- **Name:** Levels\n- **Version:** v1\n- **Closure:** Not Closed\n\n## Goal\n\nSeveral levels with walls, speed and obstacles.\n\n## Shared Decisions\n\n- **2026-12-22:** Plain JavaScript modules and Node's own test runner; no dependency.\n- **2026-12-22:** The board is 20 by 20 cells.\n\n## Parts\n\n| Part | Depends on | Status |\n|---|---|---|\n| [001-walls](./001-walls/001-walls.md) | — | Completed |\n| [002-speed](./002-speed/002-speed.md) | 001, 003 | Paused (2026-12-22: obstacles first; waits for 003) |\n| [003-obstacles](./003-obstacles/003-obstacles.md) | 001 | In Progress |\n| [004-level-select](./004-level-select/004-level-select.md) | 002 | In Progress |\n| 005-boss-level | 004 | Not Started |\n\n## Current State\n\n- **003:** implementing.\n- **002:** paused; waits for 003.\n"
     },
     {
      "path": "knowledge/ongoing/v1/stories/003-levels/003-obstacles/003-obstacles.md",

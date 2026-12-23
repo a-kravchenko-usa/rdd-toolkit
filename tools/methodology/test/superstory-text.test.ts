@@ -87,7 +87,12 @@ suite("the Superstory rules in DEVELOPMENT_METHODOLOGY.md (development copy)", (
       "Investigation is always allowed",
       "It also asks when a listed fix is `Open` and no record says whether it runs",
       "Only the PO pauses a part, at a stable checkpoint",
+      "`Paused`: in progress, stopped by the PO",
+      "the table is authoritative for the list, order, dependencies, `Proposed`, `Paused` and `Removed`",
+      "Its row then reads `Paused (<date>: <reason>; waits for 003)`, and what it waits for joins its dependencies",
       "Its stages, slices, evidence and failed-attempt counts stay unchanged",
+      "No command replaces `Paused` until the part is resumed, completed or removed",
+      "It resumes when the PO asks, the place is free and what it waited for is finished",
       "Whenever `/rdd-implement` begins or continues a part",
       "Only the PO removes or restores a part. Its row and folder stay, no command continues it, and no code is reverted",
     ]) expect(rules, part).toContain(part);
@@ -95,7 +100,7 @@ suite("the Superstory rules in DEVELOPMENT_METHODOLOGY.md (development copy)", (
 
   it("carries the contract row C10 and its reading rule (agreement with contract data: slice 2)", () => {
     const text = methodology();
-    expect(text).toContain("| C10 Superstory | Superstory hub `<NNN>-<name>.md` | field `Closure` (`Not Closed`, or `Closed <date>`); section `## Parts`, table columns `Part` and `Status` | `Proposed`, `Not Started`, `In Progress`, `Completed`, `Removed` |");
+    expect(text).toContain("| C10 Superstory | Superstory hub `<NNN>-<name>.md` | field `Closure` (`Not Closed`, or `Closed <date>`); section `## Parts`, table columns `Part` and `Status` | `Proposed`, `Not Started`, `In Progress`, `Paused`, `Completed`, `Removed` |");
     expect(text.indexOf("| C10 Superstory")).toBe(text.indexOf("| C9 Version Stories summary") + text.slice(text.indexOf("| C9 Version Stories summary")).indexOf("\n") + 1);
     expect(text).toContain("A hub with a `## Parts` and no `## Stages` section is a Superstory hub, read as C10 and C7 and never as C1; a hub with both is ambiguous. Only inside a Superstory's folder, each folder `<NNN>-<name>` except `000-…` is read as a Story.");
   });
@@ -108,7 +113,7 @@ suite("the Superstory rules in DEVELOPMENT_METHODOLOGY.md (development copy)", (
       closureLabel: "Closure",
       notClosed: "Not Closed",
       closedPrefix: "Closed",
-      parts: { heading: { level: 2, text: "Parts" }, keyColumn: "Part", stateColumn: "Status", terms: ["Proposed", "Not Started", "In Progress", "Completed", "Removed"] },
+      parts: { heading: { level: 2, text: "Parts" }, keyColumn: "Part", stateColumn: "Status", terms: ["Proposed", "Not Started", "In Progress", "Paused", "Completed", "Removed"] },
     });
     const row = methodology().split("\n").find((line) => line.startsWith("| C10 ")) ?? "";
     const cells = row.split("|").map((cell) => cell.trim());
@@ -177,7 +182,7 @@ suite("continuing a Superstory (development copy)", () => {
 // Slice 3 (FR-042, separable): the conversion sentence T4 and its section of `rdd-superstory`, in both Skill copies.
 suite("turning a Story into a Superstory (development copy)", () => {
   it("carries the sentence T4 once, in the paragraph on working on a part, within the size limit", () => {
-    const sentence = "It can also turn a Story whose Implement is `Not Started` into a Superstory with that Story as part `001`, an authorized relocation.";
+    const sentence = "`/rdd-superstory` creates and changes a Superstory, or turns a Story whose Implement is `Not Started` into one, as its part `001`, an authorized relocation.";
     expect(methodology().split(sentence)).toHaveLength(2);
     const paragraph = subsection().split("\n").find((line) => line.startsWith("**Working on a part.**")) ?? "";
     expect(paragraph).toContain(sentence);
@@ -251,6 +256,7 @@ suite("the Superstory Skills (development copy)", () => {
     const order = ["**Place:**", "**Dependencies:**", "**Pause:**", "**Document check:**", "set the part's row to the status its hub now has"].map((part) => text.indexOf(part));
     expect(order.every((index) => index >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(text).toContain("Then set its row to `In Progress` without the pause annotation");
     expect(text).toContain("not between its slices");
     expect(text).toContain("record one dated line with the result in the execution log");
     expect(text).toContain("If something no longer holds, write no code");
@@ -263,9 +269,25 @@ suite("the Superstory Skills (development copy)", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
+  it("resumes a paused part in Reconcile when the stage begins, not only when it ends", () => {
+    const text = skill("rdd-reconcile");
+    const rule = "When Reconcile is set `In Progress`, set the part's row to `In Progress` without the pause annotation.";
+    expect(text.split(rule)).toHaveLength(2);
+    expect(text.indexOf("- **Entry gate:**")).toBeLessThan(text.indexOf(rule));
+    expect(text.indexOf(rule)).toBeLessThan(text.indexOf("- **Default:** Audit"));
+  });
+
+  it("uses the status `Paused` everywhere and leaves no former pause annotation in the rules or the Skills", () => {
+    const former = /In Progress \(paused/;
+    // The implementation iteration of an ordinary Story writes `In Progress` (paused) in its own table; it is not a pause of a part.
+    expect(subsection()).not.toMatch(former);
+    for (const name of ["rdd-superstory", "rdd-sync-superstory", "rdd-implement", "rdd-reconcile", "rdd-release-version"]) expect(skill(name), name).not.toMatch(former);
+    expect(former.test("In Progress (paused 2026-12-22: growth is wrong; waits for Q-001)")).toBe(true);
+  });
+
   it("divides a Superstory at a release with one Copy or Leave decision and never copies the whole folder", () => {
     const text = skill("rdd-release-version");
-    for (const part of ["**Closed** (`Closure` reads `Closed`): LEAVE it whole", "MOVE the whole folder", "**Otherwise DIVIDE it.**", "`Origin Story` link", "one COPY or LEAVE decision for the whole Superstory", "`Removed (left in <source>: <link to the part>)`", "If nothing would move, the Superstory stays whole in the source", "`Not Started (moved to v3.2, Superstory 002)`", "never fall back to copying the whole folder"]) expect(text, part).toContain(part);
+    for (const part of ["**Closed** (`Closure` reads `Closed`): LEAVE it whole", "MOVE the whole folder", "**Otherwise DIVIDE it.**", "`Origin Story` link", "one COPY or LEAVE decision for the whole Superstory", "`Removed (left in <source>: <link to the part>)`", "a `Paused` row stays `Paused`, with its annotation", "If nothing would move, the Superstory stays whole in the source", "`Not Started (moved to v3.2, Superstory 002)`", "never fall back to copying the whole folder"]) expect(text, part).toContain(part);
   });
 
   it("gives both new Skills a matching name, a one-line description, the hub template and the refusals, and refers to the rules instead of repeating them", () => {
@@ -282,9 +304,9 @@ suite("the Superstory Skills (development copy)", () => {
       for (const rule of ["at least one is `Completed`", "One implementation runs at a time", "one implementation runs at a time"]) expect(text, `${name}: ${rule}`).not.toContain(rule);
     }
     const create = skill("rdd-superstory");
-    for (const part of ["write nothing yet", "No file, folder or row exists before it", "a part you suggested that was not explicitly approved is `Proposed`", "Create no part folder", "- **Closure:** Not Closed", "## Goal", "## Shared Decisions", "| Part | Depends on | Status |", "## Current State", "a Superstory inside a Superstory", "Story 000 as a Superstory or a part", "never reuse a number", "first report which code already exists and which parts depend on it", "revert no code", "`In Progress (paused 2026-12-22: growth is wrong; waits for Q-001)`"]) expect(create, part).toContain(part);
+    for (const part of ["write nothing yet", "No file, folder or row exists before it", "a part you suggested that was not explicitly approved is `Proposed`", "Create no part folder", "- **Closure:** Not Closed", "## Goal", "## Shared Decisions", "| Part | Depends on | Status |", "## Current State", "a Superstory inside a Superstory", "Story 000 as a Superstory or a part", "never reuse a number", "first report which code already exists and which parts depend on it", "revert no code", "set the status to `Paused`, annotated with the date, the reason and what it waits for, for example `Paused (2026-12-22: growth is wrong; waits for Q-001)`", "`Paused` stays until `/rdd-implement` or `/rdd-reconcile` resumes the part"]) expect(create, part).toContain(part);
     const sync = skill("rdd-sync-superstory");
-    for (const part of ["leave them unchanged", "Drop a pause annotation only when the part's hub reads `Completed`, and report that", "leave the row unchanged, report it, and do not set closure", "`/rdd-reconcile` must be continued", "never added", "Change only the cells that differ", "If the row is missing (an interrupted creation), add it", "A second run with no change in between changes no byte", "Never change a part's own files, create a part or folder, approve, decline, remove, restore, pause or resume a part"]) expect(sync, part).toContain(part);
+    for (const part of ["leave them unchanged", "A `Paused` row: leave it unchanged with its annotation", "Only when the hub's `6. Reconcile` reads `Completed`, set the row to `Completed` without the pause annotation, and report that", "leave the row unchanged, report it, and do not set closure", "`/rdd-reconcile` must be continued", "never added", "Change only the cells that differ", "If the row is missing (an interrupted creation), add it", "A second run with no change in between changes no byte", "Never change a part's own files, create a part or folder, approve, decline, remove, restore, pause or resume a part"]) expect(sync, part).toContain(part);
   });
 
   it("keeps .claude/skills and .agents/skills identical", () => {

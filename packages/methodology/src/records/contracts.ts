@@ -354,7 +354,7 @@ export const RECORD_CONTRACT_SETS = [
       closureLabel: "Closure",
       notClosed: "Not Closed",
       closedPrefix: "Closed",
-      parts: { heading: { level: 2, text: "Parts" }, keyColumn: "Part", stateColumn: "Status", terms: ["Proposed", "Not Started", "In Progress", "Completed", "Removed"] },
+      parts: { heading: { level: 2, text: "Parts" }, keyColumn: "Part", stateColumn: "Status", terms: ["Proposed", "Not Started", "In Progress", "Paused", "Completed", "Removed"] },
     },
   },
 ] as const;

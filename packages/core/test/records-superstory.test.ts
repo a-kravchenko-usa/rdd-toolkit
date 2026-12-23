@@ -24,7 +24,7 @@ export const SUPERSTORY_C10 = {
   closureLabel: "Closure",
   notClosed: "Not Closed",
   closedPrefix: "Closed",
-  parts: { heading: { level: 2, text: "Parts" }, keyColumn: "Part", stateColumn: "Status", terms: ["Proposed", "Not Started", "In Progress", "Completed", "Removed"] },
+  parts: { heading: { level: 2, text: "Parts" }, keyColumn: "Part", stateColumn: "Status", terms: ["Proposed", "Not Started", "In Progress", "Paused", "Completed", "Removed"] },
 } as const;
 /** The project declares the bundled 3.0.0; the supplied set is that version's set with C10 added, reaching Core only through the seams. */
 const TEST_VERSION = "3.0.0";
@@ -91,7 +91,7 @@ async function superstoryProject(): Promise<string> {
     "knowledge/ongoing/v2/stories/002-snake-game/002-snake-game.md",
     superstoryHub([
       "| [001-movement](./001-movement/001-movement.md) | — | Completed |",
-      "| [002-movement](./002-movement/002-movement.md) | 001 | In Progress (paused 2026-12-22: growth is wrong; waits for Q-001) |",
+      "| [002-movement](./002-movement/002-movement.md) | 001 | Paused (2026-12-22: growth is wrong; waits for Q-001) |",
       "| 003-high-scores | 001, Q-001 | Not Started |",
       "| 004-themes | — | Proposed |",
       "| 005-sounds | — | Removed (declined 2026-12-22: no audio) |",
@@ -170,8 +170,8 @@ describe("the closure field (FR-013, AC-004 reading)", () => {
 });
 
 describe("the parts table (FR-007, FR-038)", () => {
-  it("reads each of the five statuses with and without an annotation, and the Name field as C7", () => {
-    const terms = ["Proposed", "Not Started", "In Progress", "Completed", "Removed"];
+  it("reads each of the six statuses with and without an annotation, and the Name field as C7", () => {
+    const terms = ["Proposed", "Not Started", "In Progress", "Paused", "Completed", "Removed"];
     const rows = terms.flatMap((term, index) => [`| 00${index}-a | — | ${term} |`, `| 01${index}-b | — | ${term} (note ${index}) |`, `| 02${index}-c | — | ${term}; note |`]);
     const reading = readSuperstoryHub(superstoryHub(rows), SET);
     expect(reading.name).toEqual({ kind: "value", value: "Snake game" });
@@ -212,7 +212,7 @@ describe("the file-level reader with a Superstory (FR-039, AC-003)", () => {
     expect(superstory?.kind === "superstory" && superstory.hub.closure).toEqual({ kind: "value", value: { closed: false } });
     expect(superstory?.kind === "superstory" && superstory.hub.parts.kind === "value" && superstory.hub.parts.value.map((row) => row.status.kind === "value" && row.status.value)).toEqual([
       "Completed",
-      "In Progress",
+      "Paused",
       "Not Started",
       "Proposed",
       "Removed",

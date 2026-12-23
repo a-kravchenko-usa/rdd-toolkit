@@ -150,7 +150,7 @@ Its state cells hold the term only, with no annotation. Story 000 is closed only
 |---|---|
 | Field `Closure` | `Not Closed`, or `Closed <date>` |
 | Section and table | `## Parts`, with columns `Part` and `Status` (and `Depends on`) |
-| States | `Proposed`, `Not Started`, `In Progress`, `Completed`, `Removed` |
+| States | `Proposed`, `Not Started`, `In Progress`, `Paused`, `Completed`, `Removed` |
 
 A hub with a `## Parts` section and no `## Stages` section is read as a Superstory, never as a Story; a hub with both is ambiguous. Only inside a Superstory's folder is each folder `<NNN>-<name>` read as a Story.
 

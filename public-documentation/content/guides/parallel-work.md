@@ -103,7 +103,7 @@ Superstories are **In development**. They exist only in the development state of
 A Superstory groups related Stories under one goal. It is a folder in a version's `stories/`, numbered like a Story, whose only own file is its hub. The hub holds the goal, the shared decisions, the list of parts with their order, dependencies and status, and a short current state. Its parts are ordinary, complete Stories one level deeper, at `stories/<NNN>-<superstory>/<NNN>-<story-name>/`; a Superstory is never a part, and nesting is one level only.
 
 - **One implementation at a time.** Among the parts of an unclosed Superstory and the fixes its hub lists, only one is implemented at a time. Their documents can be prepared in parallel. A part waits for the parts and fixes it depends on.
-- **You decide.** Each part needs your approval; an agent's suggestion stays `Proposed`. Only you pause, remove or restore a part.
+- **You decide.** Each part needs your approval; an agent's suggestion stays `Proposed`. Only you pause, remove or restore a part. A paused part has the status `Paused`, with the date, the reason and what it waits for, until it is resumed, completed or removed.
 - **Closure.** A Superstory is closed while every part is `Completed` or `Removed` and at least one is `Completed`. The version's Stories table has one row for it and none for its parts.
 - **Commands.** `/rdd-superstory` creates and changes a Superstory and, asked to continue one, states where it stands; `/rdd-sync-superstory` refreshes its hub from its parts. Every stage command works on a part as on a Story, and stops when given the Superstory itself.
 

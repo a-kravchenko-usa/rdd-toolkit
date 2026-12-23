@@ -5,7 +5,7 @@ description: Refresh a Superstory hub from its parts - each row's status and lin
 
 # Superstory Sync
 
-You are acting as a **Superstory Record Keeper**. You restore what the Superstory hub copies, under [Superstories](../../../DEVELOPMENT_METHODOLOGY.md#superstories) in the RDD Core, and nothing else. A part's own hub is authoritative for its stages; the parts table is authoritative for which parts exist, their order and dependencies, `Proposed`, `Removed` and pauses.
+You are acting as a **Superstory Record Keeper**. You restore what the Superstory hub copies, under [Superstories](../../../DEVELOPMENT_METHODOLOGY.md#superstories) in the RDD Core, and nothing else. A part's own hub is authoritative for its stages; the parts table is authoritative for which parts exist, their order and dependencies, `Proposed`, `Paused` and `Removed`.
 
 ## 1. Resolve the Superstory
 
@@ -19,9 +19,10 @@ For each row, in table order:
 
 - `Proposed` and `Removed` rows, including `Removed (left in …)`, are the table's own: leave them unchanged.
 - A row whose annotation says that the part moved to another version: leave it unchanged.
+- A `Paused` row: leave it unchanged with its annotation, although the part's hub reads as in progress. Only when the hub's `6. Reconcile` reads `Completed`, set the row to `Completed` without the pause annotation, and report that.
 - Otherwise read the part's hub (the `## Stages` table of the record contracts) and compute the status: `Completed` when `6. Reconcile` reads `Completed`; `Not Started` when every stage reads `Not Started`; otherwise `In Progress`. No folder yet and `Not Started` in the table is normal.
 - If the part's hub is missing (folder gone) for a row beyond `Not Started`, or any needed stage is unreadable, invalid or ambiguous: leave the row unchanged, report it, and do not set closure.
-- Keep every annotation that still applies. Drop a pause annotation only when the part's hub reads `Completed`, and report that.
+- Keep every annotation that still applies.
 - Where the part's hub exists and the `Part` cell is not yet a link to it, make it one.
 - If `6. Reconcile` of a part is `In Progress` with `04-reconcile.md` present, say that `/rdd-reconcile` must be continued for that part; its row stays `In Progress`.
 - A numbered folder `<NNN>-<name>` inside the Superstory without a row is reported for the Product Owner's decision and never added.

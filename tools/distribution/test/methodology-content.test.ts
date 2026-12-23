@@ -7,7 +7,7 @@ import type { EntrySpec } from "./support/archive-writer.js";
 import type { SourceReader } from "../src/finding.js";
 
 // The bundled methodology: 3.1.0 since Story v3.1/004 (3.0.0, `c3f4856d…3845`, stays recorded in the ledger).
-const IDENTITY_BUNDLED = "9ad15ed58ccf9538c8c2c3dde6c6e97f318915c3b190cc7483ed431c5f81e2c7";
+const IDENTITY_BUNDLED = "a1789d6c9f89b477e38430f2e7e149dcfda047ccc697bd19f53d15b6ea1ebec4";
 const descriptor = contract.descriptor;
 const resourcePath = (): string => {
   const entry = contract.inventory.components.flatMap((component) => component.entries).find((candidate) => candidate.path.startsWith(`${descriptor.methodology.packedResources}/`));

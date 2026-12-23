@@ -47,7 +47,7 @@ const ACCEPTED_3_0_0 = "c3f4856d81a28c726ce81ff95c9f2fac0b9895ea64cf03789ba84662
 // Version 3.1.0 denotes the distribution with Superstories (rules, the record contract C10, the Skills rdd-superstory and
 // rdd-sync-superstory). Frozen for Story v3.1/004 on the Product Owner's approval of its number and identities on 2026-12-23; the same
 // resource bytes as private builds 2 and 3, on which the last real-agent steps ran. Like the earlier anchors, it stays true for every later version.
-const ACCEPTED_3_1_0 = "9ad15ed58ccf9538c8c2c3dde6c6e97f318915c3b190cc7483ed431c5f81e2c7";
+const ACCEPTED_3_1_0 = "a1789d6c9f89b477e38430f2e7e149dcfda047ccc697bd19f53d15b6ea1ebec4";
 
 async function readLedgerEntries() {
   const ledgerPath = path.join(path.dirname(methodologyLocation.manifestPath), "version-ledger.json");

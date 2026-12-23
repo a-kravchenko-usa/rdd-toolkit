@@ -727,3 +727,9 @@ At the release triage of 2026-12-21 the Product Owner accepted the existing Imag
 - **The real build's "continue" session, again** (its final, closed state on a new build 2 project): **passed**, as above; no file changed.
 - **Step 19** of the earlier entry is not counted as passed: a mistake of the fixture, its purpose covered by the real build.
 - **Detail:** [Story 004, implementation log, 4.6](../../knowledge/ongoing/v3.1/stories/004-superstory/03-implementation-log.md#46-correction-of-ac-002-approved-by-the-product-owner-2026-12-23).
+
+## Story v3.1/005: the status `Paused` (methodology correction), real-agent checks (2026-12-23, 15:29 to 15:38, run by the agent, not by hand)
+
+- **Context:** macOS (Darwin), Claude Code 2.1.357 (headless, subscription, auto-memory off, tool allowlist); private build 4 (`rdd-toolkit-3.1.0-private.4.tgz`, SHA-256 `ebb72d709b7159ebac279b4d01d2150667ea64300b2f308efe801086dc0420a6`, methodology `3.0.3`, resource set `a1789d6c…ebec4`, that of the corrected `3.1.0`), from the working tree at `43b5234` with the correction; disposable projects in `~/rdd-superstory-verify/runs/b4-*`.
+- **Twelve checks passed** (three after one scripted answer to a legitimate question). **The thirteenth failed in its first version**, which was wrong: it expected Reconcile to begin while a Product Owner decision was open. **Its corrected version**, approved by the Product Owner, passed (second attempt).
+- **Detail:** [the correction, section 6](../../knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-paused.md#6-application-and-agent-sessions-2026-12-23).

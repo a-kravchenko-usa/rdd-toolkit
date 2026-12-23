@@ -1,0 +1,46 @@
+# 004-superstory
+
+- **Name:** Superstory
+- **Version:** v3.1
+
+## Relevant tags
+
+- `+methodology/distributed-methodology.md`
+- `+methodology/installed-methodology.md`
+- `+product/project-validation.md`
+- `+technical/project-validation.md`
+- `+product/studio.md`
+- `+product/visual-world.md`
+- `+product/public-documentation.md`
+- `+testing/test-infrastructure.md`
+- `+technical/distribution.md`
+
+No explicit `+tag` was passed. All were discovered as affected.
+
+## Stages
+
+| Stage | Status | Artifact |
+|---|---|---|
+| 1. Specify | Completed (approved by the Product Owner on 2026-12-22, with one correction applied first) | [01-spec.md](./01-spec.md), [research-notes.md](./research-notes.md) |
+| 2. Plan | Completed (updated plan approved by the Product Owner on 2026-12-22) | [02-plan.md](./02-plan.md), [02-plan-core-text.md](./02-plan-core-text.md) |
+| 3. Sandbox | Skipped (Product Owner, 2026-12-22: no user interface) | |
+| 4. Tasks | Not Started | |
+| 5. Implement | Not Started | |
+| 6. Reconcile | Not Started | |
+
+## Key Decisions / Open Questions
+
+- **2026-12-22, given by the Product Owner with the request:** twelve decisions on structure, hub, order of work, closure, release and commands. The specification incorporates them.
+- **2026-12-22, the six questions of the draft decided by the Product Owner**, with three corrections ([section 12](./01-spec.md#12-decisions-and-open-questions)): a part can be paused on the Product Owner's explicit decision, recorded in the parts table; one implementation at a time includes fixes listed in the hub; a part's documents are always checked before its implementation starts or resumes.
+- **Studio's display and commands** are a second Story that must ship in the same Toolkit release. It is not registered until the Product Owner asks.
+- **Turning a Story into a Superstory** is the last, separable slice and may be dropped if it endangers v3.1.
+- **2026-12-22, specification approved by the Product Owner**, including the 6,000-character limit on the growth of `DEVELOPMENT_METHODOLOGY.md`. Correction applied first: a Documented Fix listed in the hub is finished, and frees its place, only after `/rdd-reconcile-fix` has removed its workspace; for a Direct Fix `Resolved` is sufficient (FR-026, FR-029).
+- **Still reserved to the Product Owner:** the number of the new methodology version, its identities and the Story 001 cut-off, all at the freeze.
+- **2026-12-22, Sandbox skipped by the Product Owner** with the request to plan: the Story has no user interface.
+- **2026-12-22, plan approved by the Product Owner** after its update to a new order of work, on the condition that the order causes no real problem; none was found. No requirement changed. All decisions: [plan, section 9](./02-plan.md#9-decisions-of-the-product-owner-2026-12-22).
+- **Order of work:** rules, Skills, reading and conversion with verification by real agents first; then the Studio Story, registered only on request; then a private trial of both by the Product Owner; last the freeze and the public Documentation. **This Story stays open until then.**
+- **`AGENTS.md` sentence approved** as in [plan, section 2.2](./02-plan.md#22-agentsmd-the-exact-change-approved-2026-12-22).
+- **Real agents approved** for the night of 2026-12-22 within the subscription limits: 31 sessions with prepared states and a real build of a Snake game. A separate charge stops them. Results are kept until the Product Owner has seen them.
+- **Dividing a Superstory at a release:** after two failures stop and ask; never copy the whole folder.
+- **Private builds** each get their own rising number (`3.0.1`, `3.0.2`, …, below the final one), because `rdd update` does nothing at equal numbers ([plan, section 5.1](./02-plan.md#51-how-to-install-successive-private-builds)).
+- **Next stage:** `/rdd-tasks`, invoked by the Product Owner. Not started.

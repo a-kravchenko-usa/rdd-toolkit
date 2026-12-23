@@ -333,6 +333,8 @@
         {"path": "lib/methodology/resources/_claude/skills/rdd-rename-version/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
         {"path": "lib/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
         {"path": "lib/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-superstory/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
+        {"path": "lib/methodology/resources/_claude/skills/rdd-sync-superstory/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
         {"path": "lib/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
         {"path": "lib/methodology/resources/AGENTS.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},
         {"path": "lib/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource", "type": "file", "executable": false, "governedBy": {"manifest": true}},

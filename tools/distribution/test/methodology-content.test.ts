@@ -6,8 +6,8 @@ import { archiveOf, contract, replaceSpec, source, validSpecs, withoutSpec } fro
 import type { EntrySpec } from "./support/archive-writer.js";
 import type { SourceReader } from "../src/finding.js";
 
-// The bundled methodology: 3.0.0 since Story v2.4/004 (2.4.0, `87b73b51…06d6`, stays recorded in the ledger).
-const IDENTITY_BUNDLED = "c3f4856d81a28c726ce81ff95c9f2fac0b9895ea64cf03789ba8466216bf3845";
+// The bundled methodology: 3.1.0 since Story v3.1/004 (3.0.0, `c3f4856d…3845`, stays recorded in the ledger).
+const IDENTITY_BUNDLED = "9ad15ed58ccf9538c8c2c3dde6c6e97f318915c3b190cc7483ed431c5f81e2c7";
 const descriptor = contract.descriptor;
 const resourcePath = (): string => {
   const entry = contract.inventory.components.flatMap((component) => component.entries).find((candidate) => candidate.path.startsWith(`${descriptor.methodology.packedResources}/`));
@@ -20,10 +20,10 @@ function check(specs: readonly EntrySpec[], reader: SourceReader = source) {
 }
 
 describe("the methodology content checks (FR-010, AC-010)", () => {
-  it("states the facts of the distributed methodology: version 3.0.0, 18 resources, the recorded identity", () => {
+  it("states the facts of the distributed methodology: version 3.1.0, 20 resources, the recorded identity", () => {
     const manifest = parseManifest((source(descriptor.methodology.manifest) as Buffer).toString("utf8"));
-    expect(manifest.methodologyVersion).toBe("3.0.0");
-    expect(manifest.resources).toHaveLength(18);
+    expect(manifest.methodologyVersion).toBe("3.1.0");
+    expect(manifest.resources).toHaveLength(20);
     expect(resourceSetIdentity(manifest.resources)).toBe(IDENTITY_BUNDLED);
   });
 
@@ -46,7 +46,7 @@ describe("the methodology content checks (FR-010, AC-010)", () => {
     const manifestPath = descriptor.methodology.packedManifest;
     expect(check(withoutSpec(validSpecs(), manifestPath)).map((f) => f.code)).toEqual(["bundled-manifest-missing"]);
     expect(check(replaceSpec(validSpecs(), manifestPath, { content: "{ not json" })).map((f) => f.code)).toEqual(["bundled-manifest-invalid"]);
-    const changed = (source(descriptor.methodology.manifest) as Buffer).toString("utf8").replace('"methodologyVersion": "3.0.0"', '"methodologyVersion": "2.3.1"');
+    const changed = (source(descriptor.methodology.manifest) as Buffer).toString("utf8").replace('"methodologyVersion": "3.1.0"', '"methodologyVersion": "2.3.1"');
     const codes = check(replaceSpec(validSpecs(), manifestPath, { content: changed })).map((f) => f.code);
     expect(codes).toEqual(expect.arrayContaining(["manifest-differs", "ledger-lacks-version"]));
   });
@@ -56,7 +56,7 @@ describe("the methodology content checks (FR-010, AC-010)", () => {
     const forLedger = (replacement: Buffer | undefined): SourceReader => (file) => (file === descriptor.methodology.ledger ? replacement : source(file));
     const otherIdentity = Buffer.from(ledgerBytes.toString("utf8").replace(IDENTITY_BUNDLED, "0".repeat(64)));
     expect(check(validSpecs(), forLedger(otherIdentity)).map((f) => f.code)).toEqual(["ledger-identity"]);
-    const otherVersion = Buffer.from(ledgerBytes.toString("utf8").replace('"version": "3.0.0"', '"version": "7.7.7"'));
+    const otherVersion = Buffer.from(ledgerBytes.toString("utf8").replace('"version": "3.1.0"', '"version": "7.7.7"'));
     expect(check(validSpecs(), forLedger(otherVersion)).map((f) => f.code)).toEqual(["ledger-lacks-version"]);
     expect(check(validSpecs(), forLedger(undefined)).map((f) => f.code)).toEqual(["ledger-unreadable"]);
     expect(check(validSpecs(), forLedger(Buffer.from("{ nope"))).map((f) => f.code)).toEqual(["ledger-unreadable"]);
@@ -64,6 +64,6 @@ describe("the methodology content checks (FR-010, AC-010)", () => {
 
   it("finds a repository copy that cannot be read", () => {
     const withoutCopy: SourceReader = (file) => (file.startsWith(`${descriptor.methodology.resources}/`) ? undefined : source(file));
-    expect(check(validSpecs(), withoutCopy).map((f) => f.code)).toEqual(Array(18).fill("repository-copy-missing"));
+    expect(check(validSpecs(), withoutCopy).map((f) => f.code)).toEqual(Array(20).fill("repository-copy-missing"));
   });
 });

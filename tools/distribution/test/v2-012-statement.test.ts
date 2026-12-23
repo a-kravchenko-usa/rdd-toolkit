@@ -85,7 +85,7 @@ describe("what the statement says about requirements, platforms and agents", () 
   });
 
   it("states the limits of the bundled methodology: written instructions, no real agent on this version, migration Experimental", () => {
-    contains(disclosed("bundled-methodology-scope"), ["methodology 3.0.0", "the Toolkit does not enforce them", "Testing with real agents so far used earlier versions", "Experimental", "nothing technically prevents an agent"]);
+    contains(disclosed("bundled-methodology-scope"), ["methodology 3.1.0", "Superstories, new in 3.1.0, were tested with Claude Code only", "the Toolkit does not enforce them", "Testing with real agents so far used earlier versions", "Experimental", "nothing technically prevents an agent"]);
   });
 
   it("states that Claude Code may not load the project's instructions, and the limitations a user can meet", () => {

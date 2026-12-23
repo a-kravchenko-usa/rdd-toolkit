@@ -18,6 +18,10 @@ const ACCEPTED: readonly string[] = [
   // The location set of methodology 2.3.0 (18 locations: the 17 of 2.1.0 and 2.2.0 and the skill
   // `.claude/skills/rdd-rename-version/SKILL.md`), approved by the Product Owner with the 2.3.0 candidate of Story v3/010 on 2026-12-19.
   "f224ae73fd540c3ff6b0fb46cee3584f8d730674c1e44f404ec367fae45cef05",
+  // The location set of methodology 3.1.0 (20 locations: the 18 of 2.3.0 to 3.0.0 and the skills
+  // `.claude/skills/rdd-superstory/SKILL.md` and `.claude/skills/rdd-sync-superstory/SKILL.md`), approved by the Product Owner with the
+  // 3.1.0 candidate of Story v3.1/004 on 2026-12-23.
+  "cb3ab98af854fed7fd59e399561ea0e90d26f145fe3640bc2f3a6ad629669350",
 ];
 
 describe("the accepted update location sets (permanent anchor, development-time only)", () => {

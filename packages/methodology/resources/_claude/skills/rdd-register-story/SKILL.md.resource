@@ -17,6 +17,8 @@ You are acting as a **Story Registration Coordinator**. This optional stage (Sta
 
 ## 2. Allocate Story Identity
 
+With `--superstory <identity>`, follow section 6 instead of this section and section 4.
+
 - Inspect `knowledge/ongoing/<version>/stories/` and allocate the highest existing numeric prefix + 1, starting at `001` if empty. Use at least three digits and a concise kebab-case title.
 - Never overwrite an existing Story, reuse a reserved number, or create a second Story for an ambiguous duplicate request. Ask if a collision or duplicate is detected.
 - The full path `knowledge/ongoing/<version>/stories/<NNN>-<story-name>/` is the Story identity. Only an authorized version transition may relocate or renumber it, with provenance and reference repairs. No UUID or separate registry is required. Consult recorded migration mappings and reservations to avoid reusing previously allocated numbers.
@@ -77,4 +79,15 @@ Do not infer requirements or tags from the title. Do not mark Specify as In Prog
 - Report the allocated identity, full directory path, both created files, and the updated Version Control Hub. State that Specify remains Not Started.
 - Provide the handoff invocation: `/rdd-specify --story knowledge/ongoing/<version>/stories/<NNN>-<story-name>/ <requirements>`.
 - In distributed development, the Orchestrator must publish the reservation and the assigned participant must obtain it before specification begins. Do not claim publication unless verified.
+- With `--superstory`, the handoff names the part's path.
 - **Record contracts:** the Story Control Hub you initialize and the Version Control Hub row you add are machine-readable records; write them as [Machine-Readable Record Contracts](../../../DEVELOPMENT_METHODOLOGY.md#machine-readable-record-contracts) defines. At the end of the stage (or invocation), after the records are updated and before handing control back, apply its agent self-validation rule once.
+
+## 6. Part of a Superstory (`--superstory <identity>`)
+
+Only when the invocation names a Superstory, for example `/rdd-register-story --superstory knowledge/ongoing/v1/stories/001-snake-game/ High Scores`. The rules of [Superstories](../../../DEVELOPMENT_METHODOLOGY.md#superstories) apply; sections 1, 3 and 5 apply unchanged.
+
+- Resolve the identity to a Superstory of an `In Development` version: a folder `stories/<NNN>-<name>/` whose hub has a `## Parts` and no `## Stages` section. If it is an ordinary Story, a part, Story 000 or ambiguous, stop and say so; a Superstory is never created inside a Superstory.
+- Read the Superstory hub. If a row of `## Parts` is the requested part, use its number and name: a `Not Started` row is approved; a `Proposed` row needs the Product Owner's explicit approval first; a `Removed` row is not continued (ask). Otherwise the request adds a part, and naming it is its approval: add a row where the Product Owner says, or at the end, with the highest number in the table plus one, whether or not that part has a folder or was removed. Never reuse a number. In distributed development only the Orchestrator allocates part numbers.
+- If the part's folder already exists, complete only what is missing of an interrupted registration; never allocate another number to retry.
+- Create `knowledge/ongoing/<version>/stories/<NNN>-<superstory>/<NNN>-<story-name>/` with the files of section 3; its `Version` is the Superstory's version.
+- Re-read the Superstory hub immediately before writing and update only that row: link the `Part` cell to the new hub (`[<NNN>-<story-name>](./<NNN>-<story-name>/<NNN>-<story-name>.md)`), keep its dependencies and set `Not Started`. A new row also sets `Closure` to `Not Closed` and the Superstory's row in the Version Control Hub to `Not Completed` when they read otherwise. Add no row for the part to the Version Control Hub.

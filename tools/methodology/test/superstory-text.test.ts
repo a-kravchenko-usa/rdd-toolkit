@@ -1,14 +1,16 @@
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { readMethodologyResource } from "@rdd-toolkit/core";
+import { selectRecordContractSet } from "@rdd-toolkit/methodology";
 
 /**
  * Story v3.1/004 (Superstory), slice 1: static text checks on the Superstory rules, the constitution sentence and the Skills of the
  * development copy (plan section 6, layer 1). They prove that the instructions are complete and consistent with the approved specification;
  * they do not prove that an agent obeys them (that is the real-agent verification of slice 4). The development copy is read only from an
  * explicit root named by the caller, as for every development-copy check of this workspace; without one these checks are skipped and prove
- * nothing (run with `RDD_DEVELOPMENT_COPY_ROOT` set to the repository root). The distributed copy (methodology 3.0.0) is read through Core.
+ * nothing (run with `RDD_DEVELOPMENT_COPY_ROOT` set to the repository root). The distributed copy (methodology 3.1.0 since the freeze) is read through Core.
  */
 
 const root = process.env["RDD_DEVELOPMENT_COPY_ROOT"];
@@ -98,15 +100,16 @@ suite("the Superstory rules in DEVELOPMENT_METHODOLOGY.md (development copy)", (
     expect(text).toContain("A hub with a `## Parts` and no `## Stages` section is a Superstory hub, read as C10 and C7 and never as C1; a hub with both is ambiguous. Only inside a Superstory's folder, each folder `<NNN>-<name>` except `000-…` is read as a Story.");
   });
 
-  // Slice 2.4: the row agrees with the contract data that the tests supply until the freeze ships it (the same literal as
-  // `SUPERSTORY_C10` in `packages/core/test/records-superstory.test.ts`; at the freeze both give way to the shipped set).
-  it("agrees, in its row C10, with the Superstory contract data the tests supply", () => {
-    const C10 = {
+  // Slice 2.4, final form since the freeze (slice 6): the row agrees with the shipped 3.1.0 contract data, which is the literal the tests
+  // supplied before the freeze (`SUPERSTORY_C10` in `packages/core/test/records-superstory.test.ts`).
+  it("agrees, in its row C10, with the Superstory contract data of the shipped 3.1.0 set", () => {
+    const C10 = selectRecordContractSet("3.1.0")?.superstory ?? { closureLabel: "", notClosed: "", closedPrefix: "", parts: { heading: { level: 0, text: "" }, keyColumn: "", stateColumn: "", terms: [] } };
+    expect(C10).toEqual({
       closureLabel: "Closure",
       notClosed: "Not Closed",
       closedPrefix: "Closed",
       parts: { heading: { level: 2, text: "Parts" }, keyColumn: "Part", stateColumn: "Status", terms: ["Proposed", "Not Started", "In Progress", "Completed", "Removed"] },
-    };
+    });
     const row = methodology().split("\n").find((line) => line.startsWith("| C10 ")) ?? "";
     const cells = row.split("|").map((cell) => cell.trim());
     const ticks = (cell: string): string[] => [...cell.matchAll(/`([^`]+)`/g)].map((match) => match[1] ?? "");
@@ -133,10 +136,17 @@ suite("the Superstory rules in DEVELOPMENT_METHODOLOGY.md (development copy)", (
     expect(characters - BASE_CHARACTERS).toBeLessThanOrEqual(GROWTH_LIMIT);
   });
 
-  it("leaves section 7 and the Skill rdd-migrate byte-identical to the distributed 3.0.0 (Story 001 unchanged)", async () => {
-    expect(sectionSeven(methodology())).toBe(sectionSeven(await distributed("DEVELOPMENT_METHODOLOGY.md")));
+  // The SHA-256 of section 7 (from its heading to the end) and of `rdd-migrate` in the distributed 3.0.0, pinned at the freeze of 3.1.0
+  // (slice 6), when the distributed copy stopped being 3.0.0.
+  const SECTION_SEVEN_3_0_0 = "5d5b2402c5fbc73c354e5e876b7b83760d813a4b3b05d75dd70f77253902ada4";
+  const MIGRATE_3_0_0 = "cfddd8d9d77e6ac46f2533cf6dc978c4a9200e89bff614abe7b2beca80cd3aae";
+  const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
+  it("leaves section 7 and the Skill rdd-migrate byte-identical to 3.0.0, in the development and the distributed copy (Story 001 unchanged)", async () => {
     expect(sectionSeven(methodology()).length).toBeGreaterThan(1000);
-    expect(skill("rdd-migrate")).toBe(await distributed(".claude/skills/rdd-migrate/SKILL.md"));
+    expect(sha256(sectionSeven(methodology()))).toBe(SECTION_SEVEN_3_0_0);
+    expect(sha256(sectionSeven(await distributed("DEVELOPMENT_METHODOLOGY.md")))).toBe(SECTION_SEVEN_3_0_0);
+    expect(sha256(skill("rdd-migrate"))).toBe(MIGRATE_3_0_0);
+    expect(sha256(await distributed(".claude/skills/rdd-migrate/SKILL.md"))).toBe(MIGRATE_3_0_0);
   });
 });
 

@@ -37,6 +37,7 @@ You are acting as a **Knowledge Curator** closing a Documented Fix. A fix worksp
 - Find references into the workspace across Knowledge (registry Evidence cells, Fundamental and other documents) and redirect them to the durable location of the preserved content, or replace them with a concise evidence note in the existing record. Do not rewrite historical content beyond the necessary reference repair.
 - Perform a final consistency check: preserved knowledge, tests and obligations are in place, problem records and links agree, and no reference points into the workspace.
 - Remove the workspace directory as the mandatory final action of successful reconciliation. Remove the version's `fixes/` directory if it becomes empty.
+- If an unclosed Superstory hub of the version names the problem identity in a `Depends on` cell, then, after the workspace is removed, re-read that hub and remove the fix's line in `## Current State`, or say what it still waits for if its record is not `Resolved`. Change nothing else in the hub; the fix is finished under [Superstories](../../../DEVELOPMENT_METHODOLOGY.md#superstories) only when its record is `Resolved` and no workspace exists.
 - If interrupted, inspect actual changes before resuming and apply only the remaining actions. Never remove a workspace whose reconciliation is incomplete.
 
 ## 6. Report

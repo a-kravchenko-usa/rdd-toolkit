@@ -242,3 +242,38 @@ Slice 4 accepted. The private trial is cancelled and removed from the Tasks, not
 | Story 001 | §7 and `rdd-migrate` byte-identical to `3.0.0` (text check of slice 1); no approved text correction of Story 001 is waiting; by plan 5.3 nothing of it is included unless the Product Owner says so |
 
 **Waiting for the Product Owner:** the number, approval of the identities above, the Story 001 cut-off, and the freeze checks (8 to 13 minutes, over ten: Tasks, slice 6). Nothing is written before.
+
+### Approval and freeze (2026-12-23)
+
+**Approved by the Product Owner:** "methodology number 3.1.0 with the two fingerprints you showed; nothing from Story 001 goes into it; the freeze checks of about 8 to 13 minutes." The specification's line that no Toolkit release contains this Story without the Studio part stays as it is.
+
+**Written** (copied from candidate 1 after the approved location set was accepted there; `packages/`, `tools/` and `apps/` then equal to the candidate apart from tests): the 13 changed and 2 new resources, `manifest.json` (3.1.0), the ledger entry `3.1.0` → `9ad15ed5…1e2c7`, the contract set `3.1.0` (the `3.0.0` set plus `superstory`), the structural rule set `3.1.0` (`9060e6ce…6eaf`), the accepted location set `cb3ab98a…9350` and its record, `INITIAL_VERSION_METHODOLOGY = "3.1.0"`, two inventory entries. The ledger, `contracts.ts`, `rule-sets.ts`, the record and `accepted-locations.ts` only gained lines. This repository's `.rdd/manifest.json` stays at `3.0.0`; `rdd update` was not run. The package statement (`tools/distribution/contract/PLATFORMS.md` and `required-disclosures.json`, `bundled-methodology-scope`) now names 3.1.0 and says that Superstories, new in it, were tested with Claude Code only, on private builds with the same rule text.
+
+**Pinned expectations changed one by one:** the anchors (`accepted-version` 3.1.0, `accepted-structure-rules` 3.1.0, `accepted-update-locations` the new set); the bundled version and its identity, 20 resources and 16 Skills (`apps/cli` update, migration-update, update-process, completion and initial-version scenarios; `tools/distribution` matrix, methodology-content, migration-contract, inventory, assembly, publication, inventory-delta's later declarations; `apps/studio` records-delivery; `packages/methodology` records; `tools/methodology` record-contracts, whose carry-over check now says the sets differ by version and C10); `update-scenarios` uses `3.2.0` as the unknown later version; update counts gain exactly the two new Skills (+2 create, +2 directories); the Claude Code integration baseline (`packages/agents/test/fixtures/claude-code-baseline.json`): a fresh init differed from it in exactly the 11 changed Skills, the 2 new ones, the rules, the `AGENTS.md` template and the manifest, and only those entries were changed. The text checks now compare C10 with the shipped 3.1.0 set, and the Story 001 check compares §7 and `rdd-migrate` with pinned SHA-256 digests of 3.0.0 (`5d5b2402…ada4`, `cfddd8d9…3aae`), because the distributed copy is no longer 3.0.0. `packages/core` gains a check that the shipped 3.1.0 set is the 3.0.0 set plus the C10 literal the tests supplied.
+
+**Verification (07:55 to 08:08, about 11 minutes of runs, within the approved 8 to 13):**
+
+| Check | Result |
+|---|---|
+| `npm run build`, `npm run typecheck` | Passed |
+| `npm run lint` | **Failed once** (attempt 1): an unused variable in my new carry-over check; rewritten; passed |
+| `RDD_DEVELOPMENT_COPY_ROOT=<repo> npm test -- --workspace tools/methodology --workspace packages/methodology` (whole suites, stated reason in the Tasks) | 640 of 641: `accepted-update-locations` **failed once** (attempt 1): the anchor lacked the approved set, an out-of-date test of the approved change; entry added with its provenance; rerun of the file: passed |
+| `npm test -- --workspace packages/core -- test/initial-version.test.ts test/initial-version-git.test.ts test/methodology.test.ts test/records-superstory.test.ts` | 227 of 227 |
+| `npm test -- --workspace apps/cli -- test/update-scenarios.test.ts test/init.test.ts test/init-output.test.ts test/validate-scenarios.test.ts` plus `migration-update-scenarios`, `update-process`, `completion-scenarios`, `init-initial-version` (added: they pin the bundled version) | 6 **failed once** (attempt 1 each): regular expressions with an escaped `3\.0\.0` and update counts, out-of-date by the approved change (received counts differed by exactly the two new Skills); corrected, rows for the two new Skills added; rerun of the four files: 47 of 47 |
+| `npm test -- --workspace packages/agents --workspace apps/studio -- test/claude-code-baseline.test.ts test/records-delivery.test.ts` (added: integration baseline, records delivery) | 22 of 22 |
+| `npm test -- --workspace tools/distribution` (complex; package inventory) | 692 of 695: `inventory-delta` (2) and `methodology-content` (1) **failed once** (attempt 1): the two new inventory entries were not yet declared as later additions, and a count of 18; corrected; rerun of the two files: 13 of 13 |
+| `npm test -- --workspace tests/browser -- test/sizes.test.ts` (the `./snapshot` baseline named in the Tasks) | 16 of 16: within its limit, no new baseline needed |
+| PM-1 `impact` against the frozen resources | 38 pages with changed sources (the declared sources include the bundled resources): slice 7's list |
+
+No failure reached a second attempt.
+
+**Commit Gate (2026-12-23):**
+- Ring 0: `npm run typecheck` and `npm run lint` (passed above, unchanged since). `RDD_DEVELOPMENT_COPY_ROOT=<repo> npm test -- --affected` (fourteen workspaces: the methodology package is below nearly all of them), **08:08 to 08:28, 20 minutes** (over ten, as the Product Owner allowed for this run): 7,902 executed, 7,838 passed, **64 failed**:
+  - 62 in `apps/studio` (`commands-agents` 60, `context-scenarios` 2): `completion-refused`, because the test harness `apps/studio/test/commands-harness.ts` wrote `3.0.0` as "the bundled methodology" into its project. One more pin the freeze had missed (my search for pins covered `*.test.ts` files only). Out-of-date by the approved change; set to `3.1.0` (attempt 1). Rerun of the two files: 71 of 71. Rerun of every test file that uses the harness: 130 of 130.
+  - `apps/cli` `studio-terminal-scenarios` SC-002 (latency p95 67.1 ms against 50, Issue `Q-014`): passed alone with no code change. Flaky, recorded in `tests/status/FLAKY.md`.
+  - `apps/studio` `ws-add-ons` control: Issue `Q-080` (Node 26), environmental, `Open`, outside this Story; its test is unchanged, as the Product Owner directed.
+  - A last search for `"3.0.0"` in non-test helpers found only the Toolkit's own version (`tools/distribution/test/support/version.ts`, correctly `3.0.0`).
+- Ring 1: the freeze checks above.
+- Ring 2: `npm test -- --workspace tests/reporter -- test/parsing.test.ts test/report.test.ts`: 16 of 16.
+
+**Slice 6 complete.**

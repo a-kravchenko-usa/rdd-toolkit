@@ -55,6 +55,8 @@ const LATER_DECLARATIONS = new Map<string, string>([
   ["lib/studio/dist/server/attachments/protocol.js", "Story v2.1/011 module of image attachments (slice 3)"],
   ["lib/studio/dist/shared/attachments.js", "Story v2.1/011 vocabulary of image attachments shared with the page (slice 3)"],
   ["lib/methodology/resources/_claude/skills/rdd-rename-version/SKILL.md.resource", "Story v3/010: the rename-version Skill of methodology 2.3.0"],
+  ["lib/methodology/resources/_claude/skills/rdd-superstory/SKILL.md.resource", "Story v3.1/004: the Superstory Skill of methodology 3.1.0"],
+  ["lib/methodology/resources/_claude/skills/rdd-sync-superstory/SKILL.md.resource", "Story v3.1/004: the Superstory sync Skill of methodology 3.1.0"],
   ["lib/studio/dist/server/launcher/stop.js", "Story v2.2/005: Stop Studio from the page (slice 2)"],
   ["lib/studio/dist/launch/dialog.js", "Story v2.2/005: launch and re-entry (slice 3)"],
   ["lib/studio/dist/launch/entry.js", "Story v2.2/005: launch and re-entry (slice 3)"],

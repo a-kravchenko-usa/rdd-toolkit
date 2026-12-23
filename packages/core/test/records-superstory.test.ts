@@ -14,9 +14,9 @@ import { write } from "./initialization-helpers.js";
 import { editManifest, makeProject, traced } from "./validation-helpers.js";
 import { ALL_COMPLETED, registry, stageRows, storyHub, versionHub } from "./records-helpers.js";
 
-// Story v3.1/004 (Superstory), slice 2 (FR-012 to FR-014, FR-038 to FR-040, NFR-1; AC-003, AC-004 reading, AC-014). The shipped data has no
-// Superstory contract yet (it gains one at the freeze), so these tests supply a contract set through the existing seams: `readRecords` takes the
-// set, and validation takes a catalog. The supplied set is the bundled 3.0.0 set plus the C10 data of the approved contract row.
+// Story v3.1/004 (Superstory), slice 2 (FR-012 to FR-014, FR-038 to FR-040, NFR-1; AC-003, AC-004 reading, AC-014). These tests supply a contract
+// set through the existing seams: `readRecords` takes the set, and validation takes a catalog. The supplied set is the 3.0.0 set plus the C10
+// data of the approved contract row; since the freeze (slice 6) the shipped 3.1.0 set is exactly that, as the first test below shows.
 
 const BUNDLED = selectRecordContractSet("3.0.0") as RecordContractSet;
 /** The C10 data of `DEVELOPMENT_METHODOLOGY.md`'s contract row, as the freeze will ship it. Exported for the text check of slice 2.4. */
@@ -130,6 +130,12 @@ describe("telling a Superstory hub apart (FR-012, AC-003)", () => {
     const missing = readStoryHub(neither, SET);
     expect(missing.stages.every((stage) => stage.state.kind === "missing")).toBe(true);
     expect(missing.issues).toEqual([{ contract: "C1", result: "missing" }]);
+  });
+
+  it("ships, in the 3.1.0 set, exactly the 3.0.0 set with this C10 data (the freeze of slice 6, FR-038)", () => {
+    const shipped = selectRecordContractSet("3.1.0") as RecordContractSet;
+    expect(shipped.superstory).toEqual(SUPERSTORY_C10);
+    expect(shipped).toEqual({ ...BUNDLED, methodologyVersion: "3.1.0", superstory: SUPERSTORY_C10 });
   });
 
   it("never reads a Superstory under a contract set without C10: the earlier sets are unchanged", () => {

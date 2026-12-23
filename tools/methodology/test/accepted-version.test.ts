@@ -44,6 +44,11 @@ const ACCEPTED_2_4_0 = "87b73b51f656014c01c5118fc01e35050b1979fe0af6e6d526416468
 // its earlier identities, `c26652e5…651e` and `f91e4bec…1975`, were never published. Like the earlier anchors, it stays true for every later version.
 const ACCEPTED_3_0_0 = "c3f4856d81a28c726ce81ff95c9f2fac0b9895ea64cf03789ba8466216bf3845";
 
+// Version 3.1.0 denotes the distribution with Superstories (rules, the record contract C10, the Skills rdd-superstory and
+// rdd-sync-superstory). Frozen for Story v3.1/004 on the Product Owner's approval of its number and identities on 2026-12-23; the same
+// resource bytes as private builds 2 and 3, on which the last real-agent steps ran. Like the earlier anchors, it stays true for every later version.
+const ACCEPTED_3_1_0 = "9ad15ed58ccf9538c8c2c3dde6c6e97f318915c3b190cc7483ed431c5f81e2c7";
+
 async function readLedgerEntries() {
   const ledgerPath = path.join(path.dirname(methodologyLocation.manifestPath), "version-ledger.json");
   return parseLedger(await readFile(ledgerPath, "utf8")).versions;
@@ -95,5 +100,12 @@ describe("the accepted 3.0.0 distribution (permanent anchor)", () => {
   it("is still the resource set that version 3.0.0 denotes", async () => {
     const versions = await readLedgerEntries();
     expect(versions.find((entry) => entry.version === "3.0.0")).toEqual({ version: "3.0.0", identity: ACCEPTED_3_0_0 });
+  });
+});
+
+describe("the accepted 3.1.0 distribution (permanent anchor)", () => {
+  it("is still the resource set that version 3.1.0 denotes", async () => {
+    const versions = await readLedgerEntries();
+    expect(versions.find((entry) => entry.version === "3.1.0")).toEqual({ version: "3.1.0", identity: ACCEPTED_3_1_0 });
   });
 });

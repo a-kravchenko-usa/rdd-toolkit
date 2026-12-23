@@ -57,7 +57,7 @@ Specification: [01-spec.md](./01-spec.md). Plan: [02-plan.md](./02-plan.md), rul
   - **Verify (after full parent slice):** `npm test -- --workspace tools/migration-fixtures -- test/fixtures-content.test.ts test/prepare.test.ts` for the new fixture file; the sessions of 4.3 and 4.4, each judged by (a) permitted files, (b) hub rows, `Closure` and version row read through Core, (c) `rdd validate` without new warnings. No `SC-*`. **Estimate: 1.5 to 4.5 hours** (25 to 85 minutes for 4.3, 1 to 3 hours for 4.4); **approved by the Product Owner on 2026-12-22** ([plan, 7.3](./02-plan.md#73-runs-likely-to-exceed-ten-minutes)).
   - **Show-Runners (after tests pass):** None: no profile configured; no user interface.
 
-- [ ] **6. Freeze of the new methodology version (D6)**
+- [x] **6. Freeze of the new methodology version (D6)**
   - **Scope:** [Plan, 5.2](./02-plan.md#52-the-freeze): the candidate's resource identity, structural rule identity and location set shown first; after approval of the number and identities, the resources (including the `AGENTS.md` template sentence), manifest, ledger, rule set, contract set (`superstory` in the shipped data), accepted locations and record, initial-version constant, package inventory (two entries) and integration baseline. Each pinned test expectation changed individually; `apps/cli/test/update-scenarios.test.ts` gets another unknown later number. The Story 001 cut-off question is asked once before the final candidate. This repository's `.rdd/manifest.json` stays at `3.0.0`.
   - **Dependencies:** 4.
   - **Requirements:** FR-038 (shipped); AC-014, AC-017 (no new file kind); NFR-1, NFR-2, NFR-4.

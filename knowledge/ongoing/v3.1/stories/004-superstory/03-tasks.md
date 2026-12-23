@@ -1,6 +1,6 @@
 # 004-superstory — Tasks (Vertical Slices)
 
-Specification: [01-spec.md](./01-spec.md). Plan: [02-plan.md](./02-plan.md), rule text [02-plan-core-text.md](./02-plan-core-text.md). Sandbox: skipped. The slices follow the order of work the Product Owner set ([plan, section 4](./02-plan.md#4-order-of-work)): D1 to D4 are slices 1 to 4, D5 is slice 5, D6 is slice 6, D7 is slice 7.
+Specification: [01-spec.md](./01-spec.md). Plan: [02-plan.md](./02-plan.md), rule text [02-plan-core-text.md](./02-plan-core-text.md). Sandbox: skipped. The slices follow the order of work the Product Owner set ([plan, section 4](./02-plan.md#4-order-of-work)): D1 to D4 are slices 1 to 4, D6 is slice 6, D7 is slice 7 (slice 5, D5, was cancelled: see the note below the list).
 
 **Common to every slice.** Classification: engine and domain work without a user interface, **no `SC-*`** ([plan, section 1](./02-plan.md#1-summary)). **Data & classifications:** project-owned Markdown and contract data only; no personal or sensitive data; no project-defined classification applies ([plan, section 3](./02-plan.md#3-code)). **Show-Runners:** none in any slice: no profile is configured (`knowledge/fundamental/show-runners/` does not exist), and no slice changes a user interface. **PM-2:** not applicable (no presentation release). **PM-1:** due at the slices that change a declared source of a public page; its page updates are slice 7, and slices 1, 2, 3 and 6 run the impact check only to keep the affected-page list current (no page is edited before slice 7, as the plan orders). Onion Testing commands follow [`tests/README.md`](../../../../../tests/README.md#onion-testing-parent-slice); each `npm test` run below is recorded.
 
@@ -57,18 +57,9 @@ Specification: [01-spec.md](./01-spec.md). Plan: [02-plan.md](./02-plan.md), rul
   - **Verify (after full parent slice):** `npm test -- --workspace tools/migration-fixtures -- test/fixtures-content.test.ts test/prepare.test.ts` for the new fixture file; the sessions of 4.3 and 4.4, each judged by (a) permitted files, (b) hub rows, `Closure` and version row read through Core, (c) `rdd validate` without new warnings. No `SC-*`. **Estimate: 1.5 to 4.5 hours** (25 to 85 minutes for 4.3, 1 to 3 hours for 4.4); **approved by the Product Owner on 2026-12-22** ([plan, 7.3](./02-plan.md#73-runs-likely-to-exceed-ten-minutes)).
   - **Show-Runners (after tests pass):** None: no profile configured; no user interface.
 
-- [ ] **5. Private trial by the Product Owner (D5, repeats)**
-  - **Scope:** A private build with this Story and the Studio Story, tried by the Product Owner on their own project; corrections in rounds ([plan, section 4](./02-plan.md#4-order-of-work)). A correction that keeps the approved requirements is made here without a new breakdown; one that changes a requirement goes to the Product Owner first; one to Studio belongs to the Studio Story. Each build takes the next number and is recorded.
-  - **Dependencies:** 4, and the Studio Story (not part of this Story; registered only when the Product Owner asks).
-  - **Requirements:** Confirmation of AC-001 to AC-016 in real use; NFR-1.
-  - **Data & Classifications:** The Product Owner's project stays theirs; nothing of it is copied into this repository.
-  - **Cross-Cutting:** `AGENTS.md` of the Product Owner's project changed by hand once ([plan, 5.1](./02-plan.md#51-how-to-install-successive-private-builds)). Implement stays `In Progress` through the trial.
-  - **Verify (after each round):** the text checks of slices 1 to 3 (`npm test -- --workspace tools/methodology -- test/superstory-text.test.ts`) and the tests of any changed code by file, as in slice 2; the agent steps of slice 4 that depend on the changed text. The slice is checked only when the Product Owner accepts the trial. No `SC-*`. **Estimate:** under 2 minutes per round for the deterministic checks; repeated agent steps depend on the correction and **are asked each time**.
-  - **Show-Runners (after tests pass):** None: no profile configured; Studio's review, if any, belongs to the Studio Story.
-
 - [ ] **6. Freeze of the new methodology version (D6)**
   - **Scope:** [Plan, 5.2](./02-plan.md#52-the-freeze): the candidate's resource identity, structural rule identity and location set shown first; after approval of the number and identities, the resources (including the `AGENTS.md` template sentence), manifest, ledger, rule set, contract set (`superstory` in the shipped data), accepted locations and record, initial-version constant, package inventory (two entries) and integration baseline. Each pinned test expectation changed individually; `apps/cli/test/update-scenarios.test.ts` gets another unknown later number. The Story 001 cut-off question is asked once before the final candidate. This repository's `.rdd/manifest.json` stays at `3.0.0`.
-  - **Dependencies:** 5.
+  - **Dependencies:** 4.
   - **Requirements:** FR-038 (shipped); AC-014, AC-017 (no new file kind); NFR-1, NFR-2, NFR-4.
   - **Data & Classifications:** Methodology resources and contract data. None classified.
   - **Cross-Cutting:** Independent versioning; Story 001 unchanged ([plan, 5.3](./02-plan.md#53-story-001)); the `./snapshot` size baseline of `packages/presentation` (ask for a new baseline if exceeded). PM-1: impact check against the frozen resources, record only.
@@ -83,6 +74,8 @@ Specification: [01-spec.md](./01-spec.md). Plan: [02-plan.md](./02-plan.md), rul
   - **Cross-Cutting:** PM-1 in full; the Product Owner's decision for any availability term or identifier change. `verify-page` refuses while a declared source has uncommitted changes, so the slice needs the sources committed first; a commit is made only when the Product Owner orders it, with its Commit Gate. Reconcile repeats the impact check after it has updated Fundamental (not part of this slice).
   - **Verify (after full parent slice):** `npm test -- --workspace public-documentation` (whole suite, stated reason: it is the Documentation validator); `node tools/presentation/dist/cli.js impact` shows no drift. No `SC-*`. **Estimate: 2 minutes.**
   - **Show-Runners (after tests pass):** None: no profile configured.
+
+**Slice 5 cancelled by the Product Owner (2026-12-23).** The original Tasks contained slice 5, a manual verification by the Product Owner on a private build. The Product Owner cancelled it on 2026-12-23. Reason: this Story changes only the methodology, and the trial made sense to the Product Owner only together with a visual part, which this Story does not contain. The other slices keep their numbers.
 
 ## Coverage
 
@@ -107,14 +100,13 @@ Specification: [01-spec.md](./01-spec.md). Plan: [02-plan.md](./02-plan.md), rul
 | NFR-1 to NFR-5 | AC-014, AC-017 | 1, 2, 4 (S7), 6 |
 | PM-1 | AC-017 | 7 (impact recorded at 1, 2, 3, 6) |
 
-Every `FR-*` and `AC-*` is covered. The plan has no `SC-*`. Slice 5 confirms all criteria in real use and adds none.
+Every `FR-*` and `AC-*` is covered. The plan has no `SC-*`. The cancelled slice 5 would have confirmed the criteria in real use and added none, so no coverage depends on it.
 
 ## Runs over ten minutes (presented separately)
 
 | Run | Slice | Estimate | Approval |
 |---|---|---|---|
 | Real-agent sessions (28 plus about 23) | 4 | 1.5 to 4.5 hours | Given 2026-12-22 |
-| Repeated agent steps after a correction | 5 | Depends on the correction | Asked each time |
 | Freeze checks | 6 | 8 to 13 minutes | Asked at the freeze |
 
 No full regression suite runs at any slice.

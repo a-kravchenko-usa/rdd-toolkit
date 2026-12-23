@@ -221,3 +221,24 @@ AC-002 is met. The other steps were not rerun: the shortened wording changes no 
 
 **Slice 4 complete.** Next: slice 5, the Product Owner's private trial (build 3 is the package to install).
 
+
+## Slice 5. Cancelled by the Product Owner (2026-12-23)
+
+Slice 4 accepted. The private trial is cancelled and removed from the Tasks, not marked as done: this Story changes only the methodology, and the trial made sense to the Product Owner only together with a visual part, which this Story does not contain. No approved `FR-*` or `AC-*` depends on it: it would have confirmed AC-001 to AC-016 in real use and added none (Tasks, Coverage). This Story no longer stays open for a trial or for a Studio Story. Nesting stays one level in this version; deeper nesting is a direction of the Product Owner, not a commitment, and nothing is planned for it.
+
+## Slice 6. Freeze of the new methodology version (D6)
+
+**Candidate 1 (2026-12-23), not yet written into the repository.** Made in `~/rdd-private/freeze-candidate-1/` by `~/rdd-private/make-candidate.py` (`make-build.py` without the Toolkit version change) from the working tree at `6412aaa` and these document changes; `regenerate --version 3.1.0` with the two new Skills as `skill`. Nothing packed, installed or published; the repository unchanged.
+
+| What | Value |
+|---|---|
+| Methodology version (suggested in plan 5.2) | `3.1.0`, after `3.0.0`; the private numbers `3.0.1` and `3.0.2` stay outside the repository |
+| Resource-set identity | `9ad15ed58ccf9538c8c2c3dde6c6e97f318915c3b190cc7483ed431c5f81e2c7`, **the same as builds 2 and 3**: the rule and Skill bytes the reruns of 4.6 ran on |
+| Structural rule set `3.1.0` | identity `9060e6ce70404d7164fdba4398d86eba675315fa7f40fef1683d6e03d42e6eaf`; the same layout as `3.0.0` (`e523d468…b888`), differing only because the identity includes the version |
+| Update location set | `cb3ab98af854fed7fd59e399561ea0e90d26f145fe3640bc2f3a6ad629669350`, 20 locations: the latest accepted set (`f224ae73…ef05`) plus `rdd-superstory` and `rdd-sync-superstory`; not accepted yet |
+| Resources against `3.0.0` | changed: `DEVELOPMENT_METHODOLOGY.md`, the `AGENTS.md` template (the approved sentence of plan 2.2 only) and 11 Skills (`rdd-fix`, `rdd-implement`, `rdd-plan`, `rdd-reconcile`, `rdd-reconcile-fix`, `rdd-register-story`, `rdd-release-version`, `rdd-rename-version`, `rdd-sandbox`, `rdd-specify`, `rdd-tasks`); new: `rdd-superstory`, `rdd-sync-superstory`; unchanged: `TEST_METHODOLOGY.md`, the `PRODUCT_METHODOLOGY.md` template, `rdd-migrate`, `rdd-register-version`, `rdd-reconcile-methodology` |
+| Against the development copy (`verify --development-copy --include-templates`) | the two templates only, which always differ |
+| Contract set `3.1.0` | the `3.0.0` set plus `superstory` (C10), the literal the tests supply today |
+| Story 001 | §7 and `rdd-migrate` byte-identical to `3.0.0` (text check of slice 1); no approved text correction of Story 001 is waiting; by plan 5.3 nothing of it is included unless the Product Owner says so |
+
+**Waiting for the Product Owner:** the number, approval of the identities above, the Story 001 cut-off, and the freeze checks (8 to 13 minutes, over ten: Tasks, slice 6). Nothing is written before.

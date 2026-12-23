@@ -108,6 +108,8 @@ Set by the Product Owner on 2026-12-22. `/rdd-tasks` makes the slices; this orde
 | Last | D6 Freeze | The new methodology version in the repository's bundle |
 | Last | D7 Public Documentation | PM-1; then Full Tests and Reconcile |
 
+**Changed by the Product Owner on 2026-12-23** ([section 10](#10-decisions-of-the-product-owner-2026-12-23)): D5, the private trial, is cancelled, and this Story no longer stays open for a trial or for a Studio Story. The order is now D1 to D4, D6, D7, then Full Tests and Reconcile. The rows "Tomorrow" and "Then" above and the first two points below are kept as the history of the order of 2026-12-22.
+
 - **This Story stays open** until D7 is done. Implement reads `In Progress` through the trial.
 - **D5 is planned as one slice that repeats.** A correction that keeps the approved requirements is made there and needs no new breakdown. A correction that changes a requirement comes to the Product Owner first. A correction to Studio belongs to the Studio Story.
 - **After each correction** the text checks and the agent steps that depend on the changed text run again, not the whole of section 6. The frozen text may therefore differ from the text that all sessions saw; Reconcile states which steps ran on which build.
@@ -313,7 +315,7 @@ From an empty folder to a game that can be played, with no prepared state. Claud
 |---|---|---|---|---|
 | 31 sessions with prepared states | Tonight | 25 to 85 minutes | 17 rename sessions took 13 minutes; 9 migration sessions took 24 | **Given** 2026-12-22 |
 | Real build, about 23 sessions | Tonight | 1 to 3 hours, uncertain | None measured: these are full stages, longer than the sessions above | **Given** 2026-12-22 |
-| Repeated agent steps after a correction | Private trial | Depends on the correction | — | Asked each time |
+| Repeated agent steps after a correction | Private trial (cancelled 2026-12-23) | — | — | — |
 | Freeze (D6), all checks together | Last | 8 to 13 minutes | Under 5 minutes for `3.0.0`; two new Skills also change the package inventory, whose suite alone took 308 s | Asked at the freeze |
 | Full Tests, `npm test -- --ordinary` | Last | 12 to 15 minutes | 735 s on 2026-12-21 | Not needed |
 | Commit Gate, if a commit is ordered | Any time | Possibly over 10 minutes | Many affected workspaces | Asked then |
@@ -330,9 +332,9 @@ A plan limit can interrupt tonight's runs; the remaining steps then continue aft
 
 | Risk | Answer |
 |---|---|
-| Agents follow a rule only most of the time | Section 6 and the private trial find unclear text before the freeze. One run per step is a small sample, and Reconcile will say so |
+| Agents follow a rule only most of the time | Section 6 finds unclear text before the freeze (the private trial was cancelled on 2026-12-23). One run per step is a small sample, and Reconcile will say so |
 | The text outgrows the limit during corrections | A text check holds it; detail belongs in the Skills |
-| A flaw appears after the freeze | The freeze comes last, after the private trial. The final candidate has the same rule text as the last build you accepted |
+| A flaw appears after the freeze | The freeze comes after the verification of section 6 (the private trial was cancelled on 2026-12-23). The final candidate has the same rule text as the last build whose verification you accepted (build 3, slice 4) |
 | A private number is needed for a public correction of `3.0.0` | Private numbers are recorded and never reused; the correction takes the next free one |
 | The size baseline of the presentation package's `./snapshot` entry is exceeded, as with `3.0.0` | The entry may grow by about 4,300 bytes; the estimate is about 3,500. If it is exceeded, I ask you for a new baseline |
 | This Story ships without Studio's part | Specification section 4 forbids it. The second Story is registered when you ask |
@@ -351,4 +353,16 @@ A plan limit can interrupt tonight's runs; the remaining steps then continue aft
 | The updated plan is approved, on the condition that the new order causes no real problem. None was found | — |
 | X1 to X3 (Codex) are dropped; FR-031 is verified with Claude Code only, and Reconcile and the public Documentation say that Superstories were not verified with Codex | 6.3, 7.2 |
 
-**Still to come from the Product Owner:** the request to register the Studio Story, the corrections of the private trial, and at the freeze the version number, the identities and the Story 001 cut-off.
+**Still to come from the Product Owner** (as of 2026-12-22): the request to register the Studio Story, the corrections of the private trial, and at the freeze the version number, the identities and the Story 001 cut-off. Changed on 2026-12-23: see section 10.
+
+## 10. Decisions of the Product Owner (2026-12-23)
+
+| Decision | Where |
+|---|---|
+| The AC-002 correction is approved: one sentence in the rules and a step of `/rdd-superstory`, existing Superstory wording shortened without changing a rule; step 7 and the continue session rerun; `Q-080` stays `Open`, outside this Story; the general testing rules stay unchanged | [Implementation log, 4.6](./03-implementation-log.md#46-correction-of-ac-002-approved-by-the-product-owner-2026-12-23) |
+| Slice 4 is accepted | Tasks |
+| D5, the private trial, is cancelled: this Story changes only the methodology, and the trial made sense to the Product Owner only together with a visual part, which this Story does not contain. It was not moved to another Story | 4; [Tasks](./03-tasks.md) |
+| This Story no longer stays open for a trial or for a Studio Story. After the freeze come D7, Full Tests and Reconcile, all in full. Reconcile says that Superstories were verified with prepared sessions and one small real project, with Claude Code only, and were not tried by the Product Owner or on a large live project | 4, 8 |
+| This version allows one level of nesting only (FR-004). Deeper nesting may become possible one day: a direction, not a commitment; nothing is planned for it | 2.1 |
+
+**Still to come from the Product Owner:** at the freeze, the version number, the identities and the Story 001 cut-off.

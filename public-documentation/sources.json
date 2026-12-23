@@ -5,11 +5,11 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "37ccba2a15fa5a734c15b96e2e2070443958c427018d49b5bddcffff68cdf0ec"
+          "sha256": "cd31eb872ae5ecdcd666a1a9262c45bb5494c7cf3bf5a1d87f91bb0aa6c04f2a"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -17,7 +17,7 @@
         },
         {
           "path": "packages/methodology/manifest.json",
-          "sha256": "bb77321ceb0ccc6aa0f269bff0b030e64639acc2204789ddbc2e669b3d3b17a7"
+          "sha256": "16cf5e8439dc8a4c4666050cb5975fd964e38a18a7773c7c3042510b7eeeef01"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -25,19 +25,19 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-introduction",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#introduction",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "introduction/why-rdd": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -45,7 +45,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -53,8 +53,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-introductionwhy-rdd",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#introductionwhy-rdd",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "introduction/principles": {
@@ -65,7 +65,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -81,19 +81,19 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#introductionprinciples",
-        "revision": "a8eb35c90872741e017ffdfe8d493db432433af5"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#introductionprinciples",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "getting-started": {
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "37ccba2a15fa5a734c15b96e2e2070443958c427018d49b5bddcffff68cdf0ec"
+          "sha256": "cd31eb872ae5ecdcd666a1a9262c45bb5494c7cf3bf5a1d87f91bb0aa6c04f2a"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
@@ -113,19 +113,19 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-getting-started",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#getting-started",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "getting-started/installation": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -137,7 +137,7 @@
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "6dae9a5501fdb090637be9f1ea897eff2b10bdb595d613e9e45c7b9ff53770c0"
+          "sha256": "a5e97e4fb39379dbffea9d169cc189fdd0c08269d353e2694e5ea182c75930ab"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -157,15 +157,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-getting-startedinstallation",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#getting-startedinstallation",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "getting-started/new-project": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -185,7 +185,7 @@
         },
         {
           "path": "packages/methodology/manifest.json",
-          "sha256": "bb77321ceb0ccc6aa0f269bff0b030e64639acc2204789ddbc2e669b3d3b17a7"
+          "sha256": "16cf5e8439dc8a4c4666050cb5975fd964e38a18a7773c7c3042510b7eeeef01"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -193,7 +193,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
@@ -201,8 +201,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-getting-startednew-project",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#getting-startednew-project",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "getting-started/first-story": {
@@ -213,7 +213,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -221,7 +221,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "c18e644346eab94b56979c70e61ff40d479a55d42006f8d2d88d97edb64657e2"
+          "sha256": "00702b83a96f5ca8f124d77eccf539c6bc75028c59906c8aa6517781d2769707"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
@@ -229,7 +229,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
-          "sha256": "9d7455c52549374ede0bfb2eb9c8ea96cdfdd6eee6c27d1c99201b711bb38060"
+          "sha256": "df426df0bf7550931e5c6a7b307e1acc684d461ed0cc603c0f16902b4264b618"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
@@ -249,8 +249,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#getting-startedfirst-story",
-        "revision": "a8eb35c90872741e017ffdfe8d493db432433af5"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#getting-startedfirst-story",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "getting-started/existing-project": {
@@ -261,11 +261,11 @@
         },
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "37ccba2a15fa5a734c15b96e2e2070443958c427018d49b5bddcffff68cdf0ec"
+          "sha256": "cd31eb872ae5ecdcd666a1a9262c45bb5494c7cf3bf5a1d87f91bb0aa6c04f2a"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -277,12 +277,12 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-getting-startedexisting-project",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#getting-startedexisting-project",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "concepts/knowledge": {
@@ -293,7 +293,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
@@ -301,15 +301,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#conceptsknowledge",
-        "revision": "a8eb35c90872741e017ffdfe8d493db432433af5"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#conceptsknowledge",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "concepts/governing-documents": {
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "37ccba2a15fa5a734c15b96e2e2070443958c427018d49b5bddcffff68cdf0ec"
+          "sha256": "cd31eb872ae5ecdcd666a1a9262c45bb5494c7cf3bf5a1d87f91bb0aa6c04f2a"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -317,7 +317,7 @@
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "6dae9a5501fdb090637be9f1ea897eff2b10bdb595d613e9e45c7b9ff53770c0"
+          "sha256": "a5e97e4fb39379dbffea9d169cc189fdd0c08269d353e2694e5ea182c75930ab"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -333,7 +333,7 @@
         },
         {
           "path": "packages/methodology/manifest.json",
-          "sha256": "bb77321ceb0ccc6aa0f269bff0b030e64639acc2204789ddbc2e669b3d3b17a7"
+          "sha256": "16cf5e8439dc8a4c4666050cb5975fd964e38a18a7773c7c3042510b7eeeef01"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -341,7 +341,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -357,15 +357,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-conceptsgoverning-documents",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#conceptsgoverning-documents",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "concepts/roles": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -377,7 +377,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -389,7 +389,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "c18e644346eab94b56979c70e61ff40d479a55d42006f8d2d88d97edb64657e2"
+          "sha256": "00702b83a96f5ca8f124d77eccf539c6bc75028c59906c8aa6517781d2769707"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-migrate/SKILL.md.resource",
@@ -409,7 +409,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
-          "sha256": "9d7455c52549374ede0bfb2eb9c8ea96cdfdd6eee6c27d1c99201b711bb38060"
+          "sha256": "df426df0bf7550931e5c6a7b307e1acc684d461ed0cc603c0f16902b4264b618"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-version/SKILL.md.resource",
@@ -417,7 +417,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource",
-          "sha256": "ad376c073a5ce70f95805e2cceb2e85206b738ec015860392073ecac5f24ea36"
+          "sha256": "fa574bf4abf08e8487c7be2125c6a86e6d98afbaa1dc796672ca3c477814b212"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
@@ -425,8 +425,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-conceptsroles",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#conceptsroles",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "concepts/versions": {
@@ -441,7 +441,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -449,8 +449,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-conceptsversions",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#conceptsversions",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "concepts/issues-and-blockers": {
@@ -461,7 +461,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -469,8 +469,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#conceptsissues-and-blockers",
-        "revision": "a8eb35c90872741e017ffdfe8d493db432433af5"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#conceptsissues-and-blockers",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "story-lifecycle": {
@@ -481,7 +481,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -489,7 +489,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "c18e644346eab94b56979c70e61ff40d479a55d42006f8d2d88d97edb64657e2"
+          "sha256": "00702b83a96f5ca8f124d77eccf539c6bc75028c59906c8aa6517781d2769707"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
@@ -513,15 +513,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-story-lifecycle",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#story-lifecycle",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "story-lifecycle/specify": {
       "sources": [
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
@@ -529,7 +529,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
-          "sha256": "9d7455c52549374ede0bfb2eb9c8ea96cdfdd6eee6c27d1c99201b711bb38060"
+          "sha256": "df426df0bf7550931e5c6a7b307e1acc684d461ed0cc603c0f16902b4264b618"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
@@ -541,8 +541,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#story-lifecyclespecify",
-        "revision": "a8eb35c90872741e017ffdfe8d493db432433af5"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#story-lifecyclespecify",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "story-lifecycle/plan": {
@@ -553,7 +553,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -569,8 +569,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#story-lifecycleplan",
-        "revision": "a8eb35c90872741e017ffdfe8d493db432433af5"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#story-lifecycleplan",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "story-lifecycle/sandbox": {
@@ -581,11 +581,11 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "c18e644346eab94b56979c70e61ff40d479a55d42006f8d2d88d97edb64657e2"
+          "sha256": "00702b83a96f5ca8f124d77eccf539c6bc75028c59906c8aa6517781d2769707"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
@@ -601,8 +601,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#story-lifecyclesandbox",
-        "revision": "a8eb35c90872741e017ffdfe8d493db432433af5"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#story-lifecyclesandbox",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "story-lifecycle/tasks": {
@@ -613,7 +613,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -621,7 +621,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "c18e644346eab94b56979c70e61ff40d479a55d42006f8d2d88d97edb64657e2"
+          "sha256": "00702b83a96f5ca8f124d77eccf539c6bc75028c59906c8aa6517781d2769707"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-tasks/SKILL.md.resource",
@@ -629,8 +629,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#story-lifecycletasks",
-        "revision": "a8eb35c90872741e017ffdfe8d493db432433af5"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#story-lifecycletasks",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "story-lifecycle/implement": {
@@ -641,7 +641,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -649,7 +649,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "c18e644346eab94b56979c70e61ff40d479a55d42006f8d2d88d97edb64657e2"
+          "sha256": "00702b83a96f5ca8f124d77eccf539c6bc75028c59906c8aa6517781d2769707"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
@@ -657,8 +657,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#story-lifecycleimplement",
-        "revision": "a8eb35c90872741e017ffdfe8d493db432433af5"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#story-lifecycleimplement",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "story-lifecycle/reconcile": {
@@ -669,27 +669,27 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "c18e644346eab94b56979c70e61ff40d479a55d42006f8d2d88d97edb64657e2"
+          "sha256": "00702b83a96f5ca8f124d77eccf539c6bc75028c59906c8aa6517781d2769707"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
-          "sha256": "9d7455c52549374ede0bfb2eb9c8ea96cdfdd6eee6c27d1c99201b711bb38060"
+          "sha256": "df426df0bf7550931e5c6a7b307e1acc684d461ed0cc603c0f16902b4264b618"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#story-lifecyclereconcile",
-        "revision": "a8eb35c90872741e017ffdfe8d493db432433af5"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#story-lifecyclereconcile",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "guides/ai-agents": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -709,7 +709,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -721,7 +721,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "c18e644346eab94b56979c70e61ff40d479a55d42006f8d2d88d97edb64657e2"
+          "sha256": "00702b83a96f5ca8f124d77eccf539c6bc75028c59906c8aa6517781d2769707"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
@@ -733,7 +733,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource",
-          "sha256": "ad376c073a5ce70f95805e2cceb2e85206b738ec015860392073ecac5f24ea36"
+          "sha256": "fa574bf4abf08e8487c7be2125c6a86e6d98afbaa1dc796672ca3c477814b212"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
@@ -745,15 +745,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-guidesai-agents",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#guidesai-agents",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "guides/review-and-approve": {
       "sources": [
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -765,7 +765,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "c18e644346eab94b56979c70e61ff40d479a55d42006f8d2d88d97edb64657e2"
+          "sha256": "00702b83a96f5ca8f124d77eccf539c6bc75028c59906c8aa6517781d2769707"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
@@ -785,8 +785,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#guidesreview-and-approve",
-        "revision": "a8eb35c90872741e017ffdfe8d493db432433af5"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#guidesreview-and-approve",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "guides/fix-a-bug": {
@@ -797,7 +797,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -813,15 +813,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#guidesfix-a-bug",
-        "revision": "a8eb35c90872741e017ffdfe8d493db432433af5"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#guidesfix-a-bug",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "guides/testing": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "6dae9a5501fdb090637be9f1ea897eff2b10bdb595d613e9e45c7b9ff53770c0"
+          "sha256": "a5e97e4fb39379dbffea9d169cc189fdd0c08269d353e2694e5ea182c75930ab"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -833,7 +833,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -841,12 +841,12 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource",
-          "sha256": "ad376c073a5ce70f95805e2cceb2e85206b738ec015860392073ecac5f24ea36"
+          "sha256": "fa574bf4abf08e8487c7be2125c6a86e6d98afbaa1dc796672ca3c477814b212"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-guidestesting",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#guidestesting",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "guides/parallel-work": {
@@ -857,7 +857,7 @@
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "6dae9a5501fdb090637be9f1ea897eff2b10bdb595d613e9e45c7b9ff53770c0"
+          "sha256": "a5e97e4fb39379dbffea9d169cc189fdd0c08269d353e2694e5ea182c75930ab"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -873,7 +873,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -885,7 +885,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "c18e644346eab94b56979c70e61ff40d479a55d42006f8d2d88d97edb64657e2"
+          "sha256": "00702b83a96f5ca8f124d77eccf539c6bc75028c59906c8aa6517781d2769707"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-plan/SKILL.md.resource",
@@ -901,7 +901,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource",
-          "sha256": "ad376c073a5ce70f95805e2cceb2e85206b738ec015860392073ecac5f24ea36"
+          "sha256": "fa574bf4abf08e8487c7be2125c6a86e6d98afbaa1dc796672ca3c477814b212"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
@@ -909,8 +909,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-guidesparallel-work",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#guidesparallel-work",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "guides/versions": {
@@ -929,7 +929,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-version/SKILL.md.resource",
@@ -937,19 +937,19 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource",
-          "sha256": "ad376c073a5ce70f95805e2cceb2e85206b738ec015860392073ecac5f24ea36"
+          "sha256": "fa574bf4abf08e8487c7be2125c6a86e6d98afbaa1dc796672ca3c477814b212"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-guidesversions",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#guidesversions",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "guides/product-methodology": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "6dae9a5501fdb090637be9f1ea897eff2b10bdb595d613e9e45c7b9ff53770c0"
+          "sha256": "a5e97e4fb39379dbffea9d169cc189fdd0c08269d353e2694e5ea182c75930ab"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
@@ -961,7 +961,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/PRODUCT_METHODOLOGY.md.resource",
@@ -973,8 +973,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-guidesproduct-methodology",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#guidesproduct-methodology",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "guides/updating": {
@@ -985,7 +985,7 @@
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "6dae9a5501fdb090637be9f1ea897eff2b10bdb595d613e9e45c7b9ff53770c0"
+          "sha256": "a5e97e4fb39379dbffea9d169cc189fdd0c08269d353e2694e5ea182c75930ab"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
@@ -1001,8 +1001,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-guidesupdating",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#guidesupdating",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "studio": {
@@ -1057,7 +1057,7 @@
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -1085,8 +1085,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-studio",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#studio",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "studio/visual-world": {
@@ -1101,12 +1101,12 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-studiovisual-world",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#studiovisual-world",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "studio/knowledge": {
@@ -1229,7 +1229,7 @@
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
@@ -1249,12 +1249,12 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-studioterminals",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#studioterminals",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "reference/cli": {
@@ -1297,7 +1297,7 @@
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -1305,7 +1305,7 @@
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "6dae9a5501fdb090637be9f1ea897eff2b10bdb595d613e9e45c7b9ff53770c0"
+          "sha256": "a5e97e4fb39379dbffea9d169cc189fdd0c08269d353e2694e5ea182c75930ab"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -1329,23 +1329,23 @@
         },
         {
           "path": "packages/methodology/manifest.json",
-          "sha256": "bb77321ceb0ccc6aa0f269bff0b030e64639acc2204789ddbc2e669b3d3b17a7"
+          "sha256": "16cf5e8439dc8a4c4666050cb5975fd964e38a18a7773c7c3042510b7eeeef01"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-referencecli",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referencecli",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "reference/skills": {
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "37ccba2a15fa5a734c15b96e2e2070443958c427018d49b5bddcffff68cdf0ec"
+          "sha256": "cd31eb872ae5ecdcd666a1a9262c45bb5494c7cf3bf5a1d87f91bb0aa6c04f2a"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -1357,7 +1357,7 @@
         },
         {
           "path": "packages/methodology/manifest.json",
-          "sha256": "bb77321ceb0ccc6aa0f269bff0b030e64639acc2204789ddbc2e669b3d3b17a7"
+          "sha256": "16cf5e8439dc8a4c4666050cb5975fd964e38a18a7773c7c3042510b7eeeef01"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -1365,7 +1365,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -1377,7 +1377,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "c18e644346eab94b56979c70e61ff40d479a55d42006f8d2d88d97edb64657e2"
+          "sha256": "00702b83a96f5ca8f124d77eccf539c6bc75028c59906c8aa6517781d2769707"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-migrate/SKILL.md.resource",
@@ -1397,7 +1397,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-reconcile/SKILL.md.resource",
-          "sha256": "9d7455c52549374ede0bfb2eb9c8ea96cdfdd6eee6c27d1c99201b711bb38060"
+          "sha256": "df426df0bf7550931e5c6a7b307e1acc684d461ed0cc603c0f16902b4264b618"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
@@ -1409,7 +1409,7 @@
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-release-version/SKILL.md.resource",
-          "sha256": "ad376c073a5ce70f95805e2cceb2e85206b738ec015860392073ecac5f24ea36"
+          "sha256": "fa574bf4abf08e8487c7be2125c6a86e6d98afbaa1dc796672ca3c477814b212"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-sandbox/SKILL.md.resource",
@@ -1425,19 +1425,19 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-referenceskills",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referenceskills",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "reference/agent-integrations": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "6dae9a5501fdb090637be9f1ea897eff2b10bdb595d613e9e45c7b9ff53770c0"
+          "sha256": "a5e97e4fb39379dbffea9d169cc189fdd0c08269d353e2694e5ea182c75930ab"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -1461,23 +1461,23 @@
         },
         {
           "path": "packages/methodology/manifest.json",
-          "sha256": "bb77321ceb0ccc6aa0f269bff0b030e64639acc2204789ddbc2e669b3d3b17a7"
+          "sha256": "16cf5e8439dc8a4c4666050cb5975fd964e38a18a7773c7c3042510b7eeeef01"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-referenceagent-integrations",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referenceagent-integrations",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "reference/project-structure": {
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "37ccba2a15fa5a734c15b96e2e2070443958c427018d49b5bddcffff68cdf0ec"
+          "sha256": "cd31eb872ae5ecdcd666a1a9262c45bb5494c7cf3bf5a1d87f91bb0aa6c04f2a"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -1489,7 +1489,7 @@
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "6dae9a5501fdb090637be9f1ea897eff2b10bdb595d613e9e45c7b9ff53770c0"
+          "sha256": "a5e97e4fb39379dbffea9d169cc189fdd0c08269d353e2694e5ea182c75930ab"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -1513,7 +1513,7 @@
         },
         {
           "path": "packages/methodology/manifest.json",
-          "sha256": "bb77321ceb0ccc6aa0f269bff0b030e64639acc2204789ddbc2e669b3d3b17a7"
+          "sha256": "16cf5e8439dc8a4c4666050cb5975fd964e38a18a7773c7c3042510b7eeeef01"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -1521,7 +1521,7 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/TEST_METHODOLOGY.md.resource",
@@ -1545,8 +1545,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-referenceproject-structure",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referenceproject-structure",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "reference/records": {
@@ -1561,11 +1561,11 @@
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
-          "sha256": "d463b00287a63a885f59e5282b8e726f3c49fa493e3b1f8f549af6824975da83"
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-implement/SKILL.md.resource",
-          "sha256": "c18e644346eab94b56979c70e61ff40d479a55d42006f8d2d88d97edb64657e2"
+          "sha256": "00702b83a96f5ca8f124d77eccf539c6bc75028c59906c8aa6517781d2769707"
         },
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-register-story/SKILL.md.resource",
@@ -1581,19 +1581,19 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-referencerecords",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referencerecords",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "reference/platforms": {
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "37ccba2a15fa5a734c15b96e2e2070443958c427018d49b5bddcffff68cdf0ec"
+          "sha256": "cd31eb872ae5ecdcd666a1a9262c45bb5494c7cf3bf5a1d87f91bb0aa6c04f2a"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -1605,7 +1605,7 @@
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "6dae9a5501fdb090637be9f1ea897eff2b10bdb595d613e9e45c7b9ff53770c0"
+          "sha256": "a5e97e4fb39379dbffea9d169cc189fdd0c08269d353e2694e5ea182c75930ab"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -1633,8 +1633,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-referenceplatforms",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referenceplatforms",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "reference/troubleshooting": {
@@ -1717,7 +1717,7 @@
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -1725,7 +1725,7 @@
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "6dae9a5501fdb090637be9f1ea897eff2b10bdb595d613e9e45c7b9ff53770c0"
+          "sha256": "a5e97e4fb39379dbffea9d169cc189fdd0c08269d353e2694e5ea182c75930ab"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -1773,15 +1773,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-referencetroubleshooting",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referencetroubleshooting",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
     "reference/glossary": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "7f54724c7ecdb499fdef8239835f71384fd9c0b8b0430cc4bd94b823ef9c78d5"
+          "sha256": "28839c0cbc0ae290768ed7ec5f7de0299d937e650eac145de5dd497bdf6d059d"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -1793,8 +1793,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-referenceglossary",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referenceglossary",
+        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     }
   }

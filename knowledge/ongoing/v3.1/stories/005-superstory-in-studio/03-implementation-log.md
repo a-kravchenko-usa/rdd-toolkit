@@ -108,3 +108,7 @@ The Product Owner allowed both commits. Uncommitted tree on `c428dc5`; typecheck
 | `apps/studio` `ws-add-ons.test.ts`, the control | `Q-080`, not caused by this Story | Unchanged; for the Product Owner's disposition |
 | `apps/cli` SC-002 of `studio-terminal-scenarios`: 54.8 ms against 50 ms | Known flake under load | Passed alone |
 | `tests/browser` SC-005 in Chromium: the board was still out 30 s after Escape | Flake: passed before and, alone, after it, without a change | [Registered](../../../../../tests/status/FLAKY.md) with the suspected cause; nothing changed on a guess |
+
+### Verification of the pages against the committed sources (PM-1)
+
+At `74111de`, this Story's commit: `verify-page` for `studio`, `studio/knowledge`, `studio/terminals` and `reference/troubleshooting`, each citing its section of the [check](./documentation-check.md). `impact` then reports no drift (exit 0), and the four `public-documentation` files pass, 89 of 89. **Slice 6 is complete.** Show-Runners: none configured.

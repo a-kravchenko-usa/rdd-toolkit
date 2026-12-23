@@ -75,13 +75,13 @@ Specification: [01-spec.md](./01-spec.md). Plan: [02-plan.md](./02-plan.md). App
   - **Verify (after full parent slice):** `npm test -- --workspace packages/presentation -- test/world/versions.test.ts test/world/superstory.test.ts test/contract-document.test.ts`; `npm test -- --workspace apps/studio -- test/page/commands/release.test.tsx`. No `SC-*`: the plan verifies this statement below the browser (UT-10). **Estimate: 3 minutes.**
   - **Show-Runners (after tests pass):** None: no profile configured.
 
-- [ ] **6. Public Documentation and recorded sizes**
+- [x] **6. Public Documentation and recorded sizes**
   - **Scope:** The affected public pages ([plan, section 6, PM-1](./02-plan.md#6-cross-cutting-requirements)) and every page that `impact` names, each checked against its sources and verified page by page; Superstories stay "In development". The new sizes in `tests/browser/baselines/sizes.json`. **To see:** the pages describe what Studio now shows, and the Product Owner sees the new sizes before they are recorded.
   - **Dependencies:** 1 to 5.
   - **Requirements:** AC-019; the approved decision on sizes (plan, section 10, point 2).
   - **Data & Classifications:** None.
   - **Cross-Cutting:** **PM-1** is fulfilled here and confirmed again at Reconcile, after Fundamental has changed.
-  - [ ] **6.1 The pages, their checks and their verification records**
+  - [x] **6.1 The pages, their checks and their verification records**
   - [x] **6.2 Measure the sizes, show that the growth is this Story's own code, and wait for the Product Owner before recording them**
   - **Verify (after full parent slice):** `npm test -- --workspace public-documentation -- test/validate.test.ts test/real-content.test.ts test/declarations.test.ts test/inventory.test.ts`; `node tools/presentation/dist/cli.js impact` (no drift, exit 0); `npm test -- --workspace tests/browser -- test/sizes.test.ts`. No `SC-*`: no behavior changes. **Estimate: 4 minutes.**
   - **Show-Runners (after tests pass):** None: no profile configured.

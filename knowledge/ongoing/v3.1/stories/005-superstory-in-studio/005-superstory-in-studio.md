@@ -25,7 +25,7 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 2. Plan | Completed (approved by the Product Owner on 2026-12-23, with one change applied; corrected after the Sandbox and approved again the same day) | [02-plan.md](./02-plan.md) |
 | 3. Sandbox | Completed (approved by the Product Owner on 2026-12-23) | [02b-sandbox-notes.md](./02b-sandbox-notes.md), case `apps/sandbox/src/experiments/v3.1/005-superstory-in-studio/`, route `#/v3.1/005-superstory-in-studio` |
 | 4. Tasks | Completed (approved by the Product Owner on 2026-12-23, with one rule added) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | In Progress (5 of 6 parent slices complete; next action: verify the four pages against the committed sources, then Full Tests) | [03-implementation-log.md](./03-implementation-log.md), [documentation-check.md](./documentation-check.md) |
+| 5. Implement | In Progress (6 of 6 parent slices complete; next action: Full Tests) | [03-implementation-log.md](./03-implementation-log.md), [documentation-check.md](./documentation-check.md) |
 | 6. Reconcile | Not Started | |
 
 ## Key Decisions / Open Questions

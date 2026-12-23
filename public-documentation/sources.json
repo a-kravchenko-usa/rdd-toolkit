@@ -1013,19 +1013,19 @@
         },
         {
           "path": "packages/presentation/src/commands/PaperComposer.tsx",
-          "sha256": "5868110ecb354aa15b9d874d98d7b2336f924bd29512ef70c39d421b6ec675e5"
+          "sha256": "a2128b49f728b5f25624312348c4397c99cc37ec1c0534a17188aff17db6be21"
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
-          "sha256": "7a9f7d701bb8306d49d603836ae77c10bf0f6458438bed4c52ccf7866ae1c52d"
+          "sha256": "50a17a122107dabdef10232f14d5b299382dbbcb0241e859e5a122bcfdf5455a"
         },
         {
           "path": "packages/presentation/src/commands/composer.ts",
-          "sha256": "f18fbf65547c1e0cbcb96ab0902b0d49f3f607c633b913c267d236ae16cb4238"
+          "sha256": "f3688156d04a56fc73a17e2e624151c40b014018a4ea119e1e5b4947ac5e043d"
         },
         {
           "path": "packages/presentation/src/commands/guided.ts",
-          "sha256": "a36f33256b1737d1869513f8c16f7d822581249a9b618cb37336d08aa22e5f40"
+          "sha256": "2583ce84f44c6d3527065540ee30dbd38f97399599dacb7fc58cf2fbaea0204a"
         },
         {
           "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
@@ -1085,8 +1085,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#studio",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#studio",
+        "revision": "74111de6b25c80e4467e8a74348d034532660ba9"
       }
     },
     "studio/visual-world": {
@@ -1117,19 +1117,19 @@
         },
         {
           "path": "packages/presentation/src/commands/PaperComposer.tsx",
-          "sha256": "5868110ecb354aa15b9d874d98d7b2336f924bd29512ef70c39d421b6ec675e5"
+          "sha256": "a2128b49f728b5f25624312348c4397c99cc37ec1c0534a17188aff17db6be21"
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
-          "sha256": "7a9f7d701bb8306d49d603836ae77c10bf0f6458438bed4c52ccf7866ae1c52d"
+          "sha256": "50a17a122107dabdef10232f14d5b299382dbbcb0241e859e5a122bcfdf5455a"
         },
         {
           "path": "packages/presentation/src/commands/composer.ts",
-          "sha256": "f18fbf65547c1e0cbcb96ab0902b0d49f3f607c633b913c267d236ae16cb4238"
+          "sha256": "f3688156d04a56fc73a17e2e624151c40b014018a4ea119e1e5b4947ac5e043d"
         },
         {
           "path": "packages/presentation/src/commands/guided.ts",
-          "sha256": "a36f33256b1737d1869513f8c16f7d822581249a9b618cb37336d08aa22e5f40"
+          "sha256": "2583ce84f44c6d3527065540ee30dbd38f97399599dacb7fc58cf2fbaea0204a"
         },
         {
           "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
@@ -1173,8 +1173,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/004-superstory/documentation-check.md#reconcile-studioknowledge",
-        "revision": "2604efc8d4fe63d8f6033f151e1ed840e313859b"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#studio-knowledge",
+        "revision": "74111de6b25c80e4467e8a74348d034532660ba9"
       }
     },
     "studio/terminals": {
@@ -1185,19 +1185,19 @@
         },
         {
           "path": "packages/presentation/src/commands/PaperComposer.tsx",
-          "sha256": "5868110ecb354aa15b9d874d98d7b2336f924bd29512ef70c39d421b6ec675e5"
+          "sha256": "a2128b49f728b5f25624312348c4397c99cc37ec1c0534a17188aff17db6be21"
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
-          "sha256": "7a9f7d701bb8306d49d603836ae77c10bf0f6458438bed4c52ccf7866ae1c52d"
+          "sha256": "50a17a122107dabdef10232f14d5b299382dbbcb0241e859e5a122bcfdf5455a"
         },
         {
           "path": "packages/presentation/src/commands/composer.ts",
-          "sha256": "f18fbf65547c1e0cbcb96ab0902b0d49f3f607c633b913c267d236ae16cb4238"
+          "sha256": "f3688156d04a56fc73a17e2e624151c40b014018a4ea119e1e5b4947ac5e043d"
         },
         {
           "path": "packages/presentation/src/commands/guided.ts",
-          "sha256": "a36f33256b1737d1869513f8c16f7d822581249a9b618cb37336d08aa22e5f40"
+          "sha256": "2583ce84f44c6d3527065540ee30dbd38f97399599dacb7fc58cf2fbaea0204a"
         },
         {
           "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
@@ -1253,8 +1253,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#studioterminals",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#studio-terminals",
+        "revision": "74111de6b25c80e4467e8a74348d034532660ba9"
       }
     },
     "reference/cli": {
@@ -1681,7 +1681,7 @@
         },
         {
           "path": "apps/studio/src/page/WorldLayout.tsx",
-          "sha256": "f2d36be6bf3440a4aee4aa2c6d9a870b5ff79c4cb313efdcb2e78f5f81eebeba"
+          "sha256": "02b02f3c508f45be639bb1235709a8b4a8e0191834795fed9929eb4d71a6dacd"
         },
         {
           "path": "apps/studio/src/page/components.tsx",
@@ -1773,8 +1773,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#referencetroubleshooting",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reference-troubleshooting",
+        "revision": "74111de6b25c80e4467e8a74348d034532660ba9"
       }
     },
     "reference/glossary": {

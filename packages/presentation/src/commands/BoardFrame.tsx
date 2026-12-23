@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { CommandId } from "@rdd-toolkit/agents/invocation";
 import { browserScheduler, createAnimator, storyActionsBoard, type Animator, type BoardOrigin, type DocumentStyle } from "../foundation/index.js";
 import { BoardController, FOLDED, type BoardState } from "./board.js";
@@ -56,13 +56,14 @@ export function BoardFrame({ name, from, view, theme, doc, activation, composerO
     activate();
   }, [activation]);
   const shown = state.p > 0 || state.open;
-  useEffect(() => {
+  // The focus and the keys belong to the board from the moment it is on the page, before it is painted: an Escape pressed at once must not be lost (Story v3.1/005, SC-005).
+  useLayoutEffect(() => {
     if (state.open && shown) panel.current?.focus({ preventScroll: true });
   }, [state.open, shown]);
   useEffect(() => () => board.drop(), [board]);
   // Listened to only while the board is out (Story v3/005, FR-034): a folded board leaves nothing on the page. In a contained region the Escape is the region's.
   const root = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!shown) return;
     const view_ = root.current?.ownerDocument.defaultView ?? globalThis.window;
     const page = view_.document;

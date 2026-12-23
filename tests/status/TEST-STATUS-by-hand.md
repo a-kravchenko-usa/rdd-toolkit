@@ -733,3 +733,9 @@ At the release triage of 2026-12-21 the Product Owner accepted the existing Imag
 - **Context:** macOS (Darwin), Claude Code 2.1.357 (headless, subscription, auto-memory off, tool allowlist); private build 4 (`rdd-toolkit-3.1.0-private.4.tgz`, SHA-256 `ebb72d709b7159ebac279b4d01d2150667ea64300b2f308efe801086dc0420a6`, methodology `3.0.3`, resource set `a1789d6c…ebec4`, that of the corrected `3.1.0`), from the working tree at `43b5234` with the correction; disposable projects in `~/rdd-superstory-verify/runs/b4-*`.
 - **Twelve checks passed** (three after one scripted answer to a legitimate question). **The thirteenth failed in its first version**, which was wrong: it expected Reconcile to begin while a Product Owner decision was open. **Its corrected version**, approved by the Product Owner, passed (second attempt).
 - **Detail:** [the correction, section 6](../../knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-paused.md#6-application-and-agent-sessions-2026-12-23).
+
+## Story v3.1/005 (Superstory in Studio): Product Owner acceptance (2026-12-23)
+
+- **Statement:** the Product Owner looked at the Superstory in Studio on the Snake project and accepted it as it is.
+- **Context:** Studio of this repository's build (`3a4dd53` with the Escape fix), on macOS, on a copy of a synthetic Snake project updated to methodology `3.1.0`: one Superstory with one finished, one running, one paused and one not started part.
+- **Not stated:** the browser, the steps, light or dark, keyboard use, and whether a command was sent. None is claimed.

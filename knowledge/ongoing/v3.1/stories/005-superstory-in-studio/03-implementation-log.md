@@ -112,3 +112,27 @@ The Product Owner allowed both commits. Uncommitted tree on `c428dc5`; typecheck
 ### Verification of the pages against the committed sources (PM-1)
 
 At `74111de`, this Story's commit: `verify-page` for `studio`, `studio/knowledge`, `studio/terminals` and `reference/troubleshooting`, each citing its section of the [check](./documentation-check.md). `impact` then reports no drift (exit 0), and the four `public-documentation` files pass, 89 of 89. **Slice 6 is complete.** Show-Runners: none configured.
+
+## Full Tests (2026-12-23)
+
+**Command and set:** the ordinary set of `npm test -- --ordinary`, run in parts through the same recorder, each workspace with its listed files excluded; the 32 complex infrastructure files were left out. **State:** `3a4dd53`, clean, in private copies of the commit, because another session was writing in the shared folder: a first attempt there was refused by the recorder for four workspaces. **Duration:** 221 s for everything but the browser, side by side, then 348 s for `tests/browser` alone. The results were brought into `tests/status/TEST-STATUS.md` with the reporter's own functions, with their times and revision.
+
+**Result: 7,720 of 7,722 passed.** `apps/cli` 814, `apps/sandbox` 107, `apps/studio` 2,132, `packages/agents` 448, `packages/core` 1,278, `packages/methodology` 247, `packages/presentation` 1,209, `packages/schemas` 27, `public-documentation` 119, `tests/browser` 236, `tests/reporter` 43, `tools/distribution` 453, `tools/methodology` 396, `tools/migration-fixtures` 55, `tools/presentation` 158. Three of these first ran into a 5-second limit under load and passed alone ([registry](../../../../../tests/status/FLAKY.md)).
+
+**Open, for the Product Owner's disposition; Implement is not complete before it:**
+
+1. `apps/studio` `ws-add-ons.test.ts`, the control: `Q-080`, older than this Story and not caused by it.
+2. `tests/browser` `superstory-refused.test.ts`, **SC-005 in Chromium**, line 38: Escape, pressed right after the actions board appeared, did not close it within 30 s.
+   - **Failed attempts at this step: 2** (Commit Gate at 16:51, Full Tests at 17:05), so the limit is reached and nothing more was run or changed. It passed twice between and before them, once of these alone; WebKit always passed. The steps after line 38 did not run in the failed runs; they passed in the others.
+   - **Cause, suspected and not proven:** the board is on the page a moment before `BoardFrame.tsx` attaches its Escape listener (in `useEffect`, after painting). An Escape in that moment is lost, and a second one would work. The listener's code is the same as in the Story board before this Story.
+   - **Proposal:** attach the listener before painting (`useLayoutEffect`), with a test of its own, and run SC-005 again.
+
+## After Full Tests: the lost Escape, and the dispositions (2026-12-23)
+
+**Decided by the Product Owner:** fix the Escape as proposed, for the Story board too, with a test and one more attempt; run SC-005 and the tests the fix touches, not the full set. `Q-080` stays `Open` and does not block this Story. Implement can close.
+
+**Cause confirmed.** A new test in `tests/browser/test/commands-interface.test.ts` presses Escape at the moment the board enters the page. Before the fix it failed in both engines, on the Story board, so the defect is older than this Story. **Fix:** `BoardFrame.tsx`, which both boards use, takes the focus and attaches its key listener in `useLayoutEffect`, before the board is painted.
+
+**Verification, passed** (uncommitted on `3a4dd53`): typecheck and lint; `packages/presentation` 146, `apps/studio` 148; `tests/browser` 50, among them the new test, **SC-005** and the other four scenarios, in Chromium and WebKit; the six other browser files that open or could open a board, 20 of 21. The one failure, the terminal drop of `image-attachments.test.ts` in Chromium, is a registered flake that opens no board; its file passed alone. `impact`: no drift.
+
+**Implement is completed.** The fix came after Full Tests, which was not repeated, as the Product Owner directed.

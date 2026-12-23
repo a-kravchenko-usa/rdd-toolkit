@@ -1,6 +1,6 @@
 # 005-superstory-in-studio — Specification
 
-Status of this document: **Approved** by the Product Owner on 2026-12-23, with the change on paused parts that this text incorporates (FR-033). Decisions: section 12. Evidence: [research-notes.md](./research-notes.md).
+Status of this document: **Approved** by the Product Owner on 2026-12-23, with the change on paused parts that this text incorporates (FR-033). FR-030 and AC-014 were corrected with the approval of the plan on the same day (section 12, question 5). Decisions: section 12. Evidence: [research-notes.md](./research-notes.md).
 
 ## 1. Overview
 
@@ -116,7 +116,7 @@ Studio recognizes Stories at one depth only. Today a Superstory is drawn as an o
 ### Refresh and release
 
 - **FR-029** A change in a Superstory's hub, a nested Story's hub or its task list reaches the page as fast as the same change in an ordinary Story.
-- **FR-030** The release letter counts nested Stories as ordinary ones. When the version has a Superstory that is not closed, a separate statement follows, for example: "0 Stories not completed; 1 Superstory not closed (2 of 4 parts finished)". A closure that cannot be read is said as unknown. Without such a Superstory the letter reads as today. It only informs and never blocks Send.
+- **FR-030** When the version has a Superstory that is not closed, the release letter says so first and calls the remaining Stories "other Stories", for example: "1 Superstory not closed (2 of 4 parts finished); 0 other Stories not completed". The other Stories are those outside the Superstories just named, so that no part is told twice. A closure that cannot be read is said as unknown, in the same first place. Without such a Superstory the sentence stays exactly as today and counts nested Stories as ordinary ones. It only informs and never blocks Send.
 
 ### Words
 
@@ -160,7 +160,7 @@ Studio recognizes Stories at one depth only. Today a Superstory is drawn as an o
 - **AC-011** (FR-025, NFR-1, NFR-2) "Story" is selected and works as before. "Superstory" shows the sentence and sends `/rdd-superstory` with the text; blank text is refused. Without the installed command the letter is unchanged.
 - **AC-012** (FR-028) Terminals started for Story `001`, for part `001` of Superstory `004` and for Superstory `004` have three different names.
 - **AC-013** (FR-029) A change in a nested hub or task list, and in a Superstory's hub, is shown without waiting for the periodic reading.
-- **AC-014** (FR-030) The letter gives the separate statement for one and for several unclosed Superstories and for an unreadable closure, none when all are closed, and Send stays available.
+- **AC-014** (FR-030) The letter names one and several unclosed Superstories and an unreadable closure first, then the other Stories, without counting a named Superstory's parts among them. Without a Superstory, and when all are closed, the sentence is the one of today. Send stays available.
 - **AC-015** (FR-031, NFR-3) Every state is available in words and by keyboard, and the existing checks for contrast and reduced motion hold for the new objects.
 - **AC-016** (NFR-1, NFR-2, NFR-6) Projects without a Superstory give the same city, words and commands as before, apart from the accepted exception. A project on methodology `3.0.0` gives no difference. A consumer without commands shows the Superstory and no actions.
 - **AC-017** (NFR-4, BR-4) The data sent to the page holds the items of NFR-4 and no annotation or other text of the hub.
@@ -205,7 +205,7 @@ Studio recognizes Stories at one depth only. Today a Superstory is drawn as an o
 | 2 Approved parts without a folder | Chosen in the letter; visible on the hub object | FR-010, FR-024 |
 | 3 The table is out of date | The table is shown, with a quiet, delayed hint | FR-013 to FR-016 |
 | 4 No usable hub | A neutral building with the reason and true advice, without commands | FR-017 to FR-020 |
-| 5 The release letter | A separate statement that only informs | FR-030 |
+| 5 The release letter | A separate statement that only informs. Corrected with the approval of the plan: the Superstory first, then "other Stories" | FR-030 |
 | A paused part inside (change given with the approval) | A small "paused" sign on the nested Story's building, and words in the entries' list and on its board. Accepted exception to "looks exactly like an ordinary Story" | FR-008, FR-033 |
 | Counting | One rule everywhere; `Removed` not counted, `Proposed` separate | FR-005 |
 

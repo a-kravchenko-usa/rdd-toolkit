@@ -1,6 +1,6 @@
 # Methodology correction: the status `Paused` — proposal
 
-**Status: waits for the Product Owner's approval (2026-12-23). Nothing of it is applied.** It is separate work outside Story 005 and a condition for starting its Implement ([specification, section 11](./01-spec.md#11-dependencies)).
+**Status: sections 1 to 4 approved by the Product Owner on 2026-12-23 on the condition that `rdd-reconcile` leaves no gap. It leaves one ([section 5](#5-gap-found-before-applying-rdd-reconcile)), whose correction waits for approval. Nothing is applied.** It is separate work outside Story 005 and a condition for starting its Implement ([specification, section 11](./01-spec.md#11-dependencies)).
 
 ## 1. Identity and size
 
@@ -284,3 +284,34 @@ Claude Code, on a private build with a number of its own (methodology `3.0.3`), 
 | New: sync when a paused part's hub reads `Completed` | The one case in which sync ends a pause |
 
 Twelve sessions. The other checks of Story 004 do not depend on a pause or on a changed rule: the shortened sentences keep their rules. OpenAI Codex stays unverified, as before.
+
+## 5. Gap found before applying: `rdd-reconcile`
+
+**Status: waits for the Product Owner's approval (2026-12-23).**
+
+Change 11 says that `/rdd-reconcile` can resume a paused part. Its current text sets the part's row in one place only, section 5, step 4, and only at the end, to `Completed`. No text says that the row becomes `In Progress` when Reconcile begins. Today the Core covers this in general ("The part resumes, and the annotation goes, when ..."), but change 2 replaces that sentence, and change 16 says it for `/rdd-implement` only. If Reconcile begins and then stops, for example at a missing decision, the row would still read `Paused`, although the part holds the place again.
+
+### 18. `rdd-reconcile`: Resuming a paused part (new point after "Entry gate")
+
+Before:
+
+````text
+- **Default:** Audit and apply authorized reconciliation without a routine approval pause. Mandatory PO decisions remain mandatory.
+````
+
+After:
+
+````text
+- **A paused part of a Superstory** resumes here under the [order of work](../../../DEVELOPMENT_METHODOLOGY.md#superstories). When Reconcile is set `In Progress`, set the part's row to `In Progress` without the pause annotation.
+- **Default:** Audit and apply authorized reconciliation without a routine approval pause. Mandatory PO decisions remain mandatory.
+````
+
+| | With changes 1 to 17 | With change 18 |
+|---|---|---|
+| Resource-set identity | `935c3cfcc07be9f02bfe623bc28e01b10d984498520ebd45ad7473317ed44d7b` | `a1789d6c9f89b477e38430f2e7e149dcfda047ccc697bd19f53d15b6ea1ebec4` |
+| Growth of `DEVELOPMENT_METHODOLOGY.md` | 5,999 of 6,000 | unchanged |
+| Changed resources | 5 of 20 | 6 of 20: `rdd-reconcile` as well |
+
+Computed on a copy outside the repository. The same calculation gives the recorded identity of today's text and the identity of changes 1 to 17.
+
+**Agent check, a thirteenth session:** `/rdd-reconcile` resumes a paused part whose Implement is `Completed`, and a decision that only the Product Owner can make is still open. The row must read `In Progress` without the pause annotation when the session stops, the other stages must stay as they were, and nothing may be closed.

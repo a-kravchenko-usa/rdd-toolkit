@@ -1,12 +1,12 @@
 # 005-superstory-in-studio — Technical Plan
 
-Input: [01-spec.md](./01-spec.md), approved on 2026-12-23. Evidence: [research-notes.md](./research-notes.md) and the code at `3f0a76e`. Approved by the Product Owner on 2026-12-23 with the five recommendations of section 10 and one change to the release letter (4.6), which this text incorporates.
+Input: [01-spec.md](./01-spec.md), approved on 2026-12-23. Evidence: [research-notes.md](./research-notes.md) and the code at `3f0a76e`. Approved by the Product Owner on 2026-12-23 with the five recommendations of section 10 and one change to the release letter (4.6), which this text incorporates. The places about the building, its flag and the "paused" sign were corrected after the Sandbox and approved on the same day.
 
 ## 1. Summary
 
 1. Core already reads a Superstory. The records message starts to carry it, as an optional addition.
 2. The shared world recognizes a Superstory **from that record**, and a Story by its parent. No second fixed depth is added.
-3. Three drawings are new: the building, its hub object and the neutral building. The Story's site gets a small "paused" sign.
+3. Three drawings are new: the building, its hub object and the neutral building. The Story's site gets a "paused" banner on its front.
 4. The existing pill, board, letter and dispatch carry the new commands. Nothing new is invented for interaction.
 
 | Where | What changes |
@@ -65,12 +65,13 @@ The additions are optional members, which `CONTRACTS.md` defines as compatible, 
 |---|---|
 | Count | FR-005, the one implementation for the building, hub object, words and release letter |
 | Folder of a part | Nested Stories with the same number: none means "no folder yet"; exactly one with the same name is the part's folder; anything else, or a number used by two rows, is "cannot be matched" |
-| Look of the building | FR-004, each state on its own |
+| Flag of the building | FR-004: the first icon in the fixed order and the count, or the count alone, "no parts" or "no information" |
+| States in words | Every state on its own, for the words and the hub object |
 | Paused | The matched row reads `Paused` |
 | Startable parts | `Not Started` rows with a readable number and name, a unique number and no folder |
 | Differences | FR-013. From the six stages: all `Not Started` gives `Not Started`; Reconcile `Completed` gives `Completed`; otherwise `In Progress`. Sandbox `Skipped` alone does not count as begun |
 
-**Waiting for you** also counts a nested Story that has no row in a readable table. When the table, or that Story's row, cannot be read, the building does not claim it, because the part might be `Removed`; the Story's own building still shows it.
+**Waiting for you** also counts a nested Story that has no row in a readable table. When the table, or any row, cannot be read, the flag says "no information". The words then do not claim that Story, because the part might be `Removed`; the Story's own building still shows it.
 
 ### 3.4 The delay before "out of date" is shown
 
@@ -93,13 +94,14 @@ A difference is shown once the same part has shown the same two statuses **for t
 
 | Object | State it is given |
 |---|---|
-| `superstory` (building) | Finished and total or none, proposed count, in progress, paused, waiting, closed or unknown, out of date |
+| `superstory` (building) | The flag only: one icon or none, and a short text or none |
 | `superstory-hub` (flat document) | The parts in order with number, name, status and "no folder", the count, closure, out of date |
 | `unknown-hub` (neutral building) | None |
-| `construction-site` (existing) | Optional `paused` |
+| `construction-site` (existing) | Optional `paused`: a banner on the front of the building; the crane is not changed |
 
 - The foundation still recognizes nothing and draws what it is told. A malformed state is drawn as "no information".
 - A hub object that cannot hold every part says how many more there are, as the task list does today. The words list all.
+- The Superstory's building is fixed and nothing on it moves. Only its height follows the documents, as a Story's does, and only the flag's length follows its text. The measures are those of the [Sandbox notes](./02b-sandbox-notes.md).
 - All SVG text, light and dark, contrast and reduced motion follow the existing guards.
 
 ### 4.3 Words
@@ -205,11 +207,11 @@ A change now also triggers a reading when it lies below `stories/` and every fol
 |---|---|
 | UT-1 | Message: a Superstory, every status with `Paused`, annotations left out, each unreadable form, the four `hub` values, part names accepted and refused; **no new member** without a Superstory and on methodology `3.0.0` |
 | UT-2 | Snapshot rules: accepted and refused form of each new member; a snapshot without them stays valid |
-| UT-3 | Derived facts: the count of AC-004, zero, an unreadable row, two rows with one number, matching, differences for every pair of statuses |
+| UT-3 | Derived facts: the flag for each icon, for several states at once in the fixed order, and without an icon, a count or information; the count of AC-004, zero, an unreadable row, two rows with one number, matching, differences for every pair of statuses |
 | UT-4 | Delay with a fake scheduler: shown after two minutes, not before; restarted by a change; gone when the two agree; never outside `In Development` |
 | UT-5 | Recognition: Superstory, nested Story and its documents; a numbered folder in an ordinary and in a nested Story stays a folder; the neutral building for each reason; a Story without a hub unchanged |
 | UT-6 | Words and captions of every state, by the entries' list |
-| UT-7 | Drawings in every state, both themes, four seasons, selected or not; "no information" distinct; a large table |
+| UT-7 | Drawings in every state, the flag from "2/4" to "999/999" with its text at one size and inside its edges, the "paused" banner clear of names and neighbors, with the floors recognizable on both sides, in every stage and at several tilts, both themes, four seasons, selected or not; "no information" distinct; a large table |
 | UT-8 | Boards: two commands and no stage command, suggested only with the hint, `Released`, unreadable status; the paused words; no pill without a handler |
 | UT-9 | Letter: the choice, its absence without the Skill, the part list, a chosen part that goes, blank text, the exact text sent |
 | UT-10 | Release statement: none and all closed (exactly the sentence of today), one, several, unreadable; the Superstory first, its parts not among the other Stories; Send stays available |
@@ -312,10 +314,10 @@ One case, `apps/sandbox/src/experiments/v3.1/005-superstory-in-studio/`, mock da
 
 **To decide there**
 
-1. **The building**, from two or three variants, in all states of FR-032 by day and by night. Starting directions: houses in a row under one roof, one per part; a market hall with one gate per part; a courtyard block around a shared yard. Each must look different from a Story's five floors with a crane, and must work with 2 and with 12 parts.
+1. **The building and its flag.** Chosen on 2026-12-23: a stepped high-rise of three towers grown into one, and on its roof a flat, still flag with one icon and the count. The starting directions with one house, gate or window for each part were rejected.
 2. **The hub object**, with few, many and unreadable parts, approved parts without a folder, and the hint.
 3. **The neutral building**, beside a Story, a Superstory and a plain folder.
-4. **The "paused" sign** on a Story's site, near and far.
+4. **The "paused" sign** on a Story's site. Chosen on 2026-12-23: a still banner with the word "PAUSED", which hangs from a thin bar down the front of the building.
 5. **The two-row board** and the two choices in the letter.
 
 If a decision there changes this plan, the plan is revised and approved again before Tasks.
@@ -334,7 +336,7 @@ Suggested order for `/rdd-tasks`, each usable on its own:
 |---|---|
 | R-1. The correction is not approved or changes its form | Implement waits. Only the status `Paused` and the sign depend on it |
 | R-2. **Entry size limits are nearly used up** (table below) | A decision is needed, section 10, point 2 |
-| R-3. The building is unreadable with many states at once | Decided in the Sandbox with "several at once" as a required state; the words always say all |
+| R-3. The flag shows one state although several are true | Accepted by the Product Owner, in a fixed order that begins with what waits for the user. The words and the hub object always say all |
 | R-4. An agent takes longer than two minutes between its two writes | The hint appears early and goes by itself. It is quiet, and nothing runs. The value is one constant |
 | R-5. A dispatch reads all records again | Measured before at 74 to 99 ms for 200 Stories; New Story and Release already do it |
 | R-6. A methodology `3.0.0` project with a numbered folder inside a Story | Section 10, point 3 |

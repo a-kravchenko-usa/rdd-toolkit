@@ -1,6 +1,6 @@
 # 005-superstory-in-studio — Specification
 
-Status of this document: **Approved** by the Product Owner on 2026-12-23, with the change on paused parts that this text incorporates (FR-033). FR-030 and AC-014 were corrected with the approval of the plan on the same day (section 12, question 5). Decisions: section 12. Evidence: [research-notes.md](./research-notes.md).
+Status of this document: **Approved** by the Product Owner on 2026-12-23, with the change on paused parts that this text incorporates (FR-033). FR-030 and AC-014 were corrected with the approval of the plan on the same day (section 12, question 5). The places about the building, its flag and the "paused" sign were corrected after the Sandbox, with the Product Owner's approval of the same day (section 12). Decisions: section 12. Evidence: [research-notes.md](./research-notes.md).
 
 ## 1. Overview
 
@@ -40,7 +40,7 @@ Studio recognizes Stories at one depth only. Today a Superstory is drawn as an o
 
 ## 5. User Stories
 
-- As a Product Owner, I look at the city and see that a Superstory has 2 of 4 parts finished, one paused, and one thing waiting for me.
+- As a Product Owner, I look at the city and see that a Superstory waits for me and has 2 of 4 parts finished. Its words and its hub object tell me that one part is also paused.
 - As a Product Owner, I enter it and work on a nested Story exactly as I do on any other.
 - As a Product Owner, I start the next approved part, or a new Superstory, without typing paths.
 - As a Product Owner, I am told quietly when the hub's table is out of date, and which command corrects it.
@@ -54,19 +54,22 @@ Studio recognizes Stories at one depth only. Today a Superstory is drawn as an o
 
 ### The Superstory from outside
 
-- **FR-003** In the city a Superstory is a building of its own kind, clearly different from a Story's construction site, a plain folder and every other object. It is not a tree or a diagram.
-- **FR-004** The building shows at a glance, each from the records alone and each told apart from the others when several hold at once:
+- **FR-003** In the city a Superstory is a building of its own kind: a stepped high-rise of three towers grown into one, with one flag on the roof of the tallest tower. It is clearly different from a Story's construction site, a plain folder and every other object. The building is fixed: its towers stand for nothing, and their number, proportions and colors never change. Only its height follows the amount of documents, as a Story's does. It is not a tree or a diagram.
+- **FR-004** The flag shows one icon and the count of FR-005, for example "2/4", from the records alone. The icon is the first of these that is true:
 
-  | Shown | When |
-  |---|---|
-  | Progress, "X of Y parts finished" | the parts table can be read (FR-005) |
-  | In progress | at least one part reads `In Progress` |
-  | Paused | at least one part reads `Paused` |
-  | Waiting for you | at least one part reads `Proposed`, or a nested Story whose part is not `Removed` has a stage that reads `Awaiting Approval` |
-  | Closed | `Closure` reads `Closed <date>` |
-  | No information | `Closure` or the parts table cannot be read; what can be read is still shown |
+  | Order | Icon | When |
+  |---|---|---|
+  | 1 | Waiting for you | at least one part reads `Proposed`, or a nested Story whose part is not `Removed` has a stage that reads `Awaiting Approval` |
+  | 2 | In progress | at least one part reads `In Progress` |
+  | 3 | Paused | at least one part reads `Paused` |
+  | 4 | Not started | at least one part is counted, and every counted part reads `Not Started` |
+  | 5 | Finished | `Closure` reads `Closed <date>` |
 
-- **FR-005** **One counting rule applies everywhere in Studio:** X is the number of `Completed` parts, and Y the number of all parts except `Removed` and `Proposed` ones. `Proposed` parts are given separately as waiting for the user's decision. When Y is zero, Studio says that no part is approved yet, not "0 of 0". When the status of any row cannot be read, no "X of Y" is given.
+  When none is true, the flag shows the count without an icon. When no part is counted, it shows no count, and "no parts" if there is no icon either. When `Closure`, the parts table or the status of any row cannot be read, it says "no information" and nothing else.
+
+  Nothing else is shown on the building. Further states that are true at the same time, and a table that is out of date, are said in words (FR-031) and on the hub object. The flag never moves. It grows longer with the number, up to 999 parts, and its text always has the same size.
+
+- **FR-005** **One counting rule applies everywhere in Studio:** X is the number of `Completed` parts, and Y the number of all parts except `Removed` and `Proposed` ones. `Proposed` parts are given separately as waiting for the user's decision. When Y is zero, Studio says that no part is approved yet, not "0 of 0". When the status of any row cannot be read, no "X of Y" is given. The flag writes the count as "X/Y"; what it shows without a count is said in FR-004.
 - **FR-006** Closure comes from the field `Closure` only and is never derived from the count. "3 of 3 parts finished" and "not closed" can both be true, for example while a proposed part waits; both are then said.
 
 ### Inside
@@ -74,7 +77,7 @@ Studio recognizes Stories at one depth only. Today a Superstory is drawn as an o
 - **FR-007** A Superstory is entered, left, searched and followed live like any other folder. Inside stand its hub, its nested Stories and whatever else is on disk, each only if it exists there.
 - **FR-008** A nested Story looks and works like an ordinary Story in every respect: construction site, hub card, documents, stage states, task boxes, actions board with its guidance, letter, terminals and read-only documents in a released version. Its stages are shown as its own hub records them. The one difference is the sign of FR-033.
 
-- **FR-033** A nested Story whose row in the parts table reads `Paused` carries a small "paused" sign on its building, and the entries' list and its actions board say in words that it is paused. Everything else about it stays like an ordinary Story: its stages are shown as its own hub records them, and its commands stay available. The sign comes from the table alone. When the table or that row cannot be read, or the row cannot be matched with the folder, there is no sign.
+- **FR-033** A nested Story whose row in the parts table reads `Paused` carries the "paused" sign: a flat, still banner with the word "PAUSED", which hangs from a thin bar at the top of its building or scaffolding and runs down the middle of the front, over about 70 % of the height and 60 to 65 % of the width. It may cover the middle of the floors, which stay recognizable on both sides. It covers no name and no neighboring building. The crane stays as it is; a finished Story has none, and the banner hangs on its front. The entries' list and its actions board say in words that the Story is paused. Everything else about it stays like an ordinary Story: its stages are shown as its own hub records them, and its commands stay available. The sign comes from the table alone. When the table or that row cannot be read, or the row cannot be matched with the folder, there is no sign.
 
 ### The hub object
 
@@ -86,7 +89,7 @@ Studio recognizes Stories at one depth only. Today a Superstory is drawn as an o
 ### A table that is out of date
 
 - **FR-013** Studio compares the status of a row with the part's own hub, when the nested Story exists and all its stages can be read. They differ when the hub gives another of `Not Started`, `In Progress` and `Completed` than the row, by the methodology's definitions of these statuses. `Proposed` and `Removed` rows are never compared. A `Paused` row differs only when the hub reads `Completed`.
-- **FR-014** When a difference lasts, Studio says calmly, on the Superstory and its hub object, that the table is out of date, names the part and both statuses, and suggests `/rdd-sync-superstory`. The hint is quiet, looks different from "waiting for you", and disappears when the two agree. The table's status stays the one that is shown and counted.
+- **FR-014** When a difference lasts, Studio says calmly, in the Superstory's words and on its hub object, that the table is out of date, names the part and both statuses, and suggests `/rdd-sync-superstory`. The hint is quiet, looks different from "waiting for you", and disappears when the two agree. The table's status stays the one that is shown and counted.
 - **FR-015** No hint appears for the short time in which an agent updates the two one after the other. The plan proposes the delay. In a version that is not recorded `In Development` no hint appears.
 - **FR-016** Studio never runs the command by itself.
 
@@ -120,11 +123,11 @@ Studio recognizes Stories at one depth only. Today a Superstory is drawn as an o
 
 ### Words
 
-- **FR-031** Everything that FR-004 to FR-020 show is also said in words, in the entries' list and the captions, and is never told by color or movement alone. States are said as recorded, never as verified.
+- **FR-031** Everything that FR-004 to FR-020 show, and every state of a Superstory that the flag leaves out, is said in words, in the entries' list and the captions, and is never told by color or movement alone. States are said as recorded, never as verified.
 
 ### Sandbox
 
-- **FR-032** The Product Owner chooses the building in the Sandbox from two or three variants, each by day and by night and in all these states: nothing started; in progress; paused; waiting for the user; several at once; all parts finished but not closed; closed; table out of date; part of the records unreadable; few and many parts. The hub object, the neutral building and a nested Story with and without the "paused" sign are shown there too, beside an ordinary Story and a plain folder.
+- **FR-032** The Product Owner chooses the building and its flag in the Sandbox. The flag is shown there by day and by night with every icon, without an icon, with several states true at once, with "no information", and with numbers from "2/4" to "999/999". The hub object, the neutral building and a nested Story with and without the "paused" sign are shown there too, beside an ordinary Story and a plain folder.
 
 ## 7. Business Rules
 
@@ -147,9 +150,9 @@ Studio recognizes Stories at one depth only. Today a Superstory is drawn as an o
 ## 9. Acceptance Criteria
 
 - **AC-001** (FR-001, FR-002) A Superstory hub gives a Superstory, a Story hub a Story. A numbered folder inside an ordinary Story, and one inside a nested Story, stay ordinary folders.
-- **AC-002** (FR-003, FR-032) The Product Owner has chosen the building from two or three variants in all listed states, by day and by night, and has approved the hub object and the neutral building.
-- **AC-003** (FR-004, FR-006) For each state of FR-004 alone, and for in progress, paused and waiting together, the building and its words show exactly what the records say. A `Closed` field, and nothing else, shows it as closed.
-- **AC-004** (FR-005) Two `Completed`, one `Paused`, one `Not Started`, one `Removed` and one `Proposed` row give "2 of 4 parts finished" and one part waiting for a decision, the same on the building, the hub object and in the release letter. Only `Proposed` or `Removed` rows give no "0 of 0". One unreadable row gives no count.
+- **AC-002** (FR-003, FR-032) The Product Owner has chosen the building and its flag in the Sandbox, by day and by night, and has approved the hub object and the neutral building.
+- **AC-003** (FR-004, FR-006) For each icon of FR-004 the flag shows exactly what the records say. When waiting, in progress and paused are true together, the flag shows waiting, and the words and the hub object say all three. Two finished and two not started parts give "2/4" without an icon, and so do four finished parts without a closure, as "4/4". An unreadable row, table or closure gives "no information". A `Closed` field, and nothing else, gives the icon for finished.
+- **AC-004** (FR-005) Two `Completed`, one `Paused`, one `Not Started`, one `Removed` and one `Proposed` row give "2/4" on the flag, "2 of 4 parts finished" in the words, on the hub object and in the release letter, and one part waiting for a decision. Only `Proposed` or `Removed` rows give neither "0 of 0" nor "0/0". One unreadable row gives no count.
 - **AC-005** (FR-007, FR-008, FR-027) Inside a Superstory a nested Story shows the same objects, states, board, suggestions and letter as an ordinary Story with the same records, and each of its six commands is sent with its full path. In a released version its documents are read-only.
 - **AC-020** (FR-033) Of two nested Stories with the same stages, only the one whose row reads `Paused` carries the sign, says so in the entries' list and on its board, and still offers the commands that the other offers. Its stages are drawn the same. The sign goes when the row no longer reads `Paused`. An unreadable table, an unreadable row and an ordinary Story outside a Superstory show no sign.
 - **AC-006** (FR-009 to FR-012) The hub object shows the parts in the table's order, tells apart every status and approved parts not started, and names those without a folder in words. No object stands for them in the city. A large table and an unreadable row are shown truthfully.
@@ -206,8 +209,9 @@ Studio recognizes Stories at one depth only. Today a Superstory is drawn as an o
 | 3 The table is out of date | The table is shown, with a quiet, delayed hint | FR-013 to FR-016 |
 | 4 No usable hub | A neutral building with the reason and true advice, without commands | FR-017 to FR-020 |
 | 5 The release letter | A separate statement that only informs. Corrected with the approval of the plan: the Superstory first, then "other Stories" | FR-030 |
-| A paused part inside (change given with the approval) | A small "paused" sign on the nested Story's building, and words in the entries' list and on its board. Accepted exception to "looks exactly like an ordinary Story" | FR-008, FR-033 |
+| A paused part inside (change given with the approval) | A "paused" banner on the front of the nested Story's building, and words in the entries' list and on its board. Accepted exception to "looks exactly like an ordinary Story" | FR-008, FR-033 |
 | Counting | One rule everywhere; `Removed` not counted, `Proposed` separate | FR-005 |
+| The building and its flag (decided in the Sandbox) | One fixed building. Its flag shows one icon and the count instead of every state; the words and the hub object say the rest | FR-003, FR-004 |
 
 **Decided in the draft without a question and approved by the Product Owner with the specification:**
 

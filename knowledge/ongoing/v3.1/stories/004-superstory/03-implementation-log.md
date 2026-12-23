@@ -294,3 +294,14 @@ No failure reached a second attempt.
 **Commit Gate:** Ring 0, the workspaces whose tests read the Documentation: `npm test -- --workspace tools/presentation` (08:35 to 08:37): 334 of 334; `public-documentation` above. Ring 1: the validator and `impact` above. Ring 2: `npm test -- --workspace tools/distribution -- test/presentation-boundary.test.ts test/v2-012-statement.test.ts`: 21 of 21.
 
 **Slice 7 complete.** Reconcile repeats the impact check after it has updated Fundamental.
+
+## Full Tests (2026-12-23)
+
+`RDD_DEVELOPMENT_COPY_ROOT=<repo> npm test -- --ordinary`, once, at `3623035` with a **clean** working tree, 08:38:17 to 08:50:51 (12 min 34 s); the 32 listed complex infrastructure test files were left out (`tests/complex-tests.json`). **7,499 executed: 7,497 passed, 2 failed**; 58 not executed (skipped, todo or filtered out).
+
+| Failure | Classification | Disposition |
+|---|---|---|
+| `apps/cli` `studio-terminal-scenarios` SC-002, the latency assertion | Flaky: passed alone at normal priority with no code change (rerun recorded); in `tests/status/FLAKY.md` | Not caused by this Story. The test's instability was accepted by the Product Owner on 2026-12-21 (Issue `Q-014`, v3.0, `Resolved`: "test instability accepted") |
+| `apps/studio` `ws-add-ons` control | Environmental (Node 26 `http.websocketMask`), Issue `Q-080` | Not caused by this Story. The Product Owner directed on 2026-12-23 that `Q-080` stays `Open`, outside this Story, with its test unchanged |
+
+No failure was caused by this Story, and none was fixed. **Full Tests' gate is satisfied** by the Product Owner's existing decisions on what remains; **Implement is `Completed`.**

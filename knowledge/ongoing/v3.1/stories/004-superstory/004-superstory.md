@@ -26,7 +26,7 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 3. Sandbox | Skipped (Product Owner, 2026-12-22: no user interface) | |
 | 4. Tasks | Completed (breakdown approved by the Product Owner on 2026-12-22) | [03-tasks.md](./03-tasks.md) |
 | 5. Implement | Completed (6 of 6 parent slices: 1 to 4, 6 and 7; slice 5 cancelled by the Product Owner; Full Tests 7,497 of 7,499, the two failures not caused by this Story and dispositioned by existing Product Owner decisions; see [the log](./03-implementation-log.md#full-tests-2026-12-23)) | [03-implementation-log.md](./03-implementation-log.md) |
-| 6. Reconcile | Not Started | |
+| 6. Reconcile | In Progress (Fundamental updated; the public pages re-verified next) | |
 
 ## Key Decisions / Open Questions
 

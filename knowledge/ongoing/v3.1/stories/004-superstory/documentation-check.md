@@ -312,3 +312,231 @@ Checked against: all 33 declared sources. 32 equal their verified digests; `apps
 Result: no statement of the page is affected: what it says holds for methodology 3.0.0 and the released Toolkit, and it says nothing that the Superstory additions contradict. The page was not edited.
 
 Verdict: accurate, under the limits above
+
+## Reconcile: the Fundamental changes of the Story (2026-12-23)
+
+After `/rdd-reconcile` of Story v3.1/004 updated Fundamental knowledge, `impact` listed the 28 pages below. The Fundamental changes state the development state (methodology 3.1.0, Superstories) beside the unchanged facts of the published Toolkit 3.0.0. Each page was searched for the statements these changes could affect (the bundled version and its counts of commands, resources and package entries; Codex verification; updates; initialization; record reading; Studio's records), and the lines found are named below, under the method and limits of the [method above](#method).
+
+## Reconcile: introduction
+
+Checked against: all 6 declared sources. 4 equal their verified digests; `methodology/distributed-methodology.md` differs by methodology 3.1.0 with Superstories in the development state only, and its acceptance; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex.
+
+Result: Line 41 says the Documentation describes methodology 3.0.0, which stays true; the page says nothing about Codex results or Superstories. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: introduction/why-rdd
+
+Checked against: all 4 declared sources. 3 equal their verified digests; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex.
+
+Result: Line 45 names the two supported agents; the new Codex limitation concerns only Superstories, which the page does not mention. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: getting-started
+
+Checked against: all 7 declared sources. 3 equal their verified digests; `methodology/distributed-methodology.md` differs by methodology 3.1.0 with Superstories in the development state only, and its acceptance; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/distribution.md` differs by the development-state package holds 281 entries and methodology 3.1.0; the published 3.0.0 is unchanged; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state.
+
+Result: Line 7 names the supported agents and platforms; nothing about the bundled version, initialization or the package count. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: getting-started/installation
+
+Checked against: all 8 declared sources. 3 equal their verified digests; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/distribution.md` differs by the development-state package holds 281 entries and methodology 3.1.0; the published 3.0.0 is unchanged; `product/methodology-updates.md` differs by the update ends at 3.1.0 in the development state, its counts, and the update from 3.0.0 on a private build; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Line 30 says the package holds methodology 3.0.0 and 14 agent commands, true of the published package; the page installs the published package only. Updates, initialization and Studio are mentioned without the changed facts. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: getting-started/new-project
+
+Checked against: all 9 declared sources. 5 equal their verified digests; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/distribution.md` differs by the development-state package holds 281 entries and methodology 3.1.0; the published 3.0.0 is unchanged; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state; `product/project-validation.md` differs by the reading of Superstory hubs and nested Stories under the 3.1.0 contract set.
+
+Result: Lines 54 and 66 show `rdd init` of the published Toolkit (methodology 3.0.0, 14 agent commands), still accurate for it; no validation statement about Superstories. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: getting-started/existing-project
+
+Checked against: all 6 declared sources. 3 equal their verified digests; `methodology/distributed-methodology.md` differs by methodology 3.1.0 with Superstories in the development state only, and its acceptance; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state.
+
+Result: Line 24 compares with the bundled 3.0.0 of the published Toolkit; line 83 on migration is unchanged by this Story. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: concepts/governing-documents
+
+Checked against: all 12 declared sources. 7 equal their verified digests; `methodology/distributed-methodology.md` differs by methodology 3.1.0 with Superstories in the development state only, and its acceptance; `product/methodology-updates.md` differs by the update ends at 3.1.0 in the development state, its counts, and the update from 3.0.0 on a private build; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state; `product/project-validation.md` differs by the reading of Superstory hubs and nested Stories under the 3.1.0 contract set; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Line 64 says 14 agent commands, true of 3.0.0; lines 38, 39 and 58 on templates, governing documents and `rdd update` are unchanged in substance. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: concepts/roles
+
+Checked against: all 15 declared sources. 13 equal their verified digests; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: No statement about agent verification, versions or Studio's records that the changes touch. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: concepts/versions
+
+Checked against: all 4 declared sources. 3 equal their verified digests; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state.
+
+Result: Line 62, added in slice 7, states Superstory release handling as in development; initialization is not described here beyond the first version, whose form is unchanged. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: story-lifecycle
+
+Checked against: all 9 declared sources. 8 equal their verified digests; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Line 81, added in slice 7, states the nested part as in development; nothing about Studio's records message. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: guides/ai-agents
+
+Checked against: all 14 declared sources. 11 equal their verified digests; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/project-validation.md` differs by the reading of Superstory hubs and nested Stories under the 3.1.0 contract set; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Lines 8, 60 and 78 on installed commands and records are unchanged in substance; no Codex verification claim about Superstories. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: guides/testing
+
+Checked against: all 6 declared sources. 4 equal their verified digests; `product/methodology-updates.md` differs by the update ends at 3.1.0 in the development state, its counts, and the update from 3.0.0 on a private build; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state.
+
+Result: Its statements on test records (lines 60 and 150 to 163) are unaffected by the update and initialization changes. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: guides/parallel-work
+
+Checked against: all 14 declared sources. 11 equal their verified digests; `product/methodology-updates.md` differs by the update ends at 3.1.0 in the development state, its counts, and the update from 3.0.0 on a private build; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: The section `superstories` (lines 99 to 110) already states the development state, the Claude Code-only verification and that Studio does not show Superstories; line 91 names the published 3.0.0. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: guides/versions
+
+Checked against: all 6 declared sources. 4 equal their verified digests; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state; `product/project-validation.md` differs by the reading of Superstory hubs and nested Stories under the 3.1.0 contract set.
+
+Result: Line 86 describes the release decision of 3.0.0; line 96 states the Superstory decision as in development; nothing about validation counts. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: guides/product-methodology
+
+Checked against: all 6 declared sources. 4 equal their verified digests; `product/methodology-updates.md` differs by the update ends at 3.1.0 in the development state, its counts, and the update from 3.0.0 on a private build; `product/project-validation.md` differs by the reading of Superstory hubs and nested Stories under the 3.1.0 contract set.
+
+Result: Lines 63, 64 and 148 concern product obligations, `AGENTS.md` and `rdd update` without the changed facts. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: guides/updating
+
+Checked against: all 5 declared sources. 1 equal their verified digests; `product/distribution.md` differs by the development-state package holds 281 entries and methodology 3.1.0; the published 3.0.0 is unchanged; `product/methodology-updates.md` differs by the update ends at 3.1.0 in the development state, its counts, and the update from 3.0.0 on a private build; `product/project-validation.md` differs by the reading of Superstory hubs and nested Stories under the 3.1.0 contract set; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Line 16 says updating to the bundled 3.0.0 is checked by the Toolkit's tests, true of the published Toolkit; the 3.1.0 counts concern the development state only. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: studio
+
+Checked against: all 19 declared sources. 16 equal their verified digests; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/distribution.md` differs by the development-state package holds 281 entries and methodology 3.1.0; the published 3.0.0 is unchanged; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Lines 110 and 161 on records and agents are unchanged in substance; Superstories are not mentioned and the published Studio has none. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: studio/visual-world
+
+Checked against: all 3 declared sources. 2 equal their verified digests; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Line 106 says records are read as the project's declared version defines them, which the nested reading under 3.1.0 follows. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: studio/knowledge
+
+Checked against: all 15 declared sources. 14 equal their verified digests; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Lines 155 and 221 on released versions and record formats are unaffected. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: studio/terminals
+
+Checked against: all 18 declared sources. 15 equal their verified digests; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/distribution.md` differs by the development-state package holds 281 entries and methodology 3.1.0; the published 3.0.0 is unchanged; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Lines 9 and 174 to 179 on release counts of Stories not closed hold for the published Studio; the inclusion of nested Stories applies only to the development state. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: reference/cli
+
+Checked against: all 18 declared sources. 13 equal their verified digests; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/methodology-updates.md` differs by the update ends at 3.1.0 in the development state, its counts, and the update from 3.0.0 on a private build; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state; `product/project-validation.md` differs by the reading of Superstory hubs and nested Stories under the 3.1.0 contract set; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Lines 69 and 104 show the published Toolkit's `rdd init` (14 agent commands, methodology 3.0.0), still accurate for it. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: reference/skills
+
+Checked against: all 21 declared sources. 17 equal their verified digests; `methodology/distributed-methodology.md` differs by methodology 3.1.0 with Superstories in the development state only, and its acceptance; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Line 1 names methodology 3.0.0's 14 commands and the two in development; the section `superstory-commands` states their status. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: reference/agent-integrations
+
+Checked against: all 8 declared sources. 3 equal their verified digests; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/methodology-updates.md` differs by the update ends at 3.1.0 in the development state, its counts, and the update from 3.0.0 on a private build; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state; `product/project-validation.md` differs by the reading of Superstory hubs and nested Stories under the 3.1.0 contract set; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Lines 13 and 23 say 14 agent commands, true of 3.0.0; line 92 on checked Claude Code versions is unchanged. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: reference/project-structure
+
+Checked against: all 18 declared sources. 11 equal their verified digests; `methodology/distributed-methodology.md` differs by methodology 3.1.0 with Superstories in the development state only, and its acceptance; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/distribution.md` differs by the development-state package holds 281 entries and methodology 3.1.0; the published 3.0.0 is unchanged; `product/methodology-updates.md` differs by the update ends at 3.1.0 in the development state, its counts, and the update from 3.0.0 on a private build; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state; `product/project-validation.md` differs by the reading of Superstory hubs and nested Stories under the 3.1.0 contract set; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Lines 5, 15, 58, 78 and 113 describe a project of the published Toolkit (14 commands, methodology 3.0.0); line 158 states the Superstory folder as in development. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: reference/records
+
+Checked against: all 7 declared sources. 5 equal their verified digests; `product/project-validation.md` differs by the reading of Superstory hubs and nested Stories under the 3.1.0 contract set; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Lines 12 and 178 name the versions whose records the published Toolkit reads; the section `superstory` (line 145) states C10 as in development, consistent with the new validation knowledge. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: reference/platforms
+
+Checked against: all 11 declared sources. 4 equal their verified digests; `methodology/distributed-methodology.md` differs by methodology 3.1.0 with Superstories in the development state only, and its acceptance; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/distribution.md` differs by the development-state package holds 281 entries and methodology 3.1.0; the published 3.0.0 is unchanged; `product/methodology-updates.md` differs by the update ends at 3.1.0 in the development state, its counts, and the update from 3.0.0 on a private build; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state; `product/project-validation.md` differs by the reading of Superstory hubs and nested Stories under the 3.1.0 contract set; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Line 3 and the methodology-version section describe the published 3.0.0 and say 3.1.0 is in development; lines 39 and 111 state Superstories' status and their Claude Code-only verification; line 74 on Codex is unchanged. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: reference/troubleshooting
+
+Checked against: all 33 declared sources. 28 equal their verified digests; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/methodology-updates.md` differs by the update ends at 3.1.0 in the development state, its counts, and the update from 3.0.0 on a private build; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state; `product/project-validation.md` differs by the reading of Superstory hubs and nested Stories under the 3.1.0 contract set; `product/studio.md` differs by the records message carries nested Stories and no Superstory; Studio has no Superstory display.
+
+Result: Lines 145, 195, 308 and 387 show messages of the published Toolkit with methodology 3.0.0, still accurate for it. The page was not edited.
+
+Verdict: accurate, under the limits above
+
+## Reconcile: reference/glossary
+
+Checked against: all 3 declared sources. 1 equal their verified digests; `product/agent-integrations.md` differs by one limitation: the 3.1.0 sessions ran with Claude Code only, none with Codex; `product/project-initialization.md` differs by the initial-version form pinned to 3.1.0 (form unchanged) and 16 Skills in the development state.
+
+Result: Line 23 (14 commands) and lines 107 and 112 (bundled methodology 3.0.0) describe the published Toolkit; line 87 states Superstory as in development. The page was not edited.
+
+Verdict: accurate, under the limits above

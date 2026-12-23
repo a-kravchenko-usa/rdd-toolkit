@@ -39,7 +39,7 @@ Research and decisions made along the way are part of Ongoing knowledge too. Eac
 
 Knowledge reaches Fundamental through reconciliation. At the end of a Story, its last stage compares what was actually built with what was specified and planned, and writes the durable results into Fundamental knowledge, correcting existing statements rather than adding duplicates. Work that was planned but not done, or deferred, stays in Ongoing; it is never described in Fundamental as current. See [Reconcile](/docs/story-lifecycle/reconcile/#fundamental).
 
-A fix that kept a workspace is reconciled too, and only knowledge that is genuinely durable moves into Fundamental. Documentation maintenance, such as repairing a link or clarifying wording without changing its meaning, can be done directly. Migration, which brings an existing project's accumulated knowledge into RDD as Story 000 and is **Experimental**, also writes into Fundamental, admitting only verified knowledge and intent the Product Owner has confirmed; see [Bring an existing project](/docs/getting-started/existing-project/#migrate).
+A fix that kept a workspace is reconciled too, and only knowledge that is genuinely durable moves into Fundamental. Documentation maintenance, such as repairing a link or clarifying wording without changing its meaning, can be done directly. Migration, which brings an existing project's accumulated knowledge into RDD as Story 000, also writes into Fundamental, admitting only verified knowledge and intent the Product Owner has confirmed; see [Migrate an existing project](/docs/getting-started/migration/).
 
 Fundamental is not a place to draft what will be built: in the Story lifecycle, a proposal stays in Ongoing until it has been built, verified and reconciled.
 

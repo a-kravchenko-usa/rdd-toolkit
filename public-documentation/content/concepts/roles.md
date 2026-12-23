@@ -47,7 +47,7 @@ The following decisions belong to the Product Owner alone. The methodology tells
 | Allowing a Commit Gate run estimated to exceed ten minutes; approving Release Tests; requesting a Nightly Net, persona or real-world test runs, or load tests; approving changes to the smoke set and additions to the list of complex infrastructure tests | During testing | [Test and verify](/docs/guides/testing/) |
 | Deciding release readiness, and authorizing production deployment or other publication | Before a release | [Versions and releases](/docs/concepts/versions/#release) |
 
-Migration, which brings an existing project's accumulated knowledge into RDD as Story 000 and is **Experimental**, reserves further decisions to the Product Owner, such as approving each unit of migrated knowledge and the migration's closure. See [Bring an existing project](/docs/getting-started/existing-project/#migrate).
+Migration, which brings an existing project's accumulated knowledge into RDD as Story 000, reserves further decisions to the Product Owner, such as approving each unit of migrated knowledge and the migration's closure. See [Migrate an existing project](/docs/getting-started/migration/).
 
 ## What an agent may decide {#agent-decisions}
 

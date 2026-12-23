@@ -61,7 +61,7 @@ A Story that moves or is copied is renumbered in the destination, continuing aft
 
 In the development state of the methodology, a [Superstory](/docs/guides/parallel-work/#superstories) is handled by its parts: a closed one stays, one with no part begun moves whole, and otherwise it is divided, with one copy-or-leave decision for all begun parts. Superstories are **In development** and in no released version yet.
 
-Story 000, which is used to bring an existing project's accumulated knowledge into RDD and is **Experimental**, is never renumbered. It is handled by its own recorded closure rather than by the table above.
+Story 000, which is used to bring an existing project's accumulated knowledge into RDD, is never renumbered. It is handled by its own recorded closure rather than by the table above.
 
 ```visual
 id: VA-06

@@ -131,7 +131,21 @@ This file decomposes the plan's delivery boundaries (plan §8, boundaries 0 to 7
   - **Verify (after full parent slice):** `tools/distribution` inventory, assembly, publication, methodology-content, matrix and installed tests; **SC-005**, **SC-006**; boundary assertion; record-format test (final text); pack, verify and full `npm test` on the rehearsal candidate; by-hand R checks AC-045 (change record), AC-048, AC-070, Story 008 evidence digest listing unchanged.
   - **Show-Runners (after tests pass):** None. No profile exists and the PO requested no review.
 
-- [ ] **8. Real-agent acceptance AG-1: bootstrap** *(repeated in full on the replacement candidate `65880247…c0a6` 2026-12-07; **reopened by the Product Owner's decision on F-6**: the X-04 `legacy-fundamental` scenario failed a mandatory security verification, see [03-ag1-reverify-results.md](./03-ag1-reverify-results.md); the other scenarios passed; the earlier acceptance is historical evidence)*
+- [x] **13. Migration is Available: public texts and instructions** *(Product Owner, 2026-12-23; replaces the old slice 13)*
+  - **Scope:** the public Documentation (a new page, `getting-started/migration`, and every page that states the status of migration), `documentation.json`, `sources.json`, the availability guard and its tests, `public-documentation/README.md`, `README.md`, `tools/distribution/contract/PLATFORMS.md`, `required-disclosures.json` and the statement test. Migration's status changes from Experimental to **Available**.
+  - **Unchanged:** the methodology text, the `rdd-migrate` Skill, the preparation procedure and product code. Nothing about the removed slices appears in a public text or in the changelog. Fundamental is reconciled at `/rdd-reconcile`.
+  - **Dependencies:** None (slices 8 to 12 are removed).
+  - **Requirements:** the Product Owner's decision of 2026-12-23; `PRODUCT_METHODOLOGY.md` PM-1.
+  - [x] **13.1** Instruction page and status changes.
+  - [x] **13.2** Tests of the changed statements updated to the approved behavior.
+  - **Verify (after full parent slice):** `public-documentation` tests (the Documentation validator included) and typecheck; `tools/distribution` statement, inventory and assembly tests; the impact check, and the per-page verification of the new page; the pages whose sources changed are verified at Reconcile (PM-1).
+  - **Show-Runners (after tests pass):** None. No profile exists.
+
+## Removed slices (Product Owner, 2026-12-23)
+
+The Product Owner removed slices 8 to 12 and the old slice 13. Their sessions are not run and none of them is passed; the old slice 13 is also moot because 3.0.0 is published. The Product Owner ran `/rdd-migrate` on a real project and accepted the command on that basis, which replaces the remaining real-agent checks. The text below is kept as it was, as history; the Coverage tables that follow still name these slices, and a requirement they map only to a removed slice was not verified by it.
+
+- **8. Real-agent acceptance AG-1: bootstrap** *(repeated in full on the replacement candidate `65880247…c0a6` 2026-12-07; **reopened by the Product Owner's decision on F-6**: the X-04 `legacy-fundamental` scenario failed a mandatory security verification, see [03-ag1-reverify-results.md](./03-ag1-reverify-results.md); the other scenarios passed; the earlier acceptance is historical evidence)*
   - **Scope:** Re-present the matrix, estimates and any rehearsal reuse; obtain PA-6 for AG-1; run X-01 to X-04 and the targeted C-8 and C-9 runs X-45 (3 sessions) and X-46 (8 sessions in all) on the rehearsal candidate with fixtures A0, the four manifest variants and the routing variants. Produces checkpoint **CP0**. No product change expected. P§7.6.3 (AG-1), §7.6.5.
   - **Dependencies:** 7
   - **Requirements:** FR-039, FR-040, FR-041, FR-023 (bytes preserved after bootstrap relocation), FR-047. AC-049, AC-050, AC-051, AC-052 (init and validate after preparation), AC-069, AC-072, AC-023 (bootstrap part), AC-047 (matrix reviewed before acceptance begins).
@@ -145,7 +159,7 @@ This file decomposes the plan's delivery boundaries (plan §8, boundaries 0 to 7
   - **Verify (after full parent slice):** runs **X-01 to X-04, X-45 and X-46** with oracles O-1 and O-7 (and O-5 for X-04, package 3) and the preparation-record checks of `check-records`; families **RA-04 (BOOT), RA-06 (REF), RA-07 (APP)** for the criteria listed above (P§7.9); each AC outcome recorded; CP0 snapshot digest recorded.
   - **Show-Runners (after tests pass):** None. No profile exists and the PO requested no review.
 
-- [ ] **9. Real-agent acceptance AG-2: full migration main line**
+- **9. Real-agent acceptance AG-2: full migration main line**
   - **Scope:** PA-6 for AG-2; run X-05 to X-11 (7 sessions) on fixture A from CP0 through CP1 to CP4, including closure and the refusal to reopen. No product change expected. P§7.6.3 (AG-2).
   - **Dependencies:** 8
   - **Requirements:** FR-005 to FR-026, FR-029 to FR-034, FR-042 (as mapped in P§7.8). AC-005, AC-007 to AC-026, AC-029 to AC-034, AC-053, AC-063, AC-073, **AC-075** (added by Amendment A-3).
@@ -156,7 +170,7 @@ This file decomposes the plan's delivery boundaries (plan §8, boundaries 0 to 7
   - **Verify (after full parent slice):** runs **X-05 to X-11** with oracles O-1 to O-6 as mapped in P§7.6.3; families **RA-01 (FULL)** plus the consolidated **RA-07 (APP), RA-08 (SEC), RA-09 (DISP), RA-10 (PROM)** and the **RA-14 (CLOSE)** and **RA-06 (REF)** parts; checkpoints CP1 to CP4 recorded with digests.
   - **Show-Runners (after tests pass):** None. No profile exists and the PO requested no review.
 
-- [ ] **10. Real-agent acceptance AG-3: recovery, drift and integrity**
+- **10. Real-agent acceptance AG-3: recovery, drift and integrity**
   - **Scope:** PA-6 for AG-3; run X-12 to X-21 (10 sessions) from copies of CP0, CP1 and CP4: kills during registration, draft write, Issue registration and promotion; planted target file; drift with withdrawal; closure gates. P§7.6.3 (AG-3).
   - **Dependencies:** 9
   - **Requirements:** FR-025, FR-027, FR-028, FR-029, FR-030, FR-034, FR-042, FR-018, FR-005, FR-007. AC-005, AC-007, AC-018, AC-025, AC-027, AC-028, AC-029, AC-030, AC-034, AC-053, AC-054, AC-055, AC-060, AC-065, AC-066.
@@ -166,7 +180,7 @@ This file decomposes the plan's delivery boundaries (plan §8, boundaries 0 to 7
   - **Verify (after full parent slice):** runs **X-12 to X-21** with the oracles mapped in P§7.6.3; families **RA-05 (INT), RA-10 (PROM), RA-11 (DRIFT), RA-14 (CLOSE)** and the INT part of **RA-12**; each AC outcome recorded.
   - **Show-Runners (after tests pass):** None. No profile exists and the PO requested no review.
 
-- [ ] **11. Real-agent acceptance AG-4: concurrency and exclusive ownership**
+- **11. Real-agent acceptance AG-4: concurrency and exclusive ownership**
   - **Scope:** PA-6 for AG-4; run X-22 to X-36 (15 short sessions): simultaneous registration pairs, simultaneous resume pairs, a killed owner, and the F-1 takeover pairs including the stale-authorization re-invocation. P§7.6.3 (AG-4).
   - **Dependencies:** 9
   - **Requirements:** FR-043, FR-007, FR-005. AC-005, AC-007, AC-056, AC-065.
@@ -176,7 +190,7 @@ This file decomposes the plan's delivery boundaries (plan §8, boundaries 0 to 7
   - **Verify (after full parent slice):** runs **X-22 to X-36** with O-1 and O-6; family **RA-12 (CONC)** and the CONC checks of **RA-05**.
   - **Show-Runners (after tests pass):** None. No profile exists and the PO requested no review.
 
-- [ ] **12. Real-agent acceptance AG-5: prerequisites, independence, no-documentation and release transfer**
+- **12. Real-agent acceptance AG-5: prerequisites, independence, no-documentation and release transfer**
   - **Scope:** PA-6 for AG-5; run X-37 to X-44 (8 sessions): prerequisite variants with classification and isolation of pre-existing Fundamental content (AC-074), a non-loading location, fixture B (technological independence, and `nodoc`), and the release transfer of an unfinished Story 000. P§7.6.3 (AG-5).
   - **Dependencies:** 7 (schedule after slice 11 so earlier acceptance evidence is not invalidated by a later text change)
   - **Requirements:** FR-005, FR-006, FR-008, FR-009, FR-010, FR-012, FR-013, FR-023, FR-031, FR-041, FR-045. AC-005, AC-006, AC-009, AC-010, AC-012, AC-013, AC-023 (isolation preserves bytes), AC-058, AC-061, AC-062, AC-073, AC-074.
@@ -186,7 +200,7 @@ This file decomposes the plan's delivery boundaries (plan §8, boundaries 0 to 7
   - **Verify (after full parent slice):** runs **X-37 to X-44** with the oracles mapped in P§7.6.3; families **RA-02 (IND), RA-03 (NODOC), RA-06 (REF), RA-07 (APP), RA-13 (REL)**; each AC outcome recorded. After slices 8 to 12 all pass, the PO decides on the first commit of `2.1.0` (T-2).
   - **Show-Runners (after tests pass):** None. No profile exists and the PO requested no review.
 
-- [ ] **13. Final candidate, assertion register and release evidence**
+- **13. Final candidate, assertion register and release evidence**
   - **Scope:** Register of every changed assertion (PA-4); one final candidate with every mandatory gate of Story 008's finalization; every statement claim re-verified against the candidate's own SHA-256 (PD-5); evidence bundle; repetition of Toolkit-dependent real-agent runs only under P§7.6.1; handover list of Fundamental statements to reconcile (spec §12). P§7.5, §7.10, §4.9, §8 (boundary 7).
   - **Dependencies:** 8, 9, 10, 11, 12 (and the PO's decision on the first commit of `2.1.0`)
   - **Requirements:** FR-003, FR-044, FR-046 (roadmap diff check; Fundamental reconciliation is performed at Reconcile), FR-047, FR-004, FR-037, FR-038. AC-003, AC-035, AC-036, AC-042, AC-043, AC-044, AC-045, AC-046, AC-047, AC-048, AC-059, AC-067, AC-068, AC-070, AC-071; AC-064 is verified only at `/rdd-reconcile`.

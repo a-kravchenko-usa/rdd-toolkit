@@ -170,9 +170,9 @@ Review it, then run the `rdd update --confirm <plan-id>` command that it prints.
 ### Use RDD in an existing project
 
 - **The project already follows RDD:** use `rdd adopt`. At least one of its two Toolkit-managed governing documents must be identical to the bundled version. Adoption only records the files that match. It installs nothing, including the agent commands.
-- **The project has its own documentation and history:** migrating them into RDD is **experimental**. If existing files conflict with `rdd init`, the project is first prepared with the procedure in [Preparing an existing project](docs/preparing-an-existing-project.md).
+- **The project has its own documentation and history:** migrate them into RDD with the agent command `/rdd-migrate`. If existing files conflict with `rdd init`, the project is first prepared with the procedure in [Preparing an existing project](docs/preparing-an-existing-project.md).
 
-See [Bring an existing project](https://rddtoolkit.com/docs/getting-started/existing-project/) before you start.
+Commit or copy the project first. See [Migrate an existing project](https://rddtoolkit.com/docs/getting-started/migration/) for the steps.
 
 ## RDD Studio
 

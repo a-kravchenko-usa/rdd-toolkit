@@ -131,7 +131,7 @@ A Story is identified by its folder path, never by its name or its title heading
 
 ## Story 000 {#story-000}
 
-Story 000, `stories/000-migration/`, is used only for migration, which is **Experimental** (see [Platforms and limitations](/docs/reference/platforms/#experimental)). Its hub, `000-migration.md`, has its own record:
+Story 000, `stories/000-migration/`, is used only for [migration](/docs/getting-started/migration/). Its hub, `000-migration.md`, has its own record:
 
 | Element | Exact form |
 |---|---|

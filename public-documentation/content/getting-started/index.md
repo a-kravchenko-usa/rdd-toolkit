@@ -4,7 +4,7 @@ This section takes you from nothing to a first completed Story. To begin at once
 
 - **Learn the method.** Start with [What is RDD](/docs/introduction/), then read [the Story lifecycle overview](/docs/story-lifecycle/).
 - **See what the tooling does.** [CLI commands](/docs/reference/cli/) describes each `rdd` command as examined for this Documentation.
-- **Judge whether it fits your setup.** macOS on Apple silicon is the primary platform (Linux is supported as Beta), the supported AI agents are Claude Code and, with limitations, OpenAI Codex, and some parts are experimental or not available; [Platforms and limitations](/docs/reference/platforms/) states the status of each.
+- **Judge whether it fits your setup.** macOS on Apple silicon is the primary platform (Linux is supported as Beta), the supported AI agents are Claude Code and, with limitations, OpenAI Codex, and some parts have limitations or are not available; [Platforms and limitations](/docs/reference/platforms/) states the status of each.
 
 ## The path to a first Story {#path}
 
@@ -23,7 +23,7 @@ Where you start depends on the project you have:
 |---|---|---|---|
 | No project yet, or an empty folder | Initialize it with `rdd init` | **Available** | [Start a new project](/docs/getting-started/new-project/) |
 | A project that already follows RDD but was not set up by the Toolkit | Attach the Toolkit to it with `rdd adopt`, when at least one of its governing documents is identical to the one the Toolkit bundles | **Available** | [Adopting a project that already follows RDD](/docs/getting-started/existing-project/#adopt) |
-| A project whose existing knowledge you want to bring into RDD | Migration, as Story 000 | **Experimental** | [Migrating an existing project's knowledge](/docs/getting-started/existing-project/#migrate) |
+| A project whose existing knowledge you want to bring into RDD | Migration, as Story 000 | **Available** | [Migrate an existing project](/docs/getting-started/migration/) |
 
 Adoption and migration are different tasks: adoption only records which of the project's methodology files are identical to the Toolkit's, while migration brings a project's accumulated knowledge into RDD.
 

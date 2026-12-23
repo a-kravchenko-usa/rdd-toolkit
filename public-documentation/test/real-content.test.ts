@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { assetInventory, type Placeholder, validate } from "../src/index.js";
-import { availabilityProblems, blocksOf as blocks, calloutsOf as callouts, commandsOf, documentedInstall, offersOtherInstall, unpublishedWording } from "../src/availability.js";
+import { availabilityProblems, commandsOf, documentedInstall, offersOtherInstall, unpublishedWording } from "../src/availability.js";
 import { loadInput, workspace } from "./support/load.js";
 
 // GT-D1 (Story v3/004, plan §6.2): the real content passes the validator, its asset inventory equals the recorded one,
@@ -56,12 +56,11 @@ describe("availability guard (GT-D1, FR-044; port of Landing GT-02)", () => {
     expect(commandsOf(read("getting-started/installation.md"))).toContain(documentedInstall);
   });
 
-  it("Bring an existing project states that it is experimental and its acceptance not complete, and offers nothing to run", () => {
-    const page = read("getting-started/existing-project.md");
-    expect(callouts(page)).toContain("currently experimental");
-    expect(callouts(page)).toContain("acceptance with a real agent is not complete");
-    expect(callouts(page)).not.toMatch(/\b(blocker|RB-005)\b[^.]*\bopen\b/i);
-    expect(blocks(page)).toEqual([]);
+  it("Migration is documented with its command, and no page calls it experimental", () => {
+    expect(read("getting-started/migration.md")).toContain("```agent\n/rdd-migrate\n```");
+    // The row that defines the term, which starts with it, stays; a capability row that carries it does not.
+    const stated = (file: string) => real.files[file]!.replace(/^\| \*\*Experimental\*\* \|.*$/gm, "");
+    expect(files.filter((file) => /\*\*Experimental\*\* \||migration is (currently )?\**experimental|acceptance (with a real agent )?is (unfinished|not complete)/i.test(stated(file)))).toEqual([]);
   });
 
   it("the guard's one entry point reports nothing on the real content, and a broken restriction when one is added", () => {
@@ -73,18 +72,5 @@ describe("availability guard (GT-D1, FR-044; port of Landing GT-02)", () => {
       `${page}: states that the Toolkit is not published`,
       `${page}: does not show the documented installation command`,
     ]);
-  });
-
-  it("reports an existing-project page that drops the unfinished acceptance or calls the resolved blocker open (Issue Q-072)", () => {
-    const file = "content/getting-started/existing-project.md";
-    const stale = real.files[file]!.replace("Its acceptance with a real agent is not complete", "The Release Blocker `RB-005` is still open");
-    expect(availabilityProblems({ ...real.files, [file]: stale })).toEqual([
-      `${file}: does not state that the real-agent acceptance is not complete`,
-      `${file}: states that the resolved blocker is open`,
-    ]);
-  });
-
-  it("would see a terminal block if one were added", () => {
-    expect(blocks("```terminal\nrdd adopt\n```")).toEqual(["terminal"]);
   });
 });

@@ -92,8 +92,14 @@
             "slug": "existing-project",
             "title": "Bring an existing project",
             "description": "Adopting RDD in a project that already exists: adoption, preparation and migration.",
-            "written": true,
-            "status": "Experimental"
+            "written": true
+          },
+          {
+            "kind": "page",
+            "slug": "migration",
+            "title": "Migrate an existing project",
+            "description": "Preparing a project, running /rdd-migrate, your decisions, continuing after a break and closing.",
+            "written": true
           }
         ]
       },
@@ -389,6 +395,10 @@
     {
       "path": "content/getting-started/existing-project.md",
       "page": "getting-started/existing-project"
+    },
+    {
+      "path": "content/getting-started/migration.md",
+      "page": "getting-started/migration"
     },
     {
       "path": "content/concepts/knowledge.md",

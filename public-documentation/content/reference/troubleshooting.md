@@ -184,7 +184,7 @@ Nothing was changed.
 
 **Cause.** Neither governing document, `DEVELOPMENT_METHODOLOGY.md` or `TEST_METHODOLOGY.md`, exists in the folder. Adoption is for a project that already follows RDD.
 
-**What to do.** To start a new RDD project in this folder, use [`rdd init`](/docs/reference/cli/#init). Bringing an existing project's accumulated knowledge into RDD is a different task, migration, which is **Experimental**; see [Bring an existing project](/docs/getting-started/existing-project/#status).
+**What to do.** To start a new RDD project in this folder, use [`rdd init`](/docs/reference/cli/#init). Bringing an existing project's accumulated knowledge into RDD is a different task, migration; see [Migrate an existing project](/docs/getting-started/migration/).
 
 ### No governing document matches the bundled methodology {#no-match}
 

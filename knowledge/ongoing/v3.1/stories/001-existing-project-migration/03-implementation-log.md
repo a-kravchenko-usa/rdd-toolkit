@@ -465,3 +465,40 @@ It is followed in each text by "filtering … results afterwards is not an exclu
 - The Story is **suspended**: Implement is not completed, and Reconcile is not started.
 
 **Not done:** no further test, real-agent campaign or Reconcile; no commit, push or publish.
+
+## Product Owner decisions for closing the Story; new slice 13 started (2026-12-23)
+
+**Acceptance.** The Product Owner ran `/rdd-migrate` on a real project: it works. That is their acceptance of this Story, and it replaces the remaining real-agent checks. Their words: "I ran /rdd-migrate myself on a real project and it works. That is my acceptance of this Story, and it replaces the remaining real-agent checks." The run is the Product Owner's own; no session, transcript or oracle result of it is recorded here.
+
+**Removed.** Slices 8 to 12 and the old slice 13 ("Slices 8 to 12 are removed. Do not run any of these sessions. Slice 13 in its old form is removed too, because 3.0.0 is already published."). Nothing of them was run now and none is marked as passed. Their earlier results stay as historical evidence.
+
+**Remaining work.** The new slice 13 ([tasks](./03-tasks.md)): migration Available in the public texts, with instructions. The Product Owner authorized the record changes this needs.
+
+### Slice 13: texts written; stopped at the two-strike limit (2026-12-23)
+
+**Written.** New page `public-documentation/content/getting-started/migration.md`; migration **Available** in the other public pages, `documentation.json`, `README.md`, `PLATFORMS.md` and `required-disclosures.json`; the availability guard's existing-project rules removed, since they ended with the status (PM-1); the new page declared and verified in `sources.json` ([check](./03-documentation-check.md)). The methodology text, the Skill, the preparation procedure and product code are unchanged. Nothing in a public text mentions the removed slices or a test that was not run.
+
+**Checks.** Typecheck and lint of the affected workspaces passed. `tools/distribution` (statement, inventory and assembly files): 154 of 154. `public-documentation`: 118 of 120. Both at `67f2970`, uncommitted tree.
+
+**The two failures, two executions each.** The second execution was mine, made only to read the full trace, with no change in between; it counts.
+1. `import-guards.test.ts`, "the files under content/ and media/ are the imported ones, by path": out of date. It pins the content files to the import's list, and the approved new page is one more. Proposed: expect the imported paths plus the named new page.
+2. `real-content.test.ts`, "Migration is documented with its command, and no page calls it experimental": a defect of the test as I wrote it. Its pattern also matches the definition of the term **Experimental** on the platforms page, which stays. Proposed: exclude the definition row.
+
+No fix and no further run without the Product Owner's direction. Full Tests has not run.
+
+**Impact check (PM-1).** `getting-started/installation`, `studio` and `reference/platforms` declare `PLATFORMS.md`, which changed; they are verified at Reconcile.
+
+**For Reconcile (Fundamental still says otherwise):** `knowledge/fundamental/README.md` (no completed real-agent acceptance); `methodology/distributed-methodology.md` (the migration's real-agent acceptance is unfinished); `product/public-documentation.md` (the existing-projects restriction and the `RB-005` sentence, and the new page).
+
+### Slice 13 completed; Implement closed (2026-12-23)
+
+**Direction.** The Product Owner directed the two test fixes as proposed, and approved the page and the list of changes with four edits to the page: a five-step overview at the top; one ready sentence that sends the agent to the preparation procedure through `npm root -g`; that a larger project takes several sessions; and new wording on written rules and checking the changes before committing. All four are applied. The headings' own numbers were removed so that the page has one numbering, and the initialization step got a heading that the overview links to.
+
+**The two fixes.** `import-guards.test.ts` expects the imported files plus the new page, named. `real-content.test.ts` skips the row that defines the term **Experimental**. No assertion was removed for either.
+
+**Verification** (`67f2970`, uncommitted tree):
+- `public-documentation`: 120 of 120, the validator included. Typecheck and lint passed.
+- `tools/presentation`, the dependent of the changed code, its ordinary files (`cli`, `guards`, `import`, `manifest-activation`, `presentation-safety`, `rules`): 158 of 158. Its complex tests were not run; `availabilityProblems` keeps its signature.
+- `tools/distribution` (statement, inventory and assembly files): 154 of 154, reused from this slice's earlier run; nothing they read has changed since.
+
+**Full Tests: not run, by the Product Owner's decision.** Their words: "Do not run Full Tests. This is my decision: only texts and their checks changed, and the next Story runs the full set before anything is released." It is not recorded as passed. Implement is `Completed` on this disposition.

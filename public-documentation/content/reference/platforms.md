@@ -31,7 +31,7 @@ Operating systems and Node.js versions are not capabilities. They are described 
 | The Claude Code integration | **Available** | Whether Claude Code loads the project's instructions can depend on the environment: see [Known limitations](#limitations) |
 | Record-format warnings in `rdd validate` | **Available** | For projects on methodology 2.2.0 or later. See [Record formats](/docs/reference/records/#warnings) |
 | RDD Studio | **Available with limitations** | Verified on macOS; on Linux, supported as **Beta**; terminals verified on Apple silicon and on Linux in the environments listed below; no browser claimed as supported. See [RDD Studio](#studio) |
-| Migrating an existing project's accumulated knowledge into RDD (Story 000) | **Experimental** | See [Experimental](#experimental) |
+| Migrating an existing project's accumulated knowledge into RDD (Story 000) | **Available** | With the Claude Code integration. See [Migrate an existing project](/docs/getting-started/migration/) |
 | Adding an agent integration to an initialized project | **Available** | With `rdd init --agent`. It completes what the project's manifest does not yet record, and repairs nothing. See [CLI commands](/docs/reference/cli/#init) |
 | The agent command `/rdd-rename-version`, with Studio's Rename Version control | **Available with limitations** | Tested with Claude Code only. See [Renaming a version](#rename-version) |
 | The OpenAI Codex integration | **Available with limitations** | Tested with one Codex version, on macOS only. See [AI agents](#agents) |
@@ -100,9 +100,9 @@ See [Rename a version in development](/docs/guides/versions/#rename).
 
 ## Experimental {#experimental}
 
-**Migrating an existing project's accumulated knowledge into RDD is Experimental.** The methodology includes an agent command for it, `/rdd-migrate`, and the Toolkit's repository includes a procedure for preparing a project for it. Their acceptance with a real agent is unfinished: testing so far is limited to Claude Code and an earlier methodology version. The rule that keeps an agent away from files that can hold secrets is a written instruction. An agent can fail to follow it, and nothing technically prevents an agent from opening or searching a protected file.
+No capability is **Experimental** at present.
 
-This Documentation describes migration conceptually and gives no runnable instructions for it. See [Bring an existing project](/docs/getting-started/existing-project/#status).
+Migrating an existing project's accumulated knowledge into RDD is **Available**: see [Migrate an existing project](/docs/getting-started/migration/). Its rule that keeps an agent away from files that can hold secrets is a written instruction. An agent can fail to follow it, and nothing technically prevents an agent from opening or searching a protected file.
 
 Adopting a project that already follows RDD is a different task, and it is **Available**: see [`rdd adopt`](/docs/reference/cli/#adopt).
 
@@ -116,7 +116,7 @@ Adopting a project that already follows RDD is a different task, and it is **Ava
 |---|---|---|
 | Agents other than Claude Code and OpenAI Codex | **Not available** | Claude Code and OpenAI Codex; see [AI agents](#agents) |
 | Moving a project to an earlier methodology version, or repairing files at the same version | **Not available** | `rdd update` only moves forward. See [`rdd update`](/docs/reference/cli/#update) |
-| Adopting a project in which neither governing document is identical to the one in the bundled methodology | **Not available** | Preparing the project, initializing it and migrating its knowledge, which is [Experimental](#experimental). See [Bring an existing project](/docs/getting-started/existing-project/#situations) |
+| Adopting a project in which neither governing document is identical to the one in the bundled methodology | **Not available** | Preparing the project, initializing it and migrating its knowledge. See [Migrate an existing project](/docs/getting-started/migration/) |
 
 ## Known limitations {#limitations}
 

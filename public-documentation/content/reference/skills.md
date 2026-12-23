@@ -26,7 +26,7 @@ An agent command is a Skill: a methodology file that tells the AI agent how to c
 | [`/rdd-release-version`](#rdd-release-version) | Versions | Records a release that has already happened | The version `Released` |
 | [`/rdd-rename-version`](#rdd-rename-version) | Versions, **Available with limitations** | Renames a version that is in development | The version under its new name |
 | [`/rdd-reconcile-methodology`](#rdd-reconcile-methodology) | Product Methodology | Maintains the project's own rules | An updated `PRODUCT_METHODOLOGY.md` |
-| [`/rdd-migrate`](#rdd-migrate) | Migration, **Experimental** | Brings an existing project's accumulated knowledge into RDD | Not documented while experimental |
+| [`/rdd-migrate`](#rdd-migrate) | Migration | Brings an existing project's accumulated knowledge into RDD | Story 000 closed on your approval |
 | [`/rdd-superstory`](#superstory-commands) | Superstories, **In development** | Creates or changes a Superstory; asked to continue one, states where it stands | Not in a released version |
 | [`/rdd-sync-superstory`](#superstory-commands) | Superstories, **In development** | Refreshes a Superstory's hub from its parts | Not in a released version |
 
@@ -334,16 +334,23 @@ To add or change a rule, replace `<instructions>` with what the rule should requ
 
 ## `/rdd-migrate` {#rdd-migrate}
 
-**Experimental.** This Documentation gives no invocation for `/rdd-migrate` while migration is Experimental: its acceptance with a real agent is unfinished. See [Platforms and limitations](/docs/reference/platforms/#experimental).
+Brings the accumulated knowledge of an existing project into RDD, as a special Story numbered 000. Legacy documentation is treated as evidence to verify, not as truth, and only verified knowledge and intent you confirm reach Fundamental knowledge. The steps, from preparing the project to closing the migration, are on [Migrate an existing project](/docs/getting-started/migration/).
 
-It is meant to bring the accumulated knowledge of an existing project into RDD, as a special Story numbered 000. Legacy documentation is treated as evidence to verify, not as truth, and only verified knowledge and intent you confirm reach Fundamental knowledge.
+In the agent, enter the following to start a migration or to continue one:
+
+```agent
+/rdd-migrate
+```
 
 | Item | Detail |
 |---|---|
 | Lifecycle | Migration, outside the Story lifecycle |
-| Status | **Experimental** |
+| Arguments | Optionally, in words: guidance and a version name |
+| Requires | The four governing documents, the `knowledge/` folder and a version that is `In Development` |
+| Your decisions | The Charter, the structure of Fundamental knowledge, each area before it is written, what happens to each old source, and closure |
+| Refuses, and changes nothing | A missing prerequisite; a migration that is closed, or held by another session |
 | Records | `knowledge/ongoing/<version>/stories/000-migration/`, one per project |
-| More | What migration involves, and which decisions are yours, is described on [Bring an existing project](/docs/getting-started/existing-project/#migrate) |
+| Does not | Change application code, tests, configuration or build files; commit or push |
 
 ## Superstory commands {#superstory-commands}
 

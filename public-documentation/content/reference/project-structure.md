@@ -165,7 +165,7 @@ A fix workspace, `fixes/<problem-id>-<short-name>/`, holds the working documents
 
 ## Story 000 {#story-000}
 
-Migration is **Experimental** (see [Platforms and limitations](/docs/reference/platforms/#experimental)). `stories/000-migration/` is the folder of Story 000, used to bring an existing project's accumulated knowledge into RDD; see [Bring an existing project](/docs/getting-started/existing-project/#migrate). There is at most one Story 000 per project, and it is never renumbered.
+`stories/000-migration/` is the folder of Story 000, used to bring an existing project's accumulated knowledge into RDD; see [Migrate an existing project](/docs/getting-started/migration/). There is at most one Story 000 per project, and it is never renumbered.
 
 While a migration session works, it holds the hidden folder `knowledge/ongoing/.000-migration.lock/`. A project prepared for migration can also hold an `rdd-preparation/` folder at its root, which holds the files moved out of the way before migration and a record of each move.
 

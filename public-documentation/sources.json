@@ -285,6 +285,34 @@
         "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
       }
     },
+    "getting-started/migration": {
+      "sources": [
+        {
+          "path": "docs/preparing-an-existing-project.md",
+          "sha256": "13ffd1f7dbd619f6f92c044e93b11ef50788805372f6c831491a6905d47e8ad0"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-adoption.md",
+          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
+        },
+        {
+          "path": "knowledge/fundamental/product/project-initialization.md",
+          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+        },
+        {
+          "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
+          "sha256": "bcc35c2851bfc2a6c63956f1dd066899a90ab4bcac34f902f9f775f2501f245f"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-migrate/SKILL.md.resource",
+          "sha256": "cfddd8d9d77e6ac46f2533cf6dc978c4a9200e89bff614abe7b2beca80cd3aae"
+        }
+      ],
+      "verified": {
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#getting-startedmigration",
+        "revision": "67f297074968a18a972cea8e2b9f38426faabd58"
+      }
+    },
     "concepts/knowledge": {
       "sources": [
         {

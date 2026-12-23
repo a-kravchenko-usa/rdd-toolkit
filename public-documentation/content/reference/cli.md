@@ -136,7 +136,7 @@ Adoption is refused only in two cases: when the location of the manifest cannot 
 
 In a project that is already initialized, `rdd adopt` changes nothing and exits with `0`. With `--agent` it is refused instead.
 
-This command is not for migrating an existing project's accumulated knowledge into RDD, which is a separate, experimental topic. Both situations are explained on [Bring an existing project](/docs/getting-started/existing-project/#situations).
+This command is not for migrating an existing project's accumulated knowledge into RDD, which is a separate task. Both situations are explained on [Bring an existing project](/docs/getting-started/existing-project/#situations).
 
 ## `rdd validate` {#validate}
 

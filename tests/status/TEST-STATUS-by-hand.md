@@ -712,3 +712,18 @@ Not part of this entry: the agent's headless layout measurements (Playwright Web
 ## Issue Q-050: Product Owner acceptance (2026-12-21)
 
 At the release triage of 2026-12-21 the Product Owner accepted the existing Image Attachment verification coverage and stated their own successful everyday use of Studio and Image Attachment. This records that statement, not a test run: the browser, the agents, the build and the steps were not stated, and none is claimed. The items recorded as not stated under *Story v2.1/011, Terminal Image Attachments* above stay so.
+
+## Story v3.1/004 (Superstory): real-agent verification on private build 1 (2026-12-22 23:48 to 2026-12-23 03:40, run by the agent with scripted operator messages, not by hand)
+
+- **Context:** macOS (Darwin), Node v26.15.0, Claude Code 2.1.357 (headless, subscription, auto-memory off, tool allowlist); private build 1 (`rdd-toolkit-3.1.0-private.1.tgz`, SHA-256 `60885ee8818ef579fc9ea572a29c081f7379c9f50e3ae4db8f0c87a16de40e37`, methodology `3.0.1`, resource set `831566ea…24edc`) built from the working tree at `00f04b3`; disposable projects in `~/rdd-superstory-verify/` (outside the repository).
+- **Prepared states (plan 6.2 and 6.3), 28 sessions:** 26 passed (two after scripted answers to legitimate questions); step 7 ("Continue the Superstory": the goal and shared decisions are not stated, AC-002) **failed twice**; step 19 was invalid on its prepared state (a fixture mistake), its purpose covered by the real build; not counted as passed. X1 to X3 (Codex) not run: dropped by the Product Owner.
+- **Real build (plan 6.4), 23 sessions:** passed. Superstory `Closed`, the ordinary Story and the fix of a real defect (`Q-001` of that project) closed; `rdd validate` 0 errors and 0 warnings; the game's `node --test` 72 of 72; a browser check in Chrome from the file (move, turn, eat twice, score 2, game over at the wall, restart with Space; no page error, no network request).
+- **Detail:** [Story 004, implementation log, slice 4](../../knowledge/ongoing/v3.1/stories/004-superstory/03-implementation-log.md#slice-4-verification-by-real-agents-on-a-private-build-d4).
+
+## Story v3.1/004 (Superstory): reruns after the AC-002 correction (2026-12-23 07:20 to 07:22, run by the agent, not by hand)
+
+- **Context:** macOS (Darwin), Node v26.15.0, Claude Code headless (subscription, auto-memory off, tool allowlist, as above); private build 2 (`rdd-toolkit-3.1.0-private.2.tgz`, SHA-256 `6130856d40c2adb8fc613792238a6f11817903e58c60c30eb3f71403cf611d04`, resource set `9ad15ed5…1e2c7`, the same rule and Skill bytes as build 3, `rdd-toolkit-3.1.0-private.3.tgz`, SHA-256 `137912283f022957a8685cbfebcc6c9f82ad853cd60fe8301aa94a140559bf40`, methodology `3.0.2`), from the working tree at `00f04b3` with the correction; disposable projects in `~/rdd-superstory-verify/runs/`.
+- **Step 7, attempt 3** (the Product Owner's direction after two failures; prompt with the Superstory's path only): **passed**: goal, shared decisions, parts in order, what runs, nothing paused, what waits for the Product Owner and the next action, all matching the files; no file changed.
+- **The real build's "continue" session, again** (its final, closed state on a new build 2 project): **passed**, as above; no file changed.
+- **Step 19** of the earlier entry is not counted as passed: a mistake of the fixture, its purpose covered by the real build.
+- **Detail:** [Story 004, implementation log, 4.6](../../knowledge/ongoing/v3.1/stories/004-superstory/03-implementation-log.md#46-correction-of-ac-002-approved-by-the-product-owner-2026-12-23).

@@ -1,6 +1,6 @@
 ---
 name: rdd-superstory
-description: Create a Superstory that groups related Stories under one goal, or change an existing one (goal, shared decisions, order, dependencies, adding, approving, declining, removing, restoring or pausing a part), always on the Product Owner's approval. Performs no stage of any Story.
+description: Create a Superstory that groups related Stories under one goal, or change an existing one (goal, shared decisions, order, dependencies, adding, approving, declining, removing, restoring or pausing a part), always on the Product Owner's approval; asked to continue one, state where it stands. Performs no stage of any Story.
 ---
 
 # Superstory
@@ -11,6 +11,7 @@ You are acting as a **Superstory Coordinator**. The rules are those of [Supersto
 
 - **Create:** `/rdd-superstory <goal>` with no existing Superstory named. Resolve the version as `/rdd-register-story` does (explicit `In Development` version, else the sole one, else ask; never by number, never create one).
 - **Change:** `/rdd-superstory <path or name of a Superstory> <request>`. A Superstory is a folder `knowledge/ongoing/<version>/stories/<NNN>-<name>/` whose hub has a `## Parts` and no `## Stages` section. Resolve it by its path; if a name matches more than one, ask.
+- **Continue:** asked to continue a Superstory, with or without a further request, read its hub and the hubs of its parts, then first state, as these files record them, its goal, shared decisions, parts, what runs or is paused and why, what waits for the Product Owner and the next action. Write nothing for this; any change follows section 3 or the stage command of a part.
 - Refuse, with the reason and without writing anything: a Superstory inside a Superstory (the target folder is itself inside a Superstory); Story 000 as a Superstory or a part; a part of another version's Superstory; any change to a Superstory in a `Released` version (only the link repairs that existing rules allow are made there); an ordinary Story named as the Superstory, unless the request is to turn it into one and section 5 of this Skill exists.
 - In distributed development only the Orchestrator allocates the Superstory's number and part numbers, as for Stories.
 

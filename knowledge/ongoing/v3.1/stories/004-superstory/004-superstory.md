@@ -25,7 +25,7 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 2. Plan | Completed (updated plan approved by the Product Owner on 2026-12-22) | [02-plan.md](./02-plan.md), [02-plan-core-text.md](./02-plan-core-text.md) |
 | 3. Sandbox | Skipped (Product Owner, 2026-12-22: no user interface) | |
 | 4. Tasks | Completed (breakdown approved by the Product Owner on 2026-12-22) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | In Progress (3 of 7 parent slices complete; next action: slice 4, verification by real agents on a private build) | [03-implementation-log.md](./03-implementation-log.md) |
+| 5. Implement | In Progress (4 of 7 parent slices complete: 1 to 4; next action: slice 5, the Product Owner's private trial with build 3; see [the log](./03-implementation-log.md#46-correction-of-ac-002-approved-by-the-product-owner-2026-12-23)) | [03-implementation-log.md](./03-implementation-log.md) |
 | 6. Reconcile | Not Started | |
 
 ## Key Decisions / Open Questions
@@ -47,4 +47,5 @@ No explicit `+tag` was passed. All were discovered as affected.
 - **2026-12-22, Tasks approved by the Product Owner:** "I approve the Tasks breakdown in 03-tasks.md." The approval covers the breakdown only; the runs over ten minutes keep their own approvals as listed in [03-tasks.md](./03-tasks.md#runs-over-ten-minutes-presented-separately).
 - **2026-12-22, Codex sessions dropped by the Product Owner:** X1 to X3 are removed from this Story (no Codex limits). They block neither slice 4 nor the freeze and are not counted as passed; FR-031 is verified with Claude Code only, and Reconcile and the public Documentation must say that Superstories were not verified with Codex. Recorded in the [plan](./02-plan.md#63-side-cases) and the [Tasks](./03-tasks.md).
 - **2026-12-22, Product Owner directions after the stop:** correct the stopped test to the documented order and rerun slice 2; fill the npm cache for `Q-079`; run slice 4; for this run only, a new test whose second failure is its own mistake may be corrected and run once more when the approved specification shows the product is right.
-- **Next stage:** `/rdd-implement`, invoked by the Product Owner. Not started.
+- **2026-12-23, AC-002 correction approved by the Product Owner:** one sentence in the rules and a step Continue in `/rdd-superstory`, existing wording shortened without changing a rule (growth 5,996 of 6,000); step 7 and the continue session rerun on a new build and passed; step 19 recorded as a fixture mistake covered by the real build, not as passed; `Q-080` stays `Open`, outside this Story; the general testing rules stay unchanged, the observation on small projects is recorded in this Story only. Detail: [the log, 4.6](./03-implementation-log.md#46-correction-of-ac-002-approved-by-the-product-owner-2026-12-23).
+- **Next action:** slice 5, the Product Owner's private trial, invoked by the Product Owner.

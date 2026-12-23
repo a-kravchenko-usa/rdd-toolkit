@@ -140,6 +140,30 @@ suite("the Superstory rules in DEVELOPMENT_METHODOLOGY.md (development copy)", (
   });
 });
 
+// Slice 4, correction approved by the Product Owner on 2026-12-23 (AC-002): a session asked to continue a Superstory first states where it
+// stands. One sentence in the rules, after the refusal of a stage command, and the same as the step "Continue" of `rdd-superstory`.
+suite("continuing a Superstory (development copy)", () => {
+  it("carries the continue sentence once, in the paragraph on working on a part, within the size limit", () => {
+    const sentence =
+      "Asked to continue a Superstory, a session first states its goal, shared decisions, parts, what runs or is paused and why, what waits for the PO and the next action.";
+    expect(methodology().split(sentence)).toHaveLength(2);
+    const paragraph = subsection().split("\n").find((line) => line.startsWith("**Working on a part.**")) ?? "";
+    expect(paragraph).toContain(`A stage command given a Superstory's path stops and lists its parts. ${sentence}`);
+    expect([...methodology()].length - BASE_CHARACTERS).toBeLessThanOrEqual(GROWTH_LIMIT);
+  });
+
+  it("gives rdd-superstory a step Continue that states the same items and writes nothing, identical in .claude and .agents", () => {
+    for (const tree of [".claude", ".agents"] as const) {
+      const text = skill("rdd-superstory", tree);
+      const step = text.split("\n").find((line) => line.startsWith("- **Continue:** ")) ?? "";
+      for (const part of ["asked to continue a Superstory", "read its hub and the hubs of its parts", "its goal, shared decisions, parts, what runs or is paused and why, what waits for the Product Owner and the next action", "Write nothing for this"]) expect(step, `${tree}: ${part}`).toContain(part);
+      expect(text.indexOf("- **Continue:** "), tree).toBeLessThan(text.indexOf("## 2. Create a Superstory"));
+      const description = text.split("\n").find((line) => line.startsWith("description: ")) ?? "";
+      expect(description, tree).toContain("asked to continue one, state where it stands");
+    }
+  });
+});
+
 // Slice 3 (FR-042, separable): the conversion sentence T4 and its section of `rdd-superstory`, in both Skill copies.
 suite("turning a Story into a Superstory (development copy)", () => {
   it("carries the sentence T4 once, in the paragraph on working on a part, within the size limit", () => {

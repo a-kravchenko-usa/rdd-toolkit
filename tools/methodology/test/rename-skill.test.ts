@@ -88,7 +88,7 @@ suite("the Skill rdd-rename-version (development copy)", () => {
 suite("the methodology and the constitution (development copies)", () => {
   it("define the command in section 6 and the Formerly field in section 1, with the Fundamental exception in the boundaries", () => {
     const text = read("DEVELOPMENT_METHODOLOGY.md");
-    for (const part of ["### `/rdd-rename-version` — Rename an In Development Version", "optional, informational field `Formerly`", "the `Version` field of the Story hubs of the version (Story 000's included) is set to the new name", "outside the machine-readable contracts", "is not sufficient evidence", "The one exception is `/rdd-rename-version`, which repairs structural references (links and path identifiers) in Fundamental without changing its content."]) expect(text, part).toContain(part);
+    for (const part of ["### `/rdd-rename-version` — Rename an In Development Version", "optional, informational field `Formerly`", "the `Version` field of the Story hubs of the version (Story 000's, Superstories' and their parts' included) is set to the new name", "outside the machine-readable contracts", "is not sufficient evidence", "The one exception is `/rdd-rename-version`, which repairs structural references (links and path identifiers) in Fundamental without changing its content."]) expect(text, part).toContain(part);
     // the command's refusals and naming rules in the methodology agree with the Skill's
     const skill = read(".claude", "skills", "rdd-rename-version", "SKILL.md");
     for (const part of ["byte-for-byte unchanged", "leading `.`", "the Story 000 migration lock"]) expect(text.toLowerCase().includes(part.toLowerCase()) || skill.includes(part), part).toBe(true);

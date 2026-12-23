@@ -12,6 +12,7 @@ Build an interactive, throwaway-friendly UI/UX sketch for an existing Story so t
 ## 1. Resolve Tags & Load Story Context
 
 - Resolve the existing Story from the user's explicit input or the current session's active Story context, and validate its identity against the repository state. Its identity is `knowledge/ongoing/<version>/stories/<NNN>-<story-name>/`. If the Story cannot be identified unambiguously, stop and ask. Never create a Story or select the newest Story or version blindly.
+- **Superstories.** If the given path is a Superstory's own (its hub has a `## Parts` and no `## Stages` section), stop, say that it is a Superstory and list its parts. If the Story is a part of one, its identity is `knowledge/ongoing/<version>/stories/<NNN>-<superstory>/<NNN>-<story-name>/`: read the Superstory hub first and follow [Superstories](../../../DEVELOPMENT_METHODOLOGY.md#superstories), which also governs the part's row and line.
 - Verify that the resolved Story belongs to a version whose Version Control Hub records `In Development`. If the version is `Released`, stop and ask the Product Owner for clarification.
 - If the Story has been relocated or renumbered through an authorized version lifecycle operation, resolve its current identity using the recorded migration mapping.
 - Bind the current execution session to the resolved Story without modifying the status of any other Story.
@@ -25,13 +26,13 @@ Build an interactive, throwaway-friendly UI/UX sketch for an existing Story so t
 
 - Resolve the project-defined isolated Sandbox root from governing project knowledge. If not configured, obtain PO approval of the root before creating any prototype.
 - Inspect existing case registration, version-scoped case organization, routes, components and mock-state conventions.
-- Locate the case associated with the resolved Story within the version-scoped structure under the project-defined isolated Sandbox root, organized by `<version>/<NNN>-<story-name>/`. Use the Story Hub, existing code and recorded migration mappings where applicable.
+- Locate the case associated with the resolved Story within the version-scoped structure under the project-defined isolated Sandbox root, organized by `<version>/<NNN>-<story-name>/` (for a part of a Superstory, `<version>/<NNN>-<superstory>/<NNN>-<story-name>/`). Use the Story Hub, existing code and recorded migration mappings where applicable.
 - Reuse the existing case on subsequent iterations. If ambiguous, ask the PO. Never duplicate a case simply because the command was invoked again.
 - Use the existing mock/in-memory state patterns; do not connect real databases, authentication or network persistence.
 
 ## 3. Build or Refine the Interactive Mockup Case
 
-1. Register a dedicated case only if one does not already exist for the resolved Story. Organize it under the project-defined isolated Sandbox root using the `<version>/<NNN>-<story-name>/` structure. The case identity must correspond to the current Story identity. Record its path and route in the Story Hub so it can be resumed. Only authorized version lifecycle operations may relocate or copy cases between versions.
+1. Register a dedicated case only if one does not already exist for the resolved Story. Organize it under the project-defined isolated Sandbox root using the `<version>/<NNN>-<story-name>/` structure, nested for a part of a Superstory as above. The case identity must correspond to the current Story identity. Record its path and route in the Story Hub so it can be resumed. Only authorized version lifecycle operations may relocate or copy cases between versions.
 2. Focus on layout, visual hierarchy, tap targets, realistic ergonomics, motion, state transitions and user flow, including applicable responsiveness requirements. Use realistic but fictional domain fixtures appropriate to the project.
 3. For brand-new UX patterns, provide **2–3 distinct layout/interaction variants** through a simple switcher so the PO can compare and combine ideas. Do not create unnecessary variants for established patterns.
 4. On repeated invocation, refine the existing case against the latest approved plan and prior feedback. Preserve unaffected approved decisions and identify any stale prototype behavior.

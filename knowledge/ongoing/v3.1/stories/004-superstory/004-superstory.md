@@ -24,8 +24,8 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 1. Specify | Completed (approved by the Product Owner on 2026-12-22, with one correction applied first) | [01-spec.md](./01-spec.md), [research-notes.md](./research-notes.md) |
 | 2. Plan | Completed (updated plan approved by the Product Owner on 2026-12-22) | [02-plan.md](./02-plan.md), [02-plan-core-text.md](./02-plan-core-text.md) |
 | 3. Sandbox | Skipped (Product Owner, 2026-12-22: no user interface) | |
-| 4. Tasks | Not Started | |
-| 5. Implement | Not Started | |
+| 4. Tasks | Completed (breakdown approved by the Product Owner on 2026-12-22) | [03-tasks.md](./03-tasks.md) |
+| 5. Implement | In Progress (1 of 7 parent slices complete; next action: slice 2, reading by Core and `rdd validate`) | [03-implementation-log.md](./03-implementation-log.md) |
 | 6. Reconcile | Not Started | |
 
 ## Key Decisions / Open Questions
@@ -43,4 +43,6 @@ No explicit `+tag` was passed. All were discovered as affected.
 - **Real agents approved** for the night of 2026-12-22 within the subscription limits: 31 sessions with prepared states and a real build of a Snake game. A separate charge stops them. Results are kept until the Product Owner has seen them.
 - **Dividing a Superstory at a release:** after two failures stop and ask; never copy the whole folder.
 - **Private builds** each get their own rising number (`3.0.1`, `3.0.2`, …, below the final one), because `rdd update` does nothing at equal numbers ([plan, section 5.1](./02-plan.md#51-how-to-install-successive-private-builds)).
-- **Next stage:** `/rdd-tasks`, invoked by the Product Owner. Not started.
+- **2026-12-22, Tasks presented:** seven parent slices in the order of work (D1 to D7), conversion as separable slice 3, the private trial as repeating slice 5. The distributed `AGENTS.md` template changes in the private builds and at the freeze, not in slice 1. Runs over ten minutes are listed separately in [03-tasks.md](./03-tasks.md#runs-over-ten-minutes-presented-separately).
+- **2026-12-22, Tasks approved by the Product Owner:** "I approve the Tasks breakdown in 03-tasks.md." The approval covers the breakdown only; the runs over ten minutes keep their own approvals as listed in [03-tasks.md](./03-tasks.md#runs-over-ten-minutes-presented-separately).
+- **Next stage:** `/rdd-implement`, invoked by the Product Owner. Not started.

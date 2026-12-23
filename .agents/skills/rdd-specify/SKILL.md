@@ -33,6 +33,7 @@ Support two invocation modes:
 - Resolve the target version according to the version resolution rules defined by `/rdd-register-story`.
 - Follow the Story identity allocation, registration authority, and initialization rules defined by `/rdd-register-story`.
 - Create the Story folder and its Control Hub, initialize the specification template, and update the corresponding Version Control Hub before producing any research artifacts.
+- **With `--superstory <identity>`** (`/rdd-specify --superstory <identity> <requirements>`): register the Story as a part under section 6 of `/rdd-register-story`, in the Superstory's folder; the Superstory's parts table, not the Version Control Hub, is its parent table.
 
 #### Registered Story Mode
 
@@ -46,6 +47,7 @@ Support two invocation modes:
 #### Common Rules
 
 - The full path `knowledge/ongoing/<version>/stories/<NNN>-<story-name>/` is the Story identity. It remains unchanged throughout normal Story execution and may only be relocated or renumbered through authorized version lifecycle operations.
+- **Superstories.** If the given path is a Superstory's own (its hub has a `## Parts` and no `## Stages` section), stop, say that it is a Superstory and list its parts. If the Story is a part of one, its identity is `knowledge/ongoing/<version>/stories/<NNN>-<superstory>/<NNN>-<story-name>/`: read the Superstory hub first and follow [Superstories](../../../DEVELOPMENT_METHODOLOGY.md#superstories), which also governs the part's row and line.
 - Bind the current execution session to the resolved Story.
 - Set the Specify stage to `In Progress` and initialize or update `Relevant tags`.
 - Preserve existing Story artifacts and recorded progress.

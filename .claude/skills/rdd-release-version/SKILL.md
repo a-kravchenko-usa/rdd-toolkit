@@ -28,8 +28,22 @@ You are acting as a **Version Knowledge Coordinator**. The Product Owner has alr
   - **Reconcile completed / Story closed:** LEAVE it in the source.
 - If recorded implementation state is contradictory or unknown, ask for clarification; do not investigate production code to resolve it.
 - Story 000 (`000-migration`) follows `DEVELOPMENT_METHODOLOGY.md` §7: classify it by the closure recorded in its control hub, not by stage states. If the migration lock `knowledge/ongoing/.000-migration.lock/` exists, stop before any mutation and ask the Product Owner, because a migration session may be writing. A closed Story 000 stays in the source. An unfinished Story 000 is MOVED, only to a destination that is `In Development`; COPY and LEAVE are not available for it. It keeps the identity `000-migration` and is never renumbered. If no suitable destination exists (none can be selected or initialized, the choice is ambiguous, or the destination already holds a `000-migration`), stop before any mutation and ask the Product Owner; never merge. An unfinished Story 000 is never a reason to designate a Release Blocker.
+- A Superstory is classified by its parts, never as one Story; follow the subsection below.
 - Obtain all required Story dispositions before any mutation. No approval is required for automatic moves or the release decision itself.
 - Allocate destination Story numbers sequentially from the highest existing destination prefix + 1 (start at `001` when empty), preserving the source order and kebab-case names. Story 000 keeps its number. Never overwrite or silently merge Stories. Detect conflicting identities, destination paths, or duplicate migration attempts before mutation. Consult recorded migration mappings and reservations to avoid reusing previously allocated Story numbers, following the identity allocation rules defined by `/rdd-register-story`.
+
+### Superstories
+
+A Superstory (a hub with a `## Parts` and no `## Stages` section) follows [Superstories](../../../DEVELOPMENT_METHODOLOGY.md#superstories) and this subsection. A part has begun implementation when its `5. Implement` reads anything other than `Not Started`.
+
+- **Closed** (`Closure` reads `Closed`): LEAVE it whole in the source.
+- **No part `Completed` and none begun:** MOVE the whole folder, as a Story whose implementation has not started. It takes a new destination number; part numbers do not change.
+- **Otherwise DIVIDE it.** The destination gets a new Superstory folder with the next destination Story number and the same name. Its hub is a copy of the source hub with an `Origin Story` link to the source Superstory and its `Version` set to the destination. Parts not begun MOVE into it with their numbers. `Completed` and `Removed` parts stay in the source. Never copy the whole folder.
+- **One decision for the begun parts.** For the parts that have begun and are not `Completed`, paused ones included, ask the Product Owner for one COPY or LEAVE decision for the whole Superstory, and name the moving parts that depend on them. COPY copies them into the destination Superstory, with any pause annotation. LEAVE keeps them in the source; their destination rows read `Removed (left in <source>: <link to the part>)`, so the destination does not wait for them. If nothing would move, the Superstory stays whole in the source.
+- **Rows.** The destination hub lists every part in the original order: `Completed` rows link to the part in the released version, moved and copied parts link to their new folders, and rows without folders stay as they are. In the source hub, each moved part keeps its status with an annotation saying where it went, for example `Not Started (moved to v3.2, Superstory 002)`, and its link points there. Evaluate the destination hub's `Closure`.
+- **Version Stories tables:** a moved Superstory's row moves; a divided Superstory keeps its source row and gets a destination row for its new folder. Parts never get rows there.
+- Move or copy each part's Sandbox case (`<version>/<NNN>-<superstory>/<NNN>-<story-name>/`) with its part.
+- If dividing fails twice, stop and ask the Product Owner; never fall back to copying the whole folder.
 
 ### Fix workspaces
 

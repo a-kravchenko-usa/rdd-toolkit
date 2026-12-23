@@ -305,3 +305,7 @@ No failure reached a second attempt.
 | `apps/studio` `ws-add-ons` control | Environmental (Node 26 `http.websocketMask`), Issue `Q-080` | Not caused by this Story. The Product Owner directed on 2026-12-23 that `Q-080` stays `Open`, outside this Story, with its test unchanged |
 
 No failure was caused by this Story, and none was fixed. **Full Tests' gate is satisfied** by the Product Owner's existing decisions on what remains; **Implement is `Completed`.**
+
+## Reconcile (2026-12-23)
+
+Fundamental updated in 13 files and committed (`2604efc`), so that `verify-page` could read committed sources. `impact` then listed 28 pages; each was searched for the statements the changes could affect and recorded with its own findings in [documentation-check.md](./documentation-check.md#reconcile-the-fundamental-changes-of-the-story-2026-12-23) (a first record that gave the 28 pages one shared verdict was replaced before any page was verified), verified one by one (28 passed), and `impact` showed no drift. The Documentation validator passed again. Commit Gate of the Reconcile changes: `npm test -- --workspace public-documentation --workspace tools/presentation`, 456 of 456 (08:56 to 08:59), and the validator rerun after verification. Closure report: [04-reconcile.md](./04-reconcile.md).

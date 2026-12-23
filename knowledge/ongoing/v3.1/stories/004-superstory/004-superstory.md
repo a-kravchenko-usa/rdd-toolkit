@@ -14,8 +14,14 @@
 - `+product/public-documentation.md`
 - `+testing/test-infrastructure.md`
 - `+technical/distribution.md`
+- `+product/distribution.md`
+- `+product/methodology-updates.md`
+- `+product/project-initialization.md`
+- `+technical/project-initialization.md`
+- `+product/agent-integrations.md`
+- `+README.md`
 
-No explicit `+tag` was passed. All were discovered as affected.
+No explicit `+tag` was passed. All were discovered as affected; the last six were added at Reconcile, which updated them.
 
 ## Stages
 
@@ -26,7 +32,7 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 3. Sandbox | Skipped (Product Owner, 2026-12-22: no user interface) | |
 | 4. Tasks | Completed (breakdown approved by the Product Owner on 2026-12-22) | [03-tasks.md](./03-tasks.md) |
 | 5. Implement | Completed (6 of 6 parent slices: 1 to 4, 6 and 7; slice 5 cancelled by the Product Owner; Full Tests 7,497 of 7,499, the two failures not caused by this Story and dispositioned by existing Product Owner decisions; see [the log](./03-implementation-log.md#full-tests-2026-12-23)) | [03-implementation-log.md](./03-implementation-log.md) |
-| 6. Reconcile | In Progress (Fundamental updated; the public pages re-verified next) | |
+| 6. Reconcile | Completed (2026-12-23) | [04-reconcile.md](./04-reconcile.md) |
 
 ## Key Decisions / Open Questions
 
@@ -52,4 +58,4 @@ No explicit `+tag` was passed. All were discovered as affected.
 - **2026-12-23, slice 5 cancelled by the Product Owner:** the private trial is removed from the Tasks, not marked as done. This Story changes only the methodology, and the trial made sense to the Product Owner only together with a visual part, which this Story does not contain. **This Story no longer stays open for a trial or for a Studio Story**: after the freeze (slice 6) come slice 7, Full Tests and Reconcile, all in full. Reconcile says that Superstories were verified with prepared sessions and one small real project, with Claude Code only, and were not tried by the Product Owner or on a large live project. Plan: [section 10](./02-plan.md#10-decisions-of-the-product-owner-2026-12-23).
 - **2026-12-23, nesting (Product Owner):** this version allows one level of nesting only. Deeper nesting may become possible one day; this is a direction, not a commitment, and nothing is planned for it.
 - **2026-12-23, freeze approved by the Product Owner:** methodology `3.1.0` with resource identity `9ad15ed5…1e2c7`, structural rule identity `9060e6ce…6eaf` and update location set `cb3ab98a…9350`; nothing from Story 001; the specification's line that no Toolkit release contains this Story without the Studio part stays. Frozen in slice 6. Then slice 7, Full Tests and Reconcile, each committed locally with its Commit Gate.
-- **Next action:** Reconcile.
+- **2026-12-23, reconciled:** Fundamental updated (13 files), the public pages re-verified (PM-1), no Issue status changed. Superstories were verified with prepared sessions and one small real project, with Claude Code only, and not by the Product Owner, with OpenAI Codex or on a large live project. See [04-reconcile.md](./04-reconcile.md).

@@ -27,14 +27,14 @@ Specification: [01-spec.md](./01-spec.md). Plan: [02-plan.md](./02-plan.md), rul
   - **Requirements:** FR-012, FR-013, FR-014 (reading), FR-038, FR-039, FR-040, FR-041; AC-003, AC-004 (reading), AC-014, AC-015; NFR-1, NFR-4.
   - **Data & Classifications:** Contract data (format type only, no new shipped set). None classified.
   - **Cross-Cutting:** Invariants of [plan, section 3](./02-plan.md#3-code): methodology authority, filesystem truth, shared Core, independent versioning. PM-1: impact check, record only.
-  - [ ] **2.1 Contract-set type and Core readers**, with tests in a new `packages/core/test/records-superstory.test.ts`: four hub kinds; closure forms; each status with and without annotation; nested folders only in a Superstory, one level, not `000-…`; unreadable and missing nested hubs; earlier contract sets unchanged; validation warnings only
-  - [ ] **2.2 `rdd validate` label** and CLI tests: C10 wording; warning and exit 0 for a malformed status in the table or a nested hub; unchanged output for existing record fixtures
-  - [ ] **2.3 Studio and presentation tests:** the records message holds nested Stories and no Superstory; the count of Stories not closed includes a nested one
-  - [ ] **2.4 Text check:** the C10 row in `DEVELOPMENT_METHODOLOGY.md` agrees with the contract set the tests supply (added to `superstory-text.test.ts`)
+  - [x] **2.1 Contract-set type and Core readers**, with tests in a new `packages/core/test/records-superstory.test.ts`: four hub kinds; closure forms; each status with and without annotation; nested folders only in a Superstory, one level, not `000-…`; unreadable and missing nested hubs; earlier contract sets unchanged; validation warnings only
+  - [x] **2.2 `rdd validate` label** and CLI tests: C10 wording; warning and exit 0 for a malformed status in the table or a nested hub; unchanged output for existing record fixtures
+  - [x] **2.3 Studio and presentation tests:** the records message holds nested Stories and no Superstory; the count of Stories not closed includes a nested one
+  - [x] **2.4 Text check:** the C10 row in `DEVELOPMENT_METHODOLOGY.md` agrees with the contract set the tests supply (added to `superstory-text.test.ts`)
   - **Verify (after full parent slice):** `npm run typecheck`; `npm run lint`; `npm test -- --workspace packages/core -- test/records-superstory.test.ts test/records-documents.test.ts test/records-values.test.ts test/records-project.test.ts test/validation-records.test.ts`; `npm test -- --workspace packages/methodology -- test/records.test.ts test/records-entry.test.ts`; `npm test -- --workspace apps/cli -- test/validate-output.test.ts test/validate-scenarios.test.ts`; `npm test -- --workspace apps/studio -- test/records-delivery.test.ts test/records.test.ts`; `npm test -- --workspace packages/presentation -- test/world/versions.test.ts test/world/ongoing.test.ts`; `npm test -- --workspace tools/methodology -- test/superstory-text.test.ts test/record-contracts.test.ts`. No `SC-*`. **Estimate: 6 minutes** (the CLI files start processes).
   - **Show-Runners (after tests pass):** None: no profile configured; Studio's source and display are unchanged.
 
-- [ ] **3. Turning a Story into a Superstory (D3, separable)**
+- [x] **3. Turning a Story into a Superstory (D3, separable)**
   - **Scope:** T4 in `DEVELOPMENT_METHODOLOGY.md` and one conversion section of `rdd-superstory` (both Skill copies). The Product Owner may drop this slice if it endangers v3.1; dropping it removes the section, the sentence and sessions V1 and V2 of slice 4 ([plan, section 4](./02-plan.md#4-order-of-work)).
   - **Dependencies:** 1.
   - **Requirements:** FR-042; textual part of AC-016; NFR-2 (T4 fits the margin).

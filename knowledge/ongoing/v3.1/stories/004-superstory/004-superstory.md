@@ -25,7 +25,7 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 2. Plan | Completed (updated plan approved by the Product Owner on 2026-12-22) | [02-plan.md](./02-plan.md), [02-plan-core-text.md](./02-plan-core-text.md) |
 | 3. Sandbox | Skipped (Product Owner, 2026-12-22: no user interface) | |
 | 4. Tasks | Completed (breakdown approved by the Product Owner on 2026-12-22) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | In Progress (1 of 7 parent slices complete; next action: slice 2, reading by Core and `rdd validate`) | [03-implementation-log.md](./03-implementation-log.md) |
+| 5. Implement | Awaiting Approval (2 of 7 parent slices complete: 1 and 3; slice 2 is coded and waits for the Product Owner's direction on one test stopped by the 2-strike rule; slice 4 depends on it; see [the log](./03-implementation-log.md#slice-2-reading-by-core-and-rdd-validate-d2)) | [03-implementation-log.md](./03-implementation-log.md) |
 | 6. Reconcile | Not Started | |
 
 ## Key Decisions / Open Questions

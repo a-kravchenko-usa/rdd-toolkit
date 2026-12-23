@@ -35,3 +35,44 @@ Execution record of `/rdd-implement`, invoked by the Product Owner on 2026-12-22
 - Ring 1: the slice's tests above.
 - Ring 2 (bounded sample across components, chosen because slice 1 adds Skills): `npm test -- --workspace packages/agents --workspace apps/studio -- test/claude-code.test.ts test/contract-conformance.test.ts test/commands-agents.test.ts`: 119 of 119 passed.
 
+## Slice 2. Reading by Core and `rdd validate` (D2)
+
+**Code (2026-12-22):**
+- 2.1 `packages/methodology/src/records/format.ts`: optional `superstory` (`SuperstoryContract`: `Closure` with `Not Closed` and `Closed <date>`, the parts table as C9 with the five terms), exported as a type from both entries. No shipped set changes. `packages/core/src/records/values.ts`: `readSuperstoryClosure`. `documents.ts`: contract id `C10`, `hubKindOf` (parts only: Superstory; both: ambiguous; otherwise Story), `readSuperstoryHub` (C10 and C7; `closed` from the field only), and a hub with both sections reads as a Story whose stages are `ambiguous` with one C1 issue. `read.ts`: only a top-level folder under a set with C10 can be a Superstory; it is followed in the version's list by its nested `<NNN>-<name>` folders (not `000-…`, not hidden, no link, one level), each an ordinary `story` with its full path and the path of its Superstory; a nested folder without its hub gives a C1 `missing` warning. Exports in `index.ts` and `browser.ts`.
+- 2.2 `apps/cli/src/commands/validate-output.ts`: the label `Superstory (C10)`.
+- Tests: `packages/core/test/records-superstory.test.ts` (17 tests).
+
+**Stopped by the 2-strike rule: one test of `records-superstory.test.ts`.** "validation with the Superstory contract (FR-040, AC-014) > gives a warning, and no error, for a malformed status in the parts table and in a nested hub", run locally with `npx vitest run test/records-superstory.test.ts` while writing it (unrecorded runs, which count as attempts under `tests/README.md`):
+- **Attempt 1** (22:54): this test and the two other validation tests of the file failed with `manifest-unusable` ("methodologyVersion is malformed: \"3.0.0-superstory-test\""): the test's own fixture declared a version that is not a methodology version. Classified as a fault of the new test; corrected by keeping the version `3.0.0` and supplying the set with C10 only through the `recordContracts` seam. The two other tests then passed.
+- **Attempt 2** (22:55): this test failed again, on the **order** of its two expected warnings. Received, in this order: `…/002-snake-game/002-movement/002-movement.md` C1 `record-invalid` `5. Implement`, then `…/002-snake-game/002-snake-game.md` C10 `record-invalid` `row 1`; expected the reverse. The behavior under test is right (both warnings, no error); the expectation assumed reading order, but validation reports findings sorted by path.
+- **Stopped** as the Product Owner directed ("If a check fails twice, stop that line of work, record it, and continue only with work that does not depend on it"). Not changed since. **Proposed correction for the Product Owner:** swap the two expected rows (or compare them as a set). Nothing was weakened.
+- **Consequence:** slice 2 cannot pass its gate without this test, so it stays unchecked; slice 4 depends on slice 2 and does not start. Slice 3 depends only on slice 1 and continues. The other parts of slice 2 continue.
+
+- 2.3 `apps/studio/test/records.test.ts` (one test: the message carries nested Stories by full path and no Superstory) and `packages/presentation/test/world/versions.test.ts` (one test: the count of Stories not closed includes an unfinished nested Story). Studio's source is unchanged.
+- 2.4 `tools/methodology/test/superstory-text.test.ts`: the C10 row agrees with the supplied contract data.
+- 2.2 `apps/cli/test/validate-output.test.ts`: one test for the C10 wording and for warnings only.
+
+**Verification (2026-12-22, 22:57 to 22:58):**
+
+| Command | Outcome |
+|---|---|
+| `npm run typecheck` | first **failed** in the new Core test (`findings` read on the result union without narrowing); the test's shared `validate` helper now narrows it (no test body changed); then passed |
+| `npm run lint` | passed |
+| `npm test -- --workspace packages/core -- test/records-superstory.test.ts test/records-documents.test.ts test/records-values.test.ts test/records-project.test.ts test/validation-records.test.ts -t '^(?!.*gives a warning, and no error, for a malformed status in the parts table and in a nested hub)'` | 100 passed, **1 skipped: the stopped test, excluded by name, not run and not passed** |
+| `npm test -- --workspace packages/methodology -- test/records.test.ts test/records-entry.test.ts` | 10 of 10 passed |
+| `npm test -- --workspace apps/cli -- test/validate-output.test.ts test/validate-scenarios.test.ts` | 35 of 36: the new C10 wording test **failed (attempt 1)**: the renderer pads the path column, and the expectation had two spaces. Corrected to accept the padding; rerun of that test (`-t "words the Superstory contract as C10"`): passed. `validate-scenarios` (unchanged output for the existing fixtures) passed |
+| `npm test -- --workspace apps/studio -- test/records-delivery.test.ts test/records.test.ts` | 25 of 25 passed |
+| `npm test -- --workspace packages/presentation -- test/world/versions.test.ts test/world/ongoing.test.ts` | 50 of 50 passed |
+| `RDD_DEVELOPMENT_COPY_ROOT=<repo> npm test -- --workspace tools/methodology -- test/superstory-text.test.ts test/record-contracts.test.ts` | 30 of 30 passed |
+| `node tools/presentation/dist/cli.js impact` (PM-1, record only) | 2 pages with a changed source: `reference/cli` and `reference/troubleshooting` (`apps/cli/src/commands/validate-output.ts`). Added to slice 7's list; no page edited |
+
+**State of slice 2:** code complete; every check passed except the stopped test, which was not run again. **Not checked and not committed**; it waits for the Product Owner's direction on the stopped test.
+
+## Slice 3. Turning a Story into a Superstory (D3, separable)
+
+**Code (2026-12-22):** T4 added to "Working on a part" verbatim; growth now **5,882** of 6,000 characters (118 left, as planned). `rdd-superstory` section 5 (check and refusal, proposal before any write, relocation into part `001` with files, stages and approvals unchanged, the Sandbox case moved, the Superstory hub with the former path, link repair by the structural rules of `/rdd-rename-version` except the version's row, unclassifiable occurrences reported), copied to `.agents/skills`. Extended `superstory-text.test.ts` (two checks).
+
+**Verification:** `RDD_DEVELOPMENT_COPY_ROOT=<repo> npm test -- --workspace tools/methodology -- test/superstory-text.test.ts`: 16 of 16 passed. `npx eslint` on the file: clean. PM-1 impact: unchanged from slice 2 (`reference/cli`, `reference/troubleshooting`); no page edited.
+
+**Commit Gate:** Ring 0, the only workspace these files affect: `npm run typecheck` and `npm run lint` (passed after slice 2's code, unchanged since for slice 3's files), `RDD_DEVELOPMENT_COPY_ROOT=<repo> npm test -- --workspace tools/methodology` (22:59): 391 of 391 passed. Ring 1: the check above. Ring 2: `npm test -- --workspace packages/core --workspace packages/agents -- test/methodology.test.ts test/invocation-entry.test.ts`: 96 of 96 passed. Note: the working tree still held slice 2's uncommitted code during these runs; the commit holds only slice 3's files and these records.
+

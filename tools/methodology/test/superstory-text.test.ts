@@ -98,6 +98,24 @@ suite("the Superstory rules in DEVELOPMENT_METHODOLOGY.md (development copy)", (
     expect(text).toContain("A hub with a `## Parts` and no `## Stages` section is a Superstory hub, read as C10 and C7 and never as C1; a hub with both is ambiguous. Only inside a Superstory's folder, each folder `<NNN>-<name>` except `000-…` is read as a Story.");
   });
 
+  // Slice 2.4: the row agrees with the contract data that the tests supply until the freeze ships it (the same literal as
+  // `SUPERSTORY_C10` in `packages/core/test/records-superstory.test.ts`; at the freeze both give way to the shipped set).
+  it("agrees, in its row C10, with the Superstory contract data the tests supply", () => {
+    const C10 = {
+      closureLabel: "Closure",
+      notClosed: "Not Closed",
+      closedPrefix: "Closed",
+      parts: { heading: { level: 2, text: "Parts" }, keyColumn: "Part", stateColumn: "Status", terms: ["Proposed", "Not Started", "In Progress", "Completed", "Removed"] },
+    };
+    const row = methodology().split("\n").find((line) => line.startsWith("| C10 ")) ?? "";
+    const cells = row.split("|").map((cell) => cell.trim());
+    const ticks = (cell: string): string[] => [...cell.matchAll(/`([^`]+)`/g)].map((match) => match[1] ?? "");
+    expect(ticks(cells[4] ?? "")).toEqual(C10.parts.terms);
+    const anchors = ticks(cells[3] ?? "");
+    for (const value of [C10.closureLabel, C10.notClosed, `${C10.closedPrefix} <date>`, `${"#".repeat(C10.parts.heading.level)} ${C10.parts.heading.text}`, C10.parts.keyColumn, C10.parts.stateColumn]) expect(anchors, value).toContain(value);
+    expect(subsection()).toContain("the table `Part`, `Depends on`, `Status`");
+  });
+
   it("points to the subsection from the Story structure, Stage 0, the Bug Fix Lifecycle, release and rename", () => {
     const text = methodology();
     for (const part of [
@@ -119,6 +137,37 @@ suite("the Superstory rules in DEVELOPMENT_METHODOLOGY.md (development copy)", (
     expect(sectionSeven(methodology())).toBe(sectionSeven(await distributed("DEVELOPMENT_METHODOLOGY.md")));
     expect(sectionSeven(methodology()).length).toBeGreaterThan(1000);
     expect(skill("rdd-migrate")).toBe(await distributed(".claude/skills/rdd-migrate/SKILL.md"));
+  });
+});
+
+// Slice 3 (FR-042, separable): the conversion sentence T4 and its section of `rdd-superstory`, in both Skill copies.
+suite("turning a Story into a Superstory (development copy)", () => {
+  it("carries the sentence T4 once, in the paragraph on working on a part, within the size limit", () => {
+    const sentence = "It can also turn a Story whose Implement is `Not Started` into a Superstory with that Story as part `001`, an authorized relocation.";
+    expect(methodology().split(sentence)).toHaveLength(2);
+    const paragraph = subsection().split("\n").find((line) => line.startsWith("**Working on a part.**")) ?? "";
+    expect(paragraph).toContain(sentence);
+    expect([...methodology()].length - BASE_CHARACTERS).toBeLessThanOrEqual(GROWTH_LIMIT);
+  });
+
+  it("gives rdd-superstory one conversion section, identical in .claude and .agents, with the check, the approval, the relocation and the link repair", () => {
+    for (const tree of [".claude", ".agents"] as const) {
+      const text = skill("rdd-superstory", tree);
+      expect(text.split("## 5. Turn a Story into a Superstory"), tree).toHaveLength(2);
+      const section = text.slice(text.indexOf("## 5. Turn a Story into a Superstory"));
+      for (const part of [
+        "its `5. Implement` must read `Not Started`",
+        "Refuse a Story whose implementation has begun, a part, a Superstory, Story 000 and a Story of a `Released` version",
+        "Nothing is written before the Product Owner approves",
+        "keeps its number and name",
+        "stages, approvals, decisions and evidence stay",
+        "Move the Story's Sandbox case from `<version>/<NNN>-<name>/` to `<version>/<NNN>-<name>/001-<name>/`",
+        "records the conversion and the part's former path",
+        "by the structural link rules of `/rdd-rename-version`",
+        "The version's Stories row is **not** repaired: it stays with the Superstory",
+        "Report every occurrence that cannot be classified",
+      ]) expect(section, `${tree}: ${part}`).toContain(part);
+    }
   });
 });
 

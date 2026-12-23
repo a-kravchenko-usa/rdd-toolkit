@@ -2,7 +2,7 @@
 
 RDD Toolkit works with two agents: Claude Code and OpenAI Codex. A project can have either or both. This page covers Codex: how to use it, what has been verified, and what to watch out for.
 
-> **Read this first.** A full Story has been run on a real Codex, from Specify to Reconcile, with methodology 2.2.0 and in a project prepared for it: see [Before your first Story](#before-your-first-story). No real agent has run with the methodology the Toolkit bundles now, 3.0.0. [What has been verified](#what-has-been-verified) says what was checked and how.
+> **Read this first.** A full Story has been run on a real Codex, from Specify to Reconcile, with methodology 2.2.0 and in a project prepared for it: see [Before your first Story](#before-your-first-story). No real agent has run with the methodology the published Toolkit bundles, 3.0.0. Methodology 3.1.0, in development in this repository, adds Superstories; they were verified with Claude Code only, never with Codex. [What has been verified](#what-has-been-verified) says what was checked and how.
 
 ## Setting up
 
@@ -177,6 +177,6 @@ The methodology is the same for both agents, and two places in it follow Claude 
 - A handoff: Claude Code wrote the spec, plan and tasks, a new Codex session implemented them, and a new Claude Code session reconciled the Story, with nothing passed between them but the files
 - `/rdd-plan` sent from Studio, with a model and a reasoning effort chosen in the letter
 
-**Not verified:** a Story with methodology 3.0.0, sending the other methodology commands from Studio to a real Codex, and migrating a project with Codex.
+**Not verified:** a Story with methodology 3.0.0, Superstories (methodology 3.1.0, in development), sending the other methodology commands from Studio to a real Codex, and migrating a project with Codex.
 
 **Not checked at all:** any Codex version other than 0.178.0, and Codex on anything other than macOS.

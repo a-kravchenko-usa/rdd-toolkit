@@ -88,13 +88,26 @@ The agent does not pull, merge, commit or push for the reservation; steps 1, 3 a
 
 ## Dependencies between Stories {#dependencies}
 
-The methodology has no mechanism that orders or blocks one Story behind another. A dependency is recorded and handled through the existing documents:
+Methodology 3.0.0, which the published Toolkit bundles, has no mechanism that orders or blocks one Story behind another; [Superstories](#superstories), in development, add one. A dependency is recorded and handled through the existing documents:
 
 - **In the specification.** Section 11 of `01-spec.md`, Dependencies, lists known dependencies on existing functionality, Stories in progress or Fundamental knowledge.
 - **In the plan.** The plan's risks name dependencies and unresolved decisions.
 - **Through Fundamental knowledge.** What one Story establishes reaches others when it is reconciled into Fundamental knowledge. A Story that is planned before another is reconciled works from the Fundamental knowledge of that moment.
 
 When one Story needs another's result, the order is yours to set: for example, finish and reconcile the first Story before you approve the second one's plan. Within one Story, the order of slices is declared in `03-tasks.md`; see [Tasks](/docs/story-lifecycle/tasks/#structure).
+
+## Superstories {#superstories}
+
+Superstories are **In development**. They exist only in the development state of methodology 3.1.0 in RDD Toolkit's repository and are in no released version yet: the published Toolkit bundles methodology 3.0.0, which has none. RDD Studio does not show them yet. See [Platforms and limitations](/docs/reference/platforms/#in-development).
+
+A Superstory groups related Stories under one goal. It is a folder in a version's `stories/`, numbered like a Story, whose only own file is its hub. The hub holds the goal, the shared decisions, the list of parts with their order, dependencies and status, and a short current state. Its parts are ordinary, complete Stories one level deeper, at `stories/<NNN>-<superstory>/<NNN>-<story-name>/`; a Superstory is never a part, and nesting is one level only.
+
+- **One implementation at a time.** Among the parts of an unclosed Superstory and the fixes its hub lists, only one is implemented at a time. Their documents can be prepared in parallel. A part waits for the parts and fixes it depends on.
+- **You decide.** Each part needs your approval; an agent's suggestion stays `Proposed`. Only you pause, remove or restore a part.
+- **Closure.** A Superstory is closed while every part is `Completed` or `Removed` and at least one is `Completed`. The version's Stories table has one row for it and none for its parts.
+- **Commands.** `/rdd-superstory` creates and changes a Superstory and, asked to continue one, states where it stands; `/rdd-sync-superstory` refreshes its hub from its parts. Every stage command works on a part as on a Story, and stops when given the Superstory itself.
+
+Superstories were verified with Claude Code only, in prepared sessions and on one small real project. They were not verified with OpenAI Codex, and have not been tried on a large project.
 
 ## Git remains yours {#git}
 

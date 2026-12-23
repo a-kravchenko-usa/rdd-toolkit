@@ -1,4 +1,4 @@
-The methodology includes 14 agent commands, all beginning with `/rdd-`. This page lists, for each one, what it is for, how to invoke it, what it needs and what it leaves behind. What each stage means is explained on its own page in [The Story lifecycle](/docs/story-lifecycle/).
+Methodology 3.0.0 includes 14 agent commands, all beginning with `/rdd-`; two more, for [Superstories](#superstory-commands), are **In development** and in no released version yet. This page lists, for each one, what it is for, how to invoke it, what it needs and what it leaves behind. What each stage means is explained on its own page in [The Story lifecycle](/docs/story-lifecycle/).
 
 ## How agent commands work {#how}
 
@@ -27,6 +27,8 @@ An agent command is a Skill: a methodology file that tells the AI agent how to c
 | [`/rdd-rename-version`](#rdd-rename-version) | Versions, **Available with limitations** | Renames a version that is in development | The version under its new name |
 | [`/rdd-reconcile-methodology`](#rdd-reconcile-methodology) | Product Methodology | Maintains the project's own rules | An updated `PRODUCT_METHODOLOGY.md` |
 | [`/rdd-migrate`](#rdd-migrate) | Migration, **Experimental** | Brings an existing project's accumulated knowledge into RDD | Not documented while experimental |
+| [`/rdd-superstory`](#superstory-commands) | Superstories, **In development** | Creates or changes a Superstory; asked to continue one, states where it stands | Not in a released version |
+| [`/rdd-sync-superstory`](#superstory-commands) | Superstories, **In development** | Refreshes a Superstory's hub from its parts | Not in a released version |
 
 ## `/rdd-register-story` {#rdd-register-story}
 
@@ -342,6 +344,17 @@ It is meant to bring the accumulated knowledge of an existing project into RDD, 
 | Status | **Experimental** |
 | Records | `knowledge/ongoing/<version>/stories/000-migration/`, one per project |
 | More | What migration involves, and which decisions are yours, is described on [Bring an existing project](/docs/getting-started/existing-project/#migrate) |
+
+## Superstory commands {#superstory-commands}
+
+**In development.** `/rdd-superstory` and `/rdd-sync-superstory` exist only in the development state of methodology 3.1.0 and are in no released version yet; the published Toolkit does not install them. See [Platforms and limitations](/docs/reference/platforms/#in-development).
+
+| Command | What it does |
+|---|---|
+| `/rdd-superstory` | Creates a Superstory on your approval, changes one (goal, shared decisions, order, dependencies, adding, approving, declining, removing, restoring or pausing a part, always on your approval) and, asked to continue one, states its goal, shared decisions, parts, what runs or is paused, what waits for you and the next action. It performs no stage of any Story |
+| `/rdd-sync-superstory` | Refreshes the hub from its parts: each part's status, the closure and the version's row. It creates, approves, removes, pauses or resumes nothing, and a second run changes nothing |
+
+What a Superstory is, and how its parts are worked on, is on [Superstories](/docs/guides/parallel-work/#superstories).
 
 ## Common behaviors {#common}
 

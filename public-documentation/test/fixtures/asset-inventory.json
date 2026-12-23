@@ -68,7 +68,7 @@
     "alt": "A released version and its successor, with arrows for moved and copied Stories and a note for Stories left in place.",
     "url": "/docs/concepts/versions/",
     "file": "concepts/versions.md",
-    "line": 64,
+    "line": 66,
     "section": "What happens to Stories"
   },
   {
@@ -80,7 +80,7 @@
     "alt": "Arrows between Plan and Sandbox, and from Implement back to Sandbox, Tasks and Implement, marked \"Product Owner authorization\".",
     "url": "/docs/story-lifecycle/sandbox/",
     "file": "story-lifecycle/sandbox.md",
-    "line": 58,
+    "line": 60,
     "section": "Returning to Plan"
   },
   {
@@ -92,7 +92,7 @@
     "alt": "Two paths from a defect report: one ends after verification, the other adds a workspace and a reconciliation step.",
     "url": "/docs/guides/fix-a-bug/",
     "file": "guides/fix-a-bug.md",
-    "line": 76,
+    "line": 78,
     "section": "Direct Fix"
   },
   {

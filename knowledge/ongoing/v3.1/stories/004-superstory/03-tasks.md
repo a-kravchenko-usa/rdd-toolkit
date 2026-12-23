@@ -66,7 +66,7 @@ Specification: [01-spec.md](./01-spec.md). Plan: [02-plan.md](./02-plan.md), rul
   - **Verify (after full parent slice):** `npm run typecheck`; `npm run lint`; `npm test -- --workspace tools/methodology --workspace packages/methodology` (whole suites, stated reason: the ledger, rule, contract and location gates and the pinned resource checks span the workspace); `npm test -- --workspace packages/core -- test/initial-version.test.ts test/initial-version-git.test.ts test/methodology.test.ts test/records-superstory.test.ts`; `npm test -- --workspace apps/cli -- test/update-scenarios.test.ts test/init.test.ts test/init-output.test.ts test/validate-scenarios.test.ts`; `npm test -- --workspace tools/distribution` for the package inventory (complex; affected). No `SC-*`. **Estimate: 8 to 13 minutes, over ten: presented separately below and asked again at the freeze.**
   - **Show-Runners (after tests pass):** None: no profile configured; no user interface.
 
-- [ ] **7. Public Documentation (D7, PM-1)**
+- [x] **7. Public Documentation (D7, PM-1)**
   - **Scope:** The twelve pages whose statements change and the check of the other affected pages of the 32 ([research notes, section 6](./research-notes.md#6-public-documentation-pm-1)), page by page with `tools/presentation verify-page`; the statement that Superstories exist in the development state and in no published Toolkit. Identifiers of published pages and sections are not removed or renamed.
   - **Dependencies:** 6.
   - **Requirements:** PM-1 part of AC-017.

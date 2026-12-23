@@ -142,6 +142,18 @@ Story 000, `stories/000-migration/`, is used only for migration, which is **Expe
 
 Its state cells hold the term only, with no annotation. Story 000 is closed only as its `Closure` field records, never by a Reconcile row, which it does not have.
 
+## Superstory {#superstory}
+
+**In development.** This record exists only in the development state of methodology 3.1.0 and in no released version yet; see [Superstories](/docs/guides/parallel-work/#superstories). A Superstory's hub `<NNN>-<name>.md` has its own record:
+
+| Element | Exact form |
+|---|---|
+| Field `Closure` | `Not Closed`, or `Closed <date>` |
+| Section and table | `## Parts`, with columns `Part` and `Status` (and `Depends on`) |
+| States | `Proposed`, `Not Started`, `In Progress`, `Completed`, `Removed` |
+
+A hub with a `## Parts` section and no `## Stages` section is read as a Superstory, never as a Story; a hub with both is ambiguous. Only inside a Superstory's folder is each folder `<NNN>-<name>` read as a Story.
+
 ## Version Stories summary {#version-stories}
 
 In each Version Control Hub, the section `## Stories` holds a table with the columns `Story` and `Status`. The status is `Completed` or `Not Completed`.

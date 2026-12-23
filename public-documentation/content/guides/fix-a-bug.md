@@ -41,6 +41,8 @@ A bug fix never introduces new product behavior, changes approved requirements o
 
 The agent resolves the version only when it needs one, for example to read or update a registry; it uses the version you name, or the only one `In Development`, and asks when several are. Given an identifier, it reads that problem's row and evidence. If a workspace for the same problem exists, it resumes it instead of starting over. It also checks whether the behavior is recorded as Known Behavior, and whether your project's own rules apply to the affected part. The command's arguments are listed on [Agent commands](/docs/reference/skills/#rdd-fix).
 
+A fix that a [Superstory](/docs/guides/parallel-work/#superstories) lists waits its turn: among the parts and listed fixes of an unclosed Superstory, one implementation runs at a time. Superstories are **In development** and in no released version yet.
+
 ## Expected behavior {#expected-behavior}
 
 Before correcting anything, the agent establishes what the product should do, from these sources:

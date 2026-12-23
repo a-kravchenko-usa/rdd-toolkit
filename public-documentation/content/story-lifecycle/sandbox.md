@@ -14,6 +14,8 @@ Sandbox starts only from a specification and a plan that you approved explicitly
 
 Prototypes are built only inside the project's **isolated Sandbox root**: a folder that the project defines in its governing knowledge for this purpose. Each Story's prototype, called its case, sits in `<version>/<NNN>-<story-name>/` under that folder, so that it can be found again. If the project has not defined a Sandbox root, the agent asks you to approve one before it creates any prototype; see [What to fill in after initialization](/docs/concepts/governing-documents/#fill-in).
 
+A part of a [Superstory](/docs/guides/parallel-work/#superstories), which is **In development** and in no released version yet, has its case one level deeper, at `<version>/<NNN>-<superstory>/<NNN>-<story-name>/`.
+
 Under the methodology, Sandbox stays inside these boundaries:
 
 - Code changes are limited to the Sandbox root. Production applications, core packages, backend endpoints, migrations and automated test suites are not changed.

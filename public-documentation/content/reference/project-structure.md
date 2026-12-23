@@ -155,6 +155,8 @@ Each Story has a folder `stories/<NNN>-<story-name>/`, created by [`/rdd-registe
 
 `rdd validate` requires only the hub. The prototypes themselves live in the project's isolated Sandbox folder, not here.
 
+In the development state of the methodology, a [Superstory](/docs/guides/parallel-work/#superstories) is a folder `stories/<NNN>-<name>/` whose only own file is its hub, with its parts at `stories/<NNN>-<name>/<NNN>-<story-name>/`. Superstories are **In development** and in no released version yet.
+
 ## Fix workspaces {#fixes}
 
 A fix workspace, `fixes/<problem-id>-<short-name>/`, holds the working documents of a Documented Fix, such as `fixes/Q-012-export-button/`. It reuses the problem's Issue or Release Blocker identifier. [`/rdd-fix`](/docs/reference/skills/#rdd-fix) creates it, and [`/rdd-reconcile-fix`](/docs/reference/skills/#rdd-reconcile-fix) removes it when the fix is reconciled, together with `fixes/` when it becomes empty. A workspace is temporary; it is not kept as history. See [Fix a bug](/docs/guides/fix-a-bug/#documented).

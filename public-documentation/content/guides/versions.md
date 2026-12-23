@@ -93,6 +93,8 @@ The rest needs no decision of yours:
 - Problems are carried over and synchronized with the destination; see [How problems carry over in a release](#problems).
 - The released version is marked `Released`, with the date you gave, or the day of the command.
 
+In the development state of the methodology, a [Superstory](/docs/guides/parallel-work/#superstories) whose parts have begun takes one copy-or-leave decision for all of them; see [What happens to Stories](/docs/concepts/versions/#stories). Superstories are **In development** and in no released version yet.
+
 The agent stops before changing anything, and asks you, when the source or destination is ambiguous, when a Story's recorded state is contradictory, when a fix workspace's problem has no record in the destination, and when another conflict of identities or paths cannot be resolved under the methodology's rules. The same applies to Story 000, used to bring an existing project's accumulated knowledge into RDD, which is **Experimental**: it is never renumbered, and the release stops when a migration session may be writing.
 
 The released version's hub records how the transition went: where each Story went and which workspaces moved. The methodology does not prescribe a layout for this record. For example:

@@ -277,3 +277,20 @@ No failure reached a second attempt.
 - Ring 2: `npm test -- --workspace tests/reporter -- test/parsing.test.ts test/report.test.ts`: 16 of 16.
 
 **Slice 6 complete.**
+
+## Slice 7. Public Documentation (D7, PM-1), 2026-12-23
+
+**Pages edited (13):** `guides/parallel-work` (the owner of the description: a new section `superstories`, and the sentence on ordering Stories now names methodology 3.0.0), `reference/platforms` (the owner of the status: a summary row, the section `in-development`, and in `methodology-version` that 3.1.0 is in development and bundled by no released Toolkit), `story-lifecycle`, `story-lifecycle/specify`, `story-lifecycle/reconcile`, `story-lifecycle/sandbox`, `guides/fix-a-bug`, `concepts/versions`, `guides/versions`, `reference/project-structure`, `reference/skills` (two overview rows and a section `superstory-commands`; the opening count names methodology 3.0.0), `reference/records` (a section `superstory`, C10), `reference/glossary` (the term Superstory). Every mention says, in words, that Superstories are **In development** and in no released version yet, as the Product Owner directed. Platforms and limitations and the Superstories section say that they were verified with Claude Code only, in prepared sessions and on one small real project, and not with OpenAI Codex or on a large project. **The term** "In development" for this new capability is applied on the Product Owner's direction of 2026-12-23; no existing term, restriction or identifier was changed, and no page or section identifier was removed or renamed (four section identifiers were added). The Documentation still describes methodology 3.0.0 and the released Toolkit; its statements about them were kept.
+
+**Also edited (repository documentation, not the public Documentation):** `docs/openai-codex.md` says that methodology 3.1.0, in development, adds Superstories, which were verified with Claude Code only and never with Codex.
+
+**Check and verification:** the 38 pages that the impact check listed were checked page by page against their changed sources, recorded in [documentation-check.md](./documentation-check.md), and verified one by one with `tools/presentation verify-page <page> --record documentation-check.md#<page>` (38 passed, 0 refused). `impact`: no drift. One builder agent, not an independent reviewer; pages were read where the affected subjects appear, not again in full.
+
+| Check | Result |
+|---|---|
+| `npm test -- --workspace public-documentation` (whole suite: the Documentation validator) | First run 121 of 122: `real-content` "has the recorded asset inventory" **failed once** (attempt 1): the inventory records each placeholder's line, and three placeholders (VA-06, VA-07, VA-08) moved down two lines below inserted paragraphs; nothing else in any row differed. The three `line` values were updated in `test/fixtures/asset-inventory.json`. Rerun: 122 of 122; again after the last edits and after `verify-page`: 122 of 122 |
+| `node tools/presentation/dist/cli.js impact` | No drift |
+
+**Commit Gate:** Ring 0, the workspaces whose tests read the Documentation: `npm test -- --workspace tools/presentation` (08:35 to 08:37): 334 of 334; `public-documentation` above. Ring 1: the validator and `impact` above. Ring 2: `npm test -- --workspace tools/distribution -- test/presentation-boundary.test.ts test/v2-012-statement.test.ts`: 21 of 21.
+
+**Slice 7 complete.** Reconcile repeats the impact check after it has updated Fundamental.

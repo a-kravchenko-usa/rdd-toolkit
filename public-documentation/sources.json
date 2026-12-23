@@ -5,7 +5,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "cd31eb872ae5ecdcd666a1a9262c45bb5494c7cf3bf5a1d87f91bb0aa6c04f2a"
+          "sha256": "9db506ea2d2b80a92b0fec5bd09abb609fb3e14d3442580d092c2f7517151bb9"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -29,8 +29,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#introduction",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-introduction",
+        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
       }
     },
     "introduction/why-rdd": {
@@ -89,7 +89,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "cd31eb872ae5ecdcd666a1a9262c45bb5494c7cf3bf5a1d87f91bb0aa6c04f2a"
+          "sha256": "9db506ea2d2b80a92b0fec5bd09abb609fb3e14d3442580d092c2f7517151bb9"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -101,7 +101,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
+          "sha256": "c5b888a983510cd27e5b566f231b25a9ecf18e5858b2c143eaa98d20e09bdc06"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -117,8 +117,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#getting-started",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-getting-started",
+        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
       }
     },
     "getting-started/installation": {
@@ -141,7 +141,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
+          "sha256": "c5b888a983510cd27e5b566f231b25a9ecf18e5858b2c143eaa98d20e09bdc06"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -157,8 +157,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#getting-startedinstallation",
-        "revision": "d1c0def395ccc279d56110eb178c5bd6ca05d374"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-getting-startedinstallation",
+        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
       }
     },
     "getting-started/new-project": {
@@ -261,7 +261,7 @@
         },
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "cd31eb872ae5ecdcd666a1a9262c45bb5494c7cf3bf5a1d87f91bb0aa6c04f2a"
+          "sha256": "9db506ea2d2b80a92b0fec5bd09abb609fb3e14d3442580d092c2f7517151bb9"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -269,7 +269,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
+          "sha256": "c5b888a983510cd27e5b566f231b25a9ecf18e5858b2c143eaa98d20e09bdc06"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -281,8 +281,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#getting-startedexisting-project",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-getting-startedexisting-project",
+        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
       }
     },
     "getting-started/migration": {
@@ -293,7 +293,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
+          "sha256": "c5b888a983510cd27e5b566f231b25a9ecf18e5858b2c143eaa98d20e09bdc06"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -309,8 +309,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#getting-startedmigration",
-        "revision": "67f297074968a18a972cea8e2b9f38426faabd58"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-getting-startedmigration",
+        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
       }
     },
     "concepts/knowledge": {
@@ -337,7 +337,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "cd31eb872ae5ecdcd666a1a9262c45bb5494c7cf3bf5a1d87f91bb0aa6c04f2a"
+          "sha256": "9db506ea2d2b80a92b0fec5bd09abb609fb3e14d3442580d092c2f7517151bb9"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -385,8 +385,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-conceptsgoverning-documents",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-conceptsgoverning-documents",
+        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
       }
     },
     "concepts/roles": {
@@ -721,7 +721,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
+          "sha256": "c5b888a983510cd27e5b566f231b25a9ecf18e5858b2c143eaa98d20e09bdc06"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
@@ -773,8 +773,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-guidesai-agents",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-guidesai-agents",
+        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
       }
     },
     "guides/review-and-approve": {
@@ -1337,7 +1337,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
+          "sha256": "c5b888a983510cd27e5b566f231b25a9ecf18e5858b2c143eaa98d20e09bdc06"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -1361,15 +1361,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referencecli",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-referencecli",
+        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
       }
     },
     "reference/skills": {
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "cd31eb872ae5ecdcd666a1a9262c45bb5494c7cf3bf5a1d87f91bb0aa6c04f2a"
+          "sha256": "9db506ea2d2b80a92b0fec5bd09abb609fb3e14d3442580d092c2f7517151bb9"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -1453,8 +1453,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referenceskills",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-referenceskills",
+        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
       }
     },
     "reference/agent-integrations": {
@@ -1469,7 +1469,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
+          "sha256": "c5b888a983510cd27e5b566f231b25a9ecf18e5858b2c143eaa98d20e09bdc06"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -1493,15 +1493,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referenceagent-integrations",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-referenceagent-integrations",
+        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
       }
     },
     "reference/project-structure": {
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "cd31eb872ae5ecdcd666a1a9262c45bb5494c7cf3bf5a1d87f91bb0aa6c04f2a"
+          "sha256": "9db506ea2d2b80a92b0fec5bd09abb609fb3e14d3442580d092c2f7517151bb9"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -1521,7 +1521,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
+          "sha256": "c5b888a983510cd27e5b566f231b25a9ecf18e5858b2c143eaa98d20e09bdc06"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -1573,8 +1573,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referenceproject-structure",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-referenceproject-structure",
+        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
       }
     },
     "reference/records": {
@@ -1617,7 +1617,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "cd31eb872ae5ecdcd666a1a9262c45bb5494c7cf3bf5a1d87f91bb0aa6c04f2a"
+          "sha256": "9db506ea2d2b80a92b0fec5bd09abb609fb3e14d3442580d092c2f7517151bb9"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -1637,7 +1637,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
+          "sha256": "c5b888a983510cd27e5b566f231b25a9ecf18e5858b2c143eaa98d20e09bdc06"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -1661,8 +1661,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#referenceplatforms",
-        "revision": "d1c0def395ccc279d56110eb178c5bd6ca05d374"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-referenceplatforms",
+        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
       }
     },
     "reference/troubleshooting": {
@@ -1757,7 +1757,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
-          "sha256": "024d71c7fd83da74140e7a1b4b38f95b22ec7772fbbc7fccf032bd57fdbf0843"
+          "sha256": "c5b888a983510cd27e5b566f231b25a9ecf18e5858b2c143eaa98d20e09bdc06"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -1801,8 +1801,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referencetroubleshooting",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-referencetroubleshooting",
+        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
       }
     },
     "reference/glossary": {

@@ -27,3 +27,59 @@ The page states nothing about migration. Its statements from the platform statem
 ## reference/platforms
 
 The summary row, the section under `experimental` and the row under Not available say that migration is **Available**, as the statement now does, and keep the limits that the file rule is a written instruction and that `/rdd-migrate` was not tested with OpenAI Codex. One declared source, Fundamental `methodology/distributed-methodology.md`, still says that the migration's real-agent acceptance is unfinished. The Product Owner's decision of 2026-12-23 is newer; Fundamental is corrected at Reconcile, which checks this page again.
+
+## After Reconcile (`d780fcb`)
+
+The changed Fundamental sources differ only in the status of migration: it is Available and accepted by the Product Owner, and the sentences on unfinished acceptance are gone. Each page below was checked for statements on migration. None needed an edit.
+
+## Reconcile introduction
+
+The page does not speak of migration status. No edit.
+
+## Reconcile getting-started
+
+Its migration row says **Available**, as Fundamental now does. No edit.
+
+## Reconcile getting-started/installation
+
+The page does not speak of migration status. No edit.
+
+## Reconcile getting-started/existing-project
+
+It says migration is **Available**, keeps that its requirements are written instructions and that Codex is untested. No edit.
+
+## Reconcile getting-started/migration
+
+It gives the instructions for an **Available** migration and claims no test result. No edit.
+
+## Reconcile concepts/governing-documents
+
+The page does not speak of migration status. No edit.
+
+## Reconcile guides/ai-agents
+
+The page does not speak of migration status. No edit.
+
+## Reconcile reference/cli
+
+It only sends the reader from adoption to migration, without a status. No edit.
+
+## Reconcile reference/skills
+
+The `/rdd-migrate` entry states no unfinished acceptance. No edit.
+
+## Reconcile reference/agent-integrations
+
+The page does not speak of migration status. No edit.
+
+## Reconcile reference/project-structure
+
+It describes the Story 000 folders and links to the instructions, without a status. No edit.
+
+## Reconcile reference/platforms
+
+Migration is **Available** with its limits; the definition of **Experimental** still names unfinished acceptance in general, for no capability. No edit.
+
+## Reconcile reference/troubleshooting
+
+It only sends the reader to migration as a separate task. No edit.

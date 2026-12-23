@@ -24,7 +24,7 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 1. Specify | Completed (approved by the Product Owner on 2026-12-23, with one change applied first) | [01-spec.md](./01-spec.md), [research-notes.md](./research-notes.md) |
 | 2. Plan | Completed (approved by the Product Owner on 2026-12-23, with one change applied; corrected after the Sandbox and approved again the same day) | [02-plan.md](./02-plan.md) |
 | 3. Sandbox | Completed (approved by the Product Owner on 2026-12-23) | [02b-sandbox-notes.md](./02b-sandbox-notes.md), case `apps/sandbox/src/experiments/v3.1/005-superstory-in-studio/`, route `#/v3.1/005-superstory-in-studio` |
-| 4. Tasks | Not Started | |
+| 4. Tasks | Completed (approved by the Product Owner on 2026-12-23, with one rule added) | [03-tasks.md](./03-tasks.md) |
 | 5. Implement | Not Started | |
 | 6. Reconcile | Not Started | |
 
@@ -48,4 +48,7 @@ No explicit `+tag` was passed. All were discovered as affected.
 - **2026-12-23, shape and style approved; the building shows its state on one banner** (Product Owner): one icon and the count, the first true state in a fixed order; everything else is said in words and on the hub object. This is less than FR-004 asks. **The banner is a plain, flat flag on the roof that never moves and grows longer with the number**; a raspberry cloth, a hanging cloth, a vertical sign and a built-in panel are rejected. Colored side towers and a wider building are dropped. The specification and the plan are [corrected](./02b-sandbox-notes.md#corrections-of-the-specification-and-the-plan-approved-and-applied-on-2026-12-23) accordingly.
 - **2026-12-23, approved by the Product Owner in the Sandbox:** the building with its flag, the hub object, the neutral building, the actions board and the letters' choices. The "paused" sign is a banner with the word "PAUSED" on the front of the building ([notes](./02b-sandbox-notes.md#the-other-objects-product-owner-2026-12-23)).
 - **2026-12-23, methodology correction:** the Product Owner approved [its text](./methodology-correction-paused.md) and its twelve agent sessions on the condition that `rdd-reconcile` already sets the row when it resumes a paused part. It does not ([section 5 there](./methodology-correction-paused.md#5-gap-found-before-applying-rdd-reconcile)). **Nothing is applied**; one more sentence, the new identity and one more agent session wait for approval. Tasks do not wait for it; Implement does.
+- **2026-12-23, tasks written** and presented: six slices in the order of the plan, with the release letter as a small slice of its own. No slice is estimated above ten minutes.
+- **2026-12-23, tasks approved by the Product Owner** with one rule for everything visible: the approved drawings are carried over from the Sandbox code, not redrawn or improved, and compared with the Sandbox before a slice is completed; what cannot be carried over unchanged is shown to the Product Owner first. **Implement is started by the Product Owner with its own command.**
+- **2026-12-23, methodology correction approved in full** by the Product Owner: changes 1 to 18, the identity `a1789d6c…` and thirteen agent sessions.
 - This Story and [004-superstory](../004-superstory/004-superstory.md) must ship in the same Toolkit release (its specification, section 4).

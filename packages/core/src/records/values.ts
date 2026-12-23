@@ -144,3 +144,15 @@ export function readClosure(text: string, notClosed: string, closedPrefix: strin
   if (digits.length < 4 || !isDigits(digits)) return nonValue("invalid");
   return valueOf({ closed: true, date, decisionId: `${decisionPrefix}${digits}` });
 }
+
+export type SuperstoryClosure = { readonly closed: false } | { readonly closed: true; readonly date: string };
+
+/** `Not Closed`, or `Closed <ISO date>` exactly as the Superstory hub template writes it (C10, Story v3.1/004). No annotation. */
+export function readSuperstoryClosure(text: string, notClosed: string, closedPrefix: string): Value<SuperstoryClosure> {
+  const trimmed = text.trim();
+  if (trimmed === notClosed) return valueOf({ closed: false });
+  const parts = trimmed.split(" ");
+  if (parts.length !== 2 || parts[0] !== closedPrefix) return nonValue("invalid");
+  const date = parts[1] ?? "";
+  return isCalendarDate(date) ? valueOf({ closed: true, date }) : nonValue("invalid");
+}

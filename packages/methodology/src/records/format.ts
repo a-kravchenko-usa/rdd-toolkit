@@ -27,6 +27,19 @@ export interface RegistryContract {
   readonly terms: readonly string[];
 }
 
+/**
+ * C10, the Superstory hub (Story v3.1/004). Present only in the sets of methodology versions that define Superstories; a set without it
+ * reads no Superstory, so every earlier set is unchanged. A hub with the parts section and no stage section is a Superstory hub.
+ */
+export interface SuperstoryContract {
+  /** `Not Closed`, or the closed prefix, one space and an ISO date. */
+  readonly closureLabel: string;
+  readonly notClosed: string;
+  readonly closedPrefix: string;
+  /** The parts table, read as the version Stories summary (C9) is: a key column and a state column of a closed set. */
+  readonly parts: StateTableContract & { readonly terms: readonly string[] };
+}
+
 export interface RecordContractSet {
   readonly methodologyVersion: string;
   /** Folder segments, never paths. */
@@ -80,6 +93,8 @@ export interface RecordContractSet {
     readonly decisionPrefix: string;
     readonly stages: StateTableContract & { readonly rows: readonly string[]; readonly terms: readonly string[] };
   };
+  /** C10, from the methodology version that defines Superstories; absent before it. */
+  readonly superstory?: SuperstoryContract;
 }
 
 const SETS: readonly RecordContractSet[] = RECORD_CONTRACT_SETS;

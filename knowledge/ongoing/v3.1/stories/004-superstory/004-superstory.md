@@ -25,7 +25,7 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 2. Plan | Completed (updated plan approved by the Product Owner on 2026-12-22) | [02-plan.md](./02-plan.md), [02-plan-core-text.md](./02-plan-core-text.md) |
 | 3. Sandbox | Skipped (Product Owner, 2026-12-22: no user interface) | |
 | 4. Tasks | Completed (breakdown approved by the Product Owner on 2026-12-22) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | Awaiting Approval (2 of 7 parent slices complete: 1 and 3; slice 2 is coded and waits for the Product Owner's direction on one test stopped by the 2-strike rule; slice 4 depends on it; see [the log](./03-implementation-log.md#slice-2-reading-by-core-and-rdd-validate-d2)) | [03-implementation-log.md](./03-implementation-log.md) |
+| 5. Implement | In Progress (3 of 7 parent slices complete; next action: slice 4, verification by real agents on a private build) | [03-implementation-log.md](./03-implementation-log.md) |
 | 6. Reconcile | Not Started | |
 
 ## Key Decisions / Open Questions
@@ -45,4 +45,6 @@ No explicit `+tag` was passed. All were discovered as affected.
 - **Private builds** each get their own rising number (`3.0.1`, `3.0.2`, …, below the final one), because `rdd update` does nothing at equal numbers ([plan, section 5.1](./02-plan.md#51-how-to-install-successive-private-builds)).
 - **2026-12-22, Tasks presented:** seven parent slices in the order of work (D1 to D7), conversion as separable slice 3, the private trial as repeating slice 5. The distributed `AGENTS.md` template changes in the private builds and at the freeze, not in slice 1. Runs over ten minutes are listed separately in [03-tasks.md](./03-tasks.md#runs-over-ten-minutes-presented-separately).
 - **2026-12-22, Tasks approved by the Product Owner:** "I approve the Tasks breakdown in 03-tasks.md." The approval covers the breakdown only; the runs over ten minutes keep their own approvals as listed in [03-tasks.md](./03-tasks.md#runs-over-ten-minutes-presented-separately).
+- **2026-12-22, Codex sessions dropped by the Product Owner:** X1 to X3 are removed from this Story (no Codex limits). They block neither slice 4 nor the freeze and are not counted as passed; FR-031 is verified with Claude Code only, and Reconcile and the public Documentation must say that Superstories were not verified with Codex. Recorded in the [plan](./02-plan.md#63-side-cases) and the [Tasks](./03-tasks.md).
+- **2026-12-22, Product Owner directions after the stop:** correct the stopped test to the documented order and rerun slice 2; fill the npm cache for `Q-079`; run slice 4; for this run only, a new test whose second failure is its own mistake may be corrected and run once more when the approved specification shows the product is right.
 - **Next stage:** `/rdd-implement`, invoked by the Product Owner. Not started.

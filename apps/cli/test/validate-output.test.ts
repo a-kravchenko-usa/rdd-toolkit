@@ -324,6 +324,30 @@ describe("record-contract warnings (Story v2/006, FR-024, AC-024)", () => {
     expect(text).toContain("No errors found.");
   });
 
+  // Story v3.1/004 (Superstory), slice 2.2 (FR-040, AC-014): the contract C10, and a malformed status in a parts table or in a nested hub
+  // is a warning only, with no error, exactly as the other record warnings are.
+  it("words the Superstory contract as C10 and counts its warnings, and those of a nested Story, as warnings only", () => {
+    expect(findingWords(record("record-invalid", "knowledge/ongoing/v2/stories/002-s/002-s.md", "C10", "row 1"), context)).toEqual({
+      message: 'Superstory (C10), "row 1": the value does not follow the record contract',
+      hint: "informational only; see the methodology's record contracts; nothing was changed",
+    });
+    expect(findingWords(record("record-invalid", "p", "C10", "Closure"), context).message).toBe('Superstory (C10), "Closure": the value does not follow the record contract');
+    const text = renderValidation(
+      result({
+        findings: [
+          record("record-invalid", "knowledge/ongoing/v2/stories/002-s/002-s.md", "C10", "row 1"),
+          record("record-missing", "knowledge/ongoing/v2/stories/002-s/003-p/003-p.md", "C1"),
+        ],
+        recordsExamined: true,
+      }),
+    );
+    // The path column is padded to the longest path, so the gap after a path is one or more spaces.
+    expect(text).toMatch(/\n {2}knowledge\/ongoing\/v2\/stories\/002-s\/002-s\.md {2,}record-invalid {2}Superstory \(C10\), "row 1": the value does not follow the record contract\n/);
+    expect(text).toMatch(/\n {2}knowledge\/ongoing\/v2\/stories\/002-s\/003-p\/003-p\.md {2,}record-missing {2}Story stages \(C1\): the anchor, row or field was not found in the document\n/);
+    expect(text).toContain("  Errors: 0\n  Warnings: 2\n");
+    expect(text).toContain("No errors found.");
+  });
+
   it("prints the record statement only when the records were examined, and the original statement byte for byte otherwise", () => {
     const examined = renderValidation(result({ recordsExamined: true }));
     expect(examined.endsWith(`${VALIDATION_STATEMENT_WITH_RECORDS}\n`)).toBe(true);

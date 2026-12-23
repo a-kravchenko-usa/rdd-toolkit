@@ -107,6 +107,32 @@ describe("what the message states (FR-019, FR-029, SD-9)", () => {
     });
   });
 
+  // Story v3.1/004 (Superstory), slice 2.3 (FR-041, AC-015): Core lists a Superstory, then its nested Stories as ordinary Stories with their full
+  // paths. The message carries the nested Stories by path and no Superstory, with no change to Studio's source.
+  it("carries Stories nested in a Superstory by their full path, and never the Superstory itself", () => {
+    const nested = (folder: string, hubStages: ReturnType<typeof stages>) => ({
+      ...story(folder, hubStages, value([{ number: 1, checked: false }])),
+      path: `knowledge/ongoing/v2/stories/002-game/${folder}`,
+      superstory: "knowledge/ongoing/v2/stories/002-game",
+    });
+    const records = read({
+      stories: [
+        story("001-a", stages("Completed", "Completed", "Skipped", "Completed", "Completed", "Completed"), value([])),
+        { kind: "superstory", folder: "002-game", path: "knowledge/ongoing/v2/stories/002-game", hub: { name: value("Game"), closure: value({ closed: false }), closed: value(false), parts: value([]), issues: [] } },
+        nested("001-movement", stages("Completed", "Completed", "Skipped", "Completed", "Completed", "Completed")),
+        nested("002-scores", stages("Completed", "Completed", "Skipped", "Completed", "In Progress", "Not Started")),
+      ],
+    });
+    const message = messageOf(records, "2.1.0") as unknown as { stories: Array<{ path: string; stages: unknown[] }> };
+    expect(message.stories.map((entry) => entry.path)).toEqual([
+      "knowledge/ongoing/v2/stories/001-a",
+      "knowledge/ongoing/v2/stories/002-game/001-movement",
+      "knowledge/ongoing/v2/stories/002-game/002-scores",
+    ]);
+    expect(message.stories[2]?.stages).toEqual(["Completed", "Completed", "Skipped", "Completed", "In Progress", "Not Started"]);
+    expect(JSON.stringify(message)).not.toContain("superstory");
+  });
+
   it("gives each non-value its reason class and never a default", () => {
     const records = read({
       status: none("invalid"),

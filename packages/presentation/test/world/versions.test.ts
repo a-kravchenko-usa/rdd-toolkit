@@ -72,6 +72,15 @@ describe("what the records say before a release is recorded (FR-007)", () => {
     expect(releaseFacts(facts, P("v2"))).toEqual({ unclosed: { kind: "known", count: 2 }, blockers: { kind: "known", count: 1 }, issues: { kind: "known", count: 4 } });
   });
 
+  // Story v3.1/004 (Superstory), slice 2.3 (FR-041, AC-015): a nested Story arrives by its full path, so it is counted; a Superstory never arrives as a Story.
+  it("counts an unfinished Story nested in a Superstory, by its full path, and not the Superstory itself", () => {
+    const facts = read(
+      { v2: version() },
+      { "v2/stories/001-a": done, "v2/stories/002-game/001-movement": done, "v2/stories/002-game/002-scores": open },
+    );
+    expect(releaseFacts(facts, P("v2")).unclosed).toEqual({ kind: "known", count: 1 });
+  });
+
   it("says `at least` where some rows cannot be read, and `unknown` where nothing can: never a default zero", () => {
     const registry = (facts: RegistryFacts) => releaseFacts(read({ v2: version({ issues: facts, blockers: facts }) }), P("v2")).issues;
     expect(registry({ open: 0, unknownRows: "invalid" })).toEqual({ kind: "at-least", count: 0 });

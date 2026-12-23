@@ -21,7 +21,7 @@ Specification: [01-spec.md](./01-spec.md). Plan: [02-plan.md](./02-plan.md), rul
   - **Verify (after full parent slice):** `npm run typecheck`; `npm run lint`; `npm test -- --workspace tools/methodology -- test/superstory-text.test.ts test/record-contracts.test.ts test/record-format.test.ts test/rename-skill.test.ts test/migration-skill.test.ts` (the files that read the development `DEVELOPMENT_METHODOLOGY.md` or the edited Skills); `node tools/presentation/dist/cli.js impact` (PM-1, record only: drift, exit 1, is expected here and is not a failure). No `SC-*` (no E2E). **Estimate: 3 minutes.**
   - **Show-Runners (after tests pass):** None: no profile configured; no user interface.
 
-- [ ] **2. Reading by Core and `rdd validate` (D2)**
+- [x] **2. Reading by Core and `rdd validate` (D2)**
   - **Scope:** [Plan, section 3](./02-plan.md#3-code): optional `superstory` in the contract-set type (`packages/methodology/src/records/format.ts`); `readSuperstoryHub`, closure reader and `C10` (`packages/core/src/records/documents.ts`, `values.ts`); Superstory recognition and one level of nested Stories, never in a Story, never deeper, never `000-…` (`read.ts`); exports (`index.ts`, `browser.ts`); label `Superstory (C10)` (`apps/cli/src/commands/validate-output.ts`). The shipped data gains no new set; tests supply it through the existing seams. Records message and Studio unchanged in source.
   - **Dependencies:** 1 (the C10 row the tests compare with).
   - **Requirements:** FR-012, FR-013, FR-014 (reading), FR-038, FR-039, FR-040, FR-041; AC-003, AC-004 (reading), AC-014, AC-015; NFR-1, NFR-4.
@@ -44,14 +44,14 @@ Specification: [01-spec.md](./01-spec.md). Plan: [02-plan.md](./02-plan.md), rul
   - **Show-Runners (after tests pass):** None: no profile configured; no user interface.
 
 - [ ] **4. Verification by real agents on a private build (D4)**
-  - **Scope:** [Plan, sections 5.1 and 6](./02-plan.md#6-how-the-skills-are-verified). A private build in `~/rdd-private/` (rising numbers, recorded with numbers, resource identity and package checksum in `03-implementation-log.md`), carrying the rules, Skills and the approved `AGENTS.md` template sentence; first, the install check that the two new Skills arrive. One new fixture file in `tools/migration-fixtures`. The 31 sessions with prepared states (6.2 steps 1 to 19, 6.3 S1 to S7, V1, V2, X1 to X3) and the real build of about 23 sessions (6.4) in `~/rdd-superstory-verify/`. Nothing is deleted there without the Product Owner. Nothing is published.
+  - **Scope:** [Plan, sections 5.1 and 6](./02-plan.md#6-how-the-skills-are-verified). A private build in `~/rdd-private/` (rising numbers, recorded with numbers, resource identity and package checksum in `03-implementation-log.md`), carrying the rules, Skills and the approved `AGENTS.md` template sentence; first, the install check that the two new Skills arrive. One new fixture file in `tools/migration-fixtures`. The 28 sessions with prepared states (6.2 steps 1 to 19, 6.3 S1 to S7, V1, V2; X1 to X3 dropped by the Product Owner on 2026-12-22) and the real build of about 23 sessions (6.4) in `~/rdd-superstory-verify/`. Nothing is deleted there without the Product Owner. Nothing is published.
   - **Dependencies:** 1, 2, 3 (without 3, V1 and V2 are dropped).
-  - **Requirements:** Behavior of FR-001 to FR-037, FR-042 by agents; AC-001, AC-002, AC-004 to AC-013, AC-016; FR-031 (Codex, X1 to X3); NFR-1 (S7). Coverage table: [plan, 7.2](./02-plan.md#72-coverage).
+  - **Requirements:** Behavior of FR-001 to FR-037, FR-042 by agents; AC-001, AC-002, AC-004 to AC-013, AC-016; FR-031 with Claude Code only (X1 to X3, Codex, dropped by the Product Owner on 2026-12-22: not run and not counted as passed; Reconcile and the public Documentation say that Superstories were not verified with Codex); NFR-1 (S7). Coverage table: [plan, 7.2](./02-plan.md#72-coverage).
   - **Data & Classifications:** Synthetic disposable projects only; transcripts stay outside the repository. None classified.
   - **Cross-Cutting:** Subscription limits only; a plan limit pauses, a separate charge stops everything and asks ([plan, 6.1](./02-plan.md#61-setup)). Two failed attempts of a step stop that line of work; S4 or S5 failing twice stops and asks ([plan, section 4](./02-plan.md#the-most-expensive-requirement)). A correction of a rule or Skill takes the next build number and repeats the text checks of slices 1 to 3 and the dependent steps. Verified by reading only: the five cases at the end of 6.3.
   - [ ] **4.1 Private build and install check** (the two new Skills present; `rdd update` from `3.0.0` to the build's number)
   - [ ] **4.2 Fixture file** for the prepared states of 6.2 and 6.3
-  - [ ] **4.3 The 31 sessions** (6.2, 6.3), judged as in 6.1
+  - [ ] **4.3 The 28 sessions** (6.2, 6.3 without X1 to X3), judged as in 6.1
   - [ ] **4.4 The real build** (6.4), including the browser check of the game
   - [ ] **4.5 Report** to the Product Owner: results per step and build, the file to open to play the game
   - **Verify (after full parent slice):** `npm test -- --workspace tools/migration-fixtures -- test/fixtures-content.test.ts test/prepare.test.ts` for the new fixture file; the sessions of 4.3 and 4.4, each judged by (a) permitted files, (b) hub rows, `Closure` and version row read through Core, (c) `rdd validate` without new warnings. No `SC-*`. **Estimate: 1.5 to 4.5 hours** (25 to 85 minutes for 4.3, 1 to 3 hours for 4.4); **approved by the Product Owner on 2026-12-22** ([plan, 7.3](./02-plan.md#73-runs-likely-to-exceed-ten-minutes)).
@@ -89,7 +89,7 @@ Specification: [01-spec.md](./01-spec.md). Plan: [02-plan.md](./02-plan.md), rul
 | Requirements | Acceptance | Slices |
 |---|---|---|
 | FR-001 to FR-005 | AC-001 | 1 (text), 4 (1, 2, S1, S2, B) |
-| FR-006 to FR-011, FR-031 | AC-002 | 1, 4 (7, 11, X1 to X3, B) |
+| FR-006 to FR-011, FR-031 | AC-002 | 1, 4 (7, 11, B; FR-031 with Claude Code only, X1 to X3 dropped) |
 | FR-012, FR-038, FR-039 | AC-003 | 2; 6 (shipped set) |
 | FR-013 to FR-017 | AC-004 | 1, 2 (reading), 4 (6, 19, S2, B) |
 | FR-018 to FR-020 | AC-005 | 1, 4 (1, S2, B) |
@@ -113,7 +113,7 @@ Every `FR-*` and `AC-*` is covered. The plan has no `SC-*`. Slice 5 confirms all
 
 | Run | Slice | Estimate | Approval |
 |---|---|---|---|
-| Real-agent sessions (31 plus about 23) | 4 | 1.5 to 4.5 hours | Given 2026-12-22 |
+| Real-agent sessions (28 plus about 23) | 4 | 1.5 to 4.5 hours | Given 2026-12-22 |
 | Repeated agent steps after a correction | 5 | Depends on the correction | Asked each time |
 | Freeze checks | 6 | 8 to 13 minutes | Asked at the freeze |
 

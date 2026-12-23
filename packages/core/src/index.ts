@@ -58,19 +58,22 @@ export type { ProjectRecords, ProjectRecordsRequest, RecordIssue, RecordsRead, S
 export type {
   ContractId,
   DocumentIssue,
+  HubKind,
   MigrationHubReading,
   ParentSlice,
   RegistryCounts,
   RegistryReading,
   RegistryRow,
   StageReading,
+  PartRow,
   StoryHubReading,
+  SuperstoryHubReading,
   TaskProgress,
   TasksReading,
   VersionHubReading,
   VersionStoryRow,
 } from "./records/documents.js";
-export type { MigrationClosure, NonValueKind, Value } from "./records/values.js";
+export type { MigrationClosure, NonValueKind, SuperstoryClosure, Value } from "./records/values.js";
 // The browser-safe surface (v3/005, plan-contracts §7.2): the records message, the wire and snapshot forms, the in-memory port
 // and the derivation. Re-exported from `./browser.js` itself, so that the one implementation is what Node code imports too.
 export { ProjectFilesError, areaToView, areaToWire, createMemoryProjectPort, deriveSnapshot, deriveSnapshotFrom, messageOf, toWire } from "./browser.js";

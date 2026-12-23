@@ -21,6 +21,7 @@ import type { Listings } from "../initialization/entry-examination.js";
 import type { ProjectReadPort } from "../initialization/project-file-system.js";
 import { examineProjectManifest } from "../validation/manifest.js";
 import {
+  hubKindOf,
   noMigrationHub,
   noRegistry,
   noStoryHub,
@@ -29,6 +30,7 @@ import {
   readMigrationHub,
   readRegistry,
   readStoryHub,
+  readSuperstoryHub,
   readTasks,
   readVersionHub,
 } from "./documents.js";
@@ -38,6 +40,7 @@ import type {
   MigrationHubReading,
   RegistryReading,
   StoryHubReading,
+  SuperstoryHubReading,
   TasksReading,
   VersionHubReading,
 } from "./documents.js";
@@ -54,9 +57,15 @@ export interface RecordIssue extends DocumentIssue {
   readonly path: string;
 }
 
+/**
+ * The records of one folder of a version's `stories/`. A Superstory (Story v3.1/004, read only under a set with C10) is followed in the
+ * same list by its nested Stories, each an ordinary `story` with its full path and the path of its Superstory, so that every consumer that
+ * reads Stories by path counts them and none mistakes the Superstory for a Story.
+ */
 export type StoryRecords =
-  | { readonly kind: "story"; readonly folder: string; readonly path: string; readonly hub: StoryHubReading; readonly tasks: TasksReading }
-  | { readonly kind: "migration"; readonly folder: string; readonly path: string; readonly hub: MigrationHubReading };
+  | { readonly kind: "story"; readonly folder: string; readonly path: string; readonly hub: StoryHubReading; readonly tasks: TasksReading; readonly superstory?: string }
+  | { readonly kind: "migration"; readonly folder: string; readonly path: string; readonly hub: MigrationHubReading }
+  | { readonly kind: "superstory"; readonly folder: string; readonly path: string; readonly hub: SuperstoryHubReading };
 
 export interface VersionRecords {
   readonly folder: string;
@@ -160,19 +169,54 @@ async function realDirectories(fileSystem: ProjectReadPort, listings: Listings, 
   return found;
 }
 
-async function readStory(fileSystem: ProjectReadPort, listings: Listings, set: RecordContractSet, storiesPath: string, folder: string): Promise<{ story: StoryRecords; issues: readonly RecordIssue[] }> {
+/** A folder nested in a Superstory that is read as a Story: `<NNN>-<name>`, three or more digits, never `000-…` (FR-039). */
+function isNestedStoryFolder(name: string): boolean {
+  const match = /^([0-9]{3,})-./.exec(name);
+  return match !== null && !/^0+$/.test(match[1] as string);
+}
+
+/** One Story folder of `stories/` (or, `superstory` given, of a Superstory), read by the template its hub calls for. */
+async function readStory(
+  fileSystem: ProjectReadPort,
+  listings: Listings,
+  set: RecordContractSet,
+  storiesPath: string,
+  folder: string,
+  superstory?: string,
+): Promise<{ stories: StoryRecords[]; issues: readonly RecordIssue[] }> {
   const path = join(storiesPath, folder);
   const listing = await listings.get(path);
   const names = listing.ok ? listing.names : undefined;
   const hubName = resolveName(set.documents.storyHub, folder);
-  if (folder === set.places.migrationStory) {
+  if (superstory === undefined && folder === set.places.migrationStory) {
     // Story 000 is read by its own template and never by the six-stage contract.
     const hub = await readDocument(fileSystem, path, names, hubName, "C8", (text) => readMigrationHub(text, set), (kind) => noMigrationHub(set, kind));
-    return { story: { kind: "migration", folder, path, hub: hub.reading }, issues: hub.issues };
+    return { stories: [{ kind: "migration", folder, path, hub: hub.reading }], issues: hub.issues };
+  }
+  if (superstory === undefined && set.superstory !== undefined) {
+    // Only a top-level folder can be a Superstory, and only under a set that defines one; its hub decides.
+    const fetched = await fetchDocument(fileSystem, path, names, hubName);
+    if (fetched.kind === "text" && hubKindOf(fetched.text, set) === "superstory") {
+      const reading = readSuperstoryHub(fetched.text, set);
+      const stories: StoryRecords[] = [{ kind: "superstory", folder, path, hub: reading }];
+      const issues: RecordIssue[] = reading.issues.map((issue) => ({ ...issue, path: join(path, hubName) }));
+      for (const nested of await realDirectories(fileSystem, listings, path)) {
+        if (!isNestedStoryFolder(nested)) continue;
+        const read = await readStory(fileSystem, listings, set, path, nested, path);
+        stories.push(...read.stories);
+        issues.push(...read.issues);
+      }
+      return { stories, issues };
+    }
   }
   const hub = await readDocument(fileSystem, path, names, hubName, "C1", (text) => readStoryHub(text, set), (kind) => noStoryHub(set, kind));
+  // A nested folder without its hub is reported here: the structural rules do not look inside a Superstory, and FR-040 allows warnings only.
+  const hubIssues: readonly RecordIssue[] =
+    superstory !== undefined && names !== undefined && !names.includes(hubName) ? [{ path: join(path, hubName), contract: "C1", result: "missing" }]
+      : hub.issues;
   const tasks = await readDocument(fileSystem, path, names, set.documents.tasks, "C5", (text) => readTasks(text, set), noTasks);
-  return { story: { kind: "story", folder, path, hub: hub.reading, tasks: tasks.reading }, issues: [...hub.issues, ...tasks.issues] };
+  const story: StoryRecords = { kind: "story", folder, path, hub: hub.reading, tasks: tasks.reading, ...(superstory === undefined ? {} : { superstory }) };
+  return { stories: [story], issues: [...hubIssues, ...tasks.issues] };
 }
 
 /**
@@ -202,7 +246,7 @@ export async function readRecords(fileSystem: ProjectReadPort, listings: Listing
     if (names?.includes(set.places.stories) === true && (await isRealDirectory(fileSystem, storiesPath))) {
       for (const story of await realDirectories(fileSystem, listings, storiesPath)) {
         const read = await readStory(fileSystem, listings, set, storiesPath, story);
-        stories.push(read.story);
+        stories.push(...read.stories);
         issues.push(...read.issues);
       }
     }

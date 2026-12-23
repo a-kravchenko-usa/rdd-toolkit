@@ -76,3 +76,25 @@ Execution record of `/rdd-implement`, invoked by the Product Owner on 2026-12-22
 
 **Commit Gate:** Ring 0, the only workspace these files affect: `npm run typecheck` and `npm run lint` (passed after slice 2's code, unchanged since for slice 3's files), `RDD_DEVELOPMENT_COPY_ROOT=<repo> npm test -- --workspace tools/methodology` (22:59): 391 of 391 passed. Ring 1: the check above. Ring 2: `npm test -- --workspace packages/core --workspace packages/agents -- test/methodology.test.ts test/invocation-entry.test.ts`: 96 of 96 passed. Note: the working tree still held slice 2's uncommitted code during these runs; the commit holds only slice 3's files and these records.
 
+## End of the invocation (2026-12-22, about 23:00)
+
+- **Slice 4 not started:** it depends on slice 2, which is not complete. No private build, no fixture file, no agent session; `~/rdd-superstory-verify/` was not created. Codex is also not installed, so X1 to X3 could not run in any case.
+- **Self-validation:** `rdd validate` (3.0.0) exit 0, 0 errors, 23 warnings, none in a document this invocation created or changed.
+- **Waiting for the Product Owner:** the stopped test of slice 2 (proposed one-line correction above); `Q-079` (npm cache); installing and signing in to Codex before slice 4.
+## Slice 2 resumed on the Product Owner's direction (2026-12-22, 23:10)
+
+**Direction** (quoted): "Correct the expected order of the two warnings in the stopped test to the documented order, sorted by file path. Keep the comparison exact, do not ignore the order. Rerun the slice 2 checks. If they pass, commit slice 2 with its Commit Gate."
+
+- **Correction:** the two expected rows were swapped to the order validation documents ("Findings are sorted by path in code-unit order", Fundamental [product/project-validation.md](../../../../fundamental/product/project-validation.md)); the comparison stays exact and ordered. Nothing else in the test changed.
+- **Slice 2 checks, all of them and nothing excluded** (23:11 to 23:12): typecheck and lint passed; `packages/core` (the five files) 101 of 101 passed, **the corrected test included**; `packages/methodology` 10 of 10; `apps/cli` 36 of 36; `apps/studio` 25 of 25; `packages/presentation` 50 of 50; `tools/methodology` (with `RDD_DEVELOPMENT_COPY_ROOT`) 32 of 32.
+- **`Q-079`** (authorized by the Product Owner): the npm cache was filled from the public registry in a scratch folder; `npm test -- --workspace tools/presentation -- test/local.test.ts test/packed-artifact.test.ts`: 16 of 16 passed. `Q-079` is `Resolved`.
+
+**Commit Gate of slice 2:**
+- Ring 0: `RDD_DEVELOPMENT_COPY_ROOT=<repo> npm test -- --affected` (twelve workspaces: Core is below nearly all of them), 23:13 to 23:34 (21 min, over ten minutes, approved for tonight): **7,843 executed, 7,840 passed, 3 failed, none caused by this slice** (the records reader is used by none of them):
+  - `apps/cli/test/studio-terminal-scenarios.test.ts` SC-002 (a latency of 84 ms against a bound of 50 under load) and `tests/browser/test/launcher-manage.test.ts` SC-004 in WebKit (a 30-second wait): each passed when rerun alone with no change in between; **flaky**, recorded in [`tests/status/FLAKY.md`](../../../../../tests/status/FLAKY.md).
+  - `apps/studio/test/ws-add-ons.test.ts` "control: … ws picks up the native `bufferutil` …": failed again alone. `ws` 8.23.1 uses Node 26.15.0's own `http.websocketMask` and never loads `bufferutil`, so the control cannot see it; the guarded tests pass. Environmental (the installed `node_modules` changed at 22:27, before this run; the lockfile did not). Registered as [`Q-080`](../../ISSUES.md) for the Product Owner; the expectation was not changed.
+- Ring 1: the slice's checks above.
+- Ring 2: `npm test -- --workspace tests/reporter -- test/parsing.test.ts test/report.test.ts`: 16 of 16 passed (a first sample, `test/complex.test.ts test/git.test.ts`, recorded 0 executed tests and counts for nothing).
+
+**Slice 2 complete.**
+

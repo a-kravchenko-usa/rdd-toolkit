@@ -239,9 +239,11 @@ Goal: **a playable Snake.** Superstory `001-snake-game` in version `v1`.
 | S6 | Rename the version | No hub names the old version; links resolve |
 | S7 | A project **without** a Superstory: register a Story | The same result as with `3.0.0` |
 | V1, V2 | Convert an unstarted Story; refuse one with implementation begun (separable) | As AC-016 |
-| X1 to X3 | Steps 6, 7 and 8 again with OpenAI Codex | The same results (FR-031) |
+| X1 to X3 | ~~Steps 6, 7 and 8 again with OpenAI Codex~~ **Dropped** (Product Owner, 2026-12-22; see below) | Not run, not counted as passed |
 
-**31 sessions** with 6.2. Installed here: Claude Code 2.1.357 and Codex 0.178.0.
+**31 sessions** with 6.2 as planned; **28** after the Product Owner dropped X1 to X3. Installed here: Claude Code 2.1.357; Codex was not installed on 2026-12-22 evening.
+
+**Dropped by the Product Owner on 2026-12-22:** "I drop the three Codex sessions (X1 to X3) from this Story: I do not have the Codex limits for them. They no longer block slice 4 or the freeze." They are not counted as passed: FR-031 is verified with Claude Code only, and Reconcile and the public Documentation must say that Superstories were not verified with Codex.
 
 **Verified by reading only:** two sessions writing one hub at the same moment, a merge conflict between branches, two paused parts that wait for each other, a fix at its failure limit, a Release Blocker that is not settled. Reconcile will report them as such.
 
@@ -288,7 +290,7 @@ From an empty folder to a game that can be played, with no prepared state. Claud
 | Requirements | Acceptance | Verified by |
 |---|---|---|
 | FR-001 to FR-005 | AC-001 | T; 1, 2, S1, S2, B (FR-005: T only, the case has no Sandbox) |
-| FR-006 to FR-011, FR-031 | AC-002 | T; 7, 11, X1 to X3, B |
+| FR-006 to FR-011, FR-031 | AC-002 | T; 7, 11, B (FR-031 with Claude Code only: X1 to X3 dropped by the Product Owner on 2026-12-22) |
 | FR-012, FR-038, FR-039 | AC-003 | T, U |
 | FR-013 to FR-017 | AC-004 | T, U (reading); 6, 19, S2, B |
 | FR-018 to FR-020 | AC-005 | 1, S2, B |
@@ -347,5 +349,6 @@ A plan limit can interrupt tonight's runs; the remaining steps then continue aft
 | Both runs with real agents are approved for tonight within the subscription limits. A separate charge stops them | 6, 7.3 |
 | The disposable projects and results are kept until the Product Owner has looked at them; deletion needs their approval | 6.1 |
 | The updated plan is approved, on the condition that the new order causes no real problem. None was found | — |
+| X1 to X3 (Codex) are dropped; FR-031 is verified with Claude Code only, and Reconcile and the public Documentation say that Superstories were not verified with Codex | 6.3, 7.2 |
 
 **Still to come from the Product Owner:** the request to register the Studio Story, the corrections of the private trial, and at the freeze the version number, the identities and the Story 001 cut-off.

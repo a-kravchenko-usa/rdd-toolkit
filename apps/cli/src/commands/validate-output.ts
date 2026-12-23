@@ -90,6 +90,7 @@ const CONTRACT_NAMES: Record<ContractId, string> = {
   C7: "Story name (C7)",
   C8: "Story 000 (C8)",
   C9: "version Stories summary (C9)",
+  C10: "Superstory (C10)",
 };
 
 const RECORD_HINT = "informational only; see the methodology's record contracts; nothing was changed";

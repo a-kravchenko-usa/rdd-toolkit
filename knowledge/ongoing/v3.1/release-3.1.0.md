@@ -42,7 +42,9 @@ Product Owner, after the first comparison of the statement with the evidence:
 | Linux test suite, `linux-arm64`, on the source at `be5fd0b` | **Not passed, accepted:** 4,788 of 4,790, two time limits (`Q-087`) |
 | Statement against the evidence | Passed on the third run. The first could not start, because `artifact.json`, which is written by hand from the file, was missing; the second refused the Linux claims for the processor names above |
 
-No other result is carried from another file. The short rehearsal ran on a test build and counts as no evidence. The Product Owner's own try of the file in Safari is not recorded here yet.
+No other result is carried from another file. The short rehearsal ran on a test build and counts as no evidence.
+
+**Tried by the Product Owner in Safari on 2026-12-24, and accepted.** Studio was installed from this file (macOS 27.2.1, Safari 27.2, Node.js 24.22.2) and opened on a synthetic practice project. Their words: "I tried Studio from the release file in Safari: the theme, the Superstory and a document. Everything works and I accept it." Escape in the launcher window (`Q-086`), which was on the list of things to try, is not named in that report, so `Q-086` stays open as accepted. This is not the by-hand checklist, and it supports no claim that a browser is supported.
 
 ## Agent sessions on the final text
 

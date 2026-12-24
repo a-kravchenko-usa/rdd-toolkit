@@ -752,3 +752,14 @@ At the release triage of 2026-12-21 the Product Owner accepted the existing Imag
 - **Updates:** practice projects made with the published Toolkit `3.0.0` were updated with the repository's build to the frozen `3.1.0` (`acc879d7…6688`): Claude Code, Codex (files only), an edited core (refused, nothing changed), an own `rdd-migrate` (left and listed), an unfinished Story 000 (records unchanged). `rdd validate` gave the same record findings before and after.
 - **Not run:** OpenAI Codex; any session on the frozen bytes; the offer of separate sessions; the shared working copy for documents.
 - **Record:** [implementation log of Story v3.1/008](../../knowledge/ongoing/v3.1/stories/008-compact-development-methodology/03-implementation-log.md), slices 7 and 9.
+
+## Release 3.1.0: Studio from the publication file in Safari (Product Owner, 2026-12-24)
+
+`rdd-toolkit-3.1.0.tgz`, SHA-256 `4417531c20dd2715b63ab2b9e214c55ab3a755bc2443de9be66f76ae7510129d`, installed offline into a folder of its own; macOS 27.2.1 on Apple silicon, Safari 27.2, Node.js 24.22.2; a synthetic practice project on methodology 3.1.0 with one Superstory.
+
+| Tried | Outcome |
+|---|---|
+| The theme switch, the Superstory and a document | **Accepted by the Product Owner:** "Everything works and I accept it." |
+| Escape in the launcher window after a change of icon (`Q-086`) | **Not reported**; no result is inferred |
+
+Not the checklist `BH-01` to `BH-11`; no browser is claimed as supported.

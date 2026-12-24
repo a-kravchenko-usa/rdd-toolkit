@@ -78,7 +78,7 @@ The rest of the Commit Gate is covered by the reused results: since `e968d73` on
 
 ## Product obligations
 
-- **PM-1:** after the Fundamental changes `impact` named 22 pages. Each was checked ([record](./documentation-check-reconcile.md)); none needed a change. The verification of the pages follows in the next commit, because it needs committed sources.
+- **PM-1:** after the Fundamental changes `impact` named 22 pages. Each was checked ([record](./documentation-check-reconcile.md)); none needed a change. All 22 were then verified page by page against the committed sources (`e10cfc0`); `impact` shows no drift, and the Documentation's tests passed again (120 of 120).
 - **PM-2:** no presentation release was produced.
 - **PM-3:** the approved entry under Changed and two lines under New are in place and still true. No further entry is needed.
 

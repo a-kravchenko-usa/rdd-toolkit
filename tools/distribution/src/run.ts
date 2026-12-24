@@ -8,6 +8,8 @@ import { ToolFailure, UsageFailure } from "./errors.js";
 import { BundleRefusal, sanitizeRawDirectory, writeBundle } from "./bundle.js";
 import { checkConsistency, loadEvidence } from "./evidence.js";
 import { recordStatementFingerprint, runGate } from "./gate.js";
+import { buildKindOf } from "./identity.js";
+import { KIND_LABELS } from "./package-json.js";
 import { sha256OfBytes, packageRelative } from "./inventory.js";
 import { readArchive } from "./tar.js";
 import { runPack } from "./pack.js";
@@ -33,7 +35,7 @@ Usage:
   node tools/distribution/dist/cli.js <command> [options]
 
 Commands:
-  pack --out <dir>                  Build the candidate, verify it in a staging area of its own, and publish it.
+  pack [--publication] --out <dir>  Build the candidate, verify it in a staging area of its own, and publish it.
   verify <tarball> --sha256 <hex>   Verify a tarball against the contract. Read-only; nothing is extracted.
   gate <name> --evidence <dir> [--artifact-sha256 <hex>] -- <command...>
                                     Run one gate command directly (no shell) and record its observed exit status.
@@ -42,8 +44,9 @@ Commands:
   consistency --tarball <file> --sha256 <hex> --evidence <dir>
                                     Check the statement inside the tarball against the evidence bound to its SHA-256.
   safeguard-probe --tarball <file> --sha256 <hex> [--evidence <dir>]
-                                    Check the publication safeguard: the static check, the inspection of npm's refusal and,
-                                    only inside an effective OS-level network block, the refusal probe. Never runs a publish command.
+                                    Check the publication safeguard of a test build: the static check, the inspection of npm's
+                                    refusal and, only inside an effective OS-level network block, the refusal probe. Never runs a
+                                    publish command.
   reference --out <file>            Run every case with the repository build and save the reference bundle.
   verify-node --tarball <file> --sha256 <hex> --evidence <dir> --node <version>=<path> ...
                                     Run the whole installed-package matrix under each Node (a sandbox-exec block when its control holds).
@@ -61,6 +64,12 @@ Commands:
                                     Write the sanitized, tracked evidence bundle (evidence/<sha256>/).
 
 Options for pack:
+  --publication                     Make a publication build. Without it, pack makes a test build: its package.json has
+                                    "private": true, so npm refuses to publish it, and CHANGELOG.md is not looked at. It installs
+                                    from its file as before. A publication build first checks CHANGELOG.md for the Toolkit version
+                                    and stops, building nothing, when its section is not finished; it has no such mark, and after
+                                    a verified publication it prints the version's section of the changelog as the last output.
+                                    The final checks run on the publication build itself, and that same file is published.
   --out <dir>                       Required. An existing, writable directory. It is never created, and nothing in it is
                                     ever overwritten, truncated, renamed or deleted: if rdd-toolkit-<version>.tgz exists
                                     there, the run refuses and changes nothing.
@@ -68,7 +77,7 @@ Options for pack:
                                     on the same filesystem as --out, or the run refuses (publication is one hard link).
   The staged file is verified before it is published; the publication is one atomic, non-replacing step; afterwards the run
   re-reads the published path and says honestly whether it is still the verified file. It prints the path, name, version,
-  size, file count and SHA-256 of the artifact. Exit 0: published and verified. Exit 1: a refusal, a failure, or a
+  size, file count, SHA-256 and kind of the artifact. Exit 0: published and verified. Exit 1: a refusal, a failure, or a
   published file that changed afterwards. Exit 2: usage error. Exit 130, 143 or 129: SIGINT, SIGTERM or SIGHUP before
   publication (nothing published, the run's staging area removed). A signal after publication does not change the outcome.
   Limits you should know: after SIGKILL, a power loss or a crash the run cannot clean up, so its staging area may remain;
@@ -85,14 +94,15 @@ Options for verify:
 verify runs, in order: digest, strict archive reader, archive safety, inventory, exclusions and
 policies, bounded pattern scan, package identity and metadata, bundled methodology, module-graph
 closure. A step that
-fails ends the verification; the later steps are reported as not run.
+fails ends the verification; the later steps are reported as not run. It names the kind of the file: test build or
+publication build.
 The pattern scan detects only the patterns listed in the contract; it does not prove the absence of
 any other secret or personal datum.
 
 Exit codes: 0 verified, 1 rejected, 2 usage or operational error.
 `;
 
-const PACK_OPTIONS = { out: { type: "string" }, "staging-root": { type: "string" }, help: { type: "boolean", short: "h" } } as const;
+const PACK_OPTIONS = { out: { type: "string" }, publication: { type: "boolean" }, "staging-root": { type: "string" }, help: { type: "boolean", short: "h" } } as const;
 
 const OPTIONS = {
   sha256: { type: "string" },
@@ -120,6 +130,7 @@ export function formatReport(report: VerifyReport, label: string): string {
     }
   }
   for (const id of report.notRun) lines.push(`  not run  ${id}`);
+  if (report.kind !== undefined) lines.push(`  kind ${KIND_LABELS[report.kind]}`);
   lines.push(report.ok ? "verified: every check passed" : "REJECTED: the tarball does not satisfy the contract");
   return `${lines.join("\n")}\n`;
 }
@@ -185,6 +196,7 @@ async function packCommand(argv: string[], io: Io): Promise<number> {
     contract: loadContract(),
     contractDirectory: defaultContractDirectory(),
     out: path.resolve(out),
+    ...(parsed.values.publication === true ? { kind: "publication" as const } : {}),
     ...(parsed.values["staging-root"] === undefined ? {} : { stagingRoot: path.resolve(parsed.values["staging-root"]) }),
     scanContext: scanContextFor(root),
     stdout: (text) => io.stdout(text),
@@ -221,6 +233,16 @@ function fingerprintCommand(argv: string[], io: Io): number {
   return 0;
 }
 
+function buildKindOfArchive(entries: ReturnType<typeof readArchive>): ReturnType<typeof buildKindOf> {
+  const manifest = entries.find((entry) => packageRelative(entry.path) === "package.json");
+  if (manifest === undefined) return undefined;
+  try {
+    return buildKindOf(JSON.parse(manifest.content.toString("utf8")) as unknown);
+  } catch {
+    return undefined;
+  }
+}
+
 function consistencyCommand(argv: string[], io: Io): number {
   const parsed = parseArgs({ args: argv, options: { tarball: { type: "string" }, sha256: { type: "string" }, evidence: { type: "string" } }, strict: true });
   const { tarball, sha256, evidence } = parsed.values;
@@ -231,7 +253,13 @@ function consistencyCommand(argv: string[], io: Io): number {
     io.stdout(`consistency: digest-mismatch: expected ${sha256}, actual ${actual}\n`);
     return 1;
   }
-  const statement = readArchive(bytes).find((entry) => packageRelative(entry.path) === "PLATFORMS.md");
+  const entries = readArchive(bytes);
+  // The final checks belong to the file that is published, so a test build is refused before any evidence is looked at.
+  if (buildKindOfArchive(entries) === "test") {
+    io.stdout("consistency: test-build: the tarball is a test build, which npm refuses to publish; run the final checks on a publication build (pack --publication)\n");
+    return 1;
+  }
+  const statement = entries.find((entry) => packageRelative(entry.path) === "PLATFORMS.md");
   if (statement === undefined) {
     io.stdout("consistency: statement-missing: the tarball has no PLATFORMS.md\n");
     return 1;

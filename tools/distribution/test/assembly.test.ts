@@ -195,7 +195,7 @@ describe("the module-graph closure (plan §4.3 step 3, C-4)", () => {
 
 describe("the generated package.json (plan §4.3 step 5, AC-005)", () => {
   it("has the fixed key order, two-space indentation and one final LF", () => {
-    const text = generatePackageJson(contract.descriptor, TOOLKIT_VERSION, "^20.19.0 || >=22.12.0");
+    const text = generatePackageJson(contract.descriptor, TOOLKIT_VERSION, "^20.19.0 || >=22.12.0", "publication");
     expect(text.endsWith("}\n")).toBe(true);
     expect(text.includes("\r")).toBe(false);
     expect(Object.keys(JSON.parse(text) as object)).toEqual(["name", "version", "description", "homepage", "repository", "bugs", "license", "type", "bin", "files", "engines"]);
@@ -282,6 +282,18 @@ describe("staging a real candidate (the demo of slice 2)", () => {
     expect(candidate.files.get("LICENSE")?.equals(source("LICENSE") as Buffer)).toBe(true);
     expect(candidate.files.get("README.md")?.equals(source("README.md") as Buffer)).toBe(true);
     expect(entries.some((entry) => entry.path.endsWith(".d.ts") || entry.path.endsWith(".map"))).toBe(false);
+  });
+
+  it("gives the same files for both kinds of build, apart from package.json (Story v3.1/006, IT-3, AC-007)", async () => {
+    const { candidate: test } = await stage();
+    const publication = await stageCandidate({ repository: checkoutDir, contract, stagingDirectory: tempDir(), contractDirectory: path.join(checkoutDir, "tools", "distribution", "contract"), kind: "publication" });
+    const names = [...test.files.keys()].sort();
+    expect([...publication.files.keys()].sort()).toEqual(names);
+    expect(names.filter((name) => !(publication.files.get(name) as Buffer).equals(test.files.get(name) as Buffer))).toEqual(["package.json"]);
+    expect(publication.tarballName).toBe(test.tarballName);
+    const report = verify(readFileSync(publication.tarballPath), publication.sha256);
+    expect(report).toMatchObject({ ok: true, kind: "publication" });
+    expect(verify(readFileSync(test.tarballPath), test.sha256)).toMatchObject({ ok: true, kind: "test" });
   });
 
   it("writes only inside its staging directory and never touches the shared build output", async () => {

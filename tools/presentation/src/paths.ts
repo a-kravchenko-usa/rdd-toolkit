@@ -24,3 +24,6 @@ export function layoutOf(root: string): Layout {
 
 /** The file name `npm pack` gives a package: `@scope/name` at `1.2.3` is `scope-name-1.2.3.tgz`. */
 export const tarballName = (name: string, version: string): string => `${name.replace(/^@/, "").replace("/", "-")}-${version}.tgz`;
+
+/** The changelog in the repository root, which the Documentation artifact carries beside its pages (Story v3.1/006). */
+export const CHANGELOG = "CHANGELOG.md";

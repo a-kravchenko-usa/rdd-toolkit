@@ -12,6 +12,7 @@ import { sha256OfBytes } from "./inventory.js";
 import { npmPack } from "./npm.js";
 import { buildPage } from "./page.js";
 import { generatePackageJson } from "./package-json.js";
+import type { BuildKind } from "./package-json.js";
 import { RewriteRefusal, rewriteSpecifiers } from "./rewrite.js";
 
 /** The candidate cannot be staged. `findings` name what is wrong. */
@@ -43,6 +44,8 @@ export interface StageOptions {
   readonly stagingDirectory: string;
   /** The directory of the contract files, whose draft or final statement is packed. */
   readonly contractDirectory: string;
+  /** What the build is for. Default: a test build, so that a forgotten argument can never give a publishable package. */
+  readonly kind?: BuildKind;
   readonly hooks?: AssemblerHooks;
   /** Receives the `npm pack` child process, so a caller can end it on a signal. */
   readonly onChild?: (child: ChildProcess) => void;
@@ -166,7 +169,7 @@ async function assembleFromSources(options: StageOptions): Promise<{ files: Map<
   const version = readJson(path.join(repository, descriptor.versionSource))["version"];
   const engines = (readJson(path.join(repository, descriptor.enginesSource))["engines"] as { node?: unknown } | undefined)?.node;
   if (typeof version !== "string" || typeof engines !== "string") throw new AssemblyFailure("the version or the supported Node range cannot be read from its declaration");
-  files.set("package.json", Buffer.from(generatePackageJson(descriptor, version, engines)));
+  files.set("package.json", Buffer.from(generatePackageJson(descriptor, version, engines, options.kind)));
   return { files, closure };
 }
 

@@ -55,10 +55,11 @@ A release is handed over by copying its directory as files. No registry, network
 - `dist/*.js` and `dist/*.d.ts` from a fresh compile of the producing revision, with no source maps.
 - `documentation.json`, `content/**.md`, `media/**` and `LICENSE`, byte-identical to the producing revision.
 - `rdd-artifact.json`: `{ package, version, producedBy, contracts: { documentationFormat: 1 } }`, written once.
+- `CHANGELOG.md`, the changelog from the repository's root, byte-identical to the producing revision. It is no page: navigation, validation and the asset inventory do not read it. A website that shows it leaves out the section `Unreleased`. A release other than `local` is produced only when that revision's changelog has a finished section for the Toolkit version; a `local` artifact is not checked, and is made without the file when there is none. Artifacts produced before the changelog was carried do not have it.
 
 Nothing else: no tests, fixtures, source declarations, local paths, user names, e-mail addresses, credentials or Landing records.
 
-**Versions.** Major is the format version. Minor follows any change to `content/`, `media/` or `documentation.json` since the latest produced Documentation artifact; patch follows a packaging-only change. When nothing differs, no new artifact is produced: the previous one is carried forward. A version is never reused for different bytes. A carried artifact is copied byte for byte from the release that holds it and keeps its `version`, `file`, `integrity` and `producedBy`.
+**Versions.** Major is the format version. Minor follows any change to `content/`, `media/` or `documentation.json` since the latest produced Documentation artifact; patch follows a packaging-only change. When nothing differs, no new artifact is produced: the previous one is carried forward. A version is never reused for different bytes. A carried artifact is copied byte for byte from the release that holds it and keeps its `version`, `file`, `integrity` and `producedBy`. The Documentation artifact is carried forward only while its `CHANGELOG.md` equals the one of the release's source revision; a change of only the changelog is a packaging-only change. Since every Toolkit version has a section of its own, a release of a new version builds a new Documentation artifact.
 
 ## 4b. The presentation artifact
 

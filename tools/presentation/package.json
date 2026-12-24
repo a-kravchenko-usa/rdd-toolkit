@@ -14,16 +14,15 @@
   },
   "dependencies": {
     "@rdd-toolkit/core": "*",
+    "@rdd-toolkit/distribution-tools": "*",
     "@rdd-toolkit/methodology": "*",
     "@rdd-toolkit/public-documentation": "*",
     "typescript": "~6.0.3"
   },
-  "devDependencies": {
-    "@rdd-toolkit/distribution-tools": "*"
-  },
   "rddTest": {
     "extraReads": [
       "presentation-releases/",
+      "CHANGELOG.md",
       "packages/presentation/",
       "packages/core/src/",
       "packages/core/package.json",

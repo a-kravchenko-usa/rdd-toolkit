@@ -178,6 +178,7 @@ describe("resolution in plain Node, in a process of its own (F8-1, FR-031)", () 
     for (const name of report.exports["./foundation"]!) expect(values.has(name), name).toBe(true);
     // 227 since Story v3/010: the one new name is `renamePlateCentre`, where the Rename Version pencil's button stands (the world reaches the foundation through this entry alone)
     // 236 since Story v3.1/005: nine names for Superstories (`hubOf`, `pausedBanner`, `FLAG_ICONS`, `flagLength`, `superstoryBuilding`, `HUB_ROW_STATUSES`, `superstoryHub`, `superstoryHubWidth`, `unknownHubBuilding`)
-    expect(report.exports["./foundation"]!.length).toBe(236);
+    // 249 since Q-083: the thirteen questions of a Superstory's records that `./world` and `./commands` both ask moved into the foundation (assertion change)
+    expect(report.exports["./foundation"]!.length).toBe(249);
   });
 });

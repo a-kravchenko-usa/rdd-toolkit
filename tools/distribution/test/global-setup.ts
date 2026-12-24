@@ -77,6 +77,8 @@ export default async function setup(project: TestProject): Promise<() => void> {
     scanContext: { repositoryRoot: checkoutDir, repositoryRealPath: checkoutDir, homeDirectory: os.homedir(), userName: os.userInfo().username },
   });
   if (!report.ok) throw new Error(`the shared candidate does not satisfy the contract: ${JSON.stringify(report.steps.filter((step) => step.status === "failed"))}`);
+  const kind = report.kind;
+  if (kind === undefined || (given === undefined && kind !== "test")) throw new Error(`the shared candidate built here must be a test build, not ${String(kind)}`);
 
   const env = npmEnvironment(home);
   const global = installGlobalStyle(tarball, path.join(base, "global prefix ü é 日本"), env);
@@ -88,7 +90,7 @@ export default async function setup(project: TestProject): Promise<() => void> {
   const roots = { tarball: tarballDirectory, global: global.root, local: local.root };
   const fingerprint = Object.fromEntries(Object.entries(roots).map(([name, root]) => [name, treeOf(root)]));
 
-  const fixtures: SharedFixtures = { base, tarball, sha256: digest, global, local, fingerprint };
+  const fixtures: SharedFixtures = { base, tarball, sha256: digest, kind, global, local, fingerprint };
   project.provide("fixtures", fixtures);
 
   return () => {

@@ -1,93 +1,12 @@
-import type { Facts, PartDifference, PartFacts, PartStatus, Reason, Recorded, StageTerm, SuperstoryFacts } from "./facts.js";
-import type { HubRow, HubRowStatus, SuperstoryFlag, SuperstoryHubState } from "../foundation/index.js";
+import { closureWords, countOf, countWords, differenceWords, differencesOf, foldersOf, insideOf, isNo, rowsOf, statusesOf, superstoryAt } from "../foundation/index.js";
+import type { HubRow, HubRowStatus, PartDifference, PartStatus, Reason, SuperstoryFacts, SuperstoryFlag, SuperstoryHubState } from "../foundation/index.js";
+import type { Facts } from "./facts.js";
 
-export type { PartDifference } from "./facts.js";
+export { closureWords, countOf, countWords, differenceWords, differencesOf, foldersOf, isPaused, superstoryAt, tableAgrees } from "../foundation/index.js";
+export type { PartDifference, PartFolder, PartsCount } from "../foundation/index.js";
 
-// WHAT THE RECORDS SAY OF A SUPERSTORY (Story v3.1/005, plan 3.3): pure and total questions about its facts, asked by the building, the hub object, the words, the board, the letters and the release
-// letter. The one counting rule (FR-005) is here and nowhere else. The parts table is authoritative for the parts, their order, `Proposed`, `Paused` and `Removed`, and a part's own hub for its stages
-// (BR-2): neither is ever mixed into the other, and what cannot be read is a reason, never a zero or a default (BR-3).
-
-const isNo = <T,>(value: T | { no: Reason }): value is { no: Reason } => typeof value === "object" && value !== null && "no" in value;
-
-/** The recorded facts of the Superstory at this path, or `undefined` when the records name none there. */
-export function superstoryAt(facts: Facts, path: string): SuperstoryFacts | undefined {
-  return facts.kind === "read" && facts.superstories !== undefined && Object.hasOwn(facts.superstories, path) ? facts.superstories[path] : undefined;
-}
-
-const rowsOf = (superstory: SuperstoryFacts): readonly PartFacts[] | undefined => (Array.isArray(superstory.parts) ? superstory.parts : undefined);
-/** Every status of the table, or `undefined` when the table or one row cannot be read. */
-function statusesOf(superstory: SuperstoryFacts): PartStatus[] | undefined {
-  const statuses = rowsOf(superstory)?.map((row) => row.status);
-  return statuses?.some(isNo) === false ? (statuses as PartStatus[]) : undefined;
-}
-
-export interface PartsCount {
-  readonly finished: number;
-  readonly total: number;
-}
-/** How many parts are finished, of how many (FR-005): removed and proposed parts are not in the total, and one row that cannot be read leaves no count at all. */
-export function countOf(superstory: SuperstoryFacts): PartsCount | undefined {
-  const statuses = statusesOf(superstory);
-  if (statuses === undefined) return undefined;
-  return { finished: statuses.filter((status) => status === "Completed").length, total: statuses.filter((status) => status !== "Removed" && status !== "Proposed").length };
-}
-
-/** Where a row's part is: its nested Story's path, `none` when it has no folder yet, or `unmatched` when it cannot be said which folder is its own. */
-export type PartFolder = { readonly path: string } | "none" | "unmatched";
-
-/** A nested Story as the records name it: one whose parent is the Superstory. */
-interface Nested {
-  readonly path: string;
-  readonly folder: string;
-  readonly number: string;
-  readonly stages: readonly Recorded<StageTerm>[];
-}
-interface Inside {
-  readonly nested: readonly Nested[];
-  /** The folder of each row, in the table's order. */
-  readonly folders: readonly PartFolder[];
-  readonly paused: ReadonlySet<string>;
-}
-
-/** What stands in each Superstory of one state of the facts, worked out once: every nested Story asks for it. */
-const known = new WeakMap<Facts, Map<string, Inside>>();
-function insideOf(facts: Facts, path: string): Inside {
-  let all = known.get(facts);
-  if (all === undefined) known.set(facts, (all = new Map()));
-  let inside = all.get(path);
-  if (inside === undefined) all.set(path, (inside = readInside(facts, path)));
-  return inside;
-}
-
-function readInside(facts: Facts, path: string): Inside {
-  const superstory = superstoryAt(facts, path);
-  if (facts.kind !== "read" || superstory === undefined) return { nested: [], folders: [], paused: new Set() };
-  const nested: Nested[] = [];
-  const byNumber = new Map<string, Nested[]>();
-  for (const [at, { stages }] of Object.entries(facts.stories)) {
-    const cut = at.lastIndexOf("/");
-    if (at.slice(0, cut) !== path) continue;
-    const folder = at.slice(cut + 1);
-    const story: Nested = { path: at, folder, number: folder.slice(0, folder.indexOf("-")), stages };
-    nested.push(story);
-    byNumber.set(story.number, [...(byNumber.get(story.number) ?? []), story]);
-  }
-  const rows = rowsOf(superstory) ?? [];
-  const uses = new Map<string, number>();
-  for (const { part } of rows) if (!isNo(part)) uses.set(part.number, (uses.get(part.number) ?? 0) + 1);
-  // a number stands for one part, so a number in two rows, or a folder with the number and another name, matches nothing
-  const folders = rows.map(({ part }): PartFolder => {
-    if (isNo(part) || uses.get(part.number) !== 1) return "unmatched";
-    const found = byNumber.get(part.number) ?? [];
-    if (found.length === 0) return "none";
-    return found.length === 1 && found[0]!.folder === `${part.number}-${part.name}` ? { path: found[0]!.path } : "unmatched";
-  });
-  const paused = folders.flatMap((folder, at) => (typeof folder === "object" && rows[at]!.status === "Paused" ? [folder.path] : []));
-  return { nested, folders, paused: new Set(paused) };
-}
-
-/** The folder of each row of a Superstory's table, in its order. */
-export const foldersOf = (facts: Facts, path: string): readonly PartFolder[] => insideOf(facts, path).folders;
+// WHAT THE RECORDS SAY OF A SUPERSTORY (Story v3.1/005, plan 3.3), for the building, the hub object, the words and the release letter. What `./commands` asks too is in the foundation's
+// `superstoryRecords.ts` (Q-083), with the rules it keeps; this module passes it on and holds what only the world asks.
 
 /**
  * The parts a new Story can be started for (FR-024): the approved ones that have no folder yet, by their folders' names in the table's order; or why there is no list. A row without a readable name,
@@ -100,9 +19,6 @@ export function startableParts(facts: Facts, path: string): readonly string[] | 
   const folders = foldersOf(facts, path);
   return superstory.parts.flatMap(({ part, status }, at) => (status === "Not Started" && !isNo(part) && folders[at] === "none" ? [`${part.number}-${part.name}`] : []));
 }
-
-/** Whether a nested Story's row reads `Paused` (FR-033). A table or a row that cannot be read, and a row that cannot be matched, say nothing. */
-export const isPaused = (facts: Facts, storyPath: string): boolean => insideOf(facts, storyPath.slice(0, storyPath.lastIndexOf("/"))).paused.has(storyPath);
 
 /**
  * The nested Stories with a stage that awaits the user's approval, by number, without those whose part is removed. Where it cannot be said that the part is not removed (the table, or a row that may be
@@ -136,47 +52,7 @@ export function flagOf(facts: Facts, path: string): SuperstoryFlag {
   return { ...(icon === undefined ? {} : { icon }), ...(text === undefined ? {} : { text }) };
 }
 
-/** The count in words (FR-005), or `undefined` when there is none to give. */
-export function countWords(superstory: SuperstoryFacts): string | undefined {
-  const count = countOf(superstory);
-  if (count === undefined) return undefined;
-  return count.total === 0 ? "no part is approved yet" : `${count.finished} of ${count.total} ${count.total === 1 ? "part" : "parts"} finished`;
-}
-
-/** The closure in words, from its field alone (FR-006); `undefined` when it cannot be read. */
-export const closureWords = ({ closed }: SuperstoryFacts): string | undefined => (closed === null ? "not closed" : isNo(closed) ? undefined : "closed");
-
 // ---- a table that is out of date (FR-013 to FR-015) ------------------------------------------------------------------------------------------------------------------------------------------
-
-/** The status that a part's own hub gives, by the methodology's definitions; `undefined` when one of its six stages cannot be read. A Sandbox that is only skipped has begun nothing. */
-function ownStatus(stages: readonly Recorded<StageTerm>[]): PartStatus | undefined {
-  if (stages.length === 0 || stages.some(isNo)) return undefined;
-  if (stages.at(-1) === "Completed") return "Completed";
-  return stages.every((stage) => stage === "Not Started" || stage === "Skipped") ? "Not Started" : "In Progress";
-}
-
-const COMPARED: ReadonlySet<unknown> = new Set(["Not Started", "In Progress", "Completed"]);
-
-/** The parts whose row and own hub differ now. Proposed and removed rows are never compared, and a paused one differs only when its hub reads as completed. */
-export function differencesOf(facts: Facts, path: string): PartDifference[] {
-  const superstory = superstoryAt(facts, path);
-  const rows = superstory === undefined ? [] : (rowsOf(superstory) ?? []);
-  const { nested, folders } = insideOf(facts, path);
-  return folders.flatMap((folder, at): PartDifference[] => {
-    const { part, status } = rows[at]!;
-    if (typeof folder !== "object" || isNo(part) || isNo(status)) return [];
-    const own = ownStatus(nested.find((story) => story.path === folder.path)?.stages ?? []);
-    const differs = own !== undefined && own !== status && (COMPARED.has(status) || (status === "Paused" && own === "Completed"));
-    return differs ? [{ number: part.number, path: folder.path, row: status, own }] : [];
-  });
-}
-
-/** Whether all that can be compared was read and agrees: every nested Story has its row, and no row differs. */
-export function tableAgrees(facts: Facts, path: string): boolean {
-  const { nested, folders } = insideOf(facts, path);
-  const matched = folders.filter((folder) => typeof folder === "object").length;
-  return !folders.includes("unmatched") && matched === nested.length && nested.every((story) => ownStatus(story.stages) !== undefined) && differencesOf(facts, path).length === 0;
-}
 
 const keyOf = ({ path, row, own }: PartDifference): string => `${path}\n${row}\n${own}`;
 /** Every difference of the Superstories in a version recorded `In Development`, and of no other (FR-015), by Superstory. */
@@ -203,7 +79,6 @@ const NONE: readonly PartDifference[] = [];
 /** The differences that are said of a Superstory now. */
 export const outOfDateAt = (facts: Facts, path: string): readonly PartDifference[] => (facts.kind === "read" && facts.outOfDate !== undefined && Object.hasOwn(facts.outOfDate, path) ? facts.outOfDate[path]! : NONE);
 
-export const differenceWords = ({ number, row, own }: PartDifference): string => `${number} reads ${row}, its own hub ${own}`;
 /** The calm sentence about a table that is out of date (FR-014), or nothing. */
 const hintWords = (facts: Facts, path: string): string => {
   const differences = outOfDateAt(facts, path);

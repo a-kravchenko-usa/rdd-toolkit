@@ -95,7 +95,8 @@ describe("one Toolkit version everywhere (FR-005, AC-005)", () => {
     const { installation } = install;
     const metadata = JSON.parse(readFileSync(path.join(installation.packageDirectory, "package.json"), "utf8")) as { version: string; license: string; engines: { node: string } };
     expect(metadata).toMatchObject({ version: TOOLKIT_VERSION, license: "MIT", engines: { node: "^20.19.0 || >=22.12.0" } });
-    expect(metadata).not.toHaveProperty("private");
+    // The mark is the only difference of a test build; both kinds install and run.
+    expect("private" in metadata).toBe(shared().kind === "test");
     const project = path.join(install.root, "project");
     mkdirSync(project);
     const env = { PATH: withNode(), HOME: path.join(install.root, "home") };

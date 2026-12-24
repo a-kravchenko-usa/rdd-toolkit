@@ -2,13 +2,12 @@
 // Pure. The records are a snapshot's: already held to their closed sets by the snapshot contract's `S2` rules, so nothing is validated, repaired or defaulted here. A failed or
 // unsupported reading leaves no value behind (FR-021).
 
+import type { PartDifference, PartStatus, Reason, Recorded, StageTerm, SuperstoryFacts } from "../foundation/index.js";
 import type { RecordsMessage, Snapshot } from "../snapshot/index.js";
 
-export type Reason = "missing" | "unreadable" | "invalid" | "ambiguous";
-export type StageTerm = "Not Started" | "In Progress" | "Awaiting Approval" | "Completed" | "Skipped";
+export type { PartDifference, PartFacts, PartStatus, Reason, Recorded, StageTerm, SuperstoryFacts } from "../foundation/index.js";
+
 export type VersionStatus = "In Development" | "Released";
-/** A recorded term, or why there is none. */
-export type Recorded<T> = T | { no: Reason };
 export type RegistryFacts = { open: number; unknownRows?: Reason } | { no: Reason };
 
 export interface VersionFacts {
@@ -32,27 +31,6 @@ export interface StoryFacts {
 }
 
 export type HubProblem = "missing" | "unreadable" | "ambiguous" | "neither";
-export type PartStatus = "Proposed" | "Not Started" | "In Progress" | "Paused" | "Completed" | "Removed";
-/** A part whose row and own hub give different statuses (Story v3.1/005, FR-013). */
-export interface PartDifference {
-  readonly number: string;
-  /** The nested Story's path. */
-  readonly path: string;
-  readonly row: PartStatus;
-  readonly own: PartStatus;
-}
-/** One row of a Superstory's parts table (Story v3.1/005): the part it names ("003" and "high-scores") and its recorded status. */
-export interface PartFacts {
-  part: { number: string; name: string } | { no: Reason };
-  status: Recorded<PartStatus>;
-}
-export interface SuperstoryFacts {
-  /** The recorded date of the closure, `null` for `Not Closed`, or why there is neither. */
-  closed: Recorded<string> | null;
-  /** The parts in the table's order, or why there are none. */
-  parts: PartFacts[] | { no: Reason };
-}
-
 /** What is held. `pending` until there are records; `unsupported` and `failed` carry no state at all. */
 export type Facts =
   | { kind: "pending" }

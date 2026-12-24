@@ -1,12 +1,14 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { pack, writePackage } from "../src/build.js";
+import { tarballFiles } from "../src/builder.js";
 import { checkReleases, identityOf } from "../src/check.js";
 import { readLedger, type ProducedLine } from "../src/ledger.js";
 import { produce, Refusal } from "../src/produce.js";
 import { readTarball } from "../src/tar.js";
-import { FixtureRepo } from "./support/repo.js";
+import { FIXTURE_CHANGELOG, FixtureRepo } from "./support/repo.js";
 import { baseline, internal } from "./support/produce.js";
 import { goodEntries, makeTarball } from "./support/tar.js";
 
@@ -291,5 +293,95 @@ describe("the crafted-archive refusal reaches production too", () => {
     const { approval } = repo.ready("v1.1.0");
     expect((await refusal(produce(internal(repo, "v1.1.0", approval, { seams: { introduce: [{ kind: "presentation", tarball: unsafe }] } })))).join("\n")).toMatch(/outside package\//);
     expect(existsSync(path.join(repo.root, "presentation-releases/v1.1.0"))).toBe(false);
+  }, T);
+});
+
+/** The files of the Documentation archive of a produced release. */
+const documentationFiles = (r: FixtureRepo, release: string): Map<string, Buffer> => {
+  const directory = path.join(r.root, "presentation-releases", release);
+  const file = readdirSync(directory).find((name) => name.startsWith("rdd-toolkit-public-documentation-"))!;
+  return tarballFiles(readFileSync(path.join(directory, file)));
+};
+
+describe("the changelog of a release (Story v3.1/006, IT-5)", () => {
+  const own = "## 1.1.0 (2026-12-16)\n\n### New\n\n- Something of 1.1.0.";
+
+  it("refuses an unfinished one with every other problem, leaving nothing; a finished one is in the archive byte for byte", async () => {
+    repo = new FixtureRepo();
+    const approval = repo.approve("v1.1.0");
+    repo.commit("approval");
+    const before = snapshot(repo);
+    const cases: [string | null, RegExp][] = [
+      [null, /CHANGELOG\.md is missing or cannot be read/],
+      [FIXTURE_CHANGELOG.replace(own, ""), /has no section for 1\.1\.0/],
+      [`${FIXTURE_CHANGELOG}\n${own}\n`, /has 2 sections for 1\.1\.0/],
+      [FIXTURE_CHANGELOG.replace("## 1.1.0 (2026-12-16)", "## 1.1.0"), /section for 1\.1\.0 has no valid date/],
+      [FIXTURE_CHANGELOG.replace("- Something of 1.1.0.", "Nothing."), /section for 1\.1\.0 has no entry/],
+      [FIXTURE_CHANGELOG.replace("## Unreleased\n", ""), /has no "## Unreleased" heading/],
+      [FIXTURE_CHANGELOG.replace("## Unreleased\n", "## Unreleased\n\n- Waiting.\n"), /still has 1 entry under "Unreleased": "Waiting\."/],
+      [`${FIXTURE_CHANGELOG}\n## Older\n`, /has the heading "## Older"/],
+    ];
+    for (const [text, message] of cases) {
+      if (text === null) rmSync(path.join(repo.root, "CHANGELOG.md"));
+      else repo.write("CHANGELOG.md", text);
+      repo.commit("changelog");
+      // The committed text is what counts: a finished one that is not committed does not help, and is the other problem.
+      repo.write("CHANGELOG.md", FIXTURE_CHANGELOG);
+      repo.write("stray.txt", "x");
+      const problems = (await refusal(produce(internal(repo, "v1.1.0", approval)))).join("\n");
+      expect(problems).toMatch(message);
+      expect(problems).toMatch(/not clean/);
+      expect(snapshot(repo)).toEqual(before);
+      rmSync(path.join(repo.root, "stray.txt"));
+    }
+    repo.commit("finished");
+    const result = await produce(internal(repo, "v1.1.0", approval));
+    expect(result.section).toBe(own);
+    expect(documentationFiles(repo, "v1.1.0").get("CHANGELOG.md")?.equals(repo.read("CHANGELOG.md"))).toBe(true);
+    repo.commit("commit v1.1.0");
+    expect((await produce(internal(repo, "v1.1.0", approval))).section).toBeUndefined();
+  }, T);
+});
+
+describe("carrying an archive with a changelog forward (Story v3.1/006, IT-6, AC-014)", () => {
+  it("is accepted with the same changelog, and refused with another one or with none", async () => {
+    repo = new FixtureRepo();
+    const described = repo.git("rev-parse", "HEAD");
+    await baseline(repo);
+    const two = repo.ready("v1.2.0");
+    const carry = (release: string, approval: string) => produce(internal(repo!, release, approval, { describes: described, documentation: { mode: "carry", release: "v1.1.0" } }));
+
+    // Another changelog: a late entry under the version's own heading.
+    repo.write("CHANGELOG.md", FIXTURE_CHANGELOG.replace("- Something of 1.2.0.", "- Something of 1.2.0.\n- A late entry."));
+    repo.commit("late entry");
+    repo.git("tag", "-f", "v1.2.0");
+    const before = snapshot(repo);
+    expect(await refusal(carry("v1.2.0", two.approval))).toEqual(["The Documentation archive of v1.1.0 has another CHANGELOG.md, so it cannot be carried forward. Build a new one with --documentation new:<version>."]);
+    expect(snapshot(repo)).toEqual(before);
+
+    repo.write("CHANGELOG.md", FIXTURE_CHANGELOG);
+    repo.commit("as it was");
+    repo.git("tag", "-f", "v1.2.0");
+    expect((await carry("v1.2.0", two.approval)).line.artifacts.map((artifact) => artifact.producedBy.release)).toEqual(["v1.1.0"]);
+    repo.commit("commit v1.2.0");
+
+    // None: an archive made before archives held the changelog, here the baseline's with the file taken out.
+    const releases = path.join(repo.root, "presentation-releases");
+    const [artifact] = (JSON.parse(readFileSync(path.join(releases, "v1.1.0", "manifest.json"), "utf8")) as { artifacts: { file: string; integrity: string }[] }).artifacts;
+    const files = documentationFiles(repo, "v1.1.0");
+    files.delete("CHANGELOG.md");
+    const scratch = path.join(repo.root, "dist");
+    writePackage(path.join(scratch, "package"), files);
+    const older = pack(path.join(scratch, "package"), path.join(scratch, "out"));
+    writeFileSync(path.join(releases, "v1.1.0", artifact!.file), readFileSync(older.file));
+    for (const name of ["ledger.jsonl", "v1.1.0/manifest.json", "v1.2.0/manifest.json"]) {
+      const file = path.join(releases, name);
+      writeFileSync(file, readFileSync(file, "utf8").replaceAll(artifact!.integrity, older.integrity));
+    }
+    writeFileSync(path.join(releases, "v1.2.0", artifact!.file), readFileSync(older.file));
+    repo.commit("releases without a changelog");
+    const three = repo.ready("v1.3.0");
+    expect(await refusal(carry("v1.3.0", three.approval))).toEqual(["The Documentation archive of v1.1.0 has no CHANGELOG.md, so it cannot be carried forward. Build a new one with --documentation new:<version>."]);
+    expect(checkReleases(releases)).toEqual([]);
   }, T);
 });

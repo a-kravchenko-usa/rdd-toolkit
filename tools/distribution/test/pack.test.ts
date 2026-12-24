@@ -78,6 +78,11 @@ describe("the shipped packing command on the real sources (AC-001, AC-021)", () 
     expect(printed).toEqual({ path: file, name: "rdd-toolkit", version: TOOLKIT_VERSION, size: String(bytes.length), files: String(readArchive(bytes).length), sha256: sha256OfBytes(bytes) });
     expect(result.stdout).toContain("published and verified");
     expect(statSync(file).mode & 0o777).toBe(0o644);
+    // Story v3.1/006: an ordinary pack is a test build, whatever the changelog holds; it says so and prints no section.
+    expect(result.stdout).toContain("kind test build (npm refuses to publish it)\n");
+    expect(result.stdout).not.toContain("## ");
+    const manifest = readArchive(bytes).find((entry) => entry.path === "package/package.json");
+    expect(JSON.parse(manifest?.content.toString("utf8") ?? "{}")).toMatchObject({ private: true });
 
     expect(distributedSnapshot()).toEqual(before);
     expect(statSync(path.join(checkoutDir, "apps", "cli", "dist", "main.js")).mtimeMs).toBe(distMtime);

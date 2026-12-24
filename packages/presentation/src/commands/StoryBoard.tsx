@@ -1,6 +1,6 @@
 import type { CommandId } from "@rdd-toolkit/agents/invocation";
 import type { Facts, StageTerm } from "../world/index.js";
-import { isPaused } from "../world/superstory.js";
+import { isPaused } from "../foundation/index.js";
 import { isNestedPath, targetWords } from "../../../core/src/shared/targets.js";
 import { MARK_WORDS, StageMark, type BoardMark, type SkyState } from "../foundation/index.js";
 import { BoardFrame, type BoardFrameProps } from "./BoardFrame.js";

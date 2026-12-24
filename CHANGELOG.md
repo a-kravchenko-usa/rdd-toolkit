@@ -1,10 +1,30 @@
 # Changelog
 
-Notable changes to the released versions of RDD Toolkit. The Toolkit and the RDD methodology have separate version numbers; each entry names the methodology version that the release bundles.
+What changed for users in each version of RDD Toolkit, newest first. "Unreleased" lists changes that are finished but not published yet. The Toolkit and the RDD methodology have separate version numbers.
 
-## 3.0.0
+## Unreleased
+
+### After updating
+
+- To use Superstories in an existing project, run `rdd update` there and confirm the changes it shows. Until then the project keeps its current rules.
+
+### New
+
+- Superstories: split a large goal into several Stories, work on them one at a time, and see what is done and what comes next. The new commands are `/rdd-superstory` and `/rdd-sync-superstory`.
+- `rdd validate` also checks the records of a Superstory.
+- Studio shows every Superstory as its own building with a flag, for example "2/4", so you see at once how much is finished. A paused Story carries a "PAUSED" banner.
+- You can start both Superstory commands and a Superstory's next Story right in Studio.
+- Step-by-step instructions for bringing an existing project into RDD with `/rdd-migrate`.
+
+### Fixed
+
+- Studio: Escape now closes the actions board even when it is pressed at the moment the board appears.
+
+## 3.0.0 (2026-12-22)
 
 The first public release. It bundles RDD methodology 3.0.0.
+
+### New
 
 - **RDD CLI:** initialize, adopt, validate and update RDD projects, and start an AI agent.
 - **RDD Studio:** a local browser app to explore project knowledge, edit documents, use terminals, send agent commands and review uncommitted changes. Available with limitations.

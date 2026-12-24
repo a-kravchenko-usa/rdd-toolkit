@@ -1,9 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { classifyPublication, OWNED_ENTRIES, STAGING_PREFIX, stagingAreasIn } from "../src/pack.js";
 import { sha256OfBytes } from "../src/inventory.js";
+import { readArchive } from "../src/tar.js";
+import { checkoutDir } from "./support/checkout.js";
 import { newWorkspace, prebuiltFilesFile, removeWorkspaces, runPack, startPack } from "./support/pack-process.js";
 import type { Workspace } from "./support/pack-process.js";
 import { TARBALL_NAME, TOOLKIT_VERSION } from "./support/version.js";
@@ -295,5 +297,87 @@ describe("the documented limits (AC-002 (j))", () => {
     for (const text of ["SIGKILL", "power loss", "never reused or removed by a later run", "safe to delete by hand", "without a report", "must not be used as a candidate", "verify the SHA-256", "Exit 0", "Exit 130, 143 or 129"]) {
       expect(flat, text).toContain(text);
     }
+  });
+});
+
+describe("a publication build and the changelog (Story v3.1/006, FR-008 to FR-013, AC-009 to AC-011)", () => {
+  const unreleased = "## Unreleased";
+  const section = `## ${TOOLKIT_VERSION} (2026-12-22)\n\n### New\n\n- A thing for users.`;
+  const changelog = (top = unreleased, own = section, rest = ""): string => `# Changelog\n\nIntro.\n\n${top}\n\n${own}\n${rest}`;
+
+  /** A workspace whose repository is a view of this one: the same directories, copies of the files of the root, and `text` as the changelog. */
+  function view(text: string | undefined): { w: Workspace; repository: string } {
+    const w = workspace();
+    const repository = path.join(w.parent, "repository");
+    mkdirSync(repository);
+    for (const entry of readdirSync(checkoutDir, { withFileTypes: true })) {
+      if (entry.name === ".git" || entry.name === "CHANGELOG.md") continue;
+      const from = path.join(checkoutDir, entry.name);
+      const to = path.join(repository, entry.name);
+      if (entry.isDirectory()) symlinkSync(from, to);
+      else if (entry.isFile()) copyFileSync(from, to);
+    }
+    if (text !== undefined) writeFileSync(path.join(repository, "CHANGELOG.md"), text);
+    return { w, repository };
+  }
+
+  /** The prebuilt files as a publication build has them: without the mark. */
+  function publicationFiles(parent: string): string {
+    const all = JSON.parse(readFileSync(files, "utf8")) as Record<string, string>;
+    const manifest = Buffer.from(all["package.json"] as string, "base64").toString("utf8");
+    all["package.json"] = Buffer.from(manifest.replace('  "private": true,\n', "")).toString("base64");
+    const file = path.join(parent, "publication-files.json");
+    writeFileSync(file, JSON.stringify(all));
+    return file;
+  }
+
+  const pack = (w: Workspace, repository: string, extra: string[]) => runPack({ ...w, files: publicationFiles(w.parent) }, { extra: ["--repository-view", repository, ...extra] });
+
+  it.each<[string, string | undefined, RegExp[]]>([
+    ["no changelog", undefined, [/is missing or cannot be read/]],
+    ["no section", changelog(unreleased, ""), [/has no section for/]],
+    ["two sections", changelog(unreleased, `${section}\n\n${section}`), [/has 2 sections for/]],
+    ["no date", changelog(unreleased, section.replace(" (2026-12-22)", "")), [/has no valid date/]],
+    ["no entry", changelog(unreleased, `## ${TOOLKIT_VERSION} (2026-12-22)`), [/has no entry/]],
+    ["no Unreleased", changelog(""), [/has no "## Unreleased" heading/]],
+    ["an entry left", changelog(`${unreleased}\n\n- Still waiting.`), [/still has 1 entry under "Unreleased": "Still waiting\."/]],
+    ["another heading", changelog(unreleased, section, "\n## 2.0\n"), [/has the heading "## 2\.0"/]],
+    ["several at once", changelog(`${unreleased}\n\nText.`, ""), [/has no section for/, /still has text under "Unreleased": "Text\."/]],
+  ])("refuses %s before anything is built, naming every problem", async (_name, text, messages) => {
+    const { w, repository } = view(text);
+    const result = await pack(w, repository, ["--publication"]);
+    expect(result.code).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toContain("CHANGELOG.md is not ready for a publication; nothing was built or published");
+    for (const message of messages) expect(result.stderr).toMatch(message);
+    expect(listing(w.out)).toEqual([]);
+    expect(stagingAreasIn(w.stagingRoot)).toEqual([]);
+  });
+
+  it("publishes with a finished changelog a package without the mark, and prints the section as its last output", async () => {
+    const { w, repository } = view(changelog());
+    const result = await pack(w, repository, ["--publication"]);
+    expect(result.code, result.stderr).toBe(0);
+    expect(result.stdout).toContain("kind publication build\n");
+    expect(result.stdout.endsWith(`published and verified\n${section}\n`), result.stdout).toBe(true);
+    const manifest = readArchive(bytesOf(path.join(w.out, NAME))).find((entry) => entry.path === "package/package.json");
+    expect(JSON.parse(manifest?.content.toString("utf8") ?? "{}")).not.toHaveProperty("private");
+  });
+
+  it("refuses a staged file of the other kind, and publishes nothing", async () => {
+    const { w, repository } = view(changelog());
+    const result = await runPack(w, { extra: ["--repository-view", repository, "--publication"] });
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain("kind-mismatch");
+    expect(result.stdout).not.toContain("## ");
+    expect(listing(w.out)).toEqual([]);
+  });
+
+  it("makes a test build without looking at the changelog", async () => {
+    const { w, repository } = view(undefined);
+    const result = await runPack(w, { extra: ["--repository-view", repository] });
+    expect(result.code, result.stderr).toBe(0);
+    expect(result.stdout).toContain("kind test build (npm refuses to publish it)\n");
+    expect(result.stdout).not.toContain("## ");
   });
 });

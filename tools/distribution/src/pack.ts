@@ -4,9 +4,12 @@ import os from "node:os";
 import path from "node:path";
 import { stageCandidate } from "./assemble.js";
 import type { AssemblerHooks } from "./assemble.js";
+import { checkChangelog } from "./changelog.js";
 import type { Contract } from "./contract.js";
 import { ToolFailure } from "./errors.js";
 import { sha256OfBytes } from "./inventory.js";
+import { KIND_LABELS } from "./package-json.js";
+import type { BuildKind } from "./package-json.js";
 import type { ScanContext } from "./scan.js";
 import { readArchive } from "./tar.js";
 import { verifyTarball } from "./verify.js";
@@ -28,6 +31,8 @@ export interface PackOptions {
   readonly contractDirectory: string;
   /** The caller-chosen output directory: it must exist and be writable. */
   readonly out: string;
+  /** What the build is for. Default: a test build. */
+  readonly kind?: BuildKind;
   /** Where the staging area is created. Defaults to the operating system's temporary directory. It must share a device with `out`. */
   readonly stagingRoot?: string;
   readonly scanContext: ScanContext;
@@ -39,6 +44,19 @@ export interface PackOptions {
 }
 
 const EXIT_FOR_SIGNAL: Readonly<Record<string, number>> = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 };
+
+/** The Toolkit version from its single declaration in the repository. */
+function toolkitVersion(options: PackOptions): string {
+  const bytes = repositorySource(options.repository)(options.contract.descriptor.versionSource);
+  let version: unknown;
+  try {
+    version = (JSON.parse(bytes?.toString("utf8") ?? "") as { version?: unknown }).version;
+  } catch {
+    version = undefined;
+  }
+  if (typeof version !== "string" || version === "") throw new ToolFailure(`the Toolkit version cannot be read from ${options.contract.descriptor.versionSource}`);
+  return version;
+}
 
 /** The five ways the published path can differ from the verified file (plan §4.6). */
 export type PublicationOutcome =
@@ -125,7 +143,8 @@ function cleanUp(staging: string, created: ReadonlySet<string>): { foreign: stri
  * The packing command (FR-001, FR-002; plan §4.6). Builds and verifies the candidate in a staging
  * area of its own, then publishes the exact staged bytes to the output directory with one atomic,
  * non-replacing hard link, and reports honestly what it finds there afterwards. It never
- * overwrites, truncates, renames or deletes anything it did not create. Returns the exit code:
+ * overwrites, truncates, renames or deletes anything it did not create. A publication build (Story v3.1/006) is first held to
+ * the changelog's form for the Toolkit version, before anything is built, and prints that version's section last. Returns the exit code:
  * 0 published and verified; 1 a refusal, a failure or a post-publication mismatch; 128 plus the
  * signal number when a handled signal arrives before publication.
  */
@@ -147,6 +166,19 @@ export async function runPack(options: PackOptions): Promise<number> {
   } catch {
     options.stderr("distribution-tools: error: the staging root cannot be read\n");
     return 1;
+  }
+
+  const kind = options.kind ?? "test";
+  // The changelog stops a publication build before anything is built; a test build never looks at it.
+  let section: string | undefined;
+  if (kind === "publication") {
+    const changelog = checkChangelog(repositorySource(options.repository)("CHANGELOG.md"), toolkitVersion(options));
+    if (!changelog.ok) {
+      options.stderr("distribution-tools: error: CHANGELOG.md is not ready for a publication; nothing was built or published\n");
+      for (const problem of changelog.problems) options.stderr(`  ${problem}\n`);
+      return 1;
+    }
+    section = changelog.section;
   }
 
   const staging = mkdtempSync(path.join(stagingRoot, `${STAGING_PREFIX}${new Date().toISOString().replace(/[:.]/g, "-")}-${String(process.pid)}-`));
@@ -189,6 +221,7 @@ export async function runPack(options: PackOptions): Promise<number> {
       contract: options.contract,
       stagingDirectory: staging,
       contractDirectory: options.contractDirectory,
+      kind,
       ...(options.hooks === undefined ? {} : { hooks: options.hooks }),
       onChild: (started) => void (child = started),
     });
@@ -198,6 +231,7 @@ export async function runPack(options: PackOptions): Promise<number> {
     const report: VerifyReport = verifyTarball({
       tarball: bytes,
       expectedSha256: candidate.sha256,
+      expectedKind: kind,
       contract: options.contract,
       source: repositorySource(options.repository),
       scanContext: options.scanContext,
@@ -239,6 +273,7 @@ export async function runPack(options: PackOptions): Promise<number> {
       `size ${String(candidate.size)}`,
       `files ${String(readArchive(bytes).length)}`,
       `sha256 ${candidate.sha256}`,
+      `kind ${KIND_LABELS[kind]}`,
     ];
     options.stdout(`${lines.join("\n")}\n`);
     options.stdout(`${outcomeMessage(outcome, finalPath)}\n`);
@@ -251,6 +286,8 @@ export async function runPack(options: PackOptions): Promise<number> {
     const cleaned = cleanUp(staging, created);
     if (cleaned.foreign.length > 0) options.stdout(`staging area kept: ${staging} (contains entries this run did not create)\n`);
     else if (cleaned.failed) options.stdout(`warning: staging area could not be removed: ${staging}\n`);
+    // The section is the last output, for the Product Owner to read before publishing.
+    if (section !== undefined && outcome.kind === "verified") options.stdout(`${section}\n`);
     return finish(outcome.kind === "verified" ? 0 : 1);
   } catch (error) {
     if (stagedFd !== undefined) closeSync(stagedFd);

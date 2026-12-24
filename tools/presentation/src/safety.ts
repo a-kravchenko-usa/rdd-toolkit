@@ -3,7 +3,7 @@ import os from "node:os";
 import { PRESENTATION_PACKAGE } from "./paths.js";
 import type { TarEntry } from "./tar.js";
 
-const ALLOWED = [/^package\/package\.json$/, /^package\/rdd-artifact\.json$/, /^package\/documentation\.json$/, /^package\/LICENSE$/, /^package\/dist\/[A-Za-z0-9._/-]+\.(js|d\.ts)$/, /^package\/content\/[a-z0-9/_.-]+\.md$/, /^package\/media\/[A-Za-z0-9/_.-]+$/];
+const ALLOWED = [/^package\/package\.json$/, /^package\/rdd-artifact\.json$/, /^package\/documentation\.json$/, /^package\/LICENSE$/, /^package\/CHANGELOG\.md$/, /^package\/dist\/[A-Za-z0-9._/-]+\.(js|d\.ts)$/, /^package\/content\/[a-z0-9/_.-]+\.md$/, /^package\/media\/[A-Za-z0-9/_.-]+$/];
 /** The files of the presentation package (Story v3/005, FR-049, plan §3.2). */
 const PRESENTATION_ALLOWED = [/^package\/package\.json$/, /^package\/rdd-artifact\.json$/, /^package\/CONTRACTS\.md$/, /^package\/LICENSE$/, /^package\/THIRD-PARTY-NOTICES\.md$/, /^package\/dist\/[A-Za-z0-9._/-]+\.(js|d\.ts|css)$/];
 const PRESENTATION_REQUIRED = ["CONTRACTS.md", "LICENSE", "THIRD-PARTY-NOTICES.md"];

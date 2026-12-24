@@ -57,6 +57,8 @@ export { acceptanceCertificate, implementationJournal, noticeBoard, tasksStation
 export { constructionSite, planOf, siteDims } from "./objects/site.js";
 export { FLAG_ICONS, flagLength, superstoryBuilding, type FlagIcon, type SuperstoryFlag } from "./objects/superstory.js";
 export { HUB_ROW_STATUSES, superstoryHub, superstoryHubWidth, type HubRow, type HubRowStatus, type SuperstoryHubState } from "./objects/superstoryHub.js";
+// Story v3.1/005, here since Q-083: the questions `./world` and `./commands` both ask of a Superstory's records.
+export { closureWords, countOf, countWords, differenceWords, differencesOf, foldersOf, insideOf, isNo, isPaused, rowsOf, statusesOf, superstoryAt, tableAgrees, type PartDifference, type PartFacts, type PartFolder, type PartStatus, type PartsCount, type Reason, type Recorded, type StageTerm, type SuperstoryFacts, type SuperstoryRecords } from "./superstoryRecords.js";
 export { observationTower } from "./objects/tower.js";
 export { unknownHubBuilding } from "./objects/unknownHub.js";
 export { repairBay, repairWorkshop } from "./objects/workshop.js";

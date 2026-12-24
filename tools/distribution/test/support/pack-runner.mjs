@@ -11,7 +11,8 @@ const option = (name) => {
   const index = args.indexOf(name);
   return index === -1 ? undefined : args[index + 1];
 };
-const repository = option("--repository");
+// A test may name another view of the repository (Story v3.1/006): the same sources with its own root files.
+const repository = option("--repository-view") ?? option("--repository");
 const files = JSON.parse(fs.readFileSync(option("--files"), "utf8"));
 const prebuilt = () => new Map(Object.entries(files).map(([name, base64]) => [name, Buffer.from(base64, "base64")]));
 const drop = option("--drop");
@@ -32,6 +33,7 @@ process.exitCode = await lib.runPack({
   contract: lib.loadContract(),
   contractDirectory: lib.defaultContractDirectory(),
   out: option("--out"),
+  ...(args.includes("--publication") ? { kind: "publication" } : {}),
   ...(option("--staging-root") === undefined ? {} : { stagingRoot: option("--staging-root") }),
   scanContext: { repositoryRoot: repository, repositoryRealPath: fs.realpathSync(repository), homeDirectory: os.homedir(), userName: os.userInfo().username },
   stdout: (text) => void process.stdout.write(text),

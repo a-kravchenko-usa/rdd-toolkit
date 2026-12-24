@@ -1,7 +1,7 @@
 import type { CommandId } from "@rdd-toolkit/agents/invocation";
 import type { Facts } from "../world/index.js";
-import type { PartDifference } from "../world/superstory.js";
-import { closureWords, countWords, differenceWords, superstoryAt, tableAgrees } from "../world/superstory.js";
+import type { PartDifference } from "../foundation/index.js";
+import { closureWords, countWords, differenceWords, superstoryAt, tableAgrees } from "../foundation/index.js";
 
 // THE SUPERSTORY'S TWO COMMANDS (Story v3.1/005, FR-021; plan 4.4), as a pure function of its recorded facts. Like a Story's guidance it is about the board's own shortcuts and enforces nothing: a
 // Superstory has no stage command, both of its commands are withheld in a version recorded Released, and the refresh of its table is suggested only while the table is said to be out of date.

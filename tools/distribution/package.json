@@ -5,6 +5,16 @@
   "description": "Development tooling that builds, verifies and records the Toolkit's distribution tarball (Story v1/008). Development infrastructure; never distributed.",
   "type": "module",
   "files": [],
+  "exports": {
+    "./changelog": {
+      "types": "./dist/changelog.d.ts",
+      "default": "./dist/changelog.js"
+    },
+    "./dist/page.js": {
+      "types": "./dist/page.d.ts",
+      "default": "./dist/page.js"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint .",

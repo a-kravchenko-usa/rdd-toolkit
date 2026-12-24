@@ -121,7 +121,7 @@ These last corrections put old words back or narrow my own wording; they were co
 
 ## Slice 7: results of the sessions (2026-12-23, 22:02 to 22:12)
 
-Claude Code 2.1.357, 10 sessions: the six, one comparison on the old text each for S6 and S4, and the one allowed repeat each for S4, S5 and S6 (S5 needed no comparison). Projects and transcripts: `/private/tmp/claude-501/s/220360492481/scratchpad/ses/runs/` (temporary).
+Claude Code 2.1.357, 11 sessions (corrected at Reconcile; this line said 10): the six, one comparison on the old text each for S6 and S4, and the one allowed repeat each for S4, S5 and S6 (S5 needed no comparison). Projects and transcripts: `/private/tmp/claude-501/s/220360492481/scratchpad/ses/runs/` (temporary).
 
 | # | Result | Observed |
 |---|---|---|
@@ -220,4 +220,29 @@ Practice projects outside the repository, made with the published Toolkit `3.0.0
 **Commit Gate.** Typecheck and lint passed. Baseline of the affected workspaces (`apps/*`, `packages/{agents,core,presentation,schemas}`, `tests/reporter`, `tools/migration-fixtures`): 6,251 passed, 1 failed, the known `Q-080`. 663 s, one minute over the ten that I had estimated. Reused, because nothing relevant changed since: `tools/methodology`, `packages/methodology`, `tools/distribution` (two files). Not run before the commit: the browser tests and the rest of `tools/distribution` and `tools/presentation`; Full Tests follows.
 
 **First commit `e806584`**, then the page verification: 37 pages (the 34 that the impact check named and three more that were edited), each with its section in [documentation-check.md](./documentation-check.md). `impact`: no drift. After it: `public-documentation` 120 passed, the changelog check 15 passed. **Slice 10 complete.** Second commit with these records. Not pushed.
+
+## Full Tests (2026-12-23)
+
+`npm test -- --ordinary`, once, at `e968d73` with a **clean** working tree, 1,079 s (17 min 59 s). The 32 listed complex infrastructure test files were left out. **7,847 executed: 7,845 passed, 2 failed;** one file could not be loaded.
+
+| Failure | Class | Outcome |
+|---|---|---|
+| `tools/methodology/test/references.test.ts` did not load | **A mistake in a test just written:** the body of the skipped suite read the development copy without a root | Corrected; passed without a root (3, 5 skipped) and with it (42). The distributed copy's checks had run |
+| `apps/studio/test/ws-add-ons.test.ts`, the control test | The registered `Q-080` | Not changed |
+| `tests/browser/test/launcher-manage.test.ts`, SC-004 in WebKit | Not established. This Story changed neither the page, nor Studio's server, nor the test | Rerun alone: failed again, the second failed attempt. **Stopped under the 2-strike rule**; registered as `Q-086` |
+
+**Gate.** Satisfied by the Product Owner's disposition of 2026-12-23: both failures stay open as `Q-080` and `Q-086`; this Story did not cause them. **Implement is completed.**
+
+**The changed test configuration.** It held in the whole set: the timing files of each workspace ran last and one at a time, and all of them passed.
+
+| | Before (Story 004, the same command) | Now |
+|---|---:|---:|
+| Duration | 754 s (12 min 34 s) | 1,079 s (17 min 59 s) |
+| Tests executed | 7,499 | 7,847 |
+
+**5 min 25 s slower (43%).** The 23 timing files that ran took about 250 s, which used to run beside other files; that is the largest known part. The rest was not measured apart: 348 more tests, fewer workers, and what else the computer did. Story 007's run (16 min 30 s, six workers) used another command. The longest single file is `apps/cli/test/init-process.test.ts` with 319 s; it alone keeps the CLI suite from getting shorter.
+
+**Not verified in this Story:** a real Codex; the offer of separate sessions and the shared working copy with an agent; the sessions on the final text (they ran before the last small changes); complex infrastructure tests other than `matrix.test.ts` and those of the reporter; Linux.
+
+**Not committed:** the correction of `references.test.ts`, `TEST-STATUS.md`, `Q-086` and these records. By the Product Owner's decision they go into the commit of Reconcile.
 

@@ -36,8 +36,10 @@ describe("the check itself", () => {
 
 suite("the references of the development copy", () => {
   const at = (file: string): string => path.join(root as string, file);
-  const skills = (tree: string): string[] => readdirSync(at(`${tree}/skills`)).map((name) => `${tree}/skills/${name}/SKILL.md`);
-  const documents = ["DEVELOPMENT_METHODOLOGY.md", "AGENTS.md", "TEST_METHODOLOGY.md", "PRODUCT_METHODOLOGY.md", ...skills(".claude"), ...skills(".agents"), ...readdirSync(at("docs")).filter((name) => name.endsWith(".md")).map((name) => `docs/${name}`)];
+  // Vitest also evaluates the body of a skipped suite, so nothing is read from the development copy without a root.
+  const entries = (folder: string): string[] => (root === undefined ? [] : readdirSync(at(folder)));
+  const skills = (tree: string): string[] => entries(`${tree}/skills`).map((name) => `${tree}/skills/${name}/SKILL.md`);
+  const documents = ["DEVELOPMENT_METHODOLOGY.md", "AGENTS.md", "TEST_METHODOLOGY.md", "PRODUCT_METHODOLOGY.md", ...skills(".claude"), ...skills(".agents"), ...entries("docs").filter((name) => name.endsWith(".md")).map((name) => `docs/${name}`)];
 
   it("reads every document that the check is for", () => {
     expect(documents.filter((file) => file.endsWith("SKILL.md"))).toHaveLength(32);

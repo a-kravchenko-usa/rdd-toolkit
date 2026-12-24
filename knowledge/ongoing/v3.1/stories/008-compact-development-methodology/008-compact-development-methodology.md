@@ -26,8 +26,8 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 2. Plan | Completed (approved by the Product Owner on 2026-12-23, with one addition) | [02-plan.md](./02-plan.md), [02a-rule-inventory.md](./02a-rule-inventory.md) |
 | 3. Sandbox | Skipped (Product Owner, 2026-12-23) | |
 | 4. Tasks | Completed (approved by the Product Owner on 2026-12-23) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | In Progress (10 of 10 parent slices complete; next action: Full Tests) | [03-implementation-log.md](./03-implementation-log.md) |
-| 6. Reconcile | Not Started | |
+| 5. Implement | Completed (2026-12-23; 10 of 10 parent slices; Full Tests ran, `Q-080` and `Q-086` left open by the Product Owner) | [03-implementation-log.md](./03-implementation-log.md) |
+| 6. Reconcile | In Progress | [04-reconcile.md](./04-reconcile.md) |
 
 ## Key Decisions / Open Questions
 
@@ -71,3 +71,6 @@ No explicit `+tag` was passed. All were discovered as affected.
   - Refusing a second `npm test` in this repository is accepted. No push, no Reconcile.
 - **2026-12-23, final reading:** no missing rule. Finding 95 (my wording) corrected and confirmed. Finding 92, a conflict inside the new sentence on the Superstory hub, waits for the Product Owner; nothing is frozen ([final reading](./03b-final-reading.md)).
 - **2026-12-23, finding 92 and 91 decided** (Product Owner): the sentence in "Superstories" ends "when there is no coordinating session, each session does so for its own part.", and the other reads "A Superstory also works sequentially in one chat." **Identity approved: `acc879d7469ab1510f7d8c6df94f42ae964d7abbca6d60d4c75587fe46936688`.** A lost or misspelled word that changes no meaning may be corrected, checked again and frozen with the resulting identity; anything that changes a meaning stops the work.
+- **2026-12-23, slices 8 to 10 done.** Methodology `3.1.0` frozen with the approved identity `acc879d7…6688`; two commits on `v3.1` (`e806584`, `e968d73`), nothing pushed. Full Tests: two failures not caused by this Story, `Q-080` (known) and `Q-086` (new), wait for the Product Owner. Reconcile not started.
+- **2026-12-23, Implement completed** (Product Owner): "Implement is completed with Q-080 and Q-086 open; this Story did not cause them." The remaining files (the corrected `references.test.ts`, `TEST-STATUS.md`, `Q-086` and these records) are not committed now; they go into the commit of Reconcile.
+- **2026-12-23, result accepted and closure directed by the Product Owner.** `Q-077` is settled; `Q-080`, `Q-085` and `Q-086` stay open. Full Tests and the agent sessions are not repeated.

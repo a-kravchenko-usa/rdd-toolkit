@@ -745,3 +745,10 @@ At the release triage of 2026-12-21 the Product Owner accepted the existing Imag
 - **Statement:** "I tried the switch in Studio and I accept it: the look, the change of light and the three choices." Later the same day the Product Owner accepted the theme switch for closure, including the wrapped status chips at 800 x 600.
 - **Context:** Studio of this repository's build, on macOS. The colors of the cursor, the selection and the find panel in the dark Source editor, and the breadcrumbs' place under the pills, were corrected after the trial and are covered by automated tests only.
 - **Not stated:** the browser, the steps, the project, the window sizes, keyboard use and reduced motion. None is claimed.
+
+## Story v3.1/008 (compact methodology): real-agent sessions and practice updates (2026-12-23, run by the agent, not by hand)
+
+- **Sessions (22:02 to 22:12):** Claude Code 2.1.357, headless, on macOS, synthetic projects outside the repository, on the development copy shortly before its last small changes. Eleven sessions: six planned (S1 to S6), one repeat each of S4, S5 and S6, and two comparisons on the old text (S4, S6). S1, S2 and S3 passed at once; S4 and S6 passed on the repeat after a correction of the text, S5 after a correction of its setup. In S6 the agent named only the `rdd init` form for Claude Code; accepted by the Product Owner.
+- **Updates:** practice projects made with the published Toolkit `3.0.0` were updated with the repository's build to the frozen `3.1.0` (`acc879d7…6688`): Claude Code, Codex (files only), an edited core (refused, nothing changed), an own `rdd-migrate` (left and listed), an unfinished Story 000 (records unchanged). `rdd validate` gave the same record findings before and after.
+- **Not run:** OpenAI Codex; any session on the frozen bytes; the offer of separate sessions; the shared working copy for documents.
+- **Record:** [implementation log of Story v3.1/008](../../knowledge/ongoing/v3.1/stories/008-compact-development-methodology/03-implementation-log.md), slices 7 and 9.

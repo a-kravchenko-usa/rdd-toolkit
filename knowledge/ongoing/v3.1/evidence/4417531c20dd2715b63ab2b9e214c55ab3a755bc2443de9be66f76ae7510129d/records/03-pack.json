@@ -1,0 +1,36 @@
+{
+  "sequence": 3,
+  "gate": "pack",
+  "argv": [
+    "node",
+    "tools/distribution/dist/cli.js",
+    "pack",
+    "--publication",
+    "--out",
+    "<HOME>/rdd-release-3.1.0/publication"
+  ],
+  "exitStatus": 0,
+  "signal": null,
+  "observed": true,
+  "passed": true,
+  "startedAt": "2026-12-24T13:43:56.944Z",
+  "endedAt": "2026-12-24T13:43:59.185Z",
+  "artifactSha256": "4417531c20dd2715b63ab2b9e214c55ab3a755bc2443de9be66f76ae7510129d",
+  "platform": {
+    "os": "darwin",
+    "osRelease": "macOS 27.2.1 26B131",
+    "kernel": "27.2.0",
+    "architecture": "arm64",
+    "node": {
+      "version": "v24.22.2",
+      "arch": "arm64",
+      "v8": "13.6.233.17-node.63",
+      "executable": "<HOME>/rdd-release-3.1.0/downloads/node-v24.22.2-darwin-arm64/bin/node"
+    },
+    "npm": "11.19.1"
+  },
+  "stdoutFile": "logs/03-pack.stdout.txt",
+  "stderrFile": "logs/03-pack.stderr.txt",
+  "head": "79fd461a05cc88158d2edffa157736a16eebdaff",
+  "treeState": "clean"
+}

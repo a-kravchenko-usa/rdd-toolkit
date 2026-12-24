@@ -1,0 +1,18 @@
+{
+  "item": "image ubuntu:24.04",
+  "tag": "ubuntu:24.04",
+  "digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "size": 139427041,
+  "osRelease": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"; VERSION_ID=\"24.04\"",
+  "presentBefore": false,
+  "pulledByThisRun": true,
+  "checksum": {
+    "result": "digest recorded",
+    "note": "Docker's content-addressed digest is recorded; it identifies the image, and is not an independent authenticity check."
+  },
+  "signature": {
+    "result": "not performed",
+    "reason": "no image signature (for example Docker Content Trust) is verified"
+  },
+  "run": "acquired"
+}

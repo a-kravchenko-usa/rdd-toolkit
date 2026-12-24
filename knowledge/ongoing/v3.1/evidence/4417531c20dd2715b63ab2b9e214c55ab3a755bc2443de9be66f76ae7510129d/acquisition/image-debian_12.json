@@ -1,0 +1,18 @@
+{
+  "item": "image debian:12",
+  "tag": "debian:12",
+  "digest": "debian@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6",
+  "size": 203835086,
+  "osRelease": "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"; VERSION_ID=\"12\"",
+  "presentBefore": false,
+  "pulledByThisRun": true,
+  "checksum": {
+    "result": "digest recorded",
+    "note": "Docker's content-addressed digest is recorded; it identifies the image, and is not an independent authenticity check."
+  },
+  "signature": {
+    "result": "not performed",
+    "reason": "no image signature (for example Docker Content Trust) is verified"
+  },
+  "run": "acquired"
+}

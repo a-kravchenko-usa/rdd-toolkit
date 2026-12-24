@@ -1,0 +1,2269 @@
+
+> test
+> turbo run build && node tests/reporter/dist/cli.js
+
+
+   • turbo 2.11.13
+   • Packages in scope: @rdd-toolkit/agents, @rdd-toolkit/browser-tests, @rdd-toolkit/cli, @rdd-toolkit/core, @rdd-toolkit/distribution-tools, @rdd-toolkit/methodology, @rdd-toolkit/methodology-tools, @rdd-toolkit/migration-fixtures, @rdd-toolkit/presentation, @rdd-toolkit/presentation-tools, @rdd-toolkit/public-documentation, @rdd-toolkit/sandbox, @rdd-toolkit/schemas, @rdd-toolkit/studio, @rdd-toolkit/test-reporter
+   • Running build in 15 packages
+   • Remote caching disabled
+
+@rdd-toolkit/migration-fixtures:build: cache hit, replaying logs 6806a2096f08a8e6
+@rdd-toolkit/public-documentation:build: cache hit, replaying logs f5612010e67f05c1
+@rdd-toolkit/public-documentation:build: 
+@rdd-toolkit/public-documentation:build: > @rdd-toolkit/public-documentation@0.0.0 build
+@rdd-toolkit/public-documentation:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/public-documentation:build: 
+@rdd-toolkit/migration-fixtures:build: 
+@rdd-toolkit/migration-fixtures:build: > @rdd-toolkit/migration-fixtures@0.0.0 build
+@rdd-toolkit/migration-fixtures:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/migration-fixtures:build: 
+@rdd-toolkit/methodology:build: cache hit, replaying logs 3b43dc65fb453c95
+@rdd-toolkit/methodology:build: 
+@rdd-toolkit/methodology:build: > @rdd-toolkit/methodology@0.0.0 build
+@rdd-toolkit/methodology:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/methodology:build: 
+@rdd-toolkit/test-reporter:build: cache hit, replaying logs 3c6c1a22ee0303e8
+@rdd-toolkit/test-reporter:build: 
+@rdd-toolkit/test-reporter:build: > @rdd-toolkit/test-reporter@0.0.0 build
+@rdd-toolkit/test-reporter:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/test-reporter:build: 
+@rdd-toolkit/schemas:build: cache hit, replaying logs 26bcbed97dbb591b
+@rdd-toolkit/schemas:build: 
+@rdd-toolkit/schemas:build: > @rdd-toolkit/schemas@0.0.0 build
+@rdd-toolkit/schemas:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/schemas:build: 
+@rdd-toolkit/core:build: cache hit, replaying logs de2367853707c5f0
+@rdd-toolkit/core:build: 
+@rdd-toolkit/core:build: > @rdd-toolkit/core@0.0.0 build
+@rdd-toolkit/core:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/core:build: 
+@rdd-toolkit/methodology-tools:build: cache hit, replaying logs f84f916726c2a18c
+@rdd-toolkit/methodology-tools:build: 
+@rdd-toolkit/methodology-tools:build: > @rdd-toolkit/methodology-tools@0.0.0 build
+@rdd-toolkit/methodology-tools:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/methodology-tools:build: 
+@rdd-toolkit/agents:build: cache hit, replaying logs 5ff038db0c0d3845
+@rdd-toolkit/agents:build: 
+@rdd-toolkit/agents:build: > @rdd-toolkit/agents@0.0.0 build
+@rdd-toolkit/agents:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/agents:build: 
+@rdd-toolkit/presentation:build: cache hit, replaying logs 50f49455e7282072
+@rdd-toolkit/presentation:build: 
+@rdd-toolkit/presentation:build: > @rdd-toolkit/presentation@0.0.0 build
+@rdd-toolkit/presentation:build: > node scripts/build.mjs
+@rdd-toolkit/presentation:build: 
+@rdd-toolkit/sandbox:build: cache hit, replaying logs d8a3ff38b596e74a
+@rdd-toolkit/sandbox:build: 
+@rdd-toolkit/sandbox:build: > @rdd-toolkit/sandbox@0.0.0 build
+@rdd-toolkit/sandbox:build: > vite build
+@rdd-toolkit/sandbox:build: 
+@rdd-toolkit/sandbox:build: vite v8.4.1 building client environment for production...
+@rdd-toolkit/sandbox:build: transforming...
+@rdd-toolkit/sandbox:build: ✓ 627 modules transformed.
+@rdd-toolkit/sandbox:build: rendering chunks...
+@rdd-toolkit/sandbox:build: computing gzip size...
+@rdd-toolkit/sandbox:build: dist/index.html                     0.39 kB │ gzip:   0.26 kB
+@rdd-toolkit/sandbox:build: dist/assets/index-DlzSrQqD.css     94.27 kB │ gzip:  18.94 kB
+@rdd-toolkit/sandbox:build: dist/assets/index-DrjfQpqC.js   2,309.10 kB │ gzip: 710.29 kB
+@rdd-toolkit/sandbox:build: 
+@rdd-toolkit/sandbox:build: [plugin builtin:vite-reporter] 
+@rdd-toolkit/sandbox:build: (!) Some chunks are larger than 500 kB after minification. Consider:
+@rdd-toolkit/sandbox:build: - Using dynamic import() to code-split the application
+@rdd-toolkit/sandbox:build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+@rdd-toolkit/sandbox:build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+@rdd-toolkit/sandbox:build: ✓ built in 259ms
+@rdd-toolkit/studio:build: cache hit, replaying logs a49973c7bfefeaa7
+@rdd-toolkit/studio:build: 
+@rdd-toolkit/studio:build: > @rdd-toolkit/studio@0.0.0 build
+@rdd-toolkit/studio:build: > node --eval "require('node:fs').rmSync('dist', { recursive: true, force: true })" && tsc -p tsconfig.build.json && node --eval "require('node:fs').cpSync('src/launcher-assets','dist/launcher-assets',{recursive:true})" && vite build
+@rdd-toolkit/studio:build: 
+@rdd-toolkit/studio:build: vite v8.4.1 building client environment for production...
+@rdd-toolkit/studio:build: transforming...
+@rdd-toolkit/studio:build: ✓ 475 modules transformed.
+@rdd-toolkit/studio:build: rendering chunks...
+@rdd-toolkit/studio:build: computing gzip size...
+@rdd-toolkit/studio:build: dist/page/index.html                 0.50 kB │ gzip:   0.28 kB
+@rdd-toolkit/studio:build: dist/page/assets/first-paint.js      1.60 kB
+@rdd-toolkit/studio:build: dist/page/assets/studio.css         68.38 kB │ gzip:  14.28 kB
+@rdd-toolkit/studio:build: dist/page/assets/studio.js       1,741.07 kB │ gzip: 553.50 kB
+@rdd-toolkit/studio:build: 
+@rdd-toolkit/studio:build: [plugin builtin:vite-reporter] 
+@rdd-toolkit/studio:build: (!) Some chunks are larger than 500 kB after minification. Consider:
+@rdd-toolkit/studio:build: - Using dynamic import() to code-split the application
+@rdd-toolkit/studio:build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+@rdd-toolkit/studio:build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+@rdd-toolkit/studio:build: ✓ built in 209ms
+@rdd-toolkit/cli:build: cache hit, replaying logs db7db7ddfd1f6551
+@rdd-toolkit/cli:build: 
+@rdd-toolkit/cli:build: > @rdd-toolkit/cli@3.1.0 build
+@rdd-toolkit/cli:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/cli:build: 
+@rdd-toolkit/browser-tests:build: cache hit, replaying logs cc6b8493053a4d5e
+@rdd-toolkit/browser-tests:build: 
+@rdd-toolkit/browser-tests:build: > @rdd-toolkit/browser-tests@0.0.0 build
+@rdd-toolkit/browser-tests:build: > tsc -p tsconfig.json --noEmit
+@rdd-toolkit/browser-tests:build: 
+@rdd-toolkit/distribution-tools:build: cache hit, replaying logs 276d3f65717633bb
+@rdd-toolkit/distribution-tools:build: 
+@rdd-toolkit/distribution-tools:build: > @rdd-toolkit/distribution-tools@0.0.0 build
+@rdd-toolkit/distribution-tools:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/distribution-tools:build: 
+@rdd-toolkit/presentation-tools:build: cache hit, replaying logs 3e38f87209d951d0
+@rdd-toolkit/presentation-tools:build: 
+@rdd-toolkit/presentation-tools:build: > @rdd-toolkit/presentation-tools@0.0.0 build
+@rdd-toolkit/presentation-tools:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/presentation-tools:build: 
+
+ Tasks:    15 successful, 15 total
+Cached:    15 cached, 15 total
+  Time:    20ms >>> FULL TURBO
+
+
+=== apps/cli (@rdd-toolkit/cli)
+
+ RUN  v5.1.2 <REPOSITORY>/apps/cli
+
+ ✓ |parallel| test/agent-scenarios.test.ts (12 tests) 38714ms
+   ✓ SC-001: initialize with Claude Code on a machine without Claude Code, then rerun [Happy Path] (1)
+     ✓ previews, initializes exactly the preview, and never runs a claude on the search path 1240ms
+   ✓ SC-003: existing user .claude content is preserved [Edge Case] (1)
+     ✓ keeps every user entry untouched and unread, leaves identical files alone and records them 2074ms
+   ✓ SC-004: interrupted initialization with an integration, then recovery [Offline / Cross-Cutting] (2)
+     ✓ SIGINT after the first integration skill file is published: the interruption outcome, nothing partial, and a rerun converges 30362ms
+   ✓ SC-002: check availability and start Claude Code with a methodology command [Happy Path] (1)
+     ✓ lists the agent, starts it in the project root with the prompt and stdin, and maps its exit status 593ms
+   ✓ SC-005: conflicts, invalid selections and blocked starts [Guard] (1)
+     ✓ refuses conflicts and bad input before anything runs, then initializes, and only ever runs the version query 790ms
+   ✓ SC-006: interrupting a running agent [Edge Case] (6)
+     ✓ step 1: a typed interrupt reaches the agent exactly once, the Toolkit exits 130 after it ended, and the agent saw terminals 484ms
+     ✓ step 2: an agent that handles the interrupt and keeps running gets it once; the Toolkit keeps waiting and exits 0 only after the agent ended 1117ms
+     ✓ step 3: without a terminal, SIGINT sent to the Toolkit alone reaches the agent exactly once; exit 130 381ms
+     ✓ step 4: without a terminal, SIGTERM sent to the Toolkit alone reaches the agent exactly once; the Toolkit ends terminated by SIGTERM after stderr drained 341ms
+     ✓ step 5: with a terminal, SIGTERM sent to the Toolkit alone reaches the agent exactly once; the Toolkit ends terminated by SIGTERM 456ms
+     ✓ step 6: an interrupt while the version query runs starts nothing, ends the query and ends the run as interrupted 577ms
+ ✓ |parallel| test/validate-scenarios.test.ts (5 tests) 39033ms
+   ✓ SC-001: a valid project, then a repeated run [Happy Path] (1)
+     ✓ is clean, byte-identical on repetition and from another directory, and changes nothing 1296ms
+   ✓ SC-002: damage and drift reported together, then fixed by hand [Happy Path] (1)
+     ✓ reports every problem at once and ends clean of errors after the hand restorations 610ms
+   ✓ SC-003: a partially adopted project, then another methodology version [Edge Case] (1)
+     ✓ reports what is missing, never guesses a baseline, and examines no recorded path outside the Toolkit's own resources 866ms
+   ✓ SC-005: not initialized, unusable manifests and invalid input change nothing [Guard] (1)
+     ✓ reports each form as specified and leaves every directory, a sentinel and the home untouched 1326ms
+   ✓ SC-004: interruption during a long traversal [Offline / Cross-Cutting] (1)
+     ✓ ends on SIGINT and on SIGTERM without a report and without changing anything, and a complete run still succeeds 34933ms
+ ✓ |parallel| test/studio-document-scenarios.test.ts (11 tests) 19168ms
+   ✓ SC-002: following links to documents, sections and read-only files [Happy Path] (1)
+     ✓ shows every link's outcome, opens what opens, and sends and creates nothing for what does not 367ms
+   ✓ SC-003: another writer: follow, conflict, compare and explicit choices [Edge Case] (1)
+     ✓ follows a clean change, never overwrites a detected change, compares in words, applies the explicit choices, and lets exactly one of two pages win 339ms
+   ✓ SC-004: failed saves, interrupted saves, disappearance and recreation [Edge Case] (5)
+     ✓ every failure BEFORE the replacement leaves the file byte-identical, the page retries on its schedule, the unconfirmed write is never reported as untouched, and the end is Saved 403ms
+     ✓ a kill at the hold point `prepared` leaves the file entirely the previous or entirely the new text, mode 0664, at most one temporary beside it (0600 before the last step), `rdd validate` unchanged, and the leftover refused as protected 460ms
+     ✓ a kill at the hold point `before-rename` leaves the file entirely the previous or entirely the new text, mode 0664, at most one temporary beside it (0600 before the last step), `rdd validate` unchanged, and the leftover refused as protected 425ms
+     ✓ a kill at the hold point `after-rename` leaves the file entirely the previous or entirely the new text, mode 0664, at most one temporary beside it (0600 before the last step), `rdd validate` unchanged, and the leftover refused as protected 401ms
+   ✓ SC-005: unreliable observation, Studio stopping and a lost capability [Offline] (1)
+     ✓ detects an external change by the save or the visibility check without observation, keeps the unsaved text when Studio stops, and refuses everything once the instance is gone 15381ms
+   ✓ SC-001: open, edit with byte fidelity, autosave and a remembered theme [Happy Path] (1)
+     ✓ opens a CRLF document with a byte-order mark, saves one inserted character and nothing else, remembers Dark across a restart on another port, and prints no content 360ms
+   ✓ SC-006: authorization, containment, protected names and inert content [Guard] (2)
+     ✓ refuses a cookie-only client identically before any file is touched; refuses every escape and protected name with its fixed class, identically whether or not it exists; holds in a swap at the exact step; and renders hostile content as inert 466ms
+     ✓ a folder replaced by a link between the check and the open of a read, and between the anchoring and the rename of a save, never returns or changes anything outside the project 332ms
+ ✓ |parallel| test/init-initial-version.test.ts (13 tests) 62529ms
+   ✓ SC-001: a new empty project is ready for its first Story [Happy Path] (3)
+     ✓ previews, registers and validates clean with the Claude Code integration, then changes nothing on a rerun 709ms
+     ✓ registers in a folder that holds only hidden entries, leaving them as they were 305ms
+   ✓ SC-003: a real signal before the hub is published, then a rerun [Offline / Cross-Cutting] (2)
+     ✓ SIGINT with v1.md written to its temporary file and not yet linked 30323ms
+   ✓ SC-004: a half-written v1 in a project that stopped being empty [Edge Case] (1)
+     ✓ is refused for a preview and a real run with nothing changed, and initializes once the folder is removed 30328ms
+ ✓ |parallel| test/adopt-scenarios.test.ts (5 tests) 65179ms
+   ✓ SC-001: report, then confirm, on a customized existing project [Happy Path] (1)
+     ✓ reports without writing, adopts writing only the manifest, and is idempotent 690ms
+   ✓ SC-002: adopt with Claude Code, then start the agent [Happy Path] (1)
+     ✓ converges with init, preserves a user CLAUDE.md and skills, runs no process, and the agent starts 993ms
+   ✓ SC-003: unmanaged, absent and unverifiable entries, and fresh inspection [Edge Case] (1)
+     ✓ reports each state once, creates nothing, and records what is identical when confirmed 311ms
+   ✓ SC-005: refusals and invalid input change nothing [Guard] (1)
+     ✓ refuses unrecognized and blocked projects, and rejects invalid input, without writing 2432ms
+   ✓ SC-004: interrupted and failed confirmation, then recovery [Offline / Cross-Cutting] (1)
+     ✓ ends an interrupted run without a manifest, converges on rerun, keeps a success past the commit point, and fails read-only with the reason 60752ms
+stdout | test/studio-attachment-scenarios.test.ts > VC-16: four 10 MiB transfers at once hold at most the bound in the server's own memory, and give it back > does not grow beyond a gross bound above its working size, the observed figures being recorded (the bound itself is by construction)
+VC-16 server process: baseline 88.9 MiB; peaks of three rounds of four 10 MiB transfers at once: 151.1, 179.9, 180.2 MiB (the size of the process, which includes memory that was freed and not yet collected or returned to the system, so it is an observation and no tight bound). The bound itself is by construction: a transfer holds one buffer of its declared size, at most 10 MiB, and the instance admits four (the store's accounting, unit-tested); that nothing is retained is checked in the process of the tests (attachments-performance: the memory returns to its starting size after a collection). A gross failure (more than four times the bound) is what is asserted here.
+
+ ✓ |parallel| test/studio-attachment-scenarios.test.ts (8 tests) 8556ms
+   ✓ SC-002: several images, then the end of the process [Happy Path] (1)
+     ✓ delivers two of three files as two separate pastes in order, keeps them while the process runs, removes them when the process ends, and leaves no folder after a graceful or a forced stop 1044ms
+   ✓ SC-004: a killed instance's images are recovered, a live one's are not [Offline / Cross-Cutting] (2)
+     ✓ removes the killed instance's folder at the next start and leaves a live instance's folder and images alone 1126ms
+     ✓ removes at the next start whatever a forced stop left of the images, since only a confirmed end removes them earlier (decision C-2) 643ms
+   ✓ SC-003 (Story v2.2/004): a killed Studio leaves nothing to clean up [Edge Case] (1)
+     ✓ fails a second launch naming the running address and process, starts normally after SIGKILL, removes only the killed instance's image folder, and adds to the project nothing but the lock file 1029ms
+   ✓ SC-005, the server side: a drop that cannot succeed says why and leaves nothing [Guard] (3)
+     ✓ refuses with a bracketed paste off, over the limits and for a file that is not an image, and writes and keeps nothing for any of them 476ms
+     ✓ answers storage and writes nothing when the temporary directory cannot be written, and Studio and its terminals still work 323ms
+     ✓ drops a transfer whose connection is lost in the middle: no file, no paste 800ms
+   ✓ VC-16: four 10 MiB transfers at once hold at most the bound in the server's own memory, and give it back (1)
+     ✓ does not grow beyond a gross bound above its working size, the observed figures being recorded (the bound itself is by construction) 3115ms
+ ✓ |parallel| test/update-scenarios.test.ts (9 tests) 68230ms
+   ✓ SC-001: an earlier project is previewed, updated and validated (AC-001, AC-009, AC-010, AC-031) (1)
+     ✓ reports exactly, applies what the printed command says from another directory, validates, and is then up to date 891ms
+   ✓ SC-002: a conflict, a stale confirmation and their resolution (1)
+     ✓ refuses with the conflict, refuses a never-printed identifier the same way, then applies once the conflict is resolved and the plan is stable 865ms
+   ✓ SC-005: refusals, opt-in and invalid input change nothing (4)
+     ✓ not initialized, an invalid manifest, equal and later versions and an unregistered integration 1969ms
+     ✓ no other command changes an earlier project, and usage errors exit 2 before anything is read 1759ms
+   ✓ SC-003: interrupted, killed, recovered (1)
+     ✓ an interruption is reported and converges; a kill leaves the documented state, which the Toolkit reports and never removes on its own 31294ms
+   ✓ SC-004: concurrent confirmed updates, and init and adopt during an update (1)
+     ✓ while one confirmed run applies: a second is refused at once, a preview only notices, init and adopt write nothing; the first run alone writes 30532ms
+   ✓ SC-006 (Story v2/006, slice 5, VC-12, FR-028, AC-028): the captured 2.1.0 project is brought to 3.1.0 by the existing report and confirmation (1)
+     ✓ adds no command and no option, previews without writing, updates only managed files, leaves every Knowledge document as it was and is then up to date 600ms
+ ✓ |parallel| test/agent-process.test.ts (11 tests) 6771ms
+   ✓ the tripwire matrix: what runs the executable and what never does (FR-009, FR-023, AC-005, AC-019) (1)
+     ✓ never runs `claude` for --help, --version, usage errors, init in any form or an init refusal, and runs it only for `agents` 1590ms
+   ✓ `rdd agents` as a process (FR-007, AC-003) (2)
+     ✓ reports every state with exit 0 and never creates anything in the project or the home directory 499ms
+   ✓ `rdd agent` as a process (FR-018, FR-020, FR-021, AC-014, AC-016, AC-017) (6)
+     ✓ starts the agent in the project root with the caller's environment and the Toolkit's streams, adding no output of its own 428ms
+     ✓ maps the agent's ending: exit 3 gives exit 1 stating the status; an ending by signal gives exit 1 stating the signal 553ms
+     ✓ delivers every hostile prompt as exactly one argument after `--` with unchanged bytes, and creates no file 1691ms
+     ✓ refuses a prompt that is a single lowercase word as a usage error, starting nothing, without repeating it 454ms
+     ✓ refuses with exit 1 and starts nothing for an uninitialized directory, an invalid manifest, a missing integration and an agent that is not available 670ms
+     ✓ opens no canary file of the home directory (fs-trace), prints and stores no canary value, writes nothing outside the project 343ms
+ ✓ |parallel| test/init-scenarios.test.ts (5 tests) 31212ms
+   ✓ SC-004: interrupted run, then recovery [Offline / Cross-Cutting] (2)
+     ✓ SIGINT after a resource's temporary file was written, before it is linked 30291ms
+     ✓ SIGTERM after a resource's temporary file was written, before it is linked 310ms
+ ✓ |parallel| test/codex-scenarios.test.ts (33 tests) 6833ms
+   ✓ rdd agent codex, without a prompt (FR-011, AC-011) (3)
+     ✓ starts Codex once, in the project root, without the shared background server and with nothing else 457ms
+     ✓ reports the agent's own exit status 307ms
+   ✓ rdd agent codex --prompt (FR-011, AC-012) (15)
+     ✓ passes "hello there" as one argument after --, unchanged 318ms
+     ✓ passes "$rdd-plan focus on  the export" as one argument after --, unchanged 304ms
+     ✓ passes "resume the work" as one argument after --, unchanged 349ms
+     ✓ passes "Resume" as one argument after --, unchanged 302ms
+     ✓ passes "  -x with a space first" as one argument after --, unchanged 311ms
+     ✓ passes "fix (this) and [that]" as one argument after --, unchanged 316ms
+ ✓ |parallel| test/process.test.ts (35 tests) 6488ms
+   ✓ a command that relays signals (relaysSignals) (5)
+     ✓ hands every SIGINT and SIGTERM to the command and never ends on one by itself, not even on a second signal 857ms
+     ✓ ends terminated by SIGTERM, after stderr has drained, when the command reports SIGTERM 356ms
+     ✓ exits with the command's own outcome when it finishes although a signal arrived 358ms
+   ✓ a foreground service command (foregroundService, Story v2/002 PD-6) (5)
+     ✓ routes SIGINT, SIGTERM and SIGHUP to the abort signal with the signal name as the reason, and keeps the command's own exit 0 305ms
+     ✓ a second signal runs the registered listeners synchronously, then ends the process at once: 130 for SIGINT and SIGHUP, termination for SIGTERM 495ms
+     ✓ keeps running when standard output and standard error close early, while any other command still ends quietly (EC-7) 583ms
+ ✓ |parallel| test/studio-archive-scenarios.test.ts (4 tests) 6867ms
+   ✓ an open document at its version's release (plan 2.7 B) (4)
+     ✓ keeps text that could not be saved, held as unsaved, and never writes it, even with the folder writable again 3275ms
+     ✓ is refused by Studio, and held as unsaved, when the release is on disk before the page reads it 1174ms
+     ✓ waits for the save that was already past the check when the release landed: all of it saved: nothing is held, and the view is read again 1206ms
+     ✓ waits for the save that was already past the check when the release landed: more typed meanwhile: partly unsaved 1211ms
+ ✓ |parallel| test/validate-process.test.ts (14 tests) 5823ms
+   ✓ never changes anything: a runtime filesystem trace for every outcome (AC-002, NFR-5) (2)
+     ✓ writes nothing, creates no file or temporary file, opens nothing for writing and touches neither .git nor the home directory 1576ms
+     ✓ help and a usage error name no path of the project at all 495ms
+   ✓ determinism (AC-016, NFR-1) (1)
+     ✓ is byte-identical across runs, and across directories except the header, for a damaged project 582ms
+   ✓ environment independence (AC-018, NFR-5) (2)
+     ✓ gives identical results with and without .git, with an empty and a populated search path, with canary variables, and without HOME 639ms
+     ✓ is identical with and without a terminal, and prints no ANSI sequence 355ms
+   ✓ record-contract warnings through the shipped command (Story v2/006, AC-022) (3)
+     ✓ exits 1 with the same stderr as before for the same project plus an existing error, and still prints the record warnings 529ms
+ ✓ |parallel| test/completion-scenarios.test.ts (18 tests) 6487ms
+   ✓ adding codex to a project initialized with claude-code (FR-005, AC-004, AC-005) (2)
+     ✓ adds only that integration: every file that existed is unchanged except the manifest, whose other records are unchanged 345ms
+     ✓ previews exactly what the real run then creates, and the preview writes nothing 325ms
+   ✓ adding claude-code to a project initialized with codex (FR-005, AC-004, AC-005) (2)
+     ✓ adds only that integration: every file that existed is unchanged except the manifest, whose other records are unchanged 353ms
+     ✓ previews exactly what the real run then creates, and the preview writes nothing 331ms
+   ✓ both orders of installation end in the same project (AC-023) (1)
+     ✓ init with both at once equals init with claude-code and then adding codex 392ms
+   ✓ completing codex after adoption (AC-034, AC-035) (2)
+     ✓ installs every file of an integration that adoption recorded with no resources 445ms
+     ✓ completes a partial record into the manifest a full installation writes, and a second run changes no byte 586ms
+   ✓ completing claude-code after adoption (AC-034, AC-035) (2)
+     ✓ installs every file of an integration that adoption recorded with no resources 438ms
+     ✓ completes a partial record into the manifest a full installation writes, and a second run changes no byte 562ms
+   ✓ SC-003: completing an integration without repairing it [Edge Case] (1)
+     ✓ creates what is absent and unrecorded, records what is present and identical, and leaves the two recorded files exactly as found 672ms
+   ✓ refusals change nothing and name their reason (FR-006, AC-006) (6)
+     ✓ a conflicting file, with no other Codex Skill created 306ms
+   ✓ completing never runs an agent (1)
+     ✓ a `codex` on the search path is not started by an add, a preview or a repeat 442ms
+ ✓ |parallel| test/side-effects.test.ts (2 tests) 4450ms
+   ✓ side-effect freedom (2)
+     ✓ leaves the working directory and the home directory unchanged and creates no .rdd 1664ms
+     ✓ init invocations that must not write leave the project and the home directory unchanged, creating no .rdd 2785ms
+ ✓ |parallel| test/documents-integrity.test.ts (1 test) 3320ms
+   ✓ the project across one run, an uncleaned ending, and with and without .git (AC-056, FR-044) (1)
+     ✓ changes only the saved document and the foundation's instance state; rdd validate is the same before, during and after; identical with a .git directory; no git process 3319ms
+ ✓ |parallel| test/migration-update-scenarios.test.ts (7 tests) 2595ms
+   ✓ SC-001 (complete): initialize with Claude Code against the bundled 3.1.0, and a Story 000 does not disturb validation (1)
+     ✓ installs 16 Skills and the canonical pointer, records 3.1.0, equals the distributed resources, and validates with and without Story 000 533ms
+   ✓ SC-002: the authenticated historical 2.0.0 project is previewed, updated to 3.1.0 and validated (1)
+     ✓ replaces the previous pointer, the governing document and eleven Skills (the release Skill among them), creates the migration Skill and the two Superstory Skills, keeps a customized template, then is up to date 451ms
+   ✓ SC-003: customized, absent, unrecorded and unverifiable CLAUDE.md states during the update (5)
+     ✓ (i) a customized CLAUDE.md is left untouched, byte for byte, and reported as not managed 376ms
+     ✓ (iv) a link or a directory in place of CLAUDE.md is an unverifiable conflict with the unchanged Story 007 message, and nothing changes 477ms
+ ✓ |parallel| test/codex-update-scenarios.test.ts (6 tests) 1538ms
+   ✓ SC-004: one update for both integrations [Edge Case] (2)
+     ✓ previews replacements at both locations in one plan, and the confirmed update leaves what a fresh installation of both leaves 582ms
+ ✓ |parallel| test/process-leftovers.test.ts (7 tests) 1139ms
+   ✓ the check at the end of a run (3)
+     ✓ finds a real orphan through the machine's own listing, fails because of it and leaves it running 575ms
+ ✓ |parallel| test/studio-working-tree-scenarios.test.ts (4 tests) 1810ms
+   ✓ Working Tree Review over the channel (4)
+     ✓ runs no Git until a page asks, then reads, shows a difference and discards exactly the named files 849ms
+     ✓ says the state is unknown for a project that is not a repository, and documents still open and save 337ms
+     ✓ says the state is unknown for a Git that fails, and documents still open and save 357ms
+ ✓ |parallel| test/pointer-scenarios.test.ts (11 tests) 2506ms
+   ✓ SC-001 (initialization and validation parts): a new and a prepared project, with Claude Code (2)
+     ✓ creates the canonical pointer, records it as a template of the integration, is independent of the agent, and validates 596ms
+     ✓ initializes a prepared legacy project under its unchanged protections and leaves the legacy and preparation entries untouched 367ms
+   ✓ SC-004: conflict protection, and no special treatment of the previous pointer (9)
+     ✓ validate gives a recorded pointer replaced by the previous pointer the same treatment as any edit 510ms
+ ✓ |parallel| test/init.test.ts (33 tests) 226ms
+ ✓ |parallel| test/agents-command.test.ts (13 tests) 476ms
+   ✓ the command with mock executables (AC-003) (5)
+     ✓ shows every detection state, the test-only adapter included, sorted by id 383ms
+ ✓ |parallel| test/studio-theme-scenarios.test.ts (1 test) 684ms
+   ✓ the theme of the user, through the real command (Story v3.1/007, T-9) (1)
+     ✓ is chosen in one project and there in the next; both projects stay as they were, and a theme in `.rdd/local.json` has no effect 684ms
+ ✓ |parallel| test/studio-search-scenarios.test.ts (2 tests) 459ms
+ ✓ |parallel| test/studio-settings-commands.test.ts (2 tests) 1030ms
+   ✓ the settings file changes no command's result (AC-049) (2)
+     ✓ `rdd validate` and `rdd update` (report) on an initialized project are identical with and without `.rdd/local.json` 618ms
+     ✓ `rdd adopt` (report) and `rdd init` on a directory that already holds `.rdd/local.json` behave like on one without it 412ms
+ ✓ |parallel| test/network-block.test.ts (4 tests) 166ms
+ ✓ |parallel| test/run.test.ts (64 tests) 58ms
+ ✓ |parallel| test/studio.test.ts (55 tests) 32ms
+ ✓ |parallel| test/validate.test.ts (23 tests) 207ms
+ ✓ |parallel| test/boundary.test.ts (17 tests) 34ms
+ ✓ |parallel| test/adopt.test.ts (20 tests) 40ms
+ ✓ |parallel| test/agent-neutrality.test.ts (6 tests) 45ms
+ ✓ |parallel| test/historical-fixture.test.ts (17 tests) 19ms
+ ✓ |parallel| test/validate-output.test.ts (31 tests) 6ms
+ ✓ |parallel| test/agent-command.test.ts (20 tests) 19ms
+ ✓ |parallel| test/registry.test.ts (29 tests) 5ms
+ ✓ |parallel| test/update.test.ts (23 tests) 18ms
+ ✓ |parallel| test/adopt-output.test.ts (15 tests) 17ms
+ ✓ |parallel| test/version.test.ts (9 tests) 5ms
+ ✓ |parallel| test/agent-selection.test.ts (6 tests) 2ms
+ ✓ |parallel| test/init-output.test.ts (23 tests) 3ms
+ ✓ |parallel| test/studio-output.test.ts (6 tests) 3ms
+ ✓ |parallel| test/update-output.test.ts (16 tests) 4ms
+ ✓ |parallel| test/help.test.ts (10 tests) 4ms
+ ✓ |parallel| test/smoke.test.ts (1 test) 1ms
+ ↓ |parallel| test/studio-linux-scenarios.test.ts (2 tests | 2 skipped)
+ ✓ |parallel| test/update-process.test.ts (18 tests) 128869ms
+   ✓ a confirmed run writes only the planned paths, the manifest and its own run state (AC-009) (1)
+     ✓ every mutation is inside the project at a planned path, the manifest or `.rdd`, and Knowledge and `.git` are never named 547ms
+   ✓ no form of `rdd update` depends on anything outside the project (AC-021, FR-020) (2)
+     ✓ gives identical results with and without `.git`, with an empty PATH, canary environment values, no HOME and a tripwire executable on PATH 547ms
+   ✓ SIGINT and SIGTERM during the application (FR-014) (6)
+     ✓ SIGINT at file:2: the interruption outcome, what this run changed, the old manifest, nothing left, and a rerun converges to the uninterrupted state 30954ms
+     ✓ SIGINT at before-manifest: the interruption outcome, what this run changed, the old manifest, nothing left, and a rerun converges to the uninterrupted state 30584ms
+     ✓ SIGINT after the manifest was replaced (the commit point passed): success, exit 0, the new manifest, nothing left 30441ms
+     ✓ SIGTERM at file:2: the interruption outcome, what this run changed, the old manifest, nothing left, and a rerun converges to the uninterrupted state 595ms
+     ✓ SIGTERM at before-manifest: the interruption outcome, what this run changed, the old manifest, nothing left, and a rerun converges to the uninterrupted state 565ms
+     ✓ SIGTERM after the manifest was replaced (the commit point passed): success, exit 0, the new manifest, nothing left 30431ms
+   ✓ SIGKILL at each point leaves the documented state and no Toolkit assessment removes it (FR-013, FR-015, AC-028) (5)
+     ✓ at lock-written: no lock, the lock's temporary file remains, the old manifest stands, the next confirmed run proceeds, and `rdd validate` lists the temporary 616ms
+     ✓ at lock-published: the lock and its temporary file remain, the next confirmed run is refused and removes nothing, and removing the lock by hand restores the ability to update 618ms
+     ✓ at file:2: every file is entirely old or entirely new, the old manifest stands, the lock and the prepared temporary files remain; recovery by hand and a rerun converge 810ms
+     ✓ at before-manifest: every file is new, the old manifest stands, the lock remains 421ms
+     ✓ at after-manifest: the new manifest stands, the lock remains, and the next run is up to date with the lock notice 520ms
+ ✓ |parallel| test/adopt-process.test.ts (18 tests) 131878ms
+   ✓ determinism, output and exit codes (FR-018, NFR-1, AC-016) (6)
+     ✓ is byte-identical across two runs on identical state, for a report and a refusal 576ms
+     ✓ gives the same output for every spelling of --cwd 769ms
+     ✓ is identical between equivalent projects in two directories once the Project root line is excluded 619ms
+     ✓ has no ANSI sequence or stack trace, and no absolute path outside the Project root line, in any outcome 1270ms
+     ✓ uses exit 0 for an eligible report and a confirmed adoption, 1 for a refusal, 2 for a usage error, with each channel as specified 410ms
+   ✓ what adoption touches and what it needs (FR-005, FR-020, NFR-3, AC-012, AC-017, PD-6) (4)
+     ✓ environment independence: the same result with and without .git, with an empty PATH, with canary environment values and without HOME 618ms
+     ✓ runtime behavior: a tripwire claude is never executed and an open standard-input pipe is never waited on, in every mode 404ms
+   ✓ interruption by SIGINT and SIGTERM at each pause point (AC-013, FR-013, FR-019) (7)
+     ✓ SIGINT after .rdd/ was created: the interruption outcome, no manifest, no temporary file, and a rerun converges 30271ms
+     ✓ SIGINT the manifest's temporary file written but not linked: the interruption outcome, no manifest, no temporary file, and a rerun converges 30269ms
+     ✓ SIGINT after the manifest was linked (the commit point passed): success, exit 0, a valid manifest, and a rerun is already initialized 30262ms
+     ✓ SIGTERM after the manifest was linked (the commit point passed): success, exit 0, a valid manifest, and a rerun is already initialized 30247ms
+   ✓ two processes at the same time (AC-014, NFR-4) (1)
+     ✓ 30 overlapping pairs of adoption with adoption and with rdd init: nothing partial or overwritten, at most one manifest creation, and a rerun converges 4918ms
+ ✓ |parallel| test/init-process.test.ts (34 tests) 318344ms
+   ✓ no version control coupling and no global state (AC-013) (2)
+     ✓ treats a .git directory, a .git file and a .gitignore as ordinary names: same output, none changed, none created 474ms
+     ✓ is not influenced by a configuration file in the home directory, and writes nothing there 336ms
+   ✓ containment in every outcome (AC-012) (1)
+     ✓ leaves a sentinel beside the root, the home directory and the calling directory unchanged 516ms
+   ✓ output (AC-014) (5)
+     ✓ has no ANSI sequences or stack traces, and prints no absolute path except the project root, once, in the header 933ms
+     ✓ uses the exit codes of the contract and the right channel for every outcome 781ms
+     ✓ is byte-identical across two runs on identical state 429ms
+   ✓ interruption at four points, by SIGINT and SIGTERM (AC-011, FR-014.4, FR-015) (8)
+     ✓ SIGINT after the first directory: the interruption outcome, no manifest, nothing partial, and a rerun converges 30280ms
+     ✓ SIGINT a resource's temporary file written but not linked: the interruption outcome, no manifest, nothing partial, and a rerun converges 30271ms
+     ✓ SIGINT the manifest's temporary file written but not linked: the interruption outcome, no manifest, nothing partial, and a rerun converges 30274ms
+     ✓ SIGINT after the manifest was linked (the commit point passed): success, exit 0, no interruption message, a valid manifest, and a rerun is already initialized 30257ms
+     ✓ SIGTERM after the manifest was linked (the commit point passed): success, exit 0, no interruption message, a valid manifest, and a rerun is already initialized 30226ms
+   ✓ two processes initializing one directory at the same time (AC-020, model situation 2) (1)
+     ✓ 30 overlapping pairs: nothing partial or overwritten, at most one manifest creation, truthful reports, and a rerun converges 5023ms
+   ✓ initialization with an integration (Story 004: FR-016, AC-012, NFR-6, AC-018) (11)
+     ✓ interruption at integration steps, by SIGINT and SIGTERM (8)
+       ✓ SIGINT after an integration directory: the interruption outcome with attributed entries, no manifest, nothing partial, and a rerun converges 30365ms
+       ✓ SIGINT an integration file's temporary file written but not linked: the interruption outcome with attributed entries, no manifest, nothing partial, and a rerun converges 30372ms
+       ✓ SIGINT the manifest's temporary file written but not linked: the interruption outcome with attributed entries, no manifest, nothing partial, and a rerun converges 30346ms
+       ✓ SIGINT after the manifest was linked: success, exit 0, a valid manifest listing the integration, and a rerun is already initialized 30248ms
+       ✓ SIGTERM after an integration directory: the interruption outcome with attributed entries, no manifest, nothing partial, and a rerun converges 301ms
+       ✓ SIGTERM the manifest's temporary file written but not linked: the interruption outcome with attributed entries, no manifest, nothing partial, and a rerun converges 303ms
+       ✓ SIGTERM after the manifest was linked: success, exit 0, a valid manifest listing the integration, and a rerun is already initialized 30220ms
+     ✓ 30 overlapping pairs with the integration: nothing partial or overwritten, at most one manifest creation, and a rerun converges 3404ms
+ ✓ |timing| test/studio-observation-scenarios.test.ts (8 tests) 30852ms
+   ✓ SC-001: open a project and follow external changes live [Happy Path] (1)
+     ✓ shows exactly what is beneath knowledge/, follows every external change within the bound, and leaves the project as it was 5365ms
+   ✓ SC-002: missing, unreadable, linked and invalid content is shown as it is [Edge Case] (1)
+     ✓ shows the disk, never a placeholder, and does not let an invalid project change what is shown 4300ms
+   ✓ SC-005: only the authenticated channel learns names [Guard] (1)
+     ✓ refuses every other attempt with the fixed refusal and shows the names nowhere but on the authenticated channel 2421ms
+   ✓ AC-035: observation works offline, with and without a Git directory, and runs no process (2)
+     ✓ with non-loopback connections blocked and loopback permitted, without a .git directory: the state follows the disk and no git process is run 2786ms
+     ✓ with non-loopback connections blocked and loopback permitted, with a .git directory: the state follows the disk and no git process is run 2808ms
+   ✓ SC-003: the notification mechanism fails and recovers [Offline / Cross-Cutting] (1)
+     ✓ shows not-current with a reason class, keeps converging, restarts with back-off, recovers to the disk, and ends cleanly 5341ms
+   ✓ SC-004: the root moves away, is replaced, and comes back [Edge Case] (1)
+     ✓ is unavailable with no entries, examines nothing of the replacement, keeps answering, and resumes when the launch directory is back 3614ms
+   ✓ SC-006: a burst, and notifications that lie or stay silent [Edge Case] (1)
+     ✓ delivers a burst in bounded messages without starving the heartbeat, and converges whatever the notifications claim 4216ms
+stdout | test/studio-terminal-scenarios.test.ts > SC-002: faithful input, output and resize under load [Happy Path] > delivers input byte for byte, lets the driver act on control keys, streams 10 MiB without loss while another session stays responsive, stops a flood on Ctrl-C, and follows the size
+SC-002: echo in the other session during a 10 MiB flood: p95 29.3 ms over 11 keystrokes (limit 50 ms, helper poll 10 ms)
+
+stdout | test/studio-terminal-scenarios.test.ts > SC-002: faithful input, output and resize under load [Happy Path] > delivers input byte for byte, lets the driver act on control keys, streams 10 MiB without loss while another session stays responsive, stops a flood on Ctrl-C, and follows the size
+SC-002: the second flood stopped 36 ms after Ctrl-C (limit 1000 ms)
+
+ ✓ |timing| test/studio-terminal-scenarios.test.ts (15 tests) 27649ms
+   ✓ SC-003: closing and ending: confirmation, hang-up, forced termination, detached processes [Edge Case] (2)
+     ✓ asks before closing a running command, hangs up and force-kills as FR-016 says, leaves what detached itself, and asks when idleness is unknown 1935ms
+   ✓ SC-006: nothing but the user's own page can reach a terminal [Guard] (3)
+     ✓ closes the cross-port exposure: a program that only holds the cookie claims nothing, the ticket is single-use and launch-bound, invalid messages end only their connection, the limit holds, and an unavailable facility is told 814ms
+   ✓ SC-001: open terminals, answer a fixture agent's prompt, work in independent tabs [Happy Path] (1)
+     ✓ starts nothing until asked, gives a login shell in the canonical root at the page's size, lets the user answer a prompt, keeps tabs independent, and ends what ended 891ms
+   ✓ SC-002: faithful input, output and resize under load [Happy Path] (1)
+     ✓ delivers input byte for byte, lets the driver act on control keys, streams 10 MiB without loss while another session stays responsive, stops a flood on Ctrl-C, and follows the size 4006ms
+   ✓ SC-004: reload, a lost channel and two pages: restoration and the active page [Edge Case] (2)
+     ✓ keeps every session running when a page drops, restores the screen on the contract, shows two pages the same sessions, follows the most recent active page, and survives a longer absence 4052ms
+   ✓ SC-005: every ending of Studio with live sessions, leaving nothing [Offline / Cross-Cutting] (6)
+     ✓ ends every session on SIGINT within the extended bound, frees the port and the lock, refuses a creation while ending, and leaves the project as it was (with a .git directory) 2012ms
+     ✓ ends every session on SIGTERM within the extended bound, frees the port and the lock, refuses a creation while ending, and leaves the project as it was (without a .git directory) 2031ms
+     ✓ ends every session on SIGHUP within the extended bound, frees the port and the lock, refuses a creation while ending, and leaves the project as it was (without a .git directory) 2029ms
+     ✓ leaves `rdd validate` with the same result before, while sessions run, and after they ended (the terminal is not Studio's business with the project) 2303ms
+     ✓ ends the sessions synchronously on a second signal, and reports an injected failure in the existing form after ending every session 3082ms
+     ✓ leaves a SIGKILLed Studio's sessions to the operating system (the shell sees the hang-up), and a later launch starts normally, signals nothing and remembers nothing 3785ms
+ ✓ |timing| test/studio-process.test.ts (52 tests) 20703ms
+   ✓ a running instance (AC-004, AC-006, AC-007, AC-008) (4)
+     ✓ keeps running until signaled and names the canonical root, also through a symbolic link and with a relative --cwd (AC-004) 310ms
+   ✓ one instance per project (AC-011, AC-012, AC-013, AC-014, AC-015, AC-016) (7)
+     ✓ a second launch fails naming the running address and process, also through a link and a relative --cwd, and the first keeps serving (AC-011, AC-012) 333ms
+     ✓ 2 processes released at the same instant for the same project: exactly one serves in each of 10 rounds, the others fail per FR-008 (AC-013) 1336ms
+     ✓ 4 processes released at the same instant for the same project: exactly one serves in each of 10 rounds, the others fail per FR-008 (AC-013) 1565ms
+     ✓ 8 processes released at the same instant for the same project: exactly one serves in each of 10 rounds, the others fail per FR-008 (AC-013) 2016ms
+     ✓ starts normally after SIGKILL, whatever a leftover record names, and signals nobody (AC-015, EC-12) 420ms
+   ✓ endings (AC-034 to AC-039, EC-3, EC-7, EC-9) (22)
+     ✓ SIGINT: shuts down with exit 0 within the limit, closes idle connections, frees the port and removes the state (AC-034, AC-037) 348ms
+     ✓ SIGTERM: shuts down with exit 0 within the limit, closes idle connections, frees the port and removes the state (AC-034, AC-037) 351ms
+     ✓ SIGHUP: shuts down with exit 0 within the limit, closes idle connections, frees the port and removes the state (AC-034, AC-037) 347ms
+     ✓ closes a client that does not cooperate after the grace period, still within the limit (AC-034) 2226ms
+     ✓ a second signal during shutdown ends the process at once and still releases the claim (AC-035) 700ms
+     ✓ ends a test-registered resource on every graceful ending, for each signal (AC-038) 333ms
+   ✓ the project is read-only toward Studio (AC-039) (2)
+     ✓ leaves the tree byte-identical after a clean stop, adds only the runtime state while running, and never changes `rdd validate` 439ms
+   ✓ output and the credential (AC-019, AC-025) (4)
+     ✓ prints the root, the credential-free address and how to stop; the launch address only with --no-open or after a failed open; no escape sequence 330ms
+     ✓ reads no standard input: a closed, an open and a non-terminal input behave the same 453ms
+     ✓ runs under a terminal: prints how to stop, and Ctrl-C ends it with status 0 and 'Studio stopped.' 574ms
+   ✓ the browser opener (AC-018, AC-020, AC-025) (7)
+     ✓ asks for the browser exactly once, after the port accepts connections, with the launch address, and never with --no-open (AC-018) 737ms
+     ✓ does not wait for the browser: an opener that never returns leaves the instance serving at once, and stopping still works (AC-020) 374ms
+     ✓ an opener that is never returning leaves the instance serving, prints the launch address, and does not change the exit status (AC-020) 464ms
+     ✓ passes the launch address to the system's opener as its only argument, and the credential is in no other process argument (AC-025) 334ms
+   ✓ no connection to a non-loopback address (AC-040, NFR-1) (1)
+     ✓ starts, answers a request and a channel exchange, and shuts down unchanged inside the loopback-permitting block 2362ms
+stdout | test/documents-performance.test.ts > NFR-4 over the real channel: an external change and a save (AC-061) > reflects an external change within the observation bound plus 1 s, and shows a save as Saved within the maximum delay plus the save
+DOCUMENT-MEASUREMENT {"name":"channel-read","bytes":135336,"ms":11.2,"limitMs":100,"note":"with the page's render (apps/studio/test/page/documents-performance.test.ts, at most 900 ms) it completes Preview's 1 s"}
+
+stdout | test/documents-performance.test.ts > NFR-4 over the real channel: an external change and a save (AC-061) > reflects an external change within the observation bound plus 1 s, and shows a save as Saved within the maximum delay plus the save
+DOCUMENT-MEASUREMENT {"name":"external-change","ms":235.9,"observationBoundMs":2000,"limitMs":3000}
+DOCUMENT-MEASUREMENT {"name":"save","idleSavedMs":1030.3,"idleDelayMs":1000,"continuousFirstSaveMs":5226.9,"maximumDelayMs":5000,"limitMs":6000}
+
+ ✓ |timing| test/documents-performance.test.ts (1 test) 6743ms
+   ✓ NFR-4 over the real channel: an external change and a save (AC-061) (1)
+     ✓ reflects an external change within the observation bound plus 1 s, and shows a save as Saved within the maximum delay plus the save 6742ms
+ ✓ |timing| test/studio-scenarios.test.ts (6 tests) 5870ms
+   ✓ SC-002: two projects at once, and a second launch for the same project [Happy Path] (1)
+     ✓ keeps the instances apart, refuses a second launch with the running address, and leaves the other serving when one stops 312ms
+   ✓ SC-001: start, open, use and stop Studio for one project [Happy Path] (1)
+     ✓ opens the browser once after the port accepts, serves the page and the channel with the session, and stops cleanly 2499ms
+   ✓ SC-005: interruption at each startup step, a forced ending, and a failure after start [Offline / Cross-Cutting] (1)
+     ✓ ends every interruption before serving as 130 (or by SIGTERM), a second signal at once, and a failure after start as exit 1, with no non-loopback connection 2083ms
+   ✓ SC-006: refused starts leave nothing behind [Guard] (1)
+     ✓ refuses a bad port, an uninitialized directory, a read-only project and a held port, with nothing started, created or disturbed 449ms
+
+ Test Files  54 passed | 1 skipped (55)
+      Tests  819 passed | 2 skipped (821)
+   Start at  07:44:04
+   Duration  410.98s (tests 100%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/0.json
+
+=== apps/sandbox (@rdd-toolkit/sandbox)
+
+ RUN  v5.1.2 <REPOSITORY>/apps/sandbox
+
+ ✓ test/consumerCase.test.ts (5 tests) 4ms
+ ✓ test/launcherCase.test.ts (2 tests) 6ms
+ ✓ test/registry.test.ts (5 tests) 2ms
+ ✓ test/planetTexture.test.ts (3 tests) 1ms
+ ✓ test/mockData.test.ts (2 tests) 1ms
+ ✓ test/missionControl.test.ts (13 tests) 5ms
+ ✓ test/liveChanges.test.ts (3 tests) 3ms
+ ✓ test/reviewAndSearch.test.ts (3 tests) 7ms
+ ✓ test/ongoingOrbit.test.ts (22 tests) 18ms
+ ✓ test/twoCities.test.ts (7 tests) 32ms
+ ✓ test/architecture.test.ts (24 tests) 31ms
+ ✓ test/symbols.test.ts (18 tests) 60ms
+
+ Test Files  12 passed (12)
+      Tests  107 passed (107)
+   Start at  07:50:55
+   Duration  539ms (transform 78%, import 16%, tests 6%, worker 1%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/1.json
+
+=== apps/studio (@rdd-toolkit/studio)
+
+ RUN  v5.1.2 <REPOSITORY>/apps/studio
+
+ ✓ |parallel| test/ws-add-ons.test.ts (3 tests) 105ms
+ ✓ |parallel| test/terminal-lifecycle.test.ts (17 tests) 6390ms
+   ✓ closing a session (FR-011, FR-016) (2)
+     ✓ closes an idle shell and an ended one without asking; asks for anything else, and an unconfirmed request changes nothing 368ms
+   ✓ every ending of the instance ends every session (FR-014, FR-016, AC-015, AC-016) (5)
+     ✓ ends an idle shell, a hang-up-ignoring program and a background job on SIGINT, within the extended bound, and creates nothing while ending 1119ms
+     ✓ ends an idle shell, a hang-up-ignoring program and a background job on SIGTERM, within the extended bound, and creates nothing while ending 1121ms
+     ✓ ends an idle shell, a hang-up-ignoring program and a background job on SIGHUP, within the extended bound, and creates nothing while ending 1123ms
+     ✓ ends every session when the server fails after it started, with the failure reported as before 1116ms
+   ✓ a crashing, flooding or stuck session leaves the others and the instance working (NFR-9, AC-034) (1)
+     ✓ keeps the event loop responsive and another session usable while one session floods output, survives the crash of a shell, and still shuts down in time 735ms
+ ✓ |parallel| test/terminal-stream.test.ts (6 tests) 6165ms
+   ✓ attaching and the live stream (FR-006, PD-5) (3)
+     ✓ restores a screen on attach that equals a reference fed the output, and then continues live without a gap or a repeat 3051ms
+     ✓ refuses to attach to a session that was never issued by closing that connection, and ignores a late attach to one that was closed 316ms
+   ✓ terminal queries (PD-9, FR-006, FR-021) (1)
+     ✓ are answered only by the active page: the reply of another page is dropped, the active page's reaches the program 446ms
+   ✓ flow control (FR-008, PD-6, AC-009, AC-031) (2)
+     ✓ holds the program back while the page does not acknowledge, within the bound, and delivers everything in order once it does 2020ms
+ ✓ |parallel| test/commands-agents.test.ts (60 tests) 14128ms
+   ✓ the shipped Codex adapter (36)
+     ✓ is sent rdd-reconcile with exactly the prompt the preview shows, naming the project's Skill file (AC-016) 300ms
+     ✓ types a command into a running Codex terminal with the adapter's own prompt, and starts nothing 302ms
+     ✓ is not run by an idle Studio with a page connected, however often the project is read (FR-015) 1585ms
+     ✓ SC-002: two agents in one project (1)
+       ✓ warns about the mention, sends the text byte for byte, remembers Codex, and then sends Claude Code what it always got 352ms
+     ✓ SC-006: refusals start nothing and change nothing (4)
+       ✓ a Codex that rejects the model is started exactly once, with that model, and never again with another 1662ms
+     ✓ in a project folder named "café проект 🚀" (1)
+       ✓ is sent a command that names the Skill file by that path 301ms
+ ✓ |parallel| test/launcher-manage.test.ts (50 tests) 16803ms
+   ✓ rename, change icon and reveal (FR-009, FR-010; AC-008, AC-009) (7)
+     ✓ renames the one item and its record, keeps its identity and icon, and touches nothing else 393ms
+     ✓ renames Docs to docs, whose file name differs at most in letter case 350ms
+     ✓ renames a b to a/b, whose file name differs at most in letter case 344ms
+     ✓ renames a/b to a:b, whose file name differs at most in letter case 347ms
+     ✓ changes the icon to another built-in one and to an uploaded one, leaving one item that is present 480ms
+   ✓ a change is all or nothing (PD-9, AC-025) (26)
+     ✓ a rename that fails at creating leaves the launcher as it was, and can then be made 347ms
+     ✓ a rename that fails at icon leaves the launcher as it was, and can then be made 360ms
+     ✓ a rename that fails at stage leaves the launcher as it was, and can then be made 358ms
+     ✓ a rename that fails at publish leaves the launcher as it was, and can then be made 508ms
+     ✓ a rename that fails at verify leaves the launcher as it was, and can then be made 506ms
+     ✓ a rename that fails at record leaves the launcher as it was, and can then be made 499ms
+     ✓ a change of icon that fails at creating leaves the launcher as it was, and can then be made 359ms
+     ✓ a change of icon that fails at icon leaves the launcher as it was, and can then be made 364ms
+     ✓ a change of icon that fails at stage leaves the launcher as it was, and can then be made 385ms
+     ✓ a change of icon that fails at publish leaves the launcher as it was, and can then be made 581ms
+     ✓ a change of icon that fails at verify leaves the launcher as it was, and can then be made 556ms
+     ✓ a change of icon that fails at record leaves the launcher as it was, and can then be made 559ms
+     ✓ a rename ended at publish is undone from what is on the disk, when the state is next read 338ms
+     ✓ a rename ended at verify is undone from what is on the disk, when the state is next read 347ms
+     ✓ a rename ended at record is undone from what is on the disk, when the state is next read 347ms
+     ✓ a change of icon ended at publish is undone from what is on the disk, when the state is next read 351ms
+     ✓ a change of icon ended at verify is undone from what is on the disk, when the state is next read 354ms
+     ✓ a change of icon ended at record is undone from what is on the disk, when the state is next read 344ms
+     ✓ that was committed but not tidied loses the item it replaced, and only that 334ms
+   ✓ a launcher that needs attention (FR-011, FR-013; AC-010, AC-011, SC-004) (7)
+     ✓ that was deleted is made again in the same folder 360ms
+     ✓ that was altered keeps its name: making it again under it is refused before anything is given up, and works under another 384ms
+     ✓ that was deleted keeps its record and icon when making it again fails or is refused, at every step 937ms
+     ✓ whose record is of another format refuses Repair and is made again 360ms
+     ✓ that is outdated is rewritten by Repair with the same name and icon 578ms
+   ✓ from the page (AC-002, AC-031) (1)
+     ✓ renames, changes the icon and removes by message; the re-entry channel goes with the launcher 626ms
+ ✓ |parallel| test/observation-delivery.test.ts (8 tests) 4844ms
+   ✓ a client that falls behind is resynchronized, never queued for (FR-018, FR-019, AC-016, AC-017) (1)
+     ✓ sends a lagging client no more changes, and one fresh complete state once it has caught up, while the others and the heartbeat carry on 4058ms
+ ✓ |parallel| test/observation-real.test.ts (31 tests) 5278ms
+   ✓ what is outside the observed area is never examined or reported (AC-001) (1)
+     ✓ reports only entries beneath knowledge, and no message for a change outside it 1047ms
+   ✓ one observation per instance, independent of every other (FR-028, AC-027) (4)
+     ✓ shows a change made while no page is connected in the first state a page receives 1049ms
+ ✓ |parallel| test/launcher-create.test.ts (31 tests) 5367ms
+   ✓ creating (FR-007, FR-025, AC-006) (13)
+     ✓ leaves nothing it made when it fails at publish, and can then be made 364ms
+     ✓ leaves nothing it made when it fails at verify, and can then be made 354ms
+     ✓ leaves nothing it made when it fails at record, and can then be made 351ms
+     ✓ when ended between publishing and the record, reads unfinished; creating again clears what was left and makes one 367ms
+ ✓ |parallel| test/commands-rename.test.ts (7 tests) 4598ms
+   ✓ a rename of an ended conversation (FR-006, FR-008, FR-009; AC-003, AC-005) (2)
+     ✓ runs the agent's own command once, in the project root, with the identity and the name as separate arguments, and every page then lists the name 467ms
+     ✓ ends no session and signals no process: a running conversation's terminal is untouched while another is renamed 438ms
+   ✓ what a rename refuses, and what it changes then: nothing (FR-007, FR-009; AC-004, AC-006) (4)
+     ✓ refuses a conversation that is unknown, a running one, an agent that offers no rename and an agent this project does not offer 448ms
+     ✓ changes nothing when the agent answers something else, ends with an error, cannot be found or is not usable 488ms
+     ✓ ends a command that does not end at the time limit, says so, leaves the name as it was and frees the conversation 889ms
+     ✓ allows one rename of a conversation at a time and no continuation meanwhile 1825ms
+ ✓ |parallel| test/launcher-launch.test.ts (19 tests) 22981ms
+   ✓ who is believed on the channel (PD-3) (3)
+     ✓ is silent when a holder never answers: the launch waits its bound and names the process 6208ms
+   ✓ a real launch, as the native launcher runs it (FR-014, FR-016, FR-019, FR-023, FR-024) (3)
+     ✓ starts a headless Studio that outlives the launch, enters it again without a second process, starts a fresh one after a kill, and can be stopped from a page 1240ms
+     ✓ reports a holder of the project that has no way in, with its process identifier, and leaves it running and no process of its own 15269ms
+ ✓ |parallel| test/terminal-pages.test.ts (5 tests) 4256ms
+   ✓ a page that drops and comes back (FR-012, AC-013) (2)
+     ✓ finds the session running and its screen restored on the contract: the alternate screen with attributes, modes and a positioned cursor; output produced while it was away appears 1866ms
+   ✓ several pages of one instance (FR-013, AC-014) (2)
+     ✓ show the same sessions and output; input from either reaches the program; the size follows the most recently active page; closing a page changes no session; ending or closing is shown to both 460ms
+     ✓ shows a session that ended by itself, with how, to every page 681ms
+   ✓ a page that lags (PD-6, R-5) (1)
+     ✓ does not stall the program: after the lagging time it is sent nothing live, and when it catches up it is given a fresh screen and then the live stream 1087ms
+ ✓ |parallel| test/terminal-restore.test.ts (5 tests) 3240ms
+   ✓ cutting a stream at safe boundaries never changes what the emulator shows (PD-5) (1)
+     ✓ is equivalent to feeding the whole stream, for a cut at every offset of the corpus 1990ms
+   ✓ a snapshot of a real session restores exactly the contract (3)
+     ✓ restores a screen that is being written to: a snapshot taken between chunks is the screen as of the chunk it names 867ms
+ ✓ |parallel| test/terminal-channel.test.ts (19 tests) 3700ms
+   ✓ what an authenticated connection can do (FR-001, FR-010, FR-011) (5)
+     ✓ lists nothing at first, creates a session only on request, tells the list on every change, and closes it 309ms
+     ✓ asks for confirmation before closing a busy session and an unconfirmed request changes nothing; unreliable listings ask too 380ms
+   ✓ input, size and the active page (PD-9, FR-005, FR-007, FR-013) (3)
+     ✓ writes only the active page's input; a page becomes active by creating the session or by activating it 724ms
+     ✓ applies a size from the active page, ignores one from another page, and closes the connection on an invalid size without touching the session 338ms
+     ✓ refuses input visibly beyond the bound and to an ended session, and closes the connection for none of it 310ms
+   ✓ renaming a terminal (2)
+     ✓ replaces the name for every page, keeps the session and its program running and sends nothing to it 403ms
+     ✓ is told, not refused, for a session another page closed, and refused for one never issued 365ms
+ ✓ |parallel| test/claim.test.ts (40 tests) 3189ms
+   ✓ a lock held by another process (macOS) (5)
+     ✓ lets exactly one of several processes claim at once, whatever the interleaving 3006ms
+ ✓ |parallel| test/working-tree-real.test.ts (15 tests) 2797ms
+   ✓ no program other than Git runs (AC-034, PD-16) (2)
+     ✓ does not look into a submodule, and never runs a `git` that lies inside the project 325ms
+ ✓ |parallel| test/theme-channel.test.ts (13 tests) 2627ms
+   ✓ the theme over the channel (13)
+     ✓ lets another instance's pages follow within five seconds 2058ms
+ ✓ |parallel| test/attachments-channel.test.ts (12 tests) 2359ms
+ ✓ |parallel| test/automatic-responses.test.ts (14 tests) 2265ms
+   ✓ upgrades (4)
+     ✓ completes a well-formed handshake only for an authenticated client with the own origin 576ms
+     ✓ treats a request without Connection: Upgrade as a plain request, which the channel path answers with 426 326ms
+   ✓ keep-alive and pipelining (2)
+     ✓ checks every request on a connection on its own: the second of two pipelined requests without a credential is refused 425ms
+     ✓ does not remember an authenticated connection: a later request on the same connection without the session is refused 424ms
+stdout | test/terminal-flow.test.ts > memory (PD-6, estimates and not guarantees): one check > grows the process by under 32 MiB for one session at the largest size, filled past its scrollback (its own process, after a full collection before and after)
+PD-6 memory check: one session at 500x200 with 3000 long lines of output grew heap and array buffers by 9.1 MiB (ceiling 32 MiB; the plan's estimate is about 9 MiB)
+
+ ✓ |parallel| test/terminal-flow.test.ts (5 tests) 2146ms
+   ✓ unacknowledged output per connection (2 MiB across attachments) (1)
+     ✓ holds every flooding session back when the connection as a whole is behind, even though no attachment is over its own bound 1842ms
+ ✓ |parallel| test/page/documents-links.test.ts (11 tests) 1694ms
+   ✓ the presentation of every link outcome (FR-033; AC-041) (6)
+     ✓ uses the answers of target documents up to 4 MiB together, and ignores those beyond (the bound and one beyond) 1529ms
+ ✓ |parallel| test/launcher-reentry.test.ts (12 tests | 1 skipped) 2206ms
+   ✓ the channel alone (PD-3) (8)
+     ✓ gives a silent or unfinished connection two seconds 2001ms
+ ✓ |parallel| test/terminal-session.test.ts (19 tests) 2080ms
+   ✓ the end of the shell by itself (FR-009, AC-010, BR-7) (2)
+     ✓ states the exit status, keeps the last output readable, disables input and does not restart 347ms
+   ✓ terminal queries (FR-006, FR-021) (1)
+     ✓ are not answered by the server's emulator: only what the user's page sends reaches the program 486ms
+stdout | test/terminal-ending.test.ts > real processes on a real pseudo-terminal (AC-012, AC-018) > observes what the platform lists after a shell exits by itself with a background job (R-14): the outcome sets the wording of the guarantee
+R-14 observation: a background job after the shell exited by itself is no longer listed by terminal and survives
+
+ ✓ |parallel| test/terminal-ending.test.ts (26 tests) 1848ms
+   ✓ real processes on a real pseudo-terminal (AC-012, AC-018) (5)
+     ✓ force-kills a program that ignores the hang-up after the grace period, and reports closed only when it is gone 1094ms
+     ✓ observes what the platform lists after a shell exits by itself with a background job (R-14): the outcome sets the wording of the guarantee 338ms
+ ✓ |parallel| test/commands-availability.test.ts (7 tests) 1011ms
+   ✓ command availability (VC-02) (7)
+     ✓ tells a subscriber only when the message changes 494ms
+ ✓ |parallel| test/documents-images-channel.test.ts (13 tests) 1556ms
+   ✓ one image at a time (IT-3, NFR-004, AC-016) (4)
+     ✓ serves a hundred small images in turn, none of them counted against the rate or places of document requests 1112ms
+ ✓ |parallel| test/activity.test.ts (6 tests) 1314ms
+   ✓ activity in an instance (AC-022) (3)
+     ✓ leaves the filesystem state and the status identical with and without activity, whatever its start, end or re-examination 1142ms
+ ✓ |parallel| test/stop.test.ts (14 tests) 1370ms
+   ✓ Stop on a real instance (AC-019, AC-020) (3)
+     ✓ asks again when a terminal was replaced while the question was open, and on confirmation ends every terminal, closes every page with 4001, and leaves no lock and no listener 902ms
+ ✓ |parallel| test/terminal-hostile-output.test.ts (4 tests) 748ms
+   ✓ a real instance with raw clients: the channel carries the output as output and nothing else (2)
+     ✓ sends no frame for a title, a clipboard, a notice, an identity, a document or a command; a page that attaches later restores a clean screen; the instance stays responsive and stops in time 470ms
+ ✓ |parallel| test/process-leftovers.test.ts (6 tests) 853ms
+   ✓ the check at the end of a run (3)
+     ✓ finds a real orphan through the machine's own listing, fails because of it and leaves it running 550ms
+ ✓ |parallel| test/documents-channel.test.ts (22 tests) 1005ms
+ ✓ |parallel| test/records-delivery.test.ts (8 tests) 1023ms
+   ✓ methodology-version isolation (FR-020, AC-020) (4)
+     ✓ turns to `unsupported` at the next period when the manifest disappears while Studio runs 447ms
+ ✓ |parallel| test/reporting-orders.test.ts (23 tests) 689ms
+ ✓ |parallel| test/launcher-icon.test.ts (5 tests) 567ms
+ ✓ |parallel| test/open-step.test.ts (5 tests) 734ms
+ ✓ |parallel| test/documents-lifecycle.test.ts (6 tests) 568ms
+ ✓ |parallel| test/records.test.ts (17 tests) 290ms
+ ✓ |parallel| test/boundary.test.ts (87 tests) 458ms
+ ✓ |parallel| test/observation-lifecycle.test.ts (8 tests) 503ms
+ ✓ |parallel| test/snapshot-derivation.test.ts (7 tests) 722ms
+   ✓ the derivation equals Studio's own production on the same files (AC-008) (7)
+     ✓ a version with two Stories, read 321ms
+ ✓ |parallel| test/page-bundle-csp.test.ts (14 tests) 273ms
+ ✓ |parallel| test/page/first-paint.test.ts (5 tests) 308ms
+   ✓ the first picture's theme (5)
+     ✓ is, for Auto, the theme of the page's own rule at every hour of a year's days 304ms
+ ✓ |parallel| test/commands-initial-version.test.ts (1 test) 360ms
+   ✓ shows the registered v1 as In Development and starts a New Story in its empty stories folder 360ms
+ ✓ |parallel| test/terminal-processes-linux.test.ts (9 tests | 1 skipped) 242ms
+ ✓ |parallel| test/cookie-transport.test.ts (5 tests) 268ms
+ ✓ |parallel| test/search.test.ts (8 tests) 216ms
+ ✓ |parallel| test/documents-images.test.ts (27 tests) 236ms
+ ✓ |parallel| test/page-codemirror-instance.test.ts (6 tests) 235ms
+ ✓ |parallel| test/page/world-layout.test.tsx (35 tests) 267ms
+ ✓ |parallel| test/attachments-instance.test.ts (4 tests) 190ms
+ ✓ |parallel| test/page/commands/guided.test.ts (24 tests) 203ms
+ ✓ |parallel| test/documents-save.test.ts (23 tests) 200ms
+ ✓ |parallel| test/attachments-connection.test.ts (12 tests) 212ms
+ ✓ |parallel| test/documents-links.test.ts (5 tests) 169ms
+ ✓ |parallel| test/documents-archive.test.ts (5 tests) 118ms
+ ✓ |parallel| test/documents-settings.test.ts (3 tests) 137ms
+ ✓ |parallel| test/observation-runtime.test.ts (27 tests) 145ms
+ ✓ |parallel| test/page/diff.test.tsx (7 tests) 121ms
+ ✓ |parallel| test/page/commands/layout.test.tsx (3 tests) 92ms
+ ✓ |parallel| test/attachments-tree.test.ts (14 tests) 56ms
+ ✓ |parallel| test/page/terminal-protocol.test.ts (10 tests) 170ms
+ ✓ |parallel| test/documents-inflight.test.ts (1 test) 53ms
+ ✓ |parallel| test/page/snapshot-drawing.test.tsx (19 tests) 54ms
+ ✓ |parallel| test/page/sessions/sessions-window.test.tsx (11 tests) 52ms
+ ✓ |parallel| test/page/editor-config.test.ts (12 tests) 40ms
+ ✓ |parallel| test/attachments-ownership.test.ts (9 tests | 5 skipped) 33ms
+ ✓ |parallel| test/page/documents-render.test.tsx (81 tests) 43ms
+ ✓ |parallel| test/page/documents-link-anchors.test.ts (5 tests) 54ms
+ ✓ |parallel| test/page/world/slim-cloud.test.tsx (14 tests) 35ms
+ ✓ |parallel| test/page/readme-scroll.test.tsx (8 tests) 45ms
+ ✓ |parallel| test/attachments-store.test.ts (17 tests) 24ms
+ ✓ |parallel| test/theme-file.test.ts (16 tests) 30ms
+ ✓ |parallel| test/documents-service.test.ts (14 tests) 27ms
+ ✓ |parallel| test/page/documents-windows.test.ts (10 tests) 20ms
+ ✓ |parallel| test/page/commands/composer-render.test.tsx (12 tests) 22ms
+ ✓ |parallel| test/page/documents-images.test.ts (34 tests) 25ms
+ ✓ |parallel| test/documents-readme.test.ts (3 tests) 21ms
+ ✓ |parallel| test/page/commands/agents.test.tsx (47 tests) 18ms
+ ✓ |parallel| test/page-build.test.ts (7 tests) 19ms
+ ✓ |parallel| test/page/launcher.test.tsx (33 tests) 19ms
+ ✓ |parallel| test/page/commands/board.test.tsx (11 tests) 18ms
+ ✓ |parallel| test/page/search.test.tsx (9 tests) 16ms
+ ✓ |parallel| test/sessions-guards.test.ts (7 tests) 15ms
+ ✓ |parallel| test/claim-validation.test.ts (16 tests) 15ms
+ ✓ |parallel| test/page/commands/composer.test.ts (31 tests) 25ms
+ ✓ |parallel| test/page/documents-layer.test.tsx (6 tests) 15ms
+ ✓ |parallel| test/page/documents-controller.test.ts (16 tests) 16ms
+ ✓ |parallel| test/page/terminal-send-paths.test.ts (29 tests) 15ms
+ ✓ |parallel| test/page/working-tree.test.tsx (16 tests) 14ms
+ ✓ |parallel| test/page/documents-archive.test.ts (16 tests) 11ms
+ ✓ |parallel| test/page/theme-light.test.ts (4 tests) 11ms
+ ✓ |parallel| test/page/world/chrome.test.tsx (14 tests) 12ms
+ ✓ |parallel| test/page/theme-pill.test.tsx (6 tests) 10ms
+ ✓ |parallel| test/commands-session.test.ts (5 tests) 11ms
+ ✓ |parallel| test/settings-isolation.test.ts (4 tests) 10ms
+ ✓ |parallel| test/page/stop.test.tsx (11 tests) 9ms
+ ✓ |parallel| test/page/commands/release.test.tsx (10 tests) 9ms
+ ✓ |parallel| test/page/documents-session.test.ts (34 tests) 8ms
+ ✓ |parallel| test/platform-ports.test.ts (5 tests | 2 skipped) 6ms
+ ✓ |parallel| test/page/terminal-render.test.tsx (8 tests) 7ms
+ ✓ |parallel| test/page/attach-transfer.test.ts (8 tests) 6ms
+ ✓ |parallel| test/terminal-protocol.test.ts (50 tests) 7ms
+ ✓ |parallel| test/page/porthole-contrast.test.ts (6 tests) 7ms
+ ✓ |parallel| test/session.test.ts (9 tests) 6ms
+ ✓ |parallel| test/page/attach-render.test.tsx (7 tests) 6ms
+ ✓ |parallel| test/page/documents-images-lane.test.ts (4 tests) 6ms
+ ✓ |parallel| test/gate.test.ts (67 tests) 7ms
+ ✓ |parallel| test/page/render.test.tsx (15 tests) 7ms
+ ✓ |parallel| test/page/attach-controller.test.ts (8 tests) 6ms
+ ✓ |parallel| test/documents-bounds.test.ts (2 tests) 6ms
+ ✓ |parallel| test/launcher-record.test.ts (11 tests) 5ms
+ ✓ |parallel| test/terminal-unavailable.test.ts (4 tests) 4ms
+ ✓ |parallel| test/documents-protected.test.ts (12 tests) 5ms
+ ✓ |parallel| test/page/observation.test.ts (35 tests) 5ms
+ ✓ |parallel| test/reporting-tracker.test.ts (27 tests) 5ms
+ ✓ |parallel| test/page/connection.test.ts (15 tests) 4ms
+ ✓ |parallel| test/page/preview-styles.test.ts (32 tests) 4ms
+ ✓ |parallel| test/page/porthole.test.ts (8 tests) 4ms
+ ✓ |parallel| test/page/attach-protocol.test.ts (9 tests) 5ms
+ ✓ |parallel| test/page/terminals.test.ts (11 tests) 4ms
+ ✓ |parallel| test/launcher-credentials.test.ts (6 tests) 3ms
+ ✓ |parallel| test/page/theme-change.test.ts (7 tests) 3ms
+ ✓ |parallel| test/page/commands/rename.test.ts (6 tests) 4ms
+ ✓ |parallel| test/observation-model.test.ts (13 tests) 3ms
+ ✓ |parallel| test/page/placement-ledger.test.ts (10 tests) 3ms
+ ✓ |parallel| test/page/facts.test.ts (7 tests) 3ms
+ ✓ |parallel| test/terminal-boundary.test.ts (6 tests) 3ms
+ ✓ |parallel| test/page/commands/rename-version.test.ts (4 tests) 3ms
+ ✓ |parallel| test/terminal-shell.test.ts (8 tests) 3ms
+ ✓ |parallel| test/attachments-protocol.test.ts (5 tests) 3ms
+ ✓ |parallel| test/page/capability-store.test.ts (8 tests) 3ms
+ ✓ |parallel| test/terminal-capability.test.ts (7 tests) 3ms
+ ✓ |parallel| test/claim-linux.test.ts (7 tests | 5 skipped) 2ms
+ ✓ |parallel| test/page/terminal-hostile-links.test.ts (4 tests) 3ms
+ ✓ |parallel| test/theme-guards.test.ts (2 tests) 3ms
+ ✓ |parallel| test/page/documents-copy-content.test.ts (9 tests) 2ms
+ ✓ |parallel| test/page/attach-drop.test.ts (8 tests) 2ms
+ ✓ |parallel| test/page/theme.test.tsx (5 tests) 2ms
+ ✓ |parallel| test/page/terminal-connection.test.ts (4 tests) 2ms
+ ✓ |parallel| test/documents-paths.test.ts (5 tests) 2ms
+ ✓ |parallel| test/page/palette.test.ts (4 tests) 2ms
+ ✓ |parallel| test/page/theme-controller.test.ts (7 tests) 2ms
+ ✓ |parallel| test/page/navigation.test.ts (3 tests) 2ms
+ ✓ |parallel| test/attachments-format.test.ts (4 tests) 3ms
+ ✓ |parallel| test/attachments-limits.test.ts (3 tests) 2ms
+ ✓ |parallel| test/documents-text.test.ts (4 tests) 2ms
+ ✓ |parallel| test/attachments-delivery.test.ts (4 tests) 2ms
+ ✓ |parallel| test/page/appearance.test.ts (2 tests) 2ms
+ ✓ |parallel| test/page/attach-notice.test.ts (3 tests) 2ms
+ ✓ |parallel| test/peer.test.ts (5 tests | 1 skipped) 2ms
+ ✓ |parallel| test/page/theme-contrast.test.ts (3 tests) 2ms
+ ✓ |parallel| test/page/terminal-flow.test.ts (3 tests) 2ms
+ ↓ |parallel| test/flock.test.ts (6 tests | 6 skipped)
+ ✓ |parallel| test/smoke.test.ts (1 test) 1ms
+ ↓ |parallel| test/launch-peer.test.ts (4 tests | 4 skipped)
+ ✓ |timing| test/context-scenarios.test.ts (11 tests) 53624ms
+   ✓ the shipped Studio, with no reporting hook (Product Owner decision, 2026-12-21) (1)
+     ✓ asks no agent to report: the session's arguments hold no --settings, no message is sent and no private folder is made 2067ms
+   ✓ SC-001: a working session shows its context (1)
+     ✓ sends nothing before the first end, then exactly one update for each end, with the agent's own figures 6249ms
+   ✓ SC-002: late, early, interrupted, failed and compacted turns (1)
+     ✓ shows the last valid measurement of each turn, and never 0% 9137ms
+   ✓ SC-003: leaving a session and returning to it (1)
+     ✓ hides the bar at each change and never shows a delayed figure of before 9654ms
+   ✓ SC-004: two terminals, two pages and a reload (1)
+     ✓ keeps each terminal's own value on every page, and refuses a wrong, foreign or closed key 9006ms
+   ✓ SC-005: configurations that must not be touched (2)
+     ✓ with a status line in user, project, local or parent settings, or invalid ones, the agent's arguments are today's, no message is sent and no settings file changes 4876ms
+     ✓ Codex starts with exactly the arguments it has today, and has no value (AC-019) 2531ms
+   ✓ SC-006: reporting breaks, the agent does not (2)
+     ✓ with the socket removed, and with one that never answers: every command succeeds silently within 3 s and every turn completes 3213ms
+     ✓ with no private folder possible, the agent starts without reporting; its terminal and its turns are the same as with it (AC-021) 4321ms
+   ✓ a forced stop (VC-05, NFR-5) (1)
+     ✓ removes the private folder at once, as a normal stop does 382ms
+   ✓ VC-10: an agent joins through its adapter alone (FR-016, AC-016) (1)
+     ✓ gives a test-only agent with its own arguments and payloads a value, with only the approved figures 2187ms
+stdout | test/observation-performance.test.ts > the large fixture (AC-034, FR-008, FR-013) > scans 19,800 entries (just under the limit of 20,000) without delaying the loop, a request or the heartbeat, within the memory and message limits, and enforces the entry limit
+measured(scan): stall 42.9 ms, request 20 ms, heap +13.6 MB, state 1784685 bytes
+
+stdout | test/observation-performance.test.ts > the bounds of timeliness (AC-033, NFR-1) > reflects a single change within the typical bound of 2 seconds, with the shipped intervals
+measured(single change 0): 369 ms
+
+stdout | test/observation-performance.test.ts > the bounds of timeliness (AC-033, NFR-1) > reflects a single change within the typical bound of 2 seconds, with the shipped intervals
+measured(single change 1): 369 ms
+
+stdout | test/observation-performance.test.ts > the bounds of timeliness (AC-033, NFR-1) > reflects a single change within the typical bound of 2 seconds, with the shipped intervals
+measured(single change 2): 369 ms
+
+stdout | test/observation-performance.test.ts > the bounds of timeliness (AC-033, NFR-1) > reflects a change within the worst-case bound of 30 seconds when the notification mechanism delivers nothing, with the real 20 s interval
+measured(worst case, no notifications): 19993 ms
+
+stdout | test/observation-performance.test.ts > a burst (FR-018, AC-016) > is delivered in a bounded number of bounded messages, never starves the heartbeat, and ends equal to the disk
+measured(burst 7,500 operations): converged 481 ms after the writer ended, 1 project messages
+
+ ✓ |timing| test/observation-performance.test.ts (4 tests) 46344ms
+   ✓ the large fixture (AC-034, FR-008, FR-013) (1)
+     ✓ scans 19,800 entries (just under the limit of 20,000) without delaying the loop, a request or the heartbeat, within the memory and message limits, and enforces the entry limit 22991ms
+   ✓ the bounds of timeliness (AC-033, NFR-1) (2)
+     ✓ reflects a single change within the typical bound of 2 seconds, with the shipped intervals 1394ms
+     ✓ reflects a change within the worst-case bound of 30 seconds when the notification mechanism delivers nothing, with the real 20 s interval 20291ms
+   ✓ a burst (FR-018, AC-016) (1)
+     ✓ is delivered in a bounded number of bounded messages, never starves the heartbeat, and ends equal to the disk 1667ms
+DISPATCH-MEASUREMENT {"newStoryMs":[44,41,43]}
+ ✓ |timing| test/commands-dispatch.test.ts (33 tests) 12007ms
+   ✓ a refusal starts nothing (FR-018, AC-018, VC-04) (8)
+     ✓ for a target that is gone, a text that breaks the rules, a blank one, an undeclared choice and an unknown conversation 857ms
+     ✓ for an agent that is not found, or does not answer its version query (AC-002) 301ms
+     ✓ where terminals are unavailable, and at the session limit, which racing dispatches never exceed 385ms
+   ✓ the outcome does not depend on the connection (T-2, VC-14) (2)
+     ✓ starts the session although the page left before the answer, lists it with its command, and restores its output 1143ms
+     ✓ leaves nothing when the dispatch it left is refused 447ms
+   ✓ what a command achieves reaches the page only through the disk (FR-021, VC-10) (1)
+     ✓ changes no message for the agent's words or exit, and delivers each thing the fixture writes by the existing messages 1822ms
+   ✓ recording a release (rdd-release-version) (3)
+     ✓ closes the connection for a target of another shape, or a target kind the command does not take 325ms
+   ✓ renaming a version (rdd-rename-version) (3)
+     ✓ closes the connection for a target of another shape, or a target kind the command does not take 329ms
+   ✓ a nested Story, and what a folder is now (Story v3.1/005, FR-026, FR-027; AC-005; IT-1) (8)
+     ✓ takes each of a nested Story's six commands with its full path 476ms
+     ✓ starts nothing for a folder that is no longer what the letter says, read from disk at Send 453ms
+     ✓ takes a Superstory's two commands with its path, optional text, and a terminal that knows it is a Superstory's (FR-021, FR-022, FR-028) 321ms
+     ✓ starts neither for a folder that is no Superstory now, nor in a version recorded Released; a status that cannot be read withholds nothing 711ms
+     ✓ starts a new Story in a Superstory, and a new Superstory, only in a version recorded In Development and never without saying which (FR-023 to FR-025) 1171ms
+DISPATCH-MEASUREMENT {"continueMs":63}
+ ✓ |timing| test/commands-continue.test.ts (12 tests) 7613ms
+   ✓ the book lists what Studio started, with states from its own facts (VC-05) (2)
+     ✓ lists no shell terminal and no agent run by hand, and says how each ended 1735ms
+     ✓ is empty in a restarted instance, which refuses an earlier instance's conversation as unknown 355ms
+   ✓ continuing (FR-017, AC-017) (9)
+     ✓ types the composed command into a running conversation's own terminal: no new terminal, session or agent process (fix: running sessions are selectable) 309ms
+     ✓ refuses, and starts nothing, when the conversation ended between the choice and the dispatch 426ms
+     ✓ starts one new terminal that resumes the same identity with the composed command, and no model or effort 482ms
+     ✓ starts exactly one of 2, 5 and 20 concurrent continuations, from one and from two connections 2055ms
+     ✓ releases its reservation when the continuation is refused afterwards, and a later one succeeds 454ms
+     ✓ completes a continuation whose page left before the answer, and leaves a refused one released 1139ms
+ ✓ |timing| test/working-tree.test.ts (32 tests) 4330ms
+   ✓ what Studio asks Git (12)
+     ✓ fails closed: a run that fails, is refused by Git, ends late or says too much leaves the state unknown 1051ms
+   ✓ the page's messages (2)
+     ✓ refuses a discard against anything but this page's latest reading, and answers in order while Git hangs, holding up no one else 2198ms
+stdout | test/terminal-performance.test.ts > NFR-4 candidates > makes a session ready within a second: from the request to its first output
+NFR-4 readiness: first output 25 ms (limit 1000 ms)
+
+stdout | test/terminal-performance.test.ts > NFR-4 candidates > echoes a typed character within 50 ms at the 95th percentile, over 200 keystrokes, on loopback
+NFR-4 echo: p50 21.3 ms, p95 21.7 ms, max 21.9 ms over 200 keystrokes (limit p95 50 ms; the poll interval of the helper is 20 ms)
+
+stdout | test/terminal-performance.test.ts > NFR-4 candidates > ends a session whose program ignores the hang-up after about one second (900 to 1,500 ms)
+NFR-4 grace: the ending of a hang-up-ignoring program took 1115 ms (900 to 1500 ms)
+
+ ✓ |timing| test/terminal-performance.test.ts (3 tests) 5655ms
+   ✓ NFR-4 candidates (3)
+     ✓ echoes a typed character within 50 ms at the 95th percentile, over 200 keystrokes, on loopback 4266ms
+     ✓ ends a session whose program ignores the hang-up after about one second (900 to 1,500 ms) 1227ms
+ ✓ |timing| test/reporting-socket.test.ts (26 tests | 2 skipped) 4958ms
+   ✓ the limits: a breach drops that report alone (4)
+     ✓ ends a report that takes too long, and one that says nothing 2005ms
+   ✓ when Studio is gone or stuck, the command still succeeds and says nothing (NFR-4) (2)
+     ✓ with a socket that accepts and never answers, within 3 seconds 2022ms
+ ✓ |timing| test/lifecycle.test.ts (21 tests) 2709ms
+   ✓ serving and the graceful shutdown (AC-004, AC-034, AC-037, AC-038) (5)
+     ✓ closes idle keep-alive connections and ends a client that never finishes its request after the grace period, within 5 seconds (AC-034) 2134ms
+stdout | test/documents-archive-measurement.test.ts > the archive's cost (VC-14) > measures the status reading, open and save with and without the check, and the instant after it
+ARCHIVE-MEASUREMENT status reading, 200 Stories: median 58.1 ms
+ARCHIVE-MEASUREMENT without the check, 8 B: open median 0.4 ms, open and save median 10.8 ms
+ARCHIVE-MEASUREMENT without the check, 2 MiB: open median 4.5 ms, open and save median 23.8 ms
+ARCHIVE-MEASUREMENT with the check, 8 B: open median 64.2 ms, open and save median 135.1 ms, from the check to the write's end median 9.1 ms, longest 10.0 ms
+ARCHIVE-MEASUREMENT with the check, 2 MiB: open median 71.7 ms, open and save median 152.7 ms, from the check to the write's end median 10.4 ms, longest 11.4 ms
+
+ ✓ |timing| test/documents-archive-measurement.test.ts (1 test) 2832ms
+   ✓ the archive's cost (VC-14) (1)
+     ✓ measures the status reading, open and save with and without the check, and the instant after it 2831ms
+ ✓ |timing| test/opener.test.ts (13 tests | 5 skipped) 1711ms
+   ✓ the system opener (macOS and Linux) (7)
+     ✓ ends an opener that does not return within the limit, and reports it 327ms
+     ✓ names the limit in seconds when it is a whole number of them 1007ms
+ ✓ |timing| test/server.test.ts (21 tests) 1951ms
+   ✓ bounds (NFR-3, EC-10) (3)
+     ✓ answers headers that never finish with a timeout and the fixed refusal, then closes the connection 386ms
+   ✓ the live channel (FR-025, AC-023, AC-033, AC-034) (6)
+     ✓ says hello with the instance's identity, sends a heartbeat, and closes every client with the stopped code on a graceful ending 311ms
+     ✓ ends within the limit with a client that never answers the close: the cooperating one sees a normal close, the other is ended after the grace period (AC-034) 433ms
+stdout | test/attachments-performance.test.ts > a 10 MiB image costs another terminal's echo nothing beyond the bound (VC-17, NFR-1, AC-022) > keeps the echo of a typed character within 50 ms at the 95th percentile while images of 10 MiB are transferred on the same connection
+VC-17 echo during twelve 10 MiB transfers: 23 keystrokes, p50 20.4 ms, p95 21.5 ms, max 21.6 ms (limit p95 50 ms; the poll interval of the helper is 20 ms)
+
+stdout | test/attachments-performance.test.ts > what four transfers at once leave behind (VC-16, NFR-2, R-9) > holds at most 40 MiB in four transfers at once and returns the memory after the images are stored (the size of the server process is observed in the process-level scenarios)
+VC-16 held by the transfers: peak 40.0 MiB in 4 transfers (limit 40 MiB in 4)
+
+stdout | test/attachments-performance.test.ts > what four transfers at once leave behind (VC-16, NFR-2, R-9) > holds at most 40 MiB in four transfers at once and returns the memory after the images are stored (the size of the server process is observed in the process-level scenarios)
+VC-16 memory after four 10 MiB transfers at once and their storage: baseline 12.3 MiB, after collection 12.3 MiB (+0.0); limit +8 MiB
+
+ ✓ |timing| test/attachments-performance.test.ts (2 tests) 1585ms
+   ✓ a 10 MiB image costs another terminal's echo nothing beyond the bound (VC-17, NFR-1, AC-022) (1)
+     ✓ keeps the echo of a typed character within 50 ms at the 95th percentile while images of 10 MiB are transferred on the same connection 827ms
+   ✓ what four transfers at once leave behind (VC-16, NFR-2, R-9) (1)
+     ✓ holds at most 40 MiB in four transfers at once and returns the memory after the images are stored (the size of the server process is observed in the process-level scenarios) 716ms
+RECORDS-MEASUREMENT {"stories":200,"readMs":56,"messageBytes":32194,"hubEditToPageMs":351}
+ ✓ |timing| test/records-measurement.test.ts (1 test) 595ms
+   ✓ a project of 200 Stories (1)
+     ✓ is read in bounded time, delivered in a bounded message and followed after a hub edit 594ms
+stdout | test/page/documents-performance.test.ts > NFR-4 on the reference document: Preview, the mode switch and typing (AC-061; the part that needs no DOM) > renders the 135 KB document in Preview within 900 ms (the read, at most 100 ms, completes the 1 s), and switches modes within 300 ms
+DOCUMENT-MEASUREMENT {"name":"preview-render","source":"repository","bytes":135336,"modelMs":106.9,"staticRenderMs":13.1,"totalMs":119.9,"limitMs":900}
+DOCUMENT-MEASUREMENT {"name":"mode-switch","previewToSourceMs":12.3,"sourceToPreviewMs":71.1,"limitMs":300}
+DOCUMENT-MEASUREMENT {"name":"typing","oneTransactionMs":1.2,"note":"recorded only: no bound of the plan"}
+
+ ✓ |timing| test/page/documents-performance.test.ts (1 test) 206ms
+
+ Test Files  166 passed | 2 skipped (168)
+      Tests  2200 passed | 32 skipped (2232)
+   Start at  07:50:56
+   Duration  186.58s (tests 97%, import 2%, transform 1%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/2.json
+
+=== packages/agents (@rdd-toolkit/agents)
+
+ RUN  v5.1.2 <REPOSITORY>/packages/agents
+
+ ✓ |parallel| test/boundary.test.ts (15 tests) 25ms
+ ✓ |parallel| test/no-real-agents.test.ts (9 tests) 39ms
+ ✓ |parallel| test/codex.test.ts (149 tests) 31ms
+ ✓ |parallel| test/claude-code.test.ts (21 tests) 56ms
+ ✓ |parallel| test/claude-code-baseline.test.ts (14 tests) 114ms
+ ✓ |parallel| test/program-refusal.test.ts (4 tests | 1 skipped) 8ms
+ ✓ |parallel| test/claude-code-settings.test.ts (51 tests) 150ms
+ ✓ |parallel| test/claude-code-reporting.test.ts (55 tests) 8ms
+ ✓ |parallel| test/rename-version-command.test.ts (7 tests) 2ms
+ ✓ |parallel| test/image-attachment.test.ts (5 tests) 3ms
+ ✓ |parallel| test/contract-conformance.test.ts (38 tests) 227ms
+ ✓ |parallel| test/smoke.test.ts (1 test) 1ms
+ ✓ |parallel| test/invocation-entry.test.ts (31 tests) 10ms
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+MARK-OUT
+ ✓ |parallel| test/session.test.ts (18 tests) 8418ms
+   ✓ starting the agent (FR-018, FR-020, FR-021, AC-014, AC-016) (5)
+     ✓ delivers every hostile prompt as exactly one argument with unchanged bytes after `--`, and never creates a file 628ms
+   ✓ signals while the agent runs (FR-019, D-5, C-7) (5)
+     ✓ relays SIGTERM exactly once whatever the terminal, and SIGINT exactly once only without a controlling terminal 2616ms
+     ✓ evaluates every signal on its own and never ends before the agent: two signals, two relays, the first is the one recorded 873ms
+     ✓ reports the agent that died of the relayed signal, with the signal that was received 622ms
+     ✓ does not forcibly end a stubborn agent: it stays until it ends itself 762ms
+     ✓ an agent that is not interrupted reports no interruptedBy 580ms
+   ✓ a signal before the agent starts is never lost (C-11, AC-015) (5)
+     ✓ while the start is in progress: applied to the agent once it exists, under the relay policy 876ms
+ ✓ |timing| test/detection.test.ts (25 tests) 4464ms
+   ✓ detecting one agent (FR-004 to FR-006, AC-002) (14)
+     ✓ is not-usable, with a fixed reason, for a non-zero exit, a crash, no output, an empty first line and a process that cannot start 356ms
+     ✓ ends a query that does not answer: asked at the limit, forced after the grace period, none left running 609ms
+     ✓ ends a query that obeys the graceful request at the limit, without waiting for the grace period 309ms
+     ✓ leaves nothing when the forced end misses a process being started (out of time) 2236ms
+ ✓ |timing| test/run-agent-command.test.ts (6 tests) 912ms
+   ✓ running one command of the agent (Story v3/007, FR-009) (6)
+     ✓ ends a command that does not end within the limit, and its whole process group, and says so 410ms
+
+ Test Files  16 passed (16)
+      Tests  448 passed | 1 skipped (449)
+   Start at  07:54:03
+   Duration  14.23s (tests 88%, transform 8%, import 4%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/3.json
+
+=== packages/core (@rdd-toolkit/core)
+
+ RUN  v5.1.2 <REPOSITORY>/packages/core
+
+ ✓ |parallel| test/adoption-access.test.ts (8 tests) 1763ms
+   ✓ adoption access (AC-002, AC-012, NFR-2) (8)
+     ✓ does the same number of inspections, listings and reads for 5,000-entry directories as for a small project 1673ms
+ ✓ |parallel| test/initialization-completion.test.ts (43 tests) 1941ms
+   ✓ exclusivity with a confirmed update and with another completion (5)
+     ✓ two completions started at once end with one consistent manifest: each either completes or is refused 783ms
+ ✓ |parallel| test/initial-version.test.ts (142 tests) 3049ms
+ ✓ |parallel| test/adoption-faults.test.ts (12 tests) 3078ms
+   ✓ a write fails at every step (AC-013, FR-019) (4)
+     ✓ reports the path and the mapped reason, lists exactly what exists, writes no manifest, leaves no temporary file, and a rerun converges 433ms
+   ✓ overlapping runs (AC-014, NFR-4) (4)
+     ✓ 100 pairs of adoption with adoption: at most one creates the manifest, neither truncates the other's 996ms
+     ✓ 100 pairs of adoption with initialization: at most one creates the manifest, neither truncates the other's 1495ms
+ ✓ |parallel| test/initialization-integrations.test.ts (16 tests) 2574ms
+   ✓ listings around integration directories (FR-014, NFR-3, AC-010) (2)
+     ✓ preserves a large existing integration directory: one names-only listing, no user entry examined, no recursion 1796ms
+ ✓ |parallel| test/initialization-access.test.ts (6 tests) 1704ms
+   ✓ access instrumentation (AC-016, FR-008, FR-019) (6)
+     ✓ handles a root with 10,000 entries: correct result, and case-only variants are still detected 1645ms
+ ✓ |parallel| test/validation.test.ts (55 tests) 3184ms
+ ✓ |parallel| test/update-plan.test.ts (46 tests) 2072ms
+   ✓ determinism and the access boundary (NFR-1, NFR-2, FR-016, AC-007, AC-009, AC-022) (6)
+     ✓ never touches Knowledge, version-control data or an unplanned path, however much of it exists, and does the same work with none 1438ms
+ ✓ |parallel| test/validation-layout.test.ts (22 tests) 1197ms
+ ✓ |parallel| test/initialization-commit.test.ts (20 tests) 1006ms
+ ✓ |parallel| test/initialization.test.ts (48 tests) 671ms
+ ✓ |parallel| test/validation-records.test.ts (17 tests) 860ms
+ ✓ |parallel| test/initial-version-git.test.ts (2 tests) 462ms
+ ✓ |parallel| test/update-permissions.test.ts (10 tests) 687ms
+ ✓ |parallel| test/records-superstory.test.ts (27 tests) 657ms
+ ✓ |parallel| test/update-apply.test.ts (22 tests) 690ms
+ ✓ |parallel| test/update-faults.test.ts (10 tests) 6975ms
+   ✓ an interruption before every port operation of a confirmed run, up to the application seam (FR-014, AC-012) (2)
+     ✓ ends in a recognizable state at every point: the project unchanged, the state released, no temporary file, no partial outcome 541ms
+   ✓ the application, core files only (2)
+     ✓ an interruption before every port operation ends in a recognizable state, and a rerun with the same bundle converges 1864ms
+   ✓ the application, with an integration, one file created i… (2)
+     ✓ an interruption before every port operation ends in a recognizable state, and a rerun with the same bundle converges 3690ms
+     ✓ a failure at every mutating step reports what was changed, writes no manifest, and a rerun with the same bundle converges 506ms
+ ✓ |parallel| test/validation-access.test.ts (6 tests) 7197ms
+   ✓ interruption (FR-017, AC-014, NFR-6) (2)
+     ✓ ends as interrupted at every n-th filesystem operation, changes nothing, and completes when the signal never fires 1488ms
+   ✓ the Knowledge traversal (AC-009, AC-010, NFR-2) (2)
+     ✓ 5,000 Story folders are valid; the work grows by a fixed number of operations per folder and never with a document's size 5103ms
+     ✓ is interrupted at every n-th operation inside the traversal and completes when the signal never fires 424ms
+ ✓ |parallel| test/adoption.test.ts (42 tests) 554ms
+ ✓ |parallel| test/observation-watch.test.ts (5 tests) 417ms
+ ✓ |parallel| test/update.test.ts (61 tests) 402ms
+ ✓ |parallel| test/snapshot-derive.test.ts (33 tests) 541ms
+ ✓ |parallel| test/records-project.test.ts (15 tests) 453ms
+ ✓ |parallel| test/project-file-system-update.test.ts (60 tests) 245ms
+ ✓ |parallel| test/boundary.test.ts (47 tests) 224ms
+stdout | test/file-replace-conditional.test.ts > the check-to-replace window, measured once (R-3, PD-5) > records the latency between the last recheck and the rename on this machine (a measurement, not a bound)
+[measurement] last-check-to-rename window (before-rename to after-rename hold points, includes the fchmod and one open): 195 µs
+
+ ✓ |parallel| test/file-replace-conditional.test.ts (28 tests) 254ms
+ ✓ |parallel| test/methodology.test.ts (65 tests) 454ms
+ ✓ |parallel| test/project-manifest-read.test.ts (6 tests) 136ms
+ ✓ |parallel| test/initialization-conflicts.test.ts (23 tests) 285ms
+ ✓ |parallel| test/records-documents.test.ts (36 tests) 80ms
+ ✓ |parallel| test/observation-port.test.ts (27 tests) 89ms
+ ✓ |parallel| test/file-create-if-absent.test.ts (15 tests) 83ms
+ ✓ |parallel| test/observation-walk.test.ts (19 tests) 117ms
+ ✓ |parallel| test/project-file-system-read.test.ts (35 tests) 100ms
+ ✓ |parallel| test/update-decide.test.ts (19 tests) 44ms
+ ✓ |parallel| test/file-replace-ordering.test.ts (5 tests) 77ms
+ ✓ |parallel| test/file-read-exact.test.ts (19 tests) 76ms
+ ✓ |parallel| test/anchored-section.test.ts (5 tests) 32ms
+ ✓ |parallel| test/project-file-system.test.ts (20 tests) 53ms
+ ✓ |parallel| test/working-directory.test.ts (19 tests) 25ms
+ ✓ |parallel| test/platform-flags.test.ts (3 tests) 21ms
+ ✓ |parallel| test/records-markdown.test.ts (21 tests) 7ms
+ ✓ |parallel| test/targets.test.ts (7 tests) 3ms
+ ✓ |parallel| test/update-admission-skills.test.ts (26 tests) 4ms
+ ✓ |parallel| test/records-values.test.ts (16 tests) 5ms
+ ✓ |parallel| test/file-temporary-names.test.ts (3 tests) 4ms
+ ✓ |parallel| test/update-plan-id.test.ts (5 tests) 3ms
+ ✓ |parallel| test/update-version.test.ts (13 tests) 2ms
+ ✓ |parallel| test/failure.test.ts (2 tests) 1ms
+ ✓ |parallel| test/smoke.test.ts (1 test) 2ms
+ ✓ |parallel| test/linux-open.test.ts (8 tests | 7 skipped) 1ms
+ ↓ |parallel| test/linux-identity.test.ts (4 tests | 4 skipped)
+ ↓ |parallel| test/linux-watch.test.ts (11 tests | 11 skipped)
+ ✓ |parallel| test/browser-entry.test.ts (11 tests) 16ms
+ ✓ |parallel| test/update-concurrency.test.ts (29 tests) 9548ms
+   ✓ serialization of confirmed updates, across Toolkit and methodology versions (FR-015.1, AC-015) (4)
+     ✓ in every deterministic interleaving of two runs, at most one applies at a time and the other is refused at once 768ms
+     ✓ 100 randomized pairs never apply at once, never leave coordination state, and the oracle counts the runs that reached the application 2211ms
+   ✓ initialization and adoption never interleave writes with an update: they neither take nor honor the state (FR-015.7, AC-015) (2)
+     ✓ in 100 randomized interleavings, init and adopt report already initialized, write nothing, and leave the update's result unaffected 2604ms
+   ✓ serialization with the real application: exactly one run writes, in every deterministic interleaving and in randomized pairs (FR-015, AC-015) (3)
+     ✓ in every deterministic interleaving of two runs, exactly one applies, the other never writes, and the state ends exactly as one uninterrupted update leaves it 2370ms
+     ✓ 100 randomized pairs: exactly one run writes, the number of writes is that of one update, and nothing of the runs remains 902ms
+ ✓ |parallel| test/initialization-faults.test.ts (26 tests) 26527ms
+   ✓ core only (13)
+     ✓ a write fails at every step (AC-011) (5)
+       ✓ reports the path and the mapped reason, lists exactly what exists, writes no manifest, leaves no temporary file, and a rerun converges 1256ms
+     ✓ interruption (AC-011) (2)
+       ✓ at every step before the manifest is published: interrupted, nothing partial, no manifest, and a rerun converges 785ms
+     ✓ in-process concurrency (AC-020, FR-014, model situation 2) (1)
+       ✓ 200 overlapping pairs of runs never corrupt or overwrite anything, and always converge 4957ms
+   ✓ with an integration source (13)
+     ✓ a write fails at every step (AC-011) (5)
+       ✓ reports the path and the mapped reason, lists exactly what exists, writes no manifest, leaves no temporary file, and a rerun converges 5108ms
+     ✓ interruption (AC-011) (2)
+       ✓ at every step before the manifest is published: interrupted, nothing partial, no manifest, and a rerun converges 4147ms
+     ✓ in-process concurrency (AC-020, FR-014, model situation 2) (1)
+       ✓ 200 overlapping pairs of runs never corrupt or overwrite anything, and always converge 9964ms
+ ↓ |timing| test/linux-watch-large.test.ts (1 test | 1 skipped)
+
+ Test Files  54 passed | 3 skipped (57)
+      Tests  1280 passed | 23 skipped (1303)
+   Start at  07:54:17
+   Duration  26.85s (tests 96%, import 2%, transform 2%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/4.json
+
+=== packages/methodology (@rdd-toolkit/methodology)
+
+ RUN  v5.1.2 <REPOSITORY>/packages/methodology
+
+ ✓ test/boundary.test.ts (11 tests) 12ms
+ ✓ test/smoke.test.ts (1 test) 1ms
+ ✓ test/records-entry.test.ts (3 tests) 2ms
+ ✓ test/update-locations.test.ts (9 tests) 3ms
+ ✓ test/structure.test.ts (35 tests) 6ms
+ ✓ test/records.test.ts (7 tests) 6ms
+ ✓ test/paths.test.ts (101 tests) 6ms
+ ✓ test/manifest.test.ts (80 tests) 6ms
+
+ Test Files  8 passed (8)
+      Tests  247 passed (247)
+   Start at  07:54:44
+   Duration  154ms (transform 64%, import 24%, tests 8%, worker 3%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/5.json
+
+=== packages/presentation (@rdd-toolkit/presentation)
+
+ RUN  v5.1.2 <REPOSITORY>/packages/presentation
+
+ ✓ |parallel| test/isolation.test.ts (39 tests) 435ms
+ ✓ |parallel| test/entries.test.ts (15 tests) 466ms
+ ✓ |parallel| test/guards.test.ts (31 tests) 506ms
+stdout | test/foundation/way-back.test.tsx > the way back's lettering reaches 4.5:1 (AC-042) > at every blend of the two themes the palette can produce (each hundredth of daylight), in every season, with the measured minimum
+[measurement] way back, lowest contrast over every blend, season and state: 4.54:1
+
+ ✓ |parallel| test/foundation/way-back.test.tsx (8 tests) 275ms
+ ✓ |parallel| test/foundation/corner.test.tsx (23 tests) 258ms
+ ✓ |parallel| test/foundation/objects.test.ts (57 tests) 412ms
+ ✓ |parallel| test/foundation/redrawn.test.tsx (8 tests) 426ms
+   ✓ every redrawn object, in every state (8)
+     ✓ draws the same thing twice, in both themes, four seasons, selected or not, with or without motion 411ms
+ ✓ |parallel| test/foundation/superstory.test.tsx (34 tests) 511ms
+ ✓ |parallel| test/world/world.test.tsx (39 tests) 333ms
+ ✓ |parallel| test/world/shortcuts.test.tsx (14 tests) 114ms
+ ✓ |parallel| test/foundation/boundary.test.ts (12 tests) 85ms
+ ✓ |parallel| test/world/rename-pencil.test.tsx (10 tests) 144ms
+ ✓ |parallel| test/appearance.test.ts (20 tests) 109ms
+ ✓ |parallel| test/foundation/prerender.test.tsx (6 tests) 53ms
+ ✓ |parallel| test/world/chip-variables.test.tsx (5 tests) 65ms
+ ✓ |parallel| test/snapshot/snapshot.test.ts (131 tests) 313ms
+ ✓ |parallel| test/foundation/additions.test.tsx (22 tests) 73ms
+ ✓ |parallel| test/commands/commands.test.tsx (43 tests) 265ms
+ ✓ |parallel| test/foundation/appearance.test.ts (14 tests) 55ms
+ ✓ |parallel| test/base-palette.test.ts (12 tests) 49ms
+ ✓ |parallel| test/source/source.test.ts (19 tests) 89ms
+ ✓ |parallel| test/world/interface.test.tsx (57 tests) 67ms
+ ✓ |parallel| test/world/ongoing.test.ts (57 tests) 57ms
+ ✓ |parallel| test/preview/markdown.test.ts (22 tests) 45ms
+ ✓ |parallel| test/foundation/live.test.tsx (27 tests) 21ms
+ ✓ |parallel| test/commands/superstory-letter.test.tsx (12 tests) 40ms
+ ✓ |parallel| test/preview/preview-image.test.tsx (9 tests) 24ms
+ ✓ |parallel| test/foundation/ground.test.tsx (5 tests) 37ms
+ ✓ |parallel| test/world/corner.test.tsx (1 test) 40ms
+ ✓ |parallel| test/world/boundary.test.ts (11 tests) 19ms
+ ✓ |parallel| test/foundation/clock.test.tsx (14 tests) 32ms
+ ✓ |parallel| test/foundation/cloud-shape.test.ts (5 tests) 28ms
+ ✓ |parallel| test/preview/images-compat.test.ts (14 tests) 23ms
+ ✓ |parallel| test/windows/windows.test.tsx (31 tests) 27ms
+ ✓ |parallel| test/windows/arrange.test.tsx (13 tests) 41ms
+ ✓ |parallel| test/windows/placement-frame.test.tsx (3 tests) 27ms
+ ✓ |parallel| test/world/city.test.ts (37 tests) 12ms
+ ✓ |parallel| test/world/release-sequence.test.tsx (33 tests) 11ms
+ ✓ |parallel| test/world/superstory.test.ts (43 tests) 19ms
+ ✓ |parallel| test/world/actions.test.ts (11 tests) 20ms
+ ✓ |parallel| test/commands/rename.test.tsx (12 tests) 16ms
+ ✓ |parallel| test/world/slot.test.ts (6 tests) 11ms
+ ✓ |parallel| test/foundation/seasons.test.ts (7 tests) 12ms
+ ✓ |parallel| test/commands/superstory-board.test.tsx (8 tests) 10ms
+ ✓ |parallel| test/foundation/geometry-kit.test.ts (3 tests) 7ms
+ ✓ |parallel| test/windows/placement.test.ts (25 tests) 8ms
+ ✓ |parallel| test/foundation/readmeScroll.test.tsx (4 tests) 8ms
+ ✓ |parallel| test/preview/highlight.test.ts (3 tests) 11ms
+ ✓ |parallel| test/foundation/motion.test.ts (9 tests) 6ms
+ ✓ |parallel| test/foundation/gesture-guard.test.ts (13 tests) 4ms
+ ✓ |parallel| test/world/superstory-hint.test.ts (6 tests) 5ms
+ ✓ |parallel| test/preview/preview.test.tsx (31 tests) 12ms
+ ✓ |parallel| test/commands/flight.test.ts (6 tests) 6ms
+ ✓ |parallel| test/world/versions.test.ts (13 tests) 15ms
+ ✓ |parallel| test/fixture-classes.test.ts (6 tests) 4ms
+ ✓ |parallel| test/world/placeholder.test.ts (12 tests) 8ms
+ ✓ |parallel| test/world/target.test.ts (3 tests) 4ms
+ ✓ |parallel| test/foundation/defaults.test.ts (8 tests) 3ms
+ ✓ |parallel| test/contract-document.test.ts (13 tests) 2971ms
+   ✓ the contract document (AC-043) (13)
+     ✓ lists exactly the runtime names a Node import of each entry gives 1461ms
+ ✓ |parallel| test/preview/slug.test.ts (2 tests) 4785ms
+   ✓ the fragments of the repository's Knowledge links (AC-012) (1)
+     ✓ the link `04-reconcile.md#3-registries` of Story v1 lands on its heading, and the large majority of every local `.md#fragment` link in `knowledge/` resolves by this rule 4781ms
+stdout | test/world/city-measurement.test.tsx > the city's cost on the shapes of the plan (VC-10; NFR-2, AC-029) > maps and draws a level of 1,000 entries, a tree nested ten deep, and a state of the observation's largest size, each in well under a freeze
+CITY-MEASUREMENT {"entries":{"wide":1000,"deepLevels":10,"largest":20000},"mapMs":{"wide":0.8,"deep":0.1,"largest":7.6},"drawMs":{"wide":31.4,"deep":4.6,"largest":12.8},"placeMs":0.3,"sceneObjectsOfWide":0}
+
+ ✓ |timing| test/world/city-measurement.test.tsx (2 tests) 62ms
+ ✓ |timing| test/preview/html-images.test.ts (50 tests) 53ms
+
+ Test Files  62 passed (62)
+      Tests  1209 passed (1209)
+   Start at  07:54:44
+   Duration  5.30s (tests 63%, transform 18%, import 17%, setup 1%, worker 1%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/6.json
+
+=== packages/schemas (@rdd-toolkit/schemas)
+
+ RUN  v5.1.2 <REPOSITORY>/packages/schemas
+
+ ✓ test/boundary.test.ts (4 tests) 3ms
+ ✓ test/smoke.test.ts (1 test) 1ms
+ ✓ test/project.test.ts (22 tests) 5ms
+
+ Test Files  3 passed (3)
+      Tests  27 passed (27)
+   Start at  07:54:50
+   Duration  117ms (transform 74%, import 16%, tests 6%, worker 3%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/7.json
+
+=== public-documentation (@rdd-toolkit/public-documentation)
+
+ RUN  v5.1.2 <REPOSITORY>/public-documentation
+
+ ✓ test/module-guard.test.ts (3 tests) 5ms
+ ✓ test/declarations.test.ts (4 tests) 6ms
+ ✓ test/import-guards.test.ts (3 tests) 54ms
+ ✓ test/workspace.test.ts (2 tests) 2ms
+ ✓ test/inventory.test.ts (2 tests) 13ms
+ ✓ test/schema-model.test.ts (16 tests) 15ms
+ ✓ test/declarations-git.test.ts (3 tests) 419ms
+stdout | test/real-content.test.ts > the real Documentation (GT-D1) > passes the validator
+validate on the real content: 409 ms
+
+ ✓ test/validate.test.ts (60 tests) 448ms
+   ✓ the validator refuses, one fixture per rule (UT-D2) (42)
+     ✓ refuses a real page copy with one fault 392ms
+ ✓ test/release.test.ts (6 tests) 9ms
+ ✓ test/real-content.test.ts (21 tests) 732ms
+   ✓ the real Documentation (GT-D1) (2)
+     ✓ passes the validator 410ms
+
+ Test Files  10 passed (10)
+      Tests  120 passed (120)
+   Start at  07:54:50
+   Duration  956ms (tests 54%, import 33%, transform 12%, worker 1%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/8.json
+
+=== tests/browser (@rdd-toolkit/browser-tests)
+
+ RUN  v5.1.2 <REPOSITORY>/tests/browser
+
+ ❯ test/launcher-manage.test.ts (2 tests | 1 failed) 35418ms
+   ✓ SC-004: a launcher that was deleted, altered or outdated, or whose project moved, in chromium (1)
+     ✓ is said to need attention and why, is made again, removed without touching what was changed, and repaired 3060ms
+   ❯ SC-004: a launcher that was deleted, altered or outdated, or whose project moved, in webkit (1)
+     × is said to need attention and why, is made again, removed without touching what was changed, and repaired 32358ms
+ ✓ test/world-interface.test.ts (26 tests) 49231ms
+   ✓ the world's consumer interface in chromium (13)
+     ✓ lays itself out in the consumer's box, with the marker and nothing positioned against the viewport (AC-030) 466ms
+     ✓ goes to a level by the turn and by one flip, makes the journey, centres an entry and resets, through its handle, and reports each (AC-010) 2503ms
+     ✓ stands where a controlled `place` says, and tells every place it comes to stand at (AC-010) 1100ms
+     ✓ opens at `defaultPlace`, at once 316ms
+     ✓ changes nothing for wheel, drag or keys with user navigation disallowed, and still obeys its handle (AC-011) 2281ms
+     ✓ reads its keys from its own region only, and leaves no key listener on the page (BC-05, AC-031) 1434ms
+     ✓ reports hover, selection and keyboard focus with the entry's identity and object kind, and whether it is at rest (AC-012) 1213ms
+     ✓ shows the open country with a sentence when the drawing fails, tells the consumer once, and draws again for a new snapshot (AC-015) 1377ms
+     ✓ plays a new snapshot's live change and a release, reports both, and cancels on reset (AC-016) 1344ms
+     ✓ reaches the end state in one step when reduced motion is forced, and reports start and end together (FR-020) 315ms
+     ✓ goes to an existing empty folder by `go`, by a controlled `place` and by `defaultPlace`, which the user cannot enter 5462ms
+     ✓ keeps the later move when a consumer hands back its places late, under reduced motion (forced) 2633ms
+     ✓ keeps the later move when a consumer hands back its places late, under reduced motion (the user's preference) 2637ms
+   ✓ the world's consumer interface in webkit (13)
+     ✓ lays itself out in the consumer's box, with the marker and nothing positioned against the viewport (AC-030) 560ms
+     ✓ goes to a level by the turn and by one flip, makes the journey, centres an entry and resets, through its handle, and reports each (AC-010) 2797ms
+     ✓ stands where a controlled `place` says, and tells every place it comes to stand at (AC-010) 1307ms
+     ✓ opens at `defaultPlace`, at once 534ms
+     ✓ changes nothing for wheel, drag or keys with user navigation disallowed, and still obeys its handle (AC-011) 2420ms
+     ✓ reads its keys from its own region only, and leaves no key listener on the page (BC-05, AC-031) 1659ms
+     ✓ reports hover, selection and keyboard focus with the entry's identity and object kind, and whether it is at rest (AC-012) 1379ms
+     ✓ shows the open country with a sentence when the drawing fails, tells the consumer once, and draws again for a new snapshot (AC-015) 1624ms
+     ✓ plays a new snapshot's live change and a release, reports both, and cancels on reset (AC-016) 1575ms
+     ✓ reaches the end state in one step when reduced motion is forced, and reports start and end together (FR-020) 572ms
+     ✓ goes to an existing empty folder by `go`, by a controlled `place` and by `defaultPlace`, which the user cannot enter 5874ms
+     ✓ keeps the later move when a consumer hands back its places late, under reduced motion (forced) 2879ms
+     ✓ keeps the later move when a consumer hands back its places late, under reduced motion (the user's preference) 2859ms
+SC-005 chromium: echo 70 ms quiet, 190 ms while loading (100 to 98 pending); 100 images, 57 MiB, drawn in 818 ms
+SC-005 webkit: echo 25 ms quiet, 34 ms while loading (100 to 57 pending); 100 images, 57 MiB, drawn in 516 ms
+ ✓ test/preview-images.test.ts (14 tests) 34929ms
+   ✓ SC-001: the README shows its images, in chromium (1)
+     ✓ shows the logo, the lifecycle diagram and the screenshot at their sizes, the caption as emphasis and no layout markup 743ms
+   ✓ SC-001: the README shows its images, in webkit (1)
+     ✓ shows the logo, the lifecycle diagram and the screenshot at their sizes, the caption as emphasis and no layout markup 957ms
+   ✓ SC-002: variants and sizes follow Studio, in chromium (1)
+     ✓ shows the variant of the theme Studio shows, whatever the system prefers, and every requested size 1232ms
+   ✓ SC-002: variants and sizes follow Studio, in webkit (1)
+     ✓ shows the variant of the theme Studio shows, whatever the system prefers, and every requested size 1896ms
+   ✓ a link to a section below images, in chromium (1)
+     ✓ stays at the section when the images above it have arrived 611ms
+   ✓ a link to a section below images, in webkit (1)
+     ✓ stays at the section when the images above it have arrived 895ms
+   ✓ SC-003: an author adds and replaces an image, in chromium (1)
+     ✓ shows what the text names, asks only for what is new, shows the new file after reopening, and shows a released copy read-only 1984ms
+   ✓ SC-003: an author adds and replaces an image, in webkit (1)
+     ✓ shows what the text names, asks only for what is new, shows the new file after reopening, and shows a released copy read-only 2315ms
+   ✓ SC-004: a hostile document stays harmless, in chromium (1)
+     ✓ draws the SVG, runs and requests nothing, says why each other image is not shown, and keeps the other HTML as text 1124ms
+   ✓ SC-004: a hostile document stays harmless, in webkit (1)
+     ✓ draws the SVG, runs and requests nothing, says why each other image is not shown, and keeps the other HTML as text 1417ms
+   ✓ SC-005: many large images and a lost connection, in chromium (2)
+     ✓ shows one hundred files of a document and says that the rest are too large, with the terminal answering meanwhile 1456ms
+     ✓ keeps saving and the terminal usable while images are pending, and recovers what a cut connection took 11201ms
+   ✓ SC-005: many large images and a lost connection, in webkit (2)
+     ✓ shows one hundred files of a document and says that the rest are too large, with the terminal answering meanwhile 1620ms
+     ✓ keeps saving and the terminal usable while images are pending, and recovers what a cut connection took 7477ms
+ ✓ test/arrange-interface.test.ts (12 tests) 22870ms
+   ✓ BC-02, moving and resizing without dragging, in chromium (6)
+     ✓ moves and resizes the window one step per press by a single pointer, and the pad stays where it opened (AC-027) 606ms
+     ✓ stops where a drag stops, says so, and a window against the right edge can still be made wider 4517ms
+     ✓ closes the pad on a press outside it, and offers the same to the open terminal cloud, with its own name and the same steps 1707ms
+     ✓ moves a wrapped cloud only, by the rule of its own drag, with its key beside the unwrap mark (AC-027) 3387ms
+   ✓ BC-02, moving and resizing without dragging, in webkit (6)
+     ✓ offers the window's key among its controls, named, closed, announcing a dialog, before close 457ms
+     ✓ moves and resizes the window one step per press by a single pointer, and the pad stays where it opened (AC-027) 858ms
+     ✓ stops where a drag stops, says so, and a window against the right edge can still be made wider 4755ms
+     ✓ is operated by the keyboard alone: Enter opens it with the focus inside, arrows move, Shift and arrows resize, Escape returns the focus to the key 408ms
+     ✓ closes the pad on a press outside it, and offers the same to the open terminal cloud, with its own name and the same steps 1994ms
+     ✓ moves a wrapped cloud only, by the rule of its own drag, with its key beside the unwrap mark (AC-027) 3665ms
+ ✓ test/bc-01.test.ts (9 tests) 18579ms
+   ✓ BC-01: Studio's layout equals its baseline (4)
+     ✓ chromium at 1280x800: every state, within 0.5 px and in the same paint order 4567ms
+     ✓ chromium at 800x600: every state, within 0.5 px and in the same paint order 4285ms
+     ✓ webkit at 1280x800: every state, within 0.5 px and in the same paint order 4955ms
+     ✓ webkit at 800x600: every state, within 0.5 px and in the same paint order 4666ms
+ ✓ test/sc-003.test.ts (2 tests) 17596ms
+   ✓ SC-003, snapshot transitions and the release sequence, in chromium (1)
+     ✓ tells a live change's start and end, a release and its cancelling, and reaches the end at once under reduced motion 8488ms
+   ✓ SC-003, snapshot transitions and the release sequence, in webkit (1)
+     ✓ tells a live change's start and end, a release and its cancelling, and reaches the end at once under reduced motion 8976ms
+ ✓ test/theme-pages-follow.test.ts (2 tests) 16568ms
+   ✓ SC-003, open pages follow, in chromium (1)
+     ✓ follows within five seconds in both projects, except the page that keeps its own choice 9271ms
+   ✓ SC-003, open pages follow, in webkit (1)
+     ✓ follows within five seconds in both projects, except the page that keeps its own choice 7296ms
+ ✓ test/rename-version.test.ts (10 tests) 14642ms
+   ✓ SC-001, renaming the only version in development, in chromium (1)
+     ✓ stands next to the version's name, opens a compact form, sends one explicit command as a new session, claims no success, and follows the records 1797ms
+   ✓ SC-001, renaming the only version in development, in webkit (1)
+     ✓ stands next to the version's name, opens a compact form, sends one explicit command as a new session, claims no success, and follows the records 2173ms
+   ✓ SC-002, choosing one of several versions, then cancelling, in chromium (1)
+     ✓ lists a pencil on each version in development, renames the chosen one by name, and Cancel and Escape send nothing and return the focus to the rocket 930ms
+   ✓ SC-002, choosing one of several versions, then cancelling, in webkit (1)
+     ✓ lists a pencil on each version in development, renames the chosen one by name, and Cancel and Escape send nothing and return the focus to the rocket 1252ms
+   ✓ SC-003, where there is no pencil, or it cannot be used, in chromium (1)
+     ✓ has none for released or unreadable versions, a disabled one that says why where the Skill is not installed, and none on a page whose consumer supplies no action handler 2062ms
+   ✓ SC-003, where there is no pencil, or it cannot be used, in webkit (1)
+     ✓ has none for released or unreadable versions, a disabled one that says why where the Skill is not installed, and none on a page whose consumer supplies no action handler 3011ms
+   ✓ SC-004, an empty name and a version that stopped being in development, in chromium (1)
+     ✓ refuses an empty name in the form, and a version that the disk now says is Released at Send, starting nothing either time 697ms
+   ✓ SC-004, an empty name and a version that stopped being in development, in webkit (1)
+     ✓ refuses an empty name in the form, and a version that the disk now says is Released at Send, starting nothing either time 992ms
+   ✓ SC-005, two agents offered and none chosen yet, in chromium (1)
+     ✓ asks who runs it, waits for the choice, sends to the chosen agent, and then preselects that agent without asking again 727ms
+   ✓ SC-005, two agents offered and none chosen yet, in webkit (1)
+     ✓ asks who runs it, waits for the choice, sends to the chosen agent, and then preselects that agent without asking again 1001ms
+ ✓ test/launcher-create.test.ts (8 tests) 12966ms
+   ✓ SC-001: a launcher made from the page opens the project, in chromium (1)
+     ✓ writes nothing until Create, makes exactly one launcher, and then starts Studio again with no terminal 1834ms
+   ✓ SC-001: a launcher made from the page opens the project, in webkit (1)
+     ✓ writes nothing until Create, makes exactly one launcher, and then starts Studio again with no terminal 2557ms
+   ✓ SC-006, on the page: what is refused is said and changes nothing, in chromium (1)
+     ✓ refuses an empty and an over-long name before sending, and a launcher folder that is a link with the reason, writing nothing 661ms
+   ✓ SC-006, on the page: what is refused is said and changes nothing, in webkit (1)
+     ✓ refuses an empty and an over-long name before sending, and a launcher folder that is a link with the reason, writing nothing 946ms
+   ✓ the arrival of the icon after a creation (FR-008, AC-007), in chromium (2)
+     ✓ with the motion preference no-preference, flies to the object: true 1540ms
+     ✓ with the motion preference reduce, flies to the object: false 754ms
+   ✓ SC-006 step 2: an uploaded icon on the page, in chromium (1)
+     ✓ refuses each bad file with its reason, storing nothing, and takes a 4,096-pixel PNG that is then drawn on the object, also after a reload 2062ms
+   ✓ SC-006 step 2: an uploaded icon on the page, in webkit (1)
+     ✓ refuses each bad file with its reason, storing nothing, and takes a 4,096-pixel PNG that is then drawn on the object, also after a reload 2612ms
+ ✓ test/image-attachments.test.ts (10 tests) 11767ms
+   ✓ SC-001: dropping an image on an agent's terminal, in chromium (1)
+     ✓ shows the ring while it is dragged over, then the agent is sent exactly one bracketed paste of the stored copy's path and nothing else, without resizing anything or saying anything 1280ms
+   ✓ SC-001: dropping an image on an agent's terminal, in webkit (1)
+     ✓ shows the ring while it is dragged over, then the agent is sent exactly one bracketed paste of the stored copy's path and nothing else, without resizing anything or saying anything 1598ms
+   ✓ Issue Q-069: dropping an image on a terminal the user opened, in chromium (1)
+     ✓ shows the ring; says so while pasted input is not accepted; and pastes the stored copy's path once it is, submitting nothing 715ms
+   ✓ Issue Q-069: dropping an image on a terminal the user opened, in webkit (1)
+     ✓ shows the ring; says so while pasted input is not accepted; and pastes the stored copy's path once it is, submitting nothing 1036ms
+   ✓ SC-003: where a drop is not accepted, in chromium (2)
+     ✓ leaves the page, the sessions and the tree as they were for a file dropped on the page's sky, and does not touch a text drag 528ms
+     ✓ gives an ended agent terminal no cue and no transfer 1265ms
+   ✓ SC-003: where a drop is not accepted, in webkit (2)
+     ✓ leaves the page, the sessions and the tree as they were for a file dropped on the page's sky, and does not touch a text drag 792ms
+     ✓ gives an ended agent terminal no cue and no transfer 1602ms
+   ✓ SC-005, the visible side: a drop that cannot succeed says why and leaves nothing, in chromium (1)
+     ✓ says in a polite notice with an icon that the program is not accepting a paste, then that the file is not an image, writes nothing, keeps nothing and resizes nothing; the next key ends the notice 1294ms
+   ✓ SC-005, the visible side: a drop that cannot succeed says why and leaves nothing, in webkit (1)
+     ✓ says in a polite notice with an icon that the program is not accepting a paste, then that the file is not an image, writes nothing, keeps nothing and resizes nothing; the next key ends the notice 1657ms
+ ✓ test/copy-control.test.ts (6 tests) 11270ms
+   ✓ the Copy control in chromium (3)
+     ✓ shows a checkmark after a copy that happened, and the copy icon again a moment later 1731ms
+     ✓ shows no checkmark when the copy refused 1726ms
+     ✓ shows no checkmark when the copy throw 1727ms
+   ✓ the Copy control in webkit (3)
+     ✓ shows a checkmark after a copy that happened, and the copy icon again a moment later 1993ms
+     ✓ shows no checkmark when the copy refused 2010ms
+     ✓ shows no checkmark when the copy throw 2004ms
+ ✓ test/theme-change.test.ts (2 tests) 11101ms
+   ✓ SC-002, the change never disturbs the work, in chromium (1)
+     ✓ keeps every typed character, the text, the selection, the scroll and the windows, travels in between, and jumps under reduced motion 5343ms
+   ✓ SC-002, the change never disturbs the work, in webkit (1)
+     ✓ keeps every typed character, the text, the selection, the scroll and the windows, travels in between, and jumps under reduced motion 5758ms
+ ✓ test/smart-placement.test.ts (18 tests) 10482ms
+   ✓ smart placement in chromium (9)
+     ✓ SC-001 at 1280 by 800 (1)
+       ✓ extends the central stack as far as the viewport holds, then uses today's placement exactly, and never moves the document 552ms
+     ✓ SC-001 at 1440 by 900 (1)
+       ✓ extends the central stack as far as the viewport holds, then uses today's placement exactly, and never moves the document 543ms
+     ✓ SC-001 at 1920 by 1080 (1)
+       ✓ extends the central stack as far as the viewport holds, then uses today's placement exactly, and never moves the document 535ms
+     ✓ SC-002: minimized clouds gather in the upper-left column, a freed place is reused, and unminimizing restores unless the small cloud was dragged 693ms
+     ✓ SC-003: with no suitable place today's placement is used exactly and no other window moves (4)
+       ✓ a document stretched over the viewport, and a full stack 333ms
+       ✓ a narrow viewport, and a viewport too small for the minimum cloud 327ms
+     ✓ SC-004: places only at its two operations, and the new modules add no machinery or capability 392ms
+   ✓ smart placement in webkit (9)
+     ✓ SC-001 at 1280 by 800 (1)
+       ✓ extends the central stack as far as the viewport holds, then uses today's placement exactly, and never moves the document 961ms
+     ✓ SC-001 at 1440 by 900 (1)
+       ✓ extends the central stack as far as the viewport holds, then uses today's placement exactly, and never moves the document 949ms
+     ✓ SC-001 at 1920 by 1080 (1)
+       ✓ extends the central stack as far as the viewport holds, then uses today's placement exactly, and never moves the document 951ms
+     ✓ SC-002: minimized clouds gather in the upper-left column, a freed place is reused, and unminimizing restores unless the small cloud was dragged 750ms
+     ✓ SC-003: with no suitable place today's placement is used exactly and no other window moves (4)
+       ✓ a document stretched over the viewport, and a full stack 762ms
+       ✓ a narrow viewport, and a viewport too small for the minimum cloud 760ms
+       ✓ the upper-left column blocked by a window the user placed there: the minimized cloud stays where it is 469ms
+       ✓ bounds that cannot be read reliably (a window the page does not know of): the fallback, never an assumption that the space is free 463ms
+     ✓ SC-004: places only at its two operations, and the new modules add no machinery or capability 540ms
+ ✓ test/world-contrast.test.ts (16 tests) 9713ms
+   ✓ the world's text, judged as a consumer's contrast scan judges it, in chromium (8)
+     ✓ holds in every place of the world, with each entry selected in turn, by day and by night 1360ms
+     ✓ shows a Superstory and its parts to a consumer without the Superstory's handler, and offers no actions for it, not even to a consumer of `board` 375ms
+     ✓ declares, for every text on a plate, the fill of a plate drawn behind that text and its own painted colour, and paints nothing by declaring them 401ms
+     ✓ declares a surface and a colour for every SVG text of every place, with each entry selected in turn, and each is the truth 1117ms
+   ✓ the world's text, judged as a consumer's contrast scan judges it, in webkit (8)
+     ✓ is on an opaque painted background that gives it its ratio, at every hour and season, with nothing excluded 461ms
+     ✓ holds in a browser that draws its own controls dark, which gives the hidden entry controls their colours only when the package does 434ms
+     ✓ holds in every place of the world, with each entry selected in turn, by day and by night 1663ms
+     ✓ shows a Superstory and its parts to a consumer without the Superstory's handler, and offers no actions for it, not even to a consumer of `board` 593ms
+     ✓ declares, for every text on a plate, the fill of a plate drawn behind that text and its own painted colour, and paints nothing by declaring them 555ms
+     ✓ holds in the list of versions that the rocket opens, in both themes 512ms
+     ✓ declares a surface and a colour for every SVG text of every place, with each entry selected in turn, and each is the truth 1377ms
+ ✓ test/sc-005.test.ts (2 tests) 9171ms
+   ✓ SC-005, runtime isolation and failure containment, in chromium (1)
+     ✓ reaches nothing outside the page, shows the open country for a refused snapshot and for a drawing that fails, tells the consumer once, and draws again 4409ms
+   ✓ SC-005, runtime isolation and failure containment, in webkit (1)
+     ✓ reaches nothing outside the page, shows the open country for a refused snapshot and for a drawing that fails, tells the consumer once, and draws again 4632ms
+ ✓ test/sc-001.test.ts (2 tests) 9037ms
+   ✓ SC-001, a contained consumer journey, in chromium (1)
+     ✓ navigates, starts the journey, runs an action, opens a document in a consumer window and reads it as source 4389ms
+   ✓ SC-001, a contained consumer journey, in webkit (1)
+     ✓ navigates, starts the journey, runs an action, opens a document in a consumer window and reads it as source 4519ms
+ ✓ test/theme-first-picture.test.ts (12 tests) 8486ms
+   ✓ SC-006, the first picture, in chromium (6)
+     ✓ in auto at 13:00 it is light before the page's program runs, and stays so, whatever the system says 607ms
+     ✓ in auto at 02:00 it is dark before the page's program runs, and stays so, whatever the system says 598ms
+     ✓ in light at 13:00 it is light before the page's program runs, and stays so, whatever the system says 590ms
+     ✓ in light at 02:00 it is light before the page's program runs, and stays so, whatever the system says 592ms
+     ✓ in dark at 13:00 it is dark before the page's program runs, and stays so, whatever the system says 589ms
+     ✓ in dark at 02:00 it is dark before the page's program runs, and stays so, whatever the system says 590ms
+   ✓ SC-006, the first picture, in webkit (6)
+     ✓ in auto at 13:00 it is light before the page's program runs, and stays so, whatever the system says 824ms
+     ✓ in auto at 02:00 it is dark before the page's program runs, and stays so, whatever the system says 820ms
+     ✓ in light at 13:00 it is light before the page's program runs, and stays so, whatever the system says 819ms
+     ✓ in light at 02:00 it is light before the page's program runs, and stays so, whatever the system says 825ms
+     ✓ in dark at 13:00 it is dark before the page's program runs, and stays so, whatever the system says 821ms
+     ✓ in dark at 02:00 it is dark before the page's program runs, and stays so, whatever the system says 810ms
+ ✓ test/theme-not-remembered.test.ts (10 tests) 7653ms
+   ✓ SC-004, a choice that cannot be remembered, in chromium (5)
+     ✓ with a damaged file: Studio starts in Auto, says so after a choice, and changes nothing 645ms
+     ✓ with an unknown word: Studio starts in Auto, says so after a choice, and changes nothing 630ms
+     ✓ with a file over the limit: Studio starts in Auto, says so after a choice, and changes nothing 628ms
+     ✓ with a link in its place: Studio starts in Auto, says so after a choice, and changes nothing 634ms
+     ✓ with a folder that cannot be written: Studio starts in Auto, says so after a choice, and changes nothing 632ms
+   ✓ SC-004, a choice that cannot be remembered, in webkit (5)
+     ✓ with a damaged file: Studio starts in Auto, says so after a choice, and changes nothing 918ms
+     ✓ with an unknown word: Studio starts in Auto, says so after a choice, and changes nothing 894ms
+     ✓ with a file over the limit: Studio starts in Auto, says so after a choice, and changes nothing 916ms
+     ✓ with a link in its place: Studio starts in Auto, says so after a choice, and changes nothing 857ms
+     ✓ with a folder that cannot be written: Studio starts in Auto, says so after a choice, and changes nothing 900ms
+ ✓ test/bc-12.test.ts (4 tests) 7237ms
+   ✓ in webkit (BC-12, second half) (1)
+     ✓ mounts on the client with no error, applies the delivered stylesheet and finds the names Node finds 427ms
+ ✓ test/agent-session-management.test.ts (4 tests) 6011ms
+   ✓ SC-001, the archive cloud and the Session Management window, in chromium (1)
+     ✓ stands left of the terminal placeholder, opens by the keyboard, lists the form's conversations in its words, and closes returning the focus 1321ms
+   ✓ SC-001, the archive cloud and the Session Management window, in webkit (1)
+     ✓ stands left of the terminal placeholder, opens by the keyboard, lists the form's conversations in its words, and closes returning the focus 1445ms
+   ✓ SC-002, renaming a session and seeing the name everywhere, in chromium (1)
+     ✓ renames an ended conversation with the pencil, shows the name in the window and the dispatch form, discards on Escape without closing the window, and offers no pencil for a running one 1510ms
+   ✓ SC-002, renaming a session and seeing the name everywhere, in webkit (1)
+     ✓ renames an ended conversation with the pencil, shows the name in the window and the dispatch form, discards on Escape without closing the window, and offers no pencil for a running one 1735ms
+ ✓ test/theme-pill-place.test.ts (2 tests) 5586ms
+   ✓ SC-005, the pill's place and the keyboard, in chromium (1)
+     ✓ covers nothing at 1440, 900 and 480 px with and without a launcher, and is worked by the keyboard alone 2522ms
+   ✓ SC-005, the pill's place and the keyboard, in webkit (1)
+     ✓ covers nothing at 1440, 900 and 480 px with and without a launcher, and is worked by the keyboard alone 3063ms
+ ✓ test/bc-08.test.ts (8 tests) 5329ms
+   ✓ BC-08, the way back in chromium (4)
+     ✓ measures at least 4.5:1 in a consumer's page at every reference instant, at rest and hovered, in the approved colours at full day and full night 459ms
+     ✓ measures at least 4.5:1 in Studio at full day, at rest and hovered 548ms
+     ✓ measures at least 4.5:1 in Studio at full night, at rest and hovered 535ms
+     ✓ measures at least 4.5:1 in Studio at a twilight peak, at rest and hovered 533ms
+   ✓ BC-08, the way back in webkit (4)
+     ✓ measures at least 4.5:1 in a consumer's page at every reference instant, at rest and hovered, in the approved colours at full day and full night 740ms
+     ✓ measures at least 4.5:1 in Studio at full day, at rest and hovered 807ms
+     ✓ measures at least 4.5:1 in Studio at full night, at rest and hovered 801ms
+     ✓ measures at least 4.5:1 in Studio at a twilight peak, at rest and hovered 814ms
+ ✓ test/launcher-stop.test.ts (2 tests) 4182ms
+   ✓ SC-003: stopping Studio with an agent and a busy shell running, in chromium (1)
+     ✓ asks first, stops nothing until the set the user saw is confirmed, and then ends everything as a signal does 1750ms
+   ✓ SC-003: stopping Studio with an agent and a busy shell running, in webkit (1)
+     ✓ asks first, stops nothing until the set the user saw is confirmed, and then ends everything as a signal does 2432ms
+ ✓ test/terminal-keyboard-input.test.ts (4 tests) 4046ms
+   ✓ a Studio terminal's keyboard input, in chromium (2)
+     ✓ turns off the browser's writing suggestions on the emulator's input element 548ms
+     ✓ sends each typed key to the program once, in order, with the screen reader support on 1188ms
+   ✓ a Studio terminal's keyboard input, in webkit (2)
+     ✓ turns off the browser's writing suggestions on the emulator's input element 797ms
+     ✓ sends each typed key to the program once, in order, with the screen reader support on 1512ms
+ ✓ test/superstory-hub-lost.test.ts (2 tests) 3747ms
+   ✓ SC-004, the hub disappears and comes back, in chromium (1)
+     ✓ keeps the user where they are, shows the neutral building with true advice and no command, and gives everything back without a reload 1716ms
+   ✓ SC-004, the hub disappears and comes back, in webkit (1)
+     ✓ keeps the user where they are, shows the neutral building with true advice and no command, and gives everything back without a reload 2031ms
+ ✓ test/terminal-rename.test.ts (10 tests) 3661ms
+   ✓ renaming a terminal in chromium (5)
+     ✓ saves with the tick, and discards with Escape or the cross, leaving the name as it was 324ms
+   ✓ renaming a terminal in webkit (5)
+     ✓ turns the name into a focused field holding the current name, and Enter saves it and gives the pencil back 465ms
+     ✓ saves with the tick, and discards with Escape or the cross, leaving the name as it was 589ms
+     ✓ does not save an empty or white-space name, and stays open for another 472ms
+     ✓ stays open, marked invalid, when the consumer does not take the name 462ms
+     ✓ keeps the keys typed in the field away from the terminal's body 453ms
+ ✓ test/placeholder.test.ts (2 tests) 3313ms
+   ✓ the placeholder of a fresh project in Studio, in chromium (1)
+     ✓ is not drawn in the Stories level of a fresh project: the Stories and the New Story action are all there is 1525ms
+   ✓ the placeholder of a fresh project in Studio, in webkit (1)
+     ✓ is not drawn in the Stories level of a fresh project: the Stories and the New Story action are all there is 1788ms
+ ✓ test/commands-interface.test.ts (8 tests) 3103ms
+   ✓ the board and the letter in chromium (4)
+     ✓ the board gives the focus back to what opened it, and Run calls the handler and nothing else (BC-06, AC-034) 319ms
+   ✓ the board and the letter in webkit (4)
+     ✓ listen to nothing on the page while neither is out (BC-05, AC-031) 453ms
+     ✓ the board gives the focus back to what opened it, and Run calls the handler and nothing else (BC-06, AC-034) 507ms
+     ✓ an Escape at the very moment the board enters the page folds it and gives the focus back (Story v3.1/005, SC-005) 457ms
+     ✓ the letter shows the command, sends only through the handler and gives the focus back when cancelled (BC-06, AC-035) 553ms
+ ✓ test/windows-interface.test.ts (8 tests) 2986ms
+   ✓ the frames in chromium (4)
+     ✓ report a drag through `onRectChange`, clamped to the region, and stand where `rect` says (AC-027, controlled) 392ms
+     ✓ wrap, unwrap, close and puff a terminal cloud around the consumer's body, which stays as it was (AC-026) 310ms
+   ✓ the frames in webkit (4)
+     ✓ stand in the consumer's box, with nothing positioned against the viewport (AC-030) 396ms
+     ✓ report a drag through `onRectChange`, clamped to the region, and stand where `rect` says (AC-027, controlled) 441ms
+     ✓ wrap, unwrap, close and puff a terminal cloud around the consumer's body, which stays as it was (AC-026) 539ms
+     ✓ ask the consumer for a terminal when the placeholder cloud is pressed 458ms
+ ✓ test/superstory-out-of-date.test.ts (2 tests) 3046ms
+   ✓ SC-003, a paused part and a table that is out of date, in chromium (1)
+     ✓ shows the pause without a hint for it, says the difference only after two minutes, suggests the refresh, starts nothing by itself, and forgets it once corrected 1383ms
+   ✓ SC-003, a paused part and a table that is out of date, in webkit (1)
+     ✓ shows the pause without a hint for it, says the difference only after two minutes, suggests the refresh, starts nothing by itself, and forgets it once corrected 1662ms
+ ✓ test/sc-004.test.ts (2 tests) 2921ms
+   ✓ SC-004, time of day, in chromium (1)
+     ✓ moves a consumer's page from a twilight peak to night: the frames change at once and the way back keeps 4.5:1 1308ms
+   ✓ SC-004, time of day, in webkit (1)
+     ✓ moves a consumer's page from a twilight peak to night: the frames change at once and the way back keeps 4.5:1 1483ms
+ ✓ test/theme-dark-everywhere.test.ts (2 tests) 2721ms
+   ✓ SC-001, dark once, dark everywhere, in chromium (1)
+     ✓ turns both documents, the terminal, the chips and the launcher dark without a reload, and another project opens dark 1044ms
+   ✓ SC-001, dark once, dark everywhere, in webkit (1)
+     ✓ turns both documents, the terminal, the chips and the launcher dark without a reload, and another project opens dark 1676ms
+ ✓ test/superstory-start.test.ts (2 tests) 2645ms
+   ✓ SC-002, starting an approved part, and a new Superstory, in chromium (1)
+     ✓ lists the approved part without a folder and another Story, waits for the choice, and starts each command once with exactly what was chosen 1245ms
+   ✓ SC-002, starting an approved part, and a new Superstory, in webkit (1)
+     ✓ lists the approved part without a folder and another Story, waits for the choice, and starts each command once with exactly what was chosen 1400ms
+ ✓ test/terminal-close-question.test.ts (2 tests) 2576ms
+   ✓ the question about closing a terminal, with text selected in it, in chromium (1)
+     ✓ stands over the selected text: every button of the question is painted over the selection 1435ms
+   ✓ the question about closing a terminal, with text selected in it, in webkit (1)
+     ✓ stands over the selected text: every button of the question is painted over the selection 1140ms
+ ✓ test/launcher-reentry.test.ts (1 test) 2463ms
+   ✓ SC-002: a running Studio is entered again after the browser session is lost, in chromium (1)
+     ✓ gives each new browser a fresh address of the same instance, with its terminals and their screens, and refuses what holds no proof 2462ms
+ ✓ test/sc-006.test.ts (2 tests) 2573ms
+   ✓ SC-006, the Preview and Source security boundary, in chromium (1)
+     ✓ runs no script, loads no image, follows no javascript link, opens an external link only on a click with no opener, and keeps the source as it was 1056ms
+   ✓ SC-006, the Preview and Source security boundary, in webkit (1)
+     ✓ runs no script, loads no image, follows no javascript link, opens an external link only on a click with no opener, and keeps the source as it was 1380ms
+ ✓ test/superstory-refused.test.ts (2 tests) 2123ms
+   ✓ SC-005, commands that must not start, in chromium (1)
+     ✓ withholds everything in a released version with the reason, and refuses a letter whose Superstory stopped being one, keeping its text 934ms
+   ✓ SC-005, commands that must not start, in webkit (1)
+     ✓ withholds everything in a released version with the reason, and refuses a letter whose Superstory stopped being one, keeping its text 1188ms
+ ✓ test/superstory-nested.test.ts (2 tests) 1877ms
+   ✓ SC-001, seeing a Superstory and working on a nested Story, in chromium (1)
+     ✓ says every state outside, and gives the nested Story the board, the letter and the terminal of an ordinary one, by its full path 812ms
+   ✓ SC-001, seeing a Superstory and working on a nested Story, in webkit (1)
+     ✓ says every state outside, and gives the nested Story the board, the letter and the terminal of an ordinary one, by its full path 1065ms
+ ✓ test/sc-002.test.ts (2 tests) 2007ms
+   ✓ SC-002, a Studio journey on a synthetic project, in chromium (1)
+     ✓ draws the project, opens the specification in Preview and Source, offers Plan and sends nothing on Cancel, and moves and resizes the window without dragging 895ms
+   ✓ SC-002, a Studio journey on a synthetic project, in webkit (1)
+     ✓ draws the project, opens the specification in Preview and Source, offers Plan and sends nothing on Cancel, and moves and resizes the window without dragging 1111ms
+ ✓ test/source-interface.test.ts (7 tests) 1812ms
+   ✓ the Source view in chromium (1)
+     ✓ shows the text read-only, refuses typing, paste, drop and a programmatic transaction, and runs beside an editable editor under the strict policy (AC-038) 600ms
+   ✓ the Source view in webkit (1)
+     ✓ shows the text read-only, refuses typing, paste, drop and a programmatic transaction, and runs beside an editable editor under the strict policy (AC-038) 861ms
+ ✓ test/theme-editor-dark.test.ts (2 tests) 1589ms
+   ✓ the Source editor in Dark, in chromium (1)
+     ✓ draws a light cursor, a dark selection and a dark find panel 679ms
+   ✓ the Source editor in Dark, in webkit (1)
+     ✓ draws a light cursor, a dark selection and a dark find panel 910ms
+ ✓ test/bc-09.test.ts (2 tests) 1353ms
+   ✓ BC-09 in chromium (1)
+     ✓ computes the same styles under the shipped stylesheet as under the approved one 365ms
+   ✓ BC-09 in webkit (1)
+     ✓ computes the same styles under the shipped stylesheet as under the approved one 812ms
+ ✓ test/studio-chips.test.ts (2 tests) 1305ms
+   ✓ the chips over the world in Studio, in chromium (1)
+     ✓ are opaque behind the caption and a focused entry, and highlight a hovered row of a version list 519ms
+   ✓ the chips over the world in Studio, in webkit (1)
+     ✓ are opaque behind the caption and a focused entry, and highlight a hovered row of a version list 785ms
+ ✓ test/harness.test.ts (5 tests) 1190ms
+   ✓ webkit (2)
+     ✓ runs a fixture page on the presentation package under the strict policy, at the injected instant and zone 392ms
+     ✓ records a violation of the policy 392ms
+ ✓ test/preview-table-width.test.ts (2 tests) 704ms
+   ✓ Preview table width in webkit (1)
+     ✓ lets a wide top-level table use the window and keeps everything else in the 720 px column 406ms
+ ✓ test/foundation-keys.test.ts (2 tests) 638ms
+   ✓ webkit (1)
+     ✓ reads the keys from the page when no target is given, from the given element only, and from nowhere for null 386ms
+ ✓ test/sizes.test.ts (16 tests) 467ms
+
+ Test Files  1 failed | 46 passed (47)
+      Tests  1 failed | 273 passed (274)
+   Start at  07:54:51
+   Duration  404.59s (tests 98%, import 2%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/9.json
+
+=== tests/reporter (@rdd-toolkit/test-reporter)
+
+ RUN  v5.1.2 <REPOSITORY>/tests/reporter
+
+ ✓ test/report.test.ts (12 tests) 4ms
+ ✓ test/parsing.test.ts (4 tests) 6ms
+ ✓ test/linux-workflow.test.ts (5 tests) 4ms
+ ✓ test/load.test.ts (26 tests) 138ms
+ ✓ test/git.test.ts (5 tests) 680ms
+ ✓ test/workspaces.test.ts (6 tests) 712ms
+ ✓ test/linux-ingest.test.ts (10 tests) 1020ms
+ ✓ test/complex.test.ts (22 tests) 2045ms
+   ✓ the exclusion reaches every listed workspace's configuration (1)
+     ✓ lists, for each, all its files without the exclusion and exactly the unlisted ones with it 2030ms
+ ✓ test/runner.test.ts (17 tests) 10766ms
+   ✓ recording real executions (8)
+     ✓ records successful executions with identity, timezone-aware timestamp and exact revision 619ms
+     ✓ records failures as failures, keeps passing tests, and exits non-zero 557ms
+     ✓ marks uncommitted work as a distinct working-tree state 537ms
+     ✓ records a rerun after a fix and still retains the failed attempt 963ms
+     ✓ preserves untouched results byte-for-byte on a partial run 1096ms
+     ✓ is repeatable: re-running adds no duplicate rows 885ms
+     ✓ never records skipped tests, and keeps the previous result 779ms
+     ✓ does not turn an unloadable test file into passes 782ms
+   ✓ a run that leaves listed test files out (--ordinary) (1)
+     ✓ runs and records everything but exactly the listed files of the listed workspace, keeping their earlier results 897ms
+   ✓ the exit status of vitest decides the run as well as the report (Q-025) (4)
+     ✓ a run whose vitest exits with 0 is successful and reports no abnormal exit 518ms
+     ✓ a failed test keeps its failure report and exit 1, and is not listed again as an abnormal exit, with or without a failing teardown 956ms
+     ✓ a non-zero vitest exit with every executed test passing, such as a failing teardown, fails the run, names the workspace and still records the tests as they ran 529ms
+     ✓ the run is successful again once the teardown no longer fails 906ms
+   ✓ reporter safety (3)
+     ✓ records nothing when the working tree changes during the run 336ms
+
+ Test Files  9 passed (9)
+      Tests  107 passed (107)
+   Start at  08:01:36
+   Duration  10.90s (tests 97%, transform 2%, import 1%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/10.json
+
+=== tools/distribution (@rdd-toolkit/distribution-tools)
+
+ RUN  v5.1.2 <REPOSITORY>/tools/distribution
+
+ ✓ |other| test/policy.test.ts (27 tests) 2685ms
+   ✓ the named policies (FR-023, plan §4.4) (27)
+     ✓ is satisfied only by an explicit change of the policy: a listed token passes, an unlisted one still fails 331ms
+ ✓ |other| test/identity.test.ts (24 tests) 2877ms
+   ✓ package identity and metadata (FR-005, FR-006 static check, AC-005, AC-006(a)) (22)
+     ✓ fails when package.json is not a JSON object 370ms
+ ✓ |other| test/evidence.test.ts (25 tests) 3443ms
+   ✓ the gate runner reads each status from its own process (FR-021, AC-021) (5)
+     ✓ records the real non-zero status, never a pass 316ms
+     ✓ numbers the records in order, in one evidence directory 538ms
+   ✓ the gate command line (cli.js gate) (2)
+     ✓ records a gate with and without an artifact digest, and exits with the gate's own status 1266ms
+     ✓ refuses a missing name, a missing separator and a combined command, with exit 2 732ms
+ ✓ |other| test/inventory.test.ts (27 tests) 1133ms
+ ✓ |other| test/third-party.test.ts (22 tests) 1148ms
+ ✓ |other| test/methodology-content.test.ts (7 tests) 975ms
+   ✓ the methodology content checks (FR-010, AC-010) (7)
+     ✓ finds a resource-set identity that differs from the ledger's, a ledger without the version and an unreadable ledger 322ms
+ ✓ |other| test/session-matcher.test.ts (2 tests) 571ms
+   ✓ recognizing the project in a process listing (2)
+     ✓ finds the controlled leftover by its ASCII fragment, which the literal path alone cannot, and matches no unrelated process 568ms
+ ✓ |other| test/archive-safety.test.ts (56 tests) 4929ms
+ ✓ |other| test/migration-contract.test.ts (6 tests) 508ms
+ ✓ |other| test/tar.test.ts (11 tests) 228ms
+ ✓ |other| test/boundary.test.ts (24 tests) 61ms
+ ✓ |other| test/scan.test.ts (45 tests) 142ms
+ ✓ |other| test/exclusions.test.ts (26 tests) 503ms
+ ✓ |other| test/migration-boundary.test.ts (8 tests) 19ms
+ ✓ |other| test/bundle.test.ts (9 tests) 14ms
+ ✓ |other| test/inventory-delta.test.ts (7 tests) 14ms
+ ✓ |other| test/runs.test.ts (7 tests) 35ms
+ ✓ |other| test/agent-arguments.test.ts (7 tests) 10ms
+ ✓ |other| test/studio-statement.test.ts (31 tests) 59ms
+ ✓ |other| test/linux-environments.test.ts (4 tests) 4ms
+ ✓ |other| test/by-hand-record.test.ts (10 tests) 10ms
+ ✓ |other| test/terminal-statement.test.ts (6 tests) 5ms
+ ✓ |other| test/changelog.test.ts (24 tests) 8ms
+ ✓ |other| test/presentation-boundary.test.ts (3 tests) 11ms
+ ✓ |other| test/vendored-closure.test.ts (5 tests) 12ms
+ ✓ |other| test/v2-012-statement.test.ts (18 tests) 13ms
+ ✓ |other| test/acquire.test.ts (3 tests) 4ms
+ ✓ |other| test/observation-statement.test.ts (7 tests) 8ms
+ ✓ |other| test/documents-statement.test.ts (10 tests) 6ms
+ ✓ |other| test/codex-statement.test.ts (11 tests) 5ms
+ ✓ |other| test/verify.test.ts (10 tests) 7675ms
+   ✓ cli.js verify (the demo of slice 1) (8)
+     ✓ verifies a correct archive: exit 0, every step passed, and says what the scan is 358ms
+     ✓ gives the same result with the repository named explicitly 374ms
+     ✓ rejects a hostile archive, naming the entry and reason, and reports the later steps as not run 367ms
+     ✓ rejects an archive with an extra file, naming it 424ms
+     ✓ checks the statement fingerprint when given 727ms
+     ✓ treats usage and operational problems as exit 2 with the problem on stderr 2567ms
+     ✓ prints its usage for --help (exit 0) and for no command (exit 2) 943ms
+   ✓ the kind of a file (Story v3.1/006, FR-009, AC-008) (2)
+     ✓ verify names it 783ms
+     ✓ consistency refuses a test build before it looks at any evidence, and goes on with a publication build 853ms
+ ✓ |shared-package| test/installed-codex.test.ts (7 tests) 3910ms
+   ✓ the Codex integration from the installed package (Story v3/002, AC-027) (5)
+     ✓ initializes a project with it, with every distributed Skill byte for byte the one Claude Code gets 540ms
+     ✓ adds it to a project that already has Claude Code, and validate reports no error 704ms
+     ✓ starts it with the required launch argument, with and without a prompt, and refuses a prompt that could be a subcommand 922ms
+   ✓ Studio from the installed package, sending to a stand-in Codex (macOS, outside the network block; Story v3/002) (2)
+     ✓ sends the command by the Skill's path, with the required launch argument and the chosen effort and model 858ms
+     ✓ sends nothing in a project whose path holds a closing parenthesis, and says why 488ms
+ ✓ |shared-package| test/installed-launcher.test.ts (4 tests) 1629ms
+   ✓ the launcher's part of the installed package (4)
+     ✓ does nothing, and writes nothing, when the entry is run with anything but what a launcher passes 671ms
+     ✓ makes a launcher that records the installed entry, is served and entered through it without a terminal, and removes it 893ms
+ ✓ |other| test/pack.test.ts (4 tests) 14279ms
+   ✓ the shipped packing command on the real sources (AC-001, AC-021) (3)
+     ✓ publishes exactly one tarball whose printed identity is true, writes nothing in the repository and leaves the distributed files unchanged 5124ms
+     ✓ gives the same file list and the same bytes for every file when the same tree is packed twice 8135ms
+     ✓ refuses a missing output directory and a usage error, creating nothing 802ms
+ ✓ |shared-package| test/coverage.test.ts (4 tests) 314ms
+ ✓ |shared-package| test/safeguard.test.ts (33 tests) 753ms
+ ✓ |shared-package| test/fixtures.test.ts (4 tests) 248ms
+ ✓ |shared-package| test/terminal-feasibility.test.ts (4 tests) 340ms
+ ✓ |shared-package| test/installed.test.ts (14 tests) 10190ms
+   ✓ the one executable, in both modes (FR-004, AC-004) (2)
+     ✓ global-style: rdd resolves, is executable, starts through a Node shebang, and works from anywhere 339ms
+     ✓ project-local: rdd resolves, is executable, starts through a Node shebang, and works from anywhere 330ms
+   ✓ one Toolkit version everywhere (FR-005, AC-005) (1)
+     ✓ the package metadata, rdd --version and the manifest rdd init writes are all the Toolkit version 1160ms
+   ✓ installing executes no package code (FR-009, AC-009) (1)
+     ✓ gives the same tree with and without --ignore-scripts 1688ms
+   ✓ SC-003: re-installation, replacement and removal never touch a project (FR-015, AC-015) (2)
+     ✓ the same tarball again leaves identical content; removal leaves the prefix as it was; a project is never touched 3691ms
+   ✓ the real environment is untouched, and a failed check still cleans up (FR-012, AC-012) (3)
+     ✓ installs from a project-local directory without a package.json and without touching anything outside it 753ms
+   ✓ the packaged preparation procedure (Story 009, FR-038, AC-048) (2)
+     ✓ is present in a global-style installation, byte-identical to the canonical repository source, and readable with no project and no Skill installed 657ms
+     ✓ is present in a project-local installation, byte-identical to the canonical repository source, and readable with no project and no Skill installed 629ms
+ ✓ |shared-package| test/scenarios.test.ts (6 tests) 22159ms
+   ✓ SC-004: interrupted and contested packing never publishes unverified bytes or replaces anything [Offline] (1)
+     ✓ (real packing command) a SIGINT before publication, then a clean run, then a third run into the same directory 9948ms
+   ✓ SC-005: a contract violation or a hostile archive is refused with its name [Guard] (2)
+     ✓ step 1: an undeclared module added to a real staging area is named, nothing is published, the staging area is removed 856ms
+   ✓ SC-001: pack once, install globally-style, use every command, remove [Happy Path] (1)
+     ✓ packs with the shipped command, installs offline, runs the commands like the repository build, and removes cleanly 4608ms
+   ✓ SC-002: project-local, read-only, through a symbolic link: update an earlier project [Happy Path] (1)
+     ✓ previews, applies and re-checks an update through a link to the shared project-local executable, like the repository build 1134ms
+   ✓ SC-006: evidence belongs to one artifact; unsupported claims and digest mismatches fail separately [Edge Case] (1)
+     ✓ steps 1 to 4: the oracle of the plan, with a distinct reason for each failure 1523ms
+ ✓ |other| test/assembly.test.ts (39 tests) 30140ms
+   ✓ emission equals the shared build output byte for byte, without reading or writing it (plan F-3) (7)
+     ✓ cli 448ms
+     ✓ core 407ms
+     ✓ studio 602ms
+   ✓ staging a real candidate (the demo of slice 2) (10)
+     ✓ assembles the 284 declared entries from the current sources and verifies them 3065ms
+     ✓ stages Studio's page byte for byte as the shared build makes it, whatever NODE_ENV the process has, and writes nothing into the repository (plan R-4, Story v2/002) 3769ms
+     ✓ vendors node-pty's darwin-arm64, linux-arm64 and linux-x64 subset as byte-identical copies of the locked installation, with the helper executable and the native module not (Story v2/004, PD-2) 3077ms
+     ✓ vendors the ws files as byte-identical copies of the locked installation, with the rewritten import reaching them 2883ms
+     ✓ packs the executable and the vendored spawn helper at 0755, the rest at 0644, with the generated package.json and the governed copies 2313ms
+     ✓ gives the same files for both kinds of build, apart from package.json (Story v3.1/006, IT-3, AC-007) 4763ms
+     ✓ writes only inside its staging directory and never touches the shared build output 2126ms
+     ✓ is rejected by the verification when a module the contract does not declare is added (the stale-canary case) 1943ms
+     ✓ stages a prebuilt file set without emission (the test-only hook the publication tests use) 2386ms
+     ✓ refuses a module graph that breaks the contract before anything is archived 1156ms
+ ✓ |other| test/publication.test.ts (38 tests) 32565ms
+   ✓ preserving what exists, and refusing what cannot be done (AC-002 (a), (b); FR-002, BR-12) (3)
+     ✓ (a) refuses when the final name exists: nothing changes, nothing is left behind 1144ms
+     ✓ (b) publishes next to an unrelated file and leaves it untouched; the printed identity is true 1657ms
+     ✓ refuses an output directory that does not exist, without creating it, and a staging root on another device is covered by the same refusal path 328ms
+   ✓ contested runs (AC-002 (c)) (1)
+     ✓ exactly one publishes; the other fails naming the existing file; the published bytes are the winner's verified digest 3251ms
+   ✓ handled interruptions before the publication point (AC-002 (d)) (9)
+     ✓ SIGINT at emit: exit 130, nothing published, no staging area left 312ms
+     ✓ SIGINT at verify: exit 130, nothing published, no staging area left 1055ms
+     ✓ SIGINT at before-publication: exit 130, nothing published, no staging area left 1449ms
+     ✓ SIGTERM at emit: exit 143, nothing published, no staging area left 305ms
+     ✓ SIGTERM at verify: exit 143, nothing published, no staging area left 1027ms
+     ✓ SIGTERM at before-publication: exit 143, nothing published, no staging area left 1186ms
+     ✓ SIGHUP at verify: exit 129, nothing published, no staging area left 940ms
+     ✓ SIGHUP at before-publication: exit 129, nothing published, no staging area left 1106ms
+   ✓ a signal after the publication point, and SIGKILL (AC-002 (e), (f)) (2)
+     ✓ (e) leaves the published artifact byte-identical and reports it as published 1082ms
+     ✓ (f) SIGKILL before publication leaves no artifact and a recognizable remnant, which a later run neither reuses nor removes 2144ms
+   ✓ failures publish nothing (AC-002 (g)) (3)
+     ✓ a controlled verification failure names the file and ends non-zero with nothing published 825ms
+     ✓ an undeclared stale module is named and refused 832ms
+   ✓ what the published path holds afterwards is reported honestly (AC-002 (h); C-8) (4)
+     ✓ modified after publication 1032ms
+     ✓ replaced after publication by another file 928ms
+     ✓ removed after publication 981ms
+   ✓ cleanup is limited to what the run created (AC-002 (i)) (3)
+     ✓ keeps a staging area that holds a foreign entry, removes its own subtrees, and says so 933ms
+     ✓ a cleanup failure after a verified publication gives exit 0 and a warning 912ms
+     ✓ a cleanup failure before publication ends non-zero and names the remnant 730ms
+   ✓ a publication build and the changelog (Story v3.1/006, FR-008 to FR-013, AC-009 to AC-011) (12)
+     ✓ publishes with a finished changelog a package without the mark, and prints the section as its last output 772ms
+     ✓ refuses a staged file of the other kind, and publishes nothing 654ms
+     ✓ makes a test build without looking at the changelog 744ms
+ ✓ |shared-package| test/matrix.test.ts (62 tests) 31821ms
+   ✓ every command and option through the installed executable equals the repository build (FR-013, AC-013) (42)
+     ✓ help 430ms
+     ✓ help-short 369ms
+     ✓ version 304ms
+     ✓ bare 320ms
+     ✓ unknown-command 306ms
+     ✓ adopt-help 739ms
+     ✓ adopt-bogus 791ms
+     ✓ agent-help 756ms
+     ✓ agent-bogus 851ms
+     ✓ agents-help 830ms
+     ✓ agents-bogus 732ms
+     ✓ init-help 702ms
+     ✓ init-bogus 735ms
+     ✓ studio-help 710ms
+     ✓ studio-bogus 657ms
+     ✓ update-help 701ms
+     ✓ update-bogus 638ms
+     ✓ validate-help 726ms
+     ✓ validate-bogus 700ms
+     ✓ init-empty 315ms
+     ✓ init-claude-code 401ms
+     ✓ init-twice 520ms
+     ✓ adopt-report 616ms
+     ✓ adopt-confirm 584ms
+     ✓ validate-clean 634ms
+     ✓ validate-findings 570ms
+     ✓ update-preview 578ms
+     ✓ update-confirm 1197ms
+     ✓ update-from-2-0-0 836ms
+     ✓ agent-unavailable 526ms
+     ✓ agent-mock 585ms
+     ✓ agent-refused-prompt 481ms
+     ✓ leaves the project and the home directory unchanged after every informational invocation of every command (the Q-004 evidence) 4342ms
+   ✓ exact oracles carried over from the earlier installation tests (I-2 to I-11), asserted on the installed executable itself (6)
+     ✓ I-8: adopting with --confirm writes the manifest bytes `rdd init` wrote, and the help lists adopt 365ms
+     ✓ I-9: validate reports no error, the recorded resources intact, and nothing unverified 383ms
+     ✓ I-10: the agents command and the agent refusal have their exact forms, and the help lists both commands 339ms
+     ✓ I-11: an update previews, applies the same plan, is then up to date, and leaves only the manifest in .rdd 391ms
+   ✓ the project-local installation answers every command (FR-004, FR-013) (1)
+     ✓ prints help and the version through node_modules/.bin/rdd, and each command's help 750ms
+   ✓ what the installed process touched, for the traced cases (E3: traced processes only) (5)
+     ✓ update-confirm names no path inside the repository 526ms
+   ✓ the installed public entry maps a Core failure and relays a signal (I-5; exit codes 1 and 130) (2)
+     ✓ relays a SIGINT to the agent once, the agent exits non-zero, and rdd exits 130 (SC: exit code 130 through the installed executable) 306ms
+   ✓ SC-005 (Story 009): the installed package updates the authenticated historical 2.0.0 project exactly as the repository build does (3)
+     ✓ previews, applies the same plan and then reports up to date; both subjects agree byte for byte, including the resulting project 558ms
+ ✓ |shared-package| test/installed-studio.test.ts (36 tests) 297533ms
+   ✓ the loopback-permitting network block (macOS) (3)
+     ✓ is shown effective by its positive control: loopback is permitted for connecting and listening, a non-loopback connection and a name lookup are blocked 437ms
+   ✓ Studio from the installed package (2)
+     ✓ starts, serves its page and channel with the session, refuses a second launch, stops on SIGTERM and leaves nothing, with no non-loopback connection and no native add-on of ws loaded 3220ms
+     ✓ states that no block was shown effective instead of claiming one 2709ms
+   ✓ the profile that denies the change notifications (macOS) (1)
+     ✓ adds one denial to the loopback-permitting block and is shown effective by its control: a watch works outside it and under the plain block, fails under it, and loopback and the block still hold 7881ms
+   ✓ Studio's observation from the installed package (4)
+     ✓ shows the first state of knowledge/ only, a sample of external changes equal to a fresh scan, links and special files as facts, the real loss of the change notifications, nothing printed and a normal stop, with no test seam reachable 15691ms
+     ✓ does not claim a failure it did not see: under the plain block the watch does not fail and the check fails 8487ms
+   ✓ Studio's terminals from the installed package (macOS, outside the network block) (2)
+     ✓ claims the capability, opens a login shell in the project, takes input and Ctrl-C and a resize, closes with and without confirmation, finds the helper executable and no seam, and stops leaving nothing 3680ms
+     ✓ fails (and says what it saw) when the installed package cannot produce a terminal: the native helper is not executable 358ms
+   ✓ Studio's documents from the installed package (macOS, inside the network block; Story v2/005, gate PA-1, F-5) (2)
+     ✓ opens, saves, refuses a stale save and a protected name and a link, checks links, remembers the theme, needs the capability, prints nothing, changes only the expected files, stops cleanly and refuses a lost capability 673ms
+     ✓ says that no block was shown effective instead of claiming one 512ms
+   ✓ Studio's refusals and two projects at once, from the installed package (macOS, inside the network block; Story v2/012, slice 4) (6)
+     ✓ refuses another origin, no or a forged session, the session of a stopped instance, a reused launch address, an upgrade without the cookie and every document outside the project; serves two projects at once; stops both cleanly 808ms
+     ✓ states that no block was shown effective instead of claiming one 679ms
+     ✓ fails the check when the refusal is removed: an instance that no longer checks the origin 3065ms
+     ✓ fails the check when the refusal is removed: an instance that accepts any well-formed session value 5071ms
+     ✓ fails the check when the refusal is removed: an instance whose launch address works more than once 16806ms
+     ✓ fails the check when the refusal is removed: an instance whose documents may be named with parent segments or absolute paths, follow links and are not read contained 1073ms
+   ✓ the readiness figure of the installed Studio (macOS; Story v2/012, slice 4, FR-013, AC-013, `Q-008`; recorded, not asserted) (1)
+     ✓ measures five launches from the process spawn to the first accepted connection and to the start report, and records every figure, the median and the maximum 781ms
+   ✓ Studio's records from the installed package (macOS, inside the network block; Story v2/012, slice 5) (3)
+     ✓ delivers the records equal to the values the check wrote, an external edit without a restart, and an unknown term, an unreadable hub and an oversized registry as unknown, never as a value or zero 40913ms
+     ✓ fails the check when an expected value is deliberately wrong 23074ms
+     ✓ states that no block was shown effective instead of claiming one 40816ms
+   ✓ Studio's commands from the installed package, reaching a stand-in agent (macOS, outside the network block; Story v2/012, slice 6) (3)
+     ✓ delivers an accepted command with the exact arguments and prompt in the canonical root, a hostile prompt whole and harmless, every refusal without a start, and the world only as the agent changes it 4052ms
+     ✓ fails the check when the stand-in records a different prompt 3946ms
+     ✓ fails the check when a refusal is removed and the agent is started: an instance that no longer checks that a version is in development 4227ms
+   ✓ Studio's read-only archive from the installed package (macOS, outside the network block; Story v2/012, slice 7) (3)
+     ✓ delivers the release, refuses a New Story and a Release with the agent never started, and answers a save and a recreation read-only with the file unchanged 1495ms
+     ✓ fails the check when a save beneath a released version is writable: an instance that no longer checks the archive at the moment of writing 1797ms
+     ✓ fails the check when a refused command starts the agent: a stand-in is started by a Release that must have been refused 1957ms
+   ✓ Studio's search and working tree from the installed package, with and without Git (macOS; Story v2/012, slice 8) (3)
+     ✓ lists exactly the changed files, shows the difference as the edit, discards exactly the files shown, never matches a protected file, and gives the same search, documents and records without Git 2362ms
+     ✓ fails the check when a discard removes a file that was not shown: an instance whose cleaning is not limited to the listed files 2522ms
+     ✓ says that no isolation claim is made when no block was shown effective 2283ms
+   ✓ one continuous installed session (macOS, outside the network block; Story v2/012, slice 9) (2)
+     ✓ runs the condensed sequence on one instance and ends clean on SIGTERM, then records what a SIGKILL left, recovers on the same project and stops only the processes it owns 7240ms
+     ✓ fails the check when a process that names the project is left after the stop 7918ms
+   ✓ the whole verify-studio run on the staged candidate (macOS; Story v2/012, slice 9) (1)
+     ✓ passes every check of every pass, is bound to the candidate's digest, and records the five readiness figures with their median and maximum 80167ms
+
+ Test Files  44 passed (44)
+      Tests  737 passed (737)
+   Start at  08:01:47
+   Duration  305.41s (tests 98%, import 2%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/11.json
+
+=== tools/methodology (@rdd-toolkit/methodology-tools)
+
+ RUN  v5.1.2 <REPOSITORY>/tools/methodology
+
+ ✓ test/rename-oracle.test.ts (60 tests) 32ms
+ ✓ test/locations.test.ts (28 tests) 20ms
+ ✓ test/distributed-copy.test.ts (6 tests) 40ms
+ ✓ test/record-format.test.ts (20 tests) 12ms
+ ✓ test/boundary.test.ts (17 tests) 285ms
+ ✓ test/compare.test.ts (23 tests) 297ms
+ ✓ test/accepted-version.test.ts (8 tests) 6ms
+ ✓ test/record-contracts.test.ts (16 tests | 7 skipped) 7ms
+ ✓ test/references.test.ts (8 tests | 5 skipped) 5ms
+ ✓ test/ledger.test.ts (24 tests) 6ms
+ ✓ test/integrity.test.ts (47 tests) 392ms
+ ✓ test/accepted-structure-rules.test.ts (2 tests) 2ms
+ ✓ test/core-text.test.ts (21 tests | 11 skipped) 3ms
+ ✓ test/accepted-update-locations.test.ts (1 test) 1ms
+ ↓ test/rename-skill.test.ts (12 tests | 12 skipped)
+ ✓ test/regenerate.test.ts (47 tests) 479ms
+ ↓ test/superstory-text.test.ts (19 tests | 19 skipped)
+ ✓ test/cli.test.ts (39 tests) 1749ms
+ ✓ test/migration-skill.test.ts (20 tests) 11837ms
+   ✓ the pinned acquisition, takeover and release forms, run as written (8)
+     ✓ 200 concurrent acquisition pairs give exactly one winner each, and the lock exists afterwards 1206ms
+     ✓ 200 simultaneous takeover pairs with the same authorization give exactly one winner each, at generation 1 only 1968ms
+     ✓ staggered takeovers with one authorization, over 200 randomized interleavings (F-1): never a second generation, never two owners, nothing left by a stale session 4281ms
+     ✓ over 200 randomized interleavings the authorization is recorded at most once, only by the session that acquired and re-verified, and never by a stale one (an ownerless lock included) 4297ms
+
+ Test Files  17 passed | 2 skipped (19)
+      Tests  364 passed | 54 skipped (418)
+   Start at  08:06:53
+   Duration  12.20s (tests 91%, transform 6%, import 2%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/12.json
+
+=== tools/migration-fixtures (@rdd-toolkit/migration-fixtures)
+
+ RUN  v5.1.2 <REPOSITORY>/tools/migration-fixtures
+
+ ✓ test/prepare.test.ts (18 tests) 38ms
+ ✓ test/fixture.test.ts (16 tests) 48ms
+ ✓ test/records.test.ts (10 tests) 81ms
+ ✓ test/fixtures-content.test.ts (11 tests) 360ms
+   ✓ the fixtures (6)
+     ✓ materialize every variant from the base, a scan of the result finds no canary outside its original file, and the base matches itself 351ms
+
+ Test Files  4 passed (4)
+      Tests  55 passed (55)
+   Start at  08:07:05
+   Duration  482ms (tests 68%, transform 26%, import 6%, worker 1%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/13.json
+
+=== tools/presentation (@rdd-toolkit/presentation-tools)
+
+ RUN  v5.1.2 <REPOSITORY>/tools/presentation
+
+ ✓ test/rules-git.test.ts (15 tests) 5096ms
+   ✓ the described product release (UT-R3) (3)
+     ✓ derives vN at a Released revision and vN-development at an In Development revision 464ms
+     ✓ reads a version name with further numbers, as v3.0 567ms
+     ✓ refuses a missing or unreadable hub, a bad label and an unknown revision 410ms
+   ✓ approval entries (UT-R7) (12)
+     ✓ accepts a well-formed internal-release entry and a public-presentation entry, at the tag 332ms
+     ✓ refuses another release 312ms
+     ✓ refuses a decision by someone else 394ms
+     ✓ refuses an empty decision 307ms
+     ✓ refuses an unquoted decision 331ms
+     ✓ refuses a future date 347ms
+     ✓ refuses a field contradicting the heading 304ms
+ ✓ test/packed-artifact.test.ts (12 tests) 8685ms
+   ✓ the entry rule in the release tool's own checks, on planted packages (F8-1) (4)
+     ✓ refuses conditions in another order, and a stylesheet module left out of sideEffects 357ms
+ ✓ test/guards.test.ts (44 tests) 1002ms
+   ✓ the committed releases root (GT-R3) (1)
+     ✓ passes check 988ms
+ ✓ test/impact.test.ts (15 tests) 4920ms
+   ✓ impact (UT-R5) (8)
+     ✓ lists every page that declares a changed source, and a missing one, and writes nothing 839ms
+     ✓ refuses invalid declarations: a malformed digest 323ms
+   ✓ verify-page (UT-R5, FR-017) (7)
+     ✓ refreshes exactly one page with its record and the committed revision 437ms
+ ✓ test/manifest-activation-git.test.ts (1 test) 484ms
+   ✓ the compatibility gate (D-3, plan §6.4) (1)
+     ✓ binds a record to the tool's sources at the revision, and refuses one of another tool 483ms
+ ✓ test/manifest-activation.test.ts (22 tests) 926ms
+   ✓ the existing releases are unchanged (AC-048) (4)
+     ✓ rebuilds each committed manifest from its line exactly (studioBuiltFrom only where its line holds it), and check finds the root consistent 917ms
+ ✓ test/presentation-closure.test.ts (2 tests) 435ms
+ ✓ test/rules.test.ts (46 tests) 21ms
+ ✓ test/import.test.ts (8 tests) 92ms
+ ✓ test/presentation-safety.test.ts (37 tests) 17ms
+ ✓ test/changelog.test.ts (15 tests) 12ms
+ ✓ test/cli.test.ts (3 tests) 3ms
+ ✓ test/local.test.ts (5 tests) 13781ms
+   ✓ npm records the tool's integrity (IT-R6) (1)
+     ✓ an offline lockfile-only install of a dependency-free fixture tarball records the same sha512 672ms
+   ✓ local artifacts and copied directories (IT-R7) (2)
+     ✓ produce-local writes only to --out, in the local namespace, and leaves the ledger untouched 1734ms
+     ✓ a copied releases directory passes check without its repository; root metadata is tolerated, release-directory metadata is not 3614ms
+   ✓ local artifacts and the changelog (Story v3.1/006, IT-7, IT-8) (1)
+     ✓ is made with an unfinished changelog, byte for byte, and without one; nothing derived from the pages changes 5218ms
+   ✓ the real Documentation package, installed offline and consumed (IT-R9) (1)
+     ✓ validate returns [] and assetInventory 21 rows from the installed package's own data 2541ms
+ ✓ test/recover.test.ts (11 tests) 31101ms
+   ✓ interruption and recovery (IT-R3) (11)
+     ✓ after step 1: removes staging and consumes no identity, idempotently 3639ms
+     ✓ after step 3: removes staging and consumes no identity, idempotently 6235ms
+     ✓ after step 4: removes staging and consumes no identity, idempotently 5315ms
+     ✓ after step 5 (placed, no ledger line): refuses without a choice, then --complete verifies and appends the pending line 2994ms
+     ✓ after step 5: --complete refuses a placed directory that differs from the pending entry, changing nothing 2266ms
+     ✓ after step 5: --abandon records the identity as abandoned, removes the never-committed directory, and the identity is never reused 2988ms
+     ✓ after step 6 (committed, not cleaned up): only removes staging; the ledger and release stay byte-identical; --abandon is refused 2371ms
+     ✓ refuses as busy while the owner is alive or another recover holds the claim 2452ms
+     ✓ with staging deleted by hand after placement: refuses, and --abandon records and removes the orphan 2390ms
+ ❯ test/produce.test.ts (26 tests | 1 failed) 56231ms
+   ❯ produce internal (IT-R1) (1)
+     × writes exactly the release directory and one ledger line with every field and three revisions, and leaves Git untouched 3735ms
+   ✓ a source without a tag (IT-R1) (1)
+     ✓ produces from a committed, clean revision on main, records no tag, and check accepts it 3503ms
+   ✓ refusals (IT-R2) (14)
+     ✓ refuses a validation failure, consuming nothing 2511ms
+     ✓ refuses an unclean tree, consuming nothing 550ms
+     ✓ refuses an untagged source outside main, consuming nothing 562ms
+     ✓ refuses a tag that is not HEAD, consuming nothing 647ms
+     ✓ refuses a tag outside main, consuming nothing 499ms
+     ✓ refuses an identity that is not the Toolkit version, consuming nothing 459ms
+     ✓ refuses a numbered identity, consuming nothing 433ms
+     ✓ refuses a malformed identity, consuming nothing 520ms
+     ✓ refuses a directory without a ledger line, consuming nothing 500ms
+     ✓ refuses a missing approval, consuming nothing 427ms
+     ✓ refuses a label that does not hold, consuming nothing 489ms
+     ✓ refuses a public baseline, consuming nothing 507ms
+     ✓ reports every reason of a combined fixture at once 432ms
+     ✓ refuses a reused version and a nothing-changed artifact, after building but before placing anything 4961ms
+   ✓ one release per Toolkit version (IT-R2) (2)
+     ✓ reuses the existing release without building or writing, whatever the tag and the working tree are now 2914ms
+     ✓ refuses to reuse it as another kind or when its files differ, and refuses a version earlier than the last one 2985ms
+   ✓ carry-forward and three revisions (IT-R4) (2)
+     ✓ carries the Documentation byte for byte into an approval-only release 5344ms
+     ✓ refuses the former stand-in, an artifact of the presentation kind under another package name, placing nothing 2421ms
+   ✓ the public gate (IT-R5) (1)
+     ✓ refuses without the decision, with the baseline artifact, on drift, and on sources changed since the described revision; accepts when complete 6777ms
+   ✓ fresh build and binding (IT-R8) (2)
+     ✓ never packs a stale dist, and refuses a staged dist or content file that differs from HEAD 4621ms
+     ✓ carries an artifact forward without compiling 2557ms
+   ✓ the crafted-archive refusal reaches production too (1)
+     ✓ refuses to introduce an unsafe fixture artifact 353ms
+   ✓ the changelog of a release (Story v3.1/006, IT-5) (1)
+     ✓ refuses an unfinished one with every other problem, leaving nothing; a finished one is in the archive byte for byte 3815ms
+   ✓ carrying an archive with a changelog forward (Story v3.1/006, IT-6, AC-014) (1)
+     ✓ is accepted with the same changelog, and refused with another one or with none 3706ms
+ ✓ test/presentation-version.test.ts (27 tests) 65740ms
+   ✓ carry-forward of a built artifact, in a fixture repository (6)
+     ✓ an unchanged package is carried forward 3058ms
+     ✓ an addition gives a minor version, and a contract-major change a major version 6101ms
+     ✓ a later Documentation-only release carries it forward byte for byte, without building a new artifact 9009ms
+     ✓ refuses the same version for different bytes, placing nothing 8393ms
+ ✓ test/presentation-release.test.ts (10 tests) 129821ms
+   ✓ production gating of the first release with the presentation artifact (IT-R15) (2)
+     ✓ refuses entries that are not yet provided, consuming nothing 19453ms
+     ✓ refuses without --compatibility, with a record of another tool or result, and without the approval 3456ms
+   ✓ an internal release with a fresh presentation artifact (AC-046, AC-047, IT-R12) (3)
+     ✓ is produced at 1.0.0 with studioBuiltFrom and the page's evidence, and check accepts it 27560ms
+     ✓ records the page that a build from the tarball reproduces, and the package modules it is built from 8126ms
+     ✓ is refused for a tarball with one altered byte of a module Studio's page is built from 7474ms
+   ✓ carrying the presentation artifact (AC-046, AC-047, IT-R12) (3)
+     ✓ a Documentation-only release carries it byte for byte, needs no further compatibility record, and records the same studioBuiltFrom 7445ms
+     ✓ refuses a fresh artifact when nothing differs, and names the latest release that holds it to carry from 7469ms
+     ✓ refuses to carry it, by either path, once the package's source has changed, and asks for a new artifact 43202ms
+   ✓ public presentation of the artifact (IT-R15, AC-049) (1)
+     ✓ is refused without the decision, the currency assessment and the pre-publication verification 482ms
+   ✓ the presentation kind is one package (D8-1, as accepted) (1)
+     ✓ refuses an artifact of the presentation kind under another name, introduced or carried, and check refuses it in a release 494ms
+ ✓ test/presentation-build.test.ts (57 tests) 141685ms
+   ✓ a fresh build of a committed, tagged, clean revision (IT-R10) (8)
+     ✓ is deterministic: the same revision built again, elsewhere, gives the same bytes 9957ms
+     ✓ never packs the workspace's own dist, and writes nothing into it 9315ms
+   ✓ the binding to the revision (12)
+     ✓ refuses a changed compiled module 8333ms
+     ✓ refuses a changed compiled-in module 8022ms
+     ✓ refuses a changed stylesheet 7841ms
+     ✓ refuses a changed contract document 7281ms
+     ✓ refuses a changed license 6632ms
+     ✓ refuses changed notices 6389ms
+     ✓ refuses a changed package.json 6389ms
+     ✓ refuses a missing module 6230ms
+     ✓ refuses a file the revision does not give 6270ms
+     ✓ refuses an uncommitted change to the package's sources: the second build reads the revision alone 6276ms
+     ✓ refuses an uncommitted change to a module that is compiled in from another workspace 6579ms
+     ✓ refuses a revision that does not hold the package 1948ms
+   ✓ produce-local --presentation new (AC-046, local part) (8)
+     ✓ writes both artifacts and a local manifest to --out from an uncommitted working tree, and nothing anywhere else 6561ms
+     ✓ builds what the working tree says, committed or not 6171ms
+     ✓ refuses a stub that the contract document calls provided, and leaves nothing in --out 3096ms
+     ✓ refuses a source that does not compile, and leaves nothing in --out 2542ms
+     ✓ refuses private text in a shipped file, and leaves nothing in --out 5569ms
+     ✓ refuses no license file, and leaves nothing in --out 902ms
+     ✓ without the option, builds the Documentation artifact alone and never reads the presentation workspace 803ms
+
+ Test Files  1 failed | 17 passed (18)
+      Tests  1 failed | 355 passed (356)
+   Start at  08:07:06
+   Duration  142.16s (tests 99%)
+
+JSON report written to /var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd-test-run-EJT4cm/14.json
+
+Recorded 8350 executed tests (8348 passed, 2 failed) at 79fd461a05cc / clean.
+Not executed (skipped, todo or filtered out; previous results preserved): 112

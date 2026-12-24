@@ -1,6 +1,6 @@
 # Release of RDD Toolkit 3.1.0
 
-Working record of the preparation. Nothing has been built for publication, pushed or published yet.
+Working record of the preparation. The publication file is built and checked; nothing has been pushed, merged or published yet.
 
 ## Decisions
 
@@ -23,6 +23,26 @@ Product Owner, later the same day, after the full test run on the publication fi
 Product Owner, after the Linux test suite (4,788 of 4,790):
 
 - **The two time-limit failures are accepted for this release:** `initialization-faults.test.ts` on `linux-arm64`, in the suite and again alone. A realistic limit is work for v3.2 (`Q-087`).
+
+Product Owner, after the first comparison of the statement with the evidence:
+
+- **The check tool is corrected:** a Linux run that records `aarch64` or `x86_64` counts as `arm64` or `x64`; every other processor is still refused, held by a new test. The tool is not in the package.
+
+## The publication file and its checks
+
+`rdd-toolkit-3.1.0.tgz`, SHA-256 `4417531c20dd2715b63ab2b9e214c55ab3a755bc2443de9be66f76ae7510129d`, 1,523,399 bytes, 284 entries, publication build from the clean commit `79fd461`. Later commits change no byte of it: a repeat build gave the same file after each correction. Toolchain: Node.js 24.22.2 with npm 11.19.1; the Node.js archives were checked against the official checksums, without a signature check. [Evidence](./evidence/4417531c20dd2715b63ab2b9e214c55ab3a755bc2443de9be66f76ae7510129d/).
+
+| Check | Result (2026-12-24) |
+|---|---|
+| Package verification, lint, typecheck | Passed |
+| `npm test`, both classes, 25 min | **Not passed, accepted:** 8,348 of 8,350. `Q-086`, and one test with an old version number, corrected and passed afterwards |
+| Command line on Node.js 20.19.0, 22.12.0 and 24.22.2 | Passed |
+| Installed Studio on macOS | Passed, 108 checks |
+| Installed package in 12 Linux environments (x64 under emulation) | Passed, 68 checks each |
+| Linux test suite, `linux-arm64`, on the source at `be5fd0b` | **Not passed, accepted:** 4,788 of 4,790, two time limits (`Q-087`) |
+| Statement against the evidence | Passed on the third run. The first could not start, because `artifact.json`, which is written by hand from the file, was missing; the second refused the Linux claims for the processor names above |
+
+No other result is carried from another file. The short rehearsal ran on a test build and counts as no evidence. The Product Owner's own try of the file in Safari is not recorded here yet.
 
 ## Agent sessions on the final text
 

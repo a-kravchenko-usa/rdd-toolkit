@@ -1,0 +1,582 @@
+{
+  "artifact": {
+    "sha256": "4417531c20dd2715b63ab2b9e214c55ab3a755bc2443de9be66f76ae7510129d",
+    "name": "rdd-toolkit-3.1.0.tgz",
+    "size": 1523399
+  },
+  "substitutions": {
+    "tokens": [
+      "<REPOSITORY>",
+      "<HOME>",
+      "<USER>"
+    ],
+    "counts": {
+      "repository": 20,
+      "home": 41,
+      "user": 0
+    }
+  },
+  "files": [
+    {
+      "path": "acquisition/image-debian_12.json",
+      "sha256": "1609d203a30c7c7f4e0431db9089aa3c200ea3639dc0ab82065d20770bfd27ce",
+      "bytes": 648
+    },
+    {
+      "path": "acquisition/image-node_20.19.0-slim.json",
+      "sha256": "3613c59eba828f56bdfe245434d25cc254ddd2a89ca76e22d981d3b95e654de0",
+      "bytes": 662
+    },
+    {
+      "path": "acquisition/image-node_22.12.0-slim.json",
+      "sha256": "0fdfa69e62ef806481dfba15fb45e4c73e8bbc2bc787ec05e5946075e3c2c99e",
+      "bytes": 662
+    },
+    {
+      "path": "acquisition/image-node_24.22.2-slim.json",
+      "sha256": "34c906a6620ec4d8904d93f2092d039eb0f718127cda70d71165b95ce20c391a",
+      "bytes": 662
+    },
+    {
+      "path": "acquisition/image-ubuntu_24.04.json",
+      "sha256": "1aa8f29fe8d413abc35e17647c65b29b7d736b4a80ae490d0461b7beb474d22b",
+      "bytes": 645
+    },
+    {
+      "path": "acquisition/node-20.19.0.json",
+      "sha256": "599f02753bb0d186c56144b90c6a968a0c67a849cbb04cc8cddafc978f7ead9f",
+      "bytes": 875
+    },
+    {
+      "path": "acquisition/node-22.12.0.json",
+      "sha256": "ad38676f49cb4d5dc7699c7aab7a73e9534a15be1bbc4809d358da9bd3182872",
+      "bytes": 875
+    },
+    {
+      "path": "acquisition/node-24.22.2.json",
+      "sha256": "16040810cbd7d811fe99c83e1edaa1caab484e04165cd7af354ca7be428e7b6e",
+      "bytes": 875
+    },
+    {
+      "path": "artifact.json",
+      "sha256": "dabc093bfd70d5bd42e0f5cc4c87eedb53d9d8b67bc091cb16c3aa57f7bf1a01",
+      "bytes": 123
+    },
+    {
+      "path": "logs/01-statement-fingerprint.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/01-statement-fingerprint.stdout.txt",
+      "sha256": "a3c2854cea0458f28dadb36c5c10ff5ab7e7e7f0a241316b5f3ca70648647570",
+      "bytes": 87
+    },
+    {
+      "path": "logs/02-build.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/02-build.stdout.txt",
+      "sha256": "da2d13f9ba4b441bc0323f377e919e316c08cf43cc06f7547071937f3e9b116a",
+      "bytes": 7307
+    },
+    {
+      "path": "logs/03-pack.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/03-pack.stdout.txt",
+      "sha256": "31ced453f45174b09bd98a7e56015acf668753515822643f7e8641af86fe135d",
+      "bytes": 2094
+    },
+    {
+      "path": "logs/04-lint.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/04-lint.stdout.txt",
+      "sha256": "473cdae7ecc945733c6d8eaf44e16dd7b97f5f040a122b963d8be263c1a30c2b",
+      "bytes": 4420
+    },
+    {
+      "path": "logs/05-typecheck.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/05-typecheck.stdout.txt",
+      "sha256": "116e2619bb4357f2a108d39ce4baccf7de264a19ae32e99cef951c03212e8908",
+      "bytes": 9187
+    },
+    {
+      "path": "logs/06-npm-test.stderr.txt",
+      "sha256": "828d8845922ea66d5b524c7b9fdf8492026f974135a4bb2abac56e2a4c86cfb7",
+      "bytes": 2252
+    },
+    {
+      "path": "logs/06-npm-test.stdout.txt",
+      "sha256": "4bb93be43a9a33379b444377e89f0519b504046fa19282b54243d744984df114",
+      "bytes": 188936
+    },
+    {
+      "path": "logs/07-multi-node.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/07-multi-node.stdout.txt",
+      "sha256": "5436a44fcaeb062b09dea9733e760013f5ddb0c3ac7456b856a28472a2affd8c",
+      "bytes": 63
+    },
+    {
+      "path": "logs/08-studio.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/08-studio.stdout.txt",
+      "sha256": "63afb9a97a7745317e6c9c58d69a8c1227485fdb897ae02bb462704bb3a19ca2",
+      "bytes": 18306
+    },
+    {
+      "path": "logs/09-linux.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/09-linux.stdout.txt",
+      "sha256": "17f9abfb7d6e7076a05d6515bd72553ea18dcebad0852db0a6d9d820acde8401",
+      "bytes": 792
+    },
+    {
+      "path": "logs/10-consistency.stderr.txt",
+      "sha256": "9a777168f7b6612f7c1e95e11d95347abd980d1daa9b16827172e9e2c722d974",
+      "bytes": 951
+    },
+    {
+      "path": "logs/10-consistency.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/11-consistency.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/11-consistency.stdout.txt",
+      "sha256": "c42e63e49c23df49732ba059d6237ca8b9a95672a43b90fb876fc45b74403fd5",
+      "bytes": 3242
+    },
+    {
+      "path": "logs/12-consistency.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/12-consistency.stdout.txt",
+      "sha256": "b0669af7358a0a7696dcb0977b74bca4e5666e06095a0e9f144f5f150ee9df46",
+      "bytes": 79
+    },
+    {
+      "path": "records/01-statement-fingerprint.json",
+      "sha256": "ecf6385fbe2bb8c5b7237f0eb04c989a193bb9bc3f5df805286def3dd6a3c359",
+      "bytes": 922
+    },
+    {
+      "path": "records/02-build.json",
+      "sha256": "4b06cdcc56f0290dae9f4a5c4fa21a6107a5b5bdc969b11d59b917beda909525",
+      "bytes": 771
+    },
+    {
+      "path": "records/03-pack.json",
+      "sha256": "27ad0ceb841acb93a4623f56f822f3f8abafe0545cf6377505cb33715b002146",
+      "bytes": 961
+    },
+    {
+      "path": "records/04-lint.json",
+      "sha256": "aa0e510921d234a0844532429f13b71bc904c3bc806b375634feb473c004197a",
+      "bytes": 855
+    },
+    {
+      "path": "records/05-typecheck.json",
+      "sha256": "c98fff8675bd025c66c3c3dc3c0bab99c6261e6982333ad9e07b7a30d7ab46ab",
+      "bytes": 875
+    },
+    {
+      "path": "records/06-npm-test.json",
+      "sha256": "b04d3a396bf200eacbaca62a298023599188a242b8ac10d23f49c48dfdbfabf3",
+      "bytes": 1083
+    },
+    {
+      "path": "records/07-multi-node.json",
+      "sha256": "40b6e48b6f5dd25338c0d9bb5cdf00a0408d3ddc00cad3b303aaae24995c8205",
+      "bytes": 1438
+    },
+    {
+      "path": "records/08-studio.json",
+      "sha256": "a87904749cbf47adfc2508b7f159106408298e82c5f4fcd0f70576534f6aa90f",
+      "bytes": 1128
+    },
+    {
+      "path": "records/09-linux.json",
+      "sha256": "7f0899452df9803446f0b3d74a79a2ff85d10c670b4d20815c7283177adbb86d",
+      "bytes": 1216
+    },
+    {
+      "path": "records/10-consistency.json",
+      "sha256": "188c70a3133e396cb03949210c5f2b2fe3532fff12fbc0a68944e8ea1b42b195",
+      "bytes": 1153
+    },
+    {
+      "path": "records/11-consistency.json",
+      "sha256": "166c48bc4f00dacee3d9f9ea654505dd84a9065e92a2a7e9d7dd8a0d4cab62c3",
+      "bytes": 1153
+    },
+    {
+      "path": "records/12-consistency.json",
+      "sha256": "045944703a2ae101bb4c09c8990281e0c0d91e1a0c83a4854574c44573193ece",
+      "bytes": 1152
+    },
+    {
+      "path": "runs/linux-debian-12-arm64-20.19.0.json",
+      "sha256": "1744ff267992c47985c05f05042e632c177f72180b87f92809185752cfc768c9",
+      "bytes": 9905
+    },
+    {
+      "path": "runs/linux-debian-12-arm64-22.12.0.json",
+      "sha256": "67420d18a0bbf348ea97a1a318228de309a21d1edf6cfa916e6f16078df37582",
+      "bytes": 9905
+    },
+    {
+      "path": "runs/linux-debian-12-arm64-24.22.2.json",
+      "sha256": "22ff11cd4dd403aa6a03d63f4a3372c8b2b94c0db82679dcf32e4b8839f0d0b0",
+      "bytes": 9906
+    },
+    {
+      "path": "runs/linux-debian-12-x64-20.19.0.json",
+      "sha256": "e5f4509f855f16f85834d01d450c0d58a8137a0b70b513216f1879ab25df7db1",
+      "bytes": 10041
+    },
+    {
+      "path": "runs/linux-debian-12-x64-22.12.0.json",
+      "sha256": "e5e31c90fda7da90b15abef2a7f37ac544c4589aa23b7c2952a5682585b11025",
+      "bytes": 10041
+    },
+    {
+      "path": "runs/linux-debian-12-x64-24.22.2.json",
+      "sha256": "903e615dc1f4dff053636e8c2d1b8feba552451395ac9dfdc671cb3ec049b4b6",
+      "bytes": 10042
+    },
+    {
+      "path": "runs/linux-ubuntu-24.04-arm64-20.19.0.json",
+      "sha256": "63526487c7f3a32a460f36254b0da109934bd8061ef5527897c08102aebccad6",
+      "bytes": 9918
+    },
+    {
+      "path": "runs/linux-ubuntu-24.04-arm64-22.12.0.json",
+      "sha256": "dc46d862ef2493eb986872da7ad30d4f41681babbb2eaf8c69f6103ffbef5915",
+      "bytes": 9918
+    },
+    {
+      "path": "runs/linux-ubuntu-24.04-arm64-24.22.2.json",
+      "sha256": "dd7a9079659a34f856783e7ae062a6b0d3ee25b9a2c125e31c00d08b102fb03f",
+      "bytes": 9919
+    },
+    {
+      "path": "runs/linux-ubuntu-24.04-x64-20.19.0.json",
+      "sha256": "04fe643977d67506a1c6c7d12ce997d3e193da5f6a747b0637d12bd9038a9d7b",
+      "bytes": 10052
+    },
+    {
+      "path": "runs/linux-ubuntu-24.04-x64-22.12.0.json",
+      "sha256": "b24d89781aa221061ca8b081b4a1bacf5c375e231ce78fca910bdb0116e5cb08",
+      "bytes": 10052
+    },
+    {
+      "path": "runs/linux-ubuntu-24.04-x64-24.22.2.json",
+      "sha256": "a0d3fdf6a271cc9778c80bb53f37d7a0ef7e0f08a0f9c8540df1df9316ca89ac",
+      "bytes": 10053
+    },
+    {
+      "path": "runs/node-20.19.0.json",
+      "sha256": "698356e9a9dc77360e5ace12ac033c81e8ba2671b5c7563d2c32c94eb0679a22",
+      "bytes": 3963
+    },
+    {
+      "path": "runs/node-22.12.0.json",
+      "sha256": "29e229efb8d17e132b8f0607eb1eef4256084d9151e11394d801864df4e744bc",
+      "bytes": 3964
+    },
+    {
+      "path": "runs/node-24.22.2.json",
+      "sha256": "6637add506a6d3cfc6510821513a2bff4fc6ecdf355edbeed1bca326e67ad911",
+      "bytes": 3964
+    },
+    {
+      "path": "runs/studio.json",
+      "sha256": "bfaf860682c43e5c7896d78e60b97644d03df7939a3f56bbba2d8037c84764af",
+      "bytes": 26374
+    },
+    {
+      "path": "statement-fingerprint.json",
+      "sha256": "e88a81c781d83a8351abb33c9b5364ee5f280b7626ed57b8a973a03968142fe8",
+      "bytes": 118
+    }
+  ],
+  "raw": [
+    {
+      "path": "artifact.json",
+      "sha256": "dabc093bfd70d5bd42e0f5cc4c87eedb53d9d8b67bc091cb16c3aa57f7bf1a01"
+    },
+    {
+      "path": "statement-fingerprint.json",
+      "sha256": "e88a81c781d83a8351abb33c9b5364ee5f280b7626ed57b8a973a03968142fe8"
+    },
+    {
+      "path": "acquisition/image-debian_12.json",
+      "sha256": "1609d203a30c7c7f4e0431db9089aa3c200ea3639dc0ab82065d20770bfd27ce"
+    },
+    {
+      "path": "acquisition/image-node_20.19.0-slim.json",
+      "sha256": "3613c59eba828f56bdfe245434d25cc254ddd2a89ca76e22d981d3b95e654de0"
+    },
+    {
+      "path": "acquisition/image-node_22.12.0-slim.json",
+      "sha256": "0fdfa69e62ef806481dfba15fb45e4c73e8bbc2bc787ec05e5946075e3c2c99e"
+    },
+    {
+      "path": "acquisition/image-node_24.22.2-slim.json",
+      "sha256": "34c906a6620ec4d8904d93f2092d039eb0f718127cda70d71165b95ce20c391a"
+    },
+    {
+      "path": "acquisition/image-ubuntu_24.04.json",
+      "sha256": "1aa8f29fe8d413abc35e17647c65b29b7d736b4a80ae490d0461b7beb474d22b"
+    },
+    {
+      "path": "acquisition/node-20.19.0.json",
+      "sha256": "6e5734eba4e37b182f171c79d4604fcdb081e92029213f096dd720bf3b6de57c"
+    },
+    {
+      "path": "acquisition/node-22.12.0.json",
+      "sha256": "cbd140a7afe2afea41853c5ecebc8303125bb5086c39896f0a26b28dde947aa7"
+    },
+    {
+      "path": "acquisition/node-24.22.2.json",
+      "sha256": "bdbafaff1372a9959c6c812c6ffd0c5f34d7d2717c09ae7019511526b187227f"
+    },
+    {
+      "path": "logs/01-statement-fingerprint.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/01-statement-fingerprint.stdout.txt",
+      "sha256": "a3c2854cea0458f28dadb36c5c10ff5ab7e7e7f0a241316b5f3ca70648647570"
+    },
+    {
+      "path": "logs/02-build.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/02-build.stdout.txt",
+      "sha256": "da2d13f9ba4b441bc0323f377e919e316c08cf43cc06f7547071937f3e9b116a"
+    },
+    {
+      "path": "logs/03-pack.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/03-pack.stdout.txt",
+      "sha256": "c01af3f4d097608a7b8b59d7acbf1f6a4a5d5b7d022630ee127873f28834b3f5"
+    },
+    {
+      "path": "logs/04-lint.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/04-lint.stdout.txt",
+      "sha256": "473cdae7ecc945733c6d8eaf44e16dd7b97f5f040a122b963d8be263c1a30c2b"
+    },
+    {
+      "path": "logs/05-typecheck.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/05-typecheck.stdout.txt",
+      "sha256": "116e2619bb4357f2a108d39ce4baccf7de264a19ae32e99cef951c03212e8908"
+    },
+    {
+      "path": "logs/06-npm-test.stderr.txt",
+      "sha256": "828d8845922ea66d5b524c7b9fdf8492026f974135a4bb2abac56e2a4c86cfb7"
+    },
+    {
+      "path": "logs/06-npm-test.stdout.txt",
+      "sha256": "0e1205002fc44fcd6729a1081e8a69921db198f8f4fe2552736164d149ec0ba4"
+    },
+    {
+      "path": "logs/07-multi-node.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/07-multi-node.stdout.txt",
+      "sha256": "5436a44fcaeb062b09dea9733e760013f5ddb0c3ac7456b856a28472a2affd8c"
+    },
+    {
+      "path": "logs/08-studio.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/08-studio.stdout.txt",
+      "sha256": "63afb9a97a7745317e6c9c58d69a8c1227485fdb897ae02bb462704bb3a19ca2"
+    },
+    {
+      "path": "logs/09-linux.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/09-linux.stdout.txt",
+      "sha256": "17f9abfb7d6e7076a05d6515bd72553ea18dcebad0852db0a6d9d820acde8401"
+    },
+    {
+      "path": "logs/10-consistency.stderr.txt",
+      "sha256": "c478b09b7452c73024df1336ba612c3d160f4bb8ee87e17940c3599c5e912439"
+    },
+    {
+      "path": "logs/10-consistency.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/11-consistency.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/11-consistency.stdout.txt",
+      "sha256": "c42e63e49c23df49732ba059d6237ca8b9a95672a43b90fb876fc45b74403fd5"
+    },
+    {
+      "path": "logs/12-consistency.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/12-consistency.stdout.txt",
+      "sha256": "b0669af7358a0a7696dcb0977b74bca4e5666e06095a0e9f144f5f150ee9df46"
+    },
+    {
+      "path": "records/01-statement-fingerprint.json",
+      "sha256": "92bc2f30186a6bd41f6745c149fd0922e3aa3ae45a71dda1ce98292fce3150a7"
+    },
+    {
+      "path": "records/02-build.json",
+      "sha256": "3d5f43fe7b314661abf8d759b3f9660785131f7d0896d4de067d9c13d3690c43"
+    },
+    {
+      "path": "records/03-pack.json",
+      "sha256": "bd9742691a8ac6c283f2f5ddb5d49ed629a6b6f6f49292fa61ff3a0f1e90a9ea"
+    },
+    {
+      "path": "records/04-lint.json",
+      "sha256": "df1fcbcb713dd4824ed00b08c0e8f7a16fda33620d169a5259599d50ab838b11"
+    },
+    {
+      "path": "records/05-typecheck.json",
+      "sha256": "5f6da9cae5af0819f1210a8bb1f26ab5d3508453d126482b92956f3ea7cd3071"
+    },
+    {
+      "path": "records/06-npm-test.json",
+      "sha256": "a1661b9fc5e5438f00f2352516baac9b5f169d3c1f963a517c3c15399b37e3a5"
+    },
+    {
+      "path": "records/07-multi-node.json",
+      "sha256": "7ac1827597c26ad29fb9c3f284e2b86456fe143da0b8e936cc326d3bd5c2939a"
+    },
+    {
+      "path": "records/08-studio.json",
+      "sha256": "dc46a5a6d095c7880300778e75822f3e68585809b1ff71595c99b03ea125ab9e"
+    },
+    {
+      "path": "records/09-linux.json",
+      "sha256": "93fb0a282ece92c05fdc04e1207f461ca8cb97ed9ecb756259a7c04d982f71c0"
+    },
+    {
+      "path": "records/10-consistency.json",
+      "sha256": "6cd6bdf3a4e5ff5dd25e23eaef83ea4f2986973a7dab76db472bad7b0e908d06"
+    },
+    {
+      "path": "records/11-consistency.json",
+      "sha256": "790ec5bb767a6b7a7782d312bff02bfd69f7d8f35509ee5705f277f31796f315"
+    },
+    {
+      "path": "records/12-consistency.json",
+      "sha256": "562cae2fe87f5cf8e15d3e22b5c33cea1eb5d5a6b62983e0ac240e8057493f28"
+    },
+    {
+      "path": "runs/linux-debian-12-arm64-20.19.0.json",
+      "sha256": "1744ff267992c47985c05f05042e632c177f72180b87f92809185752cfc768c9"
+    },
+    {
+      "path": "runs/linux-debian-12-arm64-22.12.0.json",
+      "sha256": "67420d18a0bbf348ea97a1a318228de309a21d1edf6cfa916e6f16078df37582"
+    },
+    {
+      "path": "runs/linux-debian-12-arm64-24.22.2.json",
+      "sha256": "22ff11cd4dd403aa6a03d63f4a3372c8b2b94c0db82679dcf32e4b8839f0d0b0"
+    },
+    {
+      "path": "runs/linux-debian-12-x64-20.19.0.json",
+      "sha256": "e5f4509f855f16f85834d01d450c0d58a8137a0b70b513216f1879ab25df7db1"
+    },
+    {
+      "path": "runs/linux-debian-12-x64-22.12.0.json",
+      "sha256": "e5e31c90fda7da90b15abef2a7f37ac544c4589aa23b7c2952a5682585b11025"
+    },
+    {
+      "path": "runs/linux-debian-12-x64-24.22.2.json",
+      "sha256": "903e615dc1f4dff053636e8c2d1b8feba552451395ac9dfdc671cb3ec049b4b6"
+    },
+    {
+      "path": "runs/linux-ubuntu-24.04-arm64-20.19.0.json",
+      "sha256": "63526487c7f3a32a460f36254b0da109934bd8061ef5527897c08102aebccad6"
+    },
+    {
+      "path": "runs/linux-ubuntu-24.04-arm64-22.12.0.json",
+      "sha256": "dc46d862ef2493eb986872da7ad30d4f41681babbb2eaf8c69f6103ffbef5915"
+    },
+    {
+      "path": "runs/linux-ubuntu-24.04-arm64-24.22.2.json",
+      "sha256": "dd7a9079659a34f856783e7ae062a6b0d3ee25b9a2c125e31c00d08b102fb03f"
+    },
+    {
+      "path": "runs/linux-ubuntu-24.04-x64-20.19.0.json",
+      "sha256": "04fe643977d67506a1c6c7d12ce997d3e193da5f6a747b0637d12bd9038a9d7b"
+    },
+    {
+      "path": "runs/linux-ubuntu-24.04-x64-22.12.0.json",
+      "sha256": "b24d89781aa221061ca8b081b4a1bacf5c375e231ce78fca910bdb0116e5cb08"
+    },
+    {
+      "path": "runs/linux-ubuntu-24.04-x64-24.22.2.json",
+      "sha256": "a0d3fdf6a271cc9778c80bb53f37d7a0ef7e0f08a0f9c8540df1df9316ca89ac"
+    },
+    {
+      "path": "runs/node-20.19.0.json",
+      "sha256": "127690af5b1b30327d25aa2ba5a6c99d4cc22260caf9ab96b773e36d47cd36d7"
+    },
+    {
+      "path": "runs/node-22.12.0.json",
+      "sha256": "a71937d76561c574d70a91c38bfd0550a09ae1d282947172b383d7294cf5cf49"
+    },
+    {
+      "path": "runs/node-24.22.2.json",
+      "sha256": "6db6888195c9375a05e5f5df047c21647b24561a4ef065917b315d97422b72d7"
+    },
+    {
+      "path": "runs/studio.json",
+      "sha256": "248f7dbfdab7d91f3c7c9d4dcd6835ebd061b5961d31d152a6595053f78f3c17"
+    }
+  ],
+  "totalBytes": 414585
+}

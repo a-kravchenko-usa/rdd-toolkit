@@ -1,0 +1,404 @@
+{
+  "kind": "linux",
+  "artifactSha256": "4417531c20dd2715b63ab2b9e214c55ab3a755bc2443de9be66f76ae7510129d",
+  "os": "linux",
+  "osVersion": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"; VERSION_ID=\"24.04\"",
+  "arch": "aarch64",
+  "node": "22.12.0",
+  "npm": "10.9.0",
+  "result": "passed",
+  "outcome": "full",
+  "counts": {
+    "passed": 68,
+    "failed": 0,
+    "excluded": 0
+  },
+  "distribution": "ubuntu-24.04",
+  "tier": "V1",
+  "studio": {
+    "passed": 22,
+    "failed": 0
+  },
+  "isolation": {
+    "evidence": "E4",
+    "positiveControl": true,
+    "observation": "container with --network none: interfaces: lo(unknown), tunl0(down), gre0(down), gretap0(down), erspan0(down), ip_vti0(down), ip6_vti0(down), sit0(down), ip6tnl0(down), ip6gre0(down); up other than loopback: none; a connection to a non-loopback address: error ENETUNREACH; no mounts"
+  },
+  "image": {
+    "tag": "rdd-linux-ubuntu-24.04-arm64-node22.12.0",
+    "id": "sha256:545c677c40d69b538804458390aa5907adf34d93092f2d40724c8462652fefb0"
+  },
+  "kernel": "7.0.14-linuxkit",
+  "uname": "Linux 249f437adc3f 7.0.14-linuxkit #1 SMP PREEMPT Fri Oct 16 11:55:50 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux",
+  "uid": 1001,
+  "mounts": [
+    "/",
+    "/proc",
+    "/dev",
+    "/dev/pts",
+    "/sys",
+    "/sys/fs/cgroup",
+    "/dev/mqueue",
+    "/dev/shm",
+    "/usr/sbin/docker-init",
+    "/etc/hostname",
+    "/etc/hosts",
+    "/etc/resolv.conf",
+    "/proc/bus",
+    "/proc/fs",
+    "/proc/irq",
+    "/proc/sys",
+    "/proc/sysrq-trigger",
+    "/proc/interrupts",
+    "/proc/kcore",
+    "/proc/keys",
+    "/proc/scsi",
+    "/proc/timer_list",
+    "/sys/firmware"
+  ],
+  "dockerMounts": "[]",
+  "docker": "client 29.9.1 / server 29.9.1 (linux/arm64)",
+  "note": "The container shares the kernel of the host's Linux virtual machine.",
+  "checks": [
+    {
+      "id": "non-root-user",
+      "status": "passed",
+      "detail": "uid 1001"
+    },
+    {
+      "id": "only-loopback-interface",
+      "status": "passed",
+      "detail": "interfaces: lo(unknown), tunl0(down), gre0(down), gretap0(down), erspan0(down), ip_vti0(down), ip6_vti0(down), sit0(down), ip6tnl0(down), ip6gre0(down); up other than loopback: none"
+    },
+    {
+      "id": "non-loopback-connection-fails",
+      "status": "passed",
+      "detail": "a connection to a non-loopback address: error ENETUNREACH"
+    },
+    {
+      "id": "install-offline-from-tarball",
+      "status": "passed",
+      "detail": "global-style install with the registry unreachable"
+    },
+    {
+      "id": "installation-made-read-only",
+      "status": "passed",
+      "detail": "every command ran against a read-only installation"
+    },
+    {
+      "id": "emulator-home-artifact",
+      "status": "passed",
+      "detail": "no emulator artifact in a fresh home: nothing is ignored"
+    },
+    {
+      "id": "case:help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:help-short",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:version",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:bare",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:unknown-command",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:unknown-option",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:cwd-missing",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:adopt-help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:adopt-bogus",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agent-help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agent-bogus",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agents-help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agents-bogus",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:init-help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:init-bogus",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:studio-help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:studio-bogus",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:update-help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:update-bogus",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:validate-help",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:validate-bogus",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:init-empty",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:init-dry-run",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:init-claude-code",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:init-conflict",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:init-twice",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:adopt-report",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:adopt-confirm",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:adopt-empty-directory",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:validate-clean",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:validate-findings",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:validate-not-initialized",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:update-preview",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:update-confirm",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:update-from-2-0-0",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agents-none",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agents-stub",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agent-unavailable",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agent-mock",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "case:agent-refused-prompt",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "studio-ready",
+      "status": "passed",
+      "detail": "the ready report names http://127.0.0.1:33791/"
+    },
+    {
+      "id": "studio-loopback-only",
+      "status": "passed",
+      "detail": "listening sockets on port 33791: 0100007F"
+    },
+    {
+      "id": "studio-launch-single-use",
+      "status": "passed",
+      "detail": "the launch address used a second time answered 403"
+    },
+    {
+      "id": "studio-lock-held",
+      "status": "passed",
+      "detail": ".rdd/studio.lock names process 813"
+    },
+    {
+      "id": "studio-observation",
+      "status": "passed",
+      "detail": "a file created outside Studio reaches the connected page"
+    },
+    {
+      "id": "studio-document-save",
+      "status": "passed",
+      "detail": "the saved file holds exactly the bytes sent and no temporary file remains"
+    },
+    {
+      "id": "studio-terminal-created",
+      "status": "passed",
+      "detail": "create-result: {\"type\":\"create-result\",\"outcome\":\"created\",\"id\":\"f25bcb489c7e7bfbcf0e80b1ee871618\"}"
+    },
+    {
+      "id": "studio-terminal-command",
+      "status": "passed",
+      "detail": "the shell runs in the project folder and prints a command's output"
+    },
+    {
+      "id": "studio-terminal-resize",
+      "status": "passed",
+      "detail": "the program sees the new size (40 rows, 120 columns)"
+    },
+    {
+      "id": "studio-review",
+      "status": "passed",
+      "detail": null
+    },
+    {
+      "id": "studio-sigterm",
+      "status": "passed",
+      "detail": "exit 0 in 470 ms"
+    },
+    {
+      "id": "studio-cleanup",
+      "status": "passed",
+      "detail": "lock file gone; background jobs left: 0; Studio's temporary folders: before 0, after 0; attachment instance folders left: 0"
+    },
+    {
+      "id": "studio-stderr-quiet",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "id": "studio-sigint",
+      "status": "passed",
+      "detail": "exit 0; lock file gone"
+    },
+    {
+      "id": "studio-sigint-project",
+      "status": "passed",
+      "detail": "the project is the same after the run (the lock file is gone)"
+    },
+    {
+      "id": "studio-sighup",
+      "status": "passed",
+      "detail": "exit 0; lock file gone"
+    },
+    {
+      "id": "studio-sighup-project",
+      "status": "passed",
+      "detail": "the project is the same after the run (the lock file is gone)"
+    },
+    {
+      "id": "capability-flock-missing-refused",
+      "status": "passed",
+      "detail": "exit 1; rdd: error: Studio cannot ensure that it is the only instance for this project: exclusive access needs /usr/bin/flock (util-linux), which was not found; the project is byte for byte the same"
+    },
+    {
+      "id": "capability-terminal-missing",
+      "status": "passed",
+      "detail": "create-result: {\"type\":\"create-result\",\"outcome\":\"unavailable\",\"reason\":\"missing\"}; documents still open"
+    },
+    {
+      "id": "capability-git-missing",
+      "status": "passed",
+      "detail": "tree-state: {\"kind\":\"unknown\",\"reason\":\"no-git\"}; a terminal still opens"
+    },
+    {
+      "id": "capability-no-graphical-session",
+      "status": "passed",
+      "detail": "no opener was run, the launch address was printed and the reason was said"
+    },
+    {
+      "id": "capability-opener-positive-control",
+      "status": "passed",
+      "detail": "the stand-in opener was run once with 1 argument and the launch address"
+    }
+  ]
+}

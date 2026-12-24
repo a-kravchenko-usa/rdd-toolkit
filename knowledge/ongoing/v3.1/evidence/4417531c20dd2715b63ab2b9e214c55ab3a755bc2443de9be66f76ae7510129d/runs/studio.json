@@ -1,0 +1,598 @@
+{
+  "kind": "studio",
+  "artifactSha256": "4417531c20dd2715b63ab2b9e214c55ab3a755bc2443de9be66f76ae7510129d",
+  "os": "macOS",
+  "osVersion": "27.2.1",
+  "arch": "arm64",
+  "node": "24.22.2",
+  "npm": "11.19.1",
+  "result": "passed",
+  "isolation": {
+    "evidence": "E4",
+    "positiveControl": true,
+    "observation": "sandbox-exec block that permits loopback only; a TCP listener runs on loopback outside the block; a connection from outside the block: connected; a loopback connection from inside the block: connected; a loopback listener and its client from inside the block: connected; a connection to a non-loopback address from inside the block: error EPERM; a name lookup from inside the block: failed ENOTFOUND"
+  },
+  "platform": {
+    "os": "darwin",
+    "osRelease": "macOS 27.2.1 26B131",
+    "kernel": "27.2.0",
+    "architecture": "arm64",
+    "node": {
+      "version": "v24.22.2",
+      "arch": "arm64",
+      "v8": "13.6.233.17-node.63",
+      "executable": "<HOME>/rdd-release-3.1.0/downloads/node-v24.22.2-darwin-arm64/bin/node"
+    },
+    "npm": "11.19.1"
+  },
+  "readiness": {
+    "launches": [
+      {
+        "connectMs": 90,
+        "reportMs": 89
+      },
+      {
+        "connectMs": 89,
+        "reportMs": 88
+      },
+      {
+        "connectMs": 88,
+        "reportMs": 87
+      },
+      {
+        "connectMs": 87,
+        "reportMs": 87
+      },
+      {
+        "connectMs": 85,
+        "reportMs": 85
+      }
+    ],
+    "medianConnectMs": 88,
+    "maxConnectMs": 90,
+    "medianReportMs": 87,
+    "maxReportMs": 89
+  },
+  "checks": [
+    {
+      "id": "network-block",
+      "passed": true,
+      "detail": "every non-loopback connection is blocked and loopback is permitted (positive control passed)"
+    },
+    {
+      "id": "starts-and-reports",
+      "passed": true,
+      "detail": "reported http://127.0.0.1:54136/ for /private/var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd studio run ü é 日本 Ilwufa/project, from /private/var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd studio run ü é 日本 Ilwufa/elsewhere"
+    },
+    {
+      "id": "session-established",
+      "passed": true,
+      "detail": "launch address: 303"
+    },
+    {
+      "id": "page-assets-and-identity",
+      "passed": true,
+      "detail": "page 200, script 200, style 200, identity \"project\""
+    },
+    {
+      "id": "refuses-without-credential",
+      "passed": true,
+      "detail": "without the session: 403"
+    },
+    {
+      "id": "channel-hello",
+      "passed": true,
+      "detail": "channel 101, first frame {\"type\":\"hello\",\"instance\":\"3672903da85830c0\"}"
+    },
+    {
+      "id": "second-launch-refused",
+      "passed": true,
+      "detail": "exit 1: rdd: error: Studio is already running for this project at http://127.0.0.1:54136/ (process 10690)"
+    },
+    {
+      "id": "first-keeps-serving",
+      "passed": true,
+      "detail": "the first instance still answers"
+    },
+    {
+      "id": "stops-on-sigterm",
+      "passed": true,
+      "detail": "exit 0 in 2025 ms"
+    },
+    {
+      "id": "channel-closed-normally",
+      "passed": true,
+      "detail": "close 4001 stopped"
+    },
+    {
+      "id": "state-removed",
+      "passed": true,
+      "detail": "the lock file is gone, the port is free and the project is as it was"
+    },
+    {
+      "id": "no-native-add-on-loaded",
+      "passed": true,
+      "detail": "ws did not load bufferutil or utf-8-validate from the surrounding environment"
+    },
+    {
+      "id": "nothing-outside-the-project",
+      "passed": true,
+      "detail": "the home directory is as it was"
+    },
+    {
+      "id": "observation-starts",
+      "passed": true,
+      "detail": "the channel opened and its first messages were hello, state, records"
+    },
+    {
+      "id": "observation-current",
+      "passed": true,
+      "detail": "the status was current after 239 ms"
+    },
+    {
+      "id": "observation-first-state",
+      "passed": true,
+      "detail": "a new client's first state named [\"knowledge\"], status current, equal to the disk beneath knowledge/: true"
+    },
+    {
+      "id": "observation-metadata-only",
+      "passed": true,
+      "detail": "link symbolic, pipe other, unreadable file file of 20 bytes; nothing behind the link appears"
+    },
+    {
+      "id": "observation-changes-equal-fresh-scan",
+      "passed": true,
+      "detail": "a new file: 380 ms; an edit: 376 ms; a renamed folder: 378 ms; a deleted subtree: 381 ms; 4 changes messages applied in order; the view equals the complete state of a new connection (indicators included): true"
+    },
+    {
+      "id": "observation-no-seam-reachable",
+      "passed": true,
+      "detail": "the environment named the held first scan, silent notifications, long intervals and a 1 ms heartbeat; the first scan finished, changes arrived in time and 0 heartbeats were seen; no installed file names a test seam"
+    },
+    {
+      "id": "observation-prints-nothing-and-stops",
+      "passed": true,
+      "detail": "exit 0 in 2026 ms; standard output after the report was only \"Studio stopped.\"; standard error was empty; the channel closed with 4001 stopped"
+    },
+    {
+      "id": "observation-fsevents-denial-effective",
+      "passed": true,
+      "detail": "a TCP listener runs on loopback outside the block; a connection from outside the block: connected; a loopback connection from inside the block: connected; a loopback listener and its client from inside the block: connected; a connection to a non-loopback address from inside the block: error EPERM; a name lookup from inside the block: failed ENOTFOUND; a recursive watch outside any profile: event; a recursive watch under the plain loopback block: event; a recursive watch under the profile that denies the change notifications: error EMFILE"
+    },
+    {
+      "id": "observation-watch-failure-reported",
+      "passed": true,
+      "detail": "the status became not-current (resources) after 254 ms; no error text and no path in any message"
+    },
+    {
+      "id": "observation-converges-without-notifications",
+      "passed": true,
+      "detail": "an external change reached the page after 989 ms although no notification could be delivered (Studio examines completely after each restart of the failed watch and every 20 s), and the status then read not-current (resources)"
+    },
+    {
+      "id": "observation-failure-prints-nothing-and-stops",
+      "passed": true,
+      "detail": "exit 0 in 2031 ms; standard output after the report was only \"Studio stopped.\"; standard error was empty"
+    },
+    {
+      "id": "documents-network-block",
+      "passed": true,
+      "detail": "these checks ran inside the block: every non-loopback connection blocked, loopback permitted (positive control passed)"
+    },
+    {
+      "id": "documents-open",
+      "passed": true,
+      "detail": "a content frame carrying the file's exact bytes (74), their SHA-256 as the version, editable"
+    },
+    {
+      "id": "documents-save",
+      "passed": true,
+      "detail": "doc-saved, the disk holds the edited text, the version is its SHA-256"
+    },
+    {
+      "id": "documents-save-keeps-the-mode-and-leaves-no-temporary",
+      "passed": true,
+      "detail": "mode 640 kept (0640 set before), temporary files left: 0"
+    },
+    {
+      "id": "documents-conflict-never-overwrites",
+      "passed": true,
+      "detail": "a conflict frame, and the disk still holds the other program's text"
+    },
+    {
+      "id": "documents-protected-name-refused",
+      "passed": true,
+      "detail": "doc-refused, and the file's content appears in nothing the server sent"
+    },
+    {
+      "id": "documents-symbolic-link-refused",
+      "passed": true,
+      "detail": "doc-refused for a link to a file outside the project, which is unchanged and was not shown"
+    },
+    {
+      "id": "documents-link-check",
+      "passed": true,
+      "detail": "the existing document opens and the missing one is not found (opens, not-found)"
+    },
+    {
+      "id": "documents-theme-remembered-for-the-user",
+      "passed": true,
+      "detail": "remembered, and theme.json beneath the user's home holds the theme"
+    },
+    {
+      "id": "documents-need-the-capability",
+      "passed": true,
+      "detail": "a session cookie alone received no document content (the connection was closed)"
+    },
+    {
+      "id": "documents-project-changed-only-where-expected",
+      "passed": true,
+      "detail": "changed: knowledge/doc.md (expected: only doc.md, replaced by the other program's text after the saved edit)"
+    },
+    {
+      "id": "documents-nothing-printed",
+      "passed": true,
+      "detail": "nothing was written to standard output after the start text, and nothing to standard error"
+    },
+    {
+      "id": "documents-stop-is-clean",
+      "passed": true,
+      "detail": "exit 0, no temporary file left, the document holds the other program's text"
+    },
+    {
+      "id": "documents-lost-capability-refused",
+      "passed": true,
+      "detail": "the previous Studio's capability read nothing and wrote nothing at the next Studio"
+    },
+    {
+      "id": "terminals-outside-the-network-block",
+      "passed": true,
+      "detail": "these checks run without the network block, in a second run beside the blocked one: a terminal lists its processes with /bin/ps, which macOS refuses to run inside a sandbox-exec block; no isolation claim is made for them"
+    },
+    {
+      "id": "launch-redirect-carries-a-ticket",
+      "passed": true,
+      "detail": "303 with a single-use claim ticket in the fragment: true"
+    },
+    {
+      "id": "capability-claimed",
+      "passed": true,
+      "detail": "the ticket was redeemed over the channel and terminals are available"
+    },
+    {
+      "id": "login-shell-in-the-canonical-root",
+      "passed": true,
+      "detail": "a terminal device ttys006, a login shell, /private/var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd studio run ü é 日本 Ilwufa/terminal-project, 30 100"
+    },
+    {
+      "id": "input-and-interrupt",
+      "passed": true,
+      "detail": "a command was interrupted with Ctrl-C (true) and the shell went on"
+    },
+    {
+      "id": "resize",
+      "passed": true,
+      "detail": "the program saw 40 rows and 120 columns after the resize"
+    },
+    {
+      "id": "close-and-confirmation",
+      "passed": true,
+      "detail": "an idle shell: closed; a running command: needs-confirmation, then closed; nothing runs on either terminal"
+    },
+    {
+      "id": "native-helper-executable",
+      "passed": true,
+      "detail": "spawn-helper is a regular file with mode 755"
+    },
+    {
+      "id": "no-test-seam-in-the-package",
+      "passed": true,
+      "detail": "no name of a test seam appears in any file of the installed package"
+    },
+    {
+      "id": "stops-ending-every-terminal-and-leaves-nothing",
+      "passed": true,
+      "detail": "exit 0 in 162 ms, the lock is gone and the project is as it was"
+    },
+    {
+      "id": "security-network-block",
+      "passed": true,
+      "detail": "these checks ran inside the block: every non-loopback connection blocked, loopback permitted (positive control passed)"
+    },
+    {
+      "id": "security-launch-address-is-single-use",
+      "passed": true,
+      "detail": "the launch address used a second time: 403, no cookie set, the fixed refusal text"
+    },
+    {
+      "id": "security-foreign-origin-refused",
+      "passed": true,
+      "detail": "another origin on a request: 403; another port's origin: 403; on an upgrade: 403 with no frame"
+    },
+    {
+      "id": "security-no-or-forged-session-refused",
+      "passed": true,
+      "detail": "no session: 403; a forged session: 403; an upgrade with a forged session: 403; an upgrade without the cookie: 403; no protocol switch and no frame"
+    },
+    {
+      "id": "security-documents-outside-the-project-refused",
+      "passed": true,
+      "detail": "a parent segment inside the path: doc-refused; a leading parent segment: doc-refused; an absolute path: doc-refused; a link that leads out of the project: doc-refused; no content frame, the outside text appears in nothing the server sent, and the outside file is unchanged"
+    },
+    {
+      "id": "security-two-projects-at-once",
+      "passed": true,
+      "detail": "ports 54170 and 54181; each served only its own project (\"security-project\" and \"security-second-project\"); the session of one is refused by the other"
+    },
+    {
+      "id": "security-second-instance-has-its-own-documents",
+      "passed": true,
+      "detail": "a document of the first project asked of the second instance: doc-refused"
+    },
+    {
+      "id": "security-both-stop-cleanly",
+      "passed": true,
+      "detail": "exit 0 and 0, both locks gone, both ports free"
+    },
+    {
+      "id": "security-session-of-a-stopped-instance-refused",
+      "passed": true,
+      "detail": "the earlier instance's session as it was: 403; under the new instance's cookie name: 403; on an upgrade: 403"
+    },
+    {
+      "id": "security-final-stop-and-project-unchanged",
+      "passed": true,
+      "detail": "exit 0, the lock gone; both projects hold exactly what they held before the run (the one link this check made apart)"
+    },
+    {
+      "id": "readiness-figures-recorded",
+      "passed": true,
+      "detail": "5 launches from the process spawn: first accepted connection 90, 89, 88, 87, 85 ms (median 88, maximum 90); start report 89, 88, 87, 87, 85 ms (median 87, maximum 89). Recorded, not asserted (the experiment's reference figure is about 3 s)"
+    },
+    {
+      "id": "records-network-block",
+      "passed": true,
+      "detail": "these checks ran inside the block: every non-loopback connection blocked, loopback permitted (positive control passed)"
+    },
+    {
+      "id": "records-delivered-equal-expected",
+      "passed": true,
+      "detail": "the delivered records (two versions, three Stories, parent slices, both registries' open counts) equal the values this check wrote; the project declares methodology 3.1.0, written by the installed rdd init"
+    },
+    {
+      "id": "records-external-change-delivered",
+      "passed": true,
+      "detail": "a Story stage, a checked parent slice and a new Open Issue row, written by another program while Studio ran, were delivered without a restart and equal the new values (Awaiting Approval, 2 of 3 slices checked, 3 open Issues)"
+    },
+    {
+      "id": "records-unknown-term-delivered-as-unknown",
+      "passed": true,
+      "detail": "a stage written with an unknown term was delivered as invalid, not as a stage value; every other value was unchanged"
+    },
+    {
+      "id": "records-unreadable-hub-delivered-as-unknown",
+      "passed": true,
+      "detail": "a version hub that nobody may read (mode 000) was delivered as unreadable for its status and release date, never as a value; every other value was unchanged"
+    },
+    {
+      "id": "records-readable-hub-delivered-again",
+      "passed": true,
+      "detail": "once the hub could be read again its values were delivered again, with no restart"
+    },
+    {
+      "id": "records-oversized-registry-delivered-as-unknown",
+      "passed": true,
+      "detail": "a registry of 1 MiB + 1 byte was delivered as unreadable (not as a count, not as zero); the other registry and every other value were unchanged"
+    },
+    {
+      "id": "records-stop-is-clean",
+      "passed": true,
+      "detail": "exit 0, the lock is gone"
+    },
+    {
+      "id": "commands-outside-the-network-block",
+      "passed": true,
+      "detail": "these checks run without the network block: a command starts the agent in a pseudo-terminal, and a terminal lists its processes with /bin/ps, which macOS refuses to run inside a sandbox-exec block; no isolation claim is made for them"
+    },
+    {
+      "id": "commands-available-for-the-recorded-integration",
+      "passed": true,
+      "detail": "the commands message names the recorded integration claude-code and the Plan command is available"
+    },
+    {
+      "id": "commands-accepted-reaches-the-agent-exactly",
+      "passed": true,
+      "detail": "the stand-in was started once with [\"--session-id\",\"5bacf9ea-58f0-49b5-8448-e7946314fd33\",\"--\",\"/rdd-plan 001-building\"] (context reporting is not attached: the four original arguments, as the adapter contract says) in the canonical project root"
+    },
+    {
+      "id": "commands-world-unchanged-until-the-agent-writes",
+      "passed": true,
+      "detail": "no change reached the page and no file of the project differed while the stand-in ran and wrote nothing"
+    },
+    {
+      "id": "commands-delivered-world-equals-what-the-agent-wrote",
+      "passed": true,
+      "detail": "the file the stand-in wrote (24 bytes) was delivered as a change of the same path and size"
+    },
+    {
+      "id": "commands-hostile-prompt-arrives-whole-and-runs-nothing",
+      "passed": true,
+      "detail": "the prompt (quotes, a command substitution, backticks, a semicolon, a line feed, a tab, backslashes) arrived as one argument, byte for byte, and no command in it ran"
+    },
+    {
+      "id": "commands-each-refusal-starts-nothing",
+      "passed": true,
+      "detail": "an unknown Story: target-gone; a Story of a released version asked to be specified: version-not-in-development; the release of a released version: version-not-in-development; a text with a control character: text; a blank text for a new Story: blank; a command whose Skill is not installed: command-unavailable; a connection without the capability: closed; the stand-in was started 0 times by them"
+    },
+    {
+      "id": "commands-story-stage-is-not-a-gate",
+      "passed": true,
+      "detail": "a Story whose Plan awaits approval was dispatched for Implement as asked: Studio does not decide on stages (the methodology and the agent do)"
+    },
+    {
+      "id": "commands-stop-is-clean-and-project-changed-only-where-expected",
+      "passed": true,
+      "detail": "exit 0, the lock gone; changed: .claude/skills/rdd-tasks/SKILL.md, knowledge/ongoing/v2/stories/001-building/written-by-the-stand-in.md (expected: the stand-in's file and the Skill the check removed)"
+    },
+    {
+      "id": "archive-outside-the-network-block",
+      "passed": true,
+      "detail": "these checks run without the network block: the refusals of a command are reached only once terminals are available, and inside the block they are not (a terminal lists its processes with /bin/ps, which macOS refuses to run inside a sandbox-exec block); no isolation claim is made for them"
+    },
+    {
+      "id": "archive-document-editable-while-in-development",
+      "passed": true,
+      "detail": "a document beneath knowledge/ongoing/v2, recorded In Development, opened editable at its version f4aeebc01abe"
+    },
+    {
+      "id": "archive-release-delivered",
+      "passed": true,
+      "detail": "the version's recorded status, changed on disk, was delivered as Released without a restart"
+    },
+    {
+      "id": "archive-new-story-and-release-refused-and-agent-not-started",
+      "passed": true,
+      "detail": "a New Story: version-not-in-development; a Release: version-not-in-development; the stand-in agent's record holds 0 starts"
+    },
+    {
+      "id": "archive-document-opens-read-only",
+      "passed": true,
+      "detail": "the same document, now beneath a Released version: editable false, reason released-version, the bytes shown are the file's"
+    },
+    {
+      "id": "archive-save-and-recreate-answered-read-only-with-the-disk-unchanged",
+      "passed": true,
+      "detail": "a save with the loaded version: doc-cannot-save released-version; a recreation: doc-cannot-save released-version; the document holds its bytes, the recreated file does not exist, 0 temporary files"
+    },
+    {
+      "id": "archive-stop-is-clean-and-project-changed-only-by-the-release",
+      "passed": true,
+      "detail": "exit 0; the only change to the project: knowledge/ongoing/v2/v2.md (the check's own edit of the hub)"
+    },
+    {
+      "id": "tree-isolation-claims",
+      "passed": true,
+      "detail": "copy B (no Git) ran inside the loopback-only block; copy A ran inside it too (the machine's Git was shown to run inside the block by its positive control)"
+    },
+    {
+      "id": "tree-fixture-repository-built",
+      "passed": true,
+      "detail": "the check built a throwaway repository with one commit in the temporary project copy (the machine's Git is used only for this fixture)"
+    },
+    {
+      "id": "tree-lists-exactly-the-changed-files",
+      "passed": true,
+      "detail": "the tree listed knowledge/added-by-the-check.md:added, knowledge/ongoing/v2/stories/001-building/glossary-needle.md:changed (total 2); the untracked protected file and the Toolkit's own folder are not listed"
+    },
+    {
+      "id": "tree-difference-equals-the-edit",
+      "passed": true,
+      "detail": "the difference of the modified document added [\"+A line the check appended after the commit.\"] and removed 0 lines"
+    },
+    {
+      "id": "tree-discard-changes-exactly-the-files-shown",
+      "passed": true,
+      "detail": "the discard answered discarded (restored 1, deleted 1); the modified document equals its committed text, the added file is gone, the untracked protected file is still there; files that differ from before the edits: none"
+    },
+    {
+      "id": "tree-search-by-name-and-content-never-reaches-a-protected-file",
+      "passed": true,
+      "detail": "a name finds the document, its words are found by content as text, a term that is only inside .env finds nothing (total 0), no result names a .env file, and the term appears in nothing the server sent"
+    },
+    {
+      "id": "tree-says-git-is-unavailable-without-git",
+      "passed": true,
+      "detail": "with no git on the search path the tree said \"unknown\" (\"no-git\"), not an empty or invented list"
+    },
+    {
+      "id": "tree-search-without-git-equals-search-with-git",
+      "passed": true,
+      "detail": "the same three searches gave the same results without a repository (name equal, content equal, the .env-only term nothing)"
+    },
+    {
+      "id": "tree-documents-and-records-behave-the-same-without-git",
+      "passed": true,
+      "detail": "with Git: records equal the model, open editable, save doc-saved, disk holds the saved text; without: records equal the model, open editable, save doc-saved, disk holds the saved text"
+    },
+    {
+      "id": "tree-both-instances-stop-cleanly",
+      "passed": true,
+      "detail": "exit 0 and 0, both locks gone"
+    },
+    {
+      "id": "session-outside-the-network-block",
+      "passed": true,
+      "detail": "these checks run without the network block: the sequence includes a command and a terminal, and a terminal lists its processes with /bin/ps, which macOS refuses to run inside a sandbox-exec block; no isolation claim is made for them, and the blocked passes' claims are not extended to this one"
+    },
+    {
+      "id": "session-foreign-origin-refused",
+      "passed": true,
+      "detail": "a request with another origin, with a valid session: 403"
+    },
+    {
+      "id": "session-records-delivered",
+      "passed": true,
+      "detail": "the delivered records equal the values the check wrote"
+    },
+    {
+      "id": "session-external-change-delivered",
+      "passed": true,
+      "detail": "an external edit of a Story stage was delivered without a restart"
+    },
+    {
+      "id": "session-command-reached-the-stand-in",
+      "passed": true,
+      "detail": "the stand-in was started 1 time with \"/rdd-plan 001-building\""
+    },
+    {
+      "id": "session-terminal-runs-sleep-300",
+      "passed": true,
+      "detail": "a terminal runs sleep 300 as PID 10927"
+    },
+    {
+      "id": "session-document-saved",
+      "passed": true,
+      "detail": "a document was saved with its loaded version and the disk holds the edited text"
+    },
+    {
+      "id": "session-working-tree-lists-the-edits",
+      "passed": true,
+      "detail": "the tree lists knowledge/ongoing/v2/stories/001-building/001-building.md:changed, knowledge/ongoing/v2/stories/001-building/glossary-needle.md:changed"
+    },
+    {
+      "id": "session-release-delivered-and-archive-refuses",
+      "passed": true,
+      "detail": "the release was delivered; a New Story was refused, a save was answered read-only, the file kept its saved text, and the stand-in was not started again"
+    },
+    {
+      "id": "session-search-finds-the-document",
+      "passed": true,
+      "detail": "a search by name found 1 result(s) including the document"
+    },
+    {
+      "id": "session-sigterm-ends-clean",
+      "passed": true,
+      "detail": "exit 0 in 151 ms; the lock is gone; 0 save temporaries; 0 entries in the instance's own temporary directory; the project differs only where the sequence wrote: knowledge/ongoing/v2/stories/001-building/001-building.md, knowledge/ongoing/v2/stories/001-building/glossary-needle.md, knowledge/ongoing/v2/v2.md"
+    },
+    {
+      "id": "session-no-process-left-after-sigterm",
+      "passed": true,
+      "detail": "2 processes had descended from the instance (a shell, the terminal's sleep, the stand-in's terminal); after the stop 0 of them are alive and 0 processes that name the project path were started and remain"
+    },
+    {
+      "id": "session-kill-survivors-recorded-with-identity",
+      "passed": true,
+      "detail": "the instance was killed with SIGKILL and left 1 of the 3 processes that had descended from it, NOT clean: PID 10941, parent 1, started Thu Dec 24 08:24:08 2026, working directory /private/var/folders/k3/f1_kt_fd5tz9rj5c2sh03x2w0000gn/T/rdd studio run ü é 日本 Ilwufa/session-project, command \"sleep 305\""
+    },
+    {
+      "id": "session-kill-recovery-starts-and-serves",
+      "passed": true,
+      "detail": "after the kill (the lock file was left behind) a new instance started, claimed a session and served the same project"
+    },
+    {
+      "id": "session-kill-owned-processes-cleaned-up-and-nothing-left",
+      "passed": true,
+      "detail": "the check stopped the 1 processes it owned that were still alive (10941), re-identified by PID, start time and command first; the process table afterwards shows 0 of the 5 owned processes alive; the recovered instance stopped with exit 0; no other process names the project path"
+    }
+  ]
+}

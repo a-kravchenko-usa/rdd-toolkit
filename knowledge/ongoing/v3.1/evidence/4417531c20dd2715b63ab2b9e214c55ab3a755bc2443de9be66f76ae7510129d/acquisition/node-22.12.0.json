@@ -1,0 +1,19 @@
+{
+  "item": "node 22.12.0",
+  "source": "https://nodejs.org/dist/v22.12.0/node-v22.12.0-darwin-arm64.tar.gz",
+  "version": "22.12.0",
+  "size": 48568612,
+  "sha256": "293dcc6c2408da21562d135b0412525e381bb6fe150d688edb58fe850d0f3e13",
+  "checksum": {
+    "result": "match",
+    "expected": "293dcc6c2408da21562d135b0412525e381bb6fe150d688edb58fe850d0f3e13",
+    "actual": "293dcc6c2408da21562d135b0412525e381bb6fe150d688edb58fe850d0f3e13",
+    "note": "A match establishes agreement with the checksum file obtained from the same official origin over HTTPS; it is not authenticity independent of that origin."
+  },
+  "signature": {
+    "result": "not performed",
+    "reason": "no OpenPGP verification is performed by this step (no OpenPGP tool is installed or used)"
+  },
+  "extractedTo": "<HOME>/rdd-release-3.1.0/downloads/node-v22.12.0-darwin-arm64",
+  "run": "acquired"
+}

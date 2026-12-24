@@ -97,7 +97,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "568830d2638a1d7b1ca9e8c731866cccf7572686b615e619c239808a5686df29"
+          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -117,8 +117,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-getting-started",
-        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
+        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#getting-started",
+        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
       }
     },
     "getting-started/installation": {
@@ -133,7 +133,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "568830d2638a1d7b1ca9e8c731866cccf7572686b615e619c239808a5686df29"
+          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -157,8 +157,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-getting-startedinstallation",
-        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
+        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#getting-startedinstallation",
+        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
       }
     },
     "getting-started/new-project": {
@@ -173,7 +173,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "568830d2638a1d7b1ca9e8c731866cccf7572686b615e619c239808a5686df29"
+          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -201,8 +201,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-documentation-check.md#getting-startednew-project",
-        "revision": "d6d88df55ad79a4313c7fcf50d5f5b37d0463020"
+        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#getting-startednew-project",
+        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
       }
     },
     "getting-started/first-story": {
@@ -1009,7 +1009,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "568830d2638a1d7b1ca9e8c731866cccf7572686b615e619c239808a5686df29"
+          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1029,8 +1029,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-guidesupdating",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#guidesupdating",
+        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
       }
     },
     "studio": {
@@ -1045,7 +1045,7 @@
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
-          "sha256": "50a17a122107dabdef10232f14d5b299382dbbcb0241e859e5a122bcfdf5455a"
+          "sha256": "3d76f4f4ff0513ef5254f49519b9c3ca72710ab380283f176d8506e97180f13c"
         },
         {
           "path": "packages/presentation/src/commands/composer.ts",
@@ -1093,7 +1093,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "568830d2638a1d7b1ca9e8c731866cccf7572686b615e619c239808a5686df29"
+          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -1113,8 +1113,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#studio",
-        "revision": "d1c0def395ccc279d56110eb178c5bd6ca05d374"
+        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#studio",
+        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
       }
     },
     "studio/visual-world": {
@@ -1149,7 +1149,7 @@
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
-          "sha256": "50a17a122107dabdef10232f14d5b299382dbbcb0241e859e5a122bcfdf5455a"
+          "sha256": "3d76f4f4ff0513ef5254f49519b9c3ca72710ab380283f176d8506e97180f13c"
         },
         {
           "path": "packages/presentation/src/commands/composer.ts",
@@ -1201,8 +1201,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-studioknowledge",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#studioknowledge",
+        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
       }
     },
     "studio/terminals": {
@@ -1217,7 +1217,7 @@
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
-          "sha256": "50a17a122107dabdef10232f14d5b299382dbbcb0241e859e5a122bcfdf5455a"
+          "sha256": "3d76f4f4ff0513ef5254f49519b9c3ca72710ab380283f176d8506e97180f13c"
         },
         {
           "path": "packages/presentation/src/commands/composer.ts",
@@ -1261,7 +1261,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "568830d2638a1d7b1ca9e8c731866cccf7572686b615e619c239808a5686df29"
+          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -1281,8 +1281,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-studioterminals",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#studioterminals",
+        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
       }
     },
     "reference/cli": {
@@ -1513,7 +1513,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "568830d2638a1d7b1ca9e8c731866cccf7572686b615e619c239808a5686df29"
+          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1573,8 +1573,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-referenceproject-structure",
-        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
+        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#referenceproject-structure",
+        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
       }
     },
     "reference/records": {
@@ -1629,7 +1629,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "568830d2638a1d7b1ca9e8c731866cccf7572686b615e619c239808a5686df29"
+          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1661,8 +1661,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-referenceplatforms",
-        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
+        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#referenceplatforms",
+        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
       }
     },
     "reference/troubleshooting": {

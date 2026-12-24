@@ -36,7 +36,7 @@ No `SC-*`: development tooling without a user interface. Nothing was changed, de
 
 ## Product obligations
 
-- **PM-1:** after the Fundamental changes `impact` named nine pages. Each was checked and none needed an edit ([record](./documentation-check.md)). The page-by-page verification follows the commit of the sources.
+- **PM-1:** after the Fundamental changes `impact` named nine pages. Each was checked and none needed an edit ([record](./documentation-check.md)). All nine were then verified page by page against the committed sources (`96809e5`); `impact` shows no drift, and the Documentation's tests passed (120 of 120).
 - **PM-2:** no presentation release was produced.
 - **PM-3:** this Story needs no entry of its own, and neither does the fix of `Q-083`: a user of the Toolkit cannot notice either.
 

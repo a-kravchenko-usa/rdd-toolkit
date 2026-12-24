@@ -1,0 +1,11 @@
+/* CANDIDATE for @rdd-toolkit/presentation (Story v3/005, Sandbox S1): the optional carousel chips, bottom right of the world's region. */
+.rdd-carousel { position: absolute; right: 12px; bottom: 12px; max-width: calc(100% - 24px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; z-index: 1050; pointer-events: none; }
+.rdd-carousel-chip { pointer-events: auto; box-sizing: border-box; min-width: 40px; min-height: 40px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; border: 1px solid var(--car-border); background: var(--car-bg); color: var(--car-text); box-shadow: var(--car-shadow); font: 600 0.8125rem/1.2 var(--car-font); cursor: pointer; touch-action: manipulation; transition: background 0.15s ease, transform 0.15s ease; }
+.rdd-carousel-chip:not([data-journey]) { padding: 0; }
+.rdd-carousel-chip:not([aria-disabled="true"]):hover { background: var(--car-hover); transform: translateY(-1px); }
+.rdd-carousel-chip:not([aria-disabled="true"]):active { transform: translateY(0); }
+.rdd-carousel-chip:focus-visible { outline: 2px solid var(--car-focus); outline-offset: 2px; }
+.rdd-carousel-chip[aria-disabled="true"] { opacity: 0.45; cursor: default; box-shadow: none; }
+.rdd-carousel-arrow { font-size: 1.375rem; line-height: 1; margin-top: -0.15em; }
+.rdd-carousel-words { min-width: 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .rdd-carousel-chip { transition: none; } }

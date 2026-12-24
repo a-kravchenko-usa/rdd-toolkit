@@ -219,3 +219,5 @@ Practice projects outside the repository, made with the published Toolkit `3.0.0
 
 **Commit Gate.** Typecheck and lint passed. Baseline of the affected workspaces (`apps/*`, `packages/{agents,core,presentation,schemas}`, `tests/reporter`, `tools/migration-fixtures`): 6,251 passed, 1 failed, the known `Q-080`. 663 s, one minute over the ten that I had estimated. Reused, because nothing relevant changed since: `tools/methodology`, `packages/methodology`, `tools/distribution` (two files). Not run before the commit: the browser tests and the rest of `tools/distribution` and `tools/presentation`; Full Tests follows.
 
+**First commit `e806584`**, then the page verification: 37 pages (the 34 that the impact check named and three more that were edited), each with its section in [documentation-check.md](./documentation-check.md). `impact`: no drift. After it: `public-documentation` 120 passed, the changelog check 15 passed. **Slice 10 complete.** Second commit with these records. Not pushed.
+

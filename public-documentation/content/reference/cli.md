@@ -10,7 +10,7 @@ The `rdd` command-line interface has seven commands. This page describes what ea
 | [`rdd update`](#update) | Moves a project to the methodology version bundled with the Toolkit | Only with `--confirm <plan-id>` |
 | [`rdd agents`](#agents) | Shows which supported AI agents are available | No |
 | [`rdd agent`](#agent) | Starts an AI agent in an initialized project | Not itself. The agent works with your permissions |
-| [`rdd studio`](#studio) | Serves RDD Studio for the project and opens it in your browser | Its own lock file, and what you save or confirm in Studio. Also private copies of images you drop on a terminal, in the system's temporary folder outside the project, removed when that terminal's program ends. A launcher and its record, outside the project, only when you make one in the page. In development, your choice of theme, in your per-user data folder, only when you make one |
+| [`rdd studio`](#studio) | Serves RDD Studio for the project and opens it in your browser | Its own lock file, and what you save or confirm in Studio. Also private copies of images you drop on a terminal, in the system's temporary folder outside the project, removed when that terminal's program ends. A launcher and its record, outside the project, only when you make one in the page. Your choice of theme, in your per-user data folder, only when you make one |
 
 ## Usage summaries {#usage}
 
@@ -66,7 +66,7 @@ rdd init --agent claude-code
 | `--dry-run` | Show what would be created, and any conflicts, without writing anything |
 | `--agent <ids>` | Also install the files for these agent integrations, separated by commas. The ids are `claude-code` and `codex`; the OpenAI Codex integration is [Available with limitations](/docs/reference/platforms/#agents) |
 
-With `--agent claude-code` it also creates `CLAUDE.md` and the 14 agent commands under `.claude/skills/`, as described on [Agent integrations](/docs/reference/agent-integrations/#claude-code). With `--agent codex` it creates the same agent commands under `.agents/skills/`. Installing them does not need the agent: `rdd init` never runs one.
+With `--agent claude-code` it also creates `CLAUDE.md` and the 16 agent commands under `.claude/skills/`, as described on [Agent integrations](/docs/reference/agent-integrations/#claude-code). With `--agent codex` it creates the same agent commands under `.agents/skills/`. Installing them does not need the agent: `rdd init` never runs one.
 
 A new, empty project is a folder whose visible entries are only ones `rdd init` creates itself. Hidden entries such as `.git` are ignored, so an empty folder, or one right after `git init`, gets `v1`. A folder that already holds a `README.md` or code does not; there, register the first version with [`/rdd-register-version`](/docs/reference/skills/#rdd-register-version).
 
@@ -88,7 +88,7 @@ Plan:
   …
   create     knowledge/ongoing/v1/v1.md
 Version v1 will be registered as In Development.
-Dry run with integration claude-code: no changes were made (47 to create, 0 unchanged, 0 conflicts).
+Dry run with integration claude-code: no changes were made (51 to create, 0 unchanged, 0 conflicts).
 ```
 
 The preview writes nothing. It exits with `0` when the real run would be accepted, and with `1`, listing each conflict, when it would be refused. It describes the folder at that moment: the real run plans again.
@@ -101,7 +101,7 @@ rdd init
 
 ```output
 Project root: /Users/you/projects/example
-Already initialized with methodology 3.0.0. Nothing was changed: rdd init does not update or verify an initialized project.
+Already initialized with methodology 3.1.0. Nothing was changed: rdd init does not update or verify an initialized project.
 ```
 
 With `--agent`, it adds the listed integrations to the initialized project, or completes one that the manifest records only in part. It creates files that are missing and not recorded, records those already present and identical, and never repairs a recorded file.

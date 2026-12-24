@@ -1,6 +1,6 @@
 This guide registers versions and records releases with the agent commands `/rdd-register-version` and `/rdd-release-version`, and describes renaming a version with `/rdd-rename-version`, which is [**Available with limitations**](/docs/reference/platforms/#rename-version). What a version is, how versions inherit problems and what a release does to Stories are explained in [Versions and releases](/docs/concepts/versions/). What this page says the agent does is what the methodology instructs it to do.
 
-All three commands organize the project's knowledge only. Under the methodology, they do not inspect or change code, run tests, deploy or perform Git operations. They do not change Fundamental knowledge either, except that a rename repairs links and paths in it. In methodology 3.1.0, which is **In development** and in no released version yet, recording a release does the same for links to what it moves.
+All three commands organize the project's knowledge only. Under the methodology, they do not inspect or change code, run tests, deploy or perform Git operations. They do not change Fundamental knowledge either, except that a rename repairs links and paths in it. Since methodology 3.1.0, recording a release does the same for links to what it moves.
 
 ## Before you begin {#before}
 
@@ -93,7 +93,7 @@ The rest needs no decision of yours:
 - Problems are carried over and synchronized with the destination; see [How problems carry over in a release](#problems).
 - The released version is marked `Released`, with the date you gave, or the day of the command.
 
-In the development state of the methodology, a [Superstory](/docs/guides/parallel-work/#superstories) whose parts have begun takes one copy-or-leave decision for all of them; see [What happens to Stories](/docs/concepts/versions/#stories). Superstories are **In development** and in no released version yet.
+A [Superstory](/docs/guides/parallel-work/#superstories) whose parts have begun takes one copy-or-leave decision for all of them; see [What happens to Stories](/docs/concepts/versions/#stories).
 
 The agent stops before changing anything, and asks you, when the source or destination is ambiguous, when a Story's recorded state is contradictory, when a fix workspace's problem has no record in the destination, and when another conflict of identities or paths cannot be resolved under the methodology's rules. The same applies to Story 000, used to bring an existing project's accumulated knowledge into RDD: it is never renumbered, and the release stops when a migration session may be writing.
 

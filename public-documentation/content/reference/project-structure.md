@@ -2,7 +2,7 @@ An RDD project is your own repository with a few files and folders added. This p
 
 ## At a glance {#tree}
 
-For example, a project initialized in an empty folder with `rdd init --agent claude-code` contains the following. Only one of the 14 agent command folders is shown:
+For example, a project initialized in an empty folder with `rdd init --agent claude-code` contains the following. Only one of the 16 agent command folders is shown:
 
 ```text
 example/
@@ -12,7 +12,7 @@ example/
 ├── PRODUCT_METHODOLOGY.md         your own rules: a template
 ├── TEST_METHODOLOGY.md            the testing methodology: governing
 ├── .claude/
-│   └── skills/                    the 14 agent commands, one folder each
+│   └── skills/                    the 16 agent commands, one folder each
 │       └── rdd-specify/
 │           └── SKILL.md
 ├── .rdd/
@@ -55,7 +55,7 @@ What each document governs, and the order of authority between them, is explaine
 
 ## `.claude/` {#claude}
 
-Present only with the Claude Code integration. `.claude/skills/<name>/SKILL.md` holds one agent command per folder, 14 in all, copied byte for byte from the bundled methodology. They belong to the methodology, like the governing documents: `rdd validate` warns when one was modified.
+Present only with the Claude Code integration. `.claude/skills/<name>/SKILL.md` holds one agent command per folder, 16 in all, copied byte for byte from the bundled methodology. They belong to the methodology, like the governing documents: `rdd validate` warns when one was modified.
 
 Anything else you keep in `.claude/`, such as other skills or settings, is never read or changed by the Toolkit. See [Agent integrations](/docs/reference/agent-integrations/#claude-code) and [Agent commands](/docs/reference/skills/).
 
@@ -75,21 +75,21 @@ For example, the manifest of a project initialized without an agent integration:
 ```json
 {
   "formatVersion": 1,
-  "methodologyVersion": "3.0.0",
-  "toolkitVersion": "3.0.0",
+  "methodologyVersion": "3.1.0",
+  "toolkitVersion": "3.1.0",
   "integrations": [],
   "resources": [
     {
       "path": "AGENTS.md",
       "kind": "template",
-      "size": 16152,
-      "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
+      "size": 16311,
+      "sha256": "14ad5267bc9b90a607a2cf268bfbfaf50aec2775b2d03228ca421b81134a617d"
     },
     {
       "path": "DEVELOPMENT_METHODOLOGY.md",
       "kind": "governing",
-      "size": 93280,
-      "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
+      "size": 58454,
+      "sha256": "e518cdb7359110651c38fe65526048631a983168627c2b72cc7ae8fbe666c309"
     },
     {
       "path": "PRODUCT_METHODOLOGY.md",
@@ -100,8 +100,8 @@ For example, the manifest of a project initialized without an agent integration:
     {
       "path": "TEST_METHODOLOGY.md",
       "kind": "governing",
-      "size": 29340,
-      "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
+      "size": 29908,
+      "sha256": "9532ce255fa74a1bc4d7e18dd4f9e01df6ae83b1a6d2d3e5bd1de2d576470744"
     }
   ]
 }
@@ -110,7 +110,7 @@ For example, the manifest of a project initialized without an agent integration:
 | Field | Meaning |
 |---|---|
 | `formatVersion` | The manifest's format, `1` |
-| `methodologyVersion` | The methodology version the project uses, such as `3.0.0` |
+| `methodologyVersion` | The methodology version the project uses, such as `3.1.0` |
 | `toolkitVersion` | The version of the Toolkit that last wrote the manifest. Recorded only; it decides nothing |
 | `integrations` | One entry per agent integration, with its `id` and its `resources`. Empty without an integration |
 | `resources` | Each methodology file the Toolkit manages: its `path`, its `kind` (`governing`, `template` or `skill`), its `size` in bytes and its `sha256` checksum |
@@ -155,7 +155,7 @@ Each Story has a folder `stories/<NNN>-<story-name>/`, created by [`/rdd-registe
 
 `rdd validate` requires only the hub. The prototypes themselves live in the project's isolated Sandbox folder, not here.
 
-In the development state of the methodology, a [Superstory](/docs/guides/parallel-work/#superstories) is a folder `stories/<NNN>-<name>/` whose only own file is its hub, with its parts at `stories/<NNN>-<name>/<NNN>-<story-name>/`. Superstories are **In development** and in no released version yet.
+A [Superstory](/docs/guides/parallel-work/#superstories) is a folder `stories/<NNN>-<name>/` whose only own file is its hub, with its parts at `stories/<NNN>-<name>/<NNN>-<story-name>/`.
 
 ## Fix workspaces {#fixes}
 

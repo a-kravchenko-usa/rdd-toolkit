@@ -1,4 +1,4 @@
-A few places in an RDD project's Markdown files hold state that software can read: the stage states of each Story, the status of each version, the two registries and the progress of the task list. This page gives the exact form of each, and how `rdd validate` reports a record that does not follow it. The formats are defined by the methodology, in its RDD Core, `DEVELOPMENT_METHODOLOGY.md`, since version 2.2.0, and are the same in 3.0.0; see [The governing documents](/docs/concepts/governing-documents/).
+A few places in an RDD project's Markdown files hold state that software can read: the stage states of each Story, the status of each version, the two registries and the progress of the task list. This page gives the exact form of each, and how `rdd validate` reports a record that does not follow it. The formats are defined by the methodology, in its RDD Core, `DEVELOPMENT_METHODOLOGY.md`, since version 2.2.0; version 3.1.0 adds the record of a [Superstory](#superstory). See [The governing documents](/docs/concepts/governing-documents/).
 
 Agent commands write these records for you. You need the formats when you edit a record by hand, or when `rdd validate` warns about one.
 
@@ -9,7 +9,7 @@ A record is an ordinary part of a Markdown document, such as a table row or a li
 - **Informational only.** Reading records is optional and best-effort. No command, approval or workflow depends on a record being readable, and reading a record never approves, closes, resolves or releases anything.
 - **Read by software.** `rdd validate` checks their form, and RDD Studio shows the states they record. A record that cannot be read gives no state at all, never an invented or default one.
 - **Recorded, not verified.** A record says what was written down. A checked parent slice, for example, means recorded as complete, not verified.
-- **Methodology 2.2.0 or later.** The formats apply to projects on methodology 2.2.0, 2.3.0, 2.4.0 and 3.0.0. Projects on an earlier methodology version have no record formats.
+- **Methodology 2.2.0 or later.** The formats apply to projects on methodology 2.2.0, 2.3.0, 2.4.0, 3.0.0 and 3.1.0. Projects on an earlier methodology version have no record formats.
 
 ## How records are read {#reading}
 
@@ -144,7 +144,7 @@ Its state cells hold the term only, with no annotation. Story 000 is closed only
 
 ## Superstory {#superstory}
 
-**In development.** This record exists only in the development state of methodology 3.1.0 and in no released version yet; see [Superstories](/docs/guides/parallel-work/#superstories). A Superstory's hub `<NNN>-<name>.md` has its own record:
+This record exists since methodology 3.1.0. [Superstories](/docs/guides/parallel-work/#superstories) are [**Available with limitations**](/docs/reference/platforms/#superstories). A Superstory's hub `<NNN>-<name>.md` has its own record:
 
 | Element | Exact form |
 |---|---|
@@ -171,11 +171,11 @@ When you edit a record by hand:
 - Never write a closing line such as `Status: Reconciled / Closed` in a Story hub. Closure is recorded only by the `6. Reconcile` row.
 - Do not rewrite an old record to make it fit. A record that does not follow its format causes at most an informational warning.
 
-The methodology instructs agent commands to keep their records in form themselves: at the end of each stage that changed a record, the agent runs `rdd validate` once, when it is available, corrects the formatting problems it reports in what that stage wrote, and runs it once more if it corrected anything. If validation is unavailable or a problem cannot be corrected safely, the work continues and the agent says so. In methodology 3.1.0, which is **In development** and in no released version yet, a mere defect of form never holds up a command: the agent corrects it when the correction is unambiguous, and it asks only when it cannot tell what a record that it needs says. Old records and those of released versions are not corrected this way. This is a requirement of the methodology, not a verified guarantee; how little it has been checked with real agents is stated under [Known limitations](/docs/reference/platforms/#limitations).
+The methodology instructs agent commands to keep their records in form themselves: at the end of each stage that changed a record, the agent runs `rdd validate` once, when it is available, corrects the formatting problems it reports in what that stage wrote, and runs it once more if it corrected anything. If validation is unavailable or a problem cannot be corrected safely, the work continues and the agent says so. Since methodology 3.1.0, a mere defect of form never holds up a command: the agent corrects it when the correction is unambiguous, and it asks only when it cannot tell what a record that it needs says. Old records and those of released versions are not corrected this way. This is a requirement of the methodology, not a verified guarantee; how little it has been checked with real agents is stated under [Known limitations](/docs/reference/platforms/#limitations).
 
 ## Validation warnings {#warnings}
 
-For a project on methodology 2.2.0, 2.3.0, 2.4.0 or 3.0.0, `rdd validate` also reads the records: in each version folder the hub, `ISSUES.md` and `RELEASE-BLOCKERS.md`; in each Story folder the hub and `03-tasks.md`; and the hub of Story 000. It checks their form, never their meaning. A document that does not exist is not reported. For projects on other methodology versions it reads none of them.
+For a project on methodology 2.2.0, 2.3.0, 2.4.0, 3.0.0 or 3.1.0, `rdd validate` also reads the records: in each version folder the hub, `ISSUES.md` and `RELEASE-BLOCKERS.md`; in each Story folder the hub and `03-tasks.md`; and the hub of Story 000. It checks their form, never their meaning. A document that does not exist is not reported. For projects on other methodology versions it reads none of them.
 
 A record that cannot be read in its exact form gives one warning:
 

@@ -212,7 +212,7 @@
     "alt": "A composer titled with the command, with the user's text, the choice of where it runs, the exact command, and Cancel and Send buttons.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 122,
+    "line": 120,
     "section": "Sending a command to the agent"
   },
   {
@@ -224,7 +224,7 @@
     "alt": "A board listing six stages with their recorded states and one suggested action.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 153,
+    "line": 151,
     "section": "Story actions"
   },
   {
@@ -236,7 +236,7 @@
     "alt": "A window listing changed files with a difference and a Discard Changes button.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 255,
+    "line": 253,
     "section": "Reviewing working-tree changes"
   },
   {

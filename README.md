@@ -21,7 +21,7 @@ RDD Toolkit sets up and runs **Reconciliation-Driven Development (RDD)** in a so
 |---|---|
 | **RDD CLI** | The `rdd` command. Initializes, adopts, validates and updates RDD projects, and starts your AI agent. |
 | **RDD Studio** | A local browser app for one project. Shows its knowledge and progress, and lets you edit documents, use terminals and send agent commands. |
-| **RDD methodology** | Four governing documents and 14 agent commands, installed into your project as Markdown files. The bundled version is 3.0.0. |
+| **RDD methodology** | Four governing documents and 16 agent commands, installed into your project as Markdown files. The bundled version is 3.1.0. |
 | **Agent integrations** | The files that let a supported AI agent, installed on your computer, use the methodology. |
 
 The Toolkit runs on your computer and needs no account, database or cloud service. It makes no outgoing network connections of its own and never handles your AI agent's credentials. The agent uses its own login and connection.
@@ -105,7 +105,7 @@ my-project/
 ├── TEST_METHODOLOGY.md          Testing rules
 ├── PRODUCT_METHODOLOGY.md       Your own process rules, empty at first
 ├── CLAUDE.md                    Imports the four documents for Claude Code
-├── .claude/skills/              The 14 agent commands
+├── .claude/skills/              The 16 agent commands
 ├── .rdd/manifest.json           Records what the Toolkit installed
 └── knowledge/
     ├── fundamental/             What is true about the project now
@@ -141,7 +141,7 @@ In RDD, a feature or change is a **Story**. It moves through six stages, each wi
 
 You approve the specification, the plan, any prototype and the task list before implementation starts.
 
-To correct a defect, use `/rdd-fix` instead of a Story. Other commands manage versions and the project's own process rules. See [all agent commands](https://rddtoolkit.com/docs/reference/skills/).
+To correct a defect, use `/rdd-fix` instead of a Story. Other commands group related Stories under one goal, and manage versions and the project's own process rules. See [all agent commands](https://rddtoolkit.com/docs/reference/skills/).
 
 ### CLI commands
 

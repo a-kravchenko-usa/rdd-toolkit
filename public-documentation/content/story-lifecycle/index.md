@@ -78,7 +78,7 @@ knowledge/ongoing/v1/stories/004-export-to-csv/
 └── 04-reconcile.md            what was actually built
 ```
 
-The folder's full path is the Story's identity. In the development state of the methodology, a Story can also be a part of a [Superstory](/docs/guides/parallel-work/#superstories), one level deeper; Superstories are **In development** and in no released version yet. A Sandbox prototype is not in this folder: it lives in the project's isolated Sandbox folder, which the hub and the Sandbox notes point to.
+The folder's full path is the Story's identity. A Story can also be a part of a [Superstory](/docs/guides/parallel-work/#superstories), one level deeper. A Sandbox prototype is not in this folder: it lives in the project's isolated Sandbox folder, which the hub and the Sandbox notes point to.
 
 Months later, this folder answers why the feature is the way it is. What the product does *now* is answered by Fundamental knowledge, which Reconcile keeps current.
 

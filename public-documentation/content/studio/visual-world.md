@@ -53,7 +53,7 @@ A construction site's floors show the five mandatory stages, Specify, Plan, Task
 | `Awaiting Approval` | Raw concrete with scaffolding and a blue pennant |
 | `Completed` | Finished and glazed |
 
-The files and folders these objects stand for are described in [Project structure](/docs/reference/project-structure/#version), and the meaning of the stage states in [Stage states](/docs/story-lifecycle/#states). Nothing inside Story 000, a fix workspace or a subfolder of a Story is recognized; a [Superstory](#superstories), in development, is no Story and holds Stories of its own.
+The files and folders these objects stand for are described in [Project structure](/docs/reference/project-structure/#version), and the meaning of the stage states in [Stage states](/docs/story-lifecycle/#states). Nothing inside Story 000, a fix workspace or a subfolder of a Story is recognized; a [Superstory](#superstories) is no Story and holds Stories of its own.
 
 ```visual
 id: VA-12
@@ -75,7 +75,7 @@ alt: A building under construction with five floors and a crane, beside a card w
 
 ## Superstories in the Ongoing city {#superstories}
 
-**In development.** What this section describes exists only in RDD Toolkit's repository and is in no released version yet: the published Studio draws a [Superstory](/docs/guides/parallel-work/#superstories) as an ordinary Story without information, and its parts as plain folders. See [Platforms and limitations](/docs/reference/platforms/#in-development).
+[Superstories](/docs/guides/parallel-work/#superstories) are **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#superstories).
 
 In a project whose methodology version defines Superstories, Studio decides from the project's records, not from a folder's name, whether a numbered folder is a Story or a Superstory:
 
@@ -171,15 +171,11 @@ What was checked: the keyboard behavior and the list were exercised by hand, thr
 
 The world follows your computer's clock and calendar:
 
-- **Day and night.** The sun and the moon stand where the time puts them. The page, its windows, documents and terminals are light by day and dark by night.
+- **Day and night.** Unless you choose a theme, the sun and the moon stand where the time puts them. The page, its windows, documents and terminals are light by day and dark by night.
 - **The length of the day** follows the date, as at a fixed middle latitude in the northern hemisphere: about 15.4 hours at the summer solstice and 8.6 at the winter solstice. Your location is never asked for.
 - **Seasons** follow the northern hemisphere's calendar, with snow on roofs in winter.
 
 Trees and other scenery carry no meaning. Because the look follows the time and the season, the same project looks different at different times, and screenshots of Studio are illustrative.
-
-The published Studio has no theme or appearance setting.
-
-**The theme switch is In development.** What follows exists only in RDD Toolkit's repository and is in no released version yet; see [Platforms and limitations](/docs/reference/platforms/#in-development).
 
 A switch named **Theme** stands at the top right, beside the launcher, and shows the current choice in one word. Pressing it gives three choices:
 

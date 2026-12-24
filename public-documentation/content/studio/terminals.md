@@ -76,7 +76,7 @@ Dropping an image was tested on macOS with Claude Code and, in part, with OpenAI
 
 ## Sending a command to the agent {#commands}
 
-Studio can start the project's agent with an agent command. It can send ten of them, each from its own control in the Ongoing city:
+Studio can start the project's agent with an agent command. It can send twelve of them, each from its own control in the Ongoing city:
 
 | Control | Agent command |
 |---|---|
@@ -86,9 +86,7 @@ Studio can start the project's agent with an agent command. It can send ten of t
 | Report a defect | `/rdd-fix` |
 | `release` | `/rdd-release-version` |
 
-In the development state of RDD Toolkit, Studio can send twelve: `/rdd-superstory` and `/rdd-sync-superstory` belong to [Superstories](#superstories), which are **In development** and in no released version yet.
-
-The tenth of the published version, `/rdd-rename-version`, is sent by the Rename Version pencil next to the rocket's version name; see [Renaming a version](#rename-version). What each command does is on [Agent commands](/docs/reference/skills/). A control is available only when the project records the integration and the command's file is installed; otherwise the control says why.
+`/rdd-superstory` and `/rdd-sync-superstory` are sent from a [Superstory's actions](#superstories). `/rdd-rename-version` is sent by the Rename Version pencil next to the rocket's version name; see [Renaming a version](#rename-version). What each command does is on [Agent commands](/docs/reference/skills/). A control is available only when the project records the integration and the command's file is installed; otherwise the control says why.
 
 Every control opens the same composer, the **letter**:
 
@@ -173,7 +171,7 @@ The letter of New Story does not add the version to the command. If more than on
 
 ## Superstory actions {#superstories}
 
-**In development.** The controls in this section exist only in RDD Toolkit's repository and are in no released version yet. See [Platforms and limitations](/docs/reference/platforms/#in-development). What a Superstory is, is on [Superstories](/docs/guides/parallel-work/#superstories); how Studio draws one is on [The visual world](/docs/studio/visual-world/#superstories).
+Superstories are **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#superstories). The controls need a project on methodology 3.1.0. What a Superstory is, is on [Superstories](/docs/guides/parallel-work/#superstories); how Studio draws one is on [The visual world](/docs/studio/visual-world/#superstories).
 
 | Control | Where it stands | What it sends |
 |---|---|---|
@@ -197,7 +195,7 @@ The `release` command records a release that your team has **already performed**
 1. In the Ongoing city, enter the version's headquarters.
 2. Press the dashed **`release`** pill on the version's permit.
 
-   The letter opens with the version's name in the text. Its head says that the command only records a release, and what the records say about the version: Stories whose Reconcile is not `Completed`, open Release Blockers and open Issues. A count that cannot be read in full is said as unknown or as "at least" a number, never as zero. In the development state of RDD Toolkit, a [Superstory](#superstories) that is not closed is named first, and the Stories outside it are counted as "other Stories".
+   The letter opens with the version's name in the text. Its head says that the command only records a release, and what the records say about the version: Stories whose Reconcile is not `Completed`, open Release Blockers and open Issues. A count that cannot be read in full is said as unknown or as "at least" a number, never as zero. A [Superstory](#superstories) that is not closed is named first, and the Stories outside it are counted as "other Stories".
 
 3. Press **Send**.
 4. In the agent's terminal, answer its questions, such as what to do with Stories in progress.

@@ -1,13 +1,13 @@
-Methodology 3.0.0 includes 14 agent commands, all beginning with `/rdd-`; two more, for [Superstories](#superstory-commands), are **In development** and in no released version yet. This page lists, for each one, what it is for, how to invoke it, what it needs and what it leaves behind. What each stage means is explained on its own page in [The Story lifecycle](/docs/story-lifecycle/).
+Methodology 3.1.0 includes 16 agent commands, all beginning with `/rdd-`. This page lists, for each one, what it is for, how to invoke it, what it needs and what it leaves behind. What each stage means is explained on its own page in [The Story lifecycle](/docs/story-lifecycle/).
 
 ## How agent commands work {#how}
 
-An agent command is a Skill: a methodology file that tells the AI agent how to carry out one step. The [Claude Code integration](/docs/reference/agent-integrations/#claude-code) installs all 14 in the project, at `.claude/skills/<name>/SKILL.md`; the OpenAI Codex integration installs the same files at `.agents/skills/<name>/SKILL.md`, where they are invoked with `$` instead of `/`.
+An agent command is a Skill: a methodology file that tells the AI agent how to carry out one step. The [Claude Code integration](/docs/reference/agent-integrations/#claude-code) installs all 16 in the project, at `.claude/skills/<name>/SKILL.md`; the OpenAI Codex integration installs the same files at `.agents/skills/<name>/SKILL.md`, where they are invoked with `$` instead of `/`.
 
 - **Where you enter them:** at the AI agent's prompt, for example in a Claude Code session started with `rdd agent claude-code`, not in a terminal shell. RDD Studio can also send them to the agent.
 - **Arguments:** after the command name, in words. A few commands also take a flag, such as `--story` or `--propose`, and most accept tags such as `+product/import` (see [Common behaviors](#common)).
 - **Values to replace** are shown in angle brackets, such as `<requirements>`. Replace the whole value, brackets included. The sentence before each command says what to put there.
-- **Where the rules are.** In methodology 3.1.0, which is **In development** and in no released version yet, the detailed steps of a command are only in the command, no longer also in the RDD Core, and the agent is to read the command even when your request does not name it; see [What methodology 3.1.0 changes](/docs/guides/updating/#methodology-3-1).
+- **Where the rules are.** Since methodology 3.1.0, the detailed steps of a command are only in the command, no longer also in the RDD Core, and the agent is to read the command even when your request does not name it; see [What methodology 3.1.0 changes](/docs/guides/updating/#methodology-3-1).
 - **Responses vary.** What the agent writes back differs between runs; the files and states each command leaves are what this page describes.
 
 ## Overview {#overview}
@@ -28,8 +28,8 @@ An agent command is a Skill: a methodology file that tells the AI agent how to c
 | [`/rdd-rename-version`](#rdd-rename-version) | Versions, **Available with limitations** | Renames a version that is in development | The version under its new name |
 | [`/rdd-reconcile-methodology`](#rdd-reconcile-methodology) | Product Methodology | Maintains the project's own rules | An updated `PRODUCT_METHODOLOGY.md` |
 | [`/rdd-migrate`](#rdd-migrate) | Migration | Brings an existing project's accumulated knowledge into RDD | Story 000 closed on your approval |
-| [`/rdd-superstory`](#superstory-commands) | Superstories, **In development** | Creates or changes a Superstory; asked to continue one, states where it stands | Not in a released version |
-| [`/rdd-sync-superstory`](#superstory-commands) | Superstories, **In development** | Refreshes a Superstory's hub from its parts | Not in a released version |
+| [`/rdd-superstory`](#superstory-commands) | Superstories, **Available with limitations** | Creates or changes a Superstory; asked to continue one, states where it stands | The Superstory's hub, written or changed on your approval |
+| [`/rdd-sync-superstory`](#superstory-commands) | Superstories, **Available with limitations** | Refreshes a Superstory's hub from its parts | A hub that agrees with its parts |
 
 ## `/rdd-register-story` {#rdd-register-story}
 
@@ -79,7 +79,7 @@ To specify a Story you registered earlier, replace `<story-identity>` with the i
 |---|---|
 | Lifecycle | Story lifecycle, stage 1 |
 | Arguments | The request in words; optionally `--story` with a registered Story's identity; optionally tags |
-| Requires | A version `In Development`. With `--story`, a Story whose Specify stage is `Not Started` or `In Progress`; in methodology 3.1.0, **In development**, also `Awaiting Approval` |
+| Requires | A version `In Development`. With `--story`, a Story whose Specify stage is `Not Started`, `In Progress` or `Awaiting Approval` |
 | Result | Without `--story`, a new Story is registered first, as `/rdd-register-story` does. Then `01-spec.md` and the hub's Specify stage `Awaiting Approval`. After your explicit approval, Specify is `Completed` |
 | Next | `/rdd-plan`, once you have approved the specification |
 
@@ -116,7 +116,7 @@ In the agent, enter:
 | Lifecycle | Story lifecycle, stage 3, optional |
 | Arguments | None; optionally tags |
 | Requires | An approved specification and plan, and the project's isolated Sandbox folder. If the project has not defined one, the agent asks you to approve one first |
-| Result | A prototype under the Sandbox folder, in `<version>/<NNN>-<story-name>/`, with two or three variants when an interaction is new (in methodology 3.1.0, **In development**, one unless you ask for more or the choice is really open); `02b-sandbox-notes.md`; Sandbox `Awaiting Approval`, then `Completed` after your approval. If your decisions change the plan, Sandbox stays open and the Story returns to `/rdd-plan` |
+| Result | A prototype under the Sandbox folder, in `<version>/<NNN>-<story-name>/`, with one finished variant, or two or three when you ask for them or the choice is really open; `02b-sandbox-notes.md`; Sandbox `Awaiting Approval`, then `Completed` after your approval. If your decisions change the plan, Sandbox stays open and the Story returns to `/rdd-plan` |
 | Skipping | When you tell the agent that Sandbox is skipped, it records `Skipped` |
 | Next | `/rdd-tasks` |
 
@@ -355,7 +355,7 @@ In the agent, enter the following to start a migration or to continue one:
 
 ## Superstory commands {#superstory-commands}
 
-**In development.** `/rdd-superstory` and `/rdd-sync-superstory` exist only in the development state of methodology 3.1.0 and are in no released version yet; the published Toolkit does not install them. In the same development state, RDD Studio can send both; see [Superstory actions](/docs/studio/terminals/#superstories). See [Platforms and limitations](/docs/reference/platforms/#in-development).
+`/rdd-superstory` and `/rdd-sync-superstory` are **Available with limitations**: they were tested with Claude Code only. See [Platforms and limitations](/docs/reference/platforms/#superstories). They need a project on methodology 3.1.0. RDD Studio can send both; see [Superstory actions](/docs/studio/terminals/#superstories).
 
 | Command | What it does |
 |---|---|

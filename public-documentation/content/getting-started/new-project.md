@@ -51,7 +51,7 @@ Created:
   …
   knowledge/ongoing/v1/v1.md
 Version v1 is registered as In Development.
-Initialized with methodology 3.0.0 and integration claude-code: 47 created, 0 unchanged.
+Initialized with methodology 3.1.0 and integration claude-code: 51 created, 0 unchanged.
 ```
 
 ```visual
@@ -63,7 +63,7 @@ caption: Initializing an empty folder with the Claude Code integration.
 alt: Terminal output listing the created files and "Version v1 is registered as In Development."
 ```
 
-The folder now holds the four methodology documents, the 14 agent commands for Claude Code, the project manifest and an empty knowledge area with a first version, `v1`. For example, at the top level:
+The folder now holds the four methodology documents, the 16 agent commands for Claude Code, the project manifest and an empty knowledge area with a first version, `v1`. For example, at the top level:
 
 ```text
 example/

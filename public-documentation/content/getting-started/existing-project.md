@@ -18,7 +18,7 @@ Adoption is **Available**. It attaches RDD Toolkit to a project that already con
 
 What adoption checks:
 
-- Each methodology document of the bundled methodology 3.0.0 is compared with the project's file at the same path, byte for byte, and reported as `identical`, `customized`, `absent` or `unverifiable`.
+- Each methodology document of the bundled methodology 3.1.0 is compared with the project's file at the same path, byte for byte, and reported as `identical`, `customized`, `absent` or `unverifiable`.
 - Adoption is refused only when the location of the project manifest cannot be used safely, or when no governing document (`DEVELOPMENT_METHODOLOGY.md` or `TEST_METHODOLOGY.md`) is identical to the bundled one.
 - It reads nothing inside `knowledge/fundamental/` or `knowledge/ongoing/`, and does not judge the project's Stories, versions or registries.
 

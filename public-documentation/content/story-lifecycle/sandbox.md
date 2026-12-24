@@ -14,7 +14,7 @@ Sandbox starts only from a specification and a plan that you approved explicitly
 
 Prototypes are built only inside the project's **isolated Sandbox root**: a folder that the project defines in its governing knowledge for this purpose. Each Story's prototype, called its case, sits in `<version>/<NNN>-<story-name>/` under that folder, so that it can be found again. If the project has not defined a Sandbox root, the agent asks you to approve one before it creates any prototype; see [What to fill in after initialization](/docs/concepts/governing-documents/#fill-in).
 
-A part of a [Superstory](/docs/guides/parallel-work/#superstories), which is **In development** and in no released version yet, has its case one level deeper, at `<version>/<NNN>-<superstory>/<NNN>-<story-name>/`.
+A part of a [Superstory](/docs/guides/parallel-work/#superstories) has its case one level deeper, at `<version>/<NNN>-<superstory>/<NNN>-<story-name>/`.
 
 Under the methodology, Sandbox stays inside these boundaries:
 
@@ -25,7 +25,7 @@ Under the methodology, Sandbox stays inside these boundaries:
 
 ## Variants and review {#variants}
 
-For an interaction pattern that is new to the project, the agent provides two or three distinct variants of the layout or interaction, with a simple switcher between them, so that you can compare them and combine ideas. For an established pattern it does not create variants that are not needed. In methodology 3.1.0, which is **In development** and in no released version yet, one finished variant is enough for a new pattern too: the agent provides two or three only when you ask for them or the choice is really open.
+One finished variant is enough, also for an interaction pattern that is new to the project. When you ask for them or the choice is really open, the agent provides two or three distinct variants of the layout or interaction, with a simple switcher between them, so that you can compare them and combine ideas.
 
 The agent presents where to open the prototype, the reasoning behind the layout, the interaction flow and the variants, and asks you targeted questions. Your feedback refines the same case: invoking `/rdd-sandbox` again continues the existing prototype instead of creating another.
 
@@ -87,6 +87,6 @@ The hub shows these states during an iteration. Preparing the tasks does not beg
 | The revised tasks are presented | `Completed` | `Awaiting Approval` | `In Progress` (paused) |
 | You approve the revised tasks | `Completed` | `Completed` | `In Progress` (may resume) |
 
-In methodology 3.1.0, which is **In development** and in no released version yet, the table also names the moment before your approval: when the revised prototype is ready for review, Sandbox reads `Awaiting Approval`. It is `Completed` once you approved it and it is in line with the approved plan.
+The table also names the moment before your approval: when the revised prototype is ready for review, Sandbox reads `Awaiting Approval`. It is `Completed` once you approved it and it is in line with the approved plan.
 
 The iteration ends when Sandbox, Tasks and Implement are `Completed` again. Another iteration needs a new authorization. [Reconcile](/docs/story-lifecycle/reconcile/) starts only when no iteration is open.

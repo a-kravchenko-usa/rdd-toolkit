@@ -11,7 +11,7 @@ Any number of Stories can be in progress at the same time. Each agent session wo
 
 1. Start a separate agent session for each Story you want to work on at the same time, as described in [Work with an AI agent](/docs/guides/ai-agents/#start).
 2. In each session, name its Story in your first request, for example by its folder `knowledge/ongoing/v1/stories/004-export-to-csv/`.
-3. If two sessions change code in the same local repository at the same time, give each its own worktree and development branch first. Sessions that only prepare documents can share a folder in methodology 3.1.0; see [Several agents in one repository](#worktrees).
+3. If two sessions change code in the same local repository at the same time, give each its own worktree and development branch first. Sessions that only prepare documents can share a folder; see [Several agents in one repository](#worktrees).
 
 Under the methodology:
 
@@ -38,10 +38,10 @@ The methodology's rules for separating the working folders of builders, the agen
 | Several agents one after another | The same working folder and branch can be reused |
 | Several builders at the same time, on separate computers or in separate clones of the repository | A separate development branch for each. Additional worktrees are not required |
 | Several builders at the same time, changing the same local repository | A separate Git worktree and a separate development branch for each |
-| Sessions that only prepare documents of different Stories, also beside the one session that is changing code | In methodology 3.1.0, **In development**: one shared working folder, under the conditions below |
+| Sessions that only prepare documents of different Stories, also beside the one session that is changing code | One shared working folder, under the conditions below |
 | An agent that only reads | No separate worktree, as long as what it reads does not change during its work |
 
-**Sharing a folder for documents.** In methodology 3.1.0, which is **In development** and in no released version yet, sessions that only prepare documents, such as specifications and plans, may work in one folder:
+**Sharing a folder for documents.** Since methodology 3.1.0, sessions that only prepare documents, such as specifications and plans, may work in one folder:
 
 - Each writes only in its own Story's folder.
 - Shared files, new numbers and commits go through one coordinating session, which registers the Stories first.
@@ -96,7 +96,7 @@ The agent does not pull, merge, commit or push for the reservation; steps 1, 3 a
 
 ## Dependencies between Stories {#dependencies}
 
-Methodology 3.0.0, which the published Toolkit bundles, has no mechanism that orders or blocks one Story behind another; [Superstories](#superstories), in development, add one. A dependency is recorded and handled through the existing documents:
+Among the parts of a [Superstory](#superstories), a part waits for the parts it depends on. For other Stories the methodology has no mechanism that orders or blocks one behind another. Such a dependency is recorded and handled through the existing documents:
 
 - **In the specification.** Section 11 of `01-spec.md`, Dependencies, lists known dependencies on existing functionality, Stories in progress or Fundamental knowledge.
 - **In the plan.** The plan's risks name dependencies and unresolved decisions.
@@ -106,7 +106,7 @@ When one Story needs another's result, the order is yours to set: for example, f
 
 ## Superstories {#superstories}
 
-Superstories are **In development**. They exist only in the development state of methodology 3.1.0 in RDD Toolkit's repository and are in no released version yet: the published Toolkit bundles methodology 3.0.0, which has none. RDD Studio shows them in the same development state only; see [Superstories in the Ongoing city](/docs/studio/visual-world/#superstories). See [Platforms and limitations](/docs/reference/platforms/#in-development).
+Superstories are **Available with limitations**: they were tested with Claude Code only. See [Platforms and limitations](/docs/reference/platforms/#superstories). They need a project on methodology 3.1.0; an existing project gets them with [`rdd update`](/docs/guides/updating/). How RDD Studio shows them is on [Superstories in the Ongoing city](/docs/studio/visual-world/#superstories).
 
 A Superstory groups related Stories under one goal. It is a folder in a version's `stories/`, numbered like a Story, whose only own file is its hub. The hub holds the goal, the shared decisions, the list of parts with their order, dependencies and status, and a short current state. Its parts are ordinary, complete Stories one level deeper, at `stories/<NNN>-<superstory>/<NNN>-<story-name>/`; a Superstory is never a part, and nesting is one level only.
 
@@ -116,7 +116,7 @@ A Superstory groups related Stories under one goal. It is a folder in a version'
 - **Closure.** A Superstory is closed while every part is `Completed` or `Removed` and at least one is `Completed`. The version's Stories table has one row for it and none for its parts.
 - **Commands.** `/rdd-superstory` creates and changes a Superstory and, asked to continue one, states where it stands; `/rdd-sync-superstory` refreshes its hub from its parts. Every stage command works on a part as on a Story, and stops when given the Superstory itself.
 
-Superstories were verified with Claude Code only, in prepared sessions and on one small real project. They were not verified with OpenAI Codex, and have not been tried on a large project. The offer to use separate sessions has not been tried with an agent.
+Superstories were verified with Claude Code only, in prepared sessions and on one small real project. They were not verified with OpenAI Codex, and have not been tried on a large project. Separate sessions were tried once, with Claude Code: the agent asked for permission as described, recorded the answer and started two sessions, which worked at the same time in the same folder. Each drafted the specification of its own part, changed no code and stopped with open questions, which the agent brought back. Later stages were not tried this way. Claude Code starts such sessions only in a folder that you have marked as trusted; until then the agent says that they could not start.
 
 ## Git remains yours {#git}
 

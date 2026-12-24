@@ -10,7 +10,7 @@ An agent integration is the set of files that lets one AI agent use the RDD meth
 
 Their status and limitations are on [Platforms and limitations](/docs/reference/platforms/#agents).
 
-The `codex` integration installs the same 14 agent commands, byte for byte, as `.agents/skills/<name>/SKILL.md`, where Codex finds a project's skills, and no other file. Codex reads the project's `AGENTS.md` itself, except in a folder it has marked untrusted. In a Codex session an agent command is written with `$`, for example `$rdd-specify`. No real Codex has run with the rules of methodology 3.1.0, which is **In development**. The rest of this page describes the Claude Code integration unless it names Codex.
+The `codex` integration installs the same 16 agent commands, byte for byte, as `.agents/skills/<name>/SKILL.md`, where Codex finds a project's skills, and no other file. Codex reads the project's `AGENTS.md` itself, except in a folder it has marked untrusted. In a Codex session an agent command is written with `$`, for example `$rdd-specify`. No real Codex has run with the rules of methodology 3.1.0. The rest of this page describes the Claude Code integration unless it names Codex.
 
 The Toolkit uses the agent you installed, with your own login. It manages no credentials, implements no AI service of its own and does not interpret what the agent prints.
 
@@ -20,7 +20,7 @@ The integration adds two things to the project, on top of what `rdd init` always
 
 | Path | What it is | Kind recorded in the manifest |
 |---|---|---|
-| `.claude/skills/<name>/SKILL.md` | One file for each of the 14 [agent commands](/docs/reference/skills/), such as `.claude/skills/rdd-specify/SKILL.md`. Each is copied byte for byte from the methodology bundled with the Toolkit | `skill` |
+| `.claude/skills/<name>/SKILL.md` | One file for each of the 16 [agent commands](/docs/reference/skills/), such as `.claude/skills/rdd-specify/SKILL.md`. Each is copied byte for byte from the methodology bundled with the Toolkit | `skill` |
 | `CLAUDE.md` | A file at the project root that imports the four methodology documents so that Claude Code can load them (see [Known limitations](#limitations)) | `template` |
 
 `CLAUDE.md` contains exactly four imports, one per line:
@@ -47,7 +47,7 @@ An integration is chosen explicitly, with `--agent claude-code`, `--agent codex`
 - **`rdd init --agent claude-code`** installs the files above while it initializes the project. It does not need Claude Code to be installed and never runs it.
 - **`rdd adopt --agent claude-code`** installs nothing. It examines the integration's files that already exist and records those identical to the bundled ones. If none is identical, the integration is still recorded, with no files, and the report says so. When your `CLAUDE.md` is not the Toolkit's, the report adds that it was preserved, names the four imports it must include, and that making Claude Code load them is your responsibility.
 
-- **`rdd init --agent <ids>` in an initialized project** adds an integration, or completes one that the manifest records only in part: it creates the files that are missing and not recorded, and records those already present and identical. It never repairs a recorded file. `rdd adopt --agent` refuses an initialized project. This is also how a project that was initialized without the agent commands gets them. In methodology 3.1.0, which is **In development** and in no released version yet, the agent names this command when it needs one that is missing; see [What methodology 3.1.0 changes](/docs/guides/updating/#methodology-3-1).
+- **`rdd init --agent <ids>` in an initialized project** adds an integration, or completes one that the manifest records only in part: it creates the files that are missing and not recorded, and records those already present and identical. It never repairs a recorded file. `rdd adopt --agent` refuses an initialized project. This is also how a project that was initialized without the agent commands gets them. The agent names this command when it needs one that is missing; see [What methodology 3.1.0 changes](/docs/guides/updating/#methodology-3-1).
 
 `rdd update` updates only the integrations the manifest records. The options are on [CLI commands](/docs/reference/cli/#init).
 

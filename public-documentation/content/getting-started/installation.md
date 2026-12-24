@@ -27,7 +27,7 @@ To install a later version, run the same command again. It changes no project: s
 As examined for this Documentation, the Toolkit's package contains:
 
 - **The `rdd` command**, with its seven commands. They are described on [CLI commands](/docs/reference/cli/).
-- **The methodology, version 3.0.0**: the four methodology documents that `rdd init` installs into a project, and the 14 agent commands that it also installs with an agent integration. See [Project structure](/docs/reference/project-structure/#root), and [Methodology version](/docs/reference/platforms/#methodology-version) for how far this version has been verified.
+- **The methodology, version 3.1.0**: the four methodology documents that `rdd init` installs into a project, and the 16 agent commands that it also installs with an agent integration. See [Project structure](/docs/reference/project-structure/#root), and [Methodology version](/docs/reference/platforms/#methodology-version) for how far this version has been verified.
 - **RDD Studio**, which `rdd studio` starts. It is **Available with limitations**; see [RDD Studio](/docs/reference/platforms/#studio).
 
 Studio can also make a [launcher](/docs/studio/#launcher) for a project, which opens its Studio without a terminal. It starts your installed Toolkit and Node.js, and contains neither.

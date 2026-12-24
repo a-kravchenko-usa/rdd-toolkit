@@ -62,7 +62,7 @@ describe("exact oracles carried over from the earlier installation tests (I-2 to
     const help = result("help");
     expect(help.observations[0]?.stderr).toBe("");
     expect(help.observations[0]?.stdout).toContain("Usage: rdd [options] <command> [command options]");
-    expect(result("version").observations[0]).toMatchObject({ exit: 0, stdout: "3.0.0\n", stderr: "" });
+    expect(result("version").observations[0]).toMatchObject({ exit: 0, stdout: "3.1.0\n", stderr: "" });
     expect(result("unknown-command").observations[0]).toMatchObject({ exit: 2, stdout: "", stderr: 'rdd: error: unknown command "nope"\nRun "rdd --help" for usage.\n' });
   });
 
@@ -118,7 +118,7 @@ describe("the project-local installation answers every command (FR-004, FR-013)"
     mkdirSync(home, { recursive: true });
     const env = { HOME: home, PATH: [path.dirname(process.execPath), "/usr/bin", "/bin"].join(path.delimiter) };
     const run = (args: string[]) => observe(fixtures.local.executable, args, { cwd: work, env });
-    expect(run(["--version"])).toMatchObject({ exit: 0, stdout: "3.0.0\n", stderr: "" });
+    expect(run(["--version"])).toMatchObject({ exit: 0, stdout: "3.1.0\n", stderr: "" });
     expect(run(["--help"]).exit).toBe(0);
     for (const command of ["adopt", "agent", "agents", "init", "studio", "update", "validate"]) {
       const result = run([command, "--help"]);

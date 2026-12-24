@@ -142,7 +142,7 @@ No file is left half-written under its final name, and entries already created s
 
 ```output
 Project root: /Users/you/projects/example
-Already initialized with methodology 3.0.0. Nothing was changed: rdd init does not update or verify an initialized project.
+Already initialized with methodology 3.1.0. Nothing was changed: rdd init does not update or verify an initialized project.
 ```
 
 `rdd adopt` prints the same, ending `rdd adopt does not update or verify an initialized project.` Both exit with `0`.
@@ -192,7 +192,7 @@ Nothing was changed.
 
 ```output
 rdd: error: adoption refused because of 1 blocking finding
-  no governing document matches the bundled methodology 3.0.0, so the methodology this project follows cannot be established:
+  no governing document matches the bundled methodology 3.1.0, so the methodology this project follows cannot be established:
     DEVELOPMENT_METHODOLOGY.md: customized
     TEST_METHODOLOGY.md: customized
 Nothing was changed.
@@ -305,7 +305,7 @@ How to review and apply an update, and how to recover from a refusal, is describ
 
 ```output
 Project root: /Users/you/projects/example
-Already up to date with methodology 3.0.0. Nothing was changed.
+Already up to date with methodology 3.1.0. Nothing was changed.
 ```
 
 **Cause.** The project is already on the methodology version that your Toolkit bundles. An update at the same version writes nothing, with or without `--confirm`, and does not repair missing or modified files.

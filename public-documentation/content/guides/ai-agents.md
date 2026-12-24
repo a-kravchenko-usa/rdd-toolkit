@@ -87,7 +87,7 @@ The state of the work is in the project's files, not in a conversation. Under th
 
 The agent continues from the recorded state. If you are not sure which command comes next, ask the agent to read the hub and tell you. During Implement, it continues from the first unfinished checkpoint; see [Resuming](/docs/story-lifecycle/implement/#resume). A stop after two failed attempts at the same check is not reset by a new session, a new invocation or another agent.
 
-In methodology 3.1.0, which is **In development** and in no released version yet, the agent is also to read the command again when a session was resumed or its context was shortened, for example after Claude Code's `/compact`. If it does not, enter the command of the stage again.
+The agent is also to read the command again when a session was resumed or its context was shortened, for example after Claude Code's `/compact`. If it does not, enter the command of the stage again.
 
 ## Permissions {#permissions}
 

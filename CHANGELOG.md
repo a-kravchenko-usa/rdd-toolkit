@@ -4,9 +4,13 @@ What changed for users in each version of RDD Toolkit, newest first. "Unreleased
 
 ## Unreleased
 
+## 3.1.0 (2026-12-24)
+
+This version bundles RDD methodology 3.1.0.
+
 ### After updating
 
-- To use Superstories in an existing project, run `rdd update` there and confirm the changes it shows. Until then the project keeps its current rules.
+- An existing project keeps its current rules until you run `rdd update` there and confirm the changes it shows. Superstories, the shorter rules and the rule on computer load all arrive with that update.
 
 ### New
 
@@ -15,8 +19,8 @@ What changed for users in each version of RDD Toolkit, newest first. "Unreleased
 - Studio shows every Superstory as its own building with a flag, for example "2/4", so you see at once how much is finished. A paused Story carries a "PAUSED" banner.
 - You can start both Superstory commands and a Superstory's next Story right in Studio.
 - Studio: choose the theme yourself with "Lights up", "Go dark" or "Follow the sun". Your choice applies to all projects on this computer.
-- Step-by-step instructions for bringing an existing project into RDD with `/rdd-migrate`.
-- Test runs leave part of your computer free unless you allow more.
+- Step-by-step instructions for [bringing an existing project into RDD](https://rddtoolkit.com/docs/getting-started/migration/) with `/rdd-migrate`.
+- A new rule tells AI agents to leave part of your computer free when they run tests, unless you allow more.
 - When you create a Superstory, an agent that can work in separate sessions now offers to prepare its Stories in parallel.
 
 ### Changed

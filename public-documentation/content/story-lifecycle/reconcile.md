@@ -87,6 +87,6 @@ It brings the hub's relevant tags in line with the Fundamental documents that no
 
 That stage alone records that the Story is closed. The methodology forbids writing a closing line such as `Status: Reconciled / Closed` into a hub; see [Record formats](/docs/reference/records/#rules). If the Story cannot be closed, the stage keeps an accurate unfinished state and the agent reports the next action.
 
-For a part of a [Superstory](/docs/guides/parallel-work/#superstories), Reconcile also updates the part's row in the Superstory's hub and, when every part is finished, its closure; Superstories are **In development** and in no released version yet.
+For a part of a [Superstory](/docs/guides/parallel-work/#superstories), Reconcile also updates the part's row in the Superstory's hub and, when every part is finished, its closure.
 
 A closed Story is not a claim that the product is ready to release, deployed or published. Reconcile does not change application code, and it does not commit, push or deploy without your explicit authorization.

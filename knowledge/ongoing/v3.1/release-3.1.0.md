@@ -20,6 +20,10 @@ Product Owner, later the same day, after the full test run on the publication fi
 - **The full test run is accepted with this decision beside it;** it stays recorded as not passed. `tools/presentation/test/produce.test.ts` still expected methodology `3.0.0` in two places, a mistake of the version change. The two values are corrected and that file is run again; the publication file, whose bytes this does not touch, stays the same. `Q-086` stays accepted. This replaces the rule of the finalization procedure that any failure means a new candidate.
 - **For the remaining checks:** a failure only because a test or an expected value names an old version is corrected the same way, if the publication build stays byte for byte the same; one only because of load or a download is repeated once; anything else stops the release.
 
+Product Owner, after the Linux test suite (4,788 of 4,790):
+
+- **The two time-limit failures are accepted for this release:** `initialization-faults.test.ts` on `linux-arm64`, in the suite and again alone. A realistic limit is work for v3.2 (`Q-087`).
+
 ## Agent sessions on the final text
 
 2026-12-24, 07:19 to 07:23. Claude Code 2.1.358 with Claude Opus 5.6, headless turns, macOS, on the subscription; auto-memory off; synthetic browser game "Star Catcher". Each project was made by `rdd init --agent claude-code` of the repository build, whose installed rules equal the frozen `3.1.0` byte for byte; no rule file was replaced. What each session must show was written down before the first one ran. The agent could run `claude`; options that switch off permission checks were denied. Projects and transcripts were kept outside the repository and are temporary.

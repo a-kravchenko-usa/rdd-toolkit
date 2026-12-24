@@ -56,7 +56,7 @@ Both test runs went through the reporter. The rest of the Commit Gate is covered
 
 ## Product obligations
 
-- **PM-1:** after the Fundamental changes `impact` named 22 pages. Each was checked ([record](./documentation-check-reconcile.md)); one sentence of `reference/platforms` was corrected. They are verified page by page against the committed sources in the commit that follows this one.
+- **PM-1:** after the Fundamental changes `impact` named 22 pages. Each was checked ([record](./documentation-check-reconcile.md)); one sentence of `reference/platforms` was corrected. All 22 were then verified page by page against the committed sources (`d1a9183`); `impact` shows no drift, and the Documentation's tests passed again (120 of 120).
 - **PM-2:** no presentation release was produced.
 - **PM-3:** one entry under New, in the Product Owner's words, and one under Fixed. The unreadable cursor, selection and find panel were in the published `3.0.0`: at its release commit (`d91f3aa`) the page turned dark at night, the editor had the same light defaults, and no style corrected them. This was read from the code; `3.0.0` was not run.
 

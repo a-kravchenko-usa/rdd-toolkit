@@ -29,7 +29,7 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 3. Sandbox | Completed (approved by the Product Owner on 2026-12-23) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
 | 4. Tasks | Completed (approved by the Product Owner on 2026-12-23) | [03-tasks.md](./03-tasks.md) |
 | 5. Implement | Completed (5 of 5 parent slices; Full Tests 2026-12-23; next action: /rdd-reconcile when the Product Owner asks) | [03-implementation-log.md](./03-implementation-log.md) |
-| 6. Reconcile | In Progress | [04-reconcile.md](./04-reconcile.md) |
+| 6. Reconcile | Completed (2026-12-23) | [04-reconcile.md](./04-reconcile.md) |
 
 ## Key Decisions / Open Questions
 

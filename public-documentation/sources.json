@@ -13,7 +13,7 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "3e1e5fb677bebd4b83ecefcff0b543a78422a8e300e63952a2f661365c9a738d"
+          "sha256": "6c28822b1d00134551ecd597b337d0d1051a71f57f27365ba6d7e92749b16a44"
         },
         {
           "path": "packages/methodology/manifest.json",
@@ -29,8 +29,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-introduction",
-        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#introduction",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "introduction/why-rdd": {
@@ -97,7 +97,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
+          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -117,8 +117,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#getting-started",
-        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#getting-started",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "getting-started/installation": {
@@ -129,11 +129,11 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "3e1e5fb677bebd4b83ecefcff0b543a78422a8e300e63952a2f661365c9a738d"
+          "sha256": "6c28822b1d00134551ecd597b337d0d1051a71f57f27365ba6d7e92749b16a44"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
+          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -149,7 +149,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
@@ -157,8 +157,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check.md#getting-startedinstallation",
-        "revision": "95a19a7fd187d47d93e418e50ecc09aedd91f7db"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#getting-startedinstallation",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "getting-started/new-project": {
@@ -169,11 +169,11 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "3e1e5fb677bebd4b83ecefcff0b543a78422a8e300e63952a2f661365c9a738d"
+          "sha256": "6c28822b1d00134551ecd597b337d0d1051a71f57f27365ba6d7e92749b16a44"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
+          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -201,8 +201,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#getting-startednew-project",
-        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#getting-startednew-project",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "getting-started/first-story": {
@@ -341,7 +341,7 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "3e1e5fb677bebd4b83ecefcff0b543a78422a8e300e63952a2f661365c9a738d"
+          "sha256": "6c28822b1d00134551ecd597b337d0d1051a71f57f27365ba6d7e92749b16a44"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -357,7 +357,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "packages/methodology/manifest.json",
@@ -385,8 +385,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-conceptsgoverning-documents",
-        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#conceptsgoverning-documents",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "concepts/roles": {
@@ -397,7 +397,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -453,8 +453,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-conceptsroles",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#conceptsroles",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "concepts/versions": {
@@ -505,7 +505,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
@@ -541,8 +541,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-story-lifecycle",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#story-lifecycle",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "story-lifecycle/specify": {
@@ -729,7 +729,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -773,8 +773,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-guidesai-agents",
-        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#guidesai-agents",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "guides/review-and-approve": {
@@ -881,7 +881,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "3e1e5fb677bebd4b83ecefcff0b543a78422a8e300e63952a2f661365c9a738d"
+          "sha256": "6c28822b1d00134551ecd597b337d0d1051a71f57f27365ba6d7e92749b16a44"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -893,7 +893,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -937,8 +937,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-guidesparallel-work",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#guidesparallel-work",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "guides/versions": {
@@ -1009,7 +1009,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
+          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1021,7 +1021,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -1029,8 +1029,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#guidesupdating",
-        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#guidesupdating",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "studio": {
@@ -1089,19 +1089,19 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "3e1e5fb677bebd4b83ecefcff0b543a78422a8e300e63952a2f661365c9a738d"
+          "sha256": "6c28822b1d00134551ecd597b337d0d1051a71f57f27365ba6d7e92749b16a44"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
+          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "116e43c1c920755b108d3f150dce5ec624418750faa96bd045ee22bfbcb2d990"
+          "sha256": "cf2d9ca50cf96dbcc84696abbf8d3aa7d43de776bd0423b481597125a453fc6c"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1113,19 +1113,19 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check.md#studio",
-        "revision": "95a19a7fd187d47d93e418e50ecc09aedd91f7db"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#studio",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "studio/visual-world": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "116e43c1c920755b108d3f150dce5ec624418750faa96bd045ee22bfbcb2d990"
+          "sha256": "cf2d9ca50cf96dbcc84696abbf8d3aa7d43de776bd0423b481597125a453fc6c"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
@@ -1133,8 +1133,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check.md#studiovisual-world",
-        "revision": "95a19a7fd187d47d93e418e50ecc09aedd91f7db"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#studiovisual-world",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "studio/knowledge": {
@@ -1189,11 +1189,11 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "116e43c1c920755b108d3f150dce5ec624418750faa96bd045ee22bfbcb2d990"
+          "sha256": "cf2d9ca50cf96dbcc84696abbf8d3aa7d43de776bd0423b481597125a453fc6c"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1201,8 +1201,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#studioknowledge",
-        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#studioknowledge",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "studio/terminals": {
@@ -1261,15 +1261,15 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
+          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "116e43c1c920755b108d3f150dce5ec624418750faa96bd045ee22bfbcb2d990"
+          "sha256": "cf2d9ca50cf96dbcc84696abbf8d3aa7d43de776bd0423b481597125a453fc6c"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1281,8 +1281,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#studioterminals",
-        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#studioterminals",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "reference/cli": {
@@ -1329,7 +1329,7 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "3e1e5fb677bebd4b83ecefcff0b543a78422a8e300e63952a2f661365c9a738d"
+          "sha256": "6c28822b1d00134551ecd597b337d0d1051a71f57f27365ba6d7e92749b16a44"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1349,7 +1349,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1361,8 +1361,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check.md#referencecli",
-        "revision": "95a19a7fd187d47d93e418e50ecc09aedd91f7db"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#referencecli",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "reference/skills": {
@@ -1381,7 +1381,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "packages/methodology/manifest.json",
@@ -1453,8 +1453,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-referenceskills",
-        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#referenceskills",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "reference/agent-integrations": {
@@ -1481,7 +1481,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1493,8 +1493,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-referenceagent-integrations",
-        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#referenceagent-integrations",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "reference/project-structure": {
@@ -1509,11 +1509,11 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "3e1e5fb677bebd4b83ecefcff0b543a78422a8e300e63952a2f661365c9a738d"
+          "sha256": "6c28822b1d00134551ecd597b337d0d1051a71f57f27365ba6d7e92749b16a44"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
+          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1533,11 +1533,11 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "116e43c1c920755b108d3f150dce5ec624418750faa96bd045ee22bfbcb2d990"
+          "sha256": "cf2d9ca50cf96dbcc84696abbf8d3aa7d43de776bd0423b481597125a453fc6c"
         },
         {
           "path": "packages/methodology/manifest.json",
@@ -1573,8 +1573,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#referenceproject-structure",
-        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#referenceproject-structure",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "reference/records": {
@@ -1585,7 +1585,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
@@ -1609,8 +1609,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referencerecords",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#referencerecords",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "reference/platforms": {
@@ -1625,11 +1625,11 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "3e1e5fb677bebd4b83ecefcff0b543a78422a8e300e63952a2f661365c9a738d"
+          "sha256": "6c28822b1d00134551ecd597b337d0d1051a71f57f27365ba6d7e92749b16a44"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "ac81c0a525a4663745cfb375e045eebf080434f2d5528228ec0d030d167d7b70"
+          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1649,11 +1649,11 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "116e43c1c920755b108d3f150dce5ec624418750faa96bd045ee22bfbcb2d990"
+          "sha256": "cf2d9ca50cf96dbcc84696abbf8d3aa7d43de776bd0423b481597125a453fc6c"
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
@@ -1661,8 +1661,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check.md#referenceplatforms",
-        "revision": "95a19a7fd187d47d93e418e50ecc09aedd91f7db"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#referenceplatforms",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "reference/troubleshooting": {
@@ -1709,7 +1709,7 @@
         },
         {
           "path": "apps/studio/src/page/WorldLayout.tsx",
-          "sha256": "2c8b852aa2c73b5c0d06455f266ade47dc89cf3a52177034a73469b089e9982c"
+          "sha256": "cc45b6721bbb0e675c22a2db891fab3d9b88dd355fa96e0f7dd8d8925f2d2035"
         },
         {
           "path": "apps/studio/src/page/components.tsx",
@@ -1749,7 +1749,7 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "3e1e5fb677bebd4b83ecefcff0b543a78422a8e300e63952a2f661365c9a738d"
+          "sha256": "6c28822b1d00134551ecd597b337d0d1051a71f57f27365ba6d7e92749b16a44"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1769,7 +1769,7 @@
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
-          "sha256": "27c265379ec7bf99a7995e5e8752875af99fa885d5b9c5a18acded54cb0f6796"
+          "sha256": "e4625f820e749a1a6d63d70e604a112564f24cff3c92bd65f496cdd2478e9282"
         },
         {
           "path": "packages/agents/src/claude-code.ts",
@@ -1801,8 +1801,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check.md#referencetroubleshooting",
-        "revision": "95a19a7fd187d47d93e418e50ecc09aedd91f7db"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#referencetroubleshooting",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     },
     "reference/glossary": {
@@ -1817,12 +1817,12 @@
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
-          "sha256": "116e43c1c920755b108d3f150dce5ec624418750faa96bd045ee22bfbcb2d990"
+          "sha256": "cf2d9ca50cf96dbcc84696abbf8d3aa7d43de776bd0423b481597125a453fc6c"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-referenceglossary",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check-reconcile.md#referenceglossary",
+        "revision": "d1a918372b25138b0bd5cddf4d87f148c86cf873"
       }
     }
   }

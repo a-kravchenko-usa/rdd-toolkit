@@ -53,7 +53,7 @@ A construction site's floors show the five mandatory stages, Specify, Plan, Task
 | `Awaiting Approval` | Raw concrete with scaffolding and a blue pennant |
 | `Completed` | Finished and glazed |
 
-The files and folders these objects stand for are described in [Project structure](/docs/reference/project-structure/#version), and the meaning of the stage states in [Stage states](/docs/story-lifecycle/#states). Nothing inside Story 000, a fix workspace or a subfolder of a Story is recognized.
+The files and folders these objects stand for are described in [Project structure](/docs/reference/project-structure/#version), and the meaning of the stage states in [Stage states](/docs/story-lifecycle/#states). Nothing inside Story 000, a fix workspace or a subfolder of a Story is recognized; a [Superstory](#superstories) is no Story and holds Stories of its own.
 
 ```visual
 id: VA-12
@@ -72,6 +72,24 @@ shows: A Story's construction site during Implement, with its crane, and its Sto
 caption: A Story during Implement.
 alt: A building under construction with five floors and a crane, beside a card with six stage stamps.
 ```
+
+## Superstories in the Ongoing city {#superstories}
+
+[Superstories](/docs/guides/parallel-work/#superstories) are **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#superstories).
+
+In a project whose methodology version defines Superstories, Studio decides from the project's records, not from a folder's name, whether a numbered folder is a Story or a Superstory:
+
+| Object | What it stands for | What its look shows |
+|---|---|---|
+| Stepped high-rise | A Superstory's folder, `<version>/stories/<NNN>-<name>/` | A flag on its roof with one sign and a count, such as "2/4". The building itself is the same for every state |
+| Parts list | The Superstory's hub | The parts in the order of its table, each with its number, name and recorded status, with the count and whether the Superstory is closed. With more than twelve parts, it says how many more there are. NOT RECORDED when the table cannot be read |
+| Construction site with a PAUSED banner | A part whose row in the table reads `Paused` | Its floors as for any Story; the banner comes from the table alone |
+| Bare concrete block with dashed windows | A numbered folder in `stories/` that holds numbered folders and has no usable hub | That there is no information. Its words give the reason and what you can do |
+
+- **The flag's sign** is the first of these that is true: a part waits for your decision or a stage for your approval; a part is in progress; a part is paused; nothing has started; the Superstory is closed. Without any of them the flag shows the count alone. When a needed record cannot be read, it says "no information". The words in the list of entries always give every state.
+- **The count** is the finished parts of all parts that are neither `Removed` nor `Proposed`. A closed Superstory is one whose hub says so; the count never decides it.
+- **Inside,** the hub stands first. Each part is an ordinary Story with the same objects, documents and [Story actions](/docs/studio/terminals/#story-actions). An approved part without a folder has no building; the parts list says "no folder yet".
+- **A table that is out of date.** When a part's row and the part's own hub have given different statuses for two minutes, the parts list and the words say so, name the part and both statuses, and suggest `/rdd-sync-superstory`. Studio still shows the table, and never runs the command by itself. It says nothing of this in a version that is not recorded `In Development`.
 
 ## The Fundamental city {#fundamental}
 
@@ -151,10 +169,22 @@ What was checked: the keyboard behavior and the list were exercised by hand, thr
 
 ## Time of day and seasons {#appearance}
 
-Studio has no theme or appearance setting. The world follows your computer's clock and calendar:
+The world follows your computer's clock and calendar:
 
-- **Day and night.** The sun and the moon stand where the time puts them. The page, its windows, documents and terminals are light by day and dark by night.
+- **Day and night.** Unless you choose a theme, the sun and the moon stand where the time puts them. The page, its windows, documents and terminals are light by day and dark by night.
 - **The length of the day** follows the date, as at a fixed middle latitude in the northern hemisphere: about 15.4 hours at the summer solstice and 8.6 at the winter solstice. Your location is never asked for.
 - **Seasons** follow the northern hemisphere's calendar, with snow on roofs in winter.
 
 Trees and other scenery carry no meaning. Because the look follows the time and the season, the same project looks different at different times, and screenshots of Studio are illustrative.
+
+A switch named **Theme** stands at the top right, beside the launcher, and shows the current choice in one word. Pressing it gives three choices:
+
+| Choice | Shown as | What it does |
+|---|---|---|
+| **Lights up** | Light | The sun stands at its highest point, as at midday, at every hour |
+| **Go dark** | Dark | The moon stands at its highest point, as at midnight, at every hour |
+| **Follow the sun** | Auto | Day and night follow your computer's clock, as described above. This is the default |
+
+The city, the windows, documents, terminals and the launcher change together, without a reload; the sun or the moon travels to its new place in about a second, or is there at once with reduced motion. Seasons follow the calendar in all three choices. The switch works with the keyboard, and Escape closes it without a change. The setting of your operating system has no effect.
+
+Your choice is remembered for you on this computer, not in a project: it applies to every project, browser and later start of Studio, and Studio pages that are already open take it over within a few seconds. If it cannot be remembered, for example because the folder cannot be written, it still applies to the page you made it in, and the page says so. What Studio writes is on [What Studio reads and writes](/docs/studio/#files).

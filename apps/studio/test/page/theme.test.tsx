@@ -2,10 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { DocumentController } from "../../src/page/documents/controller";
-import { Navigation } from "../../src/page/documents/navigation";
-import { applyTheme, currentTheme, isDark, onThemeChange } from "../../src/page/documents/theme";
-import type { Theme, ThemeHost } from "../../src/page/documents/theme";
+import { applyTheme, currentTheme, isDark, onThemeChange } from "../../src/page/theme/root";
+import type { Theme, ThemeHost } from "../../src/page/theme/root";
 import { contrast } from "../../src/page/terminal/palette";
 
 // Story v2/005, slice 10 (FR-036, FR-037; AC-045, AC-047, AC-060): the theme module, the control and the computed contrast of both themes, deterministically from the page's own
@@ -13,58 +11,33 @@ import { contrast } from "../../src/page/terminal/palette";
 
 const css = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "src", "page", "studio.css"), "utf8");
 
-function host(initial: string | undefined, dark: boolean) {
+function host(initial: string | undefined) {
   let value = initial;
-  let prefers = dark;
-  const callbacks = new Set<() => void>();
-  const result: ThemeHost = { get: () => value, set: (theme) => void (value = theme), prefersDark: () => prefers, onSystemChange: (cb) => (callbacks.add(cb), () => void callbacks.delete(cb)) };
-  return { host: result, setSystem: (next: boolean) => { prefers = next; for (const cb of callbacks) cb(); }, value: () => value };
+  const result: ThemeHost = { get: () => value, set: (theme) => void (value = theme) };
+  return { host: result, value: () => value };
 }
 
-describe("the theme applies at once and follows the system for System (FR-036, AC-045)", () => {
-  it("applies Light, Dark and System to the root at once, and reads back what is applied (anything unrecognized is System)", () => {
-    const h = host("system", false);
-    for (const theme of ["light", "dark", "system"] as Theme[]) {
+describe("the theme applies at once and is one of two (FR-036, AC-045; Story v3.1/007, FR-023)", () => {
+  it("applies Light and Dark to the root at once, and reads back what is applied (anything unrecognized is Light)", () => {
+    const h = host(undefined);
+    for (const theme of ["light", "dark"] as Theme[]) {
       applyTheme(h.host, theme);
       expect(h.value()).toBe(theme);
       expect(currentTheme(h.host)).toBe(theme);
+      expect(isDark(h.host)).toBe(theme === "dark");
     }
-    expect(currentTheme(host("weird", true).host)).toBe("system");
-    expect(currentTheme(host(undefined, true).host)).toBe("system");
+    for (const unknown of ["weird", "system", undefined]) expect(currentTheme(host(unknown).host)).toBe("light");
   });
 
-  it("is dark for Dark, light for Light whatever the system says, and follows the system's preference and its changes for System", () => {
-    const system = host("system", false);
-    expect(isDark(system.host)).toBe(false);
+  it("tells everything that follows it of each change, until it is removed", () => {
+    const h = host("light");
     const seen: boolean[] = [];
-    const stop = onThemeChange(system.host, () => seen.push(isDark(system.host)));
-    system.setSystem(true);
-    expect(seen).toEqual([true]);
-    applyTheme(system.host, "light");
-    expect(isDark(system.host)).toBe(false);
-    applyTheme(system.host, "dark");
-    expect(isDark(system.host)).toBe(true);
-    system.setSystem(false);
-    expect(isDark(system.host), "an explicit choice ignores the system").toBe(true);
+    const stop = onThemeChange(() => seen.push(isDark(h.host)));
+    applyTheme(h.host, "dark");
+    applyTheme(h.host, "light");
     stop();
-    system.setSystem(true);
-    expect(seen).toHaveLength(4);
-  });
-});
-
-// Since the polish of 2026-12-11 the page offers no theme control (it is light by day and dark by night, by the user's clock); the controller's protocol with the server's setting is unchanged and stays tested.
-describe("the setting's protocol (FR-037, NFR-6)", () => {
-  it("tells the server the choice and passes its answer on: remembered or not", () => {
-    const sent: Array<Record<string, unknown>> = [];
-    const told: boolean[] = [];
-    const env = { state: () => undefined, hash: () => "", push: () => undefined, replace: () => undefined, onPop: () => () => undefined };
-    const controller = new DocumentController({ send: (text) => (sent.push(JSON.parse(text) as Record<string, unknown>), true), sendBinary: () => true, scheduler: { set: () => 1, clear: () => undefined }, now: () => 0, changed: () => undefined, navigation: new Navigation(env, "i"), themeRemembered: (remembered) => void told.push(remembered) });
-    controller.setTheme("dark");
-    expect(sent).toEqual([{ type: "settings-theme", id: expect.any(Number), theme: "dark" }]);
-    controller.receiveReply({ type: "settings-result", id: sent[0]?.["id"], remembered: false, reason: "invalid" });
-    controller.setTheme("light");
-    controller.receiveReply({ type: "settings-result", id: sent[1]?.["id"], remembered: true });
-    expect(told).toEqual([false, true]);
+    applyTheme(h.host, "dark");
+    expect(seen).toEqual([true, false]);
   });
 });
 
@@ -94,14 +67,6 @@ describe("contrast in both themes, computed from the page's own colors (NFR-6, A
       }
     });
   }
-
-  it("the `system` theme carries the same dark values as `dark`, under the operating system's preference only", () => {
-    const system = /@media \(prefers-color-scheme: dark\) \{\s*:root\[data-theme="system"\] \{([^}]*)\}/.exec(css)?.[1] ?? "";
-    const dark = /:root\[data-theme="dark"\] \{(\s*--background[^}]*)\}/.exec(css)?.[1] ?? "";
-    const norm = (text: string): string[] => [...text.matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((match) => `${match[1]}=${match[2]}`).sort();
-    expect(norm(system).length).toBeGreaterThan(10);
-    expect(norm(system)).toEqual(norm(dark));
-  });
 
   it("is usable at 200% zoom and respects reduced motion by construction: relative units only, a single column below 900 CSS pixels, an animation-free rule for reduced motion", () => {
     expect(css).not.toMatch(/\d(px)\b/);

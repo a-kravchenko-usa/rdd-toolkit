@@ -37,8 +37,10 @@ describe("one editable source (GT-D6, AC-003)", () => {
   });
 
   it("the files under content/ and media/ are the imported ones, by path (their bytes are pinned in presentation-1 by GT-D2)", () => {
-    const imported = read("test/fixtures/import-sha256.txt").trim().split("\n").map((line) => `public-documentation/${line.slice(66)}`).sort();
+    // Pages written since the import are named here one by one, so that a stray file or a second copy still fails.
+    const added = ["public-documentation/content/getting-started/migration.md"];
+    const imported = read("test/fixtures/import-sha256.txt").trim().split("\n").map((line) => `public-documentation/${line.slice(66)}`);
     const own = files.filter((file) => /^public-documentation\/(content|media)\//.test(file)).sort();
-    expect(own).toEqual(imported);
+    expect(own).toEqual([...imported, ...added].sort());
   });
 });

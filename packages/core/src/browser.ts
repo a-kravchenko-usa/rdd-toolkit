@@ -11,11 +11,12 @@
  */
 
 export { RECORD_READ_BOUND, readProjectRecordsWith, readRecords } from "./records/read.js";
-export type { ProjectRecords, RecordIssue, RecordsRead, StoryRecords, VersionRecords } from "./records/read.js";
-export { readMigrationHub, readRegistry, readStoryHub, readTasks, readVersionHub } from "./records/documents.js";
+export type { HubProblem, ProjectRecords, RecordIssue, RecordsRead, StoryRecords, VersionRecords } from "./records/read.js";
+export { hubKindOf, readMigrationHub, readRegistry, readStoryHub, readSuperstoryHub, readTasks, readVersionHub } from "./records/documents.js";
 export type {
   ContractId,
   DocumentIssue,
+  HubKind,
   MigrationHubReading,
   ParentSlice,
   RegistryCounts,
@@ -23,13 +24,15 @@ export type {
   RegistryReading,
   RegistryRow,
   StageReading,
+  PartRow,
   StoryHubReading,
+  SuperstoryHubReading,
   TaskProgress,
   TasksReading,
   VersionHubReading,
   VersionStoryRow,
 } from "./records/documents.js";
-export type { MigrationClosure, NonValueKind, Value } from "./records/values.js";
+export type { MigrationClosure, NonValueKind, SuperstoryClosure, Value } from "./records/values.js";
 export { createListings } from "./initialization/entry-examination.js";
 export type { ListingResult, Listings } from "./initialization/entry-examination.js";
 export { examineProjectManifest } from "./validation/manifest.js";
@@ -54,10 +57,12 @@ export type {
   AreaViewNode,
   DateFact,
   IncompleteWire,
+  PartFact,
   ReasonClass,
   RecordsMessage,
   RegistryFact,
   StoryFact,
+  SuperstoryFact,
   Term,
   VersionFact,
   WireArea,
@@ -71,5 +76,5 @@ export { deriveSnapshot, deriveSnapshotFrom } from "./snapshot/derive.js";
 export type { DeriveSnapshotOptions, Snapshot, SnapshotRecords } from "./snapshot/derive.js";
 export { LANGUAGES, languageOf } from "./shared/languages.js";
 export type { Language } from "./shared/languages.js";
-export { ONGOING_SEGMENTS, STORIES_FOLDER, STORIES_LEVEL, STORY_FOLDER_NAME, targetSegments, versionOfPath } from "./shared/targets.js";
+export { ONGOING_SEGMENTS, STORIES_FOLDER, STORIES_LEVEL, STORY_FOLDER_NAME, isNestedPath, isStoryFile, targetSegments, targetWords, versionOfPath } from "./shared/targets.js";
 export type { TargetKind } from "./shared/targets.js";

@@ -194,8 +194,14 @@ describe("SC-006: evidence belongs to one artifact; unsupported claims and diges
   const statement = (...extra: string[]): string =>
     `# Platforms\n\n${[verifiedClaim("24.22.2"), ...extra, claimLine("linux", { outcome: "not-verified", reason: "no_container_available" }), claimLine("windows", {}), ...contract.disclosures.map((item) => claimLine("disclosure", { id: item.id }))].join("\n")}\n`;
 
+  // `consistency` refuses a test build (Story v3.1/006), so the copies are publication builds: the same files without the mark.
+  const withoutMark = (content: Buffer): Buffer => {
+    const { private: _mark, ...rest } = JSON.parse(content.toString("utf8")) as Record<string, unknown>;
+    void _mark;
+    return Buffer.from(`${JSON.stringify(rest, null, 2)}\n`);
+  };
   const candidateEntries = (): EntrySpec[] =>
-    readArchive(readFileSync(shared().tarball)).map((entry) => ({ path: entry.path, content: entry.content, mode: entry.mode }));
+    readArchive(readFileSync(shared().tarball)).map((entry) => ({ path: entry.path, content: entry.path === "package/package.json" ? withoutMark(entry.content) : entry.content, mode: entry.mode }));
   const archiveWith = (statementText: string, changeOneByte = false): { file: string; bytes: Buffer; sha256: string } => {
     const specs = candidateEntries().map((spec) => {
       if (spec.path === "package/PLATFORMS.md") return { ...spec, content: Buffer.from(statementText) };

@@ -21,6 +21,8 @@ export interface SessionItem {
   started?: string;
   /** Where that command applies, the effort it was asked to use, and whether it carries on a conversation. */
   target?: string;
+  /** The target is a Superstory (Story v3.1/005): its path alone would read as a Story. */
+  targetKind?: "superstory";
   effort?: string;
   resumed?: boolean;
   /** The integration whose agent was started. */
@@ -55,7 +57,7 @@ function item(value: unknown): SessionItem | undefined {
     else if (typeof exit["signal"] === "string") parsed = { signal: exit["signal"] };
   }
   const started = value["started"];
-  const { target, effort, resumed, agent, images } = value;
+  const { target, targetKind, effort, resumed, agent, images } = value;
   return {
     id: value["id"],
     label: value["label"],
@@ -63,6 +65,7 @@ function item(value: unknown): SessionItem | undefined {
     ...(parsed === undefined ? {} : { exit: parsed }),
     ...(typeof started === "string" ? { started } : {}),
     ...(typeof target === "string" ? { target } : {}),
+    ...(targetKind === "superstory" ? { targetKind } : {}),
     ...(typeof effort === "string" ? { effort } : {}),
     ...(resumed === true ? { resumed } : {}),
     ...(typeof agent === "string" ? { agent } : {}),

@@ -46,6 +46,8 @@ const SENDER_LITERAL = /const LINUX_SENDER = '[^\n]*';/;
 const PEER = "peer.ts";
 /** Story v2.2/005 (plan PD-3, decision D-2): the re-entry channel, a second user-private Unix socket, in its own folder in the temporary directory. */
 const REENTRY = path.join("launcher", "reentry.ts");
+/** Story v3.1/007 (plan 4.2; AGENTS.md section 6, the per-user theme setting): the one module that reads and writes the user's theme (its guard is theme-guards.test.ts). */
+const THEME_SETTING = path.join("theme", "file.ts");
 /** Story v2.2/005 (plan PD-6): where the per-user launcher records and log are; the one server module that reads the two XDG variables. */
 const LOCATIONS = path.join("launcher", "locations.ts");
 /** Story v2.2/005 (plan PD-14, PD-6 to PD-9, PD-16): the one launcher module that runs programs, and the ones that write: the record, the fixed folder and the native items. */
@@ -127,7 +129,7 @@ describe("Studio server boundary (guard)", () => {
     // Story v3/009 (Slice 1): `terminal/placement.ts` joins the list (an added name, nothing removed or relaxed); it keeps the page's memory of its terminal clouds for smart placement and reads, sends and stores nothing.
     // Story v2.1/011 (Slice 4): `terminal/attach/{drop,notice,protocol,transfer}.ts` join the list (added names, nothing removed or relaxed); their own guard below holds what they may and may not do.
     // Minor enhancement (Copy file content): `documents/copy-content.ts` joins the list (an added name, nothing removed or relaxed); the clipboard is named in no module outside `documents/`.
-    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "CommandLayer.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "KiteSearch.tsx", "LauncherObject.tsx", "LauncherWindows.tsx", "PaperComposer.tsx", "ReviewWindow.tsx", "SearchForm.tsx", "SessionsWindow.tsx", "StopControl.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "WorldLayout.tsx", "browser-address.ts", "capability-store.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "copy-content.ts", "diff.ts", "drop.ts", "editor-config.ts", "faces.tsx", "facts.ts", "flow.ts", "gate.ts", "images.ts", "links.ts", "links.ts", "main.tsx", "navigation.ts", "notice.ts", "observation.ts", "palette.ts", "paths.ts", "placement.ts", "position.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "render.ts", "session.ts", "source-editor.tsx", "style-sheets.ts", "tail.ts", "terminals.ts", "theme.ts", "transfer.ts", "windows.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "xterm-view.tsx"]);
+    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "CommandLayer.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "KiteSearch.tsx", "LauncherObject.tsx", "LauncherWindows.tsx", "LitCity.tsx", "PaperComposer.tsx", "ReviewWindow.tsx", "SearchForm.tsx", "SessionsWindow.tsx", "StopControl.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "ThemePill.tsx", "WorldLayout.tsx", "browser-address.ts", "capability-store.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "copy-content.ts", "diff.ts", "drop.ts", "editor-config.ts", "faces.tsx", "facts.ts", "flow.ts", "gate.ts", "icons.tsx", "images.ts", "light.ts", "links.ts", "links.ts", "main.tsx", "navigation.ts", "notice.ts", "observation.ts", "palette.ts", "paths.ts", "place.ts", "placement.ts", "position.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "render.ts", "root.ts", "session.ts", "source-editor.tsx", "style-sheets.ts", "tail.ts", "terminals.ts", "transfer.ts", "useLight.ts", "windows.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "xterm-view.tsx"]);
     // Story v2.2/005 (slice 2): `stop/{StopControl.tsx,controller.ts,protocol.ts,words.ts}` join the list (added names, nothing removed or relaxed). Only the controller makes a Stop message.
     expect(page.filter(({ code }) => /\bencodeStop\(/.test(code)).map(({ file }) => file)).toEqual([path.join("src", "page", "stop", "controller.ts")]);
     // Story v2.2/005 (slice 4): `launcher/{LauncherObject.tsx,LauncherWindows.tsx,controller.ts,faces.tsx,protocol.ts,words.ts}` join the list (added names, nothing removed or relaxed). Only the controller makes a launcher message.
@@ -152,7 +154,7 @@ describe("Studio server boundary (guard)", () => {
     const writes = /\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdir|mkdirSync|rm|rmSync|rmdir|rmdirSync|unlink|unlinkSync|rename|renameSync|ftruncate|ftruncateSync|truncate|truncateSync|writeSync|createWriteStream|copyFile|copyFileSync|symlink|symlinkSync|link|linkSync|chmod|chmodSync|utimes|utimesSync)\b/;
     for (const { file, code, name } of server()) {
       // Story v2.2/005: the re-entry channel makes and removes only its own folder and socket (its guard below holds every call).
-      if (name === "claim.ts" || file.endsWith(REPORT_SOCKET) || file.endsWith(ATTACH_TREE) || file.endsWith(ATTACH_OWNERSHIP) || file.endsWith(REENTRY) || LAUNCHER_WRITERS.some((writer) => file.endsWith(writer))) continue;
+      if (name === "claim.ts" || file.endsWith(REPORT_SOCKET) || file.endsWith(ATTACH_TREE) || file.endsWith(ATTACH_OWNERSHIP) || file.endsWith(REENTRY) || file.endsWith(THEME_SETTING) || LAUNCHER_WRITERS.some((writer) => file.endsWith(writer))) continue;
       // The document modules name wire messages (`doc-link-outcomes`) in string literals; they hold no filesystem import (their own guard below), so literals are set aside here.
       // Story v2/011: the working tree's modules say why a file is kept ("link") in string literals; what they import of the filesystem is guarded below.
       // Story v2.2/005: the launcher's connection names its wire messages (`launcher-rename`) in the same way, and imports no filesystem.
@@ -238,6 +240,8 @@ describe("Studio server boundary (guard)", () => {
       if (file.endsWith(ATTACH_TREE)) continue;
       // Story v2.2/004: peer.ts reads the kernel's two connection tables (pinned by its own guard); nothing of the project.
       if (name === PEER) continue;
+      // Story v3.1/007: the theme setting is a file of the user's, outside every project.
+      if (file.endsWith(THEME_SETTING)) continue;
       expect(code, file).not.toMatch(reads);
     }
     const assets = server().find(({ name }) => name === "assets.ts");

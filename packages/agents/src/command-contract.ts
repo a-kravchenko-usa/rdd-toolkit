@@ -3,27 +3,32 @@ import type { TargetKind } from "@rdd-toolkit/core";
 // Story v2/010: what the page may ask a dispatch for, stated once for the page and the server: the fixed set of commands of this Story's
 // controls (FR-002), the kind of target each takes, and the text rules (FR-012, PD-7). Pure.
 
-export const COMMAND_IDS = ["rdd-specify", "rdd-plan", "rdd-sandbox", "rdd-tasks", "rdd-implement", "rdd-reconcile", "rdd-fix", "rdd-register-version", "rdd-release-version", "rdd-rename-version"] as const;
+export const COMMAND_IDS = ["rdd-specify", "rdd-plan", "rdd-sandbox", "rdd-tasks", "rdd-implement", "rdd-reconcile", "rdd-superstory", "rdd-sync-superstory", "rdd-fix", "rdd-register-version", "rdd-release-version", "rdd-rename-version"] as const;
 export type CommandId = (typeof COMMAND_IDS)[number];
 
 export const isCommandId = (value: unknown): value is CommandId => typeof value === "string" && (COMMAND_IDS as readonly string[]).includes(value);
 
-/** The kinds of target each control sends: the Ghost Building a `stories/` folder, a board's Run a Story, a version hub's Release its version, the pad rocket's pencil (Story v3/010) the version it stands by, the other two nothing. */
+/** The kinds of target each control sends: the Ghost Building a `stories/` folder, a board's Run a Story, a version hub's Release its version, the pad rocket's pencil (Story v3/010) the version it stands by, a Superstory's controls the Superstory (Story v3.1/005; a New Superstory a `stories/` folder), the other two nothing. */
 export const COMMAND_TARGETS: Readonly<Record<CommandId, readonly TargetKind[]>> = {
-  "rdd-specify": ["stories", "story"],
+  "rdd-specify": ["stories", "story", "superstory"],
   "rdd-plan": ["story"],
   "rdd-sandbox": ["story"],
   "rdd-tasks": ["story"],
   "rdd-implement": ["story"],
   "rdd-reconcile": ["story"],
+  "rdd-superstory": ["superstory", "stories"],
+  "rdd-sync-superstory": ["superstory"],
   "rdd-fix": ["none"],
   "rdd-register-version": ["none"],
   "rdd-release-version": ["version"],
   "rdd-rename-version": ["version"],
 };
 
-/** A blank text is refused for the three creation placeholders and the real workshop's action, whose targets are not a Story (FR-012). */
-export const needsText = (kind: TargetKind): boolean => kind !== "story";
+/**
+ * A blank text is refused for the three creation placeholders and the real workshop's action, whose targets are not a Story (FR-012). A command that is about a Superstory already says so with its
+ * path, so further text is optional (Story v3.1/005, FR-022); a new Story inside one is described.
+ */
+export const needsText = (kind: TargetKind, command?: CommandId): boolean => (kind === "superstory" ? command === "rdd-specify" : kind !== "story");
 
 /** The text's bound in UTF-8 bytes, and the whole `dispatch` message's (PD-7). */
 export const TEXT_BYTES = 16 * 1024;

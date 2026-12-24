@@ -1,10 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { sha256OfBytes } from "../src/inventory.js";
-import { archiveOf, validSpecs } from "./support/fixture.js";
+import { archiveOf, replaceSpec, validPackageJson, validSpecs } from "./support/fixture.js";
 import { checkoutDir } from "./support/checkout.js";
 import { buildArchive } from "./support/archive-writer.js";
 
@@ -120,5 +120,34 @@ describe("cli.js verify (the demo of slice 1)", () => {
     const none = run([]);
     expect(none.code).toBe(2);
     expect(none.stdout).toContain("Commands:");
+  });
+});
+
+describe("the kind of a file (Story v3.1/006, FR-009, AC-008)", () => {
+  const marked = `${JSON.stringify({ ...validPackageJson(), private: true }, null, 2)}\n`;
+  const testBuild = archiveOf(replaceSpec(validSpecs(), "package.json", { content: marked }));
+  const consistency = (name: string, built: { bytes: Buffer; sha256: string }) => {
+    const evidence = path.join(work, "empty-evidence");
+    mkdirSync(evidence, { recursive: true });
+    // The command reads which artifact the evidence belongs to; with no record beside it, the statement cannot be supported.
+    writeFileSync(path.join(evidence, "artifact.json"), JSON.stringify({ sha256: built.sha256 }));
+    return run(["consistency", "--tarball", write(name, built.bytes), "--sha256", built.sha256, "--evidence", evidence]);
+  };
+
+  it("verify names it", () => {
+    const test = run(["verify", write("test-build.tgz", testBuild.bytes), "--sha256", testBuild.sha256]);
+    expect(test.code, test.stdout).toBe(0);
+    expect(test.stdout).toContain("  kind test build (npm refuses to publish it)\n");
+    const publication = run(["verify", write("publication-build.tgz", valid.bytes), "--sha256", valid.sha256]);
+    expect(publication.stdout).toContain("  kind publication build\n");
+  });
+
+  it("consistency refuses a test build before it looks at any evidence, and goes on with a publication build", () => {
+    const refused = consistency("consistency-test.tgz", testBuild);
+    expect(refused.code).toBe(1);
+    expect(refused.stdout).toMatch(/^consistency: test-build: .*pack --publication.*\n$/);
+    const examined = consistency("consistency-publication.tgz", valid);
+    expect(examined.stdout).not.toContain("test-build");
+    expect(examined.stdout).toContain("consistency: ");
   });
 });

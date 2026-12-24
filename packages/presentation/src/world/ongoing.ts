@@ -1,8 +1,9 @@
 import type { CommandId } from "@rdd-toolkit/agents/invocation";
 import { ONGOING_SEGMENTS, STORIES_FOLDER, STORY_FOLDER_NAME, type TargetKind } from "../../../core/src/shared/targets.js";
 import { SANDBOX_ROW, initialFacts } from "./facts.js";
-import type { Facts, Reason, Recorded, StageTerm, StoryFacts, VersionFacts } from "./facts.js";
-import type { Entry } from "./view.js";
+import type { Facts, HubProblem, Reason, Recorded, StageTerm, StoryFacts, VersionFacts } from "./facts.js";
+import { flagOf, hubStateOf, hubWords, isPaused, stateWords, superstoryAt } from "./superstory.js";
+import { displayName, type Entry } from "./view.js";
 import { MAX_CHECKLIST_ROWS } from "../foundation/index.js";
 import type { BlockerState, StageStatus, StoryStages, VersionState, WorldObject } from "../foundation/index.js";
 
@@ -14,6 +15,10 @@ import type { BlockerState, StageStatus, StoryStages, VersionState, WorldObject 
 // Recognition is by POSITION and EXACT NAME and kind only (case-sensitive; a link, a wrong kind, another case or another depth is generic), and needs no record: with no
 // record the object is drawn in its neutral state (the foundation's own "no information"), and an unrecognized or unreadable state never turns a recognized object generic: a
 // version hub whose status is not a value is the permit marked "not recorded" (Story v2/011, FR-002).
+//
+// One thing a name cannot say is whether a numbered folder is a Story or a SUPERSTORY (Story v3.1/005, FR-001, NFR-5): the records say it. A folder HOLDS STORIES when it is a version's `stories/` or
+// when the records contain it as a Superstory; an entry is a Story when its parent holds Stories, its name has the Story form and it is no Superstory itself; an entry is a Story's document when its
+// parent is a Story. These rules know only the parent, so no depth is named here: how deep Superstories go is the record reader's one decision.
 
 /** The one directory this city is drawn from. */
 export const ONGOING = ONGOING_SEGMENTS;
@@ -46,6 +51,9 @@ export type RecognizedKind =
   | "migration"
   | "story"
   | "story-hub"
+  | "superstory"
+  | "superstory-hub"
+  | "unknown-hub"
   | "spec"
   | "plan"
   | "sandbox"
@@ -63,7 +71,7 @@ export interface Recognized {
   words: string;
   /** What is recorded about it, in words, when it carries a state (empty when it carries none). */
   state: string;
-  /** Why it has no information, when it carries a state that could not be read: said in the caption while it is selected. */
+  /** Said in the caption while it is selected: why it has no information, when it carries a state that could not be read; for a Superstory, all that its building does not show. */
   note?: string;
 }
 
@@ -82,6 +90,10 @@ const WORDS: Readonly<Record<RecognizedKind, string>> = {
   migration: "migration Story",
   story: "Story",
   "story-hub": "Story hub",
+  superstory: "Superstory",
+  "superstory-hub": "Superstory hub",
+  // neither a Story nor a Superstory: what is known of it is that it is a folder
+  "unknown-hub": "folder",
   spec: "specification",
   plan: "plan",
   sandbox: "Sandbox notes",
@@ -100,14 +112,38 @@ export function isVersionFolder(entry: Entry): boolean {
 const isDirectory = (entry: Entry, name: string): boolean => entry.type === "directory" && entry.name === name;
 const isFile = (entry: Entry, name: string): boolean => entry.type === "file" && entry.name === name;
 
-/** The kind an entry is by position, name and kind, or `undefined` (generic). */
-export function kindOf(names: readonly string[], entry: Entry, ancestors: readonly Entry[]): RecognizedKind | undefined {
+const isNumbered = (entry: Entry): boolean => entry.type === "directory" && STORY_FOLDER_NAME.test(entry.name);
+
+/**
+ * What a numbered folder is whose parent holds Stories. Without a usable hub it is neither a Story nor a Superstory (FR-017); while the records as a whole are not there, that is not known of any such
+ * folder that holds numbered folders of its own (FR-019).
+ */
+function numberedKind(path: string, entry: Entry, facts: Facts): "story" | "superstory" | "unknown-hub" {
+  if (superstoryAt(facts, path) !== undefined) return "superstory";
+  const unknown = facts.kind === "read" ? storyFacts(facts, path)?.hub !== undefined : facts.kind !== "unsupported" && (entry.children ?? []).some(isNumbered);
+  return unknown ? "unknown-hub" : "story";
+}
+
+/** What an entry is in a parent of a known kind. */
+function kindInside(parent: RecognizedKind, holder: Entry, path: string, entry: Entry, facts: Facts): RecognizedKind | undefined {
+  if (parent === "stories" && isDirectory(entry, MIGRATION)) return "migration";
+  if (parent === "stories" || parent === "superstory") {
+    if (isNumbered(entry)) return numberedKind(path, entry, facts);
+    return parent === "superstory" && isFile(entry, `${holder.name}.md`) ? "superstory-hub" : undefined;
+  }
+  if (parent === "fixes") return entry.type === "directory" ? "bay" : undefined;
+  if (parent !== "story") return undefined;
+  if (isFile(entry, `${holder.name}.md`)) return "story-hub";
+  return entry.type === "file" && Object.hasOwn(STORY_DOCUMENTS, entry.name) ? STORY_DOCUMENTS[entry.name] : undefined;
+}
+
+/** The kind an entry is by position, name and kind, and by the records where they alone can say it, or `undefined` (generic). */
+export function kindOf(names: readonly string[], entry: Entry, ancestors: readonly Entry[], facts: Facts = initialFacts()): RecognizedKind | undefined {
   try {
     const depth = names.length;
     if (depth === 1) return isVersionFolder(entry) ? "version" : undefined;
     const version = ancestors[0];
     if (version === undefined || !isVersionFolder(version)) return undefined;
-    const name = names[depth - 1] as string;
     if (depth === 2) {
       if (isFile(entry, `${version.name}.md`)) return "hub";
       if (isFile(entry, ISSUES)) return "issues";
@@ -116,22 +152,13 @@ export function kindOf(names: readonly string[], entry: Entry, ancestors: readon
       if (isDirectory(entry, FIXES)) return "fixes";
       return undefined;
     }
-    const container = ancestors[1];
-    if (depth === 3 && container !== undefined) {
-      if (isDirectory(container, STORIES)) {
-        if (isDirectory(entry, MIGRATION)) return "migration";
-        if (entry.type === "directory" && STORY_FOLDER_NAME.test(name)) return "story";
-        return undefined;
-      }
-      if (isDirectory(container, FIXES)) return entry.type === "directory" ? "bay" : undefined;
-      return undefined;
+    // below that, each entry is what its parent makes it
+    let kind: RecognizedKind | undefined = ancestors[1] === undefined ? undefined : kindOf(names.slice(0, 2), ancestors[1], ancestors, facts);
+    for (let at = 2; at < depth && kind !== undefined; at++) {
+      const current = at === depth - 1 ? entry : ancestors[at];
+      kind = current === undefined ? undefined : kindInside(kind, ancestors[at - 1] as Entry, [ONGOING_PATH, ...names.slice(0, at + 1)].join("/"), current, facts);
     }
-    const story = ancestors[2];
-    if (depth === 4 && container !== undefined && story !== undefined && isDirectory(container, STORIES) && story.type === "directory" && STORY_FOLDER_NAME.test(story.name)) {
-      if (isFile(entry, `${story.name}.md`)) return "story-hub";
-      if (entry.type === "file" && Object.hasOwn(STORY_DOCUMENTS, name)) return STORY_DOCUMENTS[name];
-    }
-    return undefined;
+    return kind;
   } catch {
     return undefined;
   }
@@ -261,6 +288,40 @@ function stagedOf(facts: Facts, storyPath: string, kind: "story" | "story-hub" |
   return { object, state: stageWords(story), note: `no information about its stages, ${failing === undefined ? REASON_WORDS.invalid : reasonOf(failing)}` };
 }
 
+/** A Superstory (Story v3.1/005): the building shows one state on its flag, and the words say all of them, in the list and in the caption (FR-004, FR-031). */
+function superstoryOf(facts: Facts, path: string): { object: WorldObject; state: string; note: string } {
+  const state = stateWords(facts, path, (reason) => REASON_WORDS[reason]);
+  return { object: { kind: "superstory", flag: flagOf(facts, path) }, state, note: state };
+}
+
+/** Its hub document (FR-009 to FR-012, FR-014): the parts in the table's order, and in words every one of them. */
+function superstoryHubOf(facts: Facts, path: string): { object: WorldObject; state: string; note: string } {
+  const { summary, parts } = hubWords(facts, path, (reason) => REASON_WORDS[reason], displayName);
+  return { object: { kind: "superstory-hub", hub: hubStateOf(facts, path, displayName) }, state: parts === "" ? summary : `${summary}; parts: ${parts}`, note: summary };
+}
+
+/** Why a hub cannot be used, and the one thing the user can do (FR-018). It promises only what works, so it names no command. */
+const HUB_WORDS: Readonly<Record<HubProblem, (hub: string) => readonly [why: string, advice: string]>> = {
+  missing: (hub) => ["the hub is missing", `Put ${hub} back from Git or a backup`],
+  unreadable: (hub) => ["the hub cannot be read", `Check that ${hub} opens, or put it back from Git or a backup`],
+  ambiguous: () => NEITHER_WORDS,
+  neither: () => NEITHER_WORDS,
+};
+const NEITHER_WORDS = ["the hub shows neither a Story nor a Superstory", "Open the hub and correct its sections: a Superstory has Parts and no Stages"] as const;
+
+/** The neutral building: its reason, and the advice where there is one. While the records as a whole are not there, there is only the reason (FR-019). */
+function unknownHubOf(facts: Facts, path: string): { object: WorldObject; state: string; note: string } {
+  const problem = storyFacts(facts, path)?.hub;
+  const [why, advice] = problem === undefined ? [wholeReason(facts) ?? REASON_WORDS.missing] : HUB_WORDS[problem](displayName(`${path.slice(path.lastIndexOf("/") + 1)}.md`));
+  const said = advice === undefined ? why : `${why}. ${advice}`;
+  return { object: { kind: "unknown-hub" }, state: `no information: ${said}`, note: `no information, ${said}` };
+}
+
+/** A Story whose row in the parts table reads `Paused` (Story v3.1/005, FR-033): the sign on its building and in its words. Its stages stay as its own hub records them. */
+function pausedStory({ object, state, note }: ReturnType<typeof stagedOf>): ReturnType<typeof stagedOf> {
+  return { object: { ...object, paused: true } as WorldObject, state: `paused, ${state}`, note: note === undefined ? "paused (recorded)" : `paused (recorded); ${note}` };
+}
+
 /** The checklist station: each parent slice's recorded state in order (the foundation draws up to 15 rows and aggregates beyond), or no rows at all when there is no information (D-8, FR-013). */
 function tasksOf(facts: Facts, storyPath: string): { object: WorldObject; state: string; note?: string } {
   const story = storyFacts(facts, storyPath);
@@ -277,7 +338,9 @@ function tasksOf(facts: Facts, storyPath: string): { object: WorldObject; state:
 /** The object, the words and the note for a recognized entry, from the facts. */
 function describe(kind: RecognizedKind, names: readonly string[], facts: Facts): { object: WorldObject | undefined; state: string; note?: string } {
   const versionPath = `${ONGOING_PATH}/${names[0]}`;
-  const storyPath = `${versionPath}/stories/${names[2]}`;
+  const path = [ONGOING_PATH, ...names].join("/");
+  // the Story a document belongs to is the folder it stands in
+  const storyPath = path.slice(0, path.lastIndexOf("/"));
   switch (kind) {
     case "version": return folderOf(facts, versionPath);
     case "hub": return hubOf(facts, versionPath);
@@ -285,7 +348,10 @@ function describe(kind: RecognizedKind, names: readonly string[], facts: Facts):
     case "blockers": return beaconOf(facts, versionPath);
     case "stories": return { object: { kind: "factory" }, state: "" };
     case "migration": return { object: { kind: "cargo-terminal" }, state: "" };
-    case "story": return stagedOf(facts, storyPath, "story");
+    case "story": return isPaused(facts, path) ? pausedStory(stagedOf(facts, path, "story")) : stagedOf(facts, path, "story");
+    case "superstory": return superstoryOf(facts, path);
+    case "superstory-hub": return superstoryHubOf(facts, storyPath);
+    case "unknown-hub": return unknownHubOf(facts, path);
     case "story-hub": return stagedOf(facts, storyPath, "story-hub");
     case "reconcile": return stagedOf(facts, storyPath, "reconcile");
     case "tasks": return tasksOf(facts, storyPath);
@@ -344,7 +410,7 @@ function recordedStatus(facts: Facts, version: string): string | undefined {
 
 /**
  * The actions of a level (`names` are the names below `knowledge/ongoing`): the launchpad and the unbuilt repair workshop at Ongoing's root, and the ghost building at the end of the
- * `stories/` folder of a version RECORDED `In Development`, and of no other (a placement rule, not a judgment about any command).
+ * `stories/` folder, and of each Superstory, of a version RECORDED `In Development`, and of no other (a placement rule, not a judgment about any command).
  */
 export function ongoingActions(facts: Facts): (names: readonly string[], rec: Recognized | undefined) => readonly ActionSpec[] {
   return (names, rec) => {
@@ -355,7 +421,9 @@ export function ongoingActions(facts: Facts): (names: readonly string[], rec: Re
       ];
     }
     const version = names[0] as string;
-    if (rec?.kind !== "stories" || recordedStatus(facts, version) !== "In Development") return [];
+    if ((rec?.kind !== "stories" && rec?.kind !== "superstory") || recordedStatus(facts, version) !== "In Development") return [];
+    // inside a Superstory a new Story is a part of it (Story v3.1/005, FR-023)
+    if (rec.kind === "superstory") return [{ id: `${ACTION_PREFIX}new-story/${names.join("/")}`, name: "New Story", object: { kind: "ghost-building" }, request: { command: "rdd-specify", target: { kind: "superstory", path: `${ONGOING_PATH}/${names.join("/")}` } } }];
     return [{ id: `${ACTION_PREFIX}new-story/${version}`, name: "New Story", object: { kind: "ghost-building" }, request: { command: "rdd-specify", target: { kind: STORIES_FOLDER, path: `${ONGOING_PATH}/${version}/${STORIES_FOLDER}` } } }];
   };
 }
@@ -363,14 +431,16 @@ export function ongoingActions(facts: Facts): (names: readonly string[], rec: Re
 /** The Story Actions Board of a recognized Story's level (FR-006, FR-032): it stands nowhere; a button on one of the Story's documents opens it. */
 export interface BoardSpec {
   readonly id: string;
-  /** The Story's folder, project-relative. */
+  /** The Story's folder, project-relative; the Superstory's, for a board of its two commands. */
   readonly story: string;
+  /** The board is a Superstory's (Story v3.1/005, FR-021), which offers no stage command. */
+  readonly superstory?: true;
 }
 
-/** The board of a level: every recognized Story's level has exactly one. Story 000's level has none. */
+/** The board of a level: every recognized Story's level has exactly one, and so has every Superstory's. Story 000's level has none. */
 export function storyBoardOf(names: readonly string[], rec: Recognized | undefined): BoardSpec | undefined {
-  if (rec?.kind !== "story") return undefined;
-  return { id: `${BOARD_PREFIX}${names.join("/")}`, story: `${ONGOING_PATH}/${names.join("/")}` };
+  if (rec?.kind !== "story" && rec?.kind !== "superstory") return undefined;
+  return { id: `${BOARD_PREFIX}${names.join("/")}`, story: `${ONGOING_PATH}/${names.join("/")}`, ...(rec.kind === "superstory" ? { superstory: true } : {}) };
 }
 
 /**
@@ -405,7 +475,7 @@ function releaseWords(facts: Facts, version: string): string | undefined {
 /** The action a recognized entry offers beside what it is: a real repair workshop's defect command (FR-007). */
 export const entryAction = (rec: Recognized | undefined): ActionRequest | undefined => (rec?.kind === "fixes" ? DEFECT : undefined);
 
-/** The words for a `stories/` level where no New Story action stands (FR-005), or `undefined` where one does. */
+/** The words for a `stories/` or a Superstory's level where no New Story action stands (FR-005), or `undefined` where one does. */
 function placementWords(facts: Facts, version: string): string | undefined {
   const status = recordedStatus(facts, version);
   if (status === "In Development") return undefined;
@@ -416,7 +486,7 @@ function placementWords(facts: Facts, version: string): string | undefined {
 export function ongoingRecognizer(facts: Facts = initialFacts()): Recognizer {
   return (names, entry, ancestors) => {
     try {
-      const kind = kindOf(names, entry, ancestors);
+      const kind = kindOf(names, entry, ancestors, facts);
       if (kind === undefined) return undefined;
       const { object, state, note } = describe(kind, names, facts);
       return { kind, object, words: WORDS[kind], state, ...(note === undefined ? {} : { note }) };
@@ -458,7 +528,8 @@ export function ongoingCaptions(facts: Facts, known: ReadonlyMap<string, Known>)
       const why = releaseWords(facts, version);
       if (why !== undefined) lines.push(why);
     }
-    if (path.length === 2 && version !== undefined && known.get(`${ONGOING_PATH}/${path.join("/")}`)?.rec?.kind === "stories") {
+    const kind = known.get(`${ONGOING_PATH}/${path.join("/")}`)?.rec?.kind;
+    if (version !== undefined && (kind === "stories" || kind === "superstory")) {
       const why = placementWords(facts, version);
       if (why !== undefined) lines.push(why);
     }

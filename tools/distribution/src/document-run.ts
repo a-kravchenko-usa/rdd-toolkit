@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, existsSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { LOOPBACK_SANDBOX_PROFILE } from "./isolation.js";
 import type { StudioCheck, StudioChecksInput } from "./studio-run.js";
@@ -124,7 +124,7 @@ export async function claim(started: Launched): Promise<Session> {
 /** What came back for request `id`: a text reply of the given type, or a binary frame carrying that id. */
 export async function answer(wire: Wire, id: number, ms = 10_000): Promise<{ reply?: Record<string, unknown>; frame?: Frame }> {
   const find = (): { reply?: Record<string, unknown>; frame?: Frame } | undefined => {
-    const reply = wire.texts.find((message) => message["id"] === id && typeof message["type"] === "string" && /^(?:doc|settings)-/.test(message["type"] as string));
+    const reply = wire.texts.find((message) => message["id"] === id && typeof message["type"] === "string" && /^(?:doc|theme)-/.test(message["type"] as string));
     if (reply !== undefined) return { reply };
     for (const data of wire.binary) {
       const frame = decode(data);
@@ -211,20 +211,15 @@ export async function checkInstalledDocuments(input: StudioChecksInput): Promise
     const states = Array.isArray(outcomes) ? outcomes.map((outcome) => (outcome as Record<string, unknown>)["state"]) : [];
     check("documents-link-check", links.reply?.["type"] === "doc-link-outcomes" && states[0] === "opens" && states[1] === "not-found", `the existing document opens and the missing one is not found (${states.join(", ")})`);
 
-    // 6. the theme is remembered in the settings file, in two-space JSON with a final line feed
+    // 6. the theme is remembered for the user, outside the project (Story v3.1/007): in the file beside the launcher records, beneath the home this Studio runs with
+    const above = process.platform === "darwin" ? path.join(input.home, "Library", "Application Support") : path.join(input.home, ".local", "share");
+    mkdirSync(above, { recursive: true });
+    const themeFile = path.join(above, process.platform === "darwin" ? "RDD Toolkit" : "rdd-toolkit", "theme.json");
     const themeId = next++;
-    wire.send({ type: "settings-theme", id: themeId, theme: "dark" });
+    wire.send({ type: "theme-set", id: themeId, theme: "dark" });
     const theme = await answer(wire, themeId);
-    const settingsFile = path.join(input.project, ".rdd", "local.json");
-    const settingsText = existsSync(settingsFile) ? readFileSync(settingsFile, "utf8") : "";
-    let settingsOk = false;
-    try {
-      const parsed = JSON.parse(settingsText) as { studio?: { theme?: string } };
-      settingsOk = parsed.studio?.theme === "dark" && settingsText === `${JSON.stringify(parsed, null, 2)}\n`;
-    } catch {
-      settingsOk = false;
-    }
-    check("documents-theme-remembered", theme.reply?.["type"] === "settings-result" && theme.reply["remembered"] === true && settingsOk, "remembered, and .rdd/local.json holds the theme in two-space JSON with a final line feed");
+    const themeText = existsSync(themeFile) ? readFileSync(themeFile, "utf8") : "";
+    check("documents-theme-remembered-for-the-user", theme.reply?.["type"] === "theme-result" && theme.reply["remembered"] === true && themeText === '{"theme":"dark"}\n', "remembered, and theme.json beneath the user's home holds the theme");
 
     // 7. a connection that holds only the session cookie cannot use documents
     const cookieOnly = await openWire(run.port, headersOf(run.port, run.cookie));
@@ -236,7 +231,7 @@ export async function checkInstalledDocuments(input: StudioChecksInput): Promise
     // 8. the project changed in exactly the expected places, nothing was printed, and no address other than loopback was named
     const after = digests(input.project);
     const changed = [...new Set([...before.keys(), ...after.keys()])].filter((name) => before.get(name) !== after.get(name)).sort();
-    check("documents-project-changed-only-where-expected", JSON.stringify(changed) === JSON.stringify([".rdd/local.json", "knowledge/doc.md"]), `changed: ${changed.join(", ")} (expected: the settings file, created, and doc.md, replaced by the other program's text after the saved edit)`);
+    check("documents-project-changed-only-where-expected", JSON.stringify(changed) === JSON.stringify(["knowledge/doc.md"]), `changed: ${changed.join(", ")} (expected: only doc.md, replaced by the other program's text after the saved edit)`);
     const printed = run.output().split("Press Ctrl-C to stop Studio.")[1] ?? "";
     check("documents-nothing-printed", run.errors() === "" && printed.trim() === "", "nothing was written to standard output after the start text, and nothing to standard error");
 

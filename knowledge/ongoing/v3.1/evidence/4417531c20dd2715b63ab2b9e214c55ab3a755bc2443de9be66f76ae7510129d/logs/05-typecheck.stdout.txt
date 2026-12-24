@@ -1,0 +1,156 @@
+
+> typecheck
+> turbo run typecheck
+
+
+   • turbo 2.11.13
+   • Packages in scope: @rdd-toolkit/agents, @rdd-toolkit/browser-tests, @rdd-toolkit/cli, @rdd-toolkit/core, @rdd-toolkit/distribution-tools, @rdd-toolkit/methodology, @rdd-toolkit/methodology-tools, @rdd-toolkit/migration-fixtures, @rdd-toolkit/presentation, @rdd-toolkit/presentation-tools, @rdd-toolkit/public-documentation, @rdd-toolkit/sandbox, @rdd-toolkit/schemas, @rdd-toolkit/studio, @rdd-toolkit/test-reporter
+   • Running typecheck in 15 packages
+   • Remote caching disabled
+
+@rdd-toolkit/public-documentation:build: cache hit, replaying logs f5612010e67f05c1
+@rdd-toolkit/public-documentation:build: 
+@rdd-toolkit/public-documentation:build: > @rdd-toolkit/public-documentation@0.0.0 build
+@rdd-toolkit/public-documentation:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/public-documentation:build: 
+@rdd-toolkit/methodology:build: cache hit, replaying logs 3b43dc65fb453c95
+@rdd-toolkit/methodology:build: 
+@rdd-toolkit/methodology:build: > @rdd-toolkit/methodology@0.0.0 build
+@rdd-toolkit/methodology:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/methodology:build: 
+@rdd-toolkit/public-documentation:typecheck: cache hit, replaying logs 03ec01581668c8cd
+@rdd-toolkit/schemas:build: cache hit, replaying logs 26bcbed97dbb591b
+@rdd-toolkit/schemas:build: 
+@rdd-toolkit/schemas:build: > @rdd-toolkit/schemas@0.0.0 build
+@rdd-toolkit/schemas:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/schemas:build: 
+@rdd-toolkit/methodology:typecheck: cache hit, replaying logs ba06e6919de533a5
+@rdd-toolkit/migration-fixtures:typecheck: cache hit, replaying logs bf526da1583576e0
+@rdd-toolkit/public-documentation:typecheck: 
+@rdd-toolkit/public-documentation:typecheck: > @rdd-toolkit/public-documentation@0.0.0 typecheck
+@rdd-toolkit/public-documentation:typecheck: > tsc -p tsconfig.json
+@rdd-toolkit/public-documentation:typecheck: 
+@rdd-toolkit/migration-fixtures:typecheck: 
+@rdd-toolkit/migration-fixtures:typecheck: > @rdd-toolkit/migration-fixtures@0.0.0 typecheck
+@rdd-toolkit/migration-fixtures:typecheck: > tsc -p tsconfig.json
+@rdd-toolkit/migration-fixtures:typecheck: 
+@rdd-toolkit/schemas:typecheck: cache hit, replaying logs 2bcbd04543f1273f
+@rdd-toolkit/methodology:typecheck: 
+@rdd-toolkit/methodology:typecheck: > @rdd-toolkit/methodology@0.0.0 typecheck
+@rdd-toolkit/methodology:typecheck: > tsc -p tsconfig.json
+@rdd-toolkit/methodology:typecheck: 
+@rdd-toolkit/test-reporter:typecheck: cache hit, replaying logs 91d144db022dca39
+@rdd-toolkit/schemas:typecheck: 
+@rdd-toolkit/schemas:typecheck: > @rdd-toolkit/schemas@0.0.0 typecheck
+@rdd-toolkit/schemas:typecheck: > tsc -p tsconfig.json
+@rdd-toolkit/schemas:typecheck: 
+@rdd-toolkit/test-reporter:typecheck: 
+@rdd-toolkit/test-reporter:typecheck: > @rdd-toolkit/test-reporter@0.0.0 typecheck
+@rdd-toolkit/test-reporter:typecheck: > tsc -p tsconfig.json
+@rdd-toolkit/test-reporter:typecheck: 
+@rdd-toolkit/core:typecheck: cache hit, replaying logs 8974ec6befef50b0
+@rdd-toolkit/core:build: cache hit, replaying logs de2367853707c5f0
+@rdd-toolkit/core:build: 
+@rdd-toolkit/core:build: > @rdd-toolkit/core@0.0.0 build
+@rdd-toolkit/core:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/core:build: 
+@rdd-toolkit/core:typecheck: 
+@rdd-toolkit/core:typecheck: > @rdd-toolkit/core@0.0.0 typecheck
+@rdd-toolkit/core:typecheck: > tsc -p tsconfig.json
+@rdd-toolkit/core:typecheck: 
+@rdd-toolkit/methodology-tools:build: cache hit, replaying logs f84f916726c2a18c
+@rdd-toolkit/methodology-tools:build: 
+@rdd-toolkit/methodology-tools:build: > @rdd-toolkit/methodology-tools@0.0.0 build
+@rdd-toolkit/methodology-tools:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/methodology-tools:build: 
+@rdd-toolkit/agents:build: cache hit, replaying logs 5ff038db0c0d3845
+@rdd-toolkit/agents:build: 
+@rdd-toolkit/agents:build: > @rdd-toolkit/agents@0.0.0 build
+@rdd-toolkit/agents:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/agents:build: 
+@rdd-toolkit/agents:typecheck: cache hit, replaying logs 28e1d4fc7b6b6556
+@rdd-toolkit/methodology-tools:typecheck: cache hit, replaying logs f3033ec455512de6
+@rdd-toolkit/agents:typecheck: 
+@rdd-toolkit/agents:typecheck: > @rdd-toolkit/agents@0.0.0 typecheck
+@rdd-toolkit/agents:typecheck: > tsc -p tsconfig.json
+@rdd-toolkit/agents:typecheck: 
+@rdd-toolkit/methodology-tools:typecheck: 
+@rdd-toolkit/methodology-tools:typecheck: > @rdd-toolkit/methodology-tools@0.0.0 typecheck
+@rdd-toolkit/methodology-tools:typecheck: > tsc -p tsconfig.json
+@rdd-toolkit/methodology-tools:typecheck: 
+@rdd-toolkit/presentation:typecheck: cache hit, replaying logs 2d6620dbdae6b532
+@rdd-toolkit/presentation:typecheck: 
+@rdd-toolkit/presentation:typecheck: > @rdd-toolkit/presentation@0.0.0 typecheck
+@rdd-toolkit/presentation:typecheck: > tsc -p tsconfig.json
+@rdd-toolkit/presentation:typecheck: 
+@rdd-toolkit/presentation:build: cache hit, replaying logs 50f49455e7282072
+@rdd-toolkit/presentation:build: 
+@rdd-toolkit/presentation:build: > @rdd-toolkit/presentation@0.0.0 build
+@rdd-toolkit/presentation:build: > node scripts/build.mjs
+@rdd-toolkit/presentation:build: 
+@rdd-toolkit/studio:typecheck: cache hit, replaying logs 86be615db4779559
+@rdd-toolkit/sandbox:typecheck: cache hit, replaying logs 977bb416f25b3e1a
+@rdd-toolkit/studio:typecheck: 
+@rdd-toolkit/studio:typecheck: > @rdd-toolkit/studio@0.0.0 typecheck
+@rdd-toolkit/studio:typecheck: > tsc -p tsconfig.json && tsc -p tsconfig.page.json
+@rdd-toolkit/studio:typecheck: 
+@rdd-toolkit/sandbox:typecheck: 
+@rdd-toolkit/sandbox:typecheck: > @rdd-toolkit/sandbox@0.0.0 typecheck
+@rdd-toolkit/sandbox:typecheck: > tsc -p tsconfig.json
+@rdd-toolkit/sandbox:typecheck: 
+@rdd-toolkit/studio:build: cache hit, replaying logs a49973c7bfefeaa7
+@rdd-toolkit/studio:build: 
+@rdd-toolkit/studio:build: > @rdd-toolkit/studio@0.0.0 build
+@rdd-toolkit/studio:build: > node --eval "require('node:fs').rmSync('dist', { recursive: true, force: true })" && tsc -p tsconfig.build.json && node --eval "require('node:fs').cpSync('src/launcher-assets','dist/launcher-assets',{recursive:true})" && vite build
+@rdd-toolkit/studio:build: 
+@rdd-toolkit/studio:build: vite v8.4.1 building client environment for production...
+@rdd-toolkit/studio:build: transforming...
+@rdd-toolkit/studio:build: ✓ 475 modules transformed.
+@rdd-toolkit/studio:build: rendering chunks...
+@rdd-toolkit/studio:build: computing gzip size...
+@rdd-toolkit/studio:build: dist/page/index.html                 0.50 kB │ gzip:   0.28 kB
+@rdd-toolkit/studio:build: dist/page/assets/first-paint.js      1.60 kB
+@rdd-toolkit/studio:build: dist/page/assets/studio.css         68.38 kB │ gzip:  14.28 kB
+@rdd-toolkit/studio:build: dist/page/assets/studio.js       1,741.07 kB │ gzip: 553.50 kB
+@rdd-toolkit/studio:build: 
+@rdd-toolkit/studio:build: [plugin builtin:vite-reporter] 
+@rdd-toolkit/studio:build: (!) Some chunks are larger than 500 kB after minification. Consider:
+@rdd-toolkit/studio:build: - Using dynamic import() to code-split the application
+@rdd-toolkit/studio:build: - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+@rdd-toolkit/studio:build: - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+@rdd-toolkit/studio:build: ✓ built in 209ms
+@rdd-toolkit/cli:build: cache hit, replaying logs db7db7ddfd1f6551
+@rdd-toolkit/cli:build: 
+@rdd-toolkit/cli:build: > @rdd-toolkit/cli@3.1.0 build
+@rdd-toolkit/cli:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/cli:build: 
+@rdd-toolkit/cli:typecheck: cache hit, replaying logs 7d0d9a5b8b0d2c2b
+@rdd-toolkit/cli:typecheck: 
+@rdd-toolkit/cli:typecheck: > @rdd-toolkit/cli@3.1.0 typecheck
+@rdd-toolkit/cli:typecheck: > tsc -p tsconfig.json
+@rdd-toolkit/cli:typecheck: 
+@rdd-toolkit/browser-tests:typecheck: cache hit, replaying logs df1a673b284c36a3
+@rdd-toolkit/browser-tests:typecheck: 
+@rdd-toolkit/browser-tests:typecheck: > @rdd-toolkit/browser-tests@0.0.0 typecheck
+@rdd-toolkit/browser-tests:typecheck: > tsc -p tsconfig.json
+@rdd-toolkit/browser-tests:typecheck: 
+@rdd-toolkit/distribution-tools:typecheck: cache hit, replaying logs 08cd5d775a161e51
+@rdd-toolkit/distribution-tools:build: cache hit, replaying logs 276d3f65717633bb
+@rdd-toolkit/distribution-tools:build: 
+@rdd-toolkit/distribution-tools:build: > @rdd-toolkit/distribution-tools@0.0.0 build
+@rdd-toolkit/distribution-tools:build: > tsc -p tsconfig.build.json
+@rdd-toolkit/distribution-tools:build: 
+@rdd-toolkit/distribution-tools:typecheck: 
+@rdd-toolkit/distribution-tools:typecheck: > @rdd-toolkit/distribution-tools@0.0.0 typecheck
+@rdd-toolkit/distribution-tools:typecheck: > tsc -p tsconfig.json
+@rdd-toolkit/distribution-tools:typecheck: 
+@rdd-toolkit/presentation-tools:typecheck: cache hit, replaying logs 9403716526e8c131
+@rdd-toolkit/presentation-tools:typecheck: 
+@rdd-toolkit/presentation-tools:typecheck: > @rdd-toolkit/presentation-tools@0.0.0 typecheck
+@rdd-toolkit/presentation-tools:typecheck: > tsc -p tsconfig.json
+@rdd-toolkit/presentation-tools:typecheck: 
+
+ Tasks:    25 successful, 25 total
+Cached:    25 cached, 25 total
+  Time:    22ms >>> FULL TURBO
+

@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { findAgentAdapter } from "@rdd-toolkit/agents";
@@ -7,7 +7,7 @@ import { DISPATCH_MESSAGE_BYTES, TEXT_BYTES } from "@rdd-toolkit/agents";
 import { cleanupRoots, sleep } from "./clients.js";
 import { STORIES, STORY, answer, createCommandsBench, dispatch, planStory, requestId, snapshot } from "./commands-harness.js";
 import type { CommandsBench, Running } from "./commands-harness.js";
-import { madeRoots, storyHub, versionHub, write } from "./records-helpers.js";
+import { madeRoots, storyHub, superstoryHub, versionHub, write } from "./records-helpers.js";
 import { TerminalClient, authenticated, frames } from "./terminal-client.js";
 import { waitUntil } from "./terminal-harness.js";
 
@@ -159,22 +159,22 @@ describe("a new session (FR-016, AC-016, VC-10, VC-14)", () => {
   });
 });
 
-describe("a refusal starts nothing (FR-018, AC-018, VC-04)", () => {
-  async function refused(running: Running, message: Record<string, unknown> & { request: string }, reason: string): Promise<void> {
-    const runs = bench.agentRuns().length;
-    const before = snapshot(bench.root);
-    const sessions = running.registry.size;
-    const spawns = bench.spawned.length;
-    running.client.send(message);
-    expect(await answer(running.client, message.request), reason).toEqual({ type: "dispatch-result", request: message.request, outcome: "refused", reason });
-    await sleep(50);
-    expect(running.registry.size).toBe(sessions);
-    expect(bench.spawned.length).toBe(spawns);
-    expect(bench.agentRuns().length).toBe(runs);
-    expect(snapshot(bench.root)).toEqual(before);
-    expect(running.client.isClosed).toBe(false);
-  }
+async function refused(running: Running, message: Record<string, unknown> & { request: string }, reason: string): Promise<void> {
+  const runs = bench.agentRuns().length;
+  const before = snapshot(bench.root);
+  const sessions = running.registry.size;
+  const spawns = bench.spawned.length;
+  running.client.send(message);
+  expect(await answer(running.client, message.request), reason).toEqual({ type: "dispatch-result", request: message.request, outcome: "refused", reason });
+  await sleep(50);
+  expect(running.registry.size).toBe(sessions);
+  expect(bench.spawned.length).toBe(spawns);
+  expect(bench.agentRuns().length).toBe(runs);
+  expect(snapshot(bench.root)).toEqual(before);
+  expect(running.client.isClosed).toBe(false);
+}
 
+describe("a refusal starts nothing (FR-018, AC-018, VC-04)", () => {
   it("for a target that is gone, a text that breaks the rules, a blank one, an undeclared choice and an unknown conversation", async () => {
     await withInstance(async (running) => {
       const gone = "knowledge/ongoing/v2/stories/009-gone";
@@ -566,6 +566,169 @@ describe("renaming a version (rdd-rename-version)", () => {
         await waitUntil(() => client.isClosed, 10_000, "the refusal of a malformed message");
         expect(bench.agentRuns().length).toBe(runs);
       });
+    }
+  });
+});
+
+describe("a nested Story, and what a folder is now (Story v3.1/005, FR-026, FR-027; AC-005; IT-1)", () => {
+  const GAME = `${STORIES}/004-game`;
+  const PART = `${GAME}/001-moves`;
+  const HUB = `${GAME}/004-game.md`;
+  const hub = (section = "Parts") => superstoryHub(["| 001-moves | — | In Progress |"], { section });
+  beforeAll(() => {
+    write(bench.root, HUB, hub());
+    write(bench.root, `${PART}/001-moves.md`, storyHub(["Completed", "Not Started"]));
+  });
+  afterAll(() => rmSync(path.join(bench.root, GAME), { recursive: true, force: true }));
+
+  it("takes each of a nested Story's six commands with its full path", async () => {
+    await withInstance(async ({ client }) => {
+      for (const command of ["rdd-specify", "rdd-plan", "rdd-sandbox", "rdd-tasks", "rdd-implement", "rdd-reconcile"]) {
+        const before = bench.agentRuns().length;
+        const text = command === "rdd-specify" ? `--story ${PART}` : PART;
+        const message = dispatch(command, { kind: "story", path: PART }, text);
+        client.send(message);
+        expect((await answer(client, message.request))["outcome"], command).toBe("started");
+        expect((await lastRun(before)).arguments.at(-1)).toBe(`/${command} ${text}`);
+      }
+      await client.waitFor((c) => ((c.of("terminals").at(-1)?.["items"] as unknown[] | undefined) ?? []).length === 6, "the list");
+      expect((client.of("terminals").at(-1)?.["items"] as { target?: string }[]).every((item) => item.target === PART)).toBe(true);
+    });
+  });
+
+  it("starts nothing for a folder that is no longer what the letter says, read from disk at Send", async () => {
+    await withInstance(
+      async (running) => {
+        await running.client.waitFor((c) => c.of("records").length > 0, "the first records");
+        const nested = () => dispatch("rdd-plan", { kind: "story", path: PART }, PART);
+        const ordinary = () => dispatch("rdd-plan", { kind: "story", path: GAME }, GAME);
+        // a Story's command for a folder that reads as a Superstory
+        await refused(running, ordinary(), "target-changed");
+        try {
+          // the hub is not a Superstory's any more, or cannot be read, or is gone: what is inside is no Story
+          write(bench.root, HUB, hub("Pieces"));
+          await refused(running, nested(), "target-changed");
+          write(bench.root, HUB, "\u0000".repeat(2 * 1024 * 1024));
+          await refused(running, nested(), "target-changed");
+          rmSync(path.join(bench.root, HUB));
+          await refused(running, nested(), "target-changed");
+          // a numbered folder in an ordinary Story is none either
+          write(bench.root, `${STORY}/001-inner/001-inner.md`, storyHub(["Completed"]));
+          await refused(running, dispatch("rdd-plan", { kind: "story", path: `${STORY}/001-inner` }, "x"), "target-changed");
+        } finally {
+          rmSync(path.join(bench.root, STORY, "001-inner"), { recursive: true, force: true });
+          write(bench.root, HUB, hub());
+        }
+        await refused(running, dispatch("rdd-plan", { kind: "story", path: `${GAME}/009-gone` }, "x"), "target-gone");
+      },
+      { hooks: { records: { periodMs: 3_600_000 } } },
+    );
+  });
+
+  it("takes a Superstory's two commands with its path, optional text, and a terminal that knows it is a Superstory's (FR-021, FR-022, FR-028)", async () => {
+    await withInstance(async ({ client }) => {
+      for (const [command, text] of [["rdd-superstory", `${GAME} pause 001`], ["rdd-sync-superstory", GAME], ["rdd-sync-superstory", ""]] as const) {
+        const before = bench.agentRuns().length;
+        const message = dispatch(command, { kind: "superstory", path: GAME }, text);
+        client.send(message);
+        expect((await answer(client, message.request))["outcome"], command).toBe("started");
+        expect((await lastRun(before)).arguments.at(-1)).toBe(text === "" ? `/${command}` : `/${command} ${text}`);
+      }
+      await client.waitFor((c) => ((c.of("terminals").at(-1)?.["items"] as unknown[] | undefined) ?? []).length === 3, "the list");
+      expect((client.of("terminals").at(-1)?.["items"] as Record<string, unknown>[]).every((item) => item["target"] === GAME && item["targetKind"] === "superstory")).toBe(true);
+    });
+  });
+
+  it("starts neither for a folder that is no Superstory now, nor in a version recorded Released; a status that cannot be read withholds nothing", async () => {
+    const version = "knowledge/ongoing/v2/v2.md";
+    const original = readFileSync(path.join(bench.root, version), "utf8");
+    await withInstance(
+      async (running) => {
+        const both = (target: string) => ["rdd-superstory", "rdd-sync-superstory"].map((command) => dispatch(command, { kind: "superstory", path: target }, target));
+        for (const message of both(STORY)) await refused(running, message, "target-changed");
+        try {
+          write(bench.root, HUB, hub("Pieces"));
+          for (const message of both(GAME)) await refused(running, message, "target-changed");
+          write(bench.root, HUB, hub());
+          write(bench.root, version, versionHub("Released"));
+          for (const message of both(GAME)) await refused(running, message, "version-not-in-development");
+          write(bench.root, version, versionHub("Paused"));
+          const unknown = dispatch("rdd-sync-superstory", { kind: "superstory", path: GAME }, GAME);
+          const before = bench.agentRuns().length;
+          running.client.send(unknown);
+          expect((await answer(running.client, unknown.request))["outcome"]).toBe("started");
+          await lastRun(before);
+        } finally {
+          write(bench.root, HUB, hub());
+          write(bench.root, version, original);
+        }
+        for (const message of both(`${STORIES}/009-gone`)) await refused(running, message, "target-gone");
+      },
+      { hooks: { records: { periodMs: 3_600_000 } } },
+    );
+  });
+
+  it("starts a new Story in a Superstory, and a new Superstory, only in a version recorded In Development and never without saying which (FR-023 to FR-025)", async () => {
+    const version = "knowledge/ongoing/v2/v2.md";
+    const original = readFileSync(path.join(bench.root, version), "utf8");
+    const part = (text: string) => dispatch("rdd-specify", { kind: "superstory", path: GAME }, text);
+    const superstory = (text: string) => dispatch("rdd-superstory", { kind: "stories", path: STORIES }, text);
+    await withInstance(
+      async (running) => {
+        for (const message of [part(`--superstory ${GAME} 005-menu`), part(`--superstory ${GAME} A page\nwith scores`), superstory("A snake game")]) {
+          const before = bench.agentRuns().length;
+          running.client.send(message);
+          expect((await answer(running.client, message.request))["outcome"], String(message["text"])).toBe("started");
+          expect((await lastRun(before)).arguments.at(-1)).toBe(`/${String(message["command"])} ${String(message["text"])}`);
+        }
+        for (const text of ["", `--superstory ${GAME}`, `--superstory ${GAME} \n`, `--superstory ${GAME}005-menu`, "005-menu", `--superstory ${STORY} 005-menu`]) await refused(running, part(text), "blank");
+        await refused(running, superstory(" \n"), "blank");
+        await refused(running, dispatch("rdd-specify", { kind: "superstory", path: STORY }, `--superstory ${STORY} x`), "target-changed");
+        try {
+          for (const [status, reason] of [["Released", "version-not-in-development"], ["Paused", "version-unreadable"]] as const) {
+            write(bench.root, version, versionHub(status));
+            await refused(running, part(`--superstory ${GAME} 005-menu`), reason);
+            await refused(running, superstory("A snake game"), reason);
+          }
+        } finally {
+          write(bench.root, version, original);
+        }
+      },
+      { hooks: { records: { periodMs: 3_600_000 } } },
+    );
+  });
+
+  it("closes the connection for a Superstory given to a stage command, or a path of another shape", async () => {
+    await withInstance(async ({ instance, cookie, capability, registry }) => {
+      for (const message of [dispatch("rdd-plan", { kind: "superstory", path: GAME }, "x"), dispatch("rdd-superstory", { kind: "superstory", path: STORIES }, "x"), dispatch("rdd-superstory", { kind: "story", path: GAME }, "x"), dispatch("rdd-sync-superstory", { kind: "stories", path: STORIES }, "x")]) {
+        const client = await authenticated(instance, cookie, capability);
+        client.send(message);
+        expect((await client.closed).code, JSON.stringify(message["target"])).toBe(1008);
+      }
+      expect(registry.size).toBe(0);
+    });
+  });
+
+  it("follows no link to a nested folder", async () => {
+    symlinkSync(path.join(bench.root, STORY), path.join(bench.root, GAME, "002-link"));
+    try {
+      await withInstance(async (running) => refused(running, dispatch("rdd-plan", { kind: "story", path: `${GAME}/002-link` }, "x"), "target-gone"));
+    } finally {
+      rmSync(path.join(bench.root, GAME, "002-link"));
+    }
+  });
+
+  it("an ordinary Story whose records cannot be read is still started: they refuse nothing, as before", async () => {
+    const story = `${STORIES}/005-broken`;
+    write(bench.root, `${story}/005-broken.md`, "no hub at all\n");
+    try {
+      await withInstance(async ({ client }) => {
+        const message = dispatch("rdd-plan", { kind: "story", path: story }, story);
+        client.send(message);
+        expect((await answer(client, message.request))["outcome"]).toBe("started");
+      });
+    } finally {
+      rmSync(path.join(bench.root, story), { recursive: true, force: true });
     }
   });
 });

@@ -1,4 +1,4 @@
-import { getMethodologyVersion, messageOf, readProjectRecords } from "@rdd-toolkit/core";
+import { getMethodologyVersion, isStoryFile, messageOf, readProjectRecords } from "@rdd-toolkit/core";
 import type { ProjectRecords, RecordsMessage } from "@rdd-toolkit/core";
 import { DEFAULT_INTERVALS } from "./observation/types.js";
 import type { Scheduler } from "./observation/types.js";
@@ -45,7 +45,7 @@ const defaultScheduler: Scheduler = {
 const KNOWLEDGE = "knowledge";
 /** The one place the delivery names a path: the observed folder that holds the versions (the relevance rule only). */
 const ONGOING = "knowledge/ongoing";
-/** `knowledge/ongoing/<v>/stories/<S>/<file>`: deeper paths never trigger a reading. */
+/** `knowledge/ongoing/<v>/stories/<S>/<file>`: a deeper path triggers a reading only in a nested Story's own folders (Story v3.1/005, FR-029). */
 const MAX_RELEVANT_SEGMENTS = 6;
 
 /**
@@ -63,6 +63,30 @@ export async function readVersionStatus(root: string, versionPath: string, read:
   }
 }
 
+/** What the records say a Story's or a Superstory's folder is, read from disk now (Story v3.1/005, FR-026): `undefined` when they say nothing of it, or cannot be read. */
+export interface RecordedFolder {
+  readonly kind: "story" | "superstory" | "migration";
+  /** The Story is one of a Superstory's. */
+  readonly nested: boolean;
+  /** The recorded status of its version, or `undefined` when it cannot be read as a value. */
+  readonly versionStatus: string | undefined;
+}
+export async function readRecordedFolder(root: string, folderPath: string): Promise<RecordedFolder | undefined> {
+  try {
+    const records = await readProjectRecords({ root });
+    if (records.status !== "read") return undefined;
+    for (const version of records.versions) {
+      const found = version.stories.find((story) => story.path === folderPath);
+      if (found === undefined) continue;
+      const { status } = version.hub;
+      return { kind: found.kind, nested: found.kind === "story" && found.superstory !== undefined, versionStatus: status.kind === "value" ? status.value : undefined };
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 interface ObservationMessage {
   readonly type?: unknown;
   readonly status?: { readonly kind?: unknown };
@@ -74,7 +98,7 @@ function segmentsOf(path: string): number {
 }
 
 const relevantPath = (path: unknown): boolean =>
-  typeof path === "string" && (path === KNOWLEDGE || path === ONGOING || (path.startsWith(`${ONGOING}/`) && segmentsOf(path) <= MAX_RELEVANT_SEGMENTS));
+  typeof path === "string" && (path === KNOWLEDGE || path === ONGOING || (path.startsWith(`${ONGOING}/`) && (segmentsOf(path) <= MAX_RELEVANT_SEGMENTS || isStoryFile(path))));
 
 function relevantOperation(op: unknown): boolean {
   if (typeof op !== "object" || op === null) return false;

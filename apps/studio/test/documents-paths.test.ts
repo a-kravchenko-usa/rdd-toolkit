@@ -8,7 +8,7 @@ const L = DEFAULT_DOCUMENT_LIMITS;
 
 describe("validateWirePath", () => {
   it("accepts a normalized project-relative path, with spaces, non-ASCII, dots inside names and a hidden name", () => {
-    for (const path of ["knowledge/a.md", "ROOT-NOTES.md", "knowledge/ongoing/v2/stories/005-x/02-plan.md", "a b/café.md", "knowledge/.hidden", "a/b..c/d.e.f", "knowledge/%2e%2e/x"]) {
+    for (const path of ["knowledge/a.md", "ROOT-NOTES.md", "knowledge/ongoing/v2/stories/005-x/02-plan.md", "knowledge/ongoing/v2/stories/004-game/001-moves/02-plan.md", "a b/café.md", "knowledge/.hidden", "a/b..c/d.e.f", "knowledge/%2e%2e/x"]) {
       expect(validateWirePath(path, L), path).toEqual(path.split("/"));
     }
   });

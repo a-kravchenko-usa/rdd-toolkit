@@ -49,6 +49,12 @@ const RULES = [
   ["S2-stages", "A Story's `stages` are an array of six entries, in the contract's order."],
   ["S2-stage-term", "Each stage is `Not Started`, `In Progress`, `Awaiting Approval`, `Completed` or one reason; the third, Sandbox, may also be `Skipped`."],
   ["S2-slices", "A Story's `slices` are an array of booleans or one reason."],
+  ["S2-superstories", "Records that were read may have `superstories`, an array of objects, each with a `path` that is a string and not empty."],
+  ["S2-closure", "A Superstory's `closed` is `null`, a date written `YYYY-MM-DD`, or one reason."],
+  ["S2-parts", "A Superstory's `parts` are one reason, or an array of objects with `part` and `status` and nothing else."],
+  ["S2-part", "A part's `part` is one reason, or an object with `number`, three digits other than `000`, and `name`, a string without spaces or slashes, together at most 255 characters with the hyphen between them, and nothing else."],
+  ["S2-part-status", "A part's `status` is `Proposed`, `Not Started`, `In Progress`, `Paused`, `Completed`, `Removed` or one reason."],
+  ["S2-hub", "A Story's `hub`, where given, is `missing`, `unreadable`, `ambiguous` or `neither`."],
   // S3: the methodology fields
   ["S3-methodology", "`methodology` is an object."],
   ["S3-declared", "`methodology.declared` is a string that is not empty, or `null`."],
@@ -76,9 +82,15 @@ const STATUSES: ReadonlySet<unknown> = new Set(["pending", "unsupported", "faile
 const REASONS: ReadonlySet<unknown> = new Set(["missing", "unreadable", "invalid", "ambiguous"]);
 const VERSION_STATUSES: ReadonlySet<unknown> = new Set(["In Development", "Released"]);
 const STAGE_TERMS: ReadonlySet<unknown> = new Set(["Not Started", "In Progress", "Awaiting Approval", "Completed"]);
+const PART_STATUSES: ReadonlySet<unknown> = new Set(["Proposed", "Not Started", "In Progress", "Paused", "Completed", "Removed"]);
+const HUB_PROBLEMS: ReadonlySet<unknown> = new Set(["missing", "unreadable", "ambiguous", "neither"]);
 const STAGE_ROWS = 6;
 const SANDBOX_ROW = 2;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const PART_NUMBER = /^(?!000)\d{3}$/;
+const PART_NAME = /^[^\s/\\]+$/;
+/** A folder's longest name, without the three digits and the hyphen before a part's own. */
+const MAX_PART_NAME = 255 - 4;
 
 type Report = (rule: RuleId, path: string) => void;
 
@@ -172,6 +184,30 @@ function checkStory(value: unknown, path: string, report: Report): void {
   }
   const slices = value["slices"];
   if (Array.isArray(slices) ? !Array.from(slices as unknown[]).every((slice) => typeof slice === "boolean") : !isReason(slices)) report("S2-slices", `${path}.slices`);
+  if (value["hub"] !== undefined && !HUB_PROBLEMS.has(value["hub"])) report("S2-hub", `${path}.hub`);
+}
+
+const hasOnly = (value: Record<string, unknown>, keys: readonly string[]): boolean => Object.keys(value).every((key) => keys.includes(key));
+const isPartName = (value: unknown): boolean =>
+  isObject(value) && hasOnly(value, ["number", "name"]) && typeof value["number"] === "string" && PART_NUMBER.test(value["number"]) && typeof value["name"] === "string" && value["name"].length <= MAX_PART_NAME && PART_NAME.test(value["name"]);
+
+function checkSuperstory(value: unknown, path: string, report: Report): void {
+  if (!isObject(value) || typeof value["path"] !== "string" || value["path"] === "") return report("S2-superstories", path);
+  const closed = value["closed"];
+  if (closed !== null && !(typeof closed === "string" ? DATE.test(closed) : isReason(closed))) report("S2-closure", `${path}.closed`);
+  const parts = value["parts"];
+  if (isReason(parts)) return;
+  if (!Array.isArray(parts)) return report("S2-parts", `${path}.parts`);
+  for (let index = 0; index < parts.length; index++) {
+    const row: unknown = parts[index];
+    const at = `${path}.parts[${index}]`;
+    if (!isObject(row) || !hasOnly(row, ["part", "status"])) {
+      report("S2-parts", at);
+      continue;
+    }
+    if (!isReason(row["part"]) && !isPartName(row["part"])) report("S2-part", `${at}.part`);
+    if (!PART_STATUSES.has(row["status"]) && !isReason(row["status"])) report("S2-part-status", `${at}.status`);
+  }
 }
 
 function checkRecords(value: unknown, report: Report): void {
@@ -185,6 +221,10 @@ function checkRecords(value: unknown, report: Report): void {
   const stories = value["stories"];
   if (!Array.isArray(stories)) report("S2-stories", "$.records.stories");
   else for (let index = 0; index < stories.length; index++) checkStory(stories[index], `$.records.stories[${index}]`, report);
+  const superstories = value["superstories"];
+  if (superstories === undefined) return;
+  if (!Array.isArray(superstories)) report("S2-superstories", "$.records.superstories");
+  else for (let index = 0; index < superstories.length; index++) checkSuperstory(superstories[index], `$.records.superstories[${index}]`, report);
 }
 
 const isVersionText = (value: unknown): boolean => value === null || (typeof value === "string" && value !== "");

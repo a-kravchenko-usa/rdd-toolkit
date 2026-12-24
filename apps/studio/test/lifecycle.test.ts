@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { OwnedResources } from "../src/server/registry.js";
 import { runStudio } from "../src/server/run.js";
 import type { StudioEvent, StudioHooks, StudioPausePoint, StudioRequest, StudioResult } from "../src/server/types.js";
-import { BUILT_PAGE } from "./clients.js";
+import { BUILT_PAGE, cleanupRoots, settingsRoot } from "./clients.js";
 import { LOCK_FILE } from "./holder.js";
 
 // Story v2/002, slice 2: the owned-resources registry, the startup transaction and its endings (FR-026 to FR-030; AC-034 to AC-038).
@@ -14,6 +14,7 @@ import { LOCK_FILE } from "./holder.js";
 const created: string[] = [];
 afterEach(() => {
   for (const directory of created.splice(0)) rmSync(directory, { recursive: true, force: true });
+  cleanupRoots();
 });
 
 function makeProject(): string {
@@ -76,7 +77,7 @@ function start(root: string, options: { port?: number; hooks?: StudioHooks } = {
       forced.push(listener);
       return () => void forced.splice(forced.indexOf(listener), 1);
     },
-    hooks: { assetsDirectory: BUILT_PAGE, ...options.hooks },
+    hooks: { assetsDirectory: BUILT_PAGE, settingsFolder: settingsRoot(), ...options.hooks },
   };
   return { controller, result: runStudio(request), events, forced, ready };
 }
@@ -271,6 +272,7 @@ describe("the startup transaction rolls back in reverse order (AC-035, AC-009, A
       onForcedEnding: () => () => undefined,
       hooks: {
         assetsDirectory: BUILT_PAGE,
+        settingsFolder: settingsRoot(),
         pause: (step) => {
           steps.push(step);
           if (step === point) controller.abort("SIGHUP");
@@ -288,7 +290,7 @@ describe("the startup transaction rolls back in reverse order (AC-035, AC-009, A
     for (const [reason, expected] of [["SIGTERM", "SIGTERM"], [undefined, "SIGINT"], ["something else", "SIGINT"]] as const) {
       const root = makeProject();
       const controller = new AbortController();
-      const result = await runStudio({ root, port: undefined, open: false, signal: controller.signal, report: () => undefined, onForcedEnding: () => () => undefined, hooks: { assetsDirectory: BUILT_PAGE, pause: () => controller.abort(reason) } });
+      const result = await runStudio({ root, port: undefined, open: false, signal: controller.signal, report: () => undefined, onForcedEnding: () => () => undefined, hooks: { assetsDirectory: BUILT_PAGE, settingsFolder: settingsRoot(), pause: () => controller.abort(reason) } });
       expect(result).toEqual({ status: "interrupted", signal: expected });
     }
   });

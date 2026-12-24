@@ -228,7 +228,7 @@ describe("accessibility and contrast of Studio's presentation (VC-12; FR-024)", 
   });
 });
 
-describe("nothing new is stored (VC-13; FR-017, BR-8)", () => {
+describe("nothing new is stored by the page itself (VC-13; FR-017, BR-8)", () => {
   const source = (file: string): string => readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src/page", file), "utf8");
 
   it("keeps the season, the window rectangles and the cloud in the page's memory: the layout touches no storage, no channel and no setting", () => {
@@ -236,7 +236,7 @@ describe("nothing new is stored (VC-13; FR-017, BR-8)", () => {
     expect(code).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\s*\(|WebSocket|setTheme|\.send\(|history\.|location/);
     const app = source("App.tsx");
     expect(app).not.toMatch(/season/i);
-    expect(app).not.toMatch(/setTheme|ThemeControl/); // no control and nothing remembered: the page is light by day and dark by night by the user's clock
+    // Story v3.1/007 gives the page a theme control; the layout still stores nothing itself (above), and the choice travels only through the theme's own controller
   });
 });
 

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { runStudio } from "../src/server/run.js";
 import type { Opener, StudioEvent, StudioResult } from "../src/server/types.js";
-import { BUILT_PAGE, cleanupRoots, makeProject, sleep } from "./clients.js";
+import { BUILT_PAGE, cleanupRoots, makeProject, settingsRoot, sleep } from "./clients.js";
 
 // Story v2.2/004, slice 4 (plan §3 "Launch address and other users", L-4, AC-003, NFR-1): when Studio has asked the opener to open the launch address on Linux, the
 // credential is used only over a connection of the user running Studio. Another user's connection, and one whose owner cannot be found, get the refusal and do NOT use
@@ -61,7 +61,7 @@ function start(options: { open: boolean; tables?: (table: string) => string | un
     },
     onForcedEnding: () => () => undefined,
     opener,
-    hooks: { assetsDirectory: BUILT_PAGE, ...(options.tables === undefined ? {} : { peerTables: (table: string) => options.tables?.(table) }) },
+    hooks: { assetsDirectory: BUILT_PAGE, settingsFolder: settingsRoot(), ...(options.tables === undefined ? {} : { peerTables: (table: string) => options.tables?.(table) }) },
   });
   return { controller, events, result, ready, launch: () => launchAddress };
 }

@@ -25,6 +25,7 @@ You are acting as a **Knowledge Curator** closing a Documented Fix. A fix worksp
 - **Fundamental Knowledge:** identify genuinely durable knowledge, such as a clarified rule, contract, limitation or test contract, and update the canonical Fundamental source, respecting its purpose and structure. The fact that a defect once existed is not itself durable knowledge. If no Fundamental change is necessary, record that conclusion in the report; do not manufacture changes.
 - **Regression tests and results:** keep the regression tests in the test suites and the recorded results in the reporting mechanism and `tests/status/TEST-STATUS-by-hand.md`.
 - **Outstanding obligations:** record remaining obligations, including pending external verification, in existing tracker records when applicable, such as the problem's own row. Never drop an obligation with the workspace.
+- **Product obligations:** apply those that the fix or this reconciliation triggers, under the [Product Methodology integration rules](../../../DEVELOPMENT_METHODOLOGY.md#product-methodology-integration), as for an authorized direct change. Check them again after a change to Fundamental, and confirm their outcome in the report before the workspace is removed.
 - Do not create defect reports, defect archives, postmortems, separate detailed Issue directories or any permanent copy of the fix's history.
 
 ## 4. Update Problem Records Within Authority
@@ -37,6 +38,7 @@ You are acting as a **Knowledge Curator** closing a Documented Fix. A fix worksp
 - Find references into the workspace across Knowledge (registry Evidence cells, Fundamental and other documents) and redirect them to the durable location of the preserved content, or replace them with a concise evidence note in the existing record. Do not rewrite historical content beyond the necessary reference repair.
 - Perform a final consistency check: preserved knowledge, tests and obligations are in place, problem records and links agree, and no reference points into the workspace.
 - Remove the workspace directory as the mandatory final action of successful reconciliation. Remove the version's `fixes/` directory if it becomes empty.
+- If an unclosed Superstory hub of the version names the problem identity in a `Depends on` cell, then, after the workspace is removed, re-read that hub and remove the fix's line in `## Current State`, or say what it still waits for if its record is not `Resolved`. Change nothing else in the hub; the fix is finished under [Superstories](../../../DEVELOPMENT_METHODOLOGY.md#superstories) only when its record is `Resolved` and no workspace exists.
 - If interrupted, inspect actual changes before resuming and apply only the remaining actions. Never remove a workspace whose reconciliation is incomplete.
 
 ## 6. Report

@@ -228,14 +228,14 @@ describe("refusals change nothing and name their reason (FR-006, AC-006)", () =>
     const root = folder();
     await init(root);
     rewrite(root, (value) => void (value.methodologyVersion = "2.1.0"));
-    expect((await refused(root)).stderr).toContain('the project records methodology 2.1.0 and this Toolkit bundles 3.0.0; run "rdd update" first, then add the integration. Nothing was changed.');
+    expect((await refused(root)).stderr).toContain('the project records methodology 2.1.0 and this Toolkit bundles 3.1.0; run "rdd update" first, then add the integration. Nothing was changed.');
   });
 
   it("a later methodology version", async () => {
     const root = folder();
     await init(root);
     rewrite(root, (value) => void (value.methodologyVersion = "99.0.0"));
-    expect((await refused(root)).stderr).toContain("the project records methodology 99.0.0, which is newer than the 3.0.0 this Toolkit bundles");
+    expect((await refused(root)).stderr).toContain("the project records methodology 99.0.0, which is newer than the 3.1.0 this Toolkit bundles");
   });
 
   it("an invalid manifest", async () => {

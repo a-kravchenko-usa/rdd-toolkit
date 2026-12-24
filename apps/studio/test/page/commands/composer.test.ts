@@ -375,3 +375,48 @@ describe("the preview follows what composes it (PD-4)", () => {
     expect(currentPreview(draftOf(b))).toBeUndefined();
   });
 });
+
+describe("the two New Story letters through the controller (Story v3.1/005, FR-024 to FR-026)", () => {
+  const GAME = "knowledge/ongoing/v2/stories/004-game";
+  const newPart = { command: "rdd-specify", target: { kind: "superstory", path: GAME } } as const;
+  const previews = (b: ReturnType<typeof bench>) => b.sent.filter((message) => message["type"] === "preview");
+
+  it("asks for no preview and sends nothing before a part is chosen, then sends the composed beginning and the user's words, once", () => {
+    const b = bench();
+    b.controller.open(newPart, ["005-menu"]);
+    b.controller.dispatch();
+    expect([previews(b), dispatches(b)]).toEqual([[], []]);
+    b.controller.choosePart("005-menu");
+    expect(previews(b).at(-1)).toMatchObject({ command: "rdd-specify", text: `--superstory ${GAME} 005-menu` });
+    b.controller.edit("small");
+    b.tick();
+    b.compose();
+    b.controller.dispatch();
+    b.controller.dispatch();
+    expect(dispatches(b)).toEqual([expect.objectContaining({ command: "rdd-specify", target: newPart.target, text: `--superstory ${GAME} 005-menu small` })]);
+  });
+
+  it("gives up a chosen part that has gone, keeps the text, and refuses a second letter while one is out", () => {
+    const b = bench();
+    b.controller.open(newPart, ["005-menu"]);
+    b.controller.choosePart("005-menu");
+    b.compose();
+    b.controller.offerParts([]);
+    b.controller.dispatch();
+    expect(dispatches(b)).toEqual([]);
+    expect(b.controller.model.draft).toMatchObject({ words: "005-menu can no longer be started here." });
+    expect(b.controller.open(newStory)).toBe("busy");
+  });
+
+  it("asks for the other command's preview when Superstory is chosen, keeps the text, and is still the same letter", () => {
+    const b = bench();
+    b.controller.open(newStory);
+    b.controller.edit("A game");
+    b.controller.chooseSuperstory(true);
+    expect(previews(b).at(-1)).toMatchObject({ command: "rdd-superstory", text: "A game" });
+    expect(b.controller.open(newStory)).toBe("same");
+    b.compose();
+    b.controller.dispatch();
+    expect(dispatches(b)).toEqual([expect.objectContaining({ command: "rdd-superstory", target: newStory.target, text: "A game" })]);
+  });
+});

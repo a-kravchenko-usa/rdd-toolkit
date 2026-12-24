@@ -1,20 +1,16 @@
 import { TerminalCloudFrame, type Heading, type TerminalCloudFrameProps } from "@rdd-toolkit/presentation/windows";
 import { FOCUS_ESCAPE_HELP } from "../../shared/terminal-notice.js";
-import { targetSegments } from "@rdd-toolkit/presentation/commands";
+import { targetWords } from "@rdd-toolkit/presentation/commands";
 import type { SessionItem } from "./protocol.js";
 
 // Studio's terminal cloud: the presentation package's frame (Story v3/005, Slice 12), with what only Studio knows: what a session's header says, and how the keyboard leaves its emulator.
 
 export type { BodyHooks, Heading } from "@rdd-toolkit/presentation/windows";
 
-/** Where a command applies, in words: from the shape of its target alone. */
-export function appliesTo(command: string, target: string | undefined): string {
+/** Where a command applies, in words: from the shape of its target, and for a Superstory from what Studio recorded with it. */
+export function appliesTo(command: string, target: string | undefined, kind?: "superstory"): string {
   if (target === undefined) return command === "rdd-fix" ? "Defect" : command === "rdd-register-version" ? "New version" : "Project";
-  const version = targetSegments("version", target)?.at(-1);
-  if (version !== undefined) return `Version ${version}`;
-  const story = targetSegments("story", target)?.at(-1);
-  if (story !== undefined) return `Story ${story.slice(0, 3)}`;
-  return targetSegments("stories", target) === undefined ? "Project" : "New Story";
+  return targetWords(command, target, kind) ?? "Project";
 }
 
 /** The header's words for a session: only facts Studio holds (what it started, and whether the program runs); nothing is read from the terminal. */
@@ -28,7 +24,7 @@ export function headingOf(session: SessionItem, live: boolean): Heading {
   const name = (lead?: string) => ({ text: session.label, in: lead === undefined ? "title" : "where", ...(lead === undefined || lead === "" ? {} : { lead }) }) as const;
   if (command === undefined) return { title: session.label, where: "shell", name: name(), ...state };
   // a command with no target says by its own name what it is about: only the terminal is left to say
-  return { title: `/${command}`, where: session.target === undefined ? session.label : `${appliesTo(command, session.target)} · ${session.label}`, name: name(session.target === undefined ? "" : `${appliesTo(command, session.target)} · `), ...state };
+  return { title: `/${command}`, where: session.target === undefined ? session.label : `${appliesTo(command, session.target, session.targetKind)} · ${session.label}`, name: name(session.target === undefined ? "" : `${appliesTo(command, session.target, session.targetKind)} · `), ...state };
 }
 
 export function TerminalCloud(props: TerminalCloudFrameProps) {

@@ -234,7 +234,7 @@ describe("Studio's documents from the installed package (macOS, inside the netwo
       "documents-protected-name-refused",
       "documents-symbolic-link-refused",
       "documents-link-check",
-      "documents-theme-remembered",
+      "documents-theme-remembered-for-the-user",
       "documents-need-the-capability",
       "documents-project-changed-only-where-expected",
       "documents-nothing-printed",

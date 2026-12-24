@@ -30,6 +30,10 @@ describe("what a wrapped cloud repeats", () => {
 describe("the header's words", () => {
   it("say where a command applies from the shape of its target alone", () => {
     expect(appliesTo("rdd-plan", "knowledge/ongoing/v2/stories/003-export-reports")).toBe("Story 003");
+    // Story v3.1/005 (FR-028): a part of a Superstory is told apart from an ordinary Story with the same number
+    expect(appliesTo("rdd-plan", "knowledge/ongoing/v2/stories/004-game/003-export-reports")).toBe("Story 004/003");
+    expect(appliesTo("rdd-sync-superstory", "knowledge/ongoing/v2/stories/004-game", "superstory")).toBe("Superstory 004");
+    expect(appliesTo("rdd-specify", "knowledge/ongoing/v2/stories/004-game", "superstory")).toBe("New Story in Superstory 004");
     expect(appliesTo("rdd-specify", "knowledge/ongoing/v2/stories")).toBe("New Story");
     expect(appliesTo("rdd-fix", undefined)).toBe("Defect");
     expect(appliesTo("rdd-register-version", undefined)).toBe("New version");
@@ -38,6 +42,7 @@ describe("the header's words", () => {
 
   it("name a command terminal by its command and a shell by itself, with the state in a word", () => {
     const shell = { id, label: "Terminal 2", state: "running" as const };
+    expect(headingOf({ ...shell, started: "rdd-superstory", target: "knowledge/ongoing/v2/stories/004-game", targetKind: "superstory" }, true)).toMatchObject({ title: "/rdd-superstory", where: "Superstory 004 · Terminal 2" });
     expect(headingOf(shell, true)).toEqual({ title: "Terminal 2", where: "shell", name: { text: "Terminal 2", in: "title" }, word: "Running", dot: "running" });
     const command = { ...shell, started: "rdd-plan", target: "knowledge/ongoing/v2/stories/003-export-reports" };
     expect(headingOf(command, true)).toMatchObject({ title: "/rdd-plan", where: "Story 003 · Terminal 2" });

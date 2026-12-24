@@ -59,6 +59,8 @@ export interface LauncherHooks {
 export interface StudioHooks {
   /** Test seams of the project's launcher (Story v2.2/005). */
   launcher?: LauncherHooks;
+  /** Another folder for the user's settings (Story v3.1/007): every test that runs Studio in its process gives one, so that none reads or writes the developer's own. */
+  settingsFolder?: string;
   /** Another directory to load the page from (to prove that nothing outside the assets is served). */
   assetsDirectory?: string;
   /** Lower bounds and intervals, so that a test need not wait for the real ones. */

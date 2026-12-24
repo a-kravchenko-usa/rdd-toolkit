@@ -260,7 +260,7 @@ describe("SC-006: nothing but the user's own page can reach a terminal [Guard]",
       thief.send(attempt);
       expect((await thief.closed).code, JSON.stringify(attempt)).toBe(1008);
       expect(thief.of("capability")).toEqual([]);
-      expect(thief.raw.filter((text) => !/"type":"(hello|state|activity|records)"/.test(text))).toEqual(['{"type":"refused"}']);
+      expect(thief.raw.filter((text) => !/"type":"(hello|state|activity|records|theme-state)"/.test(text))).toEqual(['{"type":"refused"}']);
     }
     expect(children(one.studio.child.pid ?? 0)).toBe("");
 

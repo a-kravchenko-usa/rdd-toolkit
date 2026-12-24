@@ -6,6 +6,10 @@
  */
 export { StoryBoard, BoardPanel, boardLabel, guidanceFor, runName } from "./StoryBoard.js";
 export type { PanelProps, StoryBoardProps } from "./StoryBoard.js";
+export { SuperstoryBoard, SuperstoryPanel, superstoryBoardLabel, superstoryRunName } from "./SuperstoryBoard.js";
+export type { SuperstoryBoardProps } from "./SuperstoryBoard.js";
+export { superstoryGuidance } from "./superstoryGuide.js";
+export type { SuperstoryAccess, SuperstoryGuidance, SuperstoryRow } from "./superstoryGuide.js";
 export { BoardController, FOLDED, FOLD_MS, UNFOLD_MS } from "./board.js";
 export type { BoardState } from "./board.js";
 export { STAGES, STAGE_COMMANDS, UNREADABLE, UNRECOGNIZABLE, guide, guidedInput, unrecognizable } from "./guided.js";
@@ -28,5 +32,5 @@ export { MARKER } from "../windows/marker.js";
 export { AGENT_DESCRIPTORS, COMMAND_IDS, COMMAND_TARGETS, DISPATCH_MESSAGE_BYTES, TEXT_BYTES, TYPED_MODEL, composeCommand, isBlank, isCommandId, needsText, offeredAgent, textProblem, utf8Bytes } from "@rdd-toolkit/agents/invocation";
 export type { CommandId, ComposedCommand, OfferedAgent, OfferedCommand, TextProblem } from "@rdd-toolkit/agents/invocation";
 // where a command applies: the shapes of Core's targets
-export { targetSegments, versionOfPath } from "../../../core/src/shared/targets.js";
+export { isNestedPath, targetSegments, targetWords, versionOfPath } from "../../../core/src/shared/targets.js";
 export type { TargetKind } from "../../../core/src/shared/targets.js";

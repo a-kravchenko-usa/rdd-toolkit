@@ -49,8 +49,8 @@ describe("the first messages of a channel (FR-014, AC-012)", () => {
     expect(reply.status).toBe(200);
     const page = await connectPage(instance);
     await sleep(200);
-    // `activity` follows the state (slice 4); nothing else about the project arrives while the scan is held.
-    expect(page.messages.map((message) => message.type)).toEqual(["hello", "state", "activity"]);
+    // `activity` follows the state (slice 4), then the user's theme (Story v3.1/007), which is not about the project; nothing else about the project arrives while the scan is held.
+    expect(page.messages.map((message) => message.type)).toEqual(["hello", "state", "activity", "theme-state"]);
     expect(page.messages[1]).toMatchObject({ status: { kind: "scanning" }, areas: {} });
     release();
     const view = await page.converged(root);

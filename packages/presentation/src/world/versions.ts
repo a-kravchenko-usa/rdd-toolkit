@@ -1,5 +1,6 @@
 import { STORIES_FOLDER } from "../../../core/src/shared/targets.js";
 import type { Facts, RegistryFacts, VersionFacts } from "./facts.js";
+import { countWords } from "./superstory.js";
 
 // A VERSION'S LIFECYCLE (Story v2/011, plan §2.2): what the recorded facts say about the versions, as pure and total questions. It reads only `Facts` and the version folders its
 // caller observed (`ongoing.ts` alone knows where a version stands, so no path is named here), stores nothing and never throws. Every state is what the project RECORDED: a status
@@ -46,9 +47,20 @@ export function latestRelease(facts: Facts, observed: readonly string[]): Latest
 /** A count the records give exactly, only in part, or not at all: never a default zero (FR-007). */
 export type Count = { readonly kind: "known" | "at-least"; readonly count: number } | { readonly kind: "unknown" };
 
+/** A Superstory that is not closed, or whose closure cannot be read (Story v3.1/005, FR-030). */
+export interface UnclosedSuperstory {
+  /** Its number ("004"). */
+  readonly number: string;
+  /** Its parts in words, by the one counting rule. */
+  readonly parts: string;
+  readonly closure: "not-closed" | "unknown";
+}
+
 export interface ReleaseFacts {
-  /** Stories not recorded `Completed` at Reconcile. */
+  /** Stories not recorded `Completed` at Reconcile; without those of the Superstories named in `superstories`, so that no part is told twice. */
   readonly unclosed: Count;
+  /** Only where there is one: every Superstory of the version that is not recorded closed. */
+  readonly superstories?: readonly UnclosedSuperstory[];
   readonly blockers: Count;
   readonly issues: Count;
 }
@@ -62,13 +74,22 @@ function countOf(registry: RegistryFacts | undefined): Count {
   return { kind: registry.unknownRows === undefined ? "known" : "at-least", count: registry.open };
 }
 
-function unclosedOf(facts: Facts, versionPath: string): Count {
+/** The Superstories of the version that are not recorded closed, by path. A closure comes from its field alone, never from the parts. */
+function unclosedSuperstories(facts: Facts, versionPath: string): readonly (readonly [path: string, UnclosedSuperstory])[] {
+  if (facts.kind !== "read" || versionOf(facts, versionPath) === undefined) return [];
+  const prefix = `${versionPath}/${STORIES_FOLDER}/`;
+  return Object.entries(facts.superstories ?? {}).flatMap(([path, superstory]) =>
+    !path.startsWith(prefix) || typeof superstory.closed === "string" ? []
+    : [[path, { number: path.slice(path.lastIndexOf("/") + 1).split("-")[0] ?? "", parts: countWords(superstory) ?? "parts: no information", closure: superstory.closed === null ? "not-closed" : "unknown" }] as const]);
+}
+
+function unclosedOf(facts: Facts, versionPath: string, without: readonly string[]): Count {
   if (facts.kind !== "read" || versionOf(facts, versionPath) === undefined) return UNKNOWN;
   const prefix = `${versionPath}/${STORIES_FOLDER}/`;
   let count = 0;
   let undetermined = 0;
   for (const [path, story] of Object.entries(facts.stories)) {
-    if (!path.startsWith(prefix)) continue;
+    if (!path.startsWith(prefix) || without.some((superstory) => path.startsWith(`${superstory}/`))) continue;
     const reconcile = story.stages[RECONCILE_ROW];
     if (reconcile === undefined || typeof reconcile !== "string") undetermined += 1;
     else if (reconcile !== "Completed") count += 1;
@@ -79,7 +100,8 @@ function unclosedOf(facts: Facts, versionPath: string): Count {
 /** What the records say about a version whose release is about to be recorded (FR-007). It informs and never enforces. */
 export function releaseFacts(facts: Facts, versionPath: string): ReleaseFacts {
   const version = versionOf(facts, versionPath);
-  return { unclosed: unclosedOf(facts, versionPath), blockers: countOf(version?.blockers), issues: countOf(version?.issues) };
+  const superstories = unclosedSuperstories(facts, versionPath);
+  return { unclosed: unclosedOf(facts, versionPath, superstories.map(([path]) => path)), ...(superstories.length === 0 ? {} : { superstories: superstories.map(([, one]) => one) }), blockers: countOf(version?.blockers), issues: countOf(version?.issues) };
 }
 
 // ---- the confirmed release (plan §2.5) ----------------------------------------------------------------------------------------------------------------------------------------------------

@@ -72,6 +72,45 @@ describe("what the records say before a release is recorded (FR-007)", () => {
     expect(releaseFacts(facts, P("v2"))).toEqual({ unclosed: { kind: "known", count: 2 }, blockers: { kind: "known", count: 1 }, issues: { kind: "known", count: 4 } });
   });
 
+  // Story v3.1/004 (Superstory), slice 2.3 (FR-041, AC-015): a nested Story arrives by its full path, so it is counted; a Superstory never arrives as a Story.
+  it("counts an unfinished Story nested in a Superstory, by its full path, and not the Superstory itself", () => {
+    const facts = read(
+      { v2: version() },
+      { "v2/stories/001-a": done, "v2/stories/002-game/001-movement": done, "v2/stories/002-game/002-scores": open },
+    );
+    expect(releaseFacts(facts, P("v2")).unclosed).toEqual({ kind: "known", count: 1 });
+  });
+
+  // Story v3.1/005, slice 5 (UT-10; FR-030; AC-014)
+  describe("with a Superstory in the version", () => {
+    const parts = (...statuses: string[]) => statuses.map((status, i) => ({ part: { number: `00${i + 1}`, name: "a" }, status }));
+    const withSuperstories = (superstories: Record<string, { closed: unknown; parts: unknown }>): Facts => {
+      const facts = read({ v2: version(), v1: version() }, { "v2/stories/001-a": done, "v2/stories/003-b": open, "v2/stories/004-game/001-a": open, "v2/stories/004-game/002-a": done, "v2/stories/006-shop/001-a": open });
+      return { ...facts, superstories: Object.fromEntries(Object.entries(superstories).map(([name, value]) => [P(name), value])) } as Facts;
+    };
+    const GAME = { closed: null, parts: parts("Completed", "Completed", "Paused", "Not Started", "Removed", "Proposed") };
+
+    it("names one that is not closed, with the one count, and counts only the Stories outside it", () => {
+      const facts = releaseFacts(withSuperstories({ "v2/stories/004-game": GAME }), P("v2"));
+      expect(facts.superstories).toEqual([{ number: "004", parts: "2 of 4 parts finished", closure: "not-closed" }]);
+      expect(facts.unclosed).toEqual({ kind: "known", count: 2 }); // 003-b and the part of 006-shop, which no record names a Superstory
+    });
+
+    it("says a closure that cannot be read as unknown, and a count that cannot be given as no information", () => {
+      const facts = releaseFacts(withSuperstories({ "v2/stories/004-game": { closed: { no: "invalid" }, parts: { no: "missing" } }, "v2/stories/006-shop": { closed: null, parts: { no: "missing" } } }), P("v2"));
+      expect(facts.superstories).toEqual([{ number: "004", parts: "parts: no information", closure: "unknown" }, { number: "006", parts: "parts: no information", closure: "not-closed" }]);
+      expect(facts.unclosed).toEqual({ kind: "known", count: 1 });
+    });
+
+    it("is what it was without one: when all are closed, when they are another version's, and when there is none, nested Stories count as ordinary ones", () => {
+      const all = releaseFacts(withSuperstories({}), P("v2"));
+      expect(all).not.toHaveProperty("superstories");
+      expect(all.unclosed).toEqual({ kind: "known", count: 3 });
+      expect(releaseFacts(withSuperstories({ "v2/stories/004-game": { ...GAME, closed: "2026-12-23" } }), P("v2"))).toEqual(all);
+      expect(releaseFacts(withSuperstories({ "v1/stories/004-game": GAME }), P("v2"))).toEqual(all);
+    });
+  });
+
   it("says `at least` where some rows cannot be read, and `unknown` where nothing can: never a default zero", () => {
     const registry = (facts: RegistryFacts) => releaseFacts(read({ v2: version({ issues: facts, blockers: facts }) }), P("v2")).issues;
     expect(registry({ open: 0, unknownRows: "invalid" })).toEqual({ kind: "at-least", count: 0 });

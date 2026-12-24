@@ -104,7 +104,7 @@ alt: Studio's window: a small planet with buildings for a version, its registrie
 - **The validator refuses** a missing, empty, unknown or repeated key, a malformed `id` or `kind`, and an `id` used twice.
 - **The inventory is derived from the content.** This package's `assetInventory` lists every placeholder with its page, section and fields; the tests compare it with `test/fixtures/asset-inventory.json`, so a changed placeholder updates that fixture in the same change. Nobody keeps a second list.
 - **When the asset exists,** replace the block with an ordinary image under the rules above: the file in `media/`, the `alt` as alternative text and the `caption` as the image's title.
-- Installation and Bring an existing project carry no placeholder and no other fenced block while their availability restrictions apply.
+- Installation carries no placeholder and no other fenced block while its availability restriction applies.
 
 ## Availability {#availability}
 

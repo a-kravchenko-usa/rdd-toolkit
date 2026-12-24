@@ -1,9 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { npmEnvironment, pack } from "../src/build.js";
+import { pathToFileURL } from "node:url";
+import { npmEnvironment, pack, writePackage } from "../src/build.js";
+import { tarballFiles } from "../src/builder.js";
 import { checkReleases } from "../src/check.js";
 import { produceLocal } from "../src/produce.js";
 import { repositoryRoot } from "../src/root.js";
@@ -74,6 +76,40 @@ describe("local artifacts and copied directories (IT-R7)", () => {
     rmSync(path.join(copy, "v1.1.0", ".DS_Store"));
     writeFileSync(path.join(copy, "stray.txt"), "x");
     expect(checkReleases(copy)).toEqual(["stray.txt: a stray file in the releases root"]);
+  }, T);
+});
+
+describe("local artifacts and the changelog (Story v3.1/006, IT-7, IT-8)", () => {
+  const unfinished = "# Changelog\n\nIntro.\n\n## Unreleased\n\n- Still waiting.\n";
+
+  /** What a consumer reads and derives from the files of a Documentation package. */
+  async function derived(files: ReadonlyMap<string, Buffer>): Promise<unknown> {
+    const scratch = tempDir("rdd-it-8-");
+    symlinkSync(path.join(repositoryRoot, "node_modules"), path.join(scratch, "node_modules"));
+    const directory = path.join(scratch, "package");
+    writePackage(directory, files);
+    const pkg = (await import(pathToFileURL(path.join(directory, "dist/index.js")).href)) as typeof import("@rdd-toolkit/public-documentation");
+    const names = [...files.keys()].sort();
+    const documentation = JSON.parse(files.get("documentation.json")!.toString("utf8")) as Parameters<typeof pkg.modelOf>[0];
+    const input = { documentation, files: Object.fromEntries(names.filter((name) => name.startsWith("content/")).map((name) => [name, files.get(name)!.toString("utf8")])), media: names.filter((name) => name.startsWith("media/")) };
+    return JSON.parse(JSON.stringify({ problems: pkg.validate(input), assets: pkg.assetInventory(input), pages: pkg.modelOf(documentation) }, (_key, value: unknown) => (value instanceof Map ? [...value] : value)));
+  }
+
+  it("is made with an unfinished changelog, byte for byte, and without one; nothing derived from the pages changes", async () => {
+    repo = new FixtureRepo();
+    const archive = async (): Promise<Map<string, Buffer>> => {
+      const local = await produceLocal({ root: repo!.root, out: tempDir("rdd-it-7-out-") });
+      return tarballFiles(readFileSync(path.join(local.directory, local.manifest.artifacts[0]!.file)));
+    };
+    repo.write("CHANGELOG.md", unfinished);
+    const held = await archive();
+    expect(held.get("CHANGELOG.md")?.toString("utf8")).toBe(unfinished);
+    rmSync(path.join(repo.root, "CHANGELOG.md"));
+    const without = await archive();
+    expect([...held.keys()].filter((name) => !without.has(name))).toEqual(["CHANGELOG.md"]);
+    const [first, second] = [await derived(held), await derived(without)];
+    expect(first).toEqual(second);
+    expect(first).toMatchObject({ problems: [] });
   }, T);
 });
 

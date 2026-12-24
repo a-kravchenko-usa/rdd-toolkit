@@ -142,6 +142,17 @@ describe("the consistency gate: every kind of failure has its own reason code (A
     }
   });
 
+  it("reads the processor names a Linux kernel reports, aarch64 and x86_64, as the statement's arm64 and x64, and refuses every other processor", () => {
+    const ran = (arch: string, tier: "V1" | "V2"): RunRecord => ({ kind: "linux", artifactSha256: D, os: "linux", osVersion: "x", arch, node: "24.22.2", npm: "10", result: "passed", outcome: "full", counts: { passed: 68, failed: 0, excluded: 0 }, distribution: "debian-12", tier, studio: { passed: 22, failed: 0 }, isolation: { evidence: "E4", positiveControl: true, observation: "x" } });
+    const claimed = (arch: string, tier: string): string => statementOf(verified("24.22.2"), { type: "linux", fields: { ...ENV, arch, tier, outcome: "full" } }, { type: "studio-linux", fields: { ...ENV, arch, tier } }, windows);
+    const judged = (statement: string, run: RunRecord): string[] => codes(check(statement, { runs: [nodeRun("24.22.2"), run] }));
+    expect(judged(claimed("arm64", "V1"), ran("aarch64", "V1"))).toEqual([]);
+    expect(judged(claimed("x64", "V2"), ran("x86_64", "V2"))).toEqual([]);
+    // the tier is made to fit the claim, so that the processor alone decides
+    for (const other of ["x86_64", "x64", "armv7l", "aarch64_be", "AARCH64", "none", ""]) expect(judged(claimed("arm64", "V1"), ran(other, "V1")), other).toEqual(["unsupported-claim", "unsupported-claim"]);
+    for (const other of ["aarch64", "arm64", "i686", "riscv64", "none", ""]) expect(judged(claimed("x64", "V2"), ran(other, "V2")), other).toEqual(["unsupported-claim", "unsupported-claim"]);
+  });
+
   it("non-canonical-claim: a Linux claim without its distribution release, processor, Node.js version or tier, the old form, and a tier that does not fit the processor", () => {
     const run: RunRecord = { kind: "linux", artifactSha256: D, os: "linux", osVersion: "x", arch: "arm64", node: "24.22.2", npm: "10", result: "passed", outcome: "full", counts: { passed: 42, failed: 0, excluded: 0 }, distribution: "debian-12", tier: "V1" };
     const incomplete = [

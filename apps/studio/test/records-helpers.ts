@@ -13,6 +13,11 @@ export function storyHub(states: readonly string[], name = "Example Story"): str
   return ["# Story", "", `- **Name:** ${name}`, "- **Version:** v2", "", "## Stages", "", "| Stage | Status | Artifact |", "|---|---|---|", ...rows, "", "## Key Decisions", ""].join("\n");
 }
 
+/** A Superstory hub (C10, Story v3.1/005) with these rows of its parts table. `section` is the heading over the table. */
+export function superstoryHub(rows: readonly string[], options: { closure?: string; section?: string; more?: readonly string[] } = {}): string {
+  return ["# Superstory", "", "- **Name:** Example Superstory", "- **Version:** v2", `- **Closure:** ${options.closure ?? "Not Closed"}`, "", `## ${options.section ?? "Parts"}`, "", "| Part | Depends on | Status |", "|---|---|---|", ...rows, "", ...(options.more ?? [])].join("\n");
+}
+
 export function versionHub(status = "In Development"): string {
   return ["# Version v2", "", `- **Status:** ${status}`, "- **Base Version:** [v1](../v1/v1.md)", "- **Created:** 2026-12-07", "- **Released:** —", "", "## Stories", "", "| Story | Status |", "|---|---|", ""].join("\n");
 }

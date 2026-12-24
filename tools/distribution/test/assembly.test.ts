@@ -195,7 +195,7 @@ describe("the module-graph closure (plan §4.3 step 3, C-4)", () => {
 
 describe("the generated package.json (plan §4.3 step 5, AC-005)", () => {
   it("has the fixed key order, two-space indentation and one final LF", () => {
-    const text = generatePackageJson(contract.descriptor, TOOLKIT_VERSION, "^20.19.0 || >=22.12.0");
+    const text = generatePackageJson(contract.descriptor, TOOLKIT_VERSION, "^20.19.0 || >=22.12.0", "publication");
     expect(text.endsWith("}\n")).toBe(true);
     expect(text.includes("\r")).toBe(false);
     expect(Object.keys(JSON.parse(text) as object)).toEqual(["name", "version", "description", "homepage", "repository", "bugs", "license", "type", "bin", "files", "engines"]);
@@ -217,15 +217,15 @@ describe("staging a real candidate (the demo of slice 2)", () => {
   const verify = (bytes: Buffer, sha256: string, overrides: Partial<Contract> = {}) =>
     verifyTarball({ tarball: bytes, expectedSha256: sha256, contract: { ...contract, ...overrides }, source, scanContext: SYNTHETIC_SCAN_CONTEXT });
 
-  it("assembles the 279 declared entries from the current sources and verifies them", async () => {
+  it("assembles the 284 declared entries from the current sources and verifies them", async () => {
     const { candidate, bytes } = await stage();
     expect(candidate.tarballName).toBe(TARBALL_NAME);
-    expect(candidate.files.size).toBe(279);
+    expect(candidate.files.size).toBe(284);
     const report = verify(bytes, candidate.sha256);
     expect(report.steps.filter((step) => step.status === "failed").map((step) => step.findings)).toEqual([]);
     expect(report.ok).toBe(true);
-    expect(report.entryCount).toBe(279);
-    expect(candidate.closure?.runtime).toHaveLength(206);
+    expect(report.entryCount).toBe(284);
+    expect(candidate.closure?.runtime).toHaveLength(208);
     expect(candidate.closure?.verificationAdmitted).toEqual(["dist/index.js"]);
     expect(candidate.closure?.typeOnlyOmitted).toHaveLength(4);
   });
@@ -233,10 +233,10 @@ describe("staging a real candidate (the demo of slice 2)", () => {
   it("stages Studio's page byte for byte as the shared build makes it, whatever NODE_ENV the process has, and writes nothing into the repository (plan R-4, Story v2/002)", async () => {
     const { candidate } = await stage();
     const shared = path.join(checkoutDir, "apps", "studio", "dist", "page");
-    for (const relative of ["index.html", "assets/studio.js", "assets/studio.css"]) {
+    for (const relative of ["index.html", "assets/first-paint.js", "assets/studio.js", "assets/studio.css"]) {
       expect(candidate.files.get(`lib/studio/dist/page/${relative}`)?.equals(readFileSync(path.join(shared, relative))), relative).toBe(true);
     }
-    expect([...candidate.files.keys()].filter((file) => file.startsWith("lib/studio/dist/page/")).sort()).toEqual(["lib/studio/dist/page/assets/studio.css", "lib/studio/dist/page/assets/studio.js", "lib/studio/dist/page/index.html"]);
+    expect([...candidate.files.keys()].filter((file) => file.startsWith("lib/studio/dist/page/")).sort()).toEqual(["lib/studio/dist/page/assets/first-paint.js", "lib/studio/dist/page/assets/studio.css", "lib/studio/dist/page/assets/studio.js", "lib/studio/dist/page/index.html"]);
     const before = process.env["NODE_ENV"];
     const built = await buildPage(path.join(checkoutDir, "apps", "studio"), "lib/studio/dist/page");
     expect(process.env["NODE_ENV"]).toBe(before);
@@ -282,6 +282,18 @@ describe("staging a real candidate (the demo of slice 2)", () => {
     expect(candidate.files.get("LICENSE")?.equals(source("LICENSE") as Buffer)).toBe(true);
     expect(candidate.files.get("README.md")?.equals(source("README.md") as Buffer)).toBe(true);
     expect(entries.some((entry) => entry.path.endsWith(".d.ts") || entry.path.endsWith(".map"))).toBe(false);
+  });
+
+  it("gives the same files for both kinds of build, apart from package.json (Story v3.1/006, IT-3, AC-007)", async () => {
+    const { candidate: test } = await stage();
+    const publication = await stageCandidate({ repository: checkoutDir, contract, stagingDirectory: tempDir(), contractDirectory: path.join(checkoutDir, "tools", "distribution", "contract"), kind: "publication" });
+    const names = [...test.files.keys()].sort();
+    expect([...publication.files.keys()].sort()).toEqual(names);
+    expect(names.filter((name) => !(publication.files.get(name) as Buffer).equals(test.files.get(name) as Buffer))).toEqual(["package.json"]);
+    expect(publication.tarballName).toBe(test.tarballName);
+    const report = verify(readFileSync(publication.tarballPath), publication.sha256);
+    expect(report).toMatchObject({ ok: true, kind: "publication" });
+    expect(verify(readFileSync(test.tarballPath), test.sha256)).toMatchObject({ ok: true, kind: "test" });
   });
 
   it("writes only inside its staging directory and never touches the shared build output", async () => {

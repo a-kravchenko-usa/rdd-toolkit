@@ -27,7 +27,6 @@ import { constants } from "node:fs";
 import path from "node:path";
 import { PROJECT_MANIFEST_PATH } from "@rdd-toolkit/schemas";
 import {
-  LOCAL_SETTINGS_PATH,
   STUDIO_LOCK_PATH,
   TOOLKIT_STATE_DIRECTORY,
   UPDATE_LOCK_PATH,
@@ -55,7 +54,7 @@ export function isDocumentTemporaryName(name: string): boolean {
   return DOCUMENT_TEMPORARY_NAME.test(name);
 }
 
-export { LOCAL_SETTINGS_PATH, TOOLKIT_STATE_DIRECTORY };
+export { TOOLKIT_STATE_DIRECTORY };
 
 /** The identity of a filesystem object: device and inode. */
 export interface ObjectIdentity {

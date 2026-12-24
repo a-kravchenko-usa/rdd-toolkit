@@ -12,12 +12,13 @@ Translate the approved specification (`01-spec.md`) into an actionable technical
 ## 1. Resolve Tags & Load Story Context
 
 - Resolve the existing Story from the user's explicit input or the current session's active Story context, and validate its identity against the repository state. Its identity is `knowledge/ongoing/<version>/stories/<NNN>-<story-name>/`. If the Story cannot be identified unambiguously, stop and ask. Never select the newest Story or version blindly.
+- **Superstories.** If the given path is a Superstory's own (its hub has a `## Parts` and no `## Stages` section), stop, say that it is a Superstory and list its parts. If the Story is a part of one, its identity is `knowledge/ongoing/<version>/stories/<NNN>-<superstory>/<NNN>-<story-name>/`: read the Superstory hub first and follow [Superstories](../../../DEVELOPMENT_METHODOLOGY.md#superstories), which also governs the part's row and line.
 - Verify that the resolved Story belongs to a version whose Version Control Hub records `In Development`. If the version is `Released`, stop and ask the Product Owner for clarification.
 - If the Story has been relocated or renumbered through an authorized version lifecycle operation, resolve its current identity using the recorded migration mapping.
 - Bind the current execution session to the resolved Story without modifying the status of any other Story.
 - Read its `<NNN>-<story-name>.md` Control Hub and `01-spec.md`. Require explicit Product Owner (PO) approval of the specification before planning; an existing file alone is not approval.
 - Apply the [Product Methodology integration rules](../../../DEVELOPMENT_METHODOLOGY.md#product-methodology-integration) to the approved scope. Route changes that affect approved requirements through the existing approval rules before finalizing the plan.
-- Apply the Context Acquisition Protocol in `AGENTS.md` and the tag resolution rules in `DEVELOPMENT_METHODOLOGY.md` to explicit `+tag` arguments and the hub's `Relevant tags`. Resolve missing, ambiguous or conflicting tags before proceeding; report `unknown tag: <tag>` for a missing tag. Apply hierarchical specificity and load relevant indexes, files and dependencies progressively. Do not redundantly reload the automatically supplied constitution.
+- Apply the Context Acquisition Protocol in `AGENTS.md` and the tag resolution rules in `DEVELOPMENT_METHODOLOGY.md` to explicit `+tag` arguments and the hub's `Relevant tags`. If a tag is missing, stop immediately and report `unknown tag: <tag>`; halt on ambiguity or conflict. Apply hierarchical specificity and load relevant indexes, files and dependencies progressively. Do not redundantly reload the automatically supplied constitution.
 - Read `TEST_METHODOLOGY.md` and applicable project knowledge and registries. Inspect relevant recorded test evidence before selecting checks. Use `tests/README.md` for runner and discovery details. Load applicable architecture, product, design and Show-Runner knowledge. Resolve actual paths; during Story 0 migration consult legacy sources and the migration report if necessary.
 - Determine the mode from the hub and existing artifacts: initial planning, revision of an unapproved plan, or refinement after Sandbox. In revision modes read the existing `02-plan.md` and relevant decisions and Sandbox notes. Preserve the Story identity. Mark Plan `In Progress` when work begins.
 
@@ -26,7 +27,7 @@ Translate the approved specification (`01-spec.md`) into an actionable technical
 Synthesize four discovery sources:
 
 1. **Specification:** Extract all `FR-*`, `AC-*`, non-functional requirements, business rules and edge cases.
-2. **Fundamental Docs:** Verify architectural invariants, design rules and applicable product constraints. For substantial scopes with configured Show-Runners, read the Show-Runner protocol (`knowledge/fundamental/show-runners/README.md`) once per session and present the relevant Show-Runner brief before planning.
+2. **Fundamental Docs:** Verify architectural invariants, design rules and applicable product constraints. With configured Show-Runners, read the Show-Runner protocol (`knowledge/fundamental/show-runners/README.md`) once per session before the first applicable scope, whatever its size; for a substantial scope also present the relevant Show-Runner brief before planning.
 3. **Project Code (Targeted Inspection):** Inspect affected packages, schemas, interfaces, tests and dependencies. Reuse existing conventions; avoid repository-wide scans without a concrete need.
 4. **Internet Research & AI Knowledge:** Research technical libraries, APIs or edge cases when needed. Keep raw research exclusively inside the existing Story folder.
 
@@ -37,12 +38,12 @@ If critical ambiguities or conflicts exist, stop and ask the PO before finalizin
 - Use the approved Sandbox decisions and their recorded evidence to identify changes to the existing plan. Never invoke `/rdd-specify`, create a new Story, or change the Story path.
 - If a Sandbox decision affects functional requirements or acceptance criteria, present the proposed correction to the PO. Update the existing `01-spec.md` only with explicit approval; preserve requirement identifiers and traceability. Record the approved correction in the hub. Do not treat an unapproved requirement as input to a final plan.
 - Revise `02-plan.md` in place, including affected dependencies, data declarations, verification contracts and risks. Preserve unaffected decisions and scenario IDs. Record material changes and reasons in the hub rather than duplicating the full plan.
-- Previous plan approval does not cover revised content. Mark affected Sandbox validation as requiring revalidation (`Not Started`, or `In Progress` within an implementation iteration) and identify stale downstream artifacts, if any; do not permit `/rdd-tasks` to consume them. If implementation has already started, stop and obtain PO direction before revising the approved scope or invalidating executed work.
+- Previous plan approval does not cover revised content. Mark affected Sandbox validation as requiring revalidation (`Not Started`, or `In Progress` within an implementation iteration) and identify stale downstream artifacts, if any; do not permit `/rdd-tasks` to consume them. If implementation has already started, stop and obtain PO direction before revising the approved scope or invalidating executed work. An implementation iteration that the PO has authorized is that direction; the revised plan still needs its approval.
 - Obtain renewed PO approval of the revised plan, then repeat `/rdd-sandbox` as necessary within the same Story. Continue this Plan–Sandbox loop until aligned. Proceed to `/rdd-tasks` only after Sandbox is approved or explicitly skipped and the latest plan is approved.
 
 ## 3. Plan Technical Implementation & Test Scenarios
 
-Create the plan with the sections relevant to the feature:
+Create the plan with the sections relevant to the feature, specifying the exact changes across the affected components, interfaces, data models and dependencies:
 
 1. **Architectural & Domain Changes:** Module boundaries, domain logic updates, validation contracts, existing conventions and Show-Runner alignment.
 2. **Database & Persistence Changes:** Schema updates, migrations, storage interfaces and synchronization impacts where applicable.

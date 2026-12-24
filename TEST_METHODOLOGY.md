@@ -139,6 +139,8 @@ When the last remaining Parent Slice has passed its own gate, run every ordinary
 - **Reuse of results.** A commit or push gate may count a recorded passing result for a test it requires if the code, configuration, dependencies and execution conditions relevant to that test are unchanged since that run. State which results are reused and from which run. Every other check the gate requires still runs. If it cannot be shown that nothing relevant changed, run the test.
 - Never run planned-only commands. Never edit code during a long test run or restart it without Product Owner authorization. Stop only processes belonging to that run.
 
+**Computer load.** Test runs never take the whole computer unless the Product Owner allows it for that run. Before the first run, check the number of processor cores and limit the test runner so that at least two stay free, or one on a computer with four or fewer. Use fewer when other work or another agent is active on the same computer. Keep the limit in the project's test configuration where the runner supports it. Never run several heavy suites at the same time, and run tests that measure time alone. Machines used only for continuous integration are exempt.
+
 ### Commit Gate
 
 The three rings below are the Commit Gate. A Parent Slice takes from Rings 0 and 1 only what *Parent Slice verification* names, and nothing from Ring 2.

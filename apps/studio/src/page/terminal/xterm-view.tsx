@@ -6,7 +6,7 @@ import { Terminal } from "@xterm/xterm";
 import { useEffect, useRef } from "react";
 import type { PanePort, TerminalController } from "./controller";
 import { isFocusEscape, openLink } from "./links";
-import { browserThemeHost, isDark, onThemeChange } from "../documents/theme.js";
+import { browserThemeHost, isDark, onThemeChange } from "../theme/root.js";
 import { paletteFor } from "./palette";
 import { screenTail } from "./tail";
 
@@ -59,7 +59,7 @@ export function createXtermPort(container: HTMLElement, onFocusEscape: () => voi
   const onScheme = (): void => {
     term.options.theme = theme();
   };
-  const removeTheme = onThemeChange(themeHost, onScheme);
+  const removeTheme = onThemeChange(onScheme);
   const onMotion = (): void => {
     term.options.cursorBlink = !reduced.matches;
   };

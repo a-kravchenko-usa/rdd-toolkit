@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #1b1b1f;
   --muted: #55555c;
@@ -10,7 +10,7 @@
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-/* Story v2/005 (FR-036): every color is keyed to the root's `data-theme`: `light`, `dark`, or `system`, which follows the operating system's preference. */
+/* Story v2/005 (FR-036): every color is keyed to the root's `data-theme`: `light` or `dark`. Nothing follows the operating system's preference (Story v3.1/007, FR-023). */
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 :root[data-theme="dark"] {
@@ -31,27 +31,6 @@
   --tok-inserted: #7ee6a0;
   --tok-deleted: #ffa5a5;
   --code-background: #23232a;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] {
-    --background: #16161a;
-    --foreground: #f2f2f5;
-    --muted: #b0b0b8;
-    --accent: #7aa7ff;
-    --ok: #62d68a;
-    --warn: #e8b64c;
-    --stopped: #ff8f8f;
-    --tok-keyword: #d99aff;
-    --tok-string: #7ee6a0;
-    --tok-number: #f2c96b;
-    --tok-comment: #b0b0b8;
-    --tok-meta: #95b9ff;
-    --tok-heading: #95b9ff;
-    --tok-link: #95b9ff;
-    --tok-inserted: #7ee6a0;
-    --tok-deleted: #ffa5a5;
-    --code-background: #23232a;
-  }
 }
 
 html {
@@ -136,14 +115,6 @@ h1 {
   --attach-notice-ink: #ffd9a0;
   --attach-notice-edge: #e0a93a;
 }
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] {
-    --attach-on-accent: #0e1630;
-    --attach-notice-bg: #3a2a10;
-    --attach-notice-ink: #ffd9a0;
-    --attach-notice-edge: #e0a93a;
-  }
-}
 .terminal-drop-cue { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: flex; align-items: flex-start; justify-content: center; box-shadow: inset 0 0 0 0.1875rem var(--attach-accent); border-radius: 0.5rem; }
 .terminal-drop-label { display: inline-flex; align-items: center; gap: 0.375rem; margin-top: 0.5rem; padding: 0.25rem 0.625rem; border-radius: 62rem; background: var(--attach-accent); color: var(--attach-on-accent); font: 600 0.8125rem/1.2 system-ui, -apple-system, sans-serif; }
 .terminal-attach-notice { position: absolute; z-index: 3; left: 0; right: 0; top: 0; box-sizing: border-box; display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.5rem 0.625rem; background: var(--attach-notice-bg); color: var(--attach-notice-ink); border-bottom: 0.125rem solid var(--attach-notice-edge); font: 0.75rem/1.35 system-ui, -apple-system, sans-serif; white-space: normal; }
@@ -191,6 +162,11 @@ h1 {
 button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible, .cm-content:focus-visible, .code-block:focus-visible { outline: 0.15rem solid var(--accent); outline-offset: 0.125rem; }
 .source-editor { border: 0.0625rem solid var(--muted); }
 .cm-editor { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; max-height: 70vh; }
+/* Story v3.1/007, AC-004: the editor has no dark theme of its own, so the light defaults it would keep in Dark (the drawn cursor, the selection, the find panel) take the page's colors. */
+:root[data-theme="dark"] .cm-editor .cm-cursor, :root[data-theme="dark"] .cm-editor .cm-dropCursor { border-left-color: var(--foreground); }
+:root[data-theme="dark"] .cm-editor.cm-editor > .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: #3a4d73; }
+:root[data-theme="dark"] .cm-editor .cm-panels { border-color: transparent; background-color: var(--background); color: var(--foreground); }
+:root[data-theme="dark"] .cm-editor .cm-button { background-image: none; background-color: transparent; color: inherit; }
 .cm-scroller { overflow: auto; }
 .compare ul.diff { list-style: none; margin: 0.5rem 0; padding: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; }
 .compare .diff-mark { font-weight: 700; }
@@ -224,6 +200,36 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   .world-chips { max-width: calc(100vw - 1.5rem); }
 }
 .cloud-caption p { margin: 0; }
+
+/* Story v3.1/007: the theme pill, as approved in the Sandbox, with the measures of Studio's pills and of the Stop key. Folded it stands with the pills, under the windows; open, or with
+   its sentence, it lies above the windows (a pinned document begins right under the top line) and below Studio's modal questions. */
+.theme-root { position: fixed; z-index: 1050; font-family: var(--tp-font); }
+.theme-root[data-front="true"] { z-index: 2400; }
+.theme-pill { box-sizing: border-box; display: flex; align-items: center; justify-content: flex-end; min-height: 1.875rem; padding: 0.15rem 0.375rem 0.15rem 0.75rem; border: 0.0625rem solid var(--tp-border); border-radius: 1rem; background: var(--tp-bg); color: var(--tp-text); box-shadow: var(--tp-shadow); font-size: 0.8125rem; white-space: nowrap; }
+.theme-pill:not(:has(.theme-label)) { padding-left: 0.375rem; }
+.theme-label { margin-right: 0.625rem; }
+.theme-key, .theme-choice { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; flex: none; margin: 0; height: 1.375rem; padding: 0 0.625rem; border: 0.0625rem solid var(--tp-border); border-radius: 0.6875rem; background: transparent; color: inherit; font: 700 0.71875rem/1 var(--tp-font); white-space: nowrap; cursor: pointer; }
+.theme-key:hover, .theme-choice:hover, .theme-key[aria-expanded="true"] { border-color: currentcolor; }
+.theme-key:focus-visible, .theme-choice:focus-visible { outline: 0.1875rem solid var(--tp-text); outline-offset: 0.125rem; }
+.theme-choice[aria-pressed="true"] { border-color: var(--tp-current); background: var(--tp-current); color: var(--tp-current-text); }
+.theme-choices { position: absolute; right: 0; top: calc(100% + 0.375rem); box-sizing: border-box; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.375rem; border: 0.0625rem solid var(--tp-border); border-radius: 1rem; background: var(--tp-solid); color: var(--tp-text); box-shadow: var(--tp-shadow); }
+.theme-choices[hidden] { display: none; }
+.theme-choices .theme-choice { justify-content: flex-start; width: 100%; height: 1.875rem; padding: 0 0.75rem; border-radius: 0.75rem; font-size: 0.8125rem; gap: 0.5625rem; }
+.theme-choices .theme-choice:not([aria-pressed="true"]):not(:hover) { border-color: transparent; }
+.theme-mark { margin-left: auto; }
+.theme-unremembered { margin: 0.125rem 0.5rem 0.25rem; font-size: 0.75rem; line-height: 1.35; }
+.theme-said { position: absolute; right: 0; top: calc(100% + 0.375rem); box-sizing: border-box; width: max-content; max-width: 16.75rem; margin: 0; padding: 0.375rem 0.75rem; border: 0.0625rem solid var(--tp-border); border-radius: 0.875rem; background: var(--tp-solid); color: var(--tp-text); box-shadow: var(--tp-shadow); font-size: 0.78125rem; line-height: 1.35; }
+.theme-said[data-shown="false"] { width: 0.0625rem; height: 0.0625rem; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+/* The room Studio's other pills keep for it: they never reach the pill or its open choices, and the folders' trail begins under them. */
+.world-chips[data-room] > .world-chip { min-width: 0; max-width: 100%; box-sizing: border-box; }
+/* A name or path too long for the room is cut with "…" on one line, the path first, as in the Sandbox: a chip that wrapped would push the folders' trail down onto the sky. */
+.world-chips[data-room] .world-identity section { flex-wrap: nowrap; min-width: 0; }
+.world-chips[data-room] .world-identity h1, .world-chips[data-room] .world-identity .root { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* the name gives way only when it is longer than the whole chip: shrinking it with the path, even by a fraction, would cut it */
+.world-chips[data-room] .world-identity h1 { flex: none; max-width: 100%; }
+.world-chips[data-room] .world-identity .root { flex: 0 1 auto; }
+.world-chips[data-room] .world-identity .root code { display: block; overflow: hidden; text-overflow: ellipsis; }
+.world-page .world-trail { top: var(--theme-trail-top, 3rem); max-width: var(--theme-room, calc(100vw - 21rem)); }
 .cloud-caption { position: fixed; z-index: 1041; margin: 0; padding: 0.35rem 0.6rem; box-sizing: border-box; border: 0.0625rem solid var(--chip-border); border-radius: 0.6rem; background: var(--chip-bg); color: var(--chip-text); font-family: var(--chip-font); font-size: 0.75rem; line-height: 1.35; pointer-events: none; }
 
 /* The terminal inside its cloud: the emulator alone dissolves at its edges; what is said below it stays clear. */

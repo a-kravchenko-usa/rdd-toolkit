@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { ExperimentMeta } from "../../shell/types.js";
 import {
   Breadcrumbs, BackRoads, CORNER_TURN, GROUND_MARGIN, Cloud, Scene, WorldBoundary, approved, balancedShift, browserScheduler, clampRect, cloudStyleOf, cornerLayout, createAnimator,
-  defaultTransition, easingNames, daylightWindow, hourOf, mixValue, seasonAt, skyAt, terminalStyleOf, useClock, useLiveChanges, useNavigation, useWindowStack,
+  defaultTransition, easingNames, mixValue, satelliteSpot, seasonAt, skyAt, terminalStyleOf, useClock, useLiveChanges, useNavigation, useWindowStack,
   type BackLevel, type Box, type CloudStyle, type EasingName, type ItemRole, type LayoutParams, type Limits, type Placed, type Rect, type Theme, type TransitionParams, type WorldEntry, type WorldObject, type WorldSkin,
 } from "../../world.js";
 import { capitalise } from "../03-world-layout/capitalise.js";
@@ -46,10 +46,19 @@ import { ArchiveGlyph, archivePlace } from "./archiveCloud.js";
 import { SessionsWindow } from "./SessionsWindow.js";
 import { sampleSessions, type MockSession } from "./sessionsMock.js";
 import { classifyWorldEntry } from "./symbols.js";
+import "../05-architecture-gallery/launcher/launcher.css"; // the approved launcher object swings by these rules
+import "./theme/theme.css";
+import type { IconStyle } from "./theme/icons.js";
+import { FIRST_FEEL, windowOf, type ChangeFeel } from "./theme/light.js";
+import { pillPlace, type NarrowForm, type OpenForm } from "./theme/place.js";
+import { LAUNCHERS, MockLauncher, PROJECTS, StudioChips, launcherDrawn, type LauncherShown, type ProjectName } from "./theme/StudioTop.js";
+import { ThemePill, type SentenceWay } from "./theme/ThemePill.js";
+import { useLight } from "./theme/useLight.js";
 
 export const meta: ExperimentMeta = {
   title: "Two cities, one planet",
-  description: "Fundamental and Ongoing as two cities on ONE planet tucked into the corner (each begins with an entrance sign; Studio opens in Ongoing); the rocket, the latest-release satellite, the fruit tree and the search kite stay with you, and recording a release launches the rocket; scrolling past the end of a city travels a long way along the surface to the other, never showing both; versions are headquarters whose hub document is a stamped permit; Stories are skyscrapers built floor by floor as their stages complete and their documents are the designs chosen in the architecture gallery; each terminal is a cloud you type inside, spawned from an always-present placeholder; the sun, moon, day length, season and light follow the real clock and calendar",
+  topTaken: true,
+  description: "Fundamental and Ongoing as two cities on ONE planet tucked into the corner (each begins with an entrance sign; Studio opens in Ongoing); the rocket, the latest-release satellite, the fruit tree and the search kite stay with you, and recording a release launches the rocket; the theme pill at the top right (Story v3.1/007) keeps it light, dark or with the sun; scrolling past the end of a city travels a long way along the surface to the other, never showing both; versions are headquarters whose hub document is a stamped permit; Stories are skyscrapers built floor by floor as their stages complete and their documents are the designs chosen in the architecture gallery; each terminal is a cloud you type inside, spawned from an always-present placeholder; the sun, moon, day length, season and light follow the real clock and calendar",
 };
 
 // The Sandbox's COMPOSITION of the two-cities concept (Story v2/007): it feeds the visual foundation (`apps/studio/src/page/world/`, through `../../world.ts`) with the mock tree
@@ -98,6 +107,8 @@ const openingPlace = (): number => (2);
 let readmeStands = true;
 /** The kite flies high in the corner, clear of the tree and the rocket that scroll past below it. */
 const KITE = { x: 42, y: 96, turn: 0 };
+/** Studio's own place for it, clear of the pills and the way through the folders (Story v3.1/007). */
+const studioKite = (height: number) => ({ x: 84, y: Math.max(130, Math.min(height * 0.25, height - 600)), turn: 0 });
 
 const RECORDED: Readonly<Record<StageStatus, Recorded>> = { "not-started": "Not Started", "in-progress": "In Progress", "awaiting-approval": "Awaiting Approval", completed: "Completed" };
 
@@ -150,7 +161,21 @@ export default function TwoCities({ rename = false }: { rename?: boolean } = {})
   const [clockOverride, setClockOverride] = useState("");
   const now = useMemo(() => (clockOverride === "" || Number.isNaN(new Date(clockOverride).getTime()) ? clock : new Date(clockOverride)), [clock, clockOverride]);
   const planetNow = cornerLayout.planetOf(params, view); // the planet stands in the bottom-left corner, as Studio's does
-  const sky = useMemo(() => skyAt(hourOf(now), view, planetNow, daylightWindow(now)), [now, view.width, view.height, planetNow.cx, planetNow.cy, planetNow.r]);
+  // Story v3.1/007 (mock): the theme pill. The hour shown is the choice's (always midday, always midnight, or the clock's); the season and the length of the day stay the calendar's.
+  const [feel, setFeel] = useState<ChangeFeel>(FIRST_FEEL);
+  const [stillLight, setStillLight] = useState(false);
+  const light = useLight(now, feel, stillLight);
+  const [openForm, setOpenForm] = useState<OpenForm>("drop");
+  const [narrowForm, setNarrowForm] = useState<NarrowForm>("beside");
+  const [iconStyle, setIconStyle] = useState<IconStyle>("line");
+  const [forgetful, setForgetful] = useState(false);
+  const [sentenceWay, setSentenceWay] = useState<SentenceWay>("leaves");
+  const [launcherShown, setLauncherShown] = useState<LauncherShown>("present");
+  const [project, setProject] = useState<ProjectName>("usual");
+  const [frameWidth, setFrameWidth] = useState(0); // 0: the whole window
+  const chipsBox = useRef<HTMLDivElement>(null);
+  const [chipsRight, setChipsRight] = useState(0);
+  const sky = useMemo(() => skyAt(light.hour, view, planetNow, windowOf(now)), [light.hour, now, view.width, view.height, planetNow.cx, planetNow.cy, planetNow.r]);
   const season = useMemo(() => seasonAt(now), [now]);
   const theme: Theme = sky.daylight >= 0.5 ? "light" : "dark";
   useEffect(() => applyTheme(browserThemeHost(), theme), [theme]);
@@ -409,6 +434,17 @@ export default function TwoCities({ rename = false }: { rename?: boolean } = {})
   };
   // What is drawn: the navigation's own frame, or the poses of a live change in its place, and the trees between buildings named for the entry before them (the foundation's, as Studio's)
   const { buildings, gaps } = live.frame({ buildings: nav.frame.buildings, gaps: nav.frame.gaps, offset: nav.offset + nav.stretch });
+  const topVars = {
+    "--tp-bg": chrome.chipBackground, "--tp-solid": chrome.document.frameBackground, "--tp-text": chrome.chipText, "--tp-border": chrome.chipBorder, "--tp-shadow": chrome.shadow,
+    "--tp-current": chrome.currentBackground, "--tp-current-text": chrome.currentText, "--tp-font": chrome.font,
+  } as CSSProperties;
+  const kite = rename ? KITE : studioKite(view.height);
+  const launcher = launcherDrawn(launcherShown, theme, project);
+  const pill = pillPlace(view.width, launcher?.width, chipsRight, light.choice, openForm, narrowForm);
+  useLayoutEffect(() => {
+    const pills = [...(chipsBox.current?.children ?? [])].map((element) => element.getBoundingClientRect().right);
+    setChipsRight(Math.ceil(Math.max(0, ...pills)));
+  });
   const cloud: CloudStyle = mixValue(cloudStyleOf(skin.chrome.dark), cloudStyleOf(skin.chrome.light), sky.daylight) as CloudStyle;
   const term = mixValue(terminalStyleOf(skin.chrome.dark), terminalStyleOf(skin.chrome.light), sky.daylight) as ReturnType<typeof terminalStyleOf>;
 
@@ -534,7 +570,9 @@ export default function TwoCities({ rename = false }: { rename?: boolean } = {})
   // in the order the windows were made, so that detaching one does not move it in the page
   const docWindows = [...detached.map((w) => ({ ...w, kept: true })), ...(standard === null ? [] : [{ ...standard, mode: docMode, rect: docRectNow, kept: false }])].sort((a, b) => a.win - b.win);
   return (
-    <div ref={box} style={{ position: "fixed", inset: 0, background: "#f3f3f3", overflow: "hidden" }}>
+    <>
+    {/* a narrower window for a look (Story v3.1/007): the transform makes this box the window of everything fixed inside it */}
+    <div ref={box} style={{ position: "fixed", inset: 0, background: "#f3f3f3", overflow: "hidden", ...(frameWidth === 0 ? {} : { right: "auto", width: frameWidth, transform: "translateZ(0)", boxShadow: "0 0 0 2px #888" }) }}>
       <svg
         width="100%" height="100%" style={{ display: "block", cursor: "grab", touchAction: "none", userSelect: "none" }}
         onWheel={onWheel}
@@ -591,7 +629,7 @@ export default function TwoCities({ rename = false }: { rename?: boolean } = {})
         {notice === null ? null : <div style={chip}>{notice}</div>}
       </div>
 
-      <PersistentLayer view={view} theme={theme} turn={turn} path={path} versions={records} sequence={sequence} tree={tree} fruit={FIRST_LOOK.fruit} searching={searching} way={FIRST_LOOK.path} broken={false} chip={chip} meadow={meadow} kite={KITE} onWheel={onWheel}
+      <PersistentLayer view={view} theme={theme} turn={turn} path={path} versions={records} sequence={sequence} tree={tree} fruit={FIRST_LOOK.fruit} searching={searching} way={FIRST_LOOK.path} broken={false} chip={chip} meadow={meadow} kite={kite} satellite={rename ? undefined : satelliteSpot(view)} onWheel={onWheel}
         onVersion={(name) => jumpTo({ city: "ongoing", path: [name] })} onLatestUnknown={() => jumpTo({ city: "ongoing", path: [], note: "The latest release cannot be determined." })}
         onTree={() => { setReview(true); stack.raise("review"); }} onSearch={() => { setSearching(true); stack.raise("search"); }}
         rename={rename ? { onRename: (version, at) => setRenaming({ version, origin: { x: at.x, y: at.y - 40 }, run: renameRun.current++ }) } : undefined} />
@@ -601,7 +639,7 @@ export default function TwoCities({ rename = false }: { rename?: boolean } = {})
           onSent={(name) => { const version = renaming.version; setRenaming(null); setSaid(`Started Claude Code with /rdd-rename-version ${version} to ${name}. (mock: nothing was run, nothing was renamed)`); requestAnimationFrame(() => (document.querySelector<HTMLButtonElement>(`[data-rename="${version}"]`) ?? document.querySelector<HTMLButtonElement>('.rel-hotspot[aria-label^="Versions in development"]'))?.focus()); }} />
       )}
 
-      <div style={{ position: "fixed", top: 10, right: 14, zIndex: 1060, display: "flex", gap: 8 }}>
+      <div style={{ position: "fixed", ...(rename ? { top: 10, right: 14 } : { bottom: 10, right: 270, flexDirection: "column", alignItems: "flex-end" }), zIndex: 1050, display: "flex", gap: 8 }}>
         <button type="button" title="Mock: record the release of the first version in development, as a team would outside Studio" onClick={record} disabled={sequence !== null || live.playing || turning || travelling || active.length === 0}
           style={{ padding: "7px 14px", borderRadius: 16, border: `1px solid ${chrome.chipBorder}`, background: chrome.chipBackground, color: chrome.chipText, boxShadow: chrome.shadow, font: `700 13px/1 ${chrome.font}`, cursor: "pointer", opacity: sequence !== null ? 0.6 : 1 }}>▶ Record release{active[0] === undefined ? "" : ` of ${active[0]}`}</button>
         {([["+ Folder", "Add a random folder in a random place among those in view", addRandomFolder], ["− Remove", "Remove a random folder or Markdown file in view", removeRandomEntry]] as const).map(([label, title, act]) => (
@@ -616,7 +654,15 @@ export default function TwoCities({ rename = false }: { rename?: boolean } = {})
         ))}
       </div>
 
-      <Breadcrumbs chrome={chrome} names={names} disabled={turning || travelling || live.playing} onNavigate={(depth) => nav.go(path.slice(0, depth))} />
+      {rename ? <Breadcrumbs chrome={chrome} names={names} disabled={turning || travelling || live.playing} onNavigate={(depth) => nav.go(path.slice(0, depth))} /> : (
+        <>
+          <StudioChips project={project} top={pill.chips.top} maxWidth={pill.chips.maxWidth} vars={topVars} measure={chipsBox} onStop={() => showNotice("Mock: Studio would ask before it stops.")}>
+            <Breadcrumbs chrome={chrome} names={names} disabled={turning || travelling || live.playing} onNavigate={(depth) => nav.go(path.slice(0, depth))} inline />
+          </StudioChips>
+          {launcher === undefined ? null : <MockLauncher drawn={launcher} onPress={() => showNotice("Mock: the launcher's window would open.")} />}
+          <ThemePill choice={light.choice} choose={light.choose} place={pill} look={iconStyle} forgetful={forgetful} way={sentenceWay} vars={topVars} />
+        </>
+      )}
 
       {/* every terminal is Studio's own cloud (the Porthole): a header that says what it is, keys to wrap and close it, and, wrapped, its latest rows */}
       {terminals.map((terminal, index) => {
@@ -745,7 +791,7 @@ export default function TwoCities({ rename = false }: { rename?: boolean } = {})
       )}
       {review ? <ReviewWindow doc={chrome.document} theme={theme} view={view} z={stack.z("review")} onRaise={() => stack.raise("review")} onClose={() => setReview(false)} tree={tree} variant={FIRST_LOOK.review} onDiscarded={() => setTree("clean")} /> : null}
       {searching ? (
-        <KiteSearch origin={KITE} theme={theme} doc={chrome.document} view={view} animator={animator} slow={1} z={stack.z("search")} onRaise={() => stack.raise("search")}
+        <KiteSearch origin={kite} theme={theme} doc={chrome.document} view={view} animator={animator} slow={1} z={stack.z("search")} onRaise={() => stack.raise("search")}
           onClosed={() => { setSearching(false); document.querySelector<HTMLButtonElement>('[aria-label="Search knowledge (mock)"].rel-hotspot')?.focus(); }}>
           <SearchBody theme={theme} index={knowledgeIndex((id, sample) => drafts[id] ?? sampleText[sample])} onChoose={(hit: Hit) => { if (hit.place !== undefined) jumpTo(targetOf(hit.place, hit.kind)); }} />
         </KiteSearch>
@@ -783,12 +829,48 @@ export default function TwoCities({ rename = false }: { rename?: boolean } = {})
         );
       })}
 
+    </div>
       <details style={{ ...panelStyle, ...(theme === "dark" ? { background: "#1d1d22", color: "#e6e6ea", border: "1px solid #55555c", colorScheme: "dark" } : {}) }}>
         <summary style={{ cursor: "pointer", fontWeight: 600 }}>Two cities controls</summary>
         <div style={{ margin: "6px 0", fontFamily: mono, fontSize: 11 }}>
           <div>/knowledge/{city}{path.map((name) => `/${name}`).join("")} · {here?.children.length ?? 0} folders · {here?.files.length ?? 0} files</div>
           <div>{travelling ? "travelling between the cities…" : `selected: ${selected === undefined ? "none (hover an object)" : selected.name}`}</div>
         </div>
+        {rename ? null : (
+          <>
+            <div style={{ fontWeight: 600, margin: "6px 0 2px" }}>Theme switch (Story v3.1/007, mock)</div>
+            {([
+              ["The open pill", openForm, setOpenForm, [["drop", "A: opens downward"], ["row", "B: opens in its own line"]]],
+              ["Icons", iconStyle, setIconStyle, [["line", "lines"], ["colour", "in color"]]],
+              ["Narrow window, 900 px and less", narrowForm, setNarrowForm, [["beside", "A: beside the launcher"], ["under", "B: under the launcher"]]],
+              ["State of the launcher", launcherShown, setLauncherShown, LAUNCHERS.map((state) => [state, state] as const)],
+              ["Project name", project, setProject, (Object.keys(PROJECTS) as ProjectName[]).map((name) => [name, name] as const)],
+              ["Not remembered: the sentence", sentenceWay, setSentenceWay, [["leaves", "A: leaves after 8 s, stays in the open pill"], ["stays", "B: stays"]]],
+            ] as const).map(([label, value, set, options]) => (
+              <label key={label} style={{ display: "block", marginBottom: 4 }}>{label}{" "}
+                <select value={value} onChange={(event) => (set as (next: string) => void)(event.target.value)} style={{ maxWidth: "100%" }}>{options.map(([id, words]) => <option key={id} value={id}>{words}</option>)}</select>
+              </label>
+            ))}
+            <label style={{ display: "block", marginBottom: 4 }}><input type="checkbox" checked={forgetful} onChange={(event) => setForgetful(event.target.checked)} /> a choice cannot be remembered (then choose another theme)</label>
+            <label style={{ display: "block", marginBottom: 4 }}>Look at a window of{" "}
+              <select value={frameWidth} onChange={(event) => setFrameWidth(Number(event.target.value))}>{[0, 1440, 900, 480].map((width) => <option key={width} value={width}>{width === 0 ? "its own width" : `${String(width)} px`}</option>)}</select>
+            </label>
+            <label style={{ display: "block", marginBottom: 4 }}>Change of light, midday to midnight (ms): <b>{feel.ms}</b>
+              <input type="range" min={300} max={2500} step={50} value={feel.ms} onChange={(event) => setFeel({ ...feel, ms: Number(event.target.value) })} style={{ width: "100%" }} />
+            </label>
+            <label style={{ display: "block", marginBottom: 4 }}>Its curve{" "}
+              <select value={feel.easing} onChange={(event) => setFeel({ ...feel, easing: event.target.value as EasingName })}>{easingNames.filter((name) => name !== "out-back").map((name) => <option key={name} value={name}>{name}</option>)}</select>
+            </label>
+            <label style={{ display: "block", marginBottom: 4 }}><input type="checkbox" checked={feel.shorter} onChange={(event) => setFeel({ ...feel, shorter: event.target.checked })} /> a shorter way takes less time (14:00 to midday)</label>
+            <label style={{ display: "block", marginBottom: 4 }}><input type="checkbox" checked={stillLight} onChange={(event) => setStillLight(event.target.checked)} /> reduced motion (the new light is there at once)</label>
+            <div style={{ marginBottom: 4 }}>Season{" "}
+              {([["winter", 0], ["spring", 3], ["summer", 6], ["autumn", 9]] as const).map(([name, month]) => (
+                <button key={name} type="button" style={{ marginRight: 4 }} onClick={() => { const d = new Date(now); d.setMonth(month, 15); setClockOverride(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); }}>{name}</button>
+              ))}
+            </div>
+            <div style={{ fontFamily: mono, fontSize: 11, margin: "2px 0 6px" }}>last change: {light.measured === null ? "none yet" : `${String(light.measured.ms)} ms, ${String(light.measured.frames)} frames, longest ${String(light.measured.longest)} ms`}</div>
+          </>
+        )}
         {!rename ? null : (
           <>
             <div style={{ fontWeight: 600, margin: "6px 0 2px" }}>Rename Version (Story v3/010, mock)</div>
@@ -876,8 +958,8 @@ export default function TwoCities({ rename = false }: { rename?: boolean } = {})
         <label style={{ display: "block" }}><input type="checkbox" checked={sessionsRenameFails} onChange={(event) => setSessionsRenameFails(event.target.checked)} /> the agent's rename command fails</label>
         <label style={{ display: "block" }}><input type="checkbox" checked={sessionsCodex} onChange={(event) => setSessionsCodex(event.target.checked)} /> a second agent (Codex) is offered, with no sessions</label>
         <div style={{ marginBottom: 4 }}>
-          <button type="button" onClick={() => { const d = new Date(); d.setHours(12, 0, 0, 0); setClockOverride(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); }} style={{ marginRight: 4 }}>force day (light)</button>
-          <button type="button" onClick={() => { const d = new Date(); d.setHours(23, 0, 0, 0); setClockOverride(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); }}>force night (dark)</button>
+          <button type="button" onClick={() => { const d = new Date(); d.setHours(12, 0, 0, 0); setClockOverride(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); }} style={{ marginRight: 4 }}>clock to midday</button>
+          <button type="button" onClick={() => { const d = new Date(); d.setHours(23, 0, 0, 0); setClockOverride(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); }}>clock to 23:00</button>
         </div>
         <div style={{ fontWeight: 600, margin: "8px 0 2px" }}>Layout</div>
         {layoutSliders.map(({ key: field, label, min, max, step: stepSize }) => (
@@ -889,7 +971,7 @@ export default function TwoCities({ rename = false }: { rename?: boolean } = {})
         <label style={{ display: "block", marginBottom: 6 }}>
           Clock (Sandbox tool): <b>{clockOverride === "" ? "the real clock" : "overridden"}</b>
           <input type="datetime-local" value={clockOverride} onChange={(event) => setClockOverride(event.target.value)} style={{ width: "100%" }} />
-          <span style={{ color: "#888" }}>the sun, moon, day length, season and light or dark follow it, as in Studio, which has no such control</span>
+          <span style={{ color: "#888" }}>the season and the length of the day follow it, and with Auto the sun, the moon and light or dark too; Studio has no such control</span>
           {clockOverride === "" ? null : <button type="button" onClick={() => setClockOverride("")} style={{ marginLeft: 6 }}>use the real clock</button>}
         </label>
         <label style={{ display: "block" }}><input type="checkbox" checked={snap} onChange={(event) => setSnap(event.target.checked)} /> snap the nearest item to the middle</label>
@@ -905,6 +987,6 @@ export default function TwoCities({ rename = false }: { rename?: boolean } = {})
           Studio opens in <b>Ongoing</b>: its entrance sign, then the versions as buildings. Scroll (wheel, drag, ↑ ↓ Home End). At the end of a city, rest, then keep pushing (a second ↓ for the keys): the planet carries you a long way to the other city. A building with a door is entered by clicking it (the planet flips); a document (a billboard, or one of the framed designs) opens it. The cloud in the sky is the terminal. The kite searches, the fruit tree reviews the working tree, the rocket is the version in development and the satellite the latest release; "Record release" launches the rocket, and a developing version's hub carries the release button.
         </div>
       </details>
-    </div>
+    </>
   );
 }

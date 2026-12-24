@@ -1,6 +1,6 @@
 import type { Scheduler } from "../connection";
 import { DISPATCH_MESSAGE_BYTES, textProblem } from "@rdd-toolkit/presentation/commands";
-import { agentOf, answered, blocker, chooseAgent, chooseDestination, chooseEffort, chooseModel, destinationOf, edit, lost, messageBytes, openDraft, preselectedAgent, previewed, sameRequest, sending, sentText, stale, startedSentence, typeModel } from "./composer.js";
+import { agentOf, answered, blocker, chooseAgent, chooseDestination, chooseEffort, chooseModel, choosePart, chooseSuperstory, destinationOf, edit, lost, messageBytes, offerParts, openDraft, preselectedAgent, previewed, sameRequest, sending, sentText, stale, startedSentence, textWords, typeModel } from "./composer.js";
 import type { ComposerRequest, Draft } from "./composer.js";
 import { terminalNameOf } from "../terminal/protocol.js";
 import { encodeClient, parseServerMessage } from "./protocol.js";
@@ -130,13 +130,13 @@ export class CommandsController {
 
   /**
    * Opens the composer. `opened`: a new sheet. `same`: the composer that is out is already this one, and keeps what was typed. `busy`:
-   * another composer is out; no second one opens.
+   * another composer is out; no second one opens. `parts` are what a New Story in a Superstory can be started for now (Story v3.1/005).
    */
-  open(request: ComposerRequest): "opened" | "same" | "busy" {
+  open(request: ComposerRequest, parts?: readonly string[]): "opened" | "same" | "busy" {
     const current = this.#model.draft;
     if (current !== undefined) return sameRequest(current, request) ? "same" : "busy";
     this.#asked = undefined;
-    this.#set({ draft: openDraft(request, this.#model.commands), serial: this.#model.serial + 1, sentence: undefined });
+    this.#set({ draft: openDraft(request, this.#model.commands, parts), serial: this.#model.serial + 1, sentence: undefined });
     this.#askPreview(0);
     return "opened";
   }
@@ -156,6 +156,28 @@ export class CommandsController {
     const next = edit(draft, text);
     this.#draft(next);
     if (next !== draft) this.#askPreview(PREVIEW_DEBOUNCE_MS);
+  }
+
+  /** Another command, or another beginning of it, with the user's words kept: its preview is asked for at once. */
+  #restart(next: Draft): void {
+    const before = this.#model.draft;
+    this.#draft(next);
+    if (next.revision !== before?.revision) this.#askPreview(0);
+  }
+
+  /** "Superstory" or "Story" in a version's New Story letter (Story v3.1/005, FR-025). */
+  chooseSuperstory(superstory: boolean): void {
+    if (this.#model.draft !== undefined) this.#restart(chooseSuperstory(this.#model.draft, superstory));
+  }
+
+  /** Which Story a New Story letter of a Superstory starts (FR-024). */
+  choosePart(choice: string): void {
+    if (this.#model.draft !== undefined) this.#restart(choosePart(this.#model.draft, choice));
+  }
+
+  /** The parts that can be started, whenever the records say so anew. */
+  offerParts(parts: readonly string[] | undefined): void {
+    if (this.#model.draft !== undefined) this.#restart(offerParts(this.#model.draft, parts));
   }
 
   /** The preview is the chosen agent's: it is asked for again, under a new revision, so that a late answer for the other agent is not taken. */
@@ -242,6 +264,8 @@ export class CommandsController {
       const draft = this.#model.draft;
       // A text over its bound is refused here and never sent, not even to be previewed.
       if (draft === undefined || !this.#model.connected || draft.phase !== "editing" || draft.agent === null || messageTooLong(draft)) return;
+      // a New Story in a Superstory has no command to show before it is said which Story
+      if (draft.superstory !== undefined && textWords(draft) !== undefined) return;
       const request = (this.deps.id ?? randomId)();
       if (this.deps.send(encodeClient({ type: "preview", request, revision: draft.revision, agent: draft.agent, command: draft.command, text: sentText(draft) }))) this.#asked = request;
     };
@@ -255,5 +279,5 @@ export class CommandsController {
 }
 
 function messageTooLong(draft: Draft): boolean {
-  return textProblem(draft.text) === "too-long" || messageBytes(draft) > DISPATCH_MESSAGE_BYTES;
+  return textProblem(sentText(draft)) === "too-long" || messageBytes(draft) > DISPATCH_MESSAGE_BYTES;
 }

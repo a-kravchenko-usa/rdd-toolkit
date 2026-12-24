@@ -31,7 +31,7 @@ const city = (): Source[] => world().filter(({ name }) => name === "city.ts" || 
 /** What the city modules may import: React, the composition's own view and facts, each other, the words and pure modules beside them, the foundation and the one shared table of target shapes. */
 const ALLOWED: ReadonlySet<string> = new Set([
   "react", "./view.js", "./facts.js", "./city.js", "./CityWorld.js", "./ongoing.js", "../foundation/index.js", "../../../core/src/shared/targets.js", "@rdd-toolkit/agents/invocation",
-  "./quickJump.js", "./ShortcutButton.js", "./shortcuts.js", "./versions.js", "./tree-words.js", "./target.js", "./control.js",
+  "./quickJump.js", "./ShortcutButton.js", "./shortcuts.js", "./versions.js", "./tree-words.js", "./target.js", "./control.js", "./superstory.js",
 ]);
 const cityImportViolations = (code: string): string[] => importsOf(code).filter((module) => !ALLOWED.has(module));
 

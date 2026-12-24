@@ -73,7 +73,7 @@ function target(value: unknown, command: CommandId): Target | undefined {
   if (!(COMMAND_TARGETS[command] as readonly unknown[]).includes(kind)) return undefined;
   const path = value["path"];
   if (kind === "none") return path === null ? { kind, path } : undefined;
-  if (kind !== "story" && kind !== "version" && kind !== STORIES_LEVEL) return undefined;
+  if (kind !== "story" && kind !== "superstory" && kind !== "version" && kind !== STORIES_LEVEL) return undefined;
   return typeof path === "string" && targetSegments(kind, path) !== undefined ? { kind, path } : undefined;
 }
 
@@ -191,6 +191,8 @@ export type RefusalClass =
   | "shutting-down"
   | "command-unavailable"
   | "target-gone"
+  /** The folder is there and is no longer what the letter says: a Story that became a Superstory, or the reverse (Story v3.1/005). */
+  | "target-changed"
   | "version-not-in-development"
   | "version-unreadable"
   | "text"

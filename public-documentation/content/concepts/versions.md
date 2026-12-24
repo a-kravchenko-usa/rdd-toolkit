@@ -40,7 +40,7 @@ Registering a version never copies or moves Stories, Sandbox prototypes or fix w
 
 Releasing the product is done by your team, outside RDD. Recording the release, with the agent command `/rdd-release-version`, writes into the project's knowledge that it happened. It does not approve, perform or verify the release:
 
-- The methodology tells the agent recording it not to inspect or change code, run tests, deploy, perform Git operations, change Fundamental knowledge or reassess completed work.
+- The methodology tells the agent recording it not to inspect or change code, run tests, deploy, perform Git operations, change Fundamental knowledge or reassess completed work. It also repairs links in Fundamental knowledge to the artifacts it moves.
 - Open Issues, open Release Blockers and unfinished Stories do not prevent recording it. Release decisions stay with your team, and release readiness is the Product Owner's decision.
 
 The released version is marked Released with its release date, and its work continues in a **destination** version: the only other version In Development, or, if there is none, a new successor version whose base is the released version, named with the next major number (`v1` is followed by `v2`) unless you choose another name. If several other versions are In Development, you choose one.
@@ -59,7 +59,9 @@ Each Story of the released version is handled according to the state its records
 
 A Story that moves or is copied is renumbered in the destination, continuing after its highest Story number, and its Sandbox prototypes move or are copied with it. Links to a moved Story are repaired; a copy keeps a link to its origin, and older references keep pointing to the original. Every fix workspace moves to the destination automatically, with its problem identifier and progress.
 
-Story 000, which is used to bring an existing project's accumulated knowledge into RDD and is **Experimental**, is never renumbered. It is handled by its own recorded closure rather than by the table above.
+A [Superstory](/docs/guides/parallel-work/#superstories) is handled by its parts: a closed one stays, one with no part begun moves whole, and otherwise it is divided, with one copy-or-leave decision for all begun parts.
+
+Story 000, which is used to bring an existing project's accumulated knowledge into RDD, is never renumbered. It is handled by its own recorded closure rather than by the table above.
 
 ```visual
 id: VA-06

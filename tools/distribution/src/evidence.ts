@@ -102,6 +102,16 @@ function supportsVerified(claim: Record<string, string>, runs: readonly RunRecor
 }
 
 /**
+ * The processor a Linux run recorded, by the name the statement uses. A container reports what its kernel calls it (`uname -m`: `aarch64`,
+ * `x86_64`); the statement says `arm64` and `x64`. Any other name stays as recorded, so it supports only a claim that names it exactly.
+ */
+function processorOf(recorded: string): string {
+  if (recorded === "aarch64") return "arm64";
+  if (recorded === "x86_64") return "x64";
+  return recorded;
+}
+
+/**
  * A run that was deliberately not made for a candidate is stated by a `not-rerun` claim whose target is `linux` or `node-<version>`
  * (Story v2/002, PD-8). The multi-Node and Linux gates may be absent from a candidate's records only together with such claims.
  */
@@ -169,7 +179,7 @@ export function checkConsistency(input: { statementText: string; tarballSha256: 
     }
     if (claim.type === "studio-linux") {
       // The installed Studio's checks of a Linux run, all passed, for exactly the environment the claim names.
-      const matching = boundRuns.some((run) => run.kind === "linux" && run.distribution === fields["distribution"] && run.arch === fields["arch"] && run.node === fields["node"] && run.tier === fields["tier"] && run.result === "passed" && (run.studio?.passed ?? 0) > 0 && run.studio?.failed === 0 && run.isolation?.evidence === "E4" && run.isolation.positiveControl);
+      const matching = boundRuns.some((run) => run.kind === "linux" && run.distribution === fields["distribution"] && processorOf(run.arch) === fields["arch"] && run.node === fields["node"] && run.tier === fields["tier"] && run.result === "passed" && (run.studio?.passed ?? 0) > 0 && run.studio?.failed === 0 && run.isolation?.evidence === "E4" && run.isolation.positiveControl);
       if (!matching) findings.push({ code: "unsupported-claim", path: `PLATFORMS.md:${String(claim.line)}`, message: `no passed Linux run with an effective network block supports the installed Studio on ${fields["distribution"] ?? "?"} ${fields["arch"] ?? "?"} with Node.js ${fields["node"] ?? "?"} at tier ${fields["tier"] ?? "?"}` });
     }
     if (claim.type === "linux") {
@@ -184,7 +194,7 @@ export function checkConsistency(input: { statementText: string; tarballSha256: 
                 run.outcome === outcome &&
                 // The environment the claim names is the environment the run recorded (Story v2.2/004).
                 run.distribution === fields["distribution"] &&
-                run.arch === fields["arch"] &&
+                processorOf(run.arch) === fields["arch"] &&
                 run.node === fields["node"] &&
                 run.tier === fields["tier"] &&
                 (outcome !== "partial" || (run.counts?.passed === Number(fields["passed"]) && run.counts?.failed === Number(fields["failed"]) && run.counts?.excluded === Number(fields["excluded"]))) &&

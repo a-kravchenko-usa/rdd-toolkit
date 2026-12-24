@@ -27,6 +27,10 @@
     {
       "version": "3.0.0",
       "identity": "c3f4856d81a28c726ce81ff95c9f2fac0b9895ea64cf03789ba8466216bf3845"
+    },
+    {
+      "version": "3.1.0",
+      "identity": "acc879d7469ab1510f7d8c6df94f42ae964d7abbca6d60d4c75587fe46936688"
     }
   ]
 }

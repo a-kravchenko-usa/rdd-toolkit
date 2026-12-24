@@ -1,35 +1,35 @@
 {
-  "methodologyVersion": "3.0.0",
+  "methodologyVersion": "3.1.0",
   "resources": [
     {
       "path": ".claude/skills/rdd-fix/SKILL.md",
       "kind": "skill",
-      "size": 10839,
-      "sha256": "4bd0a77d4c78b936531ea62b4e205dd81210fb57cfcd1eaf4e95520c61213dff"
+      "size": 12034,
+      "sha256": "037291aeceb549cba1b13f5c407f1035e798e1b4a0ee234437643ce24aa080e3"
     },
     {
       "path": ".claude/skills/rdd-implement/SKILL.md",
       "kind": "skill",
-      "size": 15291,
-      "sha256": "83a176a6299b4f92ec30b4658af930d7bc7cbdb1dfca87475b536057230ace79"
+      "size": 17569,
+      "sha256": "d499a9c4bfa27c54110801d3926bdefa008e69e9d467e0017f2a6a7f5776e042"
     },
     {
       "path": ".claude/skills/rdd-migrate/SKILL.md",
       "kind": "skill",
-      "size": 25486,
-      "sha256": "cfddd8d9d77e6ac46f2533cf6dc978c4a9200e89bff614abe7b2beca80cd3aae"
+      "size": 60086,
+      "sha256": "67dfbe43a54c0a0899166cd053ee9843dae3e819a3ca10110c2c1cb35be80e77"
     },
     {
       "path": ".claude/skills/rdd-plan/SKILL.md",
       "kind": "skill",
-      "size": 11126,
-      "sha256": "dbe9461a07ace09ee29dc242db5fb4a0ad25ef61e183f69a3bde182cf35c15f2"
+      "size": 11836,
+      "sha256": "922a155b854298537f47e242f5ef07c05a2ff36163bad1301c4ebb5507e53c71"
     },
     {
       "path": ".claude/skills/rdd-reconcile-fix/SKILL.md",
       "kind": "skill",
-      "size": 6115,
-      "sha256": "59d36d50daf73860d744aec2536a4162c9705ac8e6343e5b3dddf08d8ccea0dd"
+      "size": 6926,
+      "sha256": "0becc4f151a66142dd102340326a73b80a5a66a060f0af0ccdd80b8a776f8ceb"
     },
     {
       "path": ".claude/skills/rdd-reconcile-methodology/SKILL.md",
@@ -40,14 +40,14 @@
     {
       "path": ".claude/skills/rdd-reconcile/SKILL.md",
       "kind": "skill",
-      "size": 11862,
-      "sha256": "b8265dd49647fea5eca2dea29bc9762f2aa241d7ca93ff5cbf2b07eafee07226"
+      "size": 13163,
+      "sha256": "cbaaaf87375702b39eecf5b2d9990798ce43e35fdbee8280b3e93b78ccb39701"
     },
     {
       "path": ".claude/skills/rdd-register-story/SKILL.md",
       "kind": "skill",
-      "size": 5588,
-      "sha256": "33ba2a105e49c0f5665384642e0a37596046ba1de96efc2fa234ac4198797ff6"
+      "size": 8049,
+      "sha256": "2e56066c455d77fe7c429199107868684955d0e5307cc85a39a52ef7c27e9db1"
     },
     {
       "path": ".claude/skills/rdd-register-version/SKILL.md",
@@ -58,44 +58,56 @@
     {
       "path": ".claude/skills/rdd-release-version/SKILL.md",
       "kind": "skill",
-      "size": 11896,
-      "sha256": "c21fd85d6c4e548d0b37e28b5718d21bb22773f4a035e8552481621d10ad59ad"
+      "size": 14669,
+      "sha256": "d513a3bba60e5086fc1c3882c58a9837279fdc29d8d1332f495797deea2ecb4c"
     },
     {
       "path": ".claude/skills/rdd-rename-version/SKILL.md",
       "kind": "skill",
-      "size": 16054,
-      "sha256": "8f954726876a798b3b85cfa1569dbaa9a956308585c7e48fbf37d3ebc1de8aaf"
+      "size": 16677,
+      "sha256": "b11f1c3811185534b0fa20dbdd5d44f2fee51bb0273a63d3bf147fff5fd6f6e9"
     },
     {
       "path": ".claude/skills/rdd-sandbox/SKILL.md",
       "kind": "skill",
-      "size": 9502,
-      "sha256": "619ec50ef16d035be62805b3114f4fee25ef1fb01568e388c75425d7ec9dc18f"
+      "size": 10487,
+      "sha256": "4966964f6fcde55047b942a7dafee6697534bbb7130c374a2831c0b6a4c5568b"
     },
     {
       "path": ".claude/skills/rdd-specify/SKILL.md",
       "kind": "skill",
-      "size": 11333,
-      "sha256": "972d8aa3dc6b954132295e1293ece5878472145bafb2e08bae3d66497437069d"
+      "size": 12294,
+      "sha256": "7254c204adf603b3214a3fb359ca0aacdac946ce090ab470710ec10124786842"
+    },
+    {
+      "path": ".claude/skills/rdd-superstory/SKILL.md",
+      "kind": "skill",
+      "size": 11339,
+      "sha256": "8dbdd2443ac6be77ce7c9531beed19b749e8b931137995dc59e5510d1a223803"
+    },
+    {
+      "path": ".claude/skills/rdd-sync-superstory/SKILL.md",
+      "kind": "skill",
+      "size": 4796,
+      "sha256": "8856cd2cfe4191968d9b72bfda5beb36c9a7cba106225f6b3be85859188e3335"
     },
     {
       "path": ".claude/skills/rdd-tasks/SKILL.md",
       "kind": "skill",
-      "size": 10013,
-      "sha256": "131c289beb27c3a8be8beacf9924a4183bdf95bbcad8643b21c867602ad7c6aa"
+      "size": 10507,
+      "sha256": "ec32c5a177be316903f9e45df7e0877d9fca12ffb87d0a8b4f6c70d63b49eaeb"
     },
     {
       "path": "AGENTS.md",
       "kind": "template",
-      "size": 16152,
-      "sha256": "57adbb4d8287611593a058346d3b0d0c1814295dc0f6209300a5277eddf3913e"
+      "size": 16311,
+      "sha256": "14ad5267bc9b90a607a2cf268bfbfaf50aec2775b2d03228ca421b81134a617d"
     },
     {
       "path": "DEVELOPMENT_METHODOLOGY.md",
       "kind": "governing",
-      "size": 93280,
-      "sha256": "316d993ea8edc5939a0fadfe599bab80cec20f14b1e54257d7b025d718e7418c"
+      "size": 58454,
+      "sha256": "e518cdb7359110651c38fe65526048631a983168627c2b72cc7ae8fbe666c309"
     },
     {
       "path": "PRODUCT_METHODOLOGY.md",
@@ -106,8 +118,8 @@
     {
       "path": "TEST_METHODOLOGY.md",
       "kind": "governing",
-      "size": 29340,
-      "sha256": "899b345a5b357dbade0a4ebe37ac8f66952fb3bf95a4938356aa623e1ddd5d07"
+      "size": 29908,
+      "sha256": "9532ce255fa74a1bc4d7e18dd4f9e01df6ae83b1a6d2d3e5bd1de2d576470744"
     }
   ]
 }

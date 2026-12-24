@@ -10,6 +10,12 @@ import { repositoryRoot } from "../../src/root.js";
 
 export const APPROVALS = "records/approvals.md";
 
+/**
+ * A finished changelog with a section for every version the tests release (Story v3.1/006). It does not change between releases, so an
+ * archive can be carried forward.
+ */
+export const FIXTURE_CHANGELOG = `# Changelog\n\nThe fixture's changes.\n\n## Unreleased\n\n${["1.5.0", "1.4.0", "1.3.0", "1.2.0", "1.1.0", "1.0.9"].map((version) => `## ${version} (2026-12-16)\n\n### New\n\n- Something of ${version}.\n`).join("\n")}`;
+
 export class FixtureRepo {
   readonly root: string;
   private approvalCount = 0;
@@ -26,6 +32,7 @@ export class FixtureRepo {
     this.write("packages/methodology/manifest.json", JSON.stringify({ methodologyVersion: "2.2.0" }));
     this.hub("v9", versionStatus);
     this.toolkitVersion("v1.1.0");
+    this.write("CHANGELOG.md", FIXTURE_CHANGELOG);
     this.write("presentation-releases/ledger.jsonl", "");
     this.write("presentation-releases/MANIFEST.md", "# Manifest\n");
     this.write(APPROVALS, "# Approvals\n");

@@ -21,9 +21,9 @@ afterAll(() => {
 });
 
 describe("check (a): the packed package.json declares private (AC-006 (a))", () => {
-  it("passes a package that declares private, and not the shared candidate, which can be published since 3.0.0", () => {
+  it("passes a package that declares private, and the shared candidate only when it is a test build", () => {
     expect(staticPrivateCheck(buildArchive([{ path: "package/package.json", content: JSON.stringify({ private: true }) }]))).toMatchObject({ ok: true });
-    expect(staticPrivateCheck(readFileSync(shared().tarball))).toMatchObject({ ok: false });
+    expect(staticPrivateCheck(readFileSync(shared().tarball)).ok).toBe(shared().kind === "test");
   });
 
   it.each([

@@ -19,6 +19,7 @@ export interface SessionSummary {
   /** What a program session was started with (Story v2/010). */
   readonly started?: string;
   readonly target?: string;
+  readonly targetKind?: "superstory";
   readonly effort?: string;
   readonly resumed?: boolean;
   readonly agent?: string;

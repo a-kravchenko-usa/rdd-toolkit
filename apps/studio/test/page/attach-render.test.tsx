@@ -83,7 +83,6 @@ describe("the colors (NFR-5)", () => {
   const value = (block: string, name: string): string => new RegExp(`${name}: (#[0-9a-fA-F]{6})`).exec(block)?.[1] ?? "";
   const rootBlock = /:root \{\s*--attach-accent[^}]*\}/.exec(css)?.[0] ?? "";
   const darkBlock = /:root\[data-theme="dark"\] \{\s*--attach-on-accent[^}]*\}/.exec(css)?.[0] ?? "";
-  const systemBlock = /@media \(prefers-color-scheme: dark\) \{\s*:root\[data-theme="system"\] \{\s*--attach-on-accent[^}]*\}/.exec(css)?.[0] ?? "";
   const accent = { light: "#1a56c4", dark: "#7aa7ff" };
 
   it("have at least 4.5 to 1 between the notice's text and its background, and the cue's label and its background, in both themes", () => {
@@ -93,9 +92,5 @@ describe("the colors (NFR-5)", () => {
       expect(contrast(value(block, "--attach-notice-ink"), value(block, "--attach-notice-bg")), `${theme} notice`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(value(block, "--attach-on-accent"), accent[theme]), `${theme} cue label`).toBeGreaterThanOrEqual(4.5);
     }
-  });
-
-  it("are the same in the dark theme that follows the system", () => {
-    for (const name of ["--attach-notice-bg", "--attach-notice-ink", "--attach-notice-edge", "--attach-on-accent"]) expect(value(systemBlock, name), name).toBe(value(darkBlock, name));
   });
 });

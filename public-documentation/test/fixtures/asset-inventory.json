@@ -68,7 +68,7 @@
     "alt": "A released version and its successor, with arrows for moved and copied Stories and a note for Stories left in place.",
     "url": "/docs/concepts/versions/",
     "file": "concepts/versions.md",
-    "line": 64,
+    "line": 66,
     "section": "What happens to Stories"
   },
   {
@@ -80,7 +80,7 @@
     "alt": "Arrows between Plan and Sandbox, and from Implement back to Sandbox, Tasks and Implement, marked \"Product Owner authorization\".",
     "url": "/docs/story-lifecycle/sandbox/",
     "file": "story-lifecycle/sandbox.md",
-    "line": 58,
+    "line": 60,
     "section": "Returning to Plan"
   },
   {
@@ -92,7 +92,7 @@
     "alt": "Two paths from a defect report: one ends after verification, the other adds a workspace and a reconciliation step.",
     "url": "/docs/guides/fix-a-bug/",
     "file": "guides/fix-a-bug.md",
-    "line": 76,
+    "line": 78,
     "section": "Direct Fix"
   },
   {
@@ -104,7 +104,7 @@
     "alt": "Three cases with their required isolation.",
     "url": "/docs/guides/parallel-work/",
     "file": "guides/parallel-work.md",
-    "line": 45,
+    "line": 53,
     "section": "Several agents in one repository"
   },
   {
@@ -164,7 +164,7 @@
     "alt": "Skyscrapers of different heights for folders and billboards for documents.",
     "url": "/docs/studio/visual-world/",
     "file": "studio/visual-world.md",
-    "line": 92,
+    "line": 110,
     "section": "The Fundamental city"
   },
   {
@@ -236,7 +236,7 @@
     "alt": "A window listing changed files with a difference and a Discard Changes button.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 234,
+    "line": 253,
     "section": "Reviewing working-tree changes"
   },
   {

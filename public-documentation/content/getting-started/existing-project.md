@@ -1,7 +1,4 @@
-> [!WARNING]
-> Migrating an existing project's accumulated knowledge into RDD is currently experimental. Its acceptance with a real agent is not complete, so this page gives no migration or preparation instructions. Adopting a project that already follows RDD is a different task, and it is available.
-
-A project that already exists can come to RDD in more than one way, and they are not the same task. This page explains which situation applies to your project, what adoption does, and what migration involves. The current status of each is owned by [Platforms and limitations](/docs/reference/platforms/#summary).
+A project that already exists can come to RDD in more than one way, and they are not the same task. This page explains which situation applies to your project, what adoption does, and what migration involves. The steps of a migration are on [Migrate an existing project](/docs/getting-started/migration/). The current status of each is owned by [Platforms and limitations](/docs/reference/platforms/#summary).
 
 ## Three situations {#situations}
 
@@ -9,11 +6,11 @@ A project that already exists can come to RDD in more than one way, and they are
 |---|---|---|
 | It was initialized by RDD Toolkit: it has a valid project manifest, `.rdd/manifest.json` | Nothing to attach: `rdd init` and `rdd adopt`, run without `--agent`, report it as already initialized and change nothing | **Available** |
 | It already follows RDD but was not set up by the Toolkit, and at least one of its governing documents is identical to the one the Toolkit bundles | Adoption: the Toolkit records which methodology files it can manage | **Available** |
-| It has accumulated knowledge, such as documentation, decisions or plans, that you want to bring into RDD | Migration, as Story 000 | **Experimental** |
+| It has accumulated knowledge, such as documentation, decisions or plans, that you want to bring into RDD | Migration, as Story 000 | **Available** |
 
 Migration is defined by what it brings in, not by the project's history: it brings an existing project's accumulated knowledge into RDD. That includes a project that has never used RDD; under the methodology, a project that already follows RDD can also be migrated when the migration's prerequisites hold.
 
-A project in which neither governing document (`DEVELOPMENT_METHODOLOGY.md`, `TEST_METHODOLOGY.md`) is identical to the bundled one cannot be adopted. A project on an earlier methodology is not refused for that reason alone: it is refused only when neither governing document matches. Adopting such a project is **Not available**; see [Not available](/docs/reference/platforms/#not-available). The way to bring it to the bundled methodology is to prepare it, initialize it and migrate its knowledge, which is **Experimental**; see [Migrating an existing project's knowledge](#migrate).
+A project in which neither governing document (`DEVELOPMENT_METHODOLOGY.md`, `TEST_METHODOLOGY.md`) is identical to the bundled one cannot be adopted. A project on an earlier methodology is not refused for that reason alone: it is refused only when neither governing document matches. Adopting such a project is **Not available**; see [Not available](/docs/reference/platforms/#not-available). The way to bring it to the bundled methodology is to prepare it, initialize it and migrate its knowledge; see [Migrating an existing project's knowledge](#migrate).
 
 ## Adopting a project that already follows RDD {#adopt}
 
@@ -21,7 +18,7 @@ Adoption is **Available**. It attaches RDD Toolkit to a project that already con
 
 What adoption checks:
 
-- Each methodology document of the bundled methodology 3.0.0 is compared with the project's file at the same path, byte for byte, and reported as `identical`, `customized`, `absent` or `unverifiable`.
+- Each methodology document of the bundled methodology 3.1.0 is compared with the project's file at the same path, byte for byte, and reported as `identical`, `customized`, `absent` or `unverifiable`.
 - Adoption is refused only when the location of the project manifest cannot be used safely, or when no governing document (`DEVELOPMENT_METHODOLOGY.md` or `TEST_METHODOLOGY.md`) is identical to the bundled one.
 - It reads nothing inside `knowledge/fundamental/` or `knowledge/ongoing/`, and does not judge the project's Stories, versions or registries.
 
@@ -41,7 +38,7 @@ Adoption runs no agent and does not need Claude Code.
 
 ## Migrating an existing project's knowledge {#migrate}
 
-Migration is **Experimental**: see [Current status](#status). This section describes it so that you can judge what it involves; it is not a procedure to follow.
+Migration is **Available**. This section explains what it involves; [Migrate an existing project](/docs/getting-started/migration/) gives the steps.
 
 **What migration is for.** In the methodology's terms, Story 000 brings the accumulated knowledge of an existing project into RDD without trusting it. Under the methodology, existing documentation is treated as evidence, not as truth: each statement in it is a claim to verify.
 
@@ -51,7 +48,7 @@ Migration is **Experimental**: see [Current status](#status). This section descr
 
 **Story 000.** Migration is recorded as a special Story, `stories/000-migration/`, of which a project has at most one. It is outside [the Story lifecycle](/docs/story-lifecycle/): it has no specification, plan, tasks or reconciliation of its own, and stages of its own instead. It is never renumbered, and once closed it is never reopened. Its record format is on [Record formats](/docs/reference/records/#story-000).
 
-**Preparation.** A project whose existing files would conflict with `rdd init` cannot be initialized as it is. The Toolkit's repository includes a procedure, followed by an agent with you present and deciding, that prepares such a project: it moves aside only what would block initialization, conflict with RDD's structure or appear as authoritative Fundamental knowledge, and a demonstrably foreign manifest, each item only with your approval naming it. A legacy agent instruction file is moved aside only when you explicitly ask for it, naming it. Every move is recorded. It disposes of nothing; what happens to each existing source is decided later, in the migration.
+**Preparation.** A project whose existing files would conflict with `rdd init` cannot be initialized as it is. The Toolkit includes a [procedure](/docs/getting-started/migration/#procedure), followed by an agent with you present and deciding, that prepares such a project: it moves aside only what would block initialization, conflict with RDD's structure or appear as authoritative Fundamental knowledge, and a demonstrably foreign manifest, each item only with your approval naming it. A legacy agent instruction file is moved aside only when you explicitly ask for it, naming it. Every move is recorded. It disposes of nothing; what happens to each existing source is decided later, in the migration.
 
 **Stages in outline.** Under the methodology, Story 000 has eight stages. Stages M2 to M6 repeat for each unit of the migration and are not strictly sequential across units.
 
@@ -68,7 +65,7 @@ Migration is **Experimental**: see [Current status](#status). This section descr
 
 **Your decisions.** Besides the approvals in the table, the methodology reserves to you the confirmation of intent, the authorization of any project command the migration runs, any relocation of content, any change to the constitution's text, taking over a migration that another session holds, and the decisions that are always yours, such as Known Behavior and Release Blockers. See [Roles and decisions](/docs/concepts/roles/#reserved).
 
-**What the methodology requires of a migration.** The following are requirements that the methodology places on the agent. They are not verified guarantees of what an agent does: see [Current status](#status).
+**What the methodology requires of a migration.** The following are requirements that the methodology places on the agent. They are written instructions, not guarantees of what an agent does: see [Current status](#status).
 
 - It must not change application source, tests, test infrastructure, configuration, build files or dependency manifests. A needed change is recorded as a finding.
 - It must not open, search by content, copy or modify files that can hold secrets, such as `.env` files, keys and credentials files. Every content search must exclude them in the search command itself; filtering the results afterwards is not an exclusion. A secret found elsewhere is reported by its location and category, never by its value.
@@ -78,9 +75,9 @@ Migration is **Experimental**: see [Current status](#status). This section descr
 
 ## Current status {#status}
 
-Migration is **Experimental**.
+Migration is **Available**.
 
-- **Acceptance is unfinished.** Testing of the migration agent command, `/rdd-migrate`, and of the preparation procedure with real agents is not complete. It is limited so far to Claude Code and an earlier methodology version; OpenAI Codex was not tested.
+- **Claude Code.** `/rdd-migrate` has not been tested with OpenAI Codex.
 - **The protected-file rule is a written instruction.** An agent can fail to follow it, and nothing technically prevents an agent from opening or searching a protected file.
 
-This Documentation therefore makes no claim that a migration keeps an agent away from files that can hold secrets, and gives no runnable migration or preparation instructions while migration is Experimental. [Agent commands](/docs/reference/skills/#rdd-migrate) lists `/rdd-migrate` without an invocation.
+Name the files that hold secrets when the agent asks, and keep a copy or a commit of the project before you start.

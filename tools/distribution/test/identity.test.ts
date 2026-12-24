@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkIdentity } from "../src/identity.js";
+import { buildKindOf, checkIdentity } from "../src/identity.js";
+import { generatePackageJson } from "../src/package-json.js";
 import { archiveOf, codesOf, contract, jsonOf, replaceSpec, source, validPackageJson, validSpecs, verifyArchive } from "./support/fixture.js";
 import { TOOLKIT_VERSION } from "./support/version.js";
 
@@ -36,7 +37,7 @@ describe("package identity and metadata (FR-005, FR-006 static check, AC-005, AC
     ["version", (json: Record<string, unknown>) => ({ ...json, version: "9.9.9" }), "version-mismatch"],
     ["a non-semantic version", (json: Record<string, unknown>) => ({ ...json, version: "latest" }), "version-invalid"],
     ["license", (json: Record<string, unknown>) => ({ ...json, license: "ISC" }), "license-mismatch"],
-    ["private true, which npm refuses to publish", (json: Record<string, unknown>) => ({ ...json, private: true }), "unexpected-field"],
+    ["private as a string", (json: Record<string, unknown>) => ({ ...json, private: "true" }), "unexpected-field"],
     ["private false", (json: Record<string, unknown>) => ({ ...json, private: false }), "unexpected-field"],
     ["engines", (json: Record<string, unknown>) => ({ ...json, engines: { node: ">=18" } }), "engines-mismatch"],
     ["engines with another key", (json: Record<string, unknown>) => ({ ...json, engines: { node: expected.engines, npm: ">=10" } }), "engines-mismatch"],
@@ -74,5 +75,28 @@ describe("package identity and metadata (FR-005, FR-006 static check, AC-005, AC
     const changed = (file: string) => (file === "apps/cli/package.json" ? Buffer.from('{"name":"x","version":"3.2.1"}') : source(file));
     const report = verifyArchive(archiveOf(validSpecs()), { source: changed });
     expect(codesOf(report, "identity")).toContain("version-mismatch");
+  });
+});
+
+describe("the two kinds of build (Story v3.1/006, FR-006, FR-008, AC-007)", () => {
+  const { descriptor } = contract;
+  const text = (kind?: "test" | "publication"): string => generatePackageJson(descriptor, expected.version, expected.engines, kind);
+
+  it("differs by one line: a test build, the default, has the mark right after the version", () => {
+    const testLines = text("test").split("\n");
+    expect(text()).toBe(text("test"));
+    expect(testLines.filter((line) => line !== '  "private": true,')).toEqual(text("publication").split("\n"));
+    expect(testLines.length).toBe(text("publication").split("\n").length + 1);
+    expect(Object.keys(JSON.parse(text("test")) as object).slice(0, 3)).toEqual(["name", "version", "private"]);
+  });
+
+  it("accepts the mark only as true, and refuses a kind other than the one asked for", () => {
+    const marked = { ...validPackageJson(), private: true };
+    expect(checkIdentity(marked, descriptor, expected)).toEqual([]);
+    expect(checkIdentity(marked, descriptor, { ...expected, kind: "test" })).toEqual([]);
+    expect(checkIdentity(validPackageJson(), descriptor, { ...expected, kind: "publication" })).toEqual([]);
+    expect(checkIdentity(marked, descriptor, { ...expected, kind: "publication" }).map((finding) => finding.code)).toEqual(["kind-mismatch"]);
+    expect(checkIdentity(validPackageJson(), descriptor, { ...expected, kind: "test" }).map((finding) => finding.code)).toEqual(["kind-mismatch"]);
+    expect([marked, validPackageJson(), { ...validPackageJson(), private: false }, null, []].map(buildKindOf)).toEqual(["test", "publication", undefined, undefined, undefined]);
   });
 });

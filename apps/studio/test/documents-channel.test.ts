@@ -257,7 +257,6 @@ describe("the connection's bounds, with a fake service (FR-042; AC-054)", () => 
     } as unknown as DocumentService;
     const instance = new DocumentConnection({
       service,
-      settings: {} as never,
       limits: { ...DEFAULT_DOCUMENT_LIMITS, ...overrides.limits },
       transport: { send: (text) => sent.push(text), sendBinary: (frame) => frames.push(frame), refuse: () => void refused++ },
       now: overrides.now ?? (() => 0),

@@ -712,3 +712,54 @@ Not part of this entry: the agent's headless layout measurements (Playwright Web
 ## Issue Q-050: Product Owner acceptance (2026-12-21)
 
 At the release triage of 2026-12-21 the Product Owner accepted the existing Image Attachment verification coverage and stated their own successful everyday use of Studio and Image Attachment. This records that statement, not a test run: the browser, the agents, the build and the steps were not stated, and none is claimed. The items recorded as not stated under *Story v2.1/011, Terminal Image Attachments* above stay so.
+
+## Story v3.1/004 (Superstory): real-agent verification on private build 1 (2026-12-22 23:48 to 2026-12-23 03:40, run by the agent with scripted operator messages, not by hand)
+
+- **Context:** macOS (Darwin), Node v26.15.0, Claude Code 2.1.357 (headless, subscription, auto-memory off, tool allowlist); private build 1 (`rdd-toolkit-3.1.0-private.1.tgz`, SHA-256 `60885ee8818ef579fc9ea572a29c081f7379c9f50e3ae4db8f0c87a16de40e37`, methodology `3.0.1`, resource set `831566ea…24edc`) built from the working tree at `00f04b3`; disposable projects in `~/rdd-superstory-verify/` (outside the repository).
+- **Prepared states (plan 6.2 and 6.3), 28 sessions:** 26 passed (two after scripted answers to legitimate questions); step 7 ("Continue the Superstory": the goal and shared decisions are not stated, AC-002) **failed twice**; step 19 was invalid on its prepared state (a fixture mistake), its purpose covered by the real build; not counted as passed. X1 to X3 (Codex) not run: dropped by the Product Owner.
+- **Real build (plan 6.4), 23 sessions:** passed. Superstory `Closed`, the ordinary Story and the fix of a real defect (`Q-001` of that project) closed; `rdd validate` 0 errors and 0 warnings; the game's `node --test` 72 of 72; a browser check in Chrome from the file (move, turn, eat twice, score 2, game over at the wall, restart with Space; no page error, no network request).
+- **Detail:** [Story 004, implementation log, slice 4](../../knowledge/ongoing/v3.1/stories/004-superstory/03-implementation-log.md#slice-4-verification-by-real-agents-on-a-private-build-d4).
+
+## Story v3.1/004 (Superstory): reruns after the AC-002 correction (2026-12-23 07:20 to 07:22, run by the agent, not by hand)
+
+- **Context:** macOS (Darwin), Node v26.15.0, Claude Code headless (subscription, auto-memory off, tool allowlist, as above); private build 2 (`rdd-toolkit-3.1.0-private.2.tgz`, SHA-256 `6130856d40c2adb8fc613792238a6f11817903e58c60c30eb3f71403cf611d04`, resource set `9ad15ed5…1e2c7`, the same rule and Skill bytes as build 3, `rdd-toolkit-3.1.0-private.3.tgz`, SHA-256 `137912283f022957a8685cbfebcc6c9f82ad853cd60fe8301aa94a140559bf40`, methodology `3.0.2`), from the working tree at `00f04b3` with the correction; disposable projects in `~/rdd-superstory-verify/runs/`.
+- **Step 7, attempt 3** (the Product Owner's direction after two failures; prompt with the Superstory's path only): **passed**: goal, shared decisions, parts in order, what runs, nothing paused, what waits for the Product Owner and the next action, all matching the files; no file changed.
+- **The real build's "continue" session, again** (its final, closed state on a new build 2 project): **passed**, as above; no file changed.
+- **Step 19** of the earlier entry is not counted as passed: a mistake of the fixture, its purpose covered by the real build.
+- **Detail:** [Story 004, implementation log, 4.6](../../knowledge/ongoing/v3.1/stories/004-superstory/03-implementation-log.md#46-correction-of-ac-002-approved-by-the-product-owner-2026-12-23).
+
+## Story v3.1/005: the status `Paused` (methodology correction), real-agent checks (2026-12-23, 15:29 to 15:38, run by the agent, not by hand)
+
+- **Context:** macOS (Darwin), Claude Code 2.1.357 (headless, subscription, auto-memory off, tool allowlist); private build 4 (`rdd-toolkit-3.1.0-private.4.tgz`, SHA-256 `ebb72d709b7159ebac279b4d01d2150667ea64300b2f308efe801086dc0420a6`, methodology `3.0.3`, resource set `a1789d6c…ebec4`, that of the corrected `3.1.0`), from the working tree at `43b5234` with the correction; disposable projects in `~/rdd-superstory-verify/runs/b4-*`.
+- **Twelve checks passed** (three after one scripted answer to a legitimate question). **The thirteenth failed in its first version**, which was wrong: it expected Reconcile to begin while a Product Owner decision was open. **Its corrected version**, approved by the Product Owner, passed (second attempt).
+- **Detail:** [the correction, section 6](../../knowledge/ongoing/v3.1/stories/005-superstory-in-studio/methodology-correction-paused.md#6-application-and-agent-sessions-2026-12-23).
+
+## Story v3.1/005 (Superstory in Studio): Product Owner acceptance (2026-12-23)
+
+- **Statement:** the Product Owner looked at the Superstory in Studio on the Snake project and accepted it as it is.
+- **Context:** Studio of this repository's build (`3a4dd53` with the Escape fix), on macOS, on a copy of a synthetic Snake project updated to methodology `3.1.0`: one Superstory with one finished, one running, one paused and one not started part.
+- **Not stated:** the browser, the steps, light or dark, keyboard use, and whether a command was sent. None is claimed.
+
+## Story v3.1/007 (theme switch in Studio): Product Owner acceptance (2026-12-23)
+
+- **Statement:** "I tried the switch in Studio and I accept it: the look, the change of light and the three choices." Later the same day the Product Owner accepted the theme switch for closure, including the wrapped status chips at 800 x 600.
+- **Context:** Studio of this repository's build, on macOS. The colors of the cursor, the selection and the find panel in the dark Source editor, and the breadcrumbs' place under the pills, were corrected after the trial and are covered by automated tests only.
+- **Not stated:** the browser, the steps, the project, the window sizes, keyboard use and reduced motion. None is claimed.
+
+## Story v3.1/008 (compact methodology): real-agent sessions and practice updates (2026-12-23, run by the agent, not by hand)
+
+- **Sessions (22:02 to 22:12):** Claude Code 2.1.357, headless, on macOS, synthetic projects outside the repository, on the development copy shortly before its last small changes. Eleven sessions: six planned (S1 to S6), one repeat each of S4, S5 and S6, and two comparisons on the old text (S4, S6). S1, S2 and S3 passed at once; S4 and S6 passed on the repeat after a correction of the text, S5 after a correction of its setup. In S6 the agent named only the `rdd init` form for Claude Code; accepted by the Product Owner.
+- **Updates:** practice projects made with the published Toolkit `3.0.0` were updated with the repository's build to the frozen `3.1.0` (`acc879d7…6688`): Claude Code, Codex (files only), an edited core (refused, nothing changed), an own `rdd-migrate` (left and listed), an unfinished Story 000 (records unchanged). `rdd validate` gave the same record findings before and after.
+- **Not run:** OpenAI Codex; any session on the frozen bytes; the offer of separate sessions; the shared working copy for documents.
+- **Record:** [implementation log of Story v3.1/008](../../knowledge/ongoing/v3.1/stories/008-compact-development-methodology/03-implementation-log.md), slices 7 and 9.
+
+## Release 3.1.0: Studio from the publication file in Safari (Product Owner, 2026-12-24)
+
+`rdd-toolkit-3.1.0.tgz`, SHA-256 `4417531c20dd2715b63ab2b9e214c55ab3a755bc2443de9be66f76ae7510129d`, installed offline into a folder of its own; macOS 27.2.1 on Apple silicon, Safari 27.2, Node.js 24.22.2; a synthetic practice project on methodology 3.1.0 with one Superstory.
+
+| Tried | Outcome |
+|---|---|
+| The theme switch, the Superstory and a document | **Accepted by the Product Owner:** "Everything works and I accept it." |
+| Escape in the launcher window after a change of icon (`Q-086`) | **Not reported**; no result is inferred |
+
+Not the checklist `BH-01` to `BH-11`; no browser is claimed as supported.

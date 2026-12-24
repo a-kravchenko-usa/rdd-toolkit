@@ -1,10 +1,11 @@
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
+import { firstPaint } from "./first-paint.mjs";
 import { nonDomEntityDecoder, styleModTransform } from "./page-libraries.mjs";
 import { xtermStyleTransform } from "./xterm-styles.mjs";
 
-// The page is built into `dist/page` with fixed file names, one script and one stylesheet, no inline code,
+// The page is built into `dist/page` with fixed file names, two scripts (the first picture's and the page's) and one stylesheet, no inline code,
 // no preload helper and no remote URL: the server serves exactly these files (FR-021, FR-022).
 export default defineConfig({
   root: fileURLToPath(new URL("./src/page", import.meta.url)),
@@ -16,6 +17,8 @@ export default defineConfig({
     styleModTransform(fileURLToPath(new URL("./src/page/terminal/style-sheets.ts", import.meta.url))),
     nonDomEntityDecoder(),
     react(),
+    // The theme before the first picture (Story v3.1/007, plan §5).
+    firstPaint(),
   ],
   build: {
     outDir: fileURLToPath(new URL("./dist/page", import.meta.url)),

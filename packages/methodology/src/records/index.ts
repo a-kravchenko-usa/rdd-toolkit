@@ -7,7 +7,7 @@
 
 export { RECORD_CONTRACT_SETS } from "./contracts.js";
 export { selectRecordContractSet } from "./format.js";
-export type { HeadingAnchor, RecordContractSet, RegistryContract, StateTableContract } from "./format.js";
+export type { HeadingAnchor, RecordContractSet, RegistryContract, StateTableContract, SuperstoryContract } from "./format.js";
 export { fromStoragePath, isMethodologyVersion, isValidLogicalPath, toStoragePath } from "../paths.js";
 export { RESOURCE_KINDS } from "../resource-kinds.js";
 export type { ResourceKind } from "../resource-kinds.js";

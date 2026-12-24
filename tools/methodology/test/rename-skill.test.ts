@@ -86,12 +86,13 @@ suite("the Skill rdd-rename-version (development copy)", () => {
 });
 
 suite("the methodology and the constitution (development copies)", () => {
-  it("define the command in section 6 and the Formerly field in section 1, with the Fundamental exception in the boundaries", () => {
+  it("define the command in section 6 and the Formerly field in section 1, with the Fundamental exception in the boundaries; the steps stand in the Skill only (Story v3.1/008)", () => {
     const text = read("DEVELOPMENT_METHODOLOGY.md");
-    for (const part of ["### `/rdd-rename-version` — Rename an In Development Version", "optional, informational field `Formerly`", "the `Version` field of the Story hubs of the version (Story 000's included) is set to the new name", "outside the machine-readable contracts", "is not sufficient evidence", "The one exception is `/rdd-rename-version`, which repairs structural references (links and path identifiers) in Fundamental without changing its content."]) expect(text, part).toContain(part);
-    // the command's refusals and naming rules in the methodology agree with the Skill's
+    for (const part of ["### `/rdd-rename-version` — Rename an In Development Version", "optional, informational field `Formerly`", "outside the machine-readable contracts", "it is never sufficient evidence that a rename was completed or interrupted", "RDD version names and product versions are independent", "The only exceptions are `/rdd-rename-version` and, for artifacts that a release moves, `/rdd-release-version`: they repair structural references (links and path identifiers) in Fundamental without changing its content."]) expect(text, part).toContain(part);
+    // what the methodology said of the steps until Story v3.1/008 stands in the Skill, and the methodology points to no step of its own
     const skill = read(".claude", "skills", "rdd-rename-version", "SKILL.md");
-    for (const part of ["byte-for-byte unchanged", "leading `.`", "the Story 000 migration lock"]) expect(text.toLowerCase().includes(part.toLowerCase()) || skill.includes(part), part).toBe(true);
+    for (const part of ["byte-for-byte unchanged", "no leading `.`", "**Migration lock.**", "**R5 The `Version` field of the Story hubs of the renamed version.**", "is **never sufficient evidence** of an interrupted rename", "writable, valid UTF-8 and at most 1 MiB"]) expect(skill, part).toContain(part);
+    for (const step of ["byte-for-byte unchanged", "naming rules"]) expect(text, step).not.toContain(step);
   });
 
   it("carries exactly the approved constitution wording and nothing else about renaming", () => {

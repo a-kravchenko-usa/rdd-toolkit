@@ -1,0 +1,70 @@
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+MARK-ERR
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/launcher-manage.test.ts > SC-004: a launcher that was deleted, altered or outdated, or whose project moved, in webkit > is said to need attention and why, is made again, removed without touching what was changed, and repaired
+TimeoutError: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('.launcher-facts') to be detached[22m
+[2m    63 × locator resolved to visible <div class="launcher-facts">…</div>[22m
+
+ ❯ leave test/launcher-manage.test.ts:57:27
+     55|       const leave = async (): Promise<void> => {
+     56|         await page.keyboard.press("Escape");
+     57|         await facts(page).waitFor({ state: "detached", ...WAIT });
+       |                           ^
+     58|         await expect.poll(() => page.evaluate(() => document.activeEle…
+     59|       };
+ ❯ test/launcher-manage.test.ts:89:7
+ ❯ withPage src/browser.ts:54:12
+ ❯ test/launcher-manage.test.ts:43:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/produce.test.ts > produce internal (IT-R1) > writes exactly the release directory and one ledger line with every field and three revisions, and leaves Git untouched
+AssertionError: expected { release: 'v1.1.0', …(15) } to match object { release: 'v1.1.0', …(11) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -13,11 +13,11 @@
+      "revision": "009e38f69c24f5f419ac5419215bf269cedb5c43",
+    },
+    "drift": [],
+    "freezeStart": "c2e7466ed46fbe324ad379abb9816f47006b8b63",
+    "kind": "internal",
+-   "methodologyVersion": "3.0.0",
++   "methodologyVersion": "3.1.0",
+    "productRelease": "v9-development@009e38f69c24f5f419ac5419215bf269cedb5c43",
+    "release": "v1.1.0",
+    "source": {
+      "commit": "c2e7466ed46fbe324ad379abb9816f47006b8b63",
+      "tag": "v1.1.0",
+
+ ❯ test/produce.test.ts:53:18
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

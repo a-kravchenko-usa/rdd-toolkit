@@ -26,7 +26,8 @@ describe("Studio's colors", () => {
   it("hold the status variables of studio.css equal to the base palette, in every place they are declared", () => {
     const declared = [...readFileSync(path.join(studio, "src", "page", "studio.css"), "utf8").matchAll(/(--(?:ok|warn|stopped)): (#[0-9a-f]{6})/g)].map((match) => `${match[1] ?? ""}: ${match[2] ?? ""}`);
     const of = (theme: "light" | "dark"): string[] => (["ok", "warn", "stopped"] as const).map((name) => `--${name}: ${basePalette[`status-${name}-${theme}`]}`);
-    expect(declared).toEqual(goldenPalette.statusDeclarationsInSourceOrder);
-    expect(declared).toEqual([...of("light"), ...of("dark"), ...of("dark")]);
+    // The golden records the stylesheet as it was, with a `system` block that repeated dark's three; Story v3.1/007 removed that block and nothing else.
+    expect(declared).toEqual(goldenPalette.statusDeclarationsInSourceOrder.slice(0, 6));
+    expect(declared).toEqual([...of("light"), ...of("dark")]);
   });
 });

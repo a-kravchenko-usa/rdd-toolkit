@@ -1,0 +1,31 @@
+/* Story v3.1/007 Sandbox (mock only): the theme pill, and the stand-ins for Studio's pills and launcher. The measures of a pill and of its key are Studio's (`.world-chip`, `.stop-key`). */
+.tp-root { position: fixed; z-index: 1050; font-family: var(--tp-font); }
+/* folded, it stands with Studio's pills, under the windows. Open, or with its sentence, it lies above the windows (a pinned document begins right under the top line) and below Studio's modal questions */
+.tp-root[data-front="true"] { z-index: 2400; }
+.tp-pill, .tp-chip { box-sizing: border-box; display: flex; align-items: center; min-height: 30px; padding: 2.4px 12px; border: 1px solid var(--tp-border); border-radius: 16px; background: var(--tp-bg); color: var(--tp-text); box-shadow: var(--tp-shadow); font-size: 13px; white-space: nowrap; }
+.tp-pill { justify-content: flex-end; padding: 2.4px 6px 2.4px 12px; }
+.tp-pill:not(:has(.tp-label)) { padding-left: 6px; }
+.tp-label { margin-right: 10px; }
+.tp-key, .tp-choice { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; margin: 0; height: 22px; padding: 0 10px; border: 1px solid var(--tp-border); border-radius: 11px; background: transparent; color: inherit; font: 700 11.5px/1 var(--tp-font); white-space: nowrap; cursor: pointer; }
+.tp-stop { margin: 0 -6px 0 10px; }
+.tp-key:hover, .tp-choice:hover { border-color: currentcolor; }
+.tp-key:focus-visible, .tp-choice:focus-visible, .tp-launcher:focus-visible { outline: 3px solid var(--tp-text); outline-offset: 2px; }
+.tp-key[aria-expanded="true"] { border-color: currentcolor; }
+.tp-key[data-behind="true"] { position: absolute; width: 1px; min-width: 0 !important; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.tp-choice[aria-pressed="true"] { border-color: var(--tp-current); background: var(--tp-current); color: var(--tp-current-text); }
+.tp-choices[data-form="row"] { display: flex; gap: 6px; }
+.tp-choices[data-form="drop"] { position: absolute; right: 0; top: calc(100% + 6px); box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--tp-border); border-radius: 16px; background: var(--tp-solid); color: var(--tp-text); box-shadow: var(--tp-shadow); }
+.tp-choices[data-form="drop"] .tp-choice { justify-content: flex-start; width: 100%; height: 30px; padding: 0 12px; border-radius: 12px; font-size: 13px; gap: 9px; }
+.tp-choices[data-form="drop"] .tp-choice:not([aria-pressed="true"]):not(:hover) { border-color: transparent; }
+.tp-choices[data-form="drop"] .tp-mark { margin-left: auto; }
+.tp-local { margin: 2px 8px 4px; font-size: 12px; line-height: 1.35; }
+.tp-said { position: absolute; right: 0; top: calc(100% + 6px); box-sizing: border-box; width: max-content; max-width: 268px; margin: 0; padding: 6px 12px; border: 1px solid var(--tp-border); border-radius: 14px; background: var(--tp-solid); color: var(--tp-text); box-shadow: var(--tp-shadow); font-size: 12.5px; line-height: 1.35; }
+.tp-said[data-shown="false"] { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+.tp-top { position: fixed; z-index: 1050; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; font-family: var(--tp-font); }
+.tp-chips { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+.tp-chip { pointer-events: auto; min-width: 0; max-width: 100%; }
+.tp-chip b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; }
+.tp-chip code { margin-left: 10px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.tp-connected { padding-left: 8px; border-left: 3px solid #4f9d69; }
+.tp-launcher { position: fixed; top: 4px; z-index: 2; margin: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .tp-launcher * { animation: none !important; } }

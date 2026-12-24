@@ -36,3 +36,17 @@
   - a public-presentation decision requires a currency assessment against the release's described product revision, the inherited pre-publication source verification, and a statement of the content's editorial status;
   - it authorizes showing the named artifacts on the public website only: it is not npm publication, public repository authorization or product release authorization.
 - **Local integration artifacts** (`local`) may be produced from any working state for development and integration. They are never ordered, approved, handed over as presentation candidates or presented publicly, and they need no checkpoint.
+
+## PM-3 Changelog
+
+- **Scope.** `CHANGELOG.md` in the repository root, the only place where its text is written.
+- **Activation.** Active on adoption. Work underway applies it from its next stage handoff or resumption.
+- **Applies when** a Story is closed, a Bug Fix is finished, or an authorized direct change is completed.
+- **Entry.** The agent adds one or two lines under "Unreleased", or records in one sentence why no entry is needed. A change that a user cannot notice needs none. A correction of something never published changes the existing entry instead.
+  - Story: at Reconcile, recorded in `04-reconcile.md`.
+  - Documented Fix: once the fix is verified, recorded in the fix workspace; `/rdd-reconcile-fix` confirms it in its report.
+  - Direct Fix and direct change: within the change, recorded in its handoff.
+- **Text.** Short, plain English from the user's point of view, under New, Changed and Fixed. What a user must do after updating comes first, under "After updating". No Story or Issue numbers, tests or internal details. Links are complete `https://` addresses.
+- **Before a version is published.** The text under "Unreleased" gets the version number and the publication date as its heading, and "Unreleased" stays, empty. The Product Owner approves the whole text. When only a late entry is added, the Product Owner is shown the changed lines.
+- **Builds.** A publication build and a non-local presentation release stop without a finished section for their version and print it at the end. Test builds and local artifacts are not checked.
+- **Knowledge versions.** `/rdd-release-version` does not change the changelog.

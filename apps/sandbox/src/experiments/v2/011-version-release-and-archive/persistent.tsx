@@ -98,7 +98,7 @@ export interface RenameSlot {
   readonly onRename: (version: string, at: Spot) => void;
 }
 
-export function PersistentLayer({ view, theme, turn, path, versions, sequence, tree, fruit, searching, way, broken, chip, meadow, kite, onWheel, rename, onVersion, onLatestUnknown, onTree, onSearch }: {
+export function PersistentLayer({ view, theme, turn, path, versions, sequence, tree, fruit, searching, way, broken, chip, meadow, kite, satellite, onWheel, rename, onVersion, onLatestUnknown, onTree, onSearch }: {
   view: View; theme: Theme; turn: Turn | null; path: readonly string[];
   versions: readonly ReleaseRecord[]; sequence: Sequence | null;
   tree: TreeState; fruit: FruitRule; searching: boolean; way: "far" | "limb"; broken: boolean;
@@ -109,6 +109,8 @@ export function PersistentLayer({ view, theme, turn, path, versions, sequence, t
   meadow?: { tree: Grounded | null; rocket: Grounded | null } | undefined;
   /** Where the kite flies, when the case puts it elsewhere. */
   kite?: Spot | undefined;
+  /** Where the satellite hangs, when the case puts it elsewhere (Story v3.1/007: Studio's own place). */
+  satellite?: Spot | undefined;
   /** For objects that are scrolled with the ground: a wheel turned over one still scrolls. */
   onWheel?: ((event: { deltaY: number; deltaMode: number }) => void) | undefined;
   rename?: RenameSlot | undefined;
@@ -117,7 +119,7 @@ export function PersistentLayer({ view, theme, turn, path, versions, sequence, t
   const [hot, setHot] = useState<string | null>(null);
   const active = activeVersions(versions);
   const latest = latestRelease(versions);
-  const fixed = { ...spotsOf(view), ...(kite === undefined ? {} : { kite }) };
+  const fixed = { ...spotsOf(view), ...(kite === undefined ? {} : { kite }), ...(satellite === undefined ? {} : { satellite }) };
   // fixed: the tree and the rocket belong to the root levels, ride the planet's flip away and back, and are pressed only when they stand still there
   const az = rootAzimuth(turn, path);
   const upright = (spot: Spot): Grounded | null => (az === undefined ? null : { spot: ride(spot, az, view).spot, squash: 1, opacity: 1 });

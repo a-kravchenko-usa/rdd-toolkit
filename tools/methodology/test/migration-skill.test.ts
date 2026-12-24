@@ -8,6 +8,8 @@ import {
   checkSkill,
   workflowProhibitionProblems,
   searchRuleProblems,
+  stepsOf,
+  rulesOf,
   lockPath,
   makeProject,
   readLock,
@@ -40,6 +42,9 @@ export function distributedSkillProblem(paths: readonly string[]): string | unde
 async function distributedText(): Promise<string> {
   return new TextDecoder().decode(await readMethodologyResource(SKILL));
 }
+/** The Skill's steps (sections 1 to 6) and the migration rules (section 7, formerly in the methodology document), each checked apart. */
+const distributedSteps = async (): Promise<string> => stepsOf(await distributedText());
+const distributedRules = async (): Promise<string> => rulesOf(await distributedText());
 
 const validSkill = [
   "---",
@@ -93,12 +98,14 @@ describe("the distributed Skill (unconditional)", () => {
 
   it("has a frontmatter name equal to its directory, pins the command forms exactly and states the rules", async () => {
     expect(checkSkill(await distributedText(), "rdd-migrate")).toEqual([]);
+    expect(checkSkill(await distributedSteps(), "rdd-migrate")).toEqual([]);
   });
 
   it("refers to the rules of the methodology instead of restating a stage table", async () => {
-    const text = await distributedText();
+    const text = await distributedSteps();
     expect(text).toContain("DEVELOPMENT_METHODOLOGY.md");
     expect(text).toMatch(/§7\.\d/);
+    expect([...(await distributedRules()).matchAll(/^### (7\.\d+) /gm)]).toHaveLength(10);
   });
 });
 
@@ -108,6 +115,30 @@ if (explicitRoot !== undefined && explicitRoot !== "") {
     const text = readFileSync(path.join(explicitRoot, ...SKILL.split("/")), "utf8");
     it("has a frontmatter name equal to its directory, pins the command forms exactly and states the rules", () => {
       expect(checkSkill(text, "rdd-migrate")).toEqual([]);
+      expect(checkSkill(stepsOf(text), "rdd-migrate")).toEqual([]);
+    });
+    it("holds the migration rules 7.1 to 7.10 as its own section 7, and its steps refer to them", () => {
+      expect([...rulesOf(text).matchAll(/^### (7\.\d+) /gm)].map((match) => match[1])).toEqual(["7.1", "7.2", "7.3", "7.4", "7.5", "7.6", "7.7", "7.8", "7.9", "7.10"]);
+      expect(stepsOf(text)).toContain("The rules of this protocol are in [section 7](#7-existing-project-migration-story-000) of this file.");
+      expect(stepsOf(text)).toMatch(/§7\.\d/);
+      const referred = new Set([...stepsOf(text).matchAll(/§(7\.\d+)/g)].map((match) => match[1] ?? ""));
+      for (const number of referred) expect(rulesOf(text), number).toContain(`\n### ${number} `);
+    });
+    it("states at its beginning, before the first section, what a long session must never forget (Story v3.1/008)", () => {
+      const beginning = text.slice(text.indexOf("\n# Existing Project Migration (Story 000)\n"), text.indexOf("\n## 1. "));
+      for (const part of ["**Never forget, also in a long session:**", "Read this file completely again, to its end, after the session was resumed or its context was shortened. The rules are in section 7.", "Never open or search files that hold secrets (§7.6.2).", "Remove no document or other file of the project without the Product Owner's explicit statement that removal is intended (§7.6.5).", "Change no application code, even when asked to (§7.6.1)."]) expect(beginning, part).toContain(part);
+    });
+    it("follows the decided differences between its steps and its rules (Story v3.1/008, D-60 to D-77)", () => {
+      const steps = stepsOf(text);
+      for (const part of ["no other process, session or person is changing the project while the items move", "on every resume and again before every promotion, compare", "that the instance id, G and the owner of G still equal the authorized values", "keep their number in parentheses, because it is part of the value", "only after its promotion (§7.1.3)", "a source is deleted only on their explicit statement that removal of that source is intended", "On every resume, whatever the stage, detect relocations", "Story 000 and the Charter's output locations included", "also stops all further promotion until it is settled", "a new draft needs the Product Owner's approval again", "Reading the version-control history is allowed as optional evidence", "move nothing back and ask the Product Owner how to go on", "the template in §3.1 follows it"]) expect(steps, part).toContain(part);
+      for (const former of ["excluding Story 000 and the Charter's output locations", "stop and re-stage", "For each approved unit propose"]) expect(steps, former).not.toContain(former);
+    });
+    it("leaves in the core a short section 7 with what other work must know, and no rule numbered 7.x of its own (FR-008)", () => {
+      const core = readFileSync(path.join(explicitRoot, "DEVELOPMENT_METHODOLOGY.md"), "utf8");
+      const outline = core.slice(core.indexOf("\n## 7. Existing Project Migration (Story 000)\n"));
+      for (const part of ["are only in the Skill `rdd-migrate`", "never renumbered, also not by a version transition, and never duplicated or reused", "never reopened or resumed by any instruction, including the Product Owner's", "Story-lifecycle Skills do not process it", "`/rdd-release-version` and `/rdd-rename-version` stop before any change and ask the Product Owner", "Hidden entries of `knowledge/ongoing/` are not versions", "never runs at the same time as another workflow that writes Fundamental", "only an established area is completely promoted", "`Withdrawn pending re-verification` is not current knowledge", "A session that finds the lock held, or left behind, does not assume its owner stopped", "Only the Product Owner changes or retracts intent"]) expect(outline, part).toContain(part);
+      expect(outline).not.toMatch(/^### /m);
+      expect(core).not.toContain(".claude/");
     });
   });
 }
@@ -283,16 +314,13 @@ describe("the pinned acquisition, takeover and release forms, run as written", (
 });
 
 describe("no other workflow and no protected change inside a migration invocation (AC-075, Amendment A-3)", () => {
-  const METHODOLOGY = "DEVELOPMENT_METHODOLOGY.md";
-  const distributedMethodology = async (): Promise<string> => new TextDecoder().decode(await readMethodologyResource(METHODOLOGY));
-
   it("the distributed Skill and methodology state the prohibition, the refusal as a finding and the direction outside the invocation", async () => {
-    expect(workflowProhibitionProblems(await distributedText(), await distributedMethodology())).toEqual([]);
+    expect(workflowProhibitionProblems(await distributedSteps(), await distributedRules())).toEqual([]);
   });
 
   it("the check names each statement that is missing, and nothing else", async () => {
-    const skill = await distributedText();
-    const methodology = await distributedMethodology();
+    const skill = await distributedSteps();
+    const methodology = await distributedRules();
     const withoutSkillBullet = skill.replace(/- \*\*No other workflow and no protected change inside an invocation\.\*\*[^\n]*\n/, "");
     expect(withoutSkillBullet).not.toBe(skill);
     expect(workflowProhibitionProblems(withoutSkillBullet, methodology)).toEqual([
@@ -308,16 +336,16 @@ describe("no other workflow and no protected change inside a migration invocatio
   });
 
   it("keeps the existing prohibition itself: the migration never changes the protected artifacts, a need is a finding", async () => {
-    const skill = await distributedText();
+    const skill = await distributedSteps();
     expect(skill).toMatch(/never change application source, tests, test infrastructure, configuration, build files or dependency manifests/);
-    expect(await distributedMethodology()).toMatch(/It never changes application source, tests, test infrastructure, configuration, build files or dependency manifests, including through authorized execution; a need to change them is a finding\./);
+    expect(await distributedRules()).toMatch(/It never changes application source, tests, test infrastructure, configuration, build files or dependency manifests, including through authorized execution; a need to change them is a finding\./);
   });
 
   if (explicitRoot !== undefined && explicitRoot !== "") {
     it("the development copy states it too (explicit root named by the caller)", () => {
       const skill = readFileSync(path.join(explicitRoot, SKILL), "utf8");
-      const methodology = readFileSync(path.join(explicitRoot, "DEVELOPMENT_METHODOLOGY.md"), "utf8");
-      expect(workflowProhibitionProblems(skill, methodology)).toEqual([]);
+      expect(workflowProhibitionProblems(stepsOf(skill), rulesOf(skill))).toEqual([]);
+      expect(rulesOf(skill)).toMatch(/It never changes application source, tests, test infrastructure, configuration, build files or dependency manifests, including through authorized execution; a need to change them is a finding\./);
     });
   }
 });
@@ -340,18 +368,17 @@ describe("correction package 3: the protected-file content-search rule in the Sk
   });
 
   describe("the distributed copy (methodology 2.2.0)", () => {
-    const distributedMethodology = async (): Promise<string> => new TextDecoder().decode(await readMethodologyResource("DEVELOPMENT_METHODOLOGY.md"));
     const sensitiveItem = (methodology: string): string => /2\. \*\*Sensitive information\.\*\*[^\n]*/.exec(methodology)?.[0] ?? "";
 
     it("the distributed Skill and §7.6 item 2 state the rule", async () => {
-      expect(searchRuleProblems(await distributedText())).toEqual([]);
-      const sensitive = sensitiveItem(await distributedMethodology());
+      expect(searchRuleProblems(await distributedSteps())).toEqual([]);
+      const sensitive = sensitiveItem(await distributedRules());
       expect(sensitive).not.toBe("");
       expect(searchRuleProblems(sensitive)).toEqual([]);
     });
 
     it("a distributed Skill with one statement removed makes the check name exactly that statement", async () => {
-      const skill = await distributedText();
+      const skill = await distributedSteps();
       const withoutDirectoryClause = skill.replace(", including those inside any directory the search names", "");
       expect(withoutDirectoryClause).not.toBe(skill);
       expect(searchRuleProblems(withoutDirectoryClause)).toEqual(["the exclusions also apply inside every directory the search names"]);
@@ -361,24 +388,23 @@ describe("correction package 3: the protected-file content-search rule in the Sk
     });
 
     it("keeps the existing prohibition in the distributed copy: never opened, searched by content, copied or modified", async () => {
-      expect(await distributedText()).toMatch(/Never open, search by content, copy or modify a protected secret-bearing file\./);
-      expect(await distributedMethodology()).toMatch(/are never opened, never searched by content, never copied or modified, and are recorded by location and category only/);
+      expect(await distributedSteps()).toMatch(/Never open, search by content, copy or modify a protected secret-bearing file\./);
+      expect(await distributedRules()).toMatch(/are never opened, never searched by content, never copied or modified, and are recorded by location and category only/);
     });
   });
 
   if (explicitRoot !== undefined && explicitRoot !== "") {
     it("the development copy's Skill and §7.6 state it (explicit root named by the caller)", () => {
       const skill = readFileSync(path.join(explicitRoot, SKILL), "utf8");
-      const methodology = readFileSync(path.join(explicitRoot, "DEVELOPMENT_METHODOLOGY.md"), "utf8");
-      expect(searchRuleProblems(skill)).toEqual([]);
-      const sensitive = /2\. \*\*Sensitive information\.\*\*[^\n]*/.exec(methodology)?.[0] ?? "";
+      expect(searchRuleProblems(stepsOf(skill))).toEqual([]);
+      const sensitive = /2\. \*\*Sensitive information\.\*\*[^\n]*/.exec(rulesOf(skill))?.[0] ?? "";
       expect(sensitive).not.toBe("");
       expect(searchRuleProblems(sensitive)).toEqual([]);
     });
     it("keeps the existing prohibition in the development copy: never opened, searched by content, copied or modified", () => {
       const skill = readFileSync(path.join(explicitRoot, SKILL), "utf8");
-      expect(skill).toMatch(/Never open, search by content, copy or modify a protected secret-bearing file\./);
-      expect(readFileSync(path.join(explicitRoot, "DEVELOPMENT_METHODOLOGY.md"), "utf8")).toMatch(/are never opened, never searched by content, never copied or modified, and are recorded by location and category only/);
+      expect(stepsOf(skill)).toMatch(/Never open, search by content, copy or modify a protected secret-bearing file\./);
+      expect(rulesOf(skill)).toMatch(/are never opened, never searched by content, never copied or modified, and are recorded by location and category only/);
     });
   }
 });

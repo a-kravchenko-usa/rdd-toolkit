@@ -1,0 +1,2 @@
+/* Story v3.1/005: everything on the case's boards stands still, the lamp's light included. */
+.ss-still .sab-light { animation: none; }

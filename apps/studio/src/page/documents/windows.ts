@@ -7,7 +7,6 @@ import type { ControllerDeps, VersionLifecycle, WorkspaceModel } from "./control
 import { RequestGate, type Outlet } from "./gate.js";
 import type { DocLocation, Navigation } from "./navigation.js";
 import { decodeDocumentFrame, parseDocumentReply } from "./protocol.js";
-import type { Theme } from "./theme.js";
 
 export type WindowsDeps = Omit<ControllerDeps, "send" | "sendBinary" | "sendImage" | "dropImage" | "nextId" | "navigation"> & Outlet & { readonly navigation: Navigation };
 
@@ -208,10 +207,6 @@ export class DocumentWindows {
       const path = entry.controller.model.path;
       if (path !== undefined) entry.controller.lifecycle(path, stateOf(path));
     }
-  }
-
-  setTheme(theme: Theme): void {
-    this.#pinned.controller.setTheme(theme);
   }
 
   /** Whether closing or reloading the tab must ask first: any window with text that is not safely on disk. */

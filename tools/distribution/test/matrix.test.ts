@@ -62,7 +62,7 @@ describe("exact oracles carried over from the earlier installation tests (I-2 to
     const help = result("help");
     expect(help.observations[0]?.stderr).toBe("");
     expect(help.observations[0]?.stdout).toContain("Usage: rdd [options] <command> [command options]");
-    expect(result("version").observations[0]).toMatchObject({ exit: 0, stdout: "3.0.0\n", stderr: "" });
+    expect(result("version").observations[0]).toMatchObject({ exit: 0, stdout: "3.1.0\n", stderr: "" });
     expect(result("unknown-command").observations[0]).toMatchObject({ exit: 2, stdout: "", stderr: 'rdd: error: unknown command "nope"\nRun "rdd --help" for usage.\n' });
   });
 
@@ -118,7 +118,7 @@ describe("the project-local installation answers every command (FR-004, FR-013)"
     mkdirSync(home, { recursive: true });
     const env = { HOME: home, PATH: [path.dirname(process.execPath), "/usr/bin", "/bin"].join(path.delimiter) };
     const run = (args: string[]) => observe(fixtures.local.executable, args, { cwd: work, env });
-    expect(run(["--version"])).toMatchObject({ exit: 0, stdout: "3.0.0\n", stderr: "" });
+    expect(run(["--version"])).toMatchObject({ exit: 0, stdout: "3.1.0\n", stderr: "" });
     expect(run(["--help"]).exit).toBe(0);
     for (const command of ["adopt", "agent", "agents", "init", "studio", "update", "validate"]) {
       const result = run([command, "--help"]);
@@ -171,10 +171,10 @@ describe("the installed methodology and Core, with no home directory and no netw
     identity: string;
   };
 
-  it("lists and reads all 18 resources, each verified, from the installed copy (a path with a space and non-ASCII characters)", () => {
+  it("lists and reads all 20 resources, each verified, from the installed copy (a path with a space and non-ASCII characters)", () => {
     expect(run.exit, run.stderr).toBe(0);
-    expect(parsed.version).toBe("3.0.0");
-    expect(parsed.resources).toHaveLength(18);
+    expect(parsed.version).toBe("3.1.0");
+    expect(parsed.resources).toHaveLength(20);
     for (const resource of parsed.resources) expect(resource.read, resource.path).toBe(resource.sha256);
     const installedRoot = realpathOf(fixtures.global.packageDirectory);
     expect(realpathOf(parsed.location.resourceRoot).startsWith(path.join(installedRoot, "lib", "methodology"))).toBe(true);
@@ -184,7 +184,7 @@ describe("the installed methodology and Core, with no home directory and no netw
   it("serves bytes equal to the repository's distributed copy, and the recorded resource-set identity", () => {
     const manifest = JSON.parse(readFileSync(path.join(checkoutDir, "packages", "methodology", "manifest.json"), "utf8")) as { resources: { path: string; sha256: string }[] };
     expect(parsed.resources.map((resource) => [resource.path, resource.sha256])).toEqual(manifest.resources.map((resource) => [resource.path, resource.sha256]));
-    expect(parsed.identity).toBe("c3f4856d81a28c726ce81ff95c9f2fac0b9895ea64cf03789ba8466216bf3845");
+    expect(parsed.identity).toBe("acc879d7469ab1510f7d8c6df94f42ae964d7abbca6d60d4c75587fe46936688");
     for (const resource of parsed.resources) expect(sha256(Buffer.from(resource.base64, "base64"))).toBe(resource.sha256);
   });
 
@@ -263,13 +263,15 @@ describe("SC-005 (Story 009): the installed package updates the authenticated hi
     const reference = runCase(definition, repository, path.join(work, "sc005"));
     expect(compareResults(mine, reference)).toEqual([]);
     const [preview, applied, again] = mine.observations;
-    expect(preview?.stdout.split("\n")[1]).toBe("Methodology: project 2.0.0, bundled 3.0.0");
+    expect(preview?.stdout.split("\n")[1]).toBe("Methodology: project 2.0.0, bundled 3.1.0");
     expect(preview?.stdout).toMatch(/^ {2}CLAUDE\.md +template \(claude-code, adapter file\) +replace +unmodified since it was recorded; the bundled file differs;/m);
     expect(preview?.stdout).toMatch(/^ {2}\.claude\/skills\/rdd-migrate\/SKILL\.md +skill \(claude-code\) +create +nothing exists at this path$/m);
     expect(preview?.stdout).toMatch(/^ {2}\.claude\/skills\/rdd-rename-version\/SKILL\.md +skill \(claude-code\) +create +nothing exists at this path$/m);
-    expect(preview?.stdout).toContain("Counts: 15 replace, 2 create, 2 current, 0 keep, 0 leave, 0 retire, 0 conflict, 2 directories to create");
-    expect(applied?.stdout).toMatch(/^Updated: methodology 2\.0\.0 to 3\.0\.0: 15 replaced, 2 created, 2 current, 0 kept, 0 not managed\.$/m);
-    expect(again?.stdout.endsWith("Already up to date with methodology 3.0.0. Nothing was changed.\n")).toBe(true);
+    expect(preview?.stdout).toMatch(/^ {2}\.claude\/skills\/rdd-superstory\/SKILL\.md +skill \(claude-code\) +create +nothing exists at this path$/m);
+    expect(preview?.stdout).toMatch(/^ {2}\.claude\/skills\/rdd-sync-superstory\/SKILL\.md +skill \(claude-code\) +create +nothing exists at this path$/m);
+    expect(preview?.stdout).toContain("Counts: 15 replace, 4 create, 2 current, 0 keep, 0 leave, 0 retire, 0 conflict, 4 directories to create");
+    expect(applied?.stdout).toMatch(/^Updated: methodology 2\.0\.0 to 3\.1\.0: 15 replaced, 4 created, 2 current, 0 kept, 0 not managed\.$/m);
+    expect(again?.stdout.endsWith("Already up to date with methodology 3.1.0. Nothing was changed.\n")).toBe(true);
     expect(mine.project["CLAUDE.md"]).toContain(sha256(Buffer.from("@AGENTS.md\n@DEVELOPMENT_METHODOLOGY.md\n@PRODUCT_METHODOLOGY.md\n@TEST_METHODOLOGY.md\n")));
   });
 

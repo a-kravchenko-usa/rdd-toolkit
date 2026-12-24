@@ -127,7 +127,8 @@ describe.each(ENGINES)("in %s (BC-12, second half)", (engine) => {
       expect(await page.locator("#appearance").textContent()).toMatch(/^true [1-9][0-9]*$/);
       const names = JSON.parse((await page.locator("#exports").textContent()) ?? "[]") as string[];
       expect(names).toEqual(node.exports["./foundation"]);
-      expect(names.length).toBe(227);
+      // 249: nine names of Story v3.1/005 and thirteen moved into the foundation by Q-083, as `entries.test.ts` of the package counts them (assertion change)
+      expect(names.length).toBe(249);
       expect(recording.consoleErrors).toEqual([]);
       expect(recording.pageErrors).toEqual([]);
       expect(await recording.violations()).toEqual([]);

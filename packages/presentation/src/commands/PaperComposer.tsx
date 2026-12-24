@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { DocumentStyle } from "../foundation/index.js";
-import { AWAITING_PREVIEW, agentOf, blocker, continuable, conversationWords, currentPreview, draftUnavailableWords, listedConversations, shownPreview, textWords, visibleText, NOT_CONNECTED } from "./composer.js";
+import { ANOTHER_STORY, AWAITING_PREVIEW, agentOf, blocker, continuable, conversationWords, currentPreview, draftUnavailableWords, listedConversations, offersSuperstory, shownPreview, targetLine, textWords, visibleText, NOT_CONNECTED } from "./composer.js";
 import type { Draft, SendLimit } from "./composer.js";
 import { PaperFrame, type Stage } from "./PaperFrame.js";
 import type { Commands } from "./types.js";
@@ -26,6 +26,10 @@ export interface PaperComposerProps {
   onModelId: (modelId: string) => void;
   onEffort: (effort: string | null) => void;
   onDestination: (destination: Draft["destination"]) => void;
+  /** "Superstory" instead of "Story" in a version's New Story letter (Story v3.1/005). Left out, the choice is not offered. */
+  onSuperstory?: ((superstory: boolean) => void) | undefined;
+  /** Which Story a New Story letter of a Superstory starts: a listed part, or another Story. */
+  onPart?: ((choice: string) => void) | undefined;
   onCancel: () => void;
   onSend: () => void;
 }
@@ -40,7 +44,7 @@ export function PaperComposer(props: PaperComposerProps) {
   const { draft, commands, connected, doc, stage, field } = props;
   // Why Send did nothing is said once the user has pressed it: a letter just opened does not begin with a complaint.
   const [pressed, setPressed] = useState(false);
-  useEffect(() => setPressed(false), [draft.text]);
+  useEffect(() => setPressed(false), [draft.text, draft.command, draft.superstory?.choice]);
   useEffect(() => {
     if (field.current !== null) startWriting(field.current);
   }, [field]);
@@ -84,8 +88,10 @@ export function PaperComposer(props: PaperComposerProps) {
   const waiting = blocked === AWAITING_PREVIEW && shown?.outcome === "composed";
   const unavailable = draftUnavailableWords(draft, commands);
   const notice = shown?.outcome === "composed" ? shown.notice : undefined;
-  const invalid = draft.text === "" ? undefined : textWords(draft, props.limit);
-  const reason = draft.words ?? (!connected ? NOT_CONNECTED : commands !== undefined ? (unavailable ?? invalid ?? (pressed && !sending ? blocked : undefined)) : pressed ? blocked : undefined);
+  const invalid = draft.text === "" && draft.superstory === undefined ? undefined : textWords(draft, props.limit);
+  const reason = draft.words ?? (!connected ? NOT_CONNECTED : commands !== undefined ? (unavailable ?? (draft.superstory === undefined ? invalid : undefined) ?? (pressed && !sending ? blocked : undefined)) : pressed ? blocked : undefined);
+  const at = targetLine(draft.command, draft.target);
+  const newPart = draft.superstory;
   const theme = stage.theme;
   const style = {
     "--paper-line": doc.frameBorder,
@@ -104,11 +110,33 @@ export function PaperComposer(props: PaperComposerProps) {
         <header className="paper-head">
           <div><span>To</span> {agent ?? "the project's agent"}</div>
           <div><span>Re</span> <h2>/{draft.command}</h2></div>
-          {draft.target.path === null ? null : <div className="paper-target"><span>At</span> {draft.target.path}</div>}
+          {at === undefined ? null : <div className="paper-target"><span>At</span> {at}</div>}
         </header>
         {props.notice === undefined ? null : <div className="paper-notice">{props.notice.map((line) => <p key={line}>{line}</p>)}</div>}
-        <label className="paper-label" htmlFor="paper-text">Your text</label>
-        <textarea id="paper-text" className="paper-text" ref={field} value={draft.text} rows={6} readOnly={sending} onChange={(event) => props.onEdit(event.target.value)} />
+        {props.onSuperstory === undefined || !offersSuperstory(draft, commands) ? null : (
+          <fieldset className="paper-where paper-start" disabled={sending}>
+            <legend>What to start</legend>
+            {[false, true].map((superstory) => (
+              <label key={String(superstory)} className="paper-option">
+                <input type="radio" name="paper-start" checked={(draft.command === "rdd-superstory") === superstory} onChange={() => props.onSuperstory?.(superstory)} /> {superstory ? "Superstory" : "Story"}
+              </label>
+            ))}
+            {draft.command === "rdd-superstory" ? <div className="paper-note paper-start-note">A Superstory groups several Stories under one goal.</div> : null}
+          </fieldset>
+        )}
+        {newPart === undefined ? null : newPart.parts === undefined ? <div className="paper-note">The parts table cannot be read, so its approved parts are not listed here.</div> : newPart.parts.length === 0 ? null : (
+          <fieldset className="paper-where paper-start" disabled={sending}>
+            <legend>Which Story to start</legend>
+            <div className="paper-note">Approved parts that have no folder yet, or another Story.</div>
+            {[...newPart.parts, ANOTHER_STORY].map((choice) => (
+              <label key={choice} className="paper-option">
+                <input type="radio" name="paper-start" checked={newPart.choice === choice} onChange={() => props.onPart?.(choice)} /> {choice === ANOTHER_STORY ? "Another Story" : visibleText(choice.replace("-", " · ").replace(/-/g, " "))}
+              </label>
+            ))}
+          </fieldset>
+        )}
+        <label className="paper-label" htmlFor="paper-text">{newPart === undefined ? "Your text" : newPart.choice === ANOTHER_STORY ? "Describe the Story" : "Your text (optional for a listed part)"}</label>
+        <textarea id="paper-text" className="paper-text" ref={field} value={draft.text} rows={newPart === undefined ? 6 : 2} readOnly={sending} onChange={(event) => props.onEdit(event.target.value)} />
         <div className="paper-hint">Enter adds a line; only Send sends.</div>
         {offered.length < 2 && (draft.agent === null || chosenAgent !== undefined || offered.length === 0) ? null : (
           <fieldset className="paper-where paper-agents" disabled={sending}>
@@ -181,7 +209,7 @@ export function PaperComposer(props: PaperComposerProps) {
         )}
         <div className="paper-label">Exact command sent</div>
         {/* a command that cannot be sent has no exact text: the reason is said once, below, and never in the place of a command */}
-        <pre className="paper-preview" data-current={preview !== undefined} data-empty={shown === undefined || shown.outcome === "refused"}>{shown?.outcome === "composed" ? visibleText(shown.prompt) : unavailable !== undefined ? "…no command can be sent" : shown === undefined ? (draft.agent === null && offered.length > 1 ? "…choose an agent to see the command" : "…composing") : shown.reason}</pre>
+        <pre className="paper-preview" data-current={preview !== undefined} data-empty={shown === undefined || shown.outcome === "refused"}>{shown?.outcome === "composed" ? visibleText(shown.prompt) : unavailable !== undefined ? "…no command can be sent" : shown === undefined ? (draft.agent === null && offered.length > 1 ? "…choose an agent to see the command" : newPart !== undefined && invalid !== undefined ? "…choose what to start to see the command" : "…composing") : shown.reason}</pre>
         {notice === undefined ? null : <div className="paper-note paper-warning" role="status">{notice}</div>}
         {chosenAgent?.notice === undefined || unavailable !== undefined || draft.destination !== "new" ? null : <div className="paper-note paper-agent-notice">{chosenAgent.notice}</div>}
         <div className="paper-reason" role="alert">{reason}</div>

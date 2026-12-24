@@ -2,11 +2,11 @@
 // plan §1.7 step 3, correction 2). The workspace's own `dist` is never used.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { gitText, showFile } from "./git.js";
-import { WORKSPACE } from "./paths.js";
+import { CHANGELOG, WORKSPACE } from "./paths.js";
 
 export class BuildRefusal extends Error {
   constructor(readonly problems: string[]) {
@@ -70,18 +70,23 @@ export function listFiles(directory: string, prefix = ""): string[] {
   return out.sort();
 }
 
-/** The package's data files, read from the workspace: `documentation.json`, `content/**`, `media/**`, `LICENSE`. */
+/**
+ * The package's data files, read from the workspace: `documentation.json`, `content/**`, `media/**`, `LICENSE`, and the repository's
+ * changelog. The changelog is no page: nothing reads it as content. Without one, the package is made without it.
+ */
 export function dataFiles(root: string): Map<string, Buffer> {
   const workspace = path.join(root, WORKSPACE);
   const files = new Map<string, Buffer>();
   for (const name of ["documentation.json", "LICENSE"]) files.set(name, readFileSync(path.join(workspace, name)));
   for (const directory of ["content", "media"]) for (const file of listFiles(workspace, directory)) files.set(file, readFileSync(path.join(workspace, file)));
+  const changelog = path.join(root, CHANGELOG);
+  if (existsSync(changelog)) files.set(CHANGELOG, readFileSync(changelog));
   return files;
 }
 
 /**
  * The binding check: every data file equals `git show <revision>:public-documentation/<path>`, the revision holds no
- * other data file, and the second compile equals the packed `dist` byte for byte.
+ * other data file, the changelog equals the revision's own, and the second compile equals the packed `dist` byte for byte.
  */
 export function bindingProblems(root: string, revision: string, packageFiles: ReadonlyMap<string, Buffer>, second: ReadonlyMap<string, Buffer>): string[] {
   const problems: string[] = [];
@@ -95,6 +100,10 @@ export function bindingProblems(root: string, revision: string, packageFiles: Re
     if (!head || !head.equals(packageFiles.get(file)!)) problems.push(`binding: package/${file} differs from ${WORKSPACE}/${file} at ${revision}`);
   }
   for (const file of committed) if (!packageFiles.has(file)) problems.push(`binding: ${WORKSPACE}/${file} at ${revision} is missing from the package`);
+  const changelog = showFile(root, revision, CHANGELOG);
+  const packedChangelog = packageFiles.get(CHANGELOG);
+  if (packedChangelog && !changelog?.equals(packedChangelog)) problems.push(`binding: package/${CHANGELOG} differs from ${CHANGELOG} at ${revision}`);
+  if (!packedChangelog && changelog) problems.push(`binding: ${CHANGELOG} at ${revision} is missing from the package`);
   const dist = [...packageFiles.keys()].filter((file) => file.startsWith("dist/"));
   const expected = [...second.keys()].map((file) => `dist/${file}`).sort();
   if (JSON.stringify(dist.sort()) !== JSON.stringify(expected)) problems.push(`binding: package/dist holds ${dist.length} files; the independent compile of ${revision} gives ${expected.length}`);

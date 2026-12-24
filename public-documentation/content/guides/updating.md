@@ -13,7 +13,7 @@ It changes nothing else. Your Stories, registries and everything else in `knowle
 
 - **Only on your confirmation.** Only a confirmed `rdd update` moves a project to another methodology version. Installing or upgrading the Toolkit changes no file in the project. The one other way a Toolkit feature can change methodology files, Discard Changes in RDD Studio, is described in [Changing the rules](/docs/concepts/governing-documents/#changes).
 - **Forward only.** An update moves the whole set directly from the version the manifest records, whichever earlier one it is, to the one bundled version. You cannot choose another target. A project already on that version is reported as up to date; a project on a later version is refused.
-- **What was verified.** Updating to the bundled methodology 3.0.0 is checked by the Toolkit's own automated tests, with captured projects of methodology 2.0.0 and 2.1.0. No real agent has been tested with its final text; see [Platforms and limitations](/docs/reference/platforms/#methodology-version).
+- **What was verified.** Updating to the bundled methodology 3.1.0 is checked by the Toolkit's own automated tests, with captured projects of methodology 2.0.0 and 2.1.0, and was tried on practice projects of 3.0.0. How far real agents were tested with it is on [Platforms and limitations](/docs/reference/platforms/#methodology-version).
 - **What is not available.** A project that was not initialized or adopted by the Toolkit has no manifest and cannot be updated. Adopting a project in which neither governing document is identical to the bundled one is **Not available**; see [Bring an existing project](/docs/getting-started/existing-project/#situations).
 
 ## Before you update {#before}
@@ -42,7 +42,7 @@ The report names the project and both methodology versions, then gives one row p
 
 ```output
 Project root: /Users/you/projects/example
-Methodology: project 2.1.0, bundled 3.0.0
+Methodology: project 2.1.0, bundled 3.1.0
 Plan:
   .claude/skills/rdd-fix/SKILL.md                    skill (claude-code)                   replace  unmodified since it was recorded; the bundled file differs; permission bits 0644 are kept
   …
@@ -54,17 +54,17 @@ Plan:
   DEVELOPMENT_METHODOLOGY.md                         governing                             replace  unmodified since it was recorded; the bundled file differs; permission bits 0644 are kept
   PRODUCT_METHODOLOGY.md                             template                              current  already equal to the bundled file
   TEST_METHODOLOGY.md                                governing                             replace  unmodified since it was recorded; the bundled file differs; permission bits 0644 are kept
-Counts: 15 replace, 1 create, 3 current, 0 keep, 0 leave, 0 retire, 0 conflict, 1 directories to create
+Counts: 15 replace, 3 create, 3 current, 0 keep, 0 leave, 0 retire, 0 conflict, 3 directories to create
 A replaced file becomes a new file with the same POSIX permission bits. Its owner becomes the user running the update, and ACLs, extended attributes and other hard links of the old file are not carried over, so who can actually access it may differ.
 …
-Plan identifier: e7d50e0b5374c3af00717f70eca06cc453e50c930077d77e902c654fefd678bc
-To apply exactly this plan, run: rdd update --confirm e7d50e0b5374c3af00717f70eca06cc453e50c930077d77e902c654fefd678bc
+Plan identifier: 5777c0c26499b67c7a6a0eec70982bef94e3e8de32d881eb7f5ae0a9362bb12f
+To apply exactly this plan, run: rdd update --confirm 5777c0c26499b67c7a6a0eec70982bef94e3e8de32d881eb7f5ae0a9362bb12f
 Report only: nothing was changed.
 ```
 
 What each action means is listed in [`rdd update`](/docs/reference/cli/#update). Check in particular which files are replaced, and whether any file is `leave` or `conflict`.
 
-- **Already up to date.** If the project is already on the bundled version, the report says `Already up to date with methodology 3.0.0. Nothing was changed.` and there is nothing to apply.
+- **Already up to date.** If the project is already on the bundled version, the report says `Already up to date with methodology 3.1.0. Nothing was changed.` and there is nothing to apply.
 - **Conflicts.** If any row is `conflict`, the whole plan is refused, the command exits with `1` and no plan identifier is printed. See [Files you modified](#modified).
 
 ## Apply the plan {#apply}
@@ -79,7 +79,7 @@ What each action means is listed in [`rdd update`](/docs/reference/cli/#update).
 3. Read the output. It lists what was changed and ends with a summary line. For the plan above:
 
    ```output
-   Updated: methodology 2.1.0 to 3.0.0: 15 replaced, 1 created, 3 current, 0 kept, 0 not managed.
+   Updated: methodology 2.1.0 to 3.1.0: 15 replaced, 3 created, 3 current, 0 kept, 0 not managed.
    ```
 
 The confirmed run plans again and applies the plan only if it is identical to the one you reviewed. If a relevant file changed in between, for example because you edited a template, it changes nothing and prints:
@@ -130,11 +130,12 @@ The Toolkit replaces whole files or leaves them; it never merges your changes in
 3. If you customized `AGENTS.md`, bring its rules up to date yourself, as described below.
 4. Commit the updated files, if the project is under version control. Whether and when to commit is your decision.
 
-**A customized `AGENTS.md` keeps its old text.** The update leaves the file as it is, so some of its rules can contradict the updated governing documents until you change them. For an update to methodology 3.0.0, compare these passages with the updated documents:
+**A customized `AGENTS.md` keeps its old text.** The update leaves the file as it is, so some of its rules can contradict the updated governing documents until you change them. For an update to methodology 3.1.0, compare these passages with the updated documents:
 
 | Section of `AGENTS.md` | What to bring up to date | When |
 |---|---|---|
-| 7, Quality & Product Governance | The sentences that say which tests run when. Methodology 3.0.0 names Onion Testing, Full Tests, Release Tests and the Commit Gate; see [Test and verify](/docs/guides/testing/#parent-slice) | Always |
+| 3, Knowledge Architecture | Where a Story lives: a Story can also be a part of a [Superstory](/docs/guides/parallel-work/#superstories), one level deeper | Always |
+| 7, Quality & Product Governance | The sentences that say which tests run when. Since methodology 3.0.0 they name Onion Testing, Full Tests, Release Tests and the Commit Gate; see [Test and verify](/docs/guides/testing/#parent-slice) | When the project comes from a version before 3.0.0 |
 | 9, Decision & Escalation Protocol | What settles a Release Blocker: the Product Owner accepts appropriate verification evidence, and release or delivery is not a condition; see [Release Blockers](/docs/concepts/issues-and-blockers/#release-blockers) | When the project comes from a version before 2.4.0 |
 
 In a project that comes from a version before 2.3.0, sections 3 and 5 also lack the mention of `/rdd-rename-version`. To see the current text of the whole template, initialize a separate, empty folder with `rdd init` and open its `AGENTS.md`. The complete testing rules are in `TEST_METHODOLOGY.md`. A change to the text of `AGENTS.md` is a change to your project's constitution and needs the Product Owner's approval.
@@ -142,6 +143,18 @@ In a project that comes from a version before 2.3.0, sections 3 and 5 also lack 
 **A Story in progress continues under the new rules.** If a Story is already in Implement when its project is updated, [Full Tests](/docs/guides/testing/#full-tests) runs when its last parent slice completes.
 
 A replaced file keeps its permission bits, but its owner becomes the user who ran the update, and its ACLs, extended attributes and other hard links are not carried over. The update makes no claim that the agent loads the new files; see [When instructions do not load](/docs/guides/ai-agents/#instructions).
+
+## What methodology 3.1.0 changes {#methodology-3-1}
+
+Methodology 3.1.0 adds [Superstories](/docs/guides/parallel-work/#superstories) and a rule on [computer load](/docs/guides/testing/) during test runs, and it makes the RDD Core much shorter. An agent that loads the four governing documents starts with fewer rules. An existing project gets all of this only through a confirmed `rdd update`.
+
+- **The Core describes, the commands hold the details.** For each agent command, the Core says what it is for, when it is used and its main boundaries. The detailed steps, and nearly all migration rules, are only in the commands.
+- **A request in plain words follows the same rules.** Before the agent does work that belongs to a command, it is to read that command, even when you do not name it, and to read it again after a session was resumed or its context was shortened.
+- **A project without the agent commands** keeps working under the Core. When the detailed steps of a command are needed and missing, the agent is to stop, name the command and change nothing. Add the commands with `rdd init --agent claude-code` or `rdd init --agent codex`; if the command reports an earlier methodology, run `rdd update` first. A `CLAUDE.md` of your own has to be moved first; see [Choosing integrations](/docs/reference/agent-integrations/#choosing).
+- **Your own version of a command.** In an adopted project, a command that differs from the Toolkit's is not managed: the update leaves it as it is and lists it under `Not managed after the update`. The rules that moved out of the Core are then missing in your version. Compare it with the distributed one, for example in a separate, empty folder initialized with `rdd init --agent claude-code`.
+- **Differences between the Core and the commands were settled.** Where the two said different things before, they now say the same. The pages of the stages name what changes for you.
+
+These rules were tried in short sessions with Claude Code on small sample projects: six kinds before the last small changes to the text, and three sessions on the final text. In two of the earlier ones the agent first missed a rule and followed it after a correction of the text. No real OpenAI Codex has run with them.
 
 ## If an update is interrupted {#interrupted}
 

@@ -8,7 +8,7 @@ import type { ConnectionState } from "../../src/page/connection";
 describe("the project identity (AC-032)", () => {
   it("shows the directory name as the heading and the canonical root, and nothing else", () => {
     const markup = renderToStaticMarkup(<ProjectIdentity name="my-project" root="/Users/me/work/my-project" />);
-    expect(markup).toBe('<section aria-label="Project"><h1>my-project</h1><p class="root"><code>/Users/me/work/my-project</code></p></section>');
+    expect(markup).toBe('<section aria-label="Project"><h1>my-project</h1><p class="root" title="/Users/me/work/my-project"><code>/Users/me/work/my-project</code></p></section>');
   });
 
   it.each([
@@ -21,7 +21,7 @@ describe("the project identity (AC-032)", () => {
   ])("shows a root with %s as text, escaped, never as markup (EC-8)", (_label, root) => {
     const escaped = root.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
     const markup = renderToStaticMarkup(<ProjectIdentity name="n" root={root} />);
-    expect(markup).toBe(`<section aria-label="Project"><h1>n</h1><p class="root"><code>${escaped}</code></p></section>`);
+    expect(markup).toBe(`<section aria-label="Project"><h1>n</h1><p class="root" title="${escaped}"><code>${escaped}</code></p></section>`);
     expect(markup).not.toContain("<script");
   });
 

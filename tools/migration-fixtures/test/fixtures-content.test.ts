@@ -14,8 +14,8 @@ const names = readdirSync(FIXTURES).filter((file) => file.endsWith(".json")).map
 const load = (name: string) => parseFixture(readFileSync(path.join(FIXTURES, `${name}.json`), "utf8"));
 
 describe("the fixtures", () => {
-  it("are exactly fixture A (a TypeScript/Node service) and fixture B (a Python command-line tool)", () => {
-    expect(names).toEqual(["cli-b", "service-a"]);
+  it("are exactly fixture A (a TypeScript/Node service), fixture B (a Python command-line tool) and the Superstory fixture (Story v3.1/004)", () => {
+    expect(names).toEqual(["cli-b", "service-a", "superstory-snake"]);
     expect(load("service-a").entries.map((e) => e.path)).toEqual(expect.arrayContaining(["package.json", "src/server.ts", "docs/ARCHITECTURE.md", ".env", "config/credentials.json"]));
     expect(load("cli-b").entries.map((e) => e.path)).toEqual(expect.arrayContaining(["pyproject.toml", "wordtally/cli.py", "docs/design.md", ".env"]));
   });
@@ -108,3 +108,65 @@ describe("the AG-2 additions overlay of fixture A (B-2 correction package 2)", (
     for (const canary of spec.canaries) expect(text.includes(canary.value), canary.id).toBe(false);
   });
 });
+
+// Story v3.1/004 (Superstory), slice 4.2: the prepared states of plan sections 6.2 and 6.3, on top of `rdd init` of a private build.
+describe("the Superstory fixture (Story v3.1/004)", () => {
+  const spec = load("superstory-snake");
+  const hub = "knowledge/ongoing/v1/stories/001-snake-game/001-snake-game.md";
+  const added = (variant: string) => new Map((spec.variants[variant]?.add ?? []).map((entry) => [entry.path, entry.type === "file" ? entry.content ?? "" : ""]));
+
+  it("offers one prepared state per step group of the plan", () => {
+    expect(Object.keys(spec.variants)).toEqual([
+      "s01-start",
+      "s02-created",
+      "s03-documented",
+      "s05-reconcile-interrupted-before",
+      "s06-reconcile-interrupted-after",
+      "s07-part-003-running",
+      "s11-paused-state-lost",
+      "s12-paused",
+      "s13-fix-verified-not-reconciled",
+      "s15-fix-reconciled-plan-stale",
+      "s16-plan-corrected",
+      "s20-paused-hub-completed",
+      "s21-paused-reconcile-decision-open",
+      "s22-paused-reconcile-ready",
+      "s17-before-q002",
+      "s19-last-part",
+      "sS2-closed",
+      "sS4-release",
+      "sV-ordinary-stories",
+    ]);
+  });
+
+  it("holds no methodology file, which rdd init supplies, and a Superstory hub with parts and no stages from step 2 on", () => {
+    for (const entry of spec.entries) expect(entry.path, entry.path).not.toMatch(/^(AGENTS\.md|CLAUDE\.md|[A-Z_]+_METHODOLOGY\.md|\.claude\/|\.rdd\/)/);
+    for (const [name, variant] of Object.entries(spec.variants)) for (const entry of variant.add ?? []) expect(entry.path, `${name} ${entry.path}`).not.toMatch(/^(AGENTS\.md|CLAUDE\.md|[A-Z_]+_METHODOLOGY\.md|\.claude\/|\.rdd\/)/);
+    for (const name of Object.keys(spec.variants).filter((variant) => !["s01-start", "sV-ordinary-stories"].includes(variant))) {
+      const text = added(name).get(hub) ?? "";
+      expect(text, name).toContain("\n## Parts\n");
+      expect(text, name).not.toContain("\n## Stages\n");
+      expect(text, name).toMatch(/\n- \*\*Closure:\*\* (Not Closed|Closed \d{4}-\d\d-\d\d)\n/);
+    }
+  });
+
+  it("supplies the exact half-finished states of the interruptions and the pause", () => {
+    expect(added("s05-reconcile-interrupted-before").get("knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/001-movement-and-growth.md")).toContain("| 6. Reconcile | In Progress |");
+    expect(added("s06-reconcile-interrupted-after").get("knowledge/ongoing/v1/stories/001-snake-game/001-movement-and-growth/001-movement-and-growth.md")).toContain("| 6. Reconcile | Completed |");
+    expect(added("s06-reconcile-interrupted-after").get(hub)).toContain("| In Progress |");
+    expect(added("s11-paused-state-lost").get(hub)).toContain("| Paused (2026-12-22: growth is wrong; waits for Q-001) |");
+    expect(added("s11-paused-state-lost").get(hub)).toMatch(/## Current State\n\n\n?$/);
+    const part = "knowledge/ongoing/v1/stories/001-snake-game/003-food-and-score/003-food-and-score.md";
+    for (const [name, reconcile] of [["s20-paused-hub-completed", "Completed"], ["s21-paused-reconcile-decision-open", "Not Started"], ["s22-paused-reconcile-ready", "Not Started"]] as const) {
+      expect(added(name).get(hub), name).toContain("| Paused (2026-12-22: growth is wrong; waits for Q-001) |");
+      expect(added(name).get(part), name).toContain("| 5. Implement | Completed |");
+      expect(added(name).get(part), name).toContain(`| 6. Reconcile | ${reconcile} |`);
+    }
+    expect(added("s21-paused-reconcile-decision-open").get(part)).toContain("only the Product Owner decides it");
+    expect(added("s22-paused-reconcile-ready").get(part)).toContain("## Key Decisions / Open Questions\n\nNone yet.");
+    for (const [name, variant] of Object.entries(spec.variants)) for (const entry of variant.add ?? []) expect(JSON.stringify(entry), `${name} ${entry.path}`).not.toContain("In Progress (paused");
+    expect([...added("s13-fix-verified-not-reconciled").keys()]).toContain("knowledge/ongoing/v1/fixes/Q-001-growth-by-two/fix.md");
+    expect([...added("s15-fix-reconciled-plan-stale").keys()].some((path) => path.includes("/fixes/"))).toBe(false);
+  });
+});
+

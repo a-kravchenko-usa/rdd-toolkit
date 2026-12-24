@@ -151,6 +151,23 @@ describe("accepted file trees: the derivation over memory equals the one over th
     expect(readOf(await derivedBothWays(root)).versions[0]).toMatchObject({ issues: { no: "missing" }, blockers: { no: "missing" } });
   });
 
+  it("a Superstory, and a folder whose hub is missing: the same over memory and over the filesystem (Story v3.1/005)", async () => {
+    const root = await fullProject("3.1.0");
+    const hub = ["# 002-game", "", "- **Name:** Game", "- **Closure:** Not Closed", "", "## Parts", "", "| Part | Depends on | Status |", "|---|---|---|", "| [001-moves](./001-moves/001-moves.md) | — | Paused (2026-12-23: later) |", "| 002-scores | 001 | Not Started |", ""].join("\n");
+    write(root, "knowledge/ongoing/v2/stories/002-game/002-game.md", hub);
+    write(root, "knowledge/ongoing/v2/stories/002-game/001-moves/001-moves.md", storyHub(stageRows(ALL_COMPLETED)));
+    write(root, "knowledge/ongoing/v2/stories/003-lost/001-part/001-part.md", storyHub(stageRows(ALL_COMPLETED)));
+    const records = readOf(await derivedBothWays(root, { bundledMethodologyVersion: "3.1.0" }));
+    expect(records.superstories).toEqual([
+      { path: "knowledge/ongoing/v2/stories/002-game", closed: null, parts: [{ part: { number: "001", name: "moves" }, status: "Paused" }, { part: { number: "002", name: "scores" }, status: "Not Started" }] },
+    ]);
+    expect(records.stories.map((story) => [story.path, story.hub])).toEqual([
+      ["knowledge/ongoing/v2/stories/001-a", undefined],
+      ["knowledge/ongoing/v2/stories/002-game/001-moves", undefined],
+      ["knowledge/ongoing/v2/stories/003-lost", "missing"],
+    ]);
+  });
+
   it("a contract-less version: unsupported, nothing declared", async () => {
     const snapshot = await derivedBothWays(await fullProject("9.9.9"));
     expect(snapshot.records).toEqual({ type: "records", status: "unsupported" });

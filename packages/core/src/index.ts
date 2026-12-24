@@ -58,19 +58,22 @@ export type { ProjectRecords, ProjectRecordsRequest, RecordIssue, RecordsRead, S
 export type {
   ContractId,
   DocumentIssue,
+  HubKind,
   MigrationHubReading,
   ParentSlice,
   RegistryCounts,
   RegistryReading,
   RegistryRow,
   StageReading,
+  PartRow,
   StoryHubReading,
+  SuperstoryHubReading,
   TaskProgress,
   TasksReading,
   VersionHubReading,
   VersionStoryRow,
 } from "./records/documents.js";
-export type { MigrationClosure, NonValueKind, Value } from "./records/values.js";
+export type { MigrationClosure, NonValueKind, SuperstoryClosure, Value } from "./records/values.js";
 // The browser-safe surface (v3/005, plan-contracts §7.2): the records message, the wire and snapshot forms, the in-memory port
 // and the derivation. Re-exported from `./browser.js` itself, so that the one implementation is what Node code imports too.
 export { ProjectFilesError, areaToView, areaToWire, createMemoryProjectPort, deriveSnapshot, deriveSnapshotFrom, messageOf, toWire } from "./browser.js";
@@ -81,6 +84,7 @@ export type {
   DateFact,
   DeriveSnapshotOptions,
   IncompleteWire,
+  PartFact,
   ProjectExaminationPort,
   ProjectFile,
   ProjectReadPort,
@@ -89,6 +93,7 @@ export type {
   RegistryFact,
   Snapshot,
   StoryFact,
+  SuperstoryFact,
   Term,
   VersionFact,
   WireArea,
@@ -134,7 +139,7 @@ export type {
 } from "./observation/index.js";
 export { DEFAULT_OBSERVATION_LIMITS } from "./observation/index.js";
 export { createProjectDocuments, isDocumentTemporaryName, DOCUMENT_TEMPORARY_NAME } from "./documents/access.js";
-export { LOCAL_SETTINGS_PATH, TOOLKIT_STATE_DIRECTORY } from "./initialization/project-file-system.js";
+export { TOOLKIT_STATE_DIRECTORY } from "./initialization/project-file-system.js";
 export type {
   CreateResult,
   DocumentSeams,
@@ -157,5 +162,5 @@ export type {
 // The target shapes and the language table that Studio's server and the presentation package share (v3/005).
 export { LANGUAGES, languageOf } from "./shared/languages.js";
 export type { Language } from "./shared/languages.js";
-export { ONGOING_SEGMENTS, STORIES_FOLDER, STORIES_LEVEL, STORY_FOLDER_NAME, targetSegments, versionOfPath } from "./shared/targets.js";
+export { ONGOING_SEGMENTS, STORIES_FOLDER, STORIES_LEVEL, STORY_FOLDER_NAME, isNestedPath, isStoryFile, targetSegments, targetWords, versionOfPath } from "./shared/targets.js";
 export type { TargetKind } from "./shared/targets.js";

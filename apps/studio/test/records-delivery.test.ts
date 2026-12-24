@@ -103,10 +103,10 @@ describe("methodology-version isolation (FR-020, AC-020)", () => {
     expect(await lastRecords(client)).toEqual({ type: "records", status: "unsupported" });
   });
 
-  it("reads the records of the project as initialized: the bundled version 3.0.0 has a contract set, and it is not a development version", async () => {
+  it("reads the records of the project as initialized: the bundled version 3.1.0 has a contract set, and it is not a development version", async () => {
     const root = await initializedProject();
     writeVersion(root, 1);
-    const message = await lastRecords(await page(await start(root, "3.0.0")));
+    const message = await lastRecords(await page(await start(root, "3.1.0")));
     expect(message).toMatchObject({ type: "records", status: "read", development: false });
   });
 
@@ -135,7 +135,7 @@ describe("the observation is untouched (FR-023, AC-023)", () => {
     await client.converged(root);
     const types = client.messages.map((message) => message.type);
     expect(types.slice(0, 2)).toEqual(["hello", "state"]);
-    expect(types.every((type) => ["hello", "state", "changes", "activity", "heartbeat", "records"].includes(type))).toBe(true);
+    expect(types.every((type) => ["hello", "state", "changes", "activity", "heartbeat", "records", "theme-state"].includes(type))).toBe(true);
     for (const message of client.messages.filter((m) => m.type === "state" || m.type === "changes")) expect(Object.keys(message)).not.toContain("records");
   });
 });

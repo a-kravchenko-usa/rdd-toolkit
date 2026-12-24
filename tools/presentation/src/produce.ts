@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { checkChangelog } from "@rdd-toolkit/distribution-tools/changelog";
 import ts from "typescript";
 import { checkApproval } from "./approval.js";
 import { BuildRefusal, npmVersion } from "./build.js";
@@ -17,7 +18,7 @@ import { commitOf, dirtyPaths, gitText, showFile } from "./git.js";
 import { describe, landingCompare, localIdentity, releaseVersion, TOOLKIT_MANIFEST, toolkitVersionAt } from "./identity.js";
 import { readLedger, type ProducedLine, serialize } from "./ledger.js";
 import { type ArtifactIdentity, type Manifest, type ManifestArtifact, manifestProblems, PRODUCT_OWNER } from "./manifest.js";
-import { DOCUMENTATION_PACKAGE, layoutOf, PRESENTATION_PACKAGE, RELEASES, WORKSPACE } from "./paths.js";
+import { CHANGELOG, DOCUMENTATION_PACKAGE, layoutOf, PRESENTATION_PACKAGE, RELEASES, WORKSPACE } from "./paths.js";
 import { decidePresentationVersion, latestPresentation, presentationStateOf } from "./presentation-version.js";
 import { verifyProvenance } from "./provenance.js";
 import { packageProblems } from "./safety.js";
@@ -67,6 +68,8 @@ export interface Produced {
   directory: string;
   /** True when the release already existed: it was checked and returned as it is, and nothing was built or written. */
   reused: boolean;
+  /** The changelog's section for the release's version, for the Product Owner to read; absent for a reused release. */
+  section?: string;
 }
 
 const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
@@ -121,9 +124,9 @@ export async function produce(options: ProduceOptions): Promise<Produced> {
     const head = commitOf(root, "HEAD");
     const source = head ?? "HEAD";
     const version = releaseVersion(release);
+    const toolkit = toolkitVersionAt(root, source);
     if (version === null) problems.push(`${release} is not an identity v<MAJOR.MINOR.PATCH>, the Toolkit version (numbered identities are historical)`);
     else {
-      const toolkit = toolkitVersionAt(root, source);
       if (toolkit === null) problems.push(`the Toolkit version in ${TOOLKIT_MANIFEST} at ${source} is unreadable`);
       else if (toolkit !== version) problems.push(`${release} is not the Toolkit version: ${TOOLKIT_MANIFEST} at ${source} declares ${toolkit}`);
     }
@@ -135,6 +138,14 @@ export async function produce(options: ProduceOptions): Promise<Produced> {
       if (problems.length > 0) throw new Refusal(problems);
       unlock(layout.staging);
       return { release, line: existing, directory: path.join(layout.releases, release), reused: true };
+    }
+    // The changelog of the source revision must have a finished section for the Toolkit version declared there (Story v3.1/006, FR-010,
+    // FR-011). A reused release has returned above, so it is neither checked nor printed.
+    let section: string | undefined;
+    if (toolkit !== null) {
+      const changelog = checkChangelog(showFile(root, source, CHANGELOG) ?? undefined, toolkit);
+      if (changelog.ok) section = changelog.section;
+      else problems.push(...changelog.problems);
     }
     const last = ledger.lines.at(-1);
     if (version !== null && last && landingCompare(last.release, release) >= 0) problems.push(`${release} is not later than ${last.release}, the last identity the ledger records${last.status === "abandoned" ? " (abandoned)" : ""}; an identity is never reused`);
@@ -195,7 +206,18 @@ export async function produce(options: ProduceOptions): Promise<Produced> {
         else carried.push({ artifact, bytes });
       }
     };
-    if (options.documentation.mode === "carry") carry(options.documentation.release, (artifact) => artifact.kind === "documentation");
+    if (options.documentation.mode === "carry") {
+      const from = options.documentation.release;
+      const before = carried.length;
+      carry(from, (artifact) => artifact.kind === "documentation");
+      // The archive carries the changelog, so it goes forward only while the changelog is the one of the source revision (FR-017).
+      const current = showFile(root, source, CHANGELOG);
+      for (const { bytes } of carried.slice(before)) {
+        const held = tarballFiles(bytes).get(CHANGELOG);
+        if (held && current?.equals(held)) continue;
+        problems.push(`The Documentation archive of ${from} has ${held ? `another ${CHANGELOG}` : `no ${CHANGELOG}`}, so it cannot be carried forward. Build a new one with --documentation new:<version>.`);
+      }
+    }
     if (options.presentation?.mode === "carry") {
       const [before, reported] = [carried.length, problems.length];
       carry(options.presentation.release, (artifact) => artifact.kind === "presentation");
@@ -336,7 +358,7 @@ export async function produce(options: ProduceOptions): Promise<Produced> {
 
     // 7. Cleanup.
     unlock(layout.staging);
-    return { release, line, directory: path.join(layout.releases, release), reused: false };
+    return { release, line, directory: path.join(layout.releases, release), reused: false, ...(section === undefined ? {} : { section }) };
   } catch (error) {
     // A refusal consumes nothing: before placement the staging directory is simply removed.
     if (error instanceof Refusal || error instanceof BuildRefusal) {

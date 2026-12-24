@@ -2,7 +2,8 @@ import type { Contract } from "./contract.js";
 import { ToolFailure } from "./errors.js";
 import { checkExclusions } from "./exclusions.js";
 import type { Finding, SourceReader } from "./finding.js";
-import { checkIdentity } from "./identity.js";
+import { buildKindOf, checkIdentity } from "./identity.js";
+import type { BuildKind } from "./package-json.js";
 import { compareDescriptorWithInventory, compareInventory, packageRelative, sha256OfBytes } from "./inventory.js";
 import { analyzeClosure, isModulePath } from "./closure.js";
 import { checkMethodology, manifestRecords, readBundledManifest } from "./methodology.js";
@@ -22,6 +23,8 @@ export interface VerifyInput {
   /** Reads repository-relative files (the governing sources, the version declarations, the methodology copy). */
   readonly source: SourceReader;
   readonly scanContext: ScanContext;
+  /** When given, the kind of build the package must be (Story v3.1/006). */
+  readonly expectedKind?: BuildKind;
   /** When given, the digest `package/PLATFORMS.md` must have (plan §4.5 step 9). */
   readonly statementFingerprint?: string;
   readonly readOptions?: ReadOptions;
@@ -46,6 +49,8 @@ export interface VerifyReport {
   readonly notRun: readonly StepId[];
   readonly ok: boolean;
   readonly entryCount: number;
+  /** Whether the file is a test build or a publication build; absent when its `package.json` was not read or does not say. */
+  readonly kind?: BuildKind;
 }
 
 const ORDER: readonly { id: StepId; title: string }[] = [
@@ -145,7 +150,7 @@ export function verifyTarball(input: VerifyInput): VerifyReport {
       version: declaredString(input.source, contract.descriptor.versionSource, (json) => (json as { version?: unknown } | undefined)?.version, "the Toolkit version"),
       engines: declaredString(input.source, contract.descriptor.enginesSource, (json) => (json as { engines?: { node?: unknown } } | undefined)?.engines?.node, "the supported Node range"),
     };
-    record("identity", packageEntry === undefined ? [{ code: "package-json-invalid", path: "package.json", message: "package.json is missing" }] : checkIdentity(packageJson, contract.descriptor, expected));
+    record("identity", packageEntry === undefined ? [{ code: "package-json-invalid", path: "package.json", message: "package.json is missing" }] : checkIdentity(packageJson, contract.descriptor, { ...expected, ...(input.expectedKind === undefined ? {} : { kind: input.expectedKind }) }));
   }
   if (!stopped) {
     record("methodology", checkMethodology(entries, contract.descriptor, readBundledManifest(entries, contract.descriptor), input.source));
@@ -171,7 +176,9 @@ export function verifyTarball(input: VerifyInput): VerifyReport {
 
   const ran = new Set(steps.map((step) => step.id));
   const notRun = ORDER.map((step) => step.id).filter((id) => wanted.has(id) && !ran.has(id));
+  const kind = buildKindOf(packageJson);
   return {
+    ...(kind === undefined ? {} : { kind }),
     sha256: actual,
     size: input.tarball.length,
     steps,

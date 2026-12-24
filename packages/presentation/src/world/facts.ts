@@ -2,13 +2,12 @@
 // Pure. The records are a snapshot's: already held to their closed sets by the snapshot contract's `S2` rules, so nothing is validated, repaired or defaulted here. A failed or
 // unsupported reading leaves no value behind (FR-021).
 
+import type { PartDifference, PartStatus, Reason, Recorded, StageTerm, SuperstoryFacts } from "../foundation/index.js";
 import type { RecordsMessage, Snapshot } from "../snapshot/index.js";
 
-export type Reason = "missing" | "unreadable" | "invalid" | "ambiguous";
-export type StageTerm = "Not Started" | "In Progress" | "Awaiting Approval" | "Completed" | "Skipped";
+export type { PartDifference, PartFacts, PartStatus, Reason, Recorded, StageTerm, SuperstoryFacts } from "../foundation/index.js";
+
 export type VersionStatus = "In Development" | "Released";
-/** A recorded term, or why there is none. */
-export type Recorded<T> = T | { no: Reason };
 export type RegistryFacts = { open: number; unknownRows?: Reason } | { no: Reason };
 
 export interface VersionFacts {
@@ -27,14 +26,17 @@ export interface StoryFacts {
   stages: Recorded<StageTerm>[];
   /** The parent slices' checked states in list order, or why there are none. */
   slices: boolean[] | { no: Reason };
+  /** Why this folder, which holds numbered folders of its own, has no usable hub (Story v3.1/005); absent for every other Story. */
+  hub?: HubProblem;
 }
 
+export type HubProblem = "missing" | "unreadable" | "ambiguous" | "neither";
 /** What is held. `pending` until there are records; `unsupported` and `failed` carry no state at all. */
 export type Facts =
   | { kind: "pending" }
   | { kind: "unsupported" }
   | { kind: "failed" }
-  | { kind: "read"; development: boolean; versions: Record<string, VersionFacts>; stories: Record<string, StoryFacts> };
+  | { kind: "read"; development: boolean; versions: Record<string, VersionFacts>; stories: Record<string, StoryFacts>; /** Only where the project has one. */ superstories?: Record<string, SuperstoryFacts>; /** What the world adds to the records (never the records themselves): the differences that have lasted long enough to be said, by Superstory. */ outOfDate?: Record<string, readonly PartDifference[]> };
 
 export const initialFacts = (): Facts => ({ kind: "pending" });
 
@@ -53,9 +55,17 @@ function read(records: RecordsMessage): Facts {
   }
   const stories: Record<string, StoryFacts> = {};
   for (const item of records.stories) {
-    stories[item.path] = { stages: item.stages.map((stage) => recorded<StageTerm>(stage)), slices: "no" in item.slices ? { no: item.slices.no } : [...item.slices] };
+    stories[item.path] = { stages: item.stages.map((stage) => recorded<StageTerm>(stage)), slices: "no" in item.slices ? { no: item.slices.no } : [...item.slices], ...(item.hub === undefined ? {} : { hub: item.hub }) };
   }
-  return { kind: "read", development: records.development, versions, stories };
+  if (records.superstories === undefined || records.superstories.length === 0) return { kind: "read", development: records.development, versions, stories };
+  const superstories: Record<string, SuperstoryFacts> = {};
+  for (const { path, closed, parts } of records.superstories) {
+    superstories[path] = {
+      closed: closed === null ? null : recorded<string>(closed),
+      parts: "no" in parts ? { no: parts.no } : parts.map(({ part, status }) => ({ part: "no" in part ? { no: part.no } : { number: part.number, name: part.name }, status: recorded<PartStatus>(status) })),
+    };
+  }
+  return { kind: "read", development: records.development, versions, stories, superstories };
 }
 
 const known = new WeakMap<Snapshot["records"], Facts>();

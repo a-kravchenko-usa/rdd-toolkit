@@ -22,11 +22,12 @@ import {
   readOptionalDate,
   readState,
   readDate,
+  readSuperstoryClosure,
   valueOf,
 } from "./values.js";
-import type { MigrationClosure, NonValueKind, Value } from "./values.js";
+import type { MigrationClosure, NonValueKind, SuperstoryClosure, Value } from "./values.js";
 
-export type ContractId = "C1" | "C2" | "C3" | "C4" | "C5" | "C6" | "C7" | "C8" | "C9";
+export type ContractId = "C1" | "C2" | "C3" | "C4" | "C5" | "C6" | "C7" | "C8" | "C9" | "C10";
 
 /** One point of nonconformance. The label is never document text. */
 export interface DocumentIssue {
@@ -54,6 +55,28 @@ export interface MigrationHubReading {
   readonly stages: readonly StageReading[];
   readonly issues: readonly DocumentIssue[];
 }
+
+/** One row of a Superstory's parts table: the `Part` cell as written, and its status. */
+export interface PartRow {
+  readonly part: string;
+  readonly status: Value<string>;
+}
+
+/** C10 and C7 `Name`: a Superstory hub (Story v3.1/004). */
+export interface SuperstoryHubReading {
+  readonly name: Value<string>;
+  readonly closure: Value<SuperstoryClosure>;
+  /** `true` only if `Closure` reads `Closed <date>`. It is never derived from the rows: no document is compared with another. */
+  readonly closed: Value<boolean>;
+  readonly parts: Value<readonly PartRow[]>;
+  readonly issues: readonly DocumentIssue[];
+}
+
+/**
+ * What kind of hub a text is under the set (FR-012): `superstory` with the parts section and no stage section, `ambiguous` with both,
+ * and `story` otherwise, a hub with neither being a Story with missing stages. A set without C10 reads every hub as a Story.
+ */
+export type HubKind = "story" | "superstory" | "ambiguous";
 
 export interface VersionStoryRow {
   readonly story: string;
@@ -159,12 +182,37 @@ function readStageRows(lines: readonly Line[], spec: StageSpec, contract: Contra
   });
 }
 
-/** C1 and C7: the Story Control Hub. */
+function kindOfLines(lines: readonly Line[], set: RecordContractSet): HubKind | "neither" {
+  if (set.superstory === undefined) return "story";
+  const parts = sectionsOf(lines, set.superstory.parts.heading).length > 0;
+  const stages = sectionsOf(lines, set.storyStages.heading).length > 0;
+  if (parts && stages) return "ambiguous";
+  return parts ? "superstory" : stages ? "story" : "neither";
+}
+
+export function hubKindOf(text: string, set: RecordContractSet): HubKind {
+  const kind = kindOfLines(readLines(text), set);
+  return kind === "neither" ? "story" : kind;
+}
+
+/** Why a text that can be read is the hub of nothing (Story v3.1/005, FR-017): both sections, or neither; `undefined` when it has exactly one. A set without C10 knows no such text. */
+export function hubProblemOf(text: string, set: RecordContractSet): "ambiguous" | "neither" | undefined {
+  const kind = kindOfLines(readLines(text), set);
+  return kind === "ambiguous" || kind === "neither" ? kind : undefined;
+}
+
+/** C1 and C7: the Story Control Hub. A hub with both the stage and the parts sections (under C10) has ambiguous stages, one issue. */
 export function readStoryHub(text: string, set: RecordContractSet): StoryHubReading {
   const lines = readLines(text);
   const issues: DocumentIssue[] = [];
   const name = readField(lines, set.storyName.label, "C7", readName, issues);
-  const stages = readStageRows(lines, { ...set.storyStages, exact: false }, "C1", issues);
+  let stages: StageReading[];
+  if (kindOfLines(lines, set) === "ambiguous") {
+    issues.push({ contract: "C1", result: "ambiguous" });
+    stages = noStages(set.storyStages.rows, "ambiguous");
+  } else {
+    stages = readStageRows(lines, { ...set.storyStages, exact: false }, "C1", issues);
+  }
   const closing = stages.find((stage) => stage.label === set.storyStages.closedRow);
   let closed: Value<boolean>;
   if (closing === undefined) closed = nonValue("missing");
@@ -182,6 +230,37 @@ export function readMigrationHub(text: string, set: RecordContractSet): Migratio
   const closure = readField(lines, m.closureLabel, "C8", (value) => readClosure(value, m.notClosed, m.closedPrefix, m.decisionPrefix), issues);
   const stages = readStageRows(lines, { ...m.stages, exact: true }, "C8", issues);
   return { name, closure, stages, issues };
+}
+
+/** C10 and C7: a Superstory hub. Its parts are read as rows of a closed status set; whether the closure holds is the agents' business. */
+export function readSuperstoryHub(text: string, set: RecordContractSet): SuperstoryHubReading {
+  const lines = readLines(text);
+  const issues: DocumentIssue[] = [];
+  const name = readField(lines, set.storyName.label, "C7", readName, issues);
+  const s = set.superstory;
+  if (s === undefined) {
+    // Never reached by the reader, which reads a Superstory only under a set with C10.
+    return { name, closure: nonValue("missing"), closed: nonValue("missing"), parts: nonValue("missing"), issues };
+  }
+  const closure = readField(lines, s.closureLabel, "C10", (value) => readSuperstoryClosure(value, s.notClosed, s.closedPrefix), issues);
+  const closed: Value<boolean> = closure.kind === "value" ? valueOf(closure.value.closed) : nonValue(closure.kind);
+  const located = locateTable(lines, s.parts.heading, [s.parts.keyColumn, s.parts.stateColumn]);
+  let parts: Value<readonly PartRow[]>;
+  if (located.kind !== "table") {
+    issues.push({ contract: "C10", result: located.kind });
+    parts = nonValue(located.kind);
+  } else {
+    const keyColumn = located.columns[s.parts.keyColumn] as number;
+    const stateColumn = located.columns[s.parts.stateColumn] as number;
+    parts = valueOf(
+      located.table.rows.map((row, index) => {
+        const status = readState(cellOf(row, stateColumn), s.parts.terms);
+        if (status.kind !== "value") issues.push({ contract: "C10", result: status.kind, label: `row ${index + 1}` });
+        return { part: cellOf(row, keyColumn), status };
+      }),
+    );
+  }
+  return { name, closure, closed, parts, issues };
 }
 
 /** C2, C6 and C9: the Version Control Hub. */

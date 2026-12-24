@@ -27,7 +27,7 @@ export function Shell() {
         <a
           href={`#/${INDEX_ID}`}
           title="Back to the index"
-          style={{ position: "fixed", top: 8, left: 8, zIndex: 1000, font: "12px system-ui, sans-serif", color: "#888", opacity: 0.45, textDecoration: "none", mixBlendMode: "difference" }}
+          style={{ position: "fixed", ...(current.meta.topTaken === true ? { bottom: 8 } : { top: 8 }), left: 8, zIndex: 1000, font: "12px system-ui, sans-serif", color: "#888", opacity: 0.45, textDecoration: "none", mixBlendMode: "difference" }}
         >
           ☰ index
         </a>

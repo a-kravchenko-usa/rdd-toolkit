@@ -36,8 +36,8 @@ const WRITERS = [
   "rdd-tasks",
 ];
 
-// The contract set of the BUNDLED methodology (3.0.0 since Story v2.4/004: the same contracts as 2.2.0, which stays selectable and frozen).
-const set = selectRecordContractSet("3.0.0") as RecordContractSet;
+// The contract set of the BUNDLED methodology (3.1.0 since Story v3.1/004: the contracts of 2.2.0, which stays selectable and frozen, plus C10).
+const set = selectRecordContractSet("3.1.0") as RecordContractSet;
 const headingText = (anchor: HeadingAnchor): string => `${"#".repeat(anchor.level)} ${anchor.text}`;
 const ticks = (cell: string): string[] => [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1] ?? "");
 
@@ -191,7 +191,7 @@ describe.skipIf(skip)(title, () => {
     expect(skill("rdd-plan")).toContain(`Use the stage states defined in [Machine-Readable Record Contracts]`);
     expect(skill("rdd-register-version")).not.toMatch(/RDD Core conventions|base version's conventions/);
     expect(skill("rdd-register-version")).toContain("registry table defined in [Machine-Readable Record Contracts]");
-    expect(skill("rdd-migrate")).toContain("remain the source for Story 000 and are unchanged");
+    expect(skill("rdd-migrate")).toContain("It defines the form of the Story 000 hub, and the template in §3.1 follows it.");
   });
 });
 }
@@ -206,12 +206,14 @@ describe("the distributed copy's version is the one the contract data is keyed t
     expect(entries.map((entry) => entry.version)).toContain(set.methodologyVersion);
     const manifest = JSON.parse(readFileSync(methodologyLocation.manifestPath, "utf8")) as { methodologyVersion: string };
     expect(manifest.methodologyVersion).toBe(set.methodologyVersion);
-    expect(set.methodologyVersion).toBe("3.0.0");
+    expect(set.methodologyVersion).toBe("3.1.0");
   });
 
-  it("carries the contracts of 2.2.0 over unchanged: the two sets differ in their version alone, and the frozen set is still selectable", () => {
+  it("carries the contracts of 2.2.0 over unchanged and adds only C10: the two sets differ in their version and the Superstory contract alone, and the frozen set is still selectable", () => {
     const earlier = selectRecordContractSet("2.2.0") as RecordContractSet;
     expect(earlier.methodologyVersion).toBe("2.2.0");
-    expect({ ...earlier, methodologyVersion: "x" }).toEqual({ ...set, methodologyVersion: "x" });
+    expect(earlier.superstory).toBeUndefined();
+    expect(set.superstory).toBeDefined();
+    expect({ ...earlier, methodologyVersion: "x", superstory: set.superstory }).toEqual({ ...set, methodologyVersion: "x" });
   });
 });

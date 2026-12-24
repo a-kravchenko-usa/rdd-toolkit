@@ -2,7 +2,7 @@
 
 RDD Toolkit works with two agents: Claude Code and OpenAI Codex. A project can have either or both. This page covers Codex: how to use it, what has been verified, and what to watch out for.
 
-> **Read this first.** A full Story has been run on a real Codex, from Specify to Reconcile, with methodology 2.2.0 and in a project prepared for it: see [Before your first Story](#before-your-first-story). No real agent has run with the methodology the Toolkit bundles now, 3.0.0. [What has been verified](#what-has-been-verified) says what was checked and how.
+> **Read this first.** A full Story has been run on a real Codex, from Specify to Reconcile, with methodology 2.2.0 and in a project prepared for it: see [Before your first Story](#before-your-first-story). No recorded test with a real Codex used the final text of a later version. Methodology 3.1.0, which the current Toolkit bundles, adds Superstories and moves the detailed steps into the commands; it was tested with Claude Code only, never with Codex. [What has been verified](#what-has-been-verified) says what was checked and how.
 
 ## Setting up
 
@@ -37,9 +37,9 @@ This installs the RDD Skills into `.agents/skills/`, where Codex looks for a pro
 - **Git, with a commit.** Test results are recorded against the commit they ran on, and a new Story number is checked against your shared branch.
 - **Your project described in `AGENTS.md`, section 2**: what it is, what it is written in, and whether you work alone. Until that is filled in, the agent is told not to choose a technology.
 
-**You do not have to build testing tools first.** With methodology 3.0.0, a project without a typecheck command, or without a command that records test results in `tests/status/TEST-STATUS.md`, can go ahead: the agent runs the tests you have and records each run in the Story. When you want automatic recording, `TEST_METHODOLOGY.md` says what it has to record.
+**You do not have to build testing tools first.** Since methodology 3.0.0, a project without a typecheck command, or without a command that records test results in `tests/status/TEST-STATUS.md`, can go ahead: the agent runs the tests you have and records each run in the Story. When you want automatic recording, `TEST_METHODOLOGY.md` says what it has to record.
 
-This differs from methodology 2.2.0, where a real Codex stopped before writing code in projects straight from `rdd init`. The corrected rules have not been tried with a real agent. If Codex still stops to ask about test reporting, answer it as you see fit: the rules no longer require a mechanism you do not have.
+This differs from methodology 2.2.0, where a real Codex stopped before writing code in projects straight from `rdd init`. The corrected rules have not been tried with a real Codex. If Codex still stops to ask about test reporting, answer it as you see fit: the rules no longer require a mechanism you do not have.
 
 Codex will also ask before it lists the processes running on your computer. `AGENTS.md` tells agents to look at them before they start work, and that is outside Codex's sandbox. It is Codex's own prompt, and it is yours to answer.
 
@@ -144,10 +144,9 @@ Three different things can be stopped, and closing a terminal does not stop all 
 
 ## Two places where the methodology still says Claude
 
-The methodology is the same for both agents, and two places in it follow Claude Code:
+The methodology is the same for both agents. It writes commands the Claude Code way, as `/rdd-plan`. In Codex, type `$rdd-plan`. The full Story runs on Codex were made this way, and the wording did not get in the way.
 
-- Commands are written as `/rdd-plan`. In Codex, type `$rdd-plan`. The full Story runs on Codex were made this way, and the wording did not get in the way.
-- `DEVELOPMENT_METHODOLOGY.md` names the file of the `rdd-migrate` Skill by its path under `.claude/`. In a project set up for Codex only, that file is under `.agents/skills/`. Migrating a project with Codex has not been verified.
+Migrating a project with Codex has not been verified.
 
 ## What has been verified
 
@@ -177,6 +176,6 @@ The methodology is the same for both agents, and two places in it follow Claude 
 - A handoff: Claude Code wrote the spec, plan and tasks, a new Codex session implemented them, and a new Claude Code session reconciled the Story, with nothing passed between them but the files
 - `/rdd-plan` sent from Studio, with a model and a reasoning effort chosen in the letter
 
-**Not verified:** a Story with methodology 3.0.0, sending the other methodology commands from Studio to a real Codex, and migrating a project with Codex.
+**Not verified:** a Story with methodology 3.0.0 or 3.1.0, Superstories, sending the other methodology commands from Studio to a real Codex, and migrating a project with Codex.
 
 **Not checked at all:** any Codex version other than 0.178.0, and Codex on anything other than macOS.

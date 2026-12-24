@@ -11,6 +11,7 @@ import { runImport } from "./import.js";
 import { readLedger } from "./ledger.js";
 import { layoutOf } from "./paths.js";
 import { produce, produceLocal, Refusal } from "./produce.js";
+import type { Produced } from "./produce.js";
 import { recover, RecoverRefusal } from "./recover.js";
 import { repositoryRoot } from "./root.js";
 
@@ -22,7 +23,8 @@ export const USAGE = `Usage: node tools/presentation/dist/cli.js <command> [opti
           --approval <path#anchor> --documentation new:<version>|carry:<release> [--carry-artifacts <release>]
           [--presentation new|carry:<release> [--compatibility <path#anchor>]]
           [--baseline --freeze-start <rev>] [--public-decision <ref> --currency <ref> --pre-publication <ref>]
-      Produces the release of the current Toolkit version, such as v3.0.0, from the clean HEAD, a commit on main. A tag is not
+      Produces the release of the current Toolkit version, such as v3.0.0, from the clean HEAD, a commit on main. CHANGELOG.md
+      there must have a finished section for that version, which is printed last. A tag is not
       needed; if the Toolkit's release tag of the same name exists, it must point at HEAD and is recorded.
       If that release already exists, it is checked and reused: nothing is built or written.
       Reads Git; never writes it. A release that holds the presentation artifact, built or carried,
@@ -45,6 +47,16 @@ export const USAGE = `Usage: node tools/presentation/dist/cli.js <command> [opti
 export { repositoryRoot };
 
 class UsageError extends Error {}
+
+/** What `produce` prints for a release at `where`. A new one ends with its changelog section, for the Product Owner to read. */
+export function producedLines(result: Produced, where: string): string[] {
+  const lines = [result.reused ? `Reused ${result.release} (${result.line.kind}), which already exists at ${where}; nothing was built or written:` : `Produced ${result.release} (${result.line.kind}) at ${where}:`];
+  for (const artifact of result.line.artifacts) lines.push(`  ${artifact.file} ${artifact.integrity} (produced by ${artifact.producedBy.release})`);
+  if (result.line.studioBuiltFrom) lines.push(`  studioBuiltFrom ${result.line.studioBuiltFrom.package} ${result.line.studioBuiltFrom.integrity}; ${result.line.studioBuild!.inputs} package modules`);
+  lines.push(`  productRelease ${result.line.productRelease}; source ${result.line.source.commit}`);
+  if (result.section !== undefined) lines.push(result.section);
+  return lines;
+}
 
 /** Parses `--name value` pairs and bare `--flag`s; every name must be known. */
 export function parseOptions(args: readonly string[], values: readonly string[], flags: readonly string[] = []): Record<string, string | true> {
@@ -117,11 +129,7 @@ export async function main(argv: readonly string[]): Promise<number> {
           ...(typeof options["currency"] === "string" ? { currency: options["currency"] } : {}),
           ...(typeof options["pre-publication"] === "string" ? { prePublication: options["pre-publication"] } : {}),
         });
-        const where = path.relative(repositoryRoot, result.directory);
-        console.log(result.reused ? `Reused ${result.release} (${result.line.kind}), which already exists at ${where}; nothing was built or written:` : `Produced ${result.release} (${result.line.kind}) at ${where}:`);
-        for (const artifact of result.line.artifacts) console.log(`  ${artifact.file} ${artifact.integrity} (produced by ${artifact.producedBy.release})`);
-        if (result.line.studioBuiltFrom) console.log(`  studioBuiltFrom ${result.line.studioBuiltFrom.package} ${result.line.studioBuiltFrom.integrity}; ${result.line.studioBuild!.inputs} package modules`);
-        console.log(`  productRelease ${result.line.productRelease}; source ${result.line.source.commit}`);
+        for (const line of producedLines(result, path.relative(repositoryRoot, result.directory))) console.log(line);
         return 0;
       }
       case "produce-local": {

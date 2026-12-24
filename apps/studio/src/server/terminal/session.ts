@@ -56,6 +56,8 @@ export interface SessionProgram {
 
 export interface ProgramDetails {
   readonly target?: string;
+  /** Given for a Superstory only, which its path cannot tell from a Story (Story v3.1/005). */
+  readonly targetKind?: "superstory";
   readonly effort?: string;
   readonly resumed?: boolean;
   /** The integration whose agent was started: what a control for that terminal is looked up by (Story v3/002). */

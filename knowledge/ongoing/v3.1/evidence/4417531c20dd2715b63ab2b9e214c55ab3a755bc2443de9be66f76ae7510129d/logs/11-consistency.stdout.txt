@@ -1,0 +1,25 @@
+consistency: unsupported-claim PLATFORMS.md:24: no Linux run supports the outcome full
+consistency: unsupported-claim PLATFORMS.md:24: no Linux run supports the outcome full
+consistency: unsupported-claim PLATFORMS.md:24: no Linux run supports the outcome full
+consistency: unsupported-claim PLATFORMS.md:25: no Linux run supports the outcome full
+consistency: unsupported-claim PLATFORMS.md:25: no Linux run supports the outcome full
+consistency: unsupported-claim PLATFORMS.md:25: no Linux run supports the outcome full
+consistency: unsupported-claim PLATFORMS.md:26: no Linux run supports the outcome full
+consistency: unsupported-claim PLATFORMS.md:26: no Linux run supports the outcome full
+consistency: unsupported-claim PLATFORMS.md:26: no Linux run supports the outcome full
+consistency: unsupported-claim PLATFORMS.md:27: no Linux run supports the outcome full
+consistency: unsupported-claim PLATFORMS.md:27: no Linux run supports the outcome full
+consistency: unsupported-claim PLATFORMS.md:27: no Linux run supports the outcome full
+consistency: unsupported-claim PLATFORMS.md:28: no passed Linux run with an effective network block supports the installed Studio on debian-12 arm64 with Node.js 20.19.0 at tier V1
+consistency: unsupported-claim PLATFORMS.md:28: no passed Linux run with an effective network block supports the installed Studio on debian-12 arm64 with Node.js 22.12.0 at tier V1
+consistency: unsupported-claim PLATFORMS.md:28: no passed Linux run with an effective network block supports the installed Studio on debian-12 arm64 with Node.js 24.22.2 at tier V1
+consistency: unsupported-claim PLATFORMS.md:29: no passed Linux run with an effective network block supports the installed Studio on debian-12 x64 with Node.js 20.19.0 at tier V2
+consistency: unsupported-claim PLATFORMS.md:29: no passed Linux run with an effective network block supports the installed Studio on debian-12 x64 with Node.js 22.12.0 at tier V2
+consistency: unsupported-claim PLATFORMS.md:29: no passed Linux run with an effective network block supports the installed Studio on debian-12 x64 with Node.js 24.22.2 at tier V2
+consistency: unsupported-claim PLATFORMS.md:30: no passed Linux run with an effective network block supports the installed Studio on ubuntu-24.04 arm64 with Node.js 20.19.0 at tier V1
+consistency: unsupported-claim PLATFORMS.md:30: no passed Linux run with an effective network block supports the installed Studio on ubuntu-24.04 arm64 with Node.js 22.12.0 at tier V1
+consistency: unsupported-claim PLATFORMS.md:30: no passed Linux run with an effective network block supports the installed Studio on ubuntu-24.04 arm64 with Node.js 24.22.2 at tier V1
+consistency: unsupported-claim PLATFORMS.md:31: no passed Linux run with an effective network block supports the installed Studio on ubuntu-24.04 x64 with Node.js 20.19.0 at tier V2
+consistency: unsupported-claim PLATFORMS.md:31: no passed Linux run with an effective network block supports the installed Studio on ubuntu-24.04 x64 with Node.js 22.12.0 at tier V2
+consistency: unsupported-claim PLATFORMS.md:31: no passed Linux run with an effective network block supports the installed Studio on ubuntu-24.04 x64 with Node.js 24.22.2 at tier V2
+consistency: FAILED

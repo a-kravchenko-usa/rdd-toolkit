@@ -29,6 +29,11 @@ export function locations(facts: LocationFacts = {}): Locations {
   return { records, log: path.join(base("XDG_STATE_HOME", ".local/state"), "rdd-toolkit", "launcher.log") };
 }
 
+/** The folder of the user's settings (Story v3.1/007, FR-016): the one that holds the launcher records' folder. */
+export function settingsFolder(facts: LocationFacts = {}): string {
+  return path.dirname(locations(facts).records);
+}
+
 /** What creating a launcher needs to know about this computer and this Studio. A test supplies single facts. */
 export interface Machine {
   readonly platform: NodeJS.Platform;

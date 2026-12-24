@@ -55,6 +55,12 @@ const LATER_DECLARATIONS = new Map<string, string>([
   ["lib/studio/dist/server/attachments/protocol.js", "Story v2.1/011 module of image attachments (slice 3)"],
   ["lib/studio/dist/shared/attachments.js", "Story v2.1/011 vocabulary of image attachments shared with the page (slice 3)"],
   ["lib/methodology/resources/_claude/skills/rdd-rename-version/SKILL.md.resource", "Story v3/010: the rename-version Skill of methodology 2.3.0"],
+  ["lib/methodology/resources/_claude/skills/rdd-superstory/SKILL.md.resource", "Story v3.1/004: the Superstory Skill of methodology 3.1.0"],
+  ["lib/methodology/resources/_claude/skills/rdd-sync-superstory/SKILL.md.resource", "Story v3.1/004: the Superstory sync Skill of methodology 3.1.0"],
+  ["lib/studio/dist/page/assets/first-paint.js", "Story v3.1/007: the script of Studio's page that sets the theme before the first picture"],
+  ["lib/studio/dist/server/theme/file.js", "Story v3.1/007: the remembered theme, its file, service and messages (slice 3)"],
+  ["lib/studio/dist/server/theme/messages.js", "Story v3.1/007: the remembered theme, its file, service and messages (slice 3)"],
+  ["lib/studio/dist/server/theme/service.js", "Story v3.1/007: the remembered theme, its file, service and messages (slice 3)"],
   ["lib/studio/dist/server/launcher/stop.js", "Story v2.2/005: Stop Studio from the page (slice 2)"],
   ["lib/studio/dist/launch/dialog.js", "Story v2.2/005: launch and re-entry (slice 3)"],
   ["lib/studio/dist/launch/entry.js", "Story v2.2/005: launch and re-entry (slice 3)"],
@@ -107,6 +113,8 @@ const LATER_SUMMARIES = new Map<string, string>([
   // The first npm publication: the repository README is packaged (Product Owner's decision, 2026-12-22).
   ["package-metadata-and-legal", "48fc2400e45911116bc504bcd8f89f5c9894cdf68cac76f28a7c28dff5080494"],
 ]);
+/** Files of the starting inventory that a later piece of work removed, each an exact path, declared as the additions above are. */
+const LATER_REMOVALS = new Map<string, string>([["lib/studio/dist/server/documents/settings.js", "Story v3.1/007: the per-project theme setting is removed (slice 4)"]]);
 const pathsOf = (inventory: Inventory): Set<string> => new Set(inventory.components.flatMap((component) => component.entries.map((entry) => entry.path)));
 const ownPathsOf = (inventory: Inventory): Set<string> => new Set([...pathsOf(inventory)].filter((item) => !LATER_DECLARATIONS.has(item)));
 
@@ -148,11 +156,18 @@ describe("the product inventory against its state at Implement's start (AC-050)"
     }
   });
 
+  it("keeps its list of later removals exact: each was in the starting inventory and is not in the current one", () => {
+    for (const item of LATER_REMOVALS.keys()) {
+      expect(pathsOf(start).has(item), `${item} was in the starting inventory`).toBe(true);
+      expect(pathsOf(current).has(item), `${item} is gone now`).toBe(false);
+    }
+  });
+
   it("explains the whole difference: the files added, and the files removed, are exactly the register's", () => {
     const before = pathsOf(start);
     const after = ownPathsOf(current);
     const added = [...after].filter((item) => !before.has(item)).sort();
-    const removed = [...before].filter((item) => !after.has(item)).sort();
+    const removed = [...before].filter((item) => !after.has(item) && !LATER_REMOVALS.has(item)).sort();
     const addedByRegister = rows.filter((row) => row.change === "Added" || row.change === "Relocated").map((row) => (row.change === "Added" ? row.path : row.newPath)).sort();
     const removedByRegister = rows.filter((row) => row.change === "Removed" || row.change === "Relocated").map((row) => row.path).sort();
     expect(added).toEqual(addedByRegister);

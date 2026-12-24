@@ -3,17 +3,19 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { listMethodologyResources, readMethodologyResource } from "@rdd-toolkit/core";
 import { BEGIN, END, formatBlock, readProcedure } from "./record-format-docs.js";
-import { searchRuleProblems } from "./migration-skill-checks.js";
+import { rulesOf, searchRuleProblems } from "./migration-skill-checks.js";
 
 /**
  * Story 009, plan section 4.5.10 item 8 and risk T-4: the preparation record's format appears in two
  * texts, the methodology (installed with it) and the bootstrap procedure (used before installation).
- * Their delimited blocks must be byte-identical. The development copy is read only from an explicit
+ * Their delimited blocks must be byte-identical. Since Story v3.1/008 the methodology's text of it is in
+ * section 7.10 of the Skill `rdd-migrate`, in the development and in the distributed copy. The development copy is read only from an explicit
  * root named by the caller; the distributed copy is read through Core once it carries the block.
  */
 
 const explicitRoot = process.env["RDD_DEVELOPMENT_COPY_ROOT"];
 const METHODOLOGY = "DEVELOPMENT_METHODOLOGY.md";
+const MIGRATE = ".claude/skills/rdd-migrate/SKILL.md";
 
 /** Why the methodology text does not carry the format block; `undefined` when it does. */
 export function blockProblem(text: string | undefined): string | undefined {
@@ -21,8 +23,8 @@ export function blockProblem(text: string | undefined): string | undefined {
 }
 
 async function distributedMethodology(): Promise<string | undefined> {
-  if (!(await listMethodologyResources()).some((resource) => resource.path === METHODOLOGY)) return undefined;
-  return new TextDecoder().decode(await readMethodologyResource(METHODOLOGY));
+  if (!(await listMethodologyResources()).some((resource) => resource.path === MIGRATE)) return undefined;
+  return rulesOf(new TextDecoder().decode(await readMethodologyResource(MIGRATE)));
 }
 
 describe("the block extraction", () => {
@@ -109,6 +111,7 @@ describe("the preparation-record format is one text in two places (unconditional
     expect(blockProblem(await distributedMethodology())).toBeUndefined();
     expect(blockProblem(undefined)).toMatch(/does not carry/);
     expect(blockProblem("# a methodology without the block")).toMatch(/does not carry/);
+    expect(new TextDecoder().decode(await readMethodologyResource(METHODOLOGY))).not.toContain("rdd-preparation-record-format");
   });
 
   it("the block in the distributed methodology is byte-identical to the block in the bootstrap procedure", async () => {
@@ -123,10 +126,13 @@ describe("the preparation-record format is one text in two places (unconditional
 if (explicitRoot !== undefined && explicitRoot !== "") {
   describe("the development copy (explicit root named by the caller)", () => {
     it("the block in the development copy is byte-identical to the block in the bootstrap procedure", () => {
-      const inDevelopment = formatBlock(readFileSync(path.join(explicitRoot, METHODOLOGY), "utf8"));
+      const inDevelopment = formatBlock(rulesOf(readFileSync(path.join(explicitRoot, MIGRATE), "utf8")));
       const inProcedure = formatBlock(readProcedure());
       expect(inDevelopment).toBeDefined();
       expect(Buffer.from(inDevelopment ?? "").equals(Buffer.from(inProcedure ?? "x"))).toBe(true);
+    });
+    it("the core no longer carries a block of its own, so the format stands in exactly these two texts", () => {
+      expect(readFileSync(path.join(explicitRoot, METHODOLOGY), "utf8")).not.toContain("rdd-preparation-record-format");
     });
   });
 }
@@ -208,7 +214,7 @@ describe("correction package 3: the procedure protects every file §7.6 protects
   });
   if (explicitRoot !== undefined && explicitRoot !== "") {
     it("covers every pattern of the development copy's list (explicit root named by the caller)", () => {
-      const patterns = methodologyPatterns(readFileSync(path.join(explicitRoot, METHODOLOGY), "utf8"));
+      const patterns = methodologyPatterns(rulesOf(readFileSync(path.join(explicitRoot, MIGRATE), "utf8")));
       expect(patterns.length).toBeGreaterThanOrEqual(12);
       expect(patterns.filter((pattern) => !inProcedure.includes(pattern))).toEqual([]);
     });

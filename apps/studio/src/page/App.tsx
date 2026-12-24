@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ConnectionStatus, PRODUCT_NAME, ProjectIdentity, titleOf } from "./components";
 import { CommandsController, type CommandsModel } from "./commands/controller.js";
 import { createConnection } from "./connection";
@@ -12,8 +12,9 @@ import type { ObservationModel } from "./observation";
 import { copyContentOf } from "./documents/copy-content.js";
 import { DocumentWindows, type DocumentWindow } from "./documents/windows.js";
 import { Compare } from "./documents/Compare.js";
-import { applyTheme, browserThemeHost } from "./documents/theme.js";
-import type { Theme } from "./documents/theme.js";
+import { applyTheme, browserThemeHost, choiceOfRoot } from "./theme/root.js";
+import { ThemeController, type ThemeModel } from "./theme/controller.js";
+import { useLight } from "./theme/useLight.js";
 import { DocumentWorkspace } from "./documents/DocumentWorkspace.js";
 import { browserHistory } from "./documents/browser-address.js";
 import { Navigation } from "./documents/navigation.js";
@@ -24,7 +25,6 @@ import { initialTerminals } from "./terminal/terminals";
 import type { TerminalsModel } from "./terminal/terminals";
 import { TerminalView } from "./terminal/xterm-view";
 import { WorldLayout, type TerminalPart } from "./WorldLayout.js";
-import { environmentAt } from "@rdd-toolkit/presentation/appearance";
 import { useClock } from "@rdd-toolkit/presentation/foundation";
 import { SearchController, initialSearch, type SearchModel } from "./search/controller.js";
 import { WorkingTreeController, initialWorkingTree, type WorkingTreeModel } from "./workingTree/controller.js";
@@ -72,11 +72,18 @@ export function App(props: { ticket?: string | undefined }) {
   const [launcherController, setLauncherController] = useState<LauncherController | undefined>();
   const [launcherModel, setLauncherModel] = useState<LauncherModel>(initialLauncher);
   const themeHost = useRef(browserThemeHost());
-  // The page is light by day and dark by night, by the user's own clock: there is no theme control and no stored theme (the server's setting is no longer read by the page). The same clock
-  // is handed to the layout, which derives the world's sky from it.
+  // Story v3.1/007: the light is the choice's (always midday, always midnight, or the user's own clock), and the page is light or dark with it. The clock is handed to the layout too.
   const now = useClock();
-  const theme: Theme = environmentAt(now).ui === "day" ? "light" : "dark";
+  const [themeModel, setThemeModel] = useState<ThemeModel>(() => ({ choice: choiceOfRoot(), unremembered: 0 }));
+  const [theming] = useState(() => {
+    const controller: ThemeController = new ThemeController(themeModel.choice, () => setThemeModel(controller.model));
+    return controller;
+  });
+  const light = useLight(themeModel.choice, now);
+  // drawn again only when the daylight passes one half, not for each frame of a change
+  const theme = useSyncExternalStore(light.subscribe, light.theme, light.theme);
   useLayoutEffect(() => applyTheme(themeHost.current, theme), [theme]);
+  const onChooseTheme = useCallback((next: ThemeModel["choice"]) => theming.choose(next), [theming]);
   const [state, setState] = useState<ConnectionState>("connecting");
   const [observation, setObservation] = useState<ObservationModel>(initialObservation);
   // The project's records (Story v2/009): page memory only; a later `records` message replaces them wholly, a lost connection keeps them (SD-11).
@@ -99,6 +106,7 @@ export function App(props: { ticket?: string | undefined }) {
         // The channel is always the page's own origin: nothing here is configurable.
         const address = `${globalThis.location.protocol === "https:" ? "wss:" : "ws:"}//${globalThis.location.host}/api/channel`;
         const channel: { current?: ReturnType<typeof createConnection> } = {};
+        theming.connect((text) => channel.current?.send(text) ?? false);
         const terminal = new TerminalController({
           send: (text) => void channel.current?.send(text),
           sendBinary: (data) => channel.current?.sendBinary(data) ?? false,
@@ -165,6 +173,7 @@ export function App(props: { ticket?: string | undefined }) {
               finding.setLive(false);
               stopping.setLive(false);
               launching.setLive(false);
+              theming.setLive(false);
             }
             if (next !== "connected" && next !== "connecting") docs.channelClosed(next === "stopped");
             // A document address held by a reload or a history entry of this instance opens once the channel is live (PD-6e: a hand-typed one opens nothing).
@@ -186,11 +195,13 @@ export function App(props: { ticket?: string | undefined }) {
             finding.setLive(terminal.model.live);
             stopping.setLive(terminal.model.live);
             launching.setLive(terminal.model.live);
+            theming.setLive(terminal.model.live);
           },
           onTreeMessage: (message) => working.receive(message),
           onSearchMessage: (message) => finding.receive(message),
           onStopMessage: (message) => stopping.receive(message),
           onLauncherMessage: (message) => launching.receive(message),
+          onThemeMessage: (message) => theming.receive(message),
           onLauncherFrame: (data) => launching.receiveFrame(data),
           onCommandMessage: (message) => command.receive(message),
           onBinary: (data) => terminal.receiveFrame(data),
@@ -341,6 +352,7 @@ export function App(props: { ticket?: string | undefined }) {
     <main>
       <WorldLayout
         now={now}
+        theme={{ theme, light, choice: themeModel.choice, unremembered: themeModel.unremembered, onChoose: onChooseTheme }}
         identity={identity === undefined ? <h1>{PRODUCT_NAME}</h1> : <ProjectIdentity name={identity.name} root={identity.root} />}
         connection={<ConnectionStatus state={state} />}
         observed={observed}

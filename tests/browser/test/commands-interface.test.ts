@@ -117,6 +117,23 @@ describe.each(ENGINES)("the board and the letter in %s", (engine) => {
     });
   });
 
+  it("an Escape at the very moment the board enters the page folds it and gives the focus back (Story v3.1/005, SC-005)", async () => {
+    await onPage(engine, async (page) => {
+      // pressed by the page itself, as soon as the dialog is in the document and before anything is painted
+      await page.evaluate(`new MutationObserver((_, observer) => {
+        const dialog = document.querySelector('[role="dialog"][aria-label="Story actions"]');
+        if (dialog === null) return;
+        observer.disconnect();
+        window.rdd.pressed = true;
+        document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      }).observe(document.body, { childList: true, subtree: true })`);
+      await page.locator("#board-opener").click();
+      await expect.poll(() => page.evaluate("window.rdd.pressed")).toBe(true);
+      await page.getByRole("dialog", { name: "Story actions" }).waitFor({ state: "detached", timeout: 5_000 });
+      expect(await focused(page)).toBe("board-opener");
+    });
+  });
+
   it("the letter shows the command, sends only through the handler and gives the focus back when cancelled (BC-06, AC-035)", async () => {
     await onPage(engine, async (page) => {
       await page.locator("#letter-opener").click();

@@ -19,15 +19,24 @@ const SCRIPT = `
   const file = (name) => ({ name, type: "file" });
   const dir = (name, ...children) => ({ name, type: "directory", children: children.sort((a, b) => (a.name < b.name ? -1 : 1)) });
   const STORY = "knowledge/ongoing/v2/stories/001-lantern";
+  const HARBOUR = "knowledge/ongoing/v2/stories/003-harbour";
   const snapshot = ({ extra = [], v2 = "In Development", third = false } = {}) => ({
     snapshot: 1,
     methodology: { declared: null, bundled: null, development: false },
     knowledge: { presence: "present", node: dir("knowledge",
       dir("fundamental", file("overview.md"), dir("product", file("a.md"), file("b.md")), dir("technical", file("c.md")), dir("show-runners", file("d.md")), ...extra.map((name) => dir(name, file("x.md")))),
       dir("ongoing", dir("v1", file("v1.md")), ...(third ? [dir("v3", file("v3.md"))] : []), dir("v2", file("v2.md"), file("ISSUES.md"), file("RELEASE-BLOCKERS.md"), dir("fixes", dir("Q-001-lamp", file("notes.md"))),
-        dir("stories", dir("001-lantern", file("001-lantern.md"), file("01-spec.md"), file("02-plan.md"), file("03-tasks.md"), file("04-reconcile.md")), dir("002-empty-handed"))))) },
+        dir("stories", dir("001-lantern", file("001-lantern.md"), file("01-spec.md"), file("02-plan.md"), file("03-tasks.md"), file("04-reconcile.md")), dir("002-empty-handed"),
+          // Story v3.1/005: a Superstory with nested Stories, one whose state cannot be read, and a folder whose hub is missing
+          dir("003-harbour", file("003-harbour.md"), dir("001-quay", file("001-quay.md"), file("01-spec.md")), dir("002-crane", file("002-crane.md"))), dir("004-lighthouse", file("004-lighthouse.md")), dir("005-lost", dir("001-part", file("001-part.md"))))))) },
     records: { type: "records", status: "read", development: false,
-      stories: [{ path: STORY, stages: ["Completed", "In Progress", "Skipped", "Not Started", "Awaiting Approval", "Not Started"], slices: [true, false] }],
+      superstories: [
+        { path: HARBOUR, closed: null, parts: [["001", "quay", "Completed"], ["002", "crane", "Paused"], ["003", "tide", "Not Started"], ["004", "fog", "Proposed"], ["005", "bell", "Removed"], ["006", "buoy", "In Progress"]].map(([number, name, status]) => ({ part: { number, name }, status })) },
+        { path: "knowledge/ongoing/v2/stories/004-lighthouse", closed: null, parts: { no: "invalid" } },
+      ],
+      stories: [...["001-quay", "002-crane"].map((name) => ({ path: HARBOUR + "/" + name, stages: ["Completed", "Completed", "Skipped", "Completed", "In Progress", "Not Started"], slices: [true, false] })),
+        { path: "knowledge/ongoing/v2/stories/005-lost", hub: "missing", stages: Array(6).fill({ no: "missing" }), slices: { no: "missing" } },
+        { path: STORY, stages: ["Completed", "In Progress", "Skipped", "Not Started", "Awaiting Approval", "Not Started"], slices: [true, false] }],
       versions: [
         { path: "knowledge/ongoing/v1", status: "Released", released: "2026-03-04", issues: { open: 0 }, blockers: { open: 0 } },
         ...(third ? [{ path: "knowledge/ongoing/v3", status: "In Development", released: null, issues: { open: 0 }, blockers: { open: 0 } }] : []),
@@ -98,6 +107,7 @@ const STATES = [
 
 const PLACES = [
   { city: "ongoing", path: [] }, { city: "ongoing", path: ["v2"] }, { city: "ongoing", path: ["v2", "stories"] }, { city: "ongoing", path: ["v2", "stories", "001-lantern"] }, { city: "ongoing", path: ["v2", "fixes"] },
+  { city: "ongoing", path: ["v2", "stories", "003-harbour"] },
   { city: "fundamental", path: [] }, { city: "fundamental", path: ["product"] },
 ] as const;
 const PLACE_STATES = [["winter night", "2026-01-15T00:00:00-06:00"], ["spring dawn", "2026-04-15T05:10:00-05:00"], ["summer noon", "2026-07-15T12:00:00-05:00"], ["autumn dusk", "2026-10-15T17:50:00-05:00"]] as const;
@@ -241,6 +251,26 @@ describe.each(ENGINES)("the world's text, judged as a consumer's contrast scan j
       // the places really hold what Q-012 named
       for (const word of ["New Version", "New Story", "Report a defect"]) expect([...seen], word).toContain(word);
       expect([...new Set([...problems].map((p) => p.replace(/^[^,]+, /, "")))]).toEqual([]);
+    });
+  });
+
+  // Story v3.1/005 (NFR-6, AC-016): a Superstory's actions are a handler of their own. This page's consumer gives none, and then one for Stories only
+  it("shows a Superstory and its parts to a consumer without the Superstory's handler, and offers no actions for it, not even to a consumer of `board`", async () => {
+    await withPage(engine, { viewport: { width: 1280, height: 900 }, now: NOW }, async (page) => {
+      await page.goto(`${server.origin}/`);
+      const inside = async (path: string[]): Promise<void> => {
+        await page.evaluate(`window.rdd.props({ place: ${JSON.stringify({ city: "ongoing", path })} })`);
+        await page.waitForFunction((want) => { const c = (window as unknown as { rdd: { handle(): { current(): { path: string[]; atRest: boolean } } } }).rdd.handle().current(); return c.path.join("/") === want && c.atRest; }, path.join("/"));
+      };
+      await inside(["v2", "stories", "003-harbour"]);
+      await page.locator('[data-object="superstory-hub"]').waitFor({ state: "attached" });
+      expect(await page.locator("[data-paused]").count()).toBe(1);
+      const actions = () => page.evaluate(() => [document.querySelectorAll(".world-actions").length, [...document.querySelectorAll(".world-level")].filter((row) => /actions for/.test(row.textContent ?? "")).length]);
+      expect(await actions()).toEqual([0, 0]);
+      await page.evaluate(`window.rdd.props({ handlers: { openDocument: () => undefined, board: { label: (story) => "actions for " + story, render: () => null } } })`);
+      expect(await actions()).toEqual([0, 0]);
+      await inside(["v2", "stories", "003-harbour", "001-quay"]);
+      expect(await actions()).toEqual([1, 1]);
     });
   });
 

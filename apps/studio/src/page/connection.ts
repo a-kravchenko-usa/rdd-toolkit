@@ -57,6 +57,8 @@ export interface ConnectionOptions {
   onStopMessage?(message: unknown): void;
   /** The launcher's state and results (Story v2.2/005). */
   onLauncherMessage?(message: unknown): void;
+  /** The remembered theme and the answer to a choice (Story v3.1/007). */
+  onThemeMessage?(message: unknown): void;
   /** A piece of the launcher's icon (binary frame kind 4). */
   onLauncherFrame?(data: ArrayBuffer | Uint8Array): void;
   /** Takes every binary frame of terminal output (kind 1). */
@@ -97,7 +99,10 @@ const STOP_TYPES: ReadonlySet<string> = new Set(["studio-stop-summary", "studio-
 const LAUNCHER_TYPES: ReadonlySet<string> = new Set(["launcher-state", "launcher-result", "launcher-icon-result", "launcher-icon-data"]);
 
 /** The messages of the document surface that the server sends (Story v2/005). */
-const DOCUMENT_TYPES: ReadonlySet<string> = new Set(["doc-refused", "doc-image-refused", "doc-version", "doc-saved", "doc-written-unconfirmed", "doc-unavailable", "doc-cannot-save", "doc-read-only", "doc-link-outcomes", "settings-result"]);
+const DOCUMENT_TYPES: ReadonlySet<string> = new Set(["doc-refused", "doc-image-refused", "doc-version", "doc-saved", "doc-written-unconfirmed", "doc-unavailable", "doc-cannot-save", "doc-read-only", "doc-link-outcomes"]);
+
+/** The messages of the theme that the server sends (Story v3.1/007). */
+const THEME_TYPES: ReadonlySet<string> = new Set(["theme-state", "theme-result"]);
 
 function parse(data: unknown): { type?: unknown; instance?: unknown } | undefined {
   if (typeof data !== "string") return undefined;
@@ -214,6 +219,9 @@ export function createConnection(options: ConnectionOptions): Connection {
         } else if (state === "connected" && typeof message?.type === "string" && LAUNCHER_TYPES.has(message.type)) {
           armSilence();
           options.onLauncherMessage?.(message);
+        } else if (state === "connected" && typeof message?.type === "string" && THEME_TYPES.has(message.type)) {
+          armSilence();
+          options.onThemeMessage?.(message);
         } else if (state === "connected" && message?.type === "search-result") {
           armSilence();
           options.onSearchMessage?.(message);

@@ -17,8 +17,8 @@ const all = (): string[] =>
 const IDENTIFIERS = [/^http:\/\/www\.w3\.org\//, /^https:\/\/react\.dev\/errors\//];
 
 describe("the built page", () => {
-  it("is exactly an index page, one script and one stylesheet, with fixed names, and every entry is a regular file", () => {
-    expect(all()).toEqual(["assets/studio.css", "assets/studio.js", "index.html"]);
+  it("is exactly an index page, the first picture's script, one page script and one stylesheet, with fixed names, and every entry is a regular file", () => {
+    expect(all()).toEqual(["assets/first-paint.js", "assets/studio.css", "assets/studio.js", "index.html"]);
     for (const file of all()) expect(lstatSync(path.join(page, file)).isFile()).toBe(true);
   });
 
@@ -27,9 +27,12 @@ describe("the built page", () => {
     for (const remnant of ["world-knowledge", "Expand Knowledge", "Collapse Knowledge", "Documents open from the project view", "open-entry", "ProjectState", "Project state"]) expect(text, remnant).not.toContain(remnant);
   });
 
-  it("links only its two assets and has no inline script, no inline style, no remote URL and no event handler attribute", () => {
+  it("links only its three assets and has no inline script, no inline style, no remote URL and no event handler attribute", () => {
     const html = read("index.html");
-    expect([...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].map((match) => [match[1]?.includes('src="/assets/studio.js"'), (match[2] ?? "").trim()])).toEqual([[true, ""]]);
+    expect([...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].map((match) => [match[1]?.includes('src="/assets/studio.js"'), (match[2] ?? "").trim()])).toEqual([[false, ""], [true, ""]]);
+    // the first picture's script blocks, stands before the stylesheet and is Studio's own file (Story v3.1/007)
+    expect(html).toContain('<script src="/assets/first-paint.js"></script>');
+    expect(html.indexOf("/assets/first-paint.js")).toBeLessThan(html.indexOf("/assets/studio.css"));
     expect([...html.matchAll(/<link\b[^>]*>/g)].map((match) => /href="([^"]*)"/.exec(match[0])?.[1])).toEqual(["/assets/studio.css"]);
     expect(html).not.toMatch(/<style\b|\bstyle=|\bon[a-z]+=|javascript:|https?:\/\/|\/\/[a-z]/i);
     expect(html).toContain('<div id="root"></div>');
@@ -48,18 +51,21 @@ describe("the built page", () => {
   });
 
   it("registers no service worker and uses no dynamic code (AC-029)", () => {
-    for (const file of ["assets/studio.js", "index.html"]) {
+    for (const file of ["assets/first-paint.js", "assets/studio.js", "index.html"]) {
       const text = read(file);
       expect(text, file).not.toMatch(/serviceWorker\.register|navigator\.serviceWorker/);
       expect(text, file).not.toMatch(/\bnew Function\s*\(|\beval\s*\(/);
     }
   });
 
-  it("follows the system's light and dark preference and its reduced-motion preference, in relative units", () => {
+  it("follows the reduced-motion preference and never the system's light and dark one, in relative units (Story v3.1/007, FR-023)", () => {
     const css = read("assets/studio.css");
-    expect(css).toContain("prefers-color-scheme:dark");
+    for (const file of all().filter((each) => each !== "assets/studio.js")) expect(read(file), file).not.toContain("prefers-color-scheme");
+    // The program names it in one place only: the pattern that reads the condition a document's own picture states (FR-005). It never asks the system.
+    const script = read("assets/studio.js");
+    expect(script.split("prefers-color-scheme")).toHaveLength(2);
+    expect(script).toContain(String.raw`prefers-color-scheme\s*:\s*(light|dark)`);
     expect(css).toContain("prefers-reduced-motion:reduce");
-    expect(css).toMatch(/color-scheme:\s*light dark/);
     // The page's own stylesheet is in relative units; the emulator's rules, merged into the same file, are the library's (pixel sizes of its cells).
     expect(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "src", "page", "studio.css"), "utf8")).not.toMatch(/\d(px)\b/);
   });

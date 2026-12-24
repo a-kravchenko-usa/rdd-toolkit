@@ -11,7 +11,7 @@ import { binPath, cleanEnv, exec } from "./process-helpers.js";
 import { cleanup, initializedProject, launchAddressOf, scratch, startStudio, waitFor } from "./studio-helpers.js";
 import { authWire, claimWire, launchWire, openWire, pageHeaders } from "./terminal-wire.js";
 import { encodeRecreate, encodeSave } from "../../studio/src/page/documents/protocol.js";
-import { http, headerOf, treeSnapshot } from "./studio-helpers.js";
+import { http, headerOf, treeSnapshot, userSettings } from "./studio-helpers.js";
 
 // Story v2/005: the process-level behavioral scenarios of plan §9 for the document workspace (SC-001 to SC-006; this file grows with the slices). Conditions of all of
 // them: the built Studio runs as a child process through the shipped command; the home is temporary; the test page client (document-wire.ts) is built from the page's
@@ -456,11 +456,10 @@ describe("SC-001: open, edit with byte fidelity, autosave and a remembered theme
 
     // 4. choose Dark
     const id = (client as unknown as { wire: typeof wire }).wire;
-    id.send(JSON.stringify({ type: "settings-theme", id: 900, theme: "dark" }));
-    await client.until(() => wire.texts.some((message) => message["type"] === "settings-result" && message["id"] === 900 && message["remembered"] === true), "the settings answer");
-    const settings = readFileSync(path.join(root, ".rdd", "local.json"), "utf8");
-    expect(JSON.parse(settings)).toEqual({ studio: { theme: "dark" } });
-    expect(settings.endsWith("\n")).toBe(true);
+    const themeFile = userSettings(home);
+    id.send(JSON.stringify({ type: "theme-set", id: 900, theme: "dark" }));
+    await client.until(() => wire.texts.some((message) => message["type"] === "theme-result" && message["id"] === 900 && message["remembered"] === true), "the theme answer");
+    expect(readFileSync(themeFile, "utf8")).toBe('{"theme":"dark"}\n');
 
     // 5. SIGTERM, start again on another port, load `/` with the new session
     const firstPort = await instance.port();
@@ -472,14 +471,14 @@ describe("SC-001: open, edit with byte fidelity, autosave and a remembered theme
     expect(secondPort).not.toBe(firstPort);
     const relaunch = await launchWire(await launchAddressOf(second));
     const page = await http(secondPort, { target: "/", headers: [`Cookie: ${relaunch.cookie}`, `Origin: http://127.0.0.1:${String(secondPort)}`] });
-    expect(page.body).toContain('data-theme="dark"');
+    expect(page.body).toContain('data-theme-choice="dark"');
     second.child.kill("SIGTERM");
     await second.done;
     expect(second.output()).not.toMatch(/spec\.md|trailing/);
 
-    // the project differs only in spec.md and .rdd/local.json (and the lock's folder time)
+    // the project differs only in spec.md (and the lock's folder time)
     const changed = treeSnapshot(root).filter((line) => !snapshotBefore.includes(line));
-    expect(changed.every((line) => /spec\.md|local\.json|\.rdd$|ongoing|knowledge$/.test(line)), changed.join("\n")).toBe(true);
+    expect(changed.every((line) => /spec\.md|\.rdd$|ongoing|knowledge$/.test(line)), changed.join("\n")).toBe(true);
     wire.close();
   });
 });
@@ -522,7 +521,7 @@ describe("SC-006: authorization, containment, protected names and inert content 
         JSON.stringify({ type: "doc-links", id: 3, from: target, targets: [target] }),
         Buffer.from(encodeSave(4, target, "0".repeat(64), new TextEncoder().encode("x"))),
         Buffer.from(encodeRecreate(5, target, new TextEncoder().encode("x"))),
-        JSON.stringify({ type: "settings-theme", id: 6, theme: "dark" }),
+        JSON.stringify({ type: "theme-set", id: 6, theme: "dark" }),
       ];
       for (const frame of frames) {
         const bare = await openWire(port, pageHeaders(port, launch.cookie));

@@ -24,6 +24,8 @@ export function tempDir(prefix = "rdd-cli-proc-"): string {
 export function cleanEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env, ...extra };
   for (const key of Object.keys(env)) if (key.startsWith("VITEST")) delete env[key];
+  // Story v3.1/007: on Linux this names the per-user data folder whatever HOME says; a test that gives its own HOME must never reach the developer's own through it.
+  if (extra["XDG_DATA_HOME"] === undefined) delete env["XDG_DATA_HOME"];
   return env;
 }
 

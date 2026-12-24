@@ -217,15 +217,15 @@ describe("staging a real candidate (the demo of slice 2)", () => {
   const verify = (bytes: Buffer, sha256: string, overrides: Partial<Contract> = {}) =>
     verifyTarball({ tarball: bytes, expectedSha256: sha256, contract: { ...contract, ...overrides }, source, scanContext: SYNTHETIC_SCAN_CONTEXT });
 
-  it("assembles the 281 declared entries from the current sources and verifies them", async () => {
+  it("assembles the 284 declared entries from the current sources and verifies them", async () => {
     const { candidate, bytes } = await stage();
     expect(candidate.tarballName).toBe(TARBALL_NAME);
-    expect(candidate.files.size).toBe(281);
+    expect(candidate.files.size).toBe(284);
     const report = verify(bytes, candidate.sha256);
     expect(report.steps.filter((step) => step.status === "failed").map((step) => step.findings)).toEqual([]);
     expect(report.ok).toBe(true);
-    expect(report.entryCount).toBe(281);
-    expect(candidate.closure?.runtime).toHaveLength(206);
+    expect(report.entryCount).toBe(284);
+    expect(candidate.closure?.runtime).toHaveLength(208);
     expect(candidate.closure?.verificationAdmitted).toEqual(["dist/index.js"]);
     expect(candidate.closure?.typeOnlyOmitted).toHaveLength(4);
   });
@@ -233,10 +233,10 @@ describe("staging a real candidate (the demo of slice 2)", () => {
   it("stages Studio's page byte for byte as the shared build makes it, whatever NODE_ENV the process has, and writes nothing into the repository (plan R-4, Story v2/002)", async () => {
     const { candidate } = await stage();
     const shared = path.join(checkoutDir, "apps", "studio", "dist", "page");
-    for (const relative of ["index.html", "assets/studio.js", "assets/studio.css"]) {
+    for (const relative of ["index.html", "assets/first-paint.js", "assets/studio.js", "assets/studio.css"]) {
       expect(candidate.files.get(`lib/studio/dist/page/${relative}`)?.equals(readFileSync(path.join(shared, relative))), relative).toBe(true);
     }
-    expect([...candidate.files.keys()].filter((file) => file.startsWith("lib/studio/dist/page/")).sort()).toEqual(["lib/studio/dist/page/assets/studio.css", "lib/studio/dist/page/assets/studio.js", "lib/studio/dist/page/index.html"]);
+    expect([...candidate.files.keys()].filter((file) => file.startsWith("lib/studio/dist/page/")).sort()).toEqual(["lib/studio/dist/page/assets/first-paint.js", "lib/studio/dist/page/assets/studio.css", "lib/studio/dist/page/assets/studio.js", "lib/studio/dist/page/index.html"]);
     const before = process.env["NODE_ENV"];
     const built = await buildPage(path.join(checkoutDir, "apps", "studio"), "lib/studio/dist/page");
     expect(process.env["NODE_ENV"]).toBe(before);

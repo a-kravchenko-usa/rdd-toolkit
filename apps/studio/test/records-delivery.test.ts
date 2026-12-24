@@ -135,7 +135,7 @@ describe("the observation is untouched (FR-023, AC-023)", () => {
     await client.converged(root);
     const types = client.messages.map((message) => message.type);
     expect(types.slice(0, 2)).toEqual(["hello", "state"]);
-    expect(types.every((type) => ["hello", "state", "changes", "activity", "heartbeat", "records"].includes(type))).toBe(true);
+    expect(types.every((type) => ["hello", "state", "changes", "activity", "heartbeat", "records", "theme-state"].includes(type))).toBe(true);
     for (const message of client.messages.filter((m) => m.type === "state" || m.type === "changes")) expect(Object.keys(message)).not.toContain("records");
   });
 });

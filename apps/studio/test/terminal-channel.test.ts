@@ -64,7 +64,7 @@ describe("the capability's issuance and transport (D-7, FR-018, AC-020)", () => 
       thief.send(attempt);
       expect((await thief.closed).code).toBe(1008);
       expect(thief.of("capability")).toEqual([]);
-      expect(thief.raw.filter((text) => !text.includes('"hello"') && !text.includes('"state"') && !text.includes('"activity"'))).toEqual(['{"type":"refused"}']);
+      expect(thief.raw.filter((text) => !text.includes('"hello"') && !text.includes('"state"') && !text.includes('"activity"') && !text.includes('"theme-state"'))).toEqual(['{"type":"refused"}']);
     }
     expect(registry.size).toBe(0);
     replay.close();

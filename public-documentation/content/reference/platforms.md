@@ -37,6 +37,7 @@ Operating systems and Node.js versions are not capabilities. They are described 
 | The OpenAI Codex integration | **Available with limitations** | Tested with one Codex version, on macOS only. See [AI agents](#agents) |
 | Dropping an image on a terminal in Studio | **Available with limitations** | Tested on macOS only. See [RDD Studio](#studio) |
 | Superstories: grouping Stories under one goal | **In development** | In the development state of methodology 3.1.0 only; in no released version. See [In development](#in-development) |
+| The theme switch in Studio (Light, Dark, Auto) | **In development** | In RDD Toolkit's repository only; in no released version. See [In development](#in-development) |
 | Agents other than Claude Code and OpenAI Codex | **Not available** | See [Not available](#not-available) |
 
 ## Operating systems {#os}
@@ -109,6 +110,8 @@ Adopting a project that already follows RDD is a different task, and it is **Ava
 ## In development {#in-development}
 
 **Superstories are In development.** A Superstory groups related Stories under one goal. Its rules, the record format of its hub, the agent commands `/rdd-superstory` and `/rdd-sync-superstory`, their reading by `rdd validate` and their [place in RDD Studio](/docs/studio/visual-world/#superstories) exist only in RDD Toolkit's repository, in the development state of methodology 3.1.0 and of the Toolkit. They are in no released version: the published Toolkit bundles methodology 3.0.0, which has none, and its Studio does not show Superstories. They were verified with Claude Code only, in prepared sessions and on one small real project, and not with OpenAI Codex or on a large project. Studio's part was tested on synthetic projects with a stand-in for the agent. See [Superstories](/docs/guides/parallel-work/#superstories).
+
+**The theme switch is In development.** It lets you fix Studio in daylight or in night, or follow your computer's clock, and remembers your choice for every project. It exists only in RDD Toolkit's repository and is in no released version: the published Studio has no theme setting. It was verified by automated tests on macOS and, for its file and messages, in a Linux container on arm64; its page was checked in the browser engines of those tests, not by hand in Safari or Chrome. See [Time of day and seasons](/docs/studio/visual-world/#appearance).
 
 ## Not available {#not-available}
 

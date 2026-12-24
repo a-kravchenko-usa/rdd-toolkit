@@ -1,8 +1,6 @@
 import { FRAME_KIND } from "../../shared/documents.js";
 import { LINK_TARGETS_MAX } from "../../shared/documents.js";
 import type { CannotSaveReason, ContentHeader, ImageFormat, ImageRefusal, LinkOutcome, ReadOnlyReason, RefusalReason } from "../../shared/documents.js";
-import { isTheme } from "../../shared/theme.js";
-import type { Theme } from "../../shared/theme.js";
 
 export { FRAME_KIND };
 export type { CannotSaveReason, ContentHeader, ImageFormat, ImageRefusal, LinkOutcome, ReadOnlyReason, RefusalReason };
@@ -22,9 +20,7 @@ export type DocumentRequest =
   /** One image of a Preview (Story v2.4/005): the path is validated exactly as that of `doc-open`. */
   | { readonly type: "doc-image"; readonly id: number; readonly path: unknown }
   /** The link check of one rendering (FR-033): up to 1,000 normalized project paths. `from` is the document being rendered. */
-  | { readonly type: "doc-links"; readonly id: number; readonly from: unknown; readonly targets: readonly unknown[] }
-  /** The user's choice of theme (FR-036): one of three words; the only setting. */
-  | { readonly type: "settings-theme"; readonly id: number; readonly theme: Theme };
+  | { readonly type: "doc-links"; readonly id: number; readonly from: unknown; readonly targets: readonly unknown[] };
 
 export type DocumentReply =
   | { readonly type: "doc-refused"; readonly id: number; readonly reason: RefusalReason }
@@ -36,8 +32,7 @@ export type DocumentReply =
   | { readonly type: "doc-unavailable"; readonly id: number; readonly reason: RefusalReason }
   | { readonly type: "doc-cannot-save"; readonly id: number; readonly reason: CannotSaveReason }
   | { readonly type: "doc-read-only"; readonly id: number; readonly reason: "permission" | "links" | "owner" }
-  | { readonly type: "doc-link-outcomes"; readonly id: number; readonly outcomes: readonly LinkOutcome[] }
-  | { readonly type: "settings-result"; readonly id: number; readonly remembered: boolean; readonly reason?: "invalid" | "cannot-write" };
+  | { readonly type: "doc-link-outcomes"; readonly id: number; readonly outcomes: readonly LinkOutcome[] };
 
 /** The header of a `doc-save` frame (the exact text follows it) and of a `doc-recreate` frame. */
 export interface SaveRequest {
@@ -68,7 +63,7 @@ export function parseSaveFrame(frame: DecodedFrame): SaveRequest | undefined {
   return { kind: save ? "save" : "recreate", id, path: record["path"], base: save ? (base as string) : undefined, body: frame.body };
 }
 
-const REQUEST_KEYS: Readonly<Record<DocumentRequest["type"], readonly string[]>> = { "doc-open": ["id", "path"], "doc-check": ["id", "path"], "doc-image": ["id", "path"], "doc-links": ["id", "from", "targets"], "settings-theme": ["id", "theme"] };
+const REQUEST_KEYS: Readonly<Record<DocumentRequest["type"], readonly string[]>> = { "doc-open": ["id", "path"], "doc-check": ["id", "path"], "doc-image": ["id", "path"], "doc-links": ["id", "from", "targets"] };
 const MAX_ID = 2 ** 31 - 1;
 
 /** Parses one document request; `undefined` when anything about it is not valid. The path is validated separately (its refusal is an answer, not a closed connection). */
@@ -88,7 +83,6 @@ export function parseDocumentRequest(text: string): DocumentRequest | undefined 
   if (actual.length !== keys.length || !keys.every((key) => Object.hasOwn(record, key))) return undefined;
   const id = record["id"];
   if (typeof id !== "number" || !Number.isInteger(id) || id < 0 || id > MAX_ID) return undefined;
-  if (type === "settings-theme") return isTheme(record["theme"]) ? { type: "settings-theme", id, theme: record["theme"] } : undefined;
   if (type === "doc-links") {
     const targets = record["targets"];
     if (!Array.isArray(targets) || targets.length > LINK_TARGETS_MAX) return undefined;

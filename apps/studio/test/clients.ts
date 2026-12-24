@@ -114,6 +114,13 @@ export function cleanupRoots(): void {
   for (const directory of created.splice(0)) rmSync(directory, { recursive: true, force: true });
 }
 
+/** A folder for the user's settings that is this harness's own (Story v3.1/007, plan §7.1): no test reads or writes the developer's. Removed with the other roots. */
+export function settingsRoot(): string {
+  const directory = realpathSync(mkdtempSync(path.join(os.tmpdir(), "rdd-studio-settings-")));
+  created.push(directory);
+  return directory;
+}
+
 function attachmentsRoot(): string {
   const directory = realpathSync(mkdtempSync(path.join(os.tmpdir(), "rdd-studio-att-")));
   created.push(directory);
@@ -152,7 +159,7 @@ export async function startInstance(options: { root?: string; port?: number; hoo
     // observation, the terminals and the documents exactly as before; the records suites pass their own `records` hooks.
     // The command dispatch (Story v2/010) is off for the same reason, and so that no suite can reach an agent's search path by default.
     // The private tree of image attachments (Story v2.1/011) is made in a temporary directory of this harness's own, so that no suite leaves anything in the real one.
-    hooks: { assetsDirectory: BUILT_PAGE, records: { disabled: true }, commands: { disabled: true }, attachments: { root: attachmentsRoot() }, ...options.hooks },
+    hooks: { assetsDirectory: BUILT_PAGE, records: { disabled: true }, commands: { disabled: true }, attachments: { root: attachmentsRoot() }, settingsFolder: settingsRoot(), ...options.hooks },
   });
   const first = await Promise.race([ready, result.then((outcome) => outcome)]);
   if ("status" in first) throw new Error(`the instance did not start: ${JSON.stringify(first)}`);

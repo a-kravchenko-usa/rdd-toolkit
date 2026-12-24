@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { runStudio } from "../src/server/run.js";
-import { FIXED_REFUSAL, cleanupRoots, exchange, header, parseReply, makeProject, send, sleep, startInstance, watch } from "./clients.js";
+import { FIXED_REFUSAL, cleanupRoots, exchange, header, parseReply, makeProject, send, sleep, settingsRoot, startInstance, watch } from "./clients.js";
 import type { Reply, TestInstance } from "./clients.js";
 
 // Story v2/002, slice 3: an instance with raw clients: routes, hardening, assets, bounds and the channel
@@ -255,12 +255,12 @@ describe("the assets are contained (FR-022, AC-030)", () => {
     const empty = mkdtempSync(path.join(os.tmpdir(), "rdd-studio-empty-"));
     temporary.push(empty);
     const root = makeProject();
-    const result = await runStudio({ root, port: undefined, open: false, signal: new AbortController().signal, report: () => undefined, onForcedEnding: () => () => undefined, hooks: { assetsDirectory: empty } });
+    const result = await runStudio({ root, port: undefined, open: false, signal: new AbortController().signal, report: () => undefined, onForcedEnding: () => () => undefined, hooks: { assetsDirectory: empty, settingsFolder: settingsRoot() } });
     expect(result.status).toBe("not-installed");
     expect(await exchange(1, "", 10).catch(() => "refused")).toBe("refused");
     const { existsSync } = await import("node:fs");
     expect(existsSync(path.join(root, ".rdd", "studio.lock"))).toBe(false);
-    const missing = await runStudio({ root, port: undefined, open: false, signal: new AbortController().signal, report: () => undefined, onForcedEnding: () => () => undefined, hooks: { assetsDirectory: path.join(empty, "absent") } });
+    const missing = await runStudio({ root, port: undefined, open: false, signal: new AbortController().signal, report: () => undefined, onForcedEnding: () => () => undefined, hooks: { assetsDirectory: path.join(empty, "absent"), settingsFolder: settingsRoot() } });
     expect(missing).toEqual({ status: "not-installed", reason: "ENOENT" });
   });
 });

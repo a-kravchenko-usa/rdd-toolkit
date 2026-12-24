@@ -371,3 +371,10 @@ export function openChannel(port: number, headers: string[]): Promise<Channel> {
     setTimeout(() => reject(new Error("the channel did not answer")), 10_000).unref();
   });
 }
+
+/** Story v3.1/007: the user's theme file beneath a test's own home, with the folder above Studio's made, as it is on a real computer. */
+export function userSettings(home: string): string {
+  const above = process.platform === "darwin" ? path.join(home, "Library", "Application Support") : path.join(home, ".local", "share");
+  mkdirSync(above, { recursive: true });
+  return path.join(above, process.platform === "darwin" ? "RDD Toolkit" : "rdd-toolkit", "theme.json");
+}

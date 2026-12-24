@@ -139,7 +139,7 @@ export type {
 } from "./observation/index.js";
 export { DEFAULT_OBSERVATION_LIMITS } from "./observation/index.js";
 export { createProjectDocuments, isDocumentTemporaryName, DOCUMENT_TEMPORARY_NAME } from "./documents/access.js";
-export { LOCAL_SETTINGS_PATH, TOOLKIT_STATE_DIRECTORY } from "./initialization/project-file-system.js";
+export { TOOLKIT_STATE_DIRECTORY } from "./initialization/project-file-system.js";
 export type {
   CreateResult,
   DocumentSeams,

@@ -8,20 +8,26 @@ import { KiteSearch, type SearchPart } from "./search/KiteSearch.js";
 import { ReviewWindow, type ReviewActions } from "./workingTree/ReviewWindow.js";
 import { SessionsWindow } from "./sessions/SessionsWindow.js";
 import { StopDialog, StopKey, type StopPart } from "./stop/StopControl.js";
-import { LauncherObject } from "./launcher/LauncherObject.js";
+import { LauncherObject, objectLayout } from "./launcher/LauncherObject.js";
+import { hourFor } from "./theme/light.js";
+import { LitCity } from "./theme/LitCity.js";
+import { pillPlace } from "./theme/place.js";
+import { ThemePill } from "./theme/ThemePill.js";
+import type { Light } from "./theme/useLight.js";
+import type { Choice } from "../shared/theme.js";
 import { LauncherPanelBody, TITLES, type LauncherPart } from "./launcher/LauncherWindows.js";
 import { TITLE as SESSIONS_TITLE } from "./sessions/words.js";
 import type { WorkingTreeController, WorkingTreeModel } from "./workingTree/controller.js";
 import { PAPER_TIMING, StoryBoard, SuperstoryBoard, boardLabel, composerMiddle, guidanceFor, superstoryBoardLabel, superstoryGuidance, unavailableWords, vanishingPoint, type ComposerRequest } from "@rdd-toolkit/presentation/commands";
 import type { CommandsController, CommandsModel } from "./commands/controller.js";
-import type { Theme } from "./documents/theme.js";
+import type { Theme } from "./theme/root.js";
 import type { ObservationView } from "./observation";
 import { NAME_MAX } from "./terminal/protocol.js";
 import { PlacementLedger } from "./terminal/placement.js";
 import { TerminalCloud, headingOf, type BodyHooks } from "./terminal/TerminalCloud.js";
 import { RESTART_TEXT, unavailableText, type TerminalsModel } from "./terminal/terminals.js";
 import {
-  WorldBoundary, approved, cloudStyleOf, cornerLayout, documentVars, pastelIsometric, terminalStyleOf, useViewportSize, daylightWindow, hourOf, seasonAt, skyAt,
+  WorldBoundary, approved, cloudStyleOf, cornerLayout, documentVars, pastelIsometric, terminalStyleOf, useViewportSize, daylightWindow, seasonAt, skyAt,
   type BoardOrigin,
 } from "@rdd-toolkit/presentation/foundation";
 
@@ -63,8 +69,10 @@ export interface CommandsPart {
 }
 
 export interface WorldLayoutProps {
-  /** The user's clock, renewed every minute: the sun, the moon, the season and whether the page is light or dark all follow it. */
+  /** The user's clock, renewed every minute: the season follows it, and in Auto so do the sun, the moon and whether the page is light or dark. */
   readonly now: Date;
+  /** The theme pill and its light (Story v3.1/007); left out, there is no pill and the light is the clock's. */
+  readonly theme?: ThemePart | undefined;
   readonly identity: ReactNode;
   readonly connection: ReactNode;
   /** The observed view of the project: its status stands in words beside the connection, and the activity it reports, when it reports any, is shown (FR-024). */
@@ -96,6 +104,15 @@ export interface WorldLayoutProps {
   readonly viewport?: { readonly width: number; readonly height: number } | undefined;
 }
 
+/** The choice of this page (Story v3.1/007): the light that is shown for it, the theme that goes with that light, and what the pill does. */
+export interface ThemePart {
+  readonly theme: Theme;
+  readonly light: Light;
+  readonly choice: Choice;
+  readonly unremembered: number;
+  readonly onChoose: (next: Choice) => void;
+}
+
 /** What the page gives the world for Working Tree Review: the state the tree shows and the window it opens. */
 export interface WorkingTreePart {
   readonly model: WorkingTreeModel;
@@ -110,13 +127,14 @@ const NOTHING_FORWARD = { key: 0, serial: 0 } as const;
 export function WorldLayout(props: WorldLayoutProps) {
   // Story v3/005 (FR-033): the page is the foundation's region in viewport mode, and its size is the region's.
   const view = useViewportSize(props.viewport);
-  // The time of day and the time of year come from the user's clock and calendar (no switch): the day is as long as the date makes it, the sun and the moon stand where the hour puts
-  // them, the season is the calendar's, and the page is light by day and dark by night.
+  // The time of year comes from the user's calendar, and the time of day from the pill's choice (Story v3.1/007): the clock in Auto, else always midday or midnight. The sky here is the
+  // final one of that choice, for the Story board; the city draws the way to it itself, frame by frame.
   const { now } = props;
-  const sky = useMemo(() => skyAt(hourOf(now), view, cornerLayout.planetOf(approved.layout, view), daylightWindow(now)), [now, view]);
+  const part = props.theme;
+  const choice = part?.choice ?? "auto";
+  const sky = useMemo(() => skyAt(hourFor(choice, now), view, cornerLayout.planetOf(approved.layout, view), daylightWindow(now)), [choice, now, view]);
   const season = useMemo(() => seasonAt(now), [now]);
-  const time = useMemo(() => ({ now }), [now]);
-  const resolved: Theme = environmentAt(now).ui === "day" ? "light" : "dark";
+  const resolved: Theme = part?.theme ?? (environmentAt(now).ui === "day" ? "light" : "dark");
   const chrome = pastelIsometric.chrome[resolved];
   const document_ = chrome.document;
   const stack = useWindowStack(["terminal", "review", "search", "sessions", "launcher"]);
@@ -300,13 +318,16 @@ export function WorldLayout(props: WorldLayoutProps) {
   const observation = useMemo(() => (cityView === undefined ? undefined : { status: cityView.status, possiblyOutOfDate: cityView.possiblyOutOfDate, showTree: cityView.showTree }), [cityView]);
 
   // ---- the world without a city: the baseline's open country, at rest ----------------------------------------------------------------
+  const light = part?.light;
   const worldLayer = useMemo(() => (
     <svg width="100%" height="100%" style={{ display: "block" }}>
       <WorldBoundary>
-        <OpenCountry theme={resolved} season={season} sky={sky} viewport={view} />
+        <LitCity light={light} now={now}>
+          {(_, hour) => <OpenCountry theme={resolved} season={season} sky={hour === null ? sky : skyAt(hour, view, cornerLayout.planetOf(approved.layout, view), daylightWindow(now))} viewport={view} />}
+        </LitCity>
       </WorldBoundary>
     </svg>
-  ), [resolved, season, sky, view]);
+  ), [light, now, resolved, season, sky, view]);
 
   // ---- the windows: the approved defaults, held in the page's memory only --------------------------------------------------------
   const pinnedPath = props.documents.find((document) => document.pinned)?.path;
@@ -381,15 +402,30 @@ export function WorldLayout(props: WorldLayoutProps) {
     if (Object.keys(placed).length > 0) setStarts((before) => ({ ...before, ...placed }));
   }, [idsKey, held]);
 
+  // ---- the theme pill (Story v3.1/007): left of the launcher, whatever its words are; Studio's other pills and the way through the folders keep clear of it --------------------------
+  const launcherView = launcher?.model.view;
+  const pill = part === undefined ? undefined : pillPlace(view.width, launcherView === undefined ? undefined : objectLayout(launcherView).width);
+  const chips = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const box = chips.current;
+    const region = box?.parentElement;
+    if (pill === undefined || box === null || region === null || region === undefined) return;
+    // set on the element (the page's policy admits no style element); the folders' trail begins under the pills, however many lines they take
+    region.style.setProperty("--theme-room", `${String(pill.chips.maxWidth)}px`);
+    region.style.setProperty("--theme-trail-top", `${String(Math.max(48, Math.ceil(box.getBoundingClientRect().bottom) + 8))}px`);
+  });
+
   return (
     <WindowRegion layout="viewport" size={view} scheme={resolved} className="world-page">
       {props.city === undefined ? (
         <div className="world-layer" aria-hidden="true">{worldLayer}</div>
       ) : (
-        <World snapshot={props.city.snapshot} observation={observation} handlers={handlers} time={time} size={view} openPath={pinnedPath} found={foundPart} />
+        <LitCity light={light} now={now}>
+          {(time) => <World snapshot={props.city?.snapshot} observation={observation} handlers={handlers} time={time} size={view} openPath={pinnedPath} found={foundPart} />}
+        </LitCity>
       )}
 
-      <div className="world-chips">
+      <div ref={chips} className="world-chips" data-room={pill === undefined ? undefined : "kept"} style={pill === undefined ? undefined : { top: pill.chips.top, maxWidth: pill.chips.maxWidth }}>
         <div className="world-chip world-identity">{props.identity}</div>
         <div className="world-chip world-connection">
           {props.connection}
@@ -549,6 +585,18 @@ export function WorldLayout(props: WorldLayoutProps) {
         />
       )}
 
+      {part === undefined || pill === undefined ? null : (
+        <ThemePill
+          choice={part.choice}
+          onChoose={part.onChoose}
+          unremembered={part.unremembered}
+          place={pill}
+          vars={{
+            "--tp-bg": chrome.chipBackground, "--tp-solid": document_.frameBackground, "--tp-text": chrome.chipText, "--tp-border": chrome.chipBorder, "--tp-shadow": chrome.shadow,
+            "--tp-current": chrome.currentBackground, "--tp-current-text": chrome.currentText, "--tp-font": chrome.font,
+          } as CSSProperties}
+        />
+      )}
       {launcher === undefined ? null : <LauncherObject model={launcher.model} theme={resolved} onPress={() => launcher.controller.press()} buttonRef={launcherButton} />}
       {launcher === undefined || launcherPanel === "closed" ? null : (
         <FloatingWindow

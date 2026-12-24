@@ -18,6 +18,8 @@ import type { KnowledgeSearch } from "../search.js";
 import { Attachment } from "./attachment.js";
 import type { TerminalCapability } from "./capability.js";
 import type { TerminalLimits } from "./limits.js";
+import { THEME_MESSAGE_PREFIX, parseThemeSet, themeResult } from "../theme/messages.js";
+import type { ThemeService } from "../theme/service.js";
 import { TokenBucket, encode, isInput, parseClientMessage } from "./protocol.js";
 import type { ClientMessage, ServerMessage } from "./protocol.js";
 import type { CreateOutcome, TerminalRegistry } from "./registry.js";
@@ -60,6 +62,8 @@ export interface ConnectionDeps {
   readonly stop?: StopControl;
   /** The project's launcher (Story v2.2/005); absent in a test that exercises terminals alone. */
   readonly launcher?: LauncherService;
+  /** The user's choice of theme (Story v3.1/007); absent in a test that exercises terminals alone. */
+  readonly theme?: ThemeService | undefined;
   /** The instance's command dispatch (Story v2/010); absent in a test that exercises terminals alone. */
   readonly commands?: CommandService | undefined;
   /** The instance's context reporting (Story v3/006); absent in a test that exercises terminals alone. */
@@ -213,6 +217,11 @@ export class TerminalConnection {
       this.#chain = this.#chain.then(() => this.#launcherMessage(data)).catch(() => this.#refuse());
       return;
     }
+    // Story v3.1/007: the choice of theme, under the same rule
+    if (!isBinary && THEME_MESSAGE_PREFIX.test(start)) {
+      this.#chain = this.#chain.then(() => this.#themeMessage(data)).catch(() => this.#refuse());
+      return;
+    }
     if (!isBinary && SEARCH_MESSAGE_PREFIX.test(start)) {
       this.#chain = this.#chain.then(() => this.#searchMessage(data)).catch(() => this.#refuse());
       return;
@@ -286,6 +295,16 @@ export class TerminalConnection {
     if (!this.#authenticated || stop === undefined || data.length > TERMINAL_MESSAGE_BYTES || !this.#otherBucket.take()) return this.#refuse();
     this.#stop ??= new StopConnection(stop, { send: (text) => this.deps.transport.send(text), refuse: () => this.#refuse() });
     this.#stop.receiveText(data.toString("utf8"));
+  }
+
+  /** A choice of theme: refused unless this connection is authenticated and the instance has the feature, and unless it is exactly a `theme-set`. */
+  #themeMessage(data: Buffer): void {
+    if (this.#closed) return;
+    const { theme } = this.deps;
+    if (!this.#authenticated || theme === undefined || data.length > TERMINAL_MESSAGE_BYTES || !this.#otherBucket.take()) return this.#refuse();
+    const message = parseThemeSet(data.toString("utf8"));
+    if (message === undefined) return this.#refuse();
+    this.deps.transport.send(themeResult(message.id, theme.choose(message.theme)));
   }
 
   /** The launcher of this connection, made once it has proved the capability. */

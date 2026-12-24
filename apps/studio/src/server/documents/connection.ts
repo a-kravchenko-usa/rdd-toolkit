@@ -3,7 +3,6 @@ import type { DocumentLimits } from "./limits.js";
 import { DOCUMENT_MESSAGE_PREFIX, FRAME_KIND, decodeFrame, encodeFrame, encodeReply, parseDocumentRequest, parseSaveFrame } from "./protocol.js";
 import type { DocumentReply } from "./protocol.js";
 import type { DocumentService, WriteOutcome } from "./service.js";
-import type { Settings } from "./settings.js";
 
 // Story v2/005, plan §2.2, §4 (FR-039, FR-042, FR-047): what ONE authenticated channel connection may do with documents. The terminal connection hands a
 // message here only after the connection proved the capability (`claim` or `auth`); a document message before that is refused exactly as a terminal
@@ -20,7 +19,6 @@ export interface DocumentTransport {
 
 export interface DocumentConnectionDeps {
   readonly service: DocumentService;
-  readonly settings: Settings;
   readonly limits: DocumentLimits;
   readonly transport: DocumentTransport;
   readonly now: () => number;
@@ -65,11 +63,6 @@ export class DocumentConnection {
     this.#inFlight++;
     try {
       const { service } = this.deps;
-      if (request.type === "settings-theme") {
-        const result = await this.deps.settings.set(request.theme);
-        if (this.#closed) return;
-        return this.#reply(result.remembered ? { type: "settings-result", id: request.id, remembered: true } : { type: "settings-result", id: request.id, remembered: false, reason: result.reason });
-      }
       if (request.type === "doc-open") {
         const outcome = await service.open(request.path);
         if (this.#closed) return;

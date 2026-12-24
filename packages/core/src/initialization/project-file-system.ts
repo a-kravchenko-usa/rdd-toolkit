@@ -326,7 +326,6 @@ function typeOf(stat: { isFile(): boolean; isDirectory(): boolean; isSymbolicLin
 /** The Toolkit's own directory in a project (state, manifest, temporary files, settings). Declared once; Studio names no `.rdd` literal (Story v2/005). */
 export const TOOLKIT_STATE_DIRECTORY = ".rdd";
 /** The project-relative path of Studio's local settings file (Story v2/005: the theme). Core only names the path; Studio owns every operation on it. */
-export const LOCAL_SETTINGS_PATH = ".rdd/local.json";
 const TEMPORARY_DIRECTORY = TOOLKIT_STATE_DIRECTORY;
 /** The file name (no directory) of every temporary file this port creates. Shared so that nothing can drift from it. */
 export const TEMPORARY_FILE_NAME = /^init-[0-9a-f]{16}\.tmp$/;

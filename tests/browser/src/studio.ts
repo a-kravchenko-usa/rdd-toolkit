@@ -46,6 +46,8 @@ export async function launchStudio(options: {
   readonly agents?: readonly string[];
   /** Story v3/010: called with the project's root after `rdd init` and the files, before Studio starts (for a project that records more than the bundled methodology does). */
   readonly prepare?: (root: string) => void;
+  /** Story v3.1/007: the folder of the user's settings, for two Studios that share one. Left out, this Studio has its own, removed with it; the developer's is never used. */
+  readonly settingsFolder?: string;
 } = {}): Promise<StudioUnderTest> {
   const base = realpathSync(mkdtempSync(path.join(tmpdir(), "rdd-browser-studio-")));
   const remove = (): void => rmSync(base, { recursive: true, force: true });
@@ -63,6 +65,7 @@ export async function launchStudio(options: {
     installFixtureAgent(bin);
     const home = path.join(base, "home");
     mkdirSync(home);
+    mkdirSync(path.join(base, "settings"));
     const temporary = path.join(base, "tmp");
     mkdirSync(temporary);
     const shell = path.join(bin, "stand-in-shell");
@@ -83,6 +86,7 @@ export async function launchStudio(options: {
       },
       onForcedEnding: () => () => undefined,
       hooks: {
+        settingsFolder: options.settingsFolder ?? path.join(base, "settings"),
         commands: { searchPath: bin },
         attachments: { root: temporary },
         terminal: { shell: { accountShell: () => shell, environment: () => ({ PATH: "/usr/bin:/bin", HOME: home, SHELL: shell }) } },

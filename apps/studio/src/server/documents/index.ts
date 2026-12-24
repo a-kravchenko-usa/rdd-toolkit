@@ -6,7 +6,6 @@ import { resolveDocumentLimits } from "./limits.js";
 import type { DocumentLimits, DocumentTuning } from "./limits.js";
 import { DocumentService } from "./service.js";
 import type { Archive } from "./service.js";
-import { Settings } from "./settings.js";
 
 export { DocumentService } from "./service.js";
 export type { Archive } from "./service.js";
@@ -28,7 +27,6 @@ export interface DocumentHooks {
 export class Documents {
   readonly service: DocumentService;
   /** The theme setting (Story v2/005, slice 10): read once at start, written only by the user's explicit choice. */
-  readonly settings: Settings;
   readonly limits: DocumentLimits;
   /** Why document access is unavailable on this platform (`undefined` when it works). */
   readonly unavailable: string | undefined;
@@ -44,7 +42,6 @@ export class Documents {
     this.#core = held.status === "held" ? core : undefined;
     const hold = hooks?.archive;
     this.service = new DocumentService(this.#core, this.limits, released === undefined ? undefined : { released, ...(hold === undefined ? {} : { hold }) });
-    this.settings = new Settings(this.#core, this.service.gate);
   }
 
   /** Core's contained reader of the project, when document access works here: the working tree's content identities are read through it. */
@@ -54,7 +51,7 @@ export class Documents {
 
   /** One connection's handler, created when the connection proves the capability. */
   forConnection(transport: DocumentTransport, now: () => number): DocumentConnection {
-    return new DocumentConnection({ service: this.service, settings: this.settings, limits: this.limits, transport, now });
+    return new DocumentConnection({ service: this.service, limits: this.limits, transport, now });
   }
 
   /** The owned resource's end: new operations answer `stopping`, operations in flight are awaited (bounded by the shutdown), the root is released. */

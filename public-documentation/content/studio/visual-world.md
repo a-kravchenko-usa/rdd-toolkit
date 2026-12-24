@@ -169,10 +169,26 @@ What was checked: the keyboard behavior and the list were exercised by hand, thr
 
 ## Time of day and seasons {#appearance}
 
-Studio has no theme or appearance setting. The world follows your computer's clock and calendar:
+The world follows your computer's clock and calendar:
 
 - **Day and night.** The sun and the moon stand where the time puts them. The page, its windows, documents and terminals are light by day and dark by night.
 - **The length of the day** follows the date, as at a fixed middle latitude in the northern hemisphere: about 15.4 hours at the summer solstice and 8.6 at the winter solstice. Your location is never asked for.
 - **Seasons** follow the northern hemisphere's calendar, with snow on roofs in winter.
 
 Trees and other scenery carry no meaning. Because the look follows the time and the season, the same project looks different at different times, and screenshots of Studio are illustrative.
+
+The published Studio has no theme or appearance setting.
+
+**The theme switch is In development.** What follows exists only in RDD Toolkit's repository and is in no released version yet; see [Platforms and limitations](/docs/reference/platforms/#in-development).
+
+A switch named **Theme** stands at the top right, beside the launcher, and shows the current choice in one word. Pressing it gives three choices:
+
+| Choice | Shown as | What it does |
+|---|---|---|
+| **Lights up** | Light | The sun stands at its highest point, as at midday, at every hour |
+| **Go dark** | Dark | The moon stands at its highest point, as at midnight, at every hour |
+| **Follow the sun** | Auto | Day and night follow your computer's clock, as described above. This is the default |
+
+The city, the windows, documents, terminals and the launcher change together, without a reload; the sun or the moon travels to its new place in about a second, or is there at once with reduced motion. Seasons follow the calendar in all three choices. The switch works with the keyboard, and Escape closes it without a change. The setting of your operating system has no effect.
+
+Your choice is remembered for you on this computer, not in a project: it applies to every project, browser and later start of Studio, and Studio pages that are already open take it over within a few seconds. If it cannot be remembered, for example because the folder cannot be written, it still applies to the page you made it in, and the page says so. What Studio writes is on [What Studio reads and writes](/docs/studio/#files).

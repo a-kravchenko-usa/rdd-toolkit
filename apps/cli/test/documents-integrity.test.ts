@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PageClient } from "./document-wire.js";
 import { binPath, cleanEnv, exec } from "./process-helpers.js";
-import { cleanup, initializedProject, launchAddressOf, scratch, startStudio, treeSnapshot } from "./studio-helpers.js";
+import { cleanup, initializedProject, launchAddressOf, scratch, startStudio, treeSnapshot, userSettings } from "./studio-helpers.js";
 import { claimWire, launchWire } from "./terminal-wire.js";
 
 /** Story v3/002: stand-ins for the supported agents' executables. They precede Node's own directory, which can hold a real agent. */
@@ -12,7 +12,7 @@ const TRIPWIRE_DIRECTORY = path.resolve(path.dirname(fileURLToPath(import.meta.u
 
 // Story v2/005, slice 12 (FR-044, AC-056; plan §9): project integrity across one run, the same with and without a `.git` directory. The shipped command runs against two copies of an
 // initialized project (one has a `.git` directory), with a tripwire `git` first on PATH. A document is opened, edited and saved and the theme is chosen; Studio is then ended
-// uncleanly (SIGKILL). The project differs before and after only by the saved document, the settings file and the foundation's instance state; `rdd validate` gives the same
+// uncleanly (SIGKILL). The project differs before and after only by the saved document and the foundation's instance state (the theme is remembered for the user, outside the project: Story v3.1/007); `rdd validate` gives the same
 // result before, during and after; behavior is identical in the two copies; no process named `git` ran. No browser, no real agent.
 
 vi.setConfig({ testTimeout: 90_000 });
@@ -53,6 +53,7 @@ async function run(withGit: boolean): Promise<Outcome> {
   writeFileSync(script, `#!/bin/sh\necho git >> '${tripwire}'\nexit 97\n`);
   chmodSync(script, 0o755);
   const home = scratch("rdd-integrity-home-");
+  const themeFile = userSettings(home);
   const env = cleanEnv({ HOME: home, PATH: [bin, TRIPWIRE_DIRECTORY, path.dirname(process.execPath), "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(":") });
   const validate = async () => {
     const result = await exec(binPath, ["--cwd", root, "validate"], { env });
@@ -69,8 +70,8 @@ async function run(withGit: boolean): Promise<Outcome> {
   const during: Array<{ code: number | null; stdout: string }> = [await validate()];
   session.edit("# Doc\n\nOne line, edited.\n");
   await client.until(() => session.view().status.kind === "saved" && readFileSync(path.join(folder, "doc.md"), "utf8") === "# Doc\n\nOne line, edited.\n", "the save", 15_000);
-  wire.send({ type: "settings-theme", id: 900, theme: "dark" });
-  await client.until(() => wire.texts.some((message) => message["type"] === "settings-result" && message["id"] === 900), "the theme answer");
+  wire.send({ type: "theme-set", id: 900, theme: "dark" });
+  await client.until(() => wire.texts.some((message) => message["type"] === "theme-result" && message["id"] === 900), "the theme answer");
   during.push(await validate());
   instance.child.kill("SIGKILL");
   await instance.done;
@@ -80,20 +81,20 @@ async function run(withGit: boolean): Promise<Outcome> {
     changed: changedPaths(before, treeSnapshot(root)),
     validate: [baseline, ...during, after],
     savedText: readFileSync(path.join(folder, "doc.md"), "utf8"),
-    settings: readFileSync(path.join(root, ".rdd", "local.json"), "utf8"),
+    settings: readFileSync(themeFile, "utf8"),
     tripwire: existsSync(tripwire),
   };
 }
 
 describe("the project across one run, an uncleaned ending, and with and without .git (AC-056, FR-044)", () => {
-  it("changes only the saved document, the settings file and the foundation's instance state; rdd validate is the same before, during and after; identical with a .git directory; no git process", async () => {
+  it("changes only the saved document and the foundation's instance state; rdd validate is the same before, during and after; identical with a .git directory; no git process", async () => {
     const plain = await run(false);
     const withGit = await run(true);
     for (const outcome of [plain, withGit]) {
       expect(outcome.savedText).toBe("# Doc\n\nOne line, edited.\n");
-      expect(outcome.settings).toBe('{\n  "studio": {\n    "theme": "dark"\n  }\n}\n');
-      // the saved document, the settings file, and the foundation's instance state (the lock, which an uncleaned ending leaves); nothing else, no temporary
-      expect(outcome.changed.filter((name) => name !== ".git" && !name.startsWith(".git/")), "changed beyond the allowed set").toEqual([".rdd/local.json", ".rdd/studio.lock", "knowledge/doc.md"]);
+      expect(outcome.settings).toBe('{"theme":"dark"}\n');
+      // the saved document and the foundation's instance state (the lock, which an uncleaned ending leaves); nothing else, no temporary
+      expect(outcome.changed.filter((name) => name !== ".git" && !name.startsWith(".git/")), "changed beyond the allowed set").toEqual([".rdd/studio.lock", "knowledge/doc.md"]);
       expect(outcome.validate.every((result) => result.code === outcome.validate[0]?.code && result.stdout === outcome.validate[0]?.stdout), "rdd validate before, during (twice) and after").toBe(true);
       expect(outcome.tripwire, "no process named git was run").toBe(false);
     }

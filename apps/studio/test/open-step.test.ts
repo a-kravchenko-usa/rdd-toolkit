@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createSystemOpener } from "../src/server/opener.js";
 import { runStudio } from "../src/server/run.js";
 import type { Opener, StudioEvent, StudioResult } from "../src/server/types.js";
-import { BUILT_PAGE, cleanupRoots, makeProject, sleep } from "./clients.js";
+import { BUILT_PAGE, cleanupRoots, makeProject, settingsRoot, sleep } from "./clients.js";
 
 // Story v2/002, slice 4: the browser-opening step of the startup (B4, FR-013, FR-014, FR-015; AC-018, AC-020).
 
@@ -40,7 +40,7 @@ function start(options: { open: boolean; opener?: Opener }): Run {
       return () => void forced.splice(forced.indexOf(listener), 1);
     },
     ...(options.opener === undefined ? {} : { opener: options.opener }),
-    hooks: { assetsDirectory: BUILT_PAGE },
+    hooks: { assetsDirectory: BUILT_PAGE, settingsFolder: settingsRoot() },
   });
   return { controller, events, forced, result, ready };
 }

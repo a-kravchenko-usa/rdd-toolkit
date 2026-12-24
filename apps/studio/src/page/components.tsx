@@ -20,7 +20,7 @@ export function ProjectIdentity(props: { name: string; root: string }) {
   return (
     <section aria-label="Project">
       <h1>{props.name}</h1>
-      <p className="root">
+      <p className="root" title={props.root}>
         <code>{props.root}</code>
       </p>
     </section>

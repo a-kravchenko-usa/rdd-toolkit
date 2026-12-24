@@ -55,7 +55,6 @@ export const encodeOpen = (id: number, path: string): string => JSON.stringify({
 export const encodeCheck = (id: number, path: string): string => JSON.stringify({ type: "doc-check", id, path });
 export const encodeImage = (id: number, path: string): string => JSON.stringify({ type: "doc-image", id, path });
 export const encodeLinks = (id: number, from: string, targets: readonly string[]): string => JSON.stringify({ type: "doc-links", id, from, targets });
-export const encodeTheme = (id: number, theme: string): string => JSON.stringify({ type: "settings-theme", id, theme });
 
 function frame(kind: number, header: unknown, body: Uint8Array): Uint8Array {
   const json = new TextEncoder().encode(JSON.stringify(header));
@@ -128,11 +127,10 @@ export type DocumentReply =
   | { readonly type: "doc-unavailable"; readonly id: number; readonly reason: RefusalReason }
   | { readonly type: "doc-cannot-save"; readonly id: number; readonly reason: CannotSaveReason }
   | { readonly type: "doc-read-only"; readonly id: number; readonly reason: "permission" | "links" | "owner" }
-  | { readonly type: "doc-link-outcomes"; readonly id: number; readonly outcomes: readonly LinkOutcome[] }
-  | { readonly type: "settings-result"; readonly id: number; readonly remembered: boolean; readonly reason?: "invalid" | "cannot-write" };
+  | { readonly type: "doc-link-outcomes"; readonly id: number; readonly outcomes: readonly LinkOutcome[] };
 
 /** The message types the page accepts as document replies. */
-export const REPLY_TYPES: ReadonlySet<string> = new Set(["doc-refused", "doc-image-refused", "doc-version", "doc-saved", "doc-written-unconfirmed", "doc-unavailable", "doc-cannot-save", "doc-read-only", "doc-link-outcomes", "settings-result"]);
+export const REPLY_TYPES: ReadonlySet<string> = new Set(["doc-refused", "doc-image-refused", "doc-version", "doc-saved", "doc-written-unconfirmed", "doc-unavailable", "doc-cannot-save", "doc-read-only", "doc-link-outcomes"]);
 
 /** Validates one decoded text message from the server; `undefined` when it is not a well-formed document reply. */
 export function parseDocumentReply(value: unknown): DocumentReply | undefined {
@@ -169,8 +167,6 @@ export function parseDocumentReply(value: unknown): DocumentReply | undefined {
       });
       return valid ? { type: "doc-link-outcomes", id, outcomes: outcomes as LinkOutcome[] } : undefined;
     }
-    case "settings-result":
-      return typeof r["remembered"] === "boolean" ? { type: "settings-result", id, remembered: r["remembered"], ...(r["reason"] === "invalid" || r["reason"] === "cannot-write" ? { reason: r["reason"] } : {}) } : undefined;
     default:
       return undefined;
   }

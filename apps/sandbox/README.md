@@ -35,7 +35,7 @@ Other scripts (not needed to experiment): `npm run build -w @rdd-toolkit/sandbox
 | `src/shell/` | The tiny launcher: `#/` lists experiments, `#/<name>` shows one. It styles nothing. |
 | `src/styles.css` | One rule only: the page may use the whole window. No colors, fonts or sizes are chosen. |
 
-The app opens on **Two cities, one planet** (`#/04-two-cities`), the main workspace of the experiments (World layout stays at `#/03-world-layout`). A faint `☰ index` link in the top-left corner leads to the index (`#/index`), which
+The app opens on **Two cities, one planet** (`#/04-two-cities`), the main workspace of the experiments (World layout stays at `#/03-world-layout`). A faint `☰ index` link in the top-left corner (in Two cities, the bottom-left) leads to the index (`#/index`), which
 lists every experiment, Mock data included.
 
 - **World layout** (`#/03-world-layout`): formerly the landing page. A structural mockup of the Studio desktop:
@@ -247,6 +247,9 @@ lists every experiment, Mock data included.
   - **Ground and trees** (the same polish, in the foundation, so every concept that draws the Pastel Isometric skin shares it): the planet's grass runs back, up and to the right, up to 44 px beyond its rim,
     so buildings stand on the ground and not beside its edge; and trees are planted by seeded chance in six kinds of nearly one height (none, or two to four at a spot, some in front of the buildings and some
     behind them) instead of one per gap.
+  - **The theme pill (Story v3.1/007, mock)**: at the top right, left of the launcher, it keeps the city light (always midday), dark (always midnight) or with the clock (Auto, the start). Its files are in
+    `theme/`: `light.ts` (which hour is shown, and the way between two), `useLight.ts` (the change), `place.ts` (where the pill stands), `ThemePill.tsx`, and `StudioTop.tsx`, stand-ins for Studio's pills and launcher.
+    The panel's section "Theme switch" offers the variants, the launcher's states, window widths of 1440, 900 and 480 px, the length of the change and reduced motion. Nothing is remembered.
 - **Blank canvas** (`#/00-blank-canvas`): an empty full-window surface.
 - **Mock data** (`#/01-mock-data`): the fictional project as plain text.
 - **Art directions** (`#/02-art-directions`): eleven unrelated visual styles shown as one skyscraper each, for comparison only

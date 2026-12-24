@@ -6,7 +6,7 @@ import { runStudio } from "../src/server/run.js";
 import type { TerminalRegistry } from "../src/server/terminal/index.js";
 import type { TerminalSession } from "../src/server/terminal/session.js";
 import type { StudioEvent, StudioHooks, StudioRequest, StudioResult } from "../src/server/types.js";
-import { BUILT_PAGE } from "./clients.js";
+import { BUILT_PAGE, cleanupRoots, settingsRoot } from "./clients.js";
 import { alive, createHarness, readIfExists, settledIdle, waitUntil } from "./terminal-harness.js";
 import type { Harness } from "./terminal-harness.js";
 
@@ -39,6 +39,7 @@ afterEach(async () => {
     studio.controller.abort("SIGTERM");
     await studio.result.catch(() => undefined);
   }
+  cleanupRoots();
 });
 
 async function startStudio(options: { hooks?: Partial<NonNullable<StudioHooks["terminal"]>>; serving?: StudioHooks["serving"] } = {}): Promise<Instance> {
@@ -63,6 +64,7 @@ async function startStudio(options: { hooks?: Partial<NonNullable<StudioHooks["t
     },
     hooks: {
       assetsDirectory: BUILT_PAGE,
+      settingsFolder: settingsRoot(),
       ...(options.serving === undefined ? {} : { serving: options.serving }),
       terminal: { shell: harness.shellPorts, control: (created) => void (registry = created), ...options.hooks },
     },

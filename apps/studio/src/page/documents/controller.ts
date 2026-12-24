@@ -5,8 +5,7 @@ import type { ImageInline, ImageView, LinkView } from "@rdd-toolkit/presentation
 import { DocumentImages, IMAGE_WORDS } from "./images.js";
 import type { Theme as ImageTheme } from "./images.js";
 import { renderDocument } from "./render.js";
-import { encodeImage, encodeLinks, encodeTheme } from "./protocol.js";
-import type { Theme } from "./theme.js";
+import { encodeImage, encodeLinks } from "./protocol.js";
 import { Navigation } from "./navigation.js";
 import type { DocLocation, Mode } from "./navigation.js";
 import { decodeDocumentFrame, encodeCheck, encodeOpen, encodeRecreate, encodeSave, parseDocumentReply } from "./protocol.js";
@@ -56,8 +55,6 @@ export interface ControllerDeps {
   readonly now: () => number;
   readonly changed: () => void;
   readonly navigation: Navigation;
-  /** Told whether the user's choice of theme was remembered (false: it applies for the session only, and the page says so). */
-  readonly themeRemembered?: ((remembered: boolean) => void) | undefined;
 }
 
 type Pending =
@@ -65,7 +62,6 @@ type Pending =
   | { readonly kind: "links"; readonly path: string; readonly targets: readonly string[] }
   | { readonly kind: "probe"; readonly path: string; readonly fragments: readonly string[] }
   | { readonly kind: "image"; readonly path: string }
-  | { readonly kind: "theme" }
   | { readonly kind: "load" | "check" | "save" | "recreate"; readonly session: DocumentSession };
 
 const EMPTY: WorkspaceModel = { phase: "none", path: undefined, refusal: undefined, session: undefined, mode: "preview", anchor: undefined, anchorMissing: false, position: undefined, stayed: undefined, linkNote: undefined, asking: undefined };
@@ -350,10 +346,6 @@ export class DocumentController {
       }
       return;
     }
-    if (pending.kind === "theme") {
-      if (reply.type === "settings-result") this.deps.themeRemembered?.(reply.remembered);
-      return;
-    }
     if (pending.kind === "links") return this.#linked(pending, reply);
     if (pending.kind === "probe") return this.#set({});
     if (pending.kind === "image") {
@@ -509,16 +501,6 @@ export class DocumentController {
     const session = this.#session;
     return session === undefined ? { state: "refused", reason: IMAGE_WORDS.unavailable } : this.#images.view(image, session.path, theme);
   };
-
-  /** The user's choice of theme: it is applied by the page at once; this tells the server so that it is remembered for the project (the only setting). */
-  setTheme(theme: Theme): void {
-    const id = this.#id();
-    this.#pending.set(id, { kind: "theme" });
-    if (!this.deps.send(encodeTheme(id, theme), id)) {
-      this.#pending.delete(id);
-      this.deps.themeRemembered?.(false);
-    }
-  }
 
   // ---- the workspace's actions --------------------------------------------------------------------------------------------------
 

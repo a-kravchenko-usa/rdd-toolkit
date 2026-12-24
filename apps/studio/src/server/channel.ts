@@ -35,6 +35,8 @@ export const BACKLOG_LOW = 256 * 1024;
 export interface Channel {
   /** Whether another client may connect. */
   hasRoom(): boolean;
+  /** Whether any client is connected. */
+  hasClients(): boolean;
   /** Completes the handshake of an already authenticated and validated upgrade. */
   accept(request: IncomingMessage, socket: Duplex, head: Buffer): void;
   /** Handshake failures that `ws` itself would answer are answered by `onRefusal` instead. */
@@ -133,6 +135,7 @@ export function createChannel(options: { instance: string; heartbeatMs: number; 
       }
     },
     hasRoom: () => server.clients.size < CLIENT_LIMIT,
+    hasClients: () => server.clients.size > 0,
     accept: (request, socket, head) => server.handleUpgrade(request, socket, head, (client) => server.emit("connection", client, request)),
     startHeartbeat() {
       const timer = setInterval(() => {

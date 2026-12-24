@@ -19,7 +19,7 @@ import { TerminalCapability } from "./terminal/capability.js";
 import { TerminalConnection } from "./terminal/connection.js";
 import { createTerminals, terminalRootIdentity } from "./terminal/index.js";
 import { StopControl } from "./launcher/stop.js";
-import { locations } from "./launcher/locations.js";
+import { locations, settingsFolder } from "./launcher/locations.js";
 import { readLauncherRecord, rootKey } from "./launcher/record.js";
 import { ReentryChannel } from "./launcher/reentry.js";
 import { LauncherService } from "./launcher/service.js";
@@ -29,6 +29,7 @@ import { ContextReporting } from "./reporting/index.js";
 import { FIRST_PAINT_TOKEN, LIMITS, LOOPBACK_HOST, closeServer, createStudioServer, listen, refuseSocket } from "./server.js";
 import type { InstanceState } from "./server.js";
 import { Credentials } from "./session.js";
+import { ThemeService } from "./theme/service.js";
 import type { OpenResult, StudioPausePoint, StudioRequest, StudioResult, StudioSignal } from "./types.js";
 
 /** From the signal that starts a graceful shutdown to the end of the process: the bound of NFR-4. */
@@ -102,7 +103,7 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
     return { status: "not-installed", reason: error instanceof Error ? ((error as NodeJS.ErrnoException).code ?? error.message) : "no page" };
   }
 
-  // The page carries its theme as one literal that the server replaces (Story v2/005, E-8): without it the first paint cannot follow the setting, so the server does not start.
+  // The page carries the choice of theme as one literal that the server replaces (Story v3.1/007): without it the first paint cannot follow the choice, so the server does not start.
   if (assets.get("/")?.body.toString("utf8").split(FIRST_PAINT_TOKEN).length !== 2) return { status: "not-installed", reason: "the page has no first-paint theme token" };
 
   // B1: claim exclusivity for the project (the only project-local state of an instance).
@@ -125,6 +126,8 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
   const tuning = request.hooks?.tuning;
   const graceMs = tuning?.graceMs ?? GRACE_MS;
   const id = crypto.randomBytes(8).toString("hex");
+  // The user's choice of theme (Story v3.1/007): read for each first picture and for the connected pages, written only on a choice made in one of them.
+  const theme = new ThemeService(request.hooks?.settingsFolder ?? settingsFolder(), { broadcast: (text) => state.channel.broadcast(text), connected: () => state.channel.hasClients() });
   const state: InstanceState = {
     port: 0,
     root: request.root,
@@ -132,7 +135,7 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
     id,
     credentials: new Credentials(request.hooks?.launcher?.now),
     capability: new TerminalCapability(request.hooks?.terminal?.clock?.now),
-    theme: () => "system",
+    themeChoice: () => theme.current(),
     assets,
     channel: createChannel({ instance: id, heartbeatMs: tuning?.heartbeatMs ?? HEARTBEAT_MS, onRefusal: (socket) => refuseSocket(socket, 400, state), ...(tuning?.backlog === undefined ? {} : { backlog: tuning.backlog }), ...(tuning?.authenticatedPayload === undefined ? {} : { authenticatedPayload: tuning.authenticatedPayload }) }),
   };
@@ -150,6 +153,8 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
   resources.own("http-server", () => closeServer(server, graceMs));
   resources.own("channel", () => state.channel.close(graceMs));
   resources.own("heartbeat", state.channel.startHeartbeat());
+  theme.start();
+  resources.own("theme", () => theme.dispose());
   await pause("bound");
   if (request.signal.aborted) return interrupted();
 
@@ -161,7 +166,7 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
 
   // Documents (Story v2/005): content access through Core's port. The working directory comes to rest at the launch-time root as the resource starts (SG-1); a failure of
   // the port to return there stops Studio through the controlled shutdown below (`failed`), with a class and no path or content. The settings are read ONCE here, before the
-  // instance reports ready, so that the first paint is served in the stored theme. Registered before observation and the terminals, so it is disposed after them.
+  // instance reports ready. Registered before observation and the terminals, so it is disposed after them.
   const documents = createDocuments({
     root: request.root,
     hooks: request.hooks?.documents,
@@ -169,8 +174,6 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
     // Story v2/011 (FR-019): a document beneath a version recorded Released is read-only. The status is read from the records on disk, at each open and write.
     released: (path) => releasedDocument(request.root, path),
   });
-  await documents.settings.load();
-  state.theme = () => documents.settings.theme;
   resources.own("documents", () => documents.dispose());
   forced.unshift(() => documents.abandonSync());
   request.hooks?.documents?.control?.(documents);
@@ -256,6 +259,7 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
     const current = records.message();
     if (current !== undefined) send(current);
     send(activity.message());
+    theme.greet(send);
   });
   resources.own("activity", () => activity.dispose());
   resources.own("observation", () => observation.dispose());
@@ -316,7 +320,7 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
     },
     () => requestStop(),
   );
-  state.channel.setTerminals((transport) => new TerminalConnection({ registry: terminals, capability: state.capability, limits: terminals.limits, transport, now, documents, commands, tree, search, reporting, attachments, stop, launcher }));
+  state.channel.setTerminals((transport) => new TerminalConnection({ registry: terminals, capability: state.capability, limits: terminals.limits, transport, now, documents, commands, tree, search, reporting, attachments, stop, launcher, theme }));
   request.hooks?.terminal?.control?.(terminals);
 
   // B4: ask the system to open the browser, never waiting for it, and say what happened.

@@ -1,0 +1,39 @@
+// Story v3.1/007 (plan, section 3): where the pill stands, as approved in the Sandbox. PURE but for the measuring of words. The pill stands directly left of the launcher, whatever the
+// launcher's words are; without one, at the right edge. What it leaves over is what Studio's other pills may use.
+import { measureText } from "@rdd-toolkit/presentation/foundation";
+import { CHOICES } from "../../shared/theme.js";
+import { NAME, WORD } from "./words.js";
+
+export const EDGE = 12;
+const GAP = 10;
+const TOP = 10;
+const FONT = 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
+/** At this width and below, Studio's pills change their arrangement (56.25em), and the pill drops its word "Theme". */
+export const NARROW = 900;
+/** At this width and below the first line has no room for Studio's pills beside the launcher and the theme pill: they begin on the line under it. */
+export const ONE_LINE = 640;
+/** The panel of choices under the pill. Its width is kept free of Studio's pills, open or not, so that they never move when it opens. */
+export const PANEL = 176;
+
+/** The button is as wide as its longest word, so that the pill does not change its width with the choice. */
+export const buttonWidth = (): number => 15 + 6 + Math.max(...CHOICES.map((choice) => Math.ceil(measureText(WORD[choice], 11.5, 700, FONT)))) + 22;
+export const foldedWidth = (compact: boolean): number => (compact ? 0 : Math.ceil(measureText(NAME, 13, 400, FONT)) + 10) + buttonWidth() + 20;
+
+export interface PillPlace {
+  readonly compact: boolean;
+  readonly right: number;
+  readonly top: number;
+  /** How far the panel under the pill reaches past the pill's right end: in the narrowest windows it stands at the window's edge. */
+  readonly panelShift: number;
+  /** The width the first line leaves for Studio's pills, and where they begin. */
+  readonly chips: { readonly top: number; readonly maxWidth: number };
+}
+
+/** `launcher`: its drawn width, or `undefined` when there is none. */
+export function pillPlace(width: number, launcher: number | undefined): PillPlace {
+  const compact = width <= NARROW;
+  const right = launcher === undefined ? EDGE : EDGE + launcher + GAP;
+  const lower = width <= ONE_LINE;
+  const room = lower ? width - EDGE - PANEL : width - right - Math.max(PANEL, foldedWidth(compact));
+  return { compact, right, top: TOP, panelShift: lower ? right - EDGE : 0, chips: { top: lower ? 54 : TOP, maxWidth: Math.max(120, room - GAP - EDGE) } };
+}

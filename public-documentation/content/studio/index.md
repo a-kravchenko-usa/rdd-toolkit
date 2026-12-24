@@ -103,7 +103,7 @@ In the project, Studio reads and writes only the following.
 **What it reads:**
 
 - **The project's manifest,** `.rdd/manifest.json`, to check that the project is initialized and to know its methodology version and its agent integration.
-- **The file `.rdd/local.json`,** once at start, when it exists. Nothing on the page uses it.
+- **The file `.rdd/local.json`,** by the published Studio only, once at start, when it exists. Nothing on the page uses it, and Studio in development no longer reads it.
 - **The lock file `.rdd/studio.lock`,** to make sure only one Studio serves the project, and to name the one that is running when a second start is refused.
 - **Whether each agent command's file is present,** such as `.claude/skills/rdd-plan/SKILL.md`, to tell which commands can be sent. Studio does not open these files.
 - **The names, types and sizes** of the files and folders under `knowledge/`, never their content, to draw the cities. Changes made by other programs are shown without a restart, typically within about 0.4 seconds.
@@ -118,11 +118,11 @@ In the project, Studio reads and writes only the following.
 - **`.rdd/studio.lock`,** while it runs. It removes the file when it stops normally.
 - **A Knowledge Markdown document** that you edit, when it is saved, and one that you recreate after it disappeared from disk.
 - **The files you confirm to discard** in Working Tree Review: tracked files restored to their last commit, and untracked files deleted.
-- **The file `.rdd/local.json`,** only in answer to a settings request from the page. The current page never sends one.
+- **The file `.rdd/local.json`,** by the published Studio only, in answer to a settings request that its page never sends. Studio in development no longer writes it; a file you have stays as it is.
 
 If Studio is killed or crashes, or the computer loses power, while a document is being saved, a temporary file named `.rdd-save-` followed by 16 hexadecimal characters and `.tmp` can remain beside the document. Studio never removes it or opens it; you can delete it.
 
-Outside the project Studio also keeps the private copy of an image that you drop on a terminal, in a folder of the operating system's temporary directory that only your user can open, until that terminal's program ends. Studio never learns the original file's path and never changes the original; see [Giving an agent an image](/docs/studio/terminals/#images).
+Outside the project Studio also keeps the private copy of an image that you drop on a terminal, in a folder of the operating system's temporary directory that only your user can open, until that terminal's program ends. Studio never learns the original file's path and never changes the original; see [Giving an agent an image](/docs/studio/terminals/#images). When you choose a theme with the [theme switch](/docs/studio/visual-world/#appearance), which is [**In development**](/docs/reference/platforms/#in-development) and in no released version, Studio also keeps that choice, and nothing else, in one small file, `theme.json`, in your per-user data folder (`~/Library/Application Support/RDD Toolkit` on macOS, `rdd-toolkit` in the XDG data folder on Linux). It applies to every project, and Studio never replaces a file there that it does not recognize as its own.
 
 **What it writes for a launcher,** only when you make one: the launcher in its one folder; a record of it and a copy of its icon in your per-user data folder (`~/Library/Application Support/RDD Toolkit` on macOS, the XDG data folder on Linux), holding the project's path, the launcher's name, the locations of Node.js and the Toolkit and your executable search path, and no password or key; and, while it exists, the private socket described under [A launcher for your project](#launcher).
 
@@ -170,5 +170,5 @@ Studio does not:
 - approve, reject, close or release anything: approval stays in the conversation with the agent;
 - run any agent other than Claude Code and OpenAI Codex, or start an agent on its own: it starts the agent only when you send a command or rename an ended session;
 - split terminals or keep them after Studio stops (a terminal can be given a name of your own, which lasts while Studio runs);
-- offer a theme or appearance setting: the page is light by day and dark by night, following your computer's clock;
+- offer an appearance setting other than the [theme switch](/docs/studio/visual-world/#appearance), which is **In development**; the published Studio has no theme setting, and its page is light by day and dark by night, following your computer's clock;
 - run in the background on its own or start when you sign in (a Studio you open with a [launcher](#launcher) has no terminal and runs until you stop it), or run on Windows.

@@ -41,7 +41,7 @@ Specification: [01-spec.md](./01-spec.md). Plan: [02-plan.md](./02-plan.md). App
   - **Verify (after full parent slice):** `npm test -- --workspace apps/studio -- test/page/theme test/page/world-layout.test.tsx test/page/attach-render.test.tsx test/page/launcher.test.tsx test/page/appearance.test.ts` (`theme-light`, `theme-change`, `theme-pill`, `theme-contrast` new); `npm test -- --workspace tests/browser -- test/theme-change.test.ts test/theme-pill-place.test.ts test/studio-chips.test.ts test/world-contrast.test.ts` (**SC-002**, **SC-005**; the last two because the chips and the light change). Comparison with the Sandbox, folded and open, both themes, 1440, 900 and 480 px, recorded in the execution record; the Product Owner is shown it for AC-005. **Estimate: 7 minutes.**
   - **Show-Runners (after tests pass):** None: no profile configured.
 
-- [ ] **3. The choice is remembered, and open pages follow**
+- [x] **3. The choice is remembered, and open pages follow**
   - **Scope:** `server/theme/`: `file.ts` and `service.ts`, the three messages, the page's side and the first picture's remembered word ([plan, section 4](./02-plan.md#4-the-memory-server) without 4.5). The new server modules enter the package inventory. **To see:** Dark chosen once opens every project dark, open pages follow, and a choice that cannot be remembered says so.
   - **Dependencies:** 2.
   - **Requirements:** FR-016 to FR-021; BR-1; NFR-1, NFR-2; AC-004, AC-011 to AC-015, AC-019.

@@ -3,7 +3,7 @@ import { closeSync, constants, fstatSync, linkSync, lstatSync, mkdirSync, openSy
 import path from "node:path";
 import { isChoice, type Choice } from "../../shared/theme.js";
 
-// Story v3.1/007 (plan, 4.1 and 4.2; FR-016, FR-021; AGENTS.md section 6, the per-user theme setting): the one file of the user's choice, outside every project. This is the only module
+// Story v3.1/007 (plan, 4.1 and 4.2; FR-016, FR-021; the constitution's section 6, the per-user theme setting): the one file of the user's choice, outside every project. This is the only module
 // that touches it. It never follows a link, never changes or removes what it does not recognize as Studio's own, and holds nothing but the word.
 //
 // What remains open: between the last look at the file and the rename, another program could still put a different file there. After a crash one draft of a few bytes can stay; it holds

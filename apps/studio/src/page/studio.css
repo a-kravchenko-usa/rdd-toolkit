@@ -162,6 +162,11 @@ h1 {
 button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible, .cm-content:focus-visible, .code-block:focus-visible { outline: 0.15rem solid var(--accent); outline-offset: 0.125rem; }
 .source-editor { border: 0.0625rem solid var(--muted); }
 .cm-editor { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; max-height: 70vh; }
+/* Story v3.1/007, AC-004: the editor has no dark theme of its own, so the light defaults it would keep in Dark (the drawn cursor, the selection, the find panel) take the page's colors. */
+:root[data-theme="dark"] .cm-editor .cm-cursor, :root[data-theme="dark"] .cm-editor .cm-dropCursor { border-left-color: var(--foreground); }
+:root[data-theme="dark"] .cm-editor.cm-editor > .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: #3a4d73; }
+:root[data-theme="dark"] .cm-editor .cm-panels { border-color: transparent; background-color: var(--background); color: var(--foreground); }
+:root[data-theme="dark"] .cm-editor .cm-button { background-image: none; background-color: transparent; color: inherit; }
 .cm-scroller { overflow: auto; }
 .compare ul.diff { list-style: none; margin: 0.5rem 0; padding: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; }
 .compare .diff-mark { font-weight: 700; }

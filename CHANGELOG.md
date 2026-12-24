@@ -14,11 +14,13 @@ What changed for users in each version of RDD Toolkit, newest first. "Unreleased
 - `rdd validate` also checks the records of a Superstory.
 - Studio shows every Superstory as its own building with a flag, for example "2/4", so you see at once how much is finished. A paused Story carries a "PAUSED" banner.
 - You can start both Superstory commands and a Superstory's next Story right in Studio.
+- Studio: choose the theme yourself with "Lights up", "Go dark" or "Follow the sun". Your choice applies to all projects on this computer.
 - Step-by-step instructions for bringing an existing project into RDD with `/rdd-migrate`.
 
 ### Fixed
 
 - Studio: Escape now closes the actions board even when it is pressed at the moment the board appears.
+- Studio: when Studio is dark, the cursor, the selected text and the search panel are now readable while you edit a document's source.
 
 ## 3.0.0 (2026-12-22)
 

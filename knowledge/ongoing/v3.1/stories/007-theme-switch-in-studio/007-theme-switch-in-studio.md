@@ -13,6 +13,8 @@
 - `+product/distribution.md`
 - `+technical/distribution.md`
 - `+technical/workspace-architecture.md`
+- `+technical/build-and-tooling.md`
+- `+technical/project-initialization.md`
 - `+product/public-documentation.md`
 - `+testing/test-infrastructure.md`
 
@@ -26,8 +28,8 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 2. Plan | Completed (revised after the Sandbox; revision approved by the Product Owner on 2026-12-23) | [02-plan.md](./02-plan.md) |
 | 3. Sandbox | Completed (approved by the Product Owner on 2026-12-23) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
 | 4. Tasks | Completed (approved by the Product Owner on 2026-12-23) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | In Progress (4 of 5 parent slices complete; next action: the Product Owner's decision on rerunning SC-001, then slice 3's check-off and Full Tests) | [03-implementation-log.md](./03-implementation-log.md) |
-| 6. Reconcile | Not Started | |
+| 5. Implement | Completed (5 of 5 parent slices; Full Tests 2026-12-23; next action: /rdd-reconcile when the Product Owner asks) | [03-implementation-log.md](./03-implementation-log.md) |
+| 6. Reconcile | In Progress | [04-reconcile.md](./04-reconcile.md) |
 
 ## Key Decisions / Open Questions
 
@@ -47,3 +49,4 @@ No explicit `+tag` was passed. All were discovered as affected.
 - **2026-12-23, tasks written** and presented: five parent slices, none above ten minutes of verification. The plan's step for the memory is two slices (3 and 4), and the package inventory changes with the slice that changes the package. Implement starts only after Story 005 is closed.
 - **2026-12-23, tasks approved by the Product Owner**: the five slices. For slice 4 only: if its verification takes longer than ten minutes, it may continue up to 25 minutes in total without asking; above that, stop and ask. Next stage: Implement, when the Product Owner starts it, after Story 005 is closed.
 - **2026-12-23, Implement** (Product Owner): an earlier attempt was postponed and stopped before it changed anything. Work through all five slices without waiting between them, then run Full Tests. A failure that is clearly a mistake in a test just written may be corrected and rerun up to two more times without asking; for a product failure the normal limit stays. In slice 5 the commit on `v3.1` that the page verification needs is allowed, without Story 008 and its row; never push. Issue `Q-080` does not block this Story.
+- **2026-12-23, accepted for closure** (Product Owner): the theme switch, including the wrapped status chips at 800 x 600. The changelog entry under New is in their words. Passing results are reused and Full Tests is not repeated. `Q-080` and `Q-084` stay open.

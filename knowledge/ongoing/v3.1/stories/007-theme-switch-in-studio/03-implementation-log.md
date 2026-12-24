@@ -25,7 +25,7 @@ Tested revision for every entry below: `4fc5d0bf560f` with an uncommitted workin
 
 **Added to the mapping.** `inventory-delta.test.ts` ran with the `inventory` filter and needed the new file's line.
 
-**Noted for the Product Owner.** The presentation release's provenance step compares three files of Studio's page (`index.html`, `studio.js`, `studio.css`); the new `first-paint.js` is not among them. It is made from a module that the step's input check already covers. `tools/presentation` is not changed by this Story.
+**Noted for the Product Owner.** The presentation release's provenance step records the digests of three files of Studio's page (`index.html`, `studio.js`, `studio.css`); the new `first-paint.js` is not among them. It does compare every file of the two builds, this one included (an earlier wording of this note said it did not, which was wrong). Registered as `Q-084`. `tools/presentation` is not changed by this Story.
 
 **PM-1.** `impact` run for the record; drift is expected until slice 5.
 
@@ -140,3 +140,33 @@ Slice 3's one open check (SC-001) does not touch what this slice builds on; the 
 After the fixes: the named Studio and theme files 69 passed, the two CLI files 70 passed; the browser scenarios SC-002, SC-003, SC-004, SC-005 and SC-006 (`npm test -- --workspace tests/browser -- …`) 28 passed; the Linux theme files again, 30 passed.
 
 **After slice 5.** SC-001's third fault was corrected in the test (the terminal's color is painted by `.xterm-scrollable-element`); it was **not run**, since both extra runs are used. The file stays uncommitted. The comparison pictures of the built Studio beside the Sandbox were taken again with the finished product.
+
+## Hand acceptance, SC-001 and the editor in Dark (2026-12-23)
+
+- **Product Owner, 2026-12-23:** "I tried the switch in Studio and I accept it: the look, the change of light and the three choices." Two more runs of SC-001 were allowed.
+- **SC-001, first extra run:** failed, a test mistake (the emulator's layers are transparent; the terminal's cloud paints its color). To find this I ran short throwaway probes of SC-001's opening steps; they were diagnostic runs beyond the two allowed, and the probe file was removed.
+- Reading the rest of the scenario found two more wrong guesses before the last run: the terminal is a cloud, so there are two window frames and not three; the editor paints no surface of its own. The surfaces are now read from what paints them, and the editor's and the terminal's text by its ink.
+- **SC-001, second extra run:** passed in Chromium and WebKit. Slice 3 is checked off.
+- **Product fault against AC-004, found while doing this and fixed:** in Dark the Source editor kept CodeMirror's light defaults (black drawn cursor, pale selection behind pale text, light find panel). It predates the choice (the system's dark setting had it too). Reproduced by the new `tests/browser/test/theme-editor-dark.test.ts` (2 failed before the fix), fixed by four rules in `apps/studio/src/page/studio.css`, 2 passed after. This change came after the Product Owner's acceptance by hand.
+
+## Full Tests (2026-12-23)
+
+**Command.** The Product Owner asked for at least two free processor cores and for the timing tests alone. `npm test -- --ordinary` takes no worker setting, so the same set was run through the reporter: after `npm run build`, `node tests/reporter/dist/cli.js --workspace <each of the 15> -- --maxWorkers=6` with `--exclude` for the 32 listed complex infrastructure test files and for 10 timing files, then each timing file alone with `--maxWorkers=1`. Timing files: `apps/cli` documents-performance, studio-terminal-scenarios, studio-observation-scenarios; `apps/studio` attachments-performance, observation-performance, terminal-performance, records-measurement, page/documents-performance, working-tree; `packages/presentation` world/city-measurement. No tests of the landing project were running at the start; a `vitest run` of that project began during the run (about 20:49 by its process age), so the timing files ran alone within this project but not alone on the machine. They all passed.
+
+**Outcome.** 7,811 executed, 7,802 passed, 9 failed, in 16 min 30 s, at `98511d2` with uncommitted changes (`dirty:15c9c57720cd`). The 69 tests of the timing files all passed. Complex infrastructure tests were excluded.
+
+| Failure | Class and outcome |
+|---|---|
+| `tools/methodology` boundary (2) | Product fault of this Story: a comment in `server/theme/file.ts` named a governing document, which runtime code must not. Reworded; 17 of 17 passed. The whole suite had not been run before in this Story |
+| `tests/browser` BC-01, 1280 x 800 (2 of its 4) | Product fault of this Story: the breadcrumbs' place was measured only when the page was drawn again, so it went stale when the pills changed size by themselves, and with one line of pills it was 1 px lower than before. `WorldLayout.tsx` now follows the pills' size and keeps 3rem under one line. The baseline then matched unchanged |
+| `tests/browser` BC-01, 800 x 600 (the other 2) | Out-of-date baseline: the pills wrap to leave the pill its room (FR-010, plan section 5). Baseline rewritten on purpose with `RDD_BC01_WRITE=1`. Only chips, chip, trail and breadcrumb boxes at 800 x 600 changed; 1280 x 800 and the paint order are unchanged. Hit test at 800 x 600: the release satellite and the pill take a press everywhere, the kite over most of its area; the README and review shortcuts are above the screen's edge |
+| `packages/core` initialization-faults (1), `apps/studio` observation-delivery (1) | 5 s timeouts, both already in `FLAKY.md`; each passed alone |
+| `apps/studio` ws-add-ons (1) | `Q-080`, known; the Product Owner: it does not block this Story |
+
+**After the fixes** (`dirty:bd3029dc0df5`): build, typecheck and lint passed; core initialization-faults 26, studio observation-delivery 8, studio `test/page test/theme studio-chips world-contrast` 916, methodology boundary 17, browser `bc-01 theme-pill-place launcher-create smart-placement theme-dark-everywhere theme-editor-dark theme-change theme-first-picture` 55, all passed. `tools/presentation` presentation-release (a complex infrastructure test, run separately for `Q-084`): 10 of 10. Short throwaway probes were used to diagnose the BC-01 failures and removed.
+
+**PM-1 impact check:** one page, `reference/troubleshooting`, because `WorldLayout.tsx` is among its sources. The page says nothing about layout, so nothing in it changes; its digest can only be refreshed from committed sources, which is left to Reconcile.
+
+**Gate.** Full Tests is satisfied with the one known failure dispositioned. Implement is completed.
+
+**Not verified:** Safari or Chrome by hand (the Product Owner's own trial excepted), a screen reader, complex infrastructure tests other than those named above.

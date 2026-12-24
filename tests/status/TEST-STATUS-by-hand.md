@@ -739,3 +739,9 @@ At the release triage of 2026-12-21 the Product Owner accepted the existing Imag
 - **Statement:** the Product Owner looked at the Superstory in Studio on the Snake project and accepted it as it is.
 - **Context:** Studio of this repository's build (`3a4dd53` with the Escape fix), on macOS, on a copy of a synthetic Snake project updated to methodology `3.1.0`: one Superstory with one finished, one running, one paused and one not started part.
 - **Not stated:** the browser, the steps, light or dark, keyboard use, and whether a command was sent. None is claimed.
+
+## Story v3.1/007 (theme switch in Studio): Product Owner acceptance (2026-12-23)
+
+- **Statement:** "I tried the switch in Studio and I accept it: the look, the change of light and the three choices." Later the same day the Product Owner accepted the theme switch for closure, including the wrapped status chips at 800 x 600.
+- **Context:** Studio of this repository's build, on macOS. The colors of the cursor, the selection and the find panel in the dark Source editor, and the breadcrumbs' place under the pills, were corrected after the trial and are covered by automated tests only.
+- **Not stated:** the browser, the steps, the project, the window sizes, keyboard use and reduced motion. None is claimed.

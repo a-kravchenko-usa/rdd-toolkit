@@ -410,9 +410,15 @@ export function WorldLayout(props: WorldLayoutProps) {
     const box = chips.current;
     const region = box?.parentElement;
     if (pill === undefined || box === null || region === null || region === undefined) return;
-    // set on the element (the page's policy admits no style element); the folders' trail begins under the pills, however many lines they take
+    // set on the element (the page's policy admits no style element); the folders' trail begins under the pills, however many lines they take, and follows them when they change
+    // without the page being drawn again (under one line of pills it stays where it was, at 3rem)
     region.style.setProperty("--theme-room", `${String(pill.chips.maxWidth)}px`);
-    region.style.setProperty("--theme-trail-top", `${String(Math.max(48, Math.ceil(box.getBoundingClientRect().bottom) + 8))}px`);
+    const under = (): void => region.style.setProperty("--theme-trail-top", `${String(Math.max(48, Math.ceil(box.getBoundingClientRect().bottom + 7)))}px`);
+    under();
+    if (globalThis.ResizeObserver === undefined) return;
+    const observer = new globalThis.ResizeObserver(under);
+    observer.observe(box);
+    return () => observer.disconnect();
   });
 
   return (

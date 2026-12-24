@@ -26,7 +26,7 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 2. Plan | Completed (revised after the Sandbox; revision approved by the Product Owner on 2026-12-23) | [02-plan.md](./02-plan.md) |
 | 3. Sandbox | Completed (approved by the Product Owner on 2026-12-23) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
 | 4. Tasks | Completed (approved by the Product Owner on 2026-12-23) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | In Progress (3 of 5 parent slices complete; next action: slice 5; slice 3 code complete, its SC-001 open) | [03-implementation-log.md](./03-implementation-log.md) |
+| 5. Implement | In Progress (4 of 5 parent slices complete; next action: the Product Owner's decision on rerunning SC-001, then slice 3's check-off and Full Tests) | [03-implementation-log.md](./03-implementation-log.md) |
 | 6. Reconcile | Not Started | |
 
 ## Key Decisions / Open Questions

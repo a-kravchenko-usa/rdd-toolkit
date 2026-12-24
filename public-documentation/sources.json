@@ -153,12 +153,12 @@
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "3940e195ed34e89c7d6e827ca28b9e7311cfde63a9f8f6d15edbc048b30855ef"
+          "sha256": "04e18593dd7c25faf27c7461b2106c136166caa30011cc6208b46362d5d02b5f"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#getting-startedinstallation",
-        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check.md#getting-startedinstallation",
+        "revision": "95a19a7fd187d47d93e418e50ecc09aedd91f7db"
       }
     },
     "getting-started/new-project": {
@@ -1109,12 +1109,12 @@
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "3940e195ed34e89c7d6e827ca28b9e7311cfde63a9f8f6d15edbc048b30855ef"
+          "sha256": "04e18593dd7c25faf27c7461b2106c136166caa30011cc6208b46362d5d02b5f"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#studio",
-        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check.md#studio",
+        "revision": "95a19a7fd187d47d93e418e50ecc09aedd91f7db"
       }
     },
     "studio/visual-world": {
@@ -1133,8 +1133,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/005-superstory-in-studio/documentation-check.md#reconcile-studiovisual-world",
-        "revision": "b9b20929be76ec72619d110626ad52755739d241"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check.md#studiovisual-world",
+        "revision": "95a19a7fd187d47d93e418e50ecc09aedd91f7db"
       }
     },
     "studio/knowledge": {
@@ -1309,7 +1309,7 @@
         },
         {
           "path": "apps/cli/src/commands/studio.ts",
-          "sha256": "41ca4184d1cc27a803f13bc65200914518b51c43348ffb57839b75b73a285a2a"
+          "sha256": "ed398641422f9ed76ed797ac02e1bf33ed8096cd64d11d2ba004a8c488c97aba"
         },
         {
           "path": "apps/cli/src/commands/update.ts",
@@ -1361,8 +1361,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-referencecli",
-        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check.md#referencecli",
+        "revision": "95a19a7fd187d47d93e418e50ecc09aedd91f7db"
       }
     },
     "reference/skills": {
@@ -1657,12 +1657,12 @@
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "3940e195ed34e89c7d6e827ca28b9e7311cfde63a9f8f6d15edbc048b30855ef"
+          "sha256": "04e18593dd7c25faf27c7461b2106c136166caa30011cc6208b46362d5d02b5f"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/006-toolkit-changelog/documentation-check.md#referenceplatforms",
-        "revision": "96809e5632dfda976fea1a47472795474d1c41d5"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check.md#referenceplatforms",
+        "revision": "95a19a7fd187d47d93e418e50ecc09aedd91f7db"
       }
     },
     "reference/troubleshooting": {
@@ -1689,7 +1689,7 @@
         },
         {
           "path": "apps/cli/src/commands/studio.ts",
-          "sha256": "41ca4184d1cc27a803f13bc65200914518b51c43348ffb57839b75b73a285a2a"
+          "sha256": "ed398641422f9ed76ed797ac02e1bf33ed8096cd64d11d2ba004a8c488c97aba"
         },
         {
           "path": "apps/cli/src/commands/update-output.ts",
@@ -1709,11 +1709,11 @@
         },
         {
           "path": "apps/studio/src/page/WorldLayout.tsx",
-          "sha256": "02b02f3c508f45be639bb1235709a8b4a8e0191834795fed9929eb4d71a6dacd"
+          "sha256": "2c8b852aa2c73b5c0d06455f266ade47dc89cf3a52177034a73469b089e9982c"
         },
         {
           "path": "apps/studio/src/page/components.tsx",
-          "sha256": "135c7c9a0e7ffa821045ba09b6de4b7bc20ed63a757a4ed857c65020d6908602"
+          "sha256": "d7e6e007dc428017bdf3214399ff25cc6b1588b66f545014b900706f34974a66"
         },
         {
           "path": "apps/studio/src/server/claim.ts",
@@ -1733,11 +1733,11 @@
         },
         {
           "path": "apps/studio/src/server/run.ts",
-          "sha256": "6ed0d02c2d1df205fc6039f5aa139acbdb8c9e4164ec4304dc4df7fb28a47dc3"
+          "sha256": "1b8800dc252fde896837a41401dc43157c548076735e593ef448a31dbbc3bcab"
         },
         {
           "path": "apps/studio/src/server/server.ts",
-          "sha256": "84a8713ffddb844888f89999ea527af5456bd9249a0998a1980ca7f3c8d46182"
+          "sha256": "8df4dd44ded0abbad99677ce76feefc5b3008da039b915462d26c1b1deb08df1"
         },
         {
           "path": "apps/studio/src/server/session.ts",
@@ -1801,8 +1801,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/001-existing-project-migration/03-documentation-check.md#reconcile-referencetroubleshooting",
-        "revision": "d780fcb22981695d6b6f3dcf595cd06c93c65c41"
+        "record": "knowledge/ongoing/v3.1/stories/007-theme-switch-in-studio/documentation-check.md#referencetroubleshooting",
+        "revision": "95a19a7fd187d47d93e418e50ecc09aedd91f7db"
       }
     },
     "reference/glossary": {

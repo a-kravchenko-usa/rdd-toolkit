@@ -111,3 +111,32 @@ Slice 3's one open check (SC-001) does not touch what this slice builds on; the 
 | `npm test -- --workspace apps/cli -- studio-theme-scenarios studio-document-scenarios documents-integrity studio-settings-commands` | 15 passed |
 | `npm test -- --workspace tools/distribution -- installed-studio inventory assembly documents-statement` | 119 passed |
 | `npm run test:linux -- --variant linux-arm64 --workspace apps/studio --workspace apps/cli -- theme-file theme-channel studio-theme-scenarios` | 30 passed (29 Studio, 1 CLI) |
+
+## Slice 5 — the texts say what is true (complete)
+
+**Done.** The help of `rdd studio`, the disclosure `studio-documents` and `PLATFORMS.md`; public pages `studio`, `studio/visual-world`, `reference/cli`, `reference/platforms`, with the switch described as **In development**. Six pages verified with `verify-page`; record in [documentation-check.md](./documentation-check.md). The impact check ends with no drift.
+
+**Order.** `verify-page` accepts only committed sources, so the Story's work was committed on `v3.1` first (`95a19a7`, under the Product Owner's authorization), after the commit checks below; the records follow in a second commit. Left out: Story 008, its row in the version hub, and `tests/browser/test/theme-dark-everywhere.test.ts`, which has never passed.
+
+**Verification.**
+
+| Command | Outcome |
+|---|---|
+| `npm test -- --workspace public-documentation` | first run: 1 failed, the recorded line number of a picture placeholder had moved by the new paragraph; the paragraph was folded into an existing one: 120 passed |
+| `npm test -- --workspace apps/cli -- help studio-output` | 16 passed |
+| `npm test -- --workspace tools/distribution -- documents-statement studio-statement policy` | 68 passed |
+
+**Commit checks, and what they found.** `npm run typecheck`, `npm run lint` passed; `packages/core` 1280 passed. The whole Studio and CLI suites, run for the first time in this Story, failed in places that no slice's narrower checks had reached:
+
+| Failure | Cause | Outcome |
+|---|---|---|
+| Studio: four tests that list the messages of a new connection (`observation-delivery`, `records-delivery`, `terminal-channel`, `terminal-hostile-output`); CLI: the same in `studio-terminal-scenarios` SC-006 | Out of date: the approved plan (4.3) sends `theme-state` to every connected page on connection, also to one that holds only the session cookie. The word is already in the page such a client can load | The message added to each list; passed |
+| (found with them) | **A fault in the product:** the first page to connect received `theme-state` twice | `service.ts` sends it once; passed |
+| Studio: seven cases of `page/render.test.tsx` | Out of date: since slice 2 the folder path carries its full text as a tooltip, because a long one is cut with "…" as in the Sandbox | Expected markup updated; passed |
+| CLI: the golden help of `rdd studio` | Out of date by this slice's sentence | Updated; passed |
+| CLI: `studio-terminal-scenarios` SC-002, 50.74 ms against 50 ms | The registered `Q-014`; recorded in `FLAKY.md` | passed on rerun |
+| Studio: the control test of `ws-add-ons` | The registered `Q-080` | not changed, still fails |
+
+After the fixes: the named Studio and theme files 69 passed, the two CLI files 70 passed; the browser scenarios SC-002, SC-003, SC-004, SC-005 and SC-006 (`npm test -- --workspace tests/browser -- …`) 28 passed; the Linux theme files again, 30 passed.
+
+**After slice 5.** SC-001's third fault was corrected in the test (the terminal's color is painted by `.xterm-scrollable-element`); it was **not run**, since both extra runs are used. The file stays uncommitted. The comparison pictures of the built Studio beside the Sandbox were taken again with the finished product.

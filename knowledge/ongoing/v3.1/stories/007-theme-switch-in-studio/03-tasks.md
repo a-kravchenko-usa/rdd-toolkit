@@ -65,14 +65,14 @@ Specification: [01-spec.md](./01-spec.md). Plan: [02-plan.md](./02-plan.md). App
   - **Verify (after full parent slice):** `npm test -- --workspace packages/core -- file-create-if-absent initialization documents`; `npm test -- --workspace apps/studio -- documents theme boundary` ; `npm test -- --workspace apps/cli -- studio-theme-scenarios studio-document-scenarios documents-integrity studio-settings-commands` (`studio-theme-scenarios` new); `npm test -- --workspace tools/distribution -- installed-studio inventory assembly documents-statement` (complex and affected); `npm run test:linux -- --variant linux-arm64 --workspace apps/studio --workspace apps/cli -- theme-file theme-channel studio-theme-scenarios` (complex; needs Docker; check the recorded counts). **Estimate: 9 minutes**, the least certain one: no recorded duration for the installed check or a filtered Linux run. The Product Owner approved on 2026-12-23: if it takes longer than ten minutes, it may continue up to 25 minutes in total without asking; above that, stop and ask.
   - **Show-Runners (after tests pass):** None: no profile configured.
 
-- [ ] **5. The texts say what is true**
+- [x] **5. The texts say what is true**
   - **Scope:** The help of `rdd studio`, the disclosure `studio-documents`, `PLATFORMS.md`, and the public Documentation: `studio`, `studio/visual-world`, `reference/platforms`, checked `reference/cli` and `reference/project-structure`, and every page the impact check names, each verified with `verify-page` with its record.
   - **Dependencies:** 4.
   - **Requirements:** FR-025; AC-018.
   - **Data & Classifications:** None.
   - **Cross-Cutting:** **PM-1:** impact check, page updates, validator. The section identifier `appearance` stays. Availability terms and publication restrictions are unchanged. Fundamental is left to Reconcile.
-  - [ ] **5.1 Product texts**
-  - [ ] **5.2 Public pages and their verification**
+  - [x] **5.1 Product texts**
+  - [x] **5.2 Public pages and their verification**
   - **Verify (after full parent slice):** `npm test -- --workspace public-documentation`; `npm test -- --workspace apps/cli -- help studio-output`; `npm test -- --workspace tools/distribution -- documents-statement studio-statement policy`; `node tools/presentation/dist/cli.js impact` with no page left due; a search of public pages, disclosures and `PLATFORMS.md` for "no theme" statements and `.rdd/local.json`. No `SC-*`: the slice changes only texts. **Estimate: 4 minutes.**
   - **Show-Runners (after tests pass):** None: no profile configured.
 

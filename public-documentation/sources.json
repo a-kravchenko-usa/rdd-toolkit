@@ -5,11 +5,11 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "557eb289bd4930d64ed68998165c9da33170621edb790eb56a889c0b0567f03b"
+          "sha256": "2891c3591132ae1e4b8d88651aee4b759daf8a52c41842669e2e77b46c17005a"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -29,15 +29,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#introduction",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#introduction",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "introduction/why-rdd": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -53,8 +53,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#introductionwhy-rdd",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#introductionwhy-rdd",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "introduction/principles": {
@@ -89,15 +89,15 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "557eb289bd4930d64ed68998165c9da33170621edb790eb56a889c0b0567f03b"
+          "sha256": "2891c3591132ae1e4b8d88651aee4b759daf8a52c41842669e2e77b46c17005a"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
+          "sha256": "3b1c2946b63f8685c37a3a16b5f8d2ff6e483af20efee79ec03b9079e50dd205"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -105,7 +105,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -117,15 +117,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#getting-started",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#getting-started",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "getting-started/installation": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -133,7 +133,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
+          "sha256": "3b1c2946b63f8685c37a3a16b5f8d2ff6e483af20efee79ec03b9079e50dd205"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -145,7 +145,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -153,19 +153,19 @@
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "04e18593dd7c25faf27c7461b2106c136166caa30011cc6208b46362d5d02b5f"
+          "sha256": "ce1408a5428378c4637896388a9161af51d1be2320beb544e34243ebcbf51659"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#getting-startedinstallation",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#getting-startedinstallation",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "getting-started/new-project": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -173,11 +173,11 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
+          "sha256": "3b1c2946b63f8685c37a3a16b5f8d2ff6e483af20efee79ec03b9079e50dd205"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
@@ -201,8 +201,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#getting-startednew-project",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#getting-startednew-project",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "getting-started/first-story": {
@@ -261,11 +261,11 @@
         },
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "557eb289bd4930d64ed68998165c9da33170621edb790eb56a889c0b0567f03b"
+          "sha256": "2891c3591132ae1e4b8d88651aee4b759daf8a52c41842669e2e77b46c17005a"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -273,7 +273,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
@@ -281,8 +281,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#getting-startedexisting-project",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#getting-startedexisting-project",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "getting-started/migration": {
@@ -297,7 +297,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
@@ -309,8 +309,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check.md#getting-startedmigration",
-        "revision": "e8065848d6c4263607da0661b5ce421fbae98ab1"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#getting-startedmigration",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "concepts/knowledge": {
@@ -337,7 +337,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "557eb289bd4930d64ed68998165c9da33170621edb790eb56a889c0b0567f03b"
+          "sha256": "2891c3591132ae1e4b8d88651aee4b759daf8a52c41842669e2e77b46c17005a"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -349,7 +349,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
@@ -385,15 +385,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#conceptsgoverning-documents",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#conceptsgoverning-documents",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "concepts/roles": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -453,15 +453,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#conceptsroles",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#conceptsroles",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "concepts/versions": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -477,8 +477,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check.md#conceptsversions",
-        "revision": "e8065848d6c4263607da0661b5ce421fbae98ab1"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#conceptsversions",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "concepts/issues-and-blockers": {
@@ -717,7 +717,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -773,8 +773,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#guidesai-agents",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#guidesai-agents",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "guides/review-and-approve": {
@@ -853,7 +853,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "packages/methodology/resources/AGENTS.md.resource",
@@ -873,8 +873,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#guidestesting",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#guidestesting",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "guides/parallel-work": {
@@ -889,7 +889,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -941,15 +941,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#guidesparallel-work",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#guidesparallel-work",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "guides/versions": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
@@ -973,8 +973,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check.md#guidesversions",
-        "revision": "e8065848d6c4263607da0661b5ce421fbae98ab1"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#guidesversions",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "guides/product-methodology": {
@@ -1013,7 +1013,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
+          "sha256": "3b1c2946b63f8685c37a3a16b5f8d2ff6e483af20efee79ec03b9079e50dd205"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1033,8 +1033,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#guidesupdating",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#guidesupdating",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "studio": {
@@ -1089,7 +1089,7 @@
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -1097,7 +1097,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
+          "sha256": "3b1c2946b63f8685c37a3a16b5f8d2ff6e483af20efee79ec03b9079e50dd205"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -1113,12 +1113,12 @@
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "04e18593dd7c25faf27c7461b2106c136166caa30011cc6208b46362d5d02b5f"
+          "sha256": "ce1408a5428378c4637896388a9161af51d1be2320beb544e34243ebcbf51659"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#studio",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#studio",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "studio/visual-world": {
@@ -1261,11 +1261,11 @@
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
+          "sha256": "3b1c2946b63f8685c37a3a16b5f8d2ff6e483af20efee79ec03b9079e50dd205"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -1285,8 +1285,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#studioterminals",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#studioterminals",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "reference/cli": {
@@ -1329,7 +1329,7 @@
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -1345,7 +1345,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
@@ -1365,23 +1365,23 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#referencecli",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#referencecli",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "reference/skills": {
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "557eb289bd4930d64ed68998165c9da33170621edb790eb56a889c0b0567f03b"
+          "sha256": "2891c3591132ae1e4b8d88651aee4b759daf8a52c41842669e2e77b46c17005a"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -1457,15 +1457,15 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#referenceskills",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#referenceskills",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "reference/agent-integrations": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1477,7 +1477,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
@@ -1497,19 +1497,19 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#referenceagent-integrations",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#referenceagent-integrations",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "reference/project-structure": {
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "557eb289bd4930d64ed68998165c9da33170621edb790eb56a889c0b0567f03b"
+          "sha256": "2891c3591132ae1e4b8d88651aee4b759daf8a52c41842669e2e77b46c17005a"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -1517,7 +1517,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
+          "sha256": "3b1c2946b63f8685c37a3a16b5f8d2ff6e483af20efee79ec03b9079e50dd205"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1529,7 +1529,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
@@ -1577,8 +1577,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#referenceproject-structure",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#referenceproject-structure",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "reference/records": {
@@ -1621,11 +1621,11 @@
       "sources": [
         {
           "path": "knowledge/fundamental/methodology/distributed-methodology.md",
-          "sha256": "557eb289bd4930d64ed68998165c9da33170621edb790eb56a889c0b0567f03b"
+          "sha256": "2891c3591132ae1e4b8d88651aee4b759daf8a52c41842669e2e77b46c17005a"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -1633,7 +1633,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "68e5963201318d515839e3a5b6312b122348fc1e37617850978363e869682121"
+          "sha256": "3b1c2946b63f8685c37a3a16b5f8d2ff6e483af20efee79ec03b9079e50dd205"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
@@ -1645,7 +1645,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
@@ -1661,12 +1661,12 @@
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "04e18593dd7c25faf27c7461b2106c136166caa30011cc6208b46362d5d02b5f"
+          "sha256": "ce1408a5428378c4637896388a9161af51d1be2320beb544e34243ebcbf51659"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#referenceplatforms",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#referenceplatforms",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "reference/troubleshooting": {
@@ -1749,7 +1749,7 @@
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
@@ -1765,7 +1765,7 @@
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
@@ -1805,19 +1805,19 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#referencetroubleshooting",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#referencetroubleshooting",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     },
     "reference/glossary": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
-          "sha256": "ddfb35c667c32b34281710923db4675071b67d00cf9bc75a5bac37017c328db9"
+          "sha256": "d01d4a9edcdd9f33c039a1db56cd68809248920f6953f6563a8325d294432013"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
-          "sha256": "aaf8a0646041fc837f0443ae651cb8ed4fe73bb70ccc03bee2a96135ee90879e"
+          "sha256": "6194d1a199fc466f7dd70a35cf3228d36157136d36f6876eabb582d5d0cf0ae7"
         },
         {
           "path": "knowledge/fundamental/product/visual-world.md",
@@ -1825,8 +1825,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1/stories/008-compact-development-methodology/documentation-check-reconcile.md#referenceglossary",
-        "revision": "e10cfc058ab0f184e36faa26204548b599d3c2e4"
+        "record": "knowledge/ongoing/v3.1/documentation-check-2026-12-24-release.md#referenceglossary",
+        "revision": "814f49638f474310edd07c3bece778d36df4eae8"
       }
     }
   }

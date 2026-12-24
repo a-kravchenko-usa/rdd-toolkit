@@ -73,7 +73,7 @@ A Direct Fix is the default: a correction without working documents, such as a m
 - the verification it ran and the results;
 - any problem record it updated.
 
-There is no further step. A Direct Fix registers no Issue, allocates no identifier, creates no workspace and needs no `/rdd-reconcile-fix`. If it started from a registered Issue, the agent may set that Issue to `Resolved` with the verification evidence.
+There is no further step. A Direct Fix registers no Issue for the corrected defect, unless you ask for one, allocates no identifier, creates no workspace and needs no `/rdd-reconcile-fix`. If it started from a registered Issue, the agent may set that Issue to `Resolved` with the verification evidence.
 
 ```visual
 id: VA-08

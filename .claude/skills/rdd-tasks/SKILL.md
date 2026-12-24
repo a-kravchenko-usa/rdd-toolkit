@@ -17,7 +17,7 @@ Translate the approved plan into small, independently verifiable thin vertical s
 - If the Story has been relocated or renumbered through an authorized version lifecycle operation, resolve its current identity using the recorded migration mapping.
 - Bind the current execution session to the resolved Story without modifying the status of any other Story.
 - Read the Control Hub, `01-spec.md`, latest `02-plan.md`, and `02b-sandbox-notes.md` when Sandbox was performed. Require explicit PO approval of the current specification and plan, and Sandbox `Completed` or explicitly `Skipped`. An existing artifact alone is not approval. If a refinement is pending or an artifact is stale, stop and report the required preceding stage. Never invoke `/rdd-specify` to revise a Story.
-- Apply the Context Acquisition Protocol in `AGENTS.md` and tag rules in `DEVELOPMENT_METHODOLOGY.md` to explicit `+tag` arguments and the hub's `Relevant tags`. Report `unknown tag: <tag>` for missing tags; halt on ambiguity or conflict. Apply hierarchical specificity and load relevant knowledge progressively. Do not reload the automatically supplied constitution.
+- Apply the Context Acquisition Protocol in `AGENTS.md` and tag rules in `DEVELOPMENT_METHODOLOGY.md` to explicit `+tag` arguments and the hub's `Relevant tags`. If a tag is missing, stop immediately and report `unknown tag: <tag>`; halt on ambiguity or conflict. Apply hierarchical specificity and load relevant knowledge progressively. Do not reload the automatically supplied constitution.
 - Recheck applicable obligations against the approved artifacts using the [Product Methodology integration rules](../../../DEVELOPMENT_METHODOLOGY.md#product-methodology-integration). Route gaps in the approved scope or verification to the appropriate preceding stage.
 - Read `TEST_METHODOLOGY.md` and applicable Show-Runner knowledge, when configured, under `knowledge/fundamental/show-runners/`. Inspect affected code only as necessary to establish feasible slice boundaries and dependencies.
 - If `03-tasks.md` already exists, read it and preserve the Story identity. If implementation has begun, change the breakdown only under an implementation iteration that the PO explicitly authorized and whose Sandbox is `Completed` (see `/rdd-sandbox`); otherwise stop and obtain PO direction. In an iteration, add parent slices (their numbers continue the existing numbering) and revise only the slices the iteration affects; never reset or reopen unrelated completed work. A completed slice that the iteration affects is reopened or followed by an explicit rework slice, as the PO approves, and the revised breakdown's coverage of `FR-*`, `AC-*` and `SC-*` is verified again. Mark Tasks `In Progress` when decomposition begins.
@@ -40,7 +40,7 @@ Write or revise `03-tasks.md` inside the existing Story using this structure:
 
 ## Slice List
 - [ ] **1. <Parent Slice Title>**
-  - **Scope:** <Files/modules and behavior delivered; Sandbox decision references if applicable>
+  - **Scope:** <Files/modules, components, interfaces and behavior delivered; Sandbox decision references if applicable>
   - **Dependencies:** <Parent slice IDs or None>
   - **Requirements:** <FR-* and AC-* IDs>
   - **Data & Classifications:** <Affected data, applicable project-defined classifications and plan rationale reference, or None>

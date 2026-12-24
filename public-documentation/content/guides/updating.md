@@ -143,6 +143,18 @@ In a project that comes from a version before 2.3.0, sections 3 and 5 also lack 
 
 A replaced file keeps its permission bits, but its owner becomes the user who ran the update, and its ACLs, extended attributes and other hard links are not carried over. The update makes no claim that the agent loads the new files; see [When instructions do not load](/docs/guides/ai-agents/#instructions).
 
+## What methodology 3.1.0 changes {#methodology-3-1}
+
+Methodology 3.1.0 is **In development** and in no released version yet; see [Platforms and limitations](/docs/reference/platforms/#in-development). Besides [Superstories](/docs/guides/parallel-work/#superstories), it makes the RDD Core much shorter. An agent that loads the four governing documents starts with fewer rules.
+
+- **The Core describes, the commands hold the details.** For each agent command, the Core says what it is for, when it is used and its main boundaries. The detailed steps, and nearly all migration rules, are only in the commands.
+- **A request in plain words follows the same rules.** Before the agent does work that belongs to a command, it is to read that command, even when you do not name it, and to read it again after a session was resumed or its context was shortened.
+- **A project without the agent commands** keeps working under the Core. When the detailed steps of a command are needed and missing, the agent is to stop, name the command and change nothing. Add the commands with `rdd init --agent claude-code` or `rdd init --agent codex`; if the command reports an earlier methodology, run `rdd update` first. A `CLAUDE.md` of your own has to be moved first; see [Choosing integrations](/docs/reference/agent-integrations/#choosing).
+- **Your own version of a command.** In an adopted project, a command that differs from the Toolkit's is not managed: the update leaves it as it is and lists it under `Not managed after the update`. The rules that moved out of the Core are then missing in your version. Compare it with the distributed one, for example in a separate, empty folder initialized with `rdd init --agent claude-code`.
+- **Differences between the Core and the commands were settled.** Where the two said different things before, they now say the same. The pages of the stages name what changes for you.
+
+These rules were tried in six short sessions with Claude Code on small synthetic projects, before the last small changes to the text. In two of them the agent first missed a rule and followed it after a correction of the text. No real OpenAI Codex has run with them.
+
 ## If an update is interrupted {#interrupted}
 
 If a confirmed update fails or is interrupted before it writes the new manifest, no managed file is left half-written: each file is either entirely its old version or entirely its new one, and the manifest is still the previous one. Nothing is rolled back. After a failure or an interruption that the command handles, the output lists what was changed before it and, when something was changed, says that the methodology files may be a mix of versions until the update is completed. After a crash or a forced termination there may be no output.

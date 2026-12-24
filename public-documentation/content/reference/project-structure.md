@@ -43,7 +43,7 @@ Your application code, tests and other files sit beside these. `rdd init` also l
 | File | Kind | Written by | What it is |
 |---|---|---|---|
 | `AGENTS.md` | Template | `rdd init`, then you | The constitution every agent follows. You complete its Project Identity and Global Project Invariants sections |
-| `DEVELOPMENT_METHODOLOGY.md` | Governing | `rdd init`, replaced by a confirmed `rdd update` | The RDD Core: lifecycles, stages, gates and record formats |
+| `DEVELOPMENT_METHODOLOGY.md` | Governing | `rdd init`, replaced by a confirmed `rdd update` | The RDD Core: lifecycles, stages, gates and record formats. The detailed steps of each command are in the agent commands |
 | `TEST_METHODOLOGY.md` | Governing | `rdd init`, replaced by a confirmed `rdd update` | The testing methodology |
 | `PRODUCT_METHODOLOGY.md` | Template | `rdd init`, then [`/rdd-reconcile-methodology`](/docs/reference/skills/#rdd-reconcile-methodology) | Your project's own rules. It starts with only its heading |
 | `CLAUDE.md` | Template | `rdd init --agent claude-code` | Imports the four documents above so that Claude Code can load them. See [Agent integrations](/docs/reference/agent-integrations/#claude-code) |

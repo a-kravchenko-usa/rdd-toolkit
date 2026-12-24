@@ -25,7 +25,7 @@ Under the methodology, Sandbox stays inside these boundaries:
 
 ## Variants and review {#variants}
 
-For an interaction pattern that is new to the project, the agent provides two or three distinct variants of the layout or interaction, with a simple switcher between them, so that you can compare them and combine ideas. For an established pattern it does not create variants that are not needed.
+For an interaction pattern that is new to the project, the agent provides two or three distinct variants of the layout or interaction, with a simple switcher between them, so that you can compare them and combine ideas. For an established pattern it does not create variants that are not needed. In methodology 3.1.0, which is **In development** and in no released version yet, one finished variant is enough for a new pattern too: the agent provides two or three only when you ask for them or the choice is really open.
 
 The agent presents where to open the prototype, the reasoning behind the layout, the interaction flow and the variants, and asks you targeted questions. Your feedback refines the same case: invoking `/rdd-sandbox` again continues the existing prototype instead of creating another.
 
@@ -86,5 +86,7 @@ The hub shows these states during an iteration. Preparing the tasks does not beg
 | You approve the revised Sandbox | `Completed` | `In Progress` | `In Progress` (paused) |
 | The revised tasks are presented | `Completed` | `Awaiting Approval` | `In Progress` (paused) |
 | You approve the revised tasks | `Completed` | `Completed` | `In Progress` (may resume) |
+
+In methodology 3.1.0, which is **In development** and in no released version yet, the table also names the moment before your approval: when the revised prototype is ready for review, Sandbox reads `Awaiting Approval`. It is `Completed` once you approved it and it is in line with the approved plan.
 
 The iteration ends when Sandbox, Tasks and Implement are `Completed` again. Another iteration needs a new authorization. [Reconcile](/docs/story-lifecycle/reconcile/) starts only when no iteration is open.

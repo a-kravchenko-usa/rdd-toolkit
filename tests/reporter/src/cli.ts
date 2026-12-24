@@ -6,6 +6,7 @@ import { parseArguments, USAGE } from "./args.js";
 import { parseBundle } from "./bundle.js";
 import { readComplexTests } from "./complex.js";
 import { ingestBundle } from "./ingest.js";
+import { acquireRunLock } from "./lock.js";
 import { runAndRecord } from "./runner.js";
 import { affectedWorkspaces, discoverWorkspaces, selectWorkspaces } from "./workspaces.js";
 
@@ -24,7 +25,12 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   const exclude = args.ordinary ? readComplexTests(repoRoot, all) : undefined;
-  return (await runAndRecord({ repoRoot, workspaces, vitestArgs: args.vitestArgs, ...(exclude === undefined ? {} : { exclude }) })).exitCode;
+  const release = acquireRunLock();
+  try {
+    return (await runAndRecord({ repoRoot, workspaces, vitestArgs: args.vitestArgs, ...(exclude === undefined ? {} : { exclude }) })).exitCode;
+  } finally {
+    release();
+  }
 }
 
 main(process.argv.slice(2)).then(

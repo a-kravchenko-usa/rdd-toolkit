@@ -144,10 +144,9 @@ Three different things can be stopped, and closing a terminal does not stop all 
 
 ## Two places where the methodology still says Claude
 
-The methodology is the same for both agents, and two places in it follow Claude Code:
+The methodology is the same for both agents. It writes commands the Claude Code way, as `/rdd-plan`. In Codex, type `$rdd-plan`. The full Story runs on Codex were made this way, and the wording did not get in the way.
 
-- Commands are written as `/rdd-plan`. In Codex, type `$rdd-plan`. The full Story runs on Codex were made this way, and the wording did not get in the way.
-- `DEVELOPMENT_METHODOLOGY.md` names the file of the `rdd-migrate` Skill by its path under `.claude/`. In a project set up for Codex only, that file is under `.agents/skills/`. Migrating a project with Codex has not been verified.
+Migrating a project with Codex has not been verified.
 
 ## What has been verified
 

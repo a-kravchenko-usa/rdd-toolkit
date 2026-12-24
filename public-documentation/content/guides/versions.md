@@ -1,6 +1,6 @@
 This guide registers versions and records releases with the agent commands `/rdd-register-version` and `/rdd-release-version`, and describes renaming a version with `/rdd-rename-version`, which is [**Available with limitations**](/docs/reference/platforms/#rename-version). What a version is, how versions inherit problems and what a release does to Stories are explained in [Versions and releases](/docs/concepts/versions/). What this page says the agent does is what the methodology instructs it to do.
 
-All three commands organize the project's knowledge only. Under the methodology, they do not inspect or change code, run tests, deploy or perform Git operations. They do not change Fundamental knowledge either, except that a rename repairs links and paths in it.
+All three commands organize the project's knowledge only. Under the methodology, they do not inspect or change code, run tests, deploy or perform Git operations. They do not change Fundamental knowledge either, except that a rename repairs links and paths in it. In methodology 3.1.0, which is **In development** and in no released version yet, recording a release does the same for links to what it moves.
 
 ## Before you begin {#before}
 
@@ -137,7 +137,7 @@ When a release is recorded, each Issue of the released version is matched with t
 
    The output should include `No errors found.` A problem in the format of a record is not an error: it appears as a warning in the `Warnings:` section. Validation checks form, not whether the transition was right.
 
-If the recording was interrupted, invoke `/rdd-release-version` again: the agent resumes from the recorded mapping, without repeating completed moves or allocating a Story number twice. A version already marked `Released` is not released again.
+If the recording was interrupted, invoke `/rdd-release-version` again: the agent resumes from the recorded mapping, without repeating completed moves or allocating a Story number twice. A version already marked `Released` is not released again; what the records show as unfinished is completed.
 
 ## Rename a version in development {#rename}
 

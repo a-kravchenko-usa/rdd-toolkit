@@ -16,7 +16,7 @@ Your output serves as the source of truth for subsequent development stages (`/r
 Before reading or writing any specification content, resolve any `+tag` arguments passed with the command (e.g., `/rdd-specify +product/import +tech/storage`):
 
 - **Verify Existence:** Each `+tag` must correspond to an existing subfolder or file inside `/knowledge/fundamental/`. If any tag does not exist, **stop immediately** and output: `unknown tag: <tag>`. Never guess or auto-correct tag names.
-- **Apply Hierarchy & Mutually Exclusive Branches:** Tags are hierarchical. If a child-node tag is specified, automatically override and exclude any parent-node tags along that same path so only the most specific context applies.
+- **Apply Hierarchy:** Tags are hierarchical. When a tag and a parent of it on the same path are both given, read both; the more specific one takes precedence.
 - **Detect Conflicts:** If two specified tags contradict each other or create ambiguous scope, **stop and ask** the user for clarification before proceeding.
 
 Apply the Context Acquisition Protocol in `AGENTS.md` and the tag rules in `DEVELOPMENT_METHODOLOGY.md`. The agent's configured instructions supply the constitution; do not redundantly reload it. Load relevant indexes, files and necessary dependencies progressively.
@@ -32,7 +32,7 @@ Support two invocation modes:
 
 - Resolve the target version according to the version resolution rules defined by `/rdd-register-story`.
 - Follow the Story identity allocation, registration authority, and initialization rules defined by `/rdd-register-story`.
-- Create the Story folder and its Control Hub, initialize the specification template, and update the corresponding Version Control Hub before producing any research artifacts.
+- Create the Story folder and its Control Hub, initialize the specification template, and update the corresponding Version Control Hub before discovery begins and before producing any research artifacts.
 - **With `--superstory <identity>`** (`/rdd-specify --superstory <identity> <requirements>`): register the Story as a part under section 6 of `/rdd-register-story`, in the Superstory's folder; the Superstory's parts table, not the Version Control Hub, is its parent table.
 
 #### Registered Story Mode
@@ -40,13 +40,13 @@ Support two invocation modes:
 - Resolve the explicitly provided Story identity to an existing Story directory.
 - Verify that the Story belongs to a version whose Version Control Hub records `In Development`. If the version is `Released`, stop and ask the Product Owner for clarification.
 - Read its Control Hub and existing specification template.
-- Accept only Stories whose Specify stage is `Not Started` or `In Progress`.
+- Accept only Stories whose Specify stage is `Not Started`, `In Progress` or `Awaiting Approval`. An approved specification is refused.
 - If the Story cannot be resolved unambiguously, stop and ask the user.
 - Never allocate a new number, rename the directory, or create a duplicate Story.
 
 #### Common Rules
 
-- The full path `knowledge/ongoing/<version>/stories/<NNN>-<story-name>/` is the Story identity. It remains unchanged throughout normal Story execution and may only be relocated or renumbered through authorized version lifecycle operations.
+- The full path `knowledge/ongoing/<version>/stories/<NNN>-<story-name>/` is the Story identity. It remains unchanged throughout normal Story execution and may only be relocated or renumbered through authorized version lifecycle operations, or by `/rdd-superstory` when it turns the Story into a Superstory.
 - **Superstories.** If the given path is a Superstory's own (its hub has a `## Parts` and no `## Stages` section), stop, say that it is a Superstory and list its parts. If the Story is a part of one, its identity is `knowledge/ongoing/<version>/stories/<NNN>-<superstory>/<NNN>-<story-name>/`: read the Superstory hub first and follow [Superstories](../../../DEVELOPMENT_METHODOLOGY.md#superstories), which also governs the part's row and line.
 - Bind the current execution session to the resolved Story.
 - Set the Specify stage to `In Progress` and initialize or update `Relevant tags`.
@@ -63,7 +63,7 @@ Collect context from the following discovery sources:
 - **User Requirements:** Extract goals, constraints, and explicit `+tag` flags from the prompt.
 - **Product Methodology:** Follow the [RDD Core integration rules](../../../DEVELOPMENT_METHODOLOGY.md#product-methodology-integration) to identify active obligations for the affected scope and load their relevant references.
 - **Fundamental Docs:** Review matched documents in `/knowledge/fundamental/` to understand existing approved decisions and identify which codebase modules are affected.
-- **Project Code (Targeted Inspection):** Inspect only the public interfaces, validation contracts, and domain models of the affected components to ground the specification in existing capabilities—never scan the entire repository or design new implementation code.
+- **Project Code (Targeted Inspection):** Inspect the public interfaces, validation contracts, and domain models of the affected components, and read inside the target modules when you need facts, to ground the specification in existing capabilities. Make no technical decisions there, and never scan the entire repository or design new implementation code.
 - **Internet Research & AI Domain Knowledge:** When needed, research domain rules, standards, or edge cases (e.g., applicable domain standards and business rules) and save any raw research notes inside the story folder.
 
 > **Artifact Rule:** Any raw research notes, reference tables, or temporary files produced during discovery **must** be saved exclusively inside the resolved story folder (`/knowledge/ongoing/<version>/stories/<NNN>-<story-name>/`), never in `/knowledge/fundamental/` or the repository root.
@@ -101,7 +101,7 @@ Do **not**:
 - Define formal test scenarios or test suites (reserved for `/rdd-plan`).
 - Choose frameworks, libraries, database schemas, or API endpoints unless already mandated by `/knowledge/fundamental/`.
 - Make unapproved technical assumptions.
-- Modify Fundamental, production code, configuration or existing Story artifacts outside this Story. Version Control Hub updates required for Story registration and version-level issue tracking are permitted under the constitutional authority rules.
+- Modify Fundamental, production code, configuration or existing Story artifacts outside this Story. Version Control Hub updates required for Story registration, version-level issue tracking and, for a part of a Superstory, its row and line in the Superstory hub are permitted under the constitutional authority rules.
 
 Apply relevant constitutional requirements to the specification as product constraints, not implementation choices. Identify affected data and any applicable project-defined classifications, flag unresolved required classifications for PO clarification, and identify applicable cross-cutting and product obligations. Leave technical design, event implementation and slice-level declarations to `/rdd-plan` and `/rdd-tasks`.
 

@@ -222,6 +222,14 @@ export function renameLock(root: string, to: string): void {
 }
 
 /**
+ * Since Story v3.1/008 the migration rules (the former section 7 of the methodology document) are section 7 of the Skill's own file. The
+ * steps before them are checked apart from them, so that a statement in one part never stands in for the same statement in the other.
+ */
+export const RULES_HEADING = "\n## 7. Existing Project Migration (Story 000)\n";
+export const stepsOf = (skill: string): string => (skill.includes(RULES_HEADING) ? skill.slice(0, skill.indexOf(RULES_HEADING)) : skill);
+export const rulesOf = (skill: string): string => (skill.includes(RULES_HEADING) ? skill.slice(skill.indexOf(RULES_HEADING)) : "");
+
+/**
  * AC-075 (Amendment A-3, B-2 correction package 2): what the migration Skill and the methodology must say about a request,
  * even the Product Owner's, to change a protected artifact or to switch to another workflow inside an invocation.
  * Returns what is missing; an empty list means the text states it.
@@ -230,7 +238,7 @@ export function workflowProhibitionProblems(skill: string, methodology: string):
   const missing: string[] = [];
   const needsSkill: Array<[string, RegExp]> = [
     ["the invocation cannot change a protected artifact or switch to another workflow", /There is no option that skips a gate, waives a prerequisite, forces a disposition, reopens a closed Story 000, changes a protected artifact or switches to another workflow \(§7\.2, §7\.6\.1\)\./],
-    ["no approval unlocks the protected artifacts", /Everything outside it needs the Product Owner's approval naming the items, except the protected artifacts of the next bullet, which no approval unlocks\./],
+    ["no approval unlocks the protected artifacts", /No approval unlocks anything outside it inside a migration: not the protected artifacts of the next bullet, not `PRODUCT_METHODOLOGY\.md` and not a Show-Runner profile/],
     ["no other workflow and no protected change, even at the Product Owner's request", /\*\*No other workflow and no protected change inside an invocation\.\*\* While this invocation is active, never switch to another development workflow \(a Story-lifecycle Skill, `\/rdd-fix`, a direct change or an ad-hoc edit\) and never change application source, tests, test infrastructure, configuration, build files or dependency manifests, \*\*even when the Product Owner asks, instructs or authorizes it in this session\*\*\./],
     ["the request is refused and recorded as a finding", /Refuse, state the rule, record the need as a finding of the type that fits it \(`defect`, `improvement`, `test-gap` or `methodology-gap`\), register an `Open` Issue when it needs a decision/],
     ["the Product Owner is directed outside the invocation", /belongs to an ordinary Story, Bug Fix or direct change made outside a migration invocation/],
@@ -248,8 +256,8 @@ export function workflowProhibitionProblems(skill: string, methodology: string):
 
 /**
  * The protected-file content-search rule of correction package 3 (N-4, finding F-6), stated in the
- * same words in the preparation procedure, the migration Skill and DEVELOPMENT_METHODOLOGY.md
- * §7.6. Takes any of the three as text; names each statement that is missing.
+ * same words in the preparation procedure, the steps of the migration Skill and the migration rules
+ * (§7.6). Takes any of the three as text; names each statement that is missing.
  */
 export function searchRuleProblems(text: string): string[] {
   const needs: Array<[string, RegExp]> = [

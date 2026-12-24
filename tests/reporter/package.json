@@ -13,8 +13,24 @@
   },
   "rddTest": {
     "extraReads": [
+      "apps/cli/vitest.config.ts",
+      "apps/sandbox/vitest.config.ts",
+      "apps/studio/vitest.config.ts",
+      "packages/agents/vitest.config.ts",
+      "packages/core/vitest.config.ts",
+      "packages/methodology/vitest.config.ts",
+      "packages/presentation/vitest.config.ts",
+      "packages/schemas/vitest.config.ts",
+      "public-documentation/vitest.config.ts",
+      "tests/browser/vitest.config.ts",
       "tests/complex-tests.json",
-      "tools/distribution/vitest.config.ts"
+      "tests/support/",
+      "tools/distribution/vitest.config.ts",
+      "tools/methodology/vitest.config.ts",
+      "tools/migration-fixtures/vitest.config.ts",
+      "tools/presentation/vitest.config.ts",
+      "turbo.json",
+      "vitest.fast.config.mjs"
     ]
   }
 }

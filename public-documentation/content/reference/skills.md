@@ -7,6 +7,7 @@ An agent command is a Skill: a methodology file that tells the AI agent how to c
 - **Where you enter them:** at the AI agent's prompt, for example in a Claude Code session started with `rdd agent claude-code`, not in a terminal shell. RDD Studio can also send them to the agent.
 - **Arguments:** after the command name, in words. A few commands also take a flag, such as `--story` or `--propose`, and most accept tags such as `+product/import` (see [Common behaviors](#common)).
 - **Values to replace** are shown in angle brackets, such as `<requirements>`. Replace the whole value, brackets included. The sentence before each command says what to put there.
+- **Where the rules are.** In methodology 3.1.0, which is **In development** and in no released version yet, the detailed steps of a command are only in the command, no longer also in the RDD Core, and the agent is to read the command even when your request does not name it; see [What methodology 3.1.0 changes](/docs/guides/updating/#methodology-3-1).
 - **Responses vary.** What the agent writes back differs between runs; the files and states each command leaves are what this page describes.
 
 ## Overview {#overview}
@@ -78,7 +79,7 @@ To specify a Story you registered earlier, replace `<story-identity>` with the i
 |---|---|
 | Lifecycle | Story lifecycle, stage 1 |
 | Arguments | The request in words; optionally `--story` with a registered Story's identity; optionally tags |
-| Requires | A version `In Development`. With `--story`, a Story whose Specify stage is `Not Started` or `In Progress` |
+| Requires | A version `In Development`. With `--story`, a Story whose Specify stage is `Not Started` or `In Progress`; in methodology 3.1.0, **In development**, also `Awaiting Approval` |
 | Result | Without `--story`, a new Story is registered first, as `/rdd-register-story` does. Then `01-spec.md` and the hub's Specify stage `Awaiting Approval`. After your explicit approval, Specify is `Completed` |
 | Next | `/rdd-plan`, once you have approved the specification |
 
@@ -115,7 +116,7 @@ In the agent, enter:
 | Lifecycle | Story lifecycle, stage 3, optional |
 | Arguments | None; optionally tags |
 | Requires | An approved specification and plan, and the project's isolated Sandbox folder. If the project has not defined one, the agent asks you to approve one first |
-| Result | A prototype under the Sandbox folder, in `<version>/<NNN>-<story-name>/`, with two or three variants when an interaction is new; `02b-sandbox-notes.md`; Sandbox `Awaiting Approval`, then `Completed` after your approval. If your decisions change the plan, Sandbox stays open and the Story returns to `/rdd-plan` |
+| Result | A prototype under the Sandbox folder, in `<version>/<NNN>-<story-name>/`, with two or three variants when an interaction is new (in methodology 3.1.0, **In development**, one unless you ask for more or the choice is really open); `02b-sandbox-notes.md`; Sandbox `Awaiting Approval`, then `Completed` after your approval. If your decisions change the plan, Sandbox stays open and the Story returns to `/rdd-plan` |
 | Skipping | When you tell the agent that Sandbox is skipped, it records `Skipped` |
 | Next | `/rdd-tasks` |
 

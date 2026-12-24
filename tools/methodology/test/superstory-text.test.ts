@@ -20,10 +20,6 @@ const methodology = (): string => read("DEVELOPMENT_METHODOLOGY.md");
 const skill = (name: string, tree: ".claude" | ".agents" = ".claude"): string => read(tree, "skills", name, "SKILL.md");
 const distributed = async (resource: string): Promise<string> => new TextDecoder().decode(await readMethodologyResource(resource));
 
-/** The size of the always-loaded `DEVELOPMENT_METHODOLOGY.md` before this Story, in characters (code points), and the approved growth limit (NFR-2). */
-const BASE_CHARACTERS = 93_163;
-const GROWTH_LIMIT = 6_000;
-
 const STAGE_SKILLS = ["rdd-specify", "rdd-plan", "rdd-sandbox", "rdd-tasks", "rdd-implement", "rdd-reconcile"];
 /** The shared sentence of the stage Skills, around its one link to the subsection; the link's target is checked by resolving it. */
 const SHARED_HEAD =
@@ -63,20 +59,20 @@ suite("the Superstory rules in DEVELOPMENT_METHODOLOGY.md (development copy)", (
       "That full path is a part's identity",
       "Nesting is one level: neither a Superstory nor Story 000 is ever a part",
       "A part's Sandbox case mirrors the nesting",
-      "All of it works sequentially in one chat",
+      "A Superstory also works sequentially in one chat.",
       "The fields `Name`, `Version` and `Closure`; `## Goal`; `## Shared Decisions`, each dated; `## Parts`, the table `Part`, `Depends on`, `Status`",
       "`## Current State`, at most one line for each part or listed fix that runs or waits, overwritten and never a log",
       "re-reads the hub immediately before writing",
       "continue from the highest number in the table, which may belong to a part without a folder. None is reused",
       "`Proposed`: awaits the PO's approval",
-      "`Removed`: removed or declined by the PO, with date and reason",
+      "`Removed`: removed or declined by the PO, with date and reason, or left in a released version",
       "A part's own hub is authoritative for its stages, and the table copies it",
-      "A fix so named is **listed**",
+      "A fix so named is **listed**, if it is made in the Superstory's version",
       "a fix when its record is `Resolved` and it has no workspace",
       "A `Removed` dependency is unfinished until the PO decides",
       "An agent's suggestion is `Proposed` and gets no folder. None of this approves a specification, plan or tasks",
       "while every row is `Completed` or `Removed` and at least one is `Completed`",
-      "An unreadable status prevents closure; if every row is `Removed`, ask the PO",
+      "An unreadable status prevents closure; if every row is `Removed`, ask the PO. In both cases leave the field as it is and report it",
       "The version's Stories table has one row for the Superstory, `Completed` only while it is closed, and none for its parts",
       "Closure settles no Issue or Release Blocker",
       "Every command reads the Superstory hub first",
@@ -84,7 +80,7 @@ suite("the Superstory rules in DEVELOPMENT_METHODOLOGY.md (development copy)", (
       "**One implementation runs at a time** among the parts and listed fixes of an unclosed Superstory",
       "other Stories and unlisted fixes follow [§5](#5-concurrent-development--session-context) unchanged",
       "a listed Documented Fix until `/rdd-reconcile-fix` has removed its workspace",
-      "Investigation is always allowed",
+      "Investigation that changes no product file is always allowed",
       "It also asks when a listed fix is `Open` and no record says whether it runs",
       "Only the PO pauses a part, at a stable checkpoint",
       "`Paused`: in progress, stopped by the PO",
@@ -124,47 +120,48 @@ suite("the Superstory rules in DEVELOPMENT_METHODOLOGY.md (development copy)", (
     expect(subsection()).toContain("the table `Part`, `Depends on`, `Status`");
   });
 
-  it("points to the subsection from the Story structure, Stage 0, the Bug Fix Lifecycle, release and rename", () => {
+  it("points to the subsection from the Story structure, Stage 0 and the Bug Fix Lifecycle; release and rename say it in their Skills (Story v3.1/008)", () => {
     const text = methodology();
     for (const part of [
       "`knowledge/ongoing/<version>/stories/<NNN>-<story-name>/` (or one level deeper, in a [Superstory](#superstories)) with a lightweight",
       "With `--superstory <identity>`, here and in `/rdd-specify`, the Story becomes a [part](#superstories).",
       "A fix that a Superstory lists also follows its [order of work](#superstories).",
-      "A Superstory is classified by its parts: closed, it stays; with no part completed or begun, it moves whole; otherwise it is divided, and the PO makes one Copy or Leave decision for all begun parts.",
-      "the `Version` field of the Story hubs of the version (Story 000's, Superstories' and their parts' included) is set to the new name",
     ]) expect(text, part).toContain(part);
+    for (const part of ["- **Closed** (`Closure` reads `Closed`): LEAVE it whole in the source.", "- **No part `Completed` and none begun:** MOVE the whole folder", "- **Otherwise DIVIDE it.**", "ask the Product Owner for one COPY or LEAVE decision for the whole Superstory", "For the parts that have begun and are not `Completed` and not `Removed`"]) expect(skill("rdd-release-version"), part).toContain(part);
+    for (const part of ["**R5 The `Version` field of the Story hubs of the renamed version.**", "Story 000's hub included", "Superstory hub"]) expect(skill("rdd-rename-version"), part).toContain(part);
   });
 
-  it("grows the always-loaded methodology by at most 6,000 characters (NFR-2)", () => {
-    const characters = [...methodology()].length;
-    expect(characters - BASE_CHARACTERS).toBeGreaterThan(0);
-    expect(characters - BASE_CHARACTERS).toBeLessThanOrEqual(GROWTH_LIMIT);
-  });
-
-  // The SHA-256 of section 7 (from its heading to the end) and of `rdd-migrate` in the distributed 3.0.0, pinned at the freeze of 3.1.0
-  // (slice 6), when the distributed copy stopped being 3.0.0.
+  // The SHA-256 of section 7 (from its heading to the end) in the distributed 3.0.0, pinned at the freeze of 3.1.0 (slice 6), when the
+  // distributed copy stopped being 3.0.0.
   const SECTION_SEVEN_3_0_0 = "5d5b2402c5fbc73c354e5e876b7b83760d813a4b3b05d75dd70f77253902ada4";
-  const MIGRATE_3_0_0 = "cfddd8d9d77e6ac46f2533cf6dc978c4a9200e89bff614abe7b2beca80cd3aae";
   const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
-  it("leaves section 7 and the Skill rdd-migrate byte-identical to 3.0.0, in the development and the distributed copy (Story 001 unchanged)", async () => {
-    expect(sectionSeven(methodology()).length).toBeGreaterThan(1000);
-    expect(sha256(sectionSeven(methodology()))).toBe(SECTION_SEVEN_3_0_0);
-    expect(sha256(sectionSeven(await distributed("DEVELOPMENT_METHODOLOGY.md")))).toBe(SECTION_SEVEN_3_0_0);
-    expect(sha256(skill("rdd-migrate"))).toBe(MIGRATE_3_0_0);
-    expect(sha256(await distributed(".claude/skills/rdd-migrate/SKILL.md"))).toBe(MIGRATE_3_0_0);
+  // Story v3.1/008 moved section 7 into `rdd-migrate`, as its section 7, with changed references only (its AC-005): with these two undone, the
+  // moved text is byte-identical to 3.0.0.
+  const MOVED_REFERENCES: ReadonlyArray<readonly [string, string]> = [
+    [`[the core's §3](${"../".repeat(3)}DEVELOPMENT_METHODOLOGY.md#3-the-6-stage-execution-pipeline)`, "[§3](#3-the-6-stage-execution-pipeline)"],
+    ["sections 1 to 6 hold the execution procedure and the record templates and refer here instead of restating a rule.", "the Skill `rdd-migrate` (`.claude/skills/rdd-migrate/SKILL.md`) holds the execution procedure and the record templates and refers here instead of restating a rule."],
+  ];
+  it("keeps the migration rules of 3.0.0 in section 7 of rdd-migrate, changed in two references only, in the development and the distributed copy", async () => {
+    for (const text of [skill("rdd-migrate"), await distributed(".claude/skills/rdd-migrate/SKILL.md")]) {
+      let moved = sectionSeven(text);
+      for (const [now, before] of MOVED_REFERENCES) {
+        expect(moved.split(now), now).toHaveLength(2);
+        moved = moved.replace(now, before);
+      }
+      expect(sha256(moved)).toBe(SECTION_SEVEN_3_0_0);
+    }
   });
 });
 
 // Slice 4, correction approved by the Product Owner on 2026-12-23 (AC-002): a session asked to continue a Superstory first states where it
 // stands. One sentence in the rules, after the refusal of a stage command, and the same as the step "Continue" of `rdd-superstory`.
 suite("continuing a Superstory (development copy)", () => {
-  it("carries the continue sentence once, in the paragraph on working on a part, within the size limit", () => {
+  it("carries the continue sentence once, in the paragraph on working on a part", () => {
     const sentence =
       "Asked to continue a Superstory, a session first states its goal, shared decisions, parts, what runs or is paused and why, what waits for the PO and the next action.";
     expect(methodology().split(sentence)).toHaveLength(2);
     const paragraph = subsection().split("\n").find((line) => line.startsWith("**Working on a part.**")) ?? "";
     expect(paragraph).toContain(`A stage command given a Superstory's path stops and lists its parts. ${sentence}`);
-    expect([...methodology()].length - BASE_CHARACTERS).toBeLessThanOrEqual(GROWTH_LIMIT);
   });
 
   it("gives rdd-superstory a step Continue that states the same items and writes nothing, identical in .claude and .agents", () => {
@@ -181,12 +178,11 @@ suite("continuing a Superstory (development copy)", () => {
 
 // Slice 3 (FR-042, separable): the conversion sentence T4 and its section of `rdd-superstory`, in both Skill copies.
 suite("turning a Story into a Superstory (development copy)", () => {
-  it("carries the sentence T4 once, in the paragraph on working on a part, within the size limit", () => {
+  it("carries the sentence T4 once, in the paragraph on working on a part", () => {
     const sentence = "`/rdd-superstory` creates and changes a Superstory, or turns a Story whose Implement is `Not Started` into one, as its part `001`, an authorized relocation.";
     expect(methodology().split(sentence)).toHaveLength(2);
     const paragraph = subsection().split("\n").find((line) => line.startsWith("**Working on a part.**")) ?? "";
     expect(paragraph).toContain(sentence);
-    expect([...methodology()].length - BASE_CHARACTERS).toBeLessThanOrEqual(GROWTH_LIMIT);
   });
 
   it("gives rdd-superstory one conversion section, identical in .claude and .agents, with the check, the approval, the relocation and the link repair", () => {
@@ -304,7 +300,7 @@ suite("the Superstory Skills (development copy)", () => {
       for (const rule of ["at least one is `Completed`", "One implementation runs at a time", "one implementation runs at a time"]) expect(text, `${name}: ${rule}`).not.toContain(rule);
     }
     const create = skill("rdd-superstory");
-    for (const part of ["write nothing yet", "No file, folder or row exists before it", "a part you suggested that was not explicitly approved is `Proposed`", "Create no part folder", "- **Closure:** Not Closed", "## Goal", "## Shared Decisions", "| Part | Depends on | Status |", "## Current State", "a Superstory inside a Superstory", "Story 000 as a Superstory or a part", "never reuse a number", "first report which code already exists and which parts depend on it", "revert no code", "set the status to `Paused`, annotated with the date, the reason and what it waits for, for example `Paused (2026-12-22: growth is wrong; waits for Q-001)`", "`Paused` stays until `/rdd-implement` or `/rdd-reconcile` resumes the part"]) expect(create, part).toContain(part);
+    for (const part of ["write nothing yet", "No file, folder or row exists before it", "a part you suggested that was not explicitly approved is `Proposed`", "Create no part folder", "- **Closure:** Not Closed", "## Goal", "## Shared Decisions", "| Part | Depends on | Status |", "## Current State", "a Superstory inside a Superstory", "Story 000 as a Superstory or a part", "never reuse a number", "first report which parts depend on it and, if its implementation began, which code already exists", "revert no code", "set the status to `Paused`, annotated with the date, the reason and what it waits for, for example `Paused (2026-12-22: growth is wrong; waits for Q-001)`", "`Paused` stays until `/rdd-implement` or `/rdd-reconcile` resumes the part"]) expect(create, part).toContain(part);
     const sync = skill("rdd-sync-superstory");
     for (const part of ["leave them unchanged", "A `Paused` row: leave it unchanged with its annotation", "Only when the hub's `6. Reconcile` reads `Completed`, set the row to `Completed` without the pause annotation, and report that", "leave the row unchanged, report it, and do not set closure", "`/rdd-reconcile` must be continued", "never added", "Change only the cells that differ", "If the row is missing (an interrupted creation), add it", "A second run with no change in between changes no byte", "Never change a part's own files, create a part or folder, approve, decline, remove, restore, pause or resume a part"]) expect(sync, part).toContain(part);
   });

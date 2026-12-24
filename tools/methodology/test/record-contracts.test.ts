@@ -191,7 +191,7 @@ describe.skipIf(skip)(title, () => {
     expect(skill("rdd-plan")).toContain(`Use the stage states defined in [Machine-Readable Record Contracts]`);
     expect(skill("rdd-register-version")).not.toMatch(/RDD Core conventions|base version's conventions/);
     expect(skill("rdd-register-version")).toContain("registry table defined in [Machine-Readable Record Contracts]");
-    expect(skill("rdd-migrate")).toContain("remain the source for Story 000 and are unchanged");
+    expect(skill("rdd-migrate")).toContain("It defines the form of the Story 000 hub, and the template in §3.1 follows it.");
   });
 });
 }

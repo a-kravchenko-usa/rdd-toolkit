@@ -27,6 +27,8 @@ Three rules apply everywhere:
 - **Discoverable tests.** Every new ordinary automated test is found by its runner and takes part in the applicable gates. Where a test is added or moved, its discovery is checked.
 - **Only real commands.** A command that is planned but does not exist yet is never run.
 
+**Computer load.** In methodology 3.1.0, which is **In development** and in no released version yet, test runs leave part of your computer free unless you allow more for that run. The agent checks the number of processor cores before the first run and limits the test runner so that at least two stay free, or one on a computer with four or fewer, and more when other work is active. The limit is kept in the project's test configuration where the runner supports it. Several heavy suites never run at the same time, and tests that measure time run alone. Machines used only for continuous integration are exempt.
+
 While implementing, verify only the affected part and what the approved plan requires. For a small change that warrants a device check, run one or two relevant device flows and report the results; more need an approved verification plan or the Product Owner's explicit request.
 
 ## Verification during a Story {#parent-slice}

@@ -5,8 +5,18 @@ Entry point for how this repository implements [`TEST_METHODOLOGY.md`](../TEST_M
 ## Runner and discovery
 
 - Runner: [Vitest](https://vitest.dev) 5, run per workspace.
-- Discovery: Vitest's default rule (`**/*.{test,spec}.?(c|m)[jt]s?(x)`, excluding `node_modules` and `dist`). Every workspace is discovered for reporting when it is listed in the root `package.json` `workspaces` and defines a `test` script, so a new workspace needs no registration.
+- Discovery: Vitest's default rule (`**/*.{test,spec}.?(c|m)[jt]s?(x)`, excluding `node_modules` and `dist`). Every workspace is discovered for reporting when it is listed in the root `package.json` `workspaces` and defines a `test` script, so a new workspace needs no registration, only the worker limit ([Computer load](#computer-load)).
 - A new ordinary automated test must be discoverable by this rule, and its workspace must define a `test` script. After adding or moving tests, run the file through its filter (`npm test -- --workspace <ws> -- <file>`) and confirm the test appears in [`status/TEST-STATUS.md`](status/TEST-STATUS.md).
+
+## Computer load
+
+How this repository meets *Computer load* in `TEST_METHODOLOGY.md`. The rules are in [`support/test-load.mjs`](support/test-load.mjs), which every workspace's `vitest.config.ts` uses, so they hold for every command below and for a direct `vitest run`.
+
+- **Worker limit:** the number of processor cores less two, or less one on a computer with four or fewer. A lower limit of a workspace stays: Studio runs at most four files at a time and `tests/browser` one. The build before a run uses at most 75% of the cores (`concurrency` in `turbo.json`).
+- **One run at a time:** the reporter runs one workspace after the other. A second `npm test` beside a running one, also in another working copy, is refused with exit code 2 before anything is executed. `test:fast` and direct runs are not checked: do not start them beside a recorded run.
+- **Tests that measure time** are listed in `TIMING_TESTS` there. In their workspace they run last, one file at a time. A file belongs in the list when one of its tests compares a measured time with a limit of three seconds or less, or prints a measured figure.
+- **Less, when other work is active:** `npm test -- [--workspace <ws>] -- --maxWorkers=<n>`. Do not pass a higher number than the limit; the timing tests stay alone in any case.
+- A new workspace needs a `vitest.config.ts` with `testLoad("<its folder>")`; `tests/reporter/test/load.test.ts` fails without it.
 
 ## Test locations
 
@@ -57,7 +67,7 @@ Each workspace's `test` script (`vitest run`) exists so the reporter can discove
   |---|---|
   | `public-documentation` | `presentation-releases/`, `tests/reporter/src/` (its affected-selection test imports the reporter), and every source path declared in `sources.json`, as exact paths or directory prefixes. GT-D8 fails when a declared source is not covered |
   | `tools/presentation` | `presentation-releases/`, `CHANGELOG.md`, `packages/presentation/`, `apps/studio/`, `tsconfig.base.json`, the sources and manifests of `packages/{agents,core,methodology,schemas}`, and `tools/distribution`'s sources and manifest |
-  | `tests/reporter` | `tests/complex-tests.json`, `tools/distribution/vitest.config.ts` |
+  | `tests/reporter` | `tests/complex-tests.json`, `tests/support/`, `turbo.json`, `vitest.fast.config.mjs` and the `vitest.config.ts` of every other workspace |
 
 ## Onion Testing (Parent Slice)
 

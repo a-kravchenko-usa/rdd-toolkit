@@ -135,7 +135,7 @@ This Documentation describes **methodology 3.0.0**, the version bundled in the c
 
 - **No agent has been tested with methodology 3.0.0 in its final text.** Every result with a real agent on this page comes from an earlier methodology version or draft.
 - A project whose `AGENTS.md` is customized keeps its own text through `rdd update`, so you change the sentences a new methodology version affects yourself. See [Update the methodology](/docs/guides/updating/).
-- **Methodology 3.1.0 is in development.** RDD Toolkit's repository holds it, with [Superstories](#in-development); no released Toolkit bundles it yet.
+- **Methodology 3.1.0 is in development.** RDD Toolkit's repository holds it, with [Superstories](#in-development) and a [shorter RDD Core](/docs/guides/updating/#methodology-3-1); no released Toolkit bundles it yet. It was tried with Claude Code in six short sessions, before the last small changes to its text, and not with OpenAI Codex.
 - The methodology version and the Toolkit version are independent. `rdd --version` prints the Toolkit's.
 - Each project records the methodology version it uses in its manifest. See [Project structure](/docs/reference/project-structure/#rdd).
 - A project changes methodology version only through a confirmed `rdd update`. Installing or upgrading the Toolkit never changes a project.

@@ -934,6 +934,10 @@
         {
           "path": "packages/methodology/resources/_claude/skills/rdd-specify/SKILL.md.resource",
           "sha256": "194a459b0627ac857215c64b3877f1ef55796c4dc933e6bbf1376f8af85b4396"
+        },
+        {
+          "path": "packages/methodology/resources/_claude/skills/rdd-superstory/SKILL.md.resource",
+          "sha256": "8dbdd2443ac6be77ce7c9531beed19b749e8b931137995dc59e5510d1a223803"
         }
       ],
       "verified": {

@@ -44,7 +44,7 @@ You are acting as a **Staff Systems Architect and Knowledge Curator**. Audit act
 
 ## 4. Synchronize `knowledge/fundamental/` (Default vs. Proposal Mode Gate)
 
-- Identify durable verified product rules, architecture, data contracts, domain configurations, UX patterns and test contracts that must be promoted from Ongoing. Compare against relevant Fundamental files and their indexes, references and dependent rules. Update the canonical source rather than duplicating it.
+- Identify durable verified product rules, architecture, data contracts, domain configurations, UX patterns and test contracts that must be promoted from Ongoing. Compare against relevant Fundamental files and their indexes, references and dependent rules. Update the canonical source rather than duplicating it, respecting each document's purpose and structure.
 - Remove or revise superseded statements within authorized scope; preserve unrelated content and historical evidence in Ongoing. Never promote speculation, abandoned alternatives, temporary Sandbox details, unimplemented requirements or unresolved findings as current truth.
 - Respect constitutional and structural governance: no unauthorized changes to AGENTS.md, knowledge architecture or Show-Runner standing principles. Escalate material conflicts and required PO decisions rather than silently choosing a source.
 - Prepare a concise reconciliation diff: requirement audit, exact Fundamental edits (including justified no-change outcome), registry changes, tag/link updates, closure report, Story Control Hub updates and the corresponding Version Control Hub update. Check consistency and closure eligibility before applying.

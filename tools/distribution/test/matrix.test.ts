@@ -184,7 +184,7 @@ describe("the installed methodology and Core, with no home directory and no netw
   it("serves bytes equal to the repository's distributed copy, and the recorded resource-set identity", () => {
     const manifest = JSON.parse(readFileSync(path.join(checkoutDir, "packages", "methodology", "manifest.json"), "utf8")) as { resources: { path: string; sha256: string }[] };
     expect(parsed.resources.map((resource) => [resource.path, resource.sha256])).toEqual(manifest.resources.map((resource) => [resource.path, resource.sha256]));
-    expect(parsed.identity).toBe("a1789d6c9f89b477e38430f2e7e149dcfda047ccc697bd19f53d15b6ea1ebec4");
+    expect(parsed.identity).toBe("acc879d7469ab1510f7d8c6df94f42ae964d7abbca6d60d4c75587fe46936688");
     for (const resource of parsed.resources) expect(sha256(Buffer.from(resource.base64, "base64"))).toBe(resource.sha256);
   });
 

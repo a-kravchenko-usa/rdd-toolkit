@@ -40,7 +40,7 @@ Registering a version never copies or moves Stories, Sandbox prototypes or fix w
 
 Releasing the product is done by your team, outside RDD. Recording the release, with the agent command `/rdd-release-version`, writes into the project's knowledge that it happened. It does not approve, perform or verify the release:
 
-- The methodology tells the agent recording it not to inspect or change code, run tests, deploy, perform Git operations, change Fundamental knowledge or reassess completed work.
+- The methodology tells the agent recording it not to inspect or change code, run tests, deploy, perform Git operations, change Fundamental knowledge or reassess completed work. In methodology 3.1.0, which is **In development** and in no released version yet, it also repairs links in Fundamental knowledge to the artifacts it moves.
 - Open Issues, open Release Blockers and unfinished Stories do not prevent recording it. Release decisions stay with your team, and release readiness is the Product Owner's decision.
 
 The released version is marked Released with its release date, and its work continues in a **destination** version: the only other version In Development, or, if there is none, a new successor version whose base is the released version, named with the next major number (`v1` is followed by `v2`) unless you choose another name. If several other versions are In Development, you choose one.

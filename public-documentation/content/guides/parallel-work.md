@@ -11,7 +11,7 @@ Any number of Stories can be in progress at the same time. Each agent session wo
 
 1. Start a separate agent session for each Story you want to work on at the same time, as described in [Work with an AI agent](/docs/guides/ai-agents/#start).
 2. In each session, name its Story in your first request, for example by its folder `knowledge/ongoing/v1/stories/004-export-to-csv/`.
-3. If two sessions change the same working folder at the same time, give each its own worktree and development branch first; see [Several agents in one repository](#worktrees).
+3. If two sessions change code in the same local repository at the same time, give each its own worktree and development branch first. Sessions that only prepare documents can share a folder in methodology 3.1.0; see [Several agents in one repository](#worktrees).
 
 Under the methodology:
 
@@ -38,7 +38,15 @@ The methodology's rules for separating the working folders of builders, the agen
 | Several agents one after another | The same working folder and branch can be reused |
 | Several builders at the same time, on separate computers or in separate clones of the repository | A separate development branch for each. Additional worktrees are not required |
 | Several builders at the same time, changing the same local repository | A separate Git worktree and a separate development branch for each |
+| Sessions that only prepare documents of different Stories, also beside the one session that is changing code | In methodology 3.1.0, **In development**: one shared working folder, under the conditions below |
 | An agent that only reads | No separate worktree, as long as what it reads does not change during its work |
+
+**Sharing a folder for documents.** In methodology 3.1.0, which is **In development** and in no released version yet, sessions that only prepare documents, such as specifications and plans, may work in one folder:
+
+- Each writes only in its own Story's folder.
+- Shared files, new numbers and commits go through one coordinating session, which registers the Stories first.
+- The one session that is changing code also writes the files its commands require, such as test results or Fundamental knowledge.
+- A Sandbox prototype is code and is not covered.
 
 If the required separation cannot be set up, the work proceeds one builder after another.
 
@@ -104,10 +112,11 @@ A Superstory groups related Stories under one goal. It is a folder in a version'
 
 - **One implementation at a time.** Among the parts of an unclosed Superstory and the fixes its hub lists, only one is implemented at a time. Their documents can be prepared in parallel. A part waits for the parts and fixes it depends on.
 - **You decide.** Each part needs your approval; an agent's suggestion stays `Proposed`. Only you pause, remove or restore a part. A paused part has the status `Paused`, with the date, the reason and what it waits for, until it is resumed, completed or removed.
+- **Separate sessions.** After you approve the parts, an agent that can start separate sessions asks once whether it may start one for each part and only coordinate, and says what it recommends. The sessions work in the same working folder, without separate worktrees or branches, and only one of them changes code at a time. If the agent's environment forces separate copies, the same question covers switching that off for these sessions only. Every approval stays with you. Your answer is recorded under `Shared Decisions` and not asked again; without this possibility or your permission, the parts are worked on one after another.
 - **Closure.** A Superstory is closed while every part is `Completed` or `Removed` and at least one is `Completed`. The version's Stories table has one row for it and none for its parts.
 - **Commands.** `/rdd-superstory` creates and changes a Superstory and, asked to continue one, states where it stands; `/rdd-sync-superstory` refreshes its hub from its parts. Every stage command works on a part as on a Story, and stops when given the Superstory itself.
 
-Superstories were verified with Claude Code only, in prepared sessions and on one small real project. They were not verified with OpenAI Codex, and have not been tried on a large project.
+Superstories were verified with Claude Code only, in prepared sessions and on one small real project. They were not verified with OpenAI Codex, and have not been tried on a large project. The offer to use separate sessions has not been tried with an agent.
 
 ## Git remains yours {#git}
 

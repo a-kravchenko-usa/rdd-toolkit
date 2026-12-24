@@ -5,7 +5,7 @@ This guide uses Claude Code. OpenAI Codex is also supported, and its integration
 ## Before you begin {#before}
 
 - **A project with the Claude Code integration.** The project was initialized with `rdd init --agent claude-code`, or adopted with `rdd adopt --agent claude-code`. See [Start a new project](/docs/getting-started/new-project/).
-- **The agent commands are present** under `.claude/skills/`. `rdd init --agent claude-code` installs them. `rdd adopt --agent claude-code` records the integration but installs no file, and `rdd agent` does not check that the files exist.
+- **The agent commands are present** under `.claude/skills/`. `rdd init --agent claude-code` installs them. `rdd adopt --agent claude-code` records the integration but installs no file, and `rdd agent` does not check that the files exist. In a project without them, ordinary work is possible, but the steps of a command are missing; `rdd init --agent claude-code` adds the files. What an agent is to do without them is in [What methodology 3.1.0 changes](/docs/guides/updating/#methodology-3-1).
 - **Claude Code is installed and logged in.** In the project folder, `rdd agents` shows `available` for Claude Code when it can be run. It does not check whether you are logged in.
 - **The project is described.** Section 2 of `AGENTS.md`, Project Identity, describes the project. Until it does, the constitution tells agents not to infer product requirements or technology choices. See [Describe your project](/docs/getting-started/new-project/#describe).
 
@@ -86,6 +86,8 @@ The state of the work is in the project's files, not in a conversation. Under th
    ```
 
 The agent continues from the recorded state. If you are not sure which command comes next, ask the agent to read the hub and tell you. During Implement, it continues from the first unfinished checkpoint; see [Resuming](/docs/story-lifecycle/implement/#resume). A stop after two failed attempts at the same check is not reset by a new session, a new invocation or another agent.
+
+In methodology 3.1.0, which is **In development** and in no released version yet, the agent is also to read the command again when a session was resumed or its context was shortened, for example after Claude Code's `/compact`. If it does not, enter the command of the stage again.
 
 ## Permissions {#permissions}
 

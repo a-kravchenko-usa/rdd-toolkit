@@ -75,6 +75,10 @@ interface Props {
   /** The wrap key and the wrapped cloud, so that the consumer can give each the focus as the shape changes. */
   wrapRef?: RefObject<HTMLButtonElement | null> | undefined;
   wrappedRef?: RefObject<HTMLButtonElement | null> | undefined;
+  /** Said to assistive technology of the whole region, after its name: the state in words (Story v3.1.1/003). */
+  description?: string | undefined;
+  /** With `slim`, a ring of the activity's color round the screen of the open cloud (Story v3.1.1/003); left out, none. */
+  activity?: { readonly state: "working" | "waiting" | "finished"; readonly pulse: boolean } | undefined;
   /** What the wrapped cloud repeats, its name for assistive technology, and what pressing it does. */
   peek?: ReactNode;
   peekLabel?: string | undefined;
@@ -128,7 +132,7 @@ const UnwrapMark = () => (
   </svg>
 );
 
-export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, scheme, z, fadeTop, fadeBottom, children, label, bodyTitle, watermark, masked = true, scroll = false, disabled = false, glyph = "plus", buttonLabel = "Open terminal", slim = false, from, header, openness = 1, onWrap, wrapRef, wrappedRef, peek, peekLabel, onUnwrap, arrange, closeRef, onOpen, onClose, onRaise, buttonRef, marker }: Props) {
+export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, scheme, z, fadeTop, fadeBottom, children, label, bodyTitle, watermark, masked = true, scroll = false, disabled = false, glyph = "plus", buttonLabel = "Open terminal", slim = false, from, header, activity, description, openness = 1, onWrap, wrapRef, wrappedRef, peek, peekLabel, onUnwrap, arrange, closeRef, onOpen, onClose, onRaise, buttonRef, marker }: Props) {
   const placement = usePlacement();
   const [hover, setHover] = useState(false);
   const drag = useRef<{ kind: "move" | Edge; x: number; y: number; start: Rect; small: boolean } | null>(null);
@@ -269,7 +273,7 @@ export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, 
       ) : null}
 
       {open ? (
-        <aside className="ct-aside" role="complementary" aria-label={label} {...(slim ? { "data-porthole": true, "data-scheme": scheme } : {})} onPointerDownCapture={onRaise} style={{ position: placement, left: 0, top: 0, width: 0, height: 0, zIndex: z + 1, ...vars }}>
+        <aside className="ct-aside" role="complementary" aria-label={label} {...(description === undefined ? {} : { "aria-description": description })} {...(slim ? { "data-porthole": true, "data-scheme": scheme } : {})} onPointerDownCapture={onRaise} style={{ position: placement, left: 0, top: 0, width: 0, height: 0, zIndex: z + 1, ...vars }}>
           {/* the resize rim: invisible, round the cloud's box */}
           {unwrapped ? (
             <div style={{ position: placement, left: rect.x, top: rect.y, width: rect.w, height: rect.h, pointerEvents: "none" }}>
@@ -284,6 +288,10 @@ export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, 
           >
             {children}
           </div>
+          {/* over the screen's box, outside it: its own element, so that only its own opacity moves */}
+          {activity === undefined || !slim || !unwrapped ? null : (
+            <div aria-hidden className="ct-ring" data-activity={activity.state} {...(activity.pulse ? { "data-pulse": true } : {})} style={{ position: placement, left: text.x, top: text.y, width: text.w, height: text.h }} />
+          )}
           {slim ? (
             unwrapped ? (
               <div className="ct-head" style={{ position: placement, left: core.x + 18, top: core.y + 12, width: core.w - 36 }} onPointerDown={begin("move")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>

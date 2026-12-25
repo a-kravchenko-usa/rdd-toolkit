@@ -2,7 +2,8 @@
    inside a body is the consumer's to style. */
 .world-window-body { flex: 1; min-height: 0; overflow: auto; padding: 0.75rem 1rem 1rem; background: var(--background); color: var(--foreground); font-size: 0.9375rem; overscroll-behavior: contain; }
 /* The Porthole's header, screen and wrapped form (Story v2/010; Product Owner direction of 2026-12-13); its frame and keys are the foundation's (world.css). */
-.ct-pill { display: inline-flex; flex: none; align-items: center; gap: 0.375rem; padding: 0.25rem 0.625rem 0.25rem 0.5rem; border-radius: 62.4375rem; background: var(--ct-surface); box-shadow: 0 0.0625rem 0 var(--ct-edge), 0 0 0 0.0625rem var(--ct-hair); font-size: 0.71875rem; font-weight: 700; }
+.ct-pill { display: inline-flex; flex: none; align-items: center; gap: 0.375rem; padding: 0.25rem 0.625rem 0.25rem 0.5rem; border-radius: 62.4375rem; background: var(--ct-surface); box-shadow: 0 0.0625rem 0 var(--ct-edge), 0 0 0 0.0625rem var(--ct-hair); font-size: 0.71875rem; font-weight: 700; white-space: nowrap; }
+.ct-pill:not([data-state]) { padding-left: 0.625rem; }
 .ct-pill i, .ct-wrapped-head i { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #3f9d63; box-shadow: 0 0 0 0.1875rem rgba(63, 157, 99, 0.18); }
 .ct-pill[data-state="waiting"] i, .ct-wrapped-head i[data-state="waiting"] { background: #c98a1b; box-shadow: none; }
 .ct-pill[data-state="ended"] i, .ct-wrapped-head i[data-state="ended"] { background: #9a92a6; box-shadow: none; }
@@ -28,10 +29,13 @@
 .ct-wrapped-head { display: flex; align-items: center; gap: 0.5rem; min-width: 0; padding-right: 3.5rem; }
 .ct-wrapped-head b { font: 700 0.78125rem/1.2 ui-monospace, "SF Mono", Menlo, monospace; white-space: nowrap; }
 .ct-wrapped-head small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.71875rem; color: var(--ct-muted); }
+.ct-wrapped-head small[data-word] { flex: none; }
+/* the screen of a minimized cloud stands clear of the keys above it */
+.ct-peek-box { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0; margin-top: 0.625rem; }
 .ct-peek { display: flex; flex: 1; flex-direction: column; justify-content: center; min-height: 0; overflow: hidden; padding: 0.3125rem 0.625rem; border-radius: 0.75rem; background: var(--ct-screen); box-shadow: inset 0 0.125rem 0.375rem rgba(var(--ct-shade), 0.14), inset 0 0 0 0.0625rem var(--ct-screen-line); font: 0.6875rem/1.35 ui-monospace, "SF Mono", Menlo, monospace; }
 .ct-peek span { flex: none; overflow: hidden; white-space: pre; text-overflow: ellipsis; }
 [data-porthole] .ct-body:focus-within { box-shadow: inset 0 0 0 0.125rem var(--ct-accent), 0 0.0625rem 0 var(--ct-rim); }
-/* A narrow cloud keeps its header inside it: the effort's words go first, then the state's word, and at the narrowest only the keys and the name are left. */
+/* A narrow cloud keeps its header inside it: the effort's words go first, then the effort; the state's word stays, with the keys and the name. */
 .ct-head { container-type: inline-size; }
 @container (max-width: 33rem) {
   .ct-effort > span { display: none; }
@@ -39,9 +43,22 @@
 }
 @container (max-width: 22rem) {
   .ct-effort { display: none; }
-  .ct-pill { font-size: 0; gap: 0; padding: 0.3125rem; }
 }
 .ct-wrapped-head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* A terminal's activity (Story v3.1.1/003): a soft ring round the screen, open and minimized, and the same color under the state's word. The ring takes no room, no pointer and no text. */
+[data-porthole] [data-activity="working"] { --ct-activity: #dfa62a; }
+[data-porthole] [data-activity="waiting"] { --ct-activity: #dd6b5c; }
+[data-porthole] [data-activity="finished"] { --ct-activity: #48a46b; }
+[data-porthole][data-scheme="dark"] [data-activity="working"] { --ct-activity: #d9ab4f; }
+[data-porthole][data-scheme="dark"] [data-activity="waiting"] { --ct-activity: #e07b7f; }
+[data-porthole][data-scheme="dark"] [data-activity="finished"] { --ct-activity: #63bd8a; }
+.ct-ring { box-sizing: border-box; border-radius: 1.125rem; outline: 0.25rem solid var(--ct-activity); outline-offset: 0.0625rem; opacity: 0.55; pointer-events: none; }
+.ct-peek-box > .ct-ring { position: absolute; inset: 0; border-radius: 0.75rem; }
+.ct-ring[data-pulse] { animation: ct-breathe 1.5s ease-in-out infinite; }
+@keyframes ct-breathe { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .ct-ring[data-pulse] { animation: none; } }
+.ct-pill[data-activity] { background: color-mix(in srgb, var(--ct-activity) 20%, var(--ct-surface)); }
 
 /* Story v3/007: what is said under a name's field when the text is not a name (InlineName); a terminal's name says nothing, and shows the field as invalid. */
 .ct-name-note { flex-basis: 100%; font-size: 0.75rem; color: var(--ct-muted); }

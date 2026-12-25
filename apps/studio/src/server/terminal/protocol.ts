@@ -1,6 +1,7 @@
 import { parseCommandMessage } from "../commands-protocol.js";
 import type { CommandClientMessage, CommandServerMessage } from "../commands-protocol.js";
 import type { ContextUsage } from "../commands.js";
+import type { Activity } from "./activity/state.js";
 import type { TerminalLimits } from "./limits.js";
 import { isValidSize } from "./limits.js";
 import type { ExitInfo, SessionState } from "./session.js";
@@ -25,6 +26,8 @@ export type ClientMessage =
   | { readonly type: "attach"; readonly session: string }
   | { readonly type: "label"; readonly session: string; readonly name: string }
   | { readonly type: "ack"; readonly session: string; readonly bytes: number }
+  /** Story v3.1.1/003: the user saw that the terminal finished; `id` is that "finished"'s number. */
+  | { readonly type: "activity-seen"; readonly session: string; readonly id: number }
   /** The command dispatch's two messages (Story v2/010), shaped and validated by their own module. */
   | CommandClientMessage;
 
@@ -39,6 +42,7 @@ const SHAPES: Readonly<Record<Exclude<ClientMessage, CommandClientMessage>["type
   attach: ["session"],
   label: ["session", "name"],
   ack: ["session", "bytes"],
+  "activity-seen": ["session", "id"],
 };
 
 /**
@@ -110,6 +114,10 @@ export function parseClientMessage(text: string, limits: TerminalLimits): Client
       const bytes = record["bytes"];
       return sessionOk && typeof bytes === "number" && Number.isSafeInteger(bytes) && bytes > 0 && bytes <= limits.connectionUnackedBytes * 4 ? { type, session, bytes } : undefined;
     }
+    case "activity-seen": {
+      const id = record["id"];
+      return sessionOk && typeof id === "number" && Number.isSafeInteger(id) && id > 0 ? { type, session, id } : undefined;
+    }
     default:
       return undefined;
   }
@@ -144,6 +152,9 @@ export type ServerMessage =
   | { readonly type: "close-result"; readonly session: string; readonly outcome: "closed" | "needs-confirmation" | "failed" }
   /** How full the context of the session's program is, as it reported; `null` hides it (Story v3/006). Apart from the list, so that an update redraws nothing else. */
   | { readonly type: "context"; readonly session: string; readonly usage: ContextUsage | null }
+  /** What one terminal shows of its activity (Story v3.1.1/003); `null` for nothing. Apart from the list, like `context`. */
+  /** `there`: the state was there when the page connected, so it is shown and not announced. */
+  | { readonly type: "terminal-activity"; readonly session: string; readonly activity: Activity | null; readonly there?: true }
   | { readonly type: "input-refused"; readonly session: string; readonly reason: "too-large" | "ended" }
   | { readonly type: "refused" };
 

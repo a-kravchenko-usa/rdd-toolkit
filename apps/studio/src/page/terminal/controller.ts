@@ -223,6 +223,11 @@ export class TerminalController {
     return true;
   }
 
+  /** The user saw that a terminal finished: the server ends its green, for every page (Story v3.1.1/003). */
+  seen(session: string, id: number): void {
+    if (this.#model.live) this.#send({ type: "activity-seen", session, id });
+  }
+
   select(id: string): void {
     this.#wanted = undefined;
     this.#set(select(this.#model, id));

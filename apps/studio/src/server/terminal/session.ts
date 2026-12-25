@@ -3,6 +3,8 @@ import * as headlessModule from "@xterm/headless";
 import type { Terminal as HeadlessTerminal } from "@xterm/headless";
 import * as serializeModule from "@xterm/addon-serialize";
 import * as unicodeModule from "@xterm/addon-unicode11";
+import { AnswerBudget, SUPPORT_ANSWER, parseReport } from "./activity/reports.js";
+import type { ReportEvent } from "./activity/reports.js";
 import { BoundaryCarrier } from "./boundary.js";
 import { isValidSize } from "./limits.js";
 import type { TerminalLimits } from "./limits.js";
@@ -14,8 +16,10 @@ import type { CreateFailure, ShellPorts } from "./shell.js";
 
 // Story v2/004, plan PD-5 to PD-8: one terminal session. It owns a pseudo-terminal running the account's login shell in the project
 // root, a headless xterm.js emulator that always holds the session's screen (so that a page that attaches later can be given it), the
-// bounded input queue, the resize rule, the exit state and the ending. It generates no input of its own, answers no terminal query,
-// reads and classifies nothing a program prints, and keeps terminal content only in memory (FR-021, FR-022, BR-8).
+// bounded input queue, the resize rule, the exit state and the ending. It keeps terminal content only in memory (FR-021, FR-022, BR-8).
+// Story v3.1.1/003 (FR-008, BR-3): of what a program prints it reads one thing, its report of its own state (OSC 7501, and the full reset
+// that ends it), and the one input it writes of its own is the protocol's fixed answer to the question whether reports are understood. It
+// classifies nothing else and answers no other query.
 
 function pick<T>(namespace: unknown, name: string): T {
   const candidate = namespace as Record<string, unknown> & { default?: Record<string, unknown> };
@@ -103,6 +107,11 @@ const SIGNAL_NAMES = new Map<number, string>(Object.entries(os.constants.signals
 /** What is left on a terminal that is no longer this session's: nothing of its own. */
 const NOTHING_LISTED: Listing = { kind: "listed", entries: [] };
 
+const QUESTION_START = Buffer.from("\x1b]7501;", "latin1");
+/** The question whether reports are understood, as a whole sequence. */
+// eslint-disable-next-line no-control-regex
+const QUESTION = /\x1b\]7501; *\? *(?:\x07|\x1b\\)/g;
+
 export class TerminalSession {
   readonly id: string;
   /** The terminal's name: generated at creation, replaceable by the user (`setLabel`); it never reaches the program. */
@@ -134,6 +143,10 @@ export class TerminalSession {
   readonly #outputListeners = new Set<OutputListener>();
   readonly #endedListeners = new Set<(exit: ExitInfo) => void>();
   readonly #stateListeners = new Set<(state: SessionState) => void>();
+  readonly #outputReadListeners = new Set<() => void>();
+  readonly #inputListeners = new Set<() => void>();
+  readonly #reportListeners = new Set<(event: ReportEvent) => void>();
+  readonly #answers: AnswerBudget;
   readonly #exitPromise: Promise<void>;
   #resolveExit: () => void = () => undefined;
   readonly #carrier: BoundaryCarrier;
@@ -164,6 +177,16 @@ export class TerminalSession {
     // History scrolled out of the normal screen: counted to say, truthfully, when older history was dropped.
     this.#emulator.onScroll(() => {
       if (this.#emulator.buffer.active.type === "normal") this.#scrolled += 1;
+    });
+    this.#answers = new AnswerBudget(request.ports.now);
+    this.#emulator.parser.registerOscHandler(7501, (body) => {
+      this.#onReport(body);
+      return true;
+    });
+    // A full reset removes every record; the emulator then resets as it always does
+    this.#emulator.parser.registerEscHandler({ final: "c" }, () => {
+      this.#tellReport({ kind: "reset" });
+      return false;
     });
     pty.onData((chunk) => this.#onData(chunk));
     pty.onExit((event) => this.#onExit(event));
@@ -218,6 +241,10 @@ export class TerminalSession {
   get pid(): number {
     return this.pty.pid;
   }
+  /** The terminal's device name without `/dev/`. */
+  get tty(): string {
+    return this.pty.tty;
+  }
   /** The number of times a size was applied to the pseudo-terminal (a test counts it; a burst is coalesced). */
   get resizeApplications(): number {
     return this.#applications;
@@ -242,19 +269,57 @@ export class TerminalSession {
     this.#endedListeners.add(listener);
     return () => void this.#endedListeners.delete(listener);
   }
+  /** Told that input was accepted for the program, never what it was. */
+  onInput(listener: () => void): () => void {
+    this.#inputListeners.add(listener);
+    return () => void this.#inputListeners.delete(listener);
+  }
+  /** Calls `listener` after the process ended and everything it wrote has been read (Story v3.1.1/003). */
+  onOutputRead(listener: () => void): () => void {
+    this.#outputReadListeners.add(listener);
+    return () => void this.#outputReadListeners.delete(listener);
+  }
+
   onState(listener: (state: SessionState) => void): () => void {
     this.#stateListeners.add(listener);
     return () => void this.#stateListeners.delete(listener);
+  }
+
+  /** Told each report of a program's state, and each full reset, as the emulator reaches it. */
+  onReport(listener: (event: ReportEvent) => void): () => void {
+    this.#reportListeners.add(listener);
+    return () => void this.#reportListeners.delete(listener);
   }
 
   /** What this session still holds: nothing may remain after a confirmed end (FR-016). */
   leftovers(): { timers: number; listeners: number; pty: boolean; emulator: boolean } {
     return {
       timers: (this.#resizeTimer === undefined ? 0 : 1) + (this.#pumpTimer === undefined ? 0 : 1),
-      listeners: this.#outputListeners.size + this.#endedListeners.size + this.#stateListeners.size,
+      listeners: this.#outputListeners.size + this.#endedListeners.size + this.#stateListeners.size + this.#inputListeners.size + this.#reportListeners.size,
       pty: !this.#exited,
       emulator: !this.#disposed,
     };
+  }
+
+  // Reports -----------------------------------------------------------------------------------------------------------------
+
+  /** A report, as the emulator reaches it; a question about support is answered earlier, as the output arrives. */
+  #onReport(body: string): void {
+    const parsed = parseReport(body);
+    if (parsed?.kind === "report") this.#tellReport(parsed);
+  }
+
+  /** The answer is the server's, so it comes also with no page open and once however many pages are; it is not input of the user. */
+  #answerQuestions(data: Buffer): void {
+    // Output is cut at complete sequences, so a question is never split between two pieces
+    if (!data.includes(QUESTION_START)) return;
+    for (let count = data.toString("latin1").match(QUESTION)?.length ?? 0; count > 0; count -= 1) {
+      if (this.#state === "running" && !this.#disposed && this.#answers.take()) this.#queue(Buffer.from(SUPPORT_ANSWER, "utf8"));
+    }
+  }
+
+  #tellReport(event: ReportEvent): void {
+    for (const listener of [...this.#reportListeners]) listener(event);
   }
 
   // Output ------------------------------------------------------------------------------------------------------------------
@@ -266,6 +331,8 @@ export class TerminalSession {
 
   #emit(data: Buffer): void {
     if (data.length === 0) return;
+    // Before anyone else sees it: a program may ask what the terminal is right after, which a page answers, and ours must be there first
+    this.#answerQuestions(data);
     this.#seq += 1;
     this.#pendingEmulator += data.length;
     this.#emulator.write(data, () => {
@@ -316,6 +383,8 @@ export class TerminalSession {
     this.#pendingInput = 0;
     this.#resolveExit();
     for (const listener of [...this.#endedListeners]) listener(this.#exit);
+    // The emulator reads in order: once it reaches this, it has read everything the program wrote, its last reports with it
+    if (!this.#disposed) this.#emulator.write("", () => [...this.#outputReadListeners].forEach((listener) => listener()));
   }
 
   #setState(state: SessionState): void {
@@ -335,12 +404,19 @@ export class TerminalSession {
   write(data: Buffer | string): WriteOutcome {
     if (this.#state !== "running" || this.#disposed) return { ok: false, reason: "ended" };
     const bytes = typeof data === "string" ? Buffer.from(data, "utf8") : data;
-    if (this.#pendingInput + bytes.length > this.#limits.inputPendingBytes) return { ok: false, reason: "too-large" };
     if (bytes.length === 0) return { ok: true };
+    if (!this.#queue(bytes)) return { ok: false, reason: "too-large" };
+    for (const listener of [...this.#inputListeners]) listener();
+    return { ok: true };
+  }
+
+  /** Queues bytes for the program, within the bound; `false` when they do not fit. */
+  #queue(bytes: Buffer): boolean {
+    if (this.#pendingInput + bytes.length > this.#limits.inputPendingBytes) return false;
     this.#pendingInput += bytes.length;
     this.#inputQueue.push(bytes);
     this.#pump();
-    return { ok: true };
+    return true;
   }
 
   #pump(): void {
@@ -591,6 +667,8 @@ export class TerminalSession {
     this.#outputListeners.clear();
     this.#stateListeners.clear();
     this.#endedListeners.clear();
+    this.#inputListeners.clear();
+    this.#reportListeners.clear();
     this.#setStateEnded();
     try {
       this.#emulator.dispose();

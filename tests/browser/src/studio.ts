@@ -48,6 +48,8 @@ export async function launchStudio(options: {
   readonly prepare?: (root: string) => void;
   /** Story v3.1/007: the folder of the user's settings, for two Studios that share one. Left out, this Studio has its own, removed with it; the developer's is never used. */
   readonly settingsFolder?: string;
+  /** Story v3.1.1/003: a real shell, by its absolute path, for a check that runs commands; left out, the stand-in that echoes. It gets the same empty home and writes no history. */
+  readonly shell?: string;
   /** The name of the project's folder, for a project whose path is long (default `sample-project`). */
   readonly folder?: string;
 } = {}): Promise<StudioUnderTest> {
@@ -91,7 +93,7 @@ export async function launchStudio(options: {
         settingsFolder: options.settingsFolder ?? path.join(base, "settings"),
         commands: { searchPath: bin },
         attachments: { root: temporary },
-        terminal: { shell: { accountShell: () => shell, environment: () => ({ PATH: "/usr/bin:/bin", HOME: home, SHELL: shell }) } },
+        terminal: { shell: { accountShell: () => options.shell ?? shell, environment: () => ({ PATH: "/usr/bin:/bin", HOME: home, SHELL: options.shell ?? shell, ...(options.shell === undefined ? {} : { HISTFILE: "/dev/null", BASH_SILENCE_DEPRECATION_WARNING: "1" }) }) } },
       },
     });
     const event = await Promise.race([

@@ -25,7 +25,9 @@ import type { Theme } from "./theme/root.js";
 import type { ObservationView } from "./observation";
 import { NAME_MAX } from "./terminal/protocol.js";
 import { PlacementLedger } from "./terminal/placement.js";
-import { TerminalCloud, headingOf, type BodyHooks } from "./terminal/TerminalCloud.js";
+import { TerminalCloud, activityOf, headingOf, type BodyHooks } from "./terminal/TerminalCloud.js";
+import { TerminalAnnouncer } from "./terminal/TerminalAnnouncer.js";
+import { CLOUD, useSeen } from "./terminal/useSeen.js";
 import { RESTART_TEXT, unavailableText, type TerminalsModel } from "./terminal/terminals.js";
 import {
   WorldBoundary, approved, cloudStyleOf, cornerLayout, documentVars, pastelIsometric, terminalStyleOf, useViewportSize, daylightWindow, seasonAt, skyAt,
@@ -61,6 +63,8 @@ export interface TerminalPart {
   readonly onClose: (id: string) => void;
   /** The user took hold of a terminal's cloud: it becomes the one that has the focus. */
   readonly onSelect: (id: string) => void;
+  /** The user saw that a terminal finished. */
+  readonly onSeen?: ((id: string, finished: number) => void) | undefined;
 }
 
 /** The command dispatch as the page holds it (Story v2/010). */
@@ -344,6 +348,7 @@ export function WorldLayout(props: WorldLayoutProps) {
 
   // ---- the terminal clouds: the placeholder is always there, and every press of it spawns a terminal in a cloud of its own ----------------------------
   const terminal = props.terminal;
+  const unwrapping = useSeen(terminal?.model.activities, terminal?.onSeen);
   const cloudStyle = cloudStyleOf(chrome);
   const termStyle = terminalStyleOf(chrome);
   const placeholderButton = useRef<HTMLButtonElement | null>(null);
@@ -532,6 +537,7 @@ export function WorldLayout(props: WorldLayoutProps) {
         <CommandLayer model={commands.model} controller={commands.controller} doc={document_} theme={resolved} view={view} origin={origin.current} field={field} returnFocus={returnFocus.current} chips={pageVars} facts={facts ?? initialFacts()} />
       )}
 
+      {terminal === undefined ? null : <TerminalAnnouncer model={terminal.model} />}
       {terminal === undefined ? null : (
         <>
           {[
@@ -545,16 +551,21 @@ export function WorldLayout(props: WorldLayoutProps) {
             const quiet = !closing && session.started !== undefined && !arrived && baseline.current?.has(session.id) !== true && !taken.current.has(session.id);
             return (
             <InkClosing key={session.id} closing={closing}>
+            <div className="terminal-cloud" {...{ [CLOUD]: session.id }}>
             <TerminalCloud
               label={session.label}
               index={index}
               initial={baseline.current?.has(session.id) === true ? "open" : "opening"}
               durationMs={arrived ? PAPER_TIMING.cloud : TERMINAL_OPEN_MS}
               {...(arrived ? { from: arrivalBox } : {})}
-              heading={headingOf(session, model.live)}
+              heading={headingOf(session, model.live, model.activities?.[session.id])}
+              activity={activityOf(session, model.live, model.activities?.[session.id])}
               {...(starts[session.id] === undefined ? {} : { startAt: starts[session.id] })}
               onRectChange={(rect) => ledger.moved(session.id, rect)}
-              onWrappedChange={(wrapped) => ledger.wrapped(session.id, wrapped)}
+              onWrappedChange={(wrapped) => {
+                unwrapping(session.id, wrapped);
+                ledger.wrapped(session.id, wrapped);
+              }}
               placeWrapped={(rect) => {
                 const { bounds, fixed } = readPage();
                 return ledger.placeWrapped(terminalIds, session.id, rect, view, cloudBox, bounds, fixed);
@@ -578,6 +589,7 @@ export function WorldLayout(props: WorldLayoutProps) {
             >
               {(closeRef, hooks) => terminal.bodyOf(session.id, { visible: !closing && session.id === terminal.model.selected && !quiet && !hooks.wrapped, wrapped: hooks.wrapped, onFocusEscape: () => closeRef.current?.focus(), ...(hooks.onTail === undefined ? {} : { onTail: hooks.onTail }), ...(closing ? { frozen: model } : {}) })}
             </TerminalCloud>
+            </div>
             </InkClosing>
             );
           })}

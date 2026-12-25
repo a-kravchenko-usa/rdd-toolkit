@@ -55,6 +55,18 @@ export const DEFAULT_LIMITS = {
   listingTimeoutMs: 1_000,
   listingSyncTimeoutMs: 500,
   listingOutputBytes: MIB,
+  /** Terminal activity (Story v3.1.1/003): how often the system is asked while a shell is not known to be free. */
+  activityIntervalMs: 1_000,
+  /** The changes of one terminal's activity are sent no closer together than this; the last one always. */
+  activitySendMs: 250,
+  /** A shell that received input is free only by an answer asked this long after it: the command has had time to start. */
+  activitySettleMs: 1_000,
+  /** A command is shown as working once it has run this long. */
+  workingAfterMs: 3_000,
+  /** How long "working" pulses; afterwards it is still. */
+  pulseForMs: 120_000,
+  /** Questions about a terminal's keyboard at once. */
+  keyboardConcurrency: 4,
 } as const;
 
 export type TerminalLimits = { -readonly [K in keyof typeof DEFAULT_LIMITS]: number };

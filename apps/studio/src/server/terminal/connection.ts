@@ -86,6 +86,7 @@ export class TerminalConnection {
   #unsubscribe: (() => void) | undefined;
   #unsubscribeCommands: (() => void) | undefined;
   #unsubscribeReporting: (() => void) | undefined;
+  #unsubscribeActivity: (() => void) | undefined;
   readonly #attachments = new Map<string, Attachment>();
   readonly #holding = new Set<Attachment>();
   readonly #inputBucket: TokenBucket;
@@ -127,6 +128,8 @@ export class TerminalConnection {
     this.#unsubscribeCommands = undefined;
     this.#unsubscribeReporting?.();
     this.#unsubscribeReporting = undefined;
+    this.#unsubscribeActivity?.();
+    this.#unsubscribeActivity = undefined;
     for (const attachment of this.#attachments.values()) attachment.dispose();
     this.#attachments.clear();
     this.#holding.clear();
@@ -404,6 +407,10 @@ export class TerminalConnection {
         // a session another page closed is gone, not foreign; an identifier never issued is refused
         return registry.wasClosed(message.session) ? undefined : this.#refuse();
       }
+      case "activity-seen":
+        // Ends that "finished" for every page; it reaches no program. A session another page closed is gone, not foreign
+        if (registry.get(message.session) === undefined) return registry.wasClosed(message.session) ? undefined : this.#refuse();
+        return registry.seen(message.session, message.id);
       case "activate":
         if (!registry.activate(message.session, this.key) && !registry.wasClosed(message.session)) return this.#refuse();
         return;
@@ -482,6 +489,9 @@ export class TerminalConnection {
     };
     send();
     this.#unsubscribe = this.deps.registry.subscribe(send);
+    // What each terminal shows of its activity follows the list, then each change (Story v3.1.1/003)
+    for (const [session, activity] of this.deps.registry.activities()) this.#send({ type: "terminal-activity", session, activity, there: true });
+    this.#unsubscribeActivity = this.deps.registry.subscribeActivity((session, activity) => this.#send({ type: "terminal-activity", session, activity: activity ?? null }));
     // the launcher's state, read from the disk now and after every change (Story v2.2/005)
     this.#launcherConnection()?.begin();
     // Each value there is now, once, then each change (Story v3/006)

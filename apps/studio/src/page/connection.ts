@@ -85,7 +85,7 @@ export interface Connection {
 }
 
 /** The messages of the terminals' protocol that the server sends (Story v2/004). */
-const TERMINAL_TYPES: ReadonlySet<string> = new Set(["capability", "terminals", "snapshot", "create-result", "close-result", "input-refused", "refused", "image-ready", "image-result"]);
+const TERMINAL_TYPES: ReadonlySet<string> = new Set(["capability", "terminals", "snapshot", "create-result", "close-result", "input-refused", "refused", "image-ready", "image-result", "terminal-activity"]);
 /** The messages of the command dispatch that the server sends (Story v2/010). */
 const COMMAND_TYPES: ReadonlySet<string> = new Set(["commands", "preview-result", "dispatch-result", "session-name-result"]);
 

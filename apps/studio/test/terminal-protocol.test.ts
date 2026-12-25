@@ -27,6 +27,16 @@ describe("valid messages", () => {
 });
 
 // Minor Enhancement (editable terminal names): the one new message, and the names it refuses.
+describe("the word that a finished terminal was seen (Story v3.1.1/003)", () => {
+  it("is accepted with a terminal and the number of the finished", () => {
+    expect(parse({ type: "activity-seen", session: id, id: 1 })).toEqual({ type: "activity-seen", session: id, id: 1 });
+  });
+
+  it("is refused with any other shape", () => {
+    for (const message of [{ type: "activity-seen", session: id }, { type: "activity-seen", session: id, id: 0 }, { type: "activity-seen", session: id, id: 1.5 }, { type: "activity-seen", session: id, id: "1" }, { type: "activity-seen", session: id, id: 1, state: "finished" }, { type: "activity-seen", session: "no", id: 1 }]) expect(parse(message), JSON.stringify(message)).toBeUndefined();
+  });
+});
+
 describe("a rename", () => {
   it("is accepted for a name of 1 to 60 characters, counted as characters and not as bytes or code units", () => {
     for (const name of ["a", "x".repeat(60), "é".repeat(60), "🚀".repeat(60), "Terminal 37", "a  b"]) expect(parse({ type: "label", session: id, name }), name).toEqual({ type: "label", session: id, name });

@@ -84,6 +84,7 @@ No minimum version is enforced, and the version shown is never stored. Nothing i
 
 RDD Studio can also start the recorded agent when you send it a command; that is described on [Terminals, commands and review](/docs/studio/terminals/#commands). Studio may add the model and the effort you choose, and a conversation identity (`--model`, `--effort`, `--session-id`, `--resume`), but never a permission, approval, sandbox or credential argument. Studio sets no environment variable for the agent beyond the terminal's own `TERM`, `COLORTERM` and, when needed, `LC_CTYPE`.
 
+- **State.** Claude Code reports to its terminal whether it works, waits for you or has finished, and Studio shows it with a color and a word; it uses this for nothing else. This was checked with version 2.1.358 on macOS, with a stand-in for the model. No support for it was found in OpenAI Codex. Studio has no rule for a particular agent here: see [Colors and states](/docs/studio/terminals/#activity).
 - **Images.** Studio can paste, at an agent's prompt, the location of an image you drop on its terminal. It never presses Enter and passes no argument for it. This is **Available with limitations**; see [Giving an agent an image](/docs/studio/terminals/#images).
 
 ## Known limitations {#limitations}

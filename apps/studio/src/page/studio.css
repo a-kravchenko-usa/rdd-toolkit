@@ -399,7 +399,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   .launcher-lift { transition: none !important; }
 }
 .launcher-flight { position: fixed; left: 0; top: 0; width: 2.75rem; height: 2.75rem; z-index: 2500; pointer-events: none; transform-origin: 0 0; }
-.launcher-announce { position: fixed; width: 0.0625rem; height: 0.0625rem; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.launcher-announce, .terminal-announce { position: fixed; width: 0.0625rem; height: 0.0625rem; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .world-launcher p { margin: 0 0 0.625rem; }
 .launcher-field { margin: 0 0 0.75rem; padding: 0; border: 0; min-width: 0; }
 .launcher-field > label, .launcher-field > legend { display: block; margin: 0 0 0.25rem; padding: 0; font-weight: 700; font-size: 0.75rem; }
@@ -437,3 +437,5 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .launcher-actions button[data-kind="danger"] { border-color: #b3402a; background: #b3402a; color: #fffaf5; }
 .launcher-confirm { margin: 0.375rem 0; padding: 0.5rem 0.625rem; border: 0.09375rem solid #b3402a; border-radius: 0.75rem; }
 .world-launcher .launcher-result { min-height: 1.2em; margin: 0.375rem 0; font-weight: 700; font-size: 0.75rem; }
+/* A terminal's cloud, marked for what it was seen by (Story v3.1.1/003): no box of its own. */
+.terminal-cloud { display: contents; }

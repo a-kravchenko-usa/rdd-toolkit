@@ -33,6 +33,10 @@ You can also start Claude Code yourself in the project folder: the installed fil
 
 RDD Studio, which is **Available with limitations**, can also start the agent when you send it a command; see [Terminals, commands and review](/docs/studio/terminals/#commands) and [Platforms and limitations](/docs/reference/platforms/#studio).
 
+## Seeing what the agent is doing {#state}
+
+In a terminal of RDD Studio, Claude Code says itself what it is doing, and the terminal shows it: "Working" while a turn runs, also while a background command or a subagent of it still does, "Your turn" when it asks you something, and "Done" at the end. No support for this was found in OpenAI Codex, whose terminal shows no state while it runs. The colors and the rules are in [Colors and states](/docs/studio/terminals/#activity).
+
 ## One session, one Story {#session-context}
 
 Under the methodology, the Story an agent works on belongs to the working session, not to the computer, the developer or the repository. There is no project-wide "current Story".

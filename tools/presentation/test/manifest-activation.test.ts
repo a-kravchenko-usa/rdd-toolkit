@@ -5,6 +5,7 @@ import { checkReleases, manifestOf } from "../src/check.js";
 import { readLedger, serialize, type ProducedLine } from "../src/ledger.js";
 import { type ArtifactIdentity, formatProblems, type Manifest, manifestProblems, PRESENTATION_CONTRACTS } from "../src/manifest.js";
 import { layoutOf, RELEASES } from "../src/paths.js";
+import { PAGE_FILES } from "../src/provenance.js";
 import { repositoryRoot } from "../src/root.js";
 
 // Story v3/005, Slice 9 (FR-052, D-3, AC-048; IT-R13): manifest version 1 defines the presentation artifact, its three contracts and
@@ -71,6 +72,24 @@ describe("the existing releases are unchanged (AC-048)", () => {
     const keys = Object.keys(JSON.parse(serialize(withKeys)) as object);
     expect(keys.slice(keys.indexOf("artifacts"), keys.indexOf("artifacts") + 4)).toEqual(["artifacts", "studioBuiltFrom", "studioBuild", "build"]);
     expect(serialize({ ...withKeys, studioBuiltFrom: undefined, studioBuild: undefined } as ProducedLine)).toBe(raw[firstWithKeys - 1]);
+  });
+
+  // Issue Q-084: the first-picture script is a file of the page, and its digest was recorded nowhere.
+  it("records a digest for every file of the page that Studio ships, and refuses the first-picture script's anywhere but in its place", () => {
+    const inventory = readFileSync(path.join(repositoryRoot, "tools/distribution/contract/inventory.json"), "utf8");
+    const shipped = [...inventory.matchAll(/"lib\/studio\/dist\/page\/([^"]+)", "type": "file"/g)].map((match) => match[1]!);
+    expect(shipped.length).toBeGreaterThan(0);
+    expect([...PAGE_FILES].sort()).toEqual(shipped.sort());
+
+    const line = JSON.parse(raw[firstWithKeys]!) as ProducedLine;
+    const { "index.html": index, ...rest } = line.studioBuild!.page;
+    const page = { "index.html": index, "assets/first-paint.js": "5".repeat(64), ...rest };
+    const written = serialize({ ...line, studioBuild: { ...line.studioBuild!, page } });
+    expect((JSON.parse(written) as ProducedLine).studioBuild!.page).toEqual(page);
+    expect(Object.keys((JSON.parse(written) as ProducedLine).studioBuild!.page)).toEqual([...PAGE_FILES]);
+    // the reader compares each line with its fixed form: the same digests in another order are not that form
+    const elsewhere = JSON.stringify({ ...line, studioBuild: { ...line.studioBuild!, page: { ...rest, "assets/first-paint.js": page["assets/first-paint.js"], "index.html": index } } });
+    expect(serialize(JSON.parse(elsewhere) as ProducedLine)).not.toBe(elsewhere);
   });
 
   it("writes both keys, after artifacts, on the latest committed line, as it was produced", () => {

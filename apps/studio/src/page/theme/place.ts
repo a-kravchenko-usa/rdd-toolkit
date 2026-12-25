@@ -29,6 +29,20 @@ export interface PillPlace {
   readonly chips: { readonly top: number; readonly maxWidth: number };
 }
 
+/** The widest chip of the folders' trail (`Breadcrumbs`). */
+const TRAIL_CHIP = 220;
+/** Half of the sign in the middle of a dashed cloud. */
+const CLOUD_SIGN = 14;
+
+/**
+ * The width the folders' trail may take: what Studio's pills have (`room`), but it takes another line before it reaches the sign of a dashed cloud, whose middles are `clouds`, so that it never
+ * takes their press (Issue Q-081). It may touch a cloud's edge, as in the settled arrangement. Where not one whole chip fits before the sign, in a narrow window, it keeps the pills' width.
+ */
+export function trailRoom(room: number, clouds: readonly number[]): number {
+  const before = Math.min(...clouds) - CLOUD_SIGN - GAP - EDGE;
+  return before < TRAIL_CHIP ? room : Math.min(room, before);
+}
+
 /** `launcher`: its drawn width, or `undefined` when there is none. */
 export function pillPlace(width: number, launcher: number | undefined): PillPlace {
   const compact = width <= NARROW;

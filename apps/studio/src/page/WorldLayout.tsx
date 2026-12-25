@@ -11,7 +11,7 @@ import { StopDialog, StopKey, type StopPart } from "./stop/StopControl.js";
 import { LauncherObject, objectLayout } from "./launcher/LauncherObject.js";
 import { hourFor } from "./theme/light.js";
 import { LitCity } from "./theme/LitCity.js";
-import { pillPlace } from "./theme/place.js";
+import { pillPlace, trailRoom } from "./theme/place.js";
 import { ThemePill } from "./theme/ThemePill.js";
 import type { Light } from "./theme/useLight.js";
 import type { Choice } from "../shared/theme.js";
@@ -406,13 +406,14 @@ export function WorldLayout(props: WorldLayoutProps) {
   const launcherView = launcher?.model.view;
   const pill = part === undefined ? undefined : pillPlace(view.width, launcherView === undefined ? undefined : objectLayout(launcherView).width);
   const chips = useRef<HTMLDivElement | null>(null);
+  const cloudMiddles = [...(terminal === undefined ? [] : [cloudBox]), ...(commands === undefined ? [] : [archivePlace(cloudBox, view)])].map((box) => box.x + box.w / 2);
   useLayoutEffect(() => {
     const box = chips.current;
     const region = box?.parentElement;
     if (pill === undefined || box === null || region === null || region === undefined) return;
     // set on the element (the page's policy admits no style element); the folders' trail begins under the pills, however many lines they take, and follows them when they change
     // without the page being drawn again (under one line of pills it stays where it was, at 3rem)
-    region.style.setProperty("--theme-room", `${String(pill.chips.maxWidth)}px`);
+    region.style.setProperty("--theme-room", `${String(trailRoom(pill.chips.maxWidth, cloudMiddles))}px`);
     const under = (): void => region.style.setProperty("--theme-trail-top", `${String(Math.max(48, Math.ceil(box.getBoundingClientRect().bottom + 7)))}px`);
     under();
     if (globalThis.ResizeObserver === undefined) return;
@@ -618,6 +619,8 @@ export function WorldLayout(props: WorldLayoutProps) {
         >
           <div
             className="world-review-keys"
+            // it holds the focus itself when a press lands on no control, or on a button that the browser does not focus (WebKit), so that Escape still reaches it (Issue Q-086)
+            tabIndex={-1}
             ref={launcherKeys}
             onKeyDown={(event) => {
               if (event.key === "Escape") launcher.controller.close();

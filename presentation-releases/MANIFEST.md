@@ -84,13 +84,13 @@ One JSON object per line, with this fixed key order:
 ```text
 { release, status: "produced", kind, baseline, source { commit, tag }, described { revision, label }, productRelease,
   methodologyVersion, contracts, artifacts[], [studioBuiltFrom { package, integrity },
-  studioBuild { page { "index.html", "assets/studio.js", "assets/studio.css" }, inputs, inputsDigest },]
+  studioBuild { page { "index.html", ["assets/first-paint.js",] "assets/studio.js", "assets/studio.css" }, inputs, inputsDigest },]
   build { typescript, node, npm }, approvals { internal, publicPresentation }, currencyAssessment,
   prePublicationVerification, freezeStart, drift[] }
 { release, status: "abandoned", reason }
 ```
 
-- `studioBuiltFrom` and `studioBuild` are written only for a release that holds the presentation artifact, so that every line written without them keeps its bytes. `studioBuild.page` holds the SHA-256 of each file of RDD Studio's page built at the source revision; `inputs` counts the package modules the page is built from, and `inputsDigest` is the SHA-256 over those modules, each as `<path in the package>\0<SHA-256 of its bytes>\n` in path order.
+- `studioBuiltFrom` and `studioBuild` are written only for a release that holds the presentation artifact, so that every line written without them keeps its bytes. `studioBuild.page` holds the SHA-256 of each file of RDD Studio's page built at the source revision; the lines up to `v3.1.0` hold none for `assets/first-paint.js`, every later one does; `inputs` counts the package modules the page is built from, and `inputsDigest` is the SHA-256 over those modules, each as `<path in the package>\0<SHA-256 of its bytes>\n` in path order.
 
 - Three revisions are recorded separately: `described.revision` (the product state the content was verified against), each artifact's `producedBy.commit` (the revision it was built from), and `source.commit` (the revision the release was assembled and approved from). A release's source revision never contains the release itself.
 - `approvals` hold the references of the Product Owner's approval entries. `freezeStart` is the commit that records the Documentation import, on the migration baseline only. `drift` lists the declared sources that differ from their last verified digest at the source revision, as `<page>: <path>`, and is empty where no declarations exist. An empty list where no declarations exist is **not** a verified absence of drift: it means impact detection did not yet apply to that release (the case of `presentation-1`).

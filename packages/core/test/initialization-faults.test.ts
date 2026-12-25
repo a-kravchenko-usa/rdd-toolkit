@@ -12,6 +12,12 @@ import type { ProjectFileSystem } from "../src/initialization/project-file-syste
 
 const TOOLKIT = "0.0.0";
 
+/**
+ * The limit of the two tests that initialize a fresh project once per mutating step. Their duration grows with the number of
+ * distributed files and the file system (about 6 s on a container's overlay file system), so Vitest's 5 s does not fit them.
+ */
+const EVERY_STEP_LIMIT_MS = 60_000;
+
 /** The sources of the suite being defined: none (core only), or a Core-local source that installs the distributed skills. */
 let SOURCES: IntegrationSource[] = [];
 
@@ -99,7 +105,7 @@ describe.each([
           await expectConvergence(root);
         }
       }
-    });
+    }, EVERY_STEP_LIMIT_MS);
 
     it("removes a temporary file whose write failed after the file was created", async () => {
       const root = tempDir();
@@ -187,7 +193,7 @@ describe.each([
         expect(noTemporaries(root), `step ${step}`).toEqual([]);
         await expectConvergence(root);
       }
-    });
+    }, EVERY_STEP_LIMIT_MS);
   });
 
   describe("a collision after planning (AC-020)", () => {

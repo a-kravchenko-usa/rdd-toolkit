@@ -48,12 +48,14 @@ export async function launchStudio(options: {
   readonly prepare?: (root: string) => void;
   /** Story v3.1/007: the folder of the user's settings, for two Studios that share one. Left out, this Studio has its own, removed with it; the developer's is never used. */
   readonly settingsFolder?: string;
+  /** The name of the project's folder, for a project whose path is long (default `sample-project`). */
+  readonly folder?: string;
 } = {}): Promise<StudioUnderTest> {
   const base = realpathSync(mkdtempSync(path.join(tmpdir(), "rdd-browser-studio-")));
   const remove = (): void => rmSync(base, { recursive: true, force: true });
   const controller = new AbortController();
   try {
-    const root = path.join(base, "sample-project");
+    const root = path.join(base, options.folder ?? "sample-project");
     mkdirSync(root);
     execFileSync(process.execPath, [path.join(repository, "apps", "cli", "bin", "rdd.js"), "--cwd", root, "init", "--agent", (options.agents ?? ["claude-code"]).join(",")], { stdio: "pipe" });
     for (const [file, text] of Object.entries({ ...FILES, ...options.files })) {

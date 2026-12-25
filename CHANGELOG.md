@@ -4,6 +4,11 @@ What changed for users in each version of RDD Toolkit, newest first. "Unreleased
 
 ## Unreleased
 
+### Fixed
+
+- Studio: Escape now closes the launcher window wherever you last clicked in it.
+- Studio: a folder path with long names no longer covers the "Agent sessions" and "Open terminal" clouds, except in narrow windows.
+
 ## 3.1.0 (2026-12-24)
 
 This version bundles RDD methodology 3.1.0.

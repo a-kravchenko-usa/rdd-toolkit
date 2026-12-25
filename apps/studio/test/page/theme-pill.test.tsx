@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 import { objectLayout } from "../../src/page/launcher/LauncherObject.js";
 import type { LauncherView } from "../../src/page/launcher/protocol.js";
-import { EDGE, PANEL, foldedWidth, pillPlace } from "../../src/page/theme/place.js";
+import { EDGE, PANEL, foldedWidth, pillPlace, trailRoom } from "../../src/page/theme/place.js";
 import { ThemePill } from "../../src/page/theme/ThemePill.js";
 import { CHOICES, type Choice } from "../../src/shared/theme.js";
 
@@ -83,6 +83,14 @@ describe("the pill's place", () => {
         expect(chipsRight).toBeLessThanOrEqual(place.chips.top === place.top ? Math.min(pillLeft, panelLeft) : panelLeft);
       }
     }
+  });
+
+  it("lets the folders' trail end before the sign of the nearest dashed cloud, and keeps the pills' width where no whole chip fits before it (Issue Q-081)", () => {
+    expect(EDGE + trailRoom(1057, [648, 498])).toBeLessThan(498 - 14);
+    expect(trailRoom(300, [648, 498])).toBe(300);
+    expect(trailRoom(1057, [])).toBe(1057);
+    expect(trailRoom(641, [256])).toBe(220);
+    expect(trailRoom(641, [255])).toBe(641);
   });
 
   it("starts Studio's pills one line lower at 640 px and less", () => {

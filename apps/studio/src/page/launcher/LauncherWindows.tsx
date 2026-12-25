@@ -142,6 +142,7 @@ export function LauncherFacts({ part, project }: { part: LauncherPart; project: 
   const field = useRef<HTMLInputElement | null>(null);
   const actions = useRef<HTMLDivElement | null>(null);
   const cancel = useRef<HTMLButtonElement | null>(null);
+  const icons = useRef<HTMLDivElement | null>(null);
   // after a change the actions are back, with the focus among them: not every browser focuses a button that is clicked, and the keys must reach the window
   useEffect(() => {
     if (notice === undefined) return;
@@ -150,6 +151,7 @@ export function LauncherFacts({ part, project }: { part: LauncherPart; project: 
   useEffect(() => {
     if (pane === "remove") cancel.current?.focus({ preventScroll: true });
     else if (pane === "rename") field.current?.focus({ preventScroll: true });
+    else if (pane === "icon") icons.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
     else if (pane === "main") actions.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus({ preventScroll: true });
   }, [pane, notice]);
   useEffect(() => {
@@ -215,7 +217,7 @@ export function LauncherFacts({ part, project }: { part: LauncherPart; project: 
       ) : null}
 
       {pane === "icon" ? (
-        <div>
+        <div ref={icons}>
           <IconChooser part={part} face={face} onFace={setFace} legend="New icon" />
           <p className="launcher-hint">{ICON_CHANGE_HINT}</p>
           <div className="launcher-actions">

@@ -16,6 +16,7 @@ This version bundles RDD methodology 3.1.1.
 - An interrupted migration (`/rdd-migrate`) stays in the version where it was started, and you can finish it there even after that version was released.
 - Preparing an existing project: if one of its governing documents is unchanged, nothing is moved, even if you customized the other one. The agent first tells you which documents stay your own.
 - Renaming a version also updates routes to its Sandbox prototypes.
+- Studio: a Superstory's parts list is much narrower. A sign alone shows each part's status, the count is short, such as "2/3", and a long Superstory name is shortened. The list of entries still says every status in words.
 
 ### Fixed
 

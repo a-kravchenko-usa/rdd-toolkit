@@ -763,3 +763,17 @@ At the release triage of 2026-12-21 the Product Owner accepted the existing Imag
 | Escape in the launcher window after a change of icon (`Q-086`) | **Not reported**; no result is inferred |
 
 Not the checklist `BH-01` to `BH-11`; no browser is claimed as supported.
+
+## Direct change "Narrower Superstory hub": the drawing in a browser (run by the agent, 2026-12-24)
+
+Studio of this repository's build on a synthetic project, uncommitted changes on `5da44d6`; Playwright's Chromium by day and by night and its WebKit by day, 1440 x 900, the board selected and not. Widths of the sheet in px, before and after, in Chromium:
+
+| Superstory | Before | After |
+|---|---|---|
+| 3 parts / 7 / 12 / 15 | 218 / 320 / 375 / 375 | 150 / 171 / 225 / 225 |
+| A long name, 3 parts / 7 parts | 386 / 384 | 150 / 171 |
+| Every status, a name and a status that cannot be read | 388 | 225 |
+| Out of date, 7 parts / 15 parts | 320 / 320 | 236 / 236 (the hint's own words) |
+| Table and closure that cannot be read / no part approved yet / closed | 225 / 242 / 185 | 187 / 169 / 150 |
+
+WebKit differs by at most 4 px. No words lie over others or over the frame, and the `actions` pill follows the edge of the sheet. Safari itself was not used.

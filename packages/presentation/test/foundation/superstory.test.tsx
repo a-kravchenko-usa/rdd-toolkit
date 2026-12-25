@@ -173,19 +173,73 @@ describe("the \"paused\" banner on a Story's building (FR-033, UT-7)", () => {
 describe("the hub object (FR-009 to FR-012, FR-014; AC-006)", () => {
   const file = (over: Partial<Placed> = {}): Placed => placed({ kind: "file", id: "h.md", name: "004-snake-game.md", length: 232, thickness: 34, parts: { pole: 36, panel: 196 }, ...over });
   const rowsOf = (count: number, status: HubRow["status"] = "completed"): HubRow[] => Array.from({ length: count }, (_, i) => ({ number: String(i + 1).padStart(3, "0"), name: `part ${i + 1}`, status }));
-  const of = (over: Partial<SuperstoryHubState> = {}): SuperstoryHubState => ({ rows: rowsOf(4), count: "4 of 4 parts finished", closure: "not closed", ...over });
+  const of = (over: Partial<SuperstoryHubState> = {}): SuperstoryHubState => ({ rows: rowsOf(4), count: "4/4", closure: "not closed", ...over });
   const hub = (state: SuperstoryHubState | undefined, c: SceneContext = ctx(), b: Placed = file()): string => draw({ kind: "superstory-hub", hub: state }, c, b);
   const texts = (markup: string): string[] => [...markup.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((match) => match[1]!);
 
-  it("says what it is, its number and name, the count and the closure, and its parts in order", () => {
-    expect(texts(hub(of({ rows: [{ number: "001", name: "moves", status: "completed" }, { number: "002", name: "scores", status: "no-folder" }], count: "1 of 2 parts finished" })))).toEqual(["SUPERSTORY", "004", "snake game", "1 of 2 parts finished", "not closed", "001", "moves", "finished", "002", "scores", "no folder yet"]);
+  const row = (name: string, status: HubRow["status"] = "completed"): HubRow => ({ number: "001", name, status });
+  /** Where each text begins and ends along the sheet and its height on it, by the width that is measured without a browser. */
+  const spans = (markup: string): { from: number; to: number; y: number; words: string }[] =>
+    [...markup.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)"[^>]*text-anchor="(\w+)"[^>]*font-size="([\d.]+)"[^>]*>([^<]*)<\/text>/g)].map(([, x, y, anchor, size, words]) => {
+      const long = words!.length * Number(size) * 0.58;
+      const from = anchor === "end" ? Number(x) - long : Number(x);
+      return { from, to: from + long, y: Number(y), words: words! };
+    });
+
+  it("says what it is, its number and name, the count and the closure, and its parts in order, without their statuses in words", () => {
+    expect(texts(hub(of({ rows: [{ number: "001", name: "moves", status: "completed" }, { number: "002", name: "scores", status: "no-folder" }], count: "1/2" }), ctx(), file({ name: "004-snake.md" })))).toEqual(["SUPERSTORY", "004", "snake", "1/2", "not closed", "001", "moves", "002", "scores"]);
   });
 
-  it("tells every status apart, by its words and by its mark; an approved part without a folder differs in words from one not started", () => {
-    const seen = HUB_ROW_STATUSES.map((status) => texts(hub(of({ rows: [{ number: "001", name: "a", status }] }))).at(-1));
-    expect(new Set(seen).size).toBe(HUB_ROW_STATUSES.length);
+  it("tells every status apart by its mark alone; only an approved part without a folder shares the empty ring of one not started, and only a removed part is struck through", () => {
+    for (const status of HUB_ROW_STATUSES) {
+      const markup = hub(of({ rows: [row("a", status)] }));
+      expect(texts(markup).slice(-2), status).toEqual(["001", "a"]);
+      expect(markup.includes("line-through"), status).toBe(status === "removed");
+    }
     const marks = HUB_ROW_STATUSES.filter((status) => status !== "no-folder").map((status) => /<g transform="translate\([^"]*scale\(0\.72\)">([\s\S]*?)<text/.exec(hub(of({ rows: [{ number: "001", name: "a", status }] })))?.[1]);
     expect(new Set(marks).size).toBe(marks.length);
+    const drawn = (status: HubRow["status"]): string => hub(of({ rows: [row("a", status)] })).replace(`data-status="${status}"`, "");
+    expect(drawn("no-folder")).toBe(drawn("not-started"));
+  });
+
+  it("says \"no information\" in place of a name that cannot be read; a status that cannot be read has the dashed ring alone (FR-012)", () => {
+    const nameless = hub(of({ rows: [{ number: "—", name: "", status: "unknown" }] }));
+    expect(texts(nameless).slice(-2)).toEqual(["—", "no information"]);
+    const named = hub(of({ rows: [row("help", "unknown")] }));
+    expect(texts(named).slice(-2)).toEqual(["001", "help"]);
+    for (const markup of [nameless, named]) expect(markup).toMatch(/data-mark="unknown"[^>]*stroke-dasharray/);
+    expect(hub(of())).not.toContain('data-mark="unknown"');
+  });
+
+  it("is as wide as its parts need and never narrower than 150, and a long name of the Superstory is cut and makes it no wider", () => {
+    const width = (rows: HubRow[] | undefined, name = "004-snake-game.md", over: Partial<SuperstoryHubState> = {}): number => superstoryHubWidth(name, of({ rows, ...over }));
+    expect(width(rowsOf(3))).toBe(150);
+    expect(width(rowsOf(12))).toBeGreaterThan(150);
+    // no status asks for room, and each column has the room of its own names
+    for (const status of HUB_ROW_STATUSES) expect(width(rowsOf(12, status)), status).toBe(width(rowsOf(12)));
+    const long = "a part with a long name";
+    const [none, one, both] = [[], [0], [0, 6]].map((at) => width(rowsOf(12).map((part, i) => ({ ...part, name: at.includes(i) ? long : "a short part" })))) as [number, number, number];
+    expect(one).toBeGreaterThan(none);
+    expect(Math.abs(both - one - (one - none))).toBeLessThanOrEqual(1); // the sheet's width is a whole number
+    const LONG = "004-a-superstory-with-a-really-long-descriptive-name.md";
+    for (const state of [of(), of({ rows: rowsOf(7) }), of({ rows: rowsOf(15) }), of({ rows: undefined, count: "parts: no information", closure: "closure: no information" })]) {
+      expect(superstoryHubWidth(LONG, state)).toBe(superstoryHubWidth("004-a.md", state));
+      expect(texts(hub(state, ctx(), file({ name: LONG })))[2]).toMatch(/^a .*\.\.\.$/);
+    }
+  });
+
+  it("lays no words over others: in the head, between the columns, and beside the edge", () => {
+    const closed = { count: "parts: no information", closure: "closure: no information" };
+    for (const name of ["004-a.md", "004-a-superstory-with-a-really-long-descriptive-name.md"])
+      for (const state of [of(), of({ rows: rowsOf(7) }), of({ rows: rowsOf(12).map((part) => ({ ...part, name: "a part with a long name" })) }), of({ rows: rowsOf(999) }), of({ rows: rowsOf(2), count: "no part is approved yet" }), of({ rows: rowsOf(2), ...closed }), of({ rows: undefined, ...closed }), of({ rows: rowsOf(15), differs: { number: "003", row: "Not Started", own: "In Progress" } })]) {
+        const all = spans(hub(state, ctx(), file({ name })));
+        expect(all.length).toBeGreaterThan(4);
+        const end = 50 + superstoryHubWidth(name, state);
+        for (const a of all) {
+          expect(a.to, a.words).toBeLessThanOrEqual(end - 10);
+          for (const b of all) if (a !== b && a.from <= b.from && Math.abs(a.y - b.y) < 5) expect(b.from - a.to, `"${a.words}" and "${b.words}"`).toBeGreaterThan(3);
+        }
+      }
   });
 
   it("holds twelve parts, and beyond that says how many more there are; the number shown and the number said are all of them (FR-011)", () => {
@@ -221,7 +275,7 @@ describe("the hub object (FR-009 to FR-012, FR-014; AC-006)", () => {
   it("shows a table that cannot be read as not recorded, and a malformed state as no information", () => {
     expect(texts(hub(of({ rows: undefined, count: "parts: no information" })))).toEqual(["SUPERSTORY", "004", "snake game", "parts: no information", "not closed", "NOT RECORDED"]);
     const nothing = hub(undefined);
-    expect(texts(nothing)).toEqual(["SUPERSTORY", "004", "snake game", "parts: no information", "closure: no information", "NOT RECORDED"]);
+    expect(texts(hub(undefined, ctx(), file({ name: "004-snake.md" })))).toEqual(["SUPERSTORY", "004", "snake", "parts: no information", "closure: no information", "NOT RECORDED"]);
     for (const bad of [null, 4, {}, { ...of(), rows: "x" }, { ...of(), rows: [{ number: 1 }] }, { ...of(), rows: [{ number: "001", name: "a", status: "done" }] }, { ...of(), count: undefined }, { ...of(), differs: { number: "001" } }]) expect(hub(bad as SuperstoryHubState), JSON.stringify(bad)).toBe(nothing);
   });
 

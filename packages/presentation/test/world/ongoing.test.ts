@@ -571,7 +571,7 @@ describe("a Superstory and its nested Stories (v3.1/005)", () => {
     const said = "0 of 2 parts finished, 1 in progress, 1 not started, 001 awaits your approval, not closed (recorded)";
     expect(label(GOOD, "004-game")).toBe(`004-game, Superstory, ${said}`);
     expect(labels(GOOD, "v2", "stories", "004-game")[0]).toBe("004-game.md, Superstory hub, 0 of 2 parts finished, not closed (recorded); parts: 001 moves in progress; 003 themes not started, no folder yet");
-    expect(objectOf(cityOn(GOOD), `${GAME}/004-game.md`)).toEqual({ kind: "superstory-hub", hub: { rows: [{ number: "001", name: "moves", status: "in-progress" }, { number: "003", name: "themes", status: "no-folder" }], count: "0 of 2 parts finished", closure: "not closed" } });
+    expect(objectOf(cityOn(GOOD), `${GAME}/004-game.md`)).toEqual({ kind: "superstory-hub", hub: { rows: [{ number: "001", name: "moves", status: "in-progress" }, { number: "003", name: "themes", status: "no-folder" }], count: "0/2", closure: "not closed" } });
     // the city shows no object for a part without a folder (FR-010)
     expect((levelOf(cityOn(GOOD), ["v2", "stories", "004-game"]) ?? []).some((entry) => entry.id.includes("003-themes"))).toBe(false);
     expect(captionOf(cityOn(GOOD), ["v2", "stories"], GAME)).toContain(`004-game: ${said}.`);

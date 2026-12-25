@@ -48,7 +48,7 @@ const kinds: { label: string; object: WorldObject; asFile: boolean; neutral?: bo
   { label: "Superstory, no information", object: { kind: "superstory", flag: undefined }, asFile: false, neutral: true },
   { label: "Superstory, waiting", object: { kind: "superstory", flag: { icon: "waiting", text: "2/4" } }, asFile: false },
   { label: "Superstory hub, no information", object: { kind: "superstory-hub", hub: undefined }, asFile: true, neutral: true },
-  { label: "Superstory hub, two parts", object: { kind: "superstory-hub", hub: { rows: [{ number: "001", name: "a", status: "paused" }, { number: "002", name: "b", status: "no-folder" }], count: "0 of 2 parts finished", closure: "not closed" } }, asFile: true },
+  { label: "Superstory hub, two parts", object: { kind: "superstory-hub", hub: { rows: [{ number: "001", name: "a", status: "paused" }, { number: "002", name: "b", status: "no-folder" }], count: "0/2", closure: "not closed" } }, asFile: true },
   { label: "folder without a usable hub", object: { kind: "unknown-hub" }, asFile: false, neutral: true },
   { label: "cargo terminal", object: { kind: "cargo-terminal" }, asFile: false },
   { label: "control console, no information", object: { kind: "control-console", stages: undefined }, asFile: true, neutral: true },

@@ -82,13 +82,13 @@ In a project whose methodology version defines Superstories, Studio decides from
 | Object | What it stands for | What its look shows |
 |---|---|---|
 | Stepped high-rise | A Superstory's folder, `<version>/stories/<NNN>-<name>/` | A flag on its roof with one sign and a count, such as "2/4". The building itself is the same for every state |
-| Parts list | The Superstory's hub | The parts in the order of its table, each with its number, name and recorded status, with the count and whether the Superstory is closed. With more than twelve parts, it says how many more there are. NOT RECORDED when the table cannot be read |
+| Parts list | The Superstory's hub | The parts in the order of its table, each with a sign for its recorded status, its number and its name, with the count, such as "2/4", and whether the Superstory is closed. A removed part is struck through, and a dashed ring means that the status cannot be read. With more than twelve parts, it says how many more there are. NOT RECORDED when the table cannot be read |
 | Construction site with a PAUSED banner | A part whose row in the table reads `Paused` | Its floors as for any Story; the banner comes from the table alone |
 | Bare concrete block with dashed windows | A numbered folder in `stories/` that holds numbered folders and has no usable hub | That there is no information. Its words give the reason and what you can do |
 
 - **The flag's sign** is the first of these that is true: a part waits for your decision or a stage for your approval; a part is in progress; a part is paused; nothing has started; the Superstory is closed. Without any of them the flag shows the count alone. When a needed record cannot be read, it says "no information". The words in the list of entries always give every state.
 - **The count** is the finished parts of all parts that are neither `Removed` nor `Proposed`. A closed Superstory is one whose hub says so; the count never decides it.
-- **Inside,** the hub stands first. Each part is an ordinary Story with the same objects, documents and [Story actions](/docs/studio/terminals/#story-actions). An approved part without a folder has no building; the parts list says "no folder yet".
+- **Inside,** the hub stands first. Each part is an ordinary Story with the same objects, documents and [Story actions](/docs/studio/terminals/#story-actions). An approved part without a folder has no building; the parts list shows it with an empty ring, like any part not started, and the list of entries says "no folder yet".
 - **A table that is out of date.** When a part's row and the part's own hub have given different statuses for two minutes, the parts list and the words say so, name the part and both statuses, and suggest `/rdd-sync-superstory`. Studio still shows the table, and never runs the command by itself. It says nothing of this in a version that is not recorded `In Development`.
 
 ## The Fundamental city {#fundamental}

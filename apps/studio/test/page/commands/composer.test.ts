@@ -3,7 +3,7 @@ import { DISPATCH_MESSAGE_BYTES, TEXT_BYTES } from "@rdd-toolkit/presentation/co
 import { NOT_CONNECTED, UNKNOWN_OUTCOME, blocker, conversationWords, currentPreview, messageBytes, openDraft, openingText, prefillOf, refusalWords, sentText, startedSentence, textWords, visibleText, edit } from "../../../src/page/commands/composer.js";
 import { PREVIEW_DEBOUNCE_MS } from "../../../src/page/commands/controller.js";
 import { parseServerMessage } from "../../../src/page/commands/protocol.js";
-import { COMMANDS, STORY, bench, dispatches, fix, newStory, planStory, registerVersion } from "./support.js";
+import { COMMANDS, STORY, V2, bench, dispatches, fix, newStory, planStory, registerVersion } from "./support.js";
 
 // Story v2/010, slice 3 (VC-06; FR-010 to FR-012, FR-018, FR-020, FR-026): the composer's rules and the Send states, with no browser.
 
@@ -15,10 +15,11 @@ const draftOf = (b: ReturnType<typeof bench>) => {
 const why = (b: ReturnType<typeof bench>) => blocker(draftOf(b), b.controller.model.commands, b.controller.model.connected);
 
 describe("the pre-fill (FR-010)", () => {
-  it("offers a Story's commands its path, Specify in its registered-Story form, and the other controls nothing", () => {
+  it("offers a Story's commands its path, Specify in its registered-Story form, a defect report and a New Story their version's path, and New Version nothing", () => {
     expect(prefillOf(planStory)).toBe(STORY);
     expect(prefillOf({ command: "rdd-specify", target: planStory.target })).toBe(`--story ${STORY}`);
-    for (const request of [newStory, fix, registerVersion]) expect(prefillOf(request), request.command).toBe("");
+    for (const request of [fix, newStory, { ...newStory, command: "rdd-superstory" } as const]) expect(prefillOf(request), request.command).toBe(V2);
+    expect(prefillOf(registerVersion)).toBe("");
   });
 });
 
@@ -26,7 +27,8 @@ describe("the caret starts on a new line after a prefill, and the command sent i
   it("opens a prefilled Story path or version with one line break, and a blank or rename letter with none", () => {
     expect(openDraft(planStory).text).toBe(`${STORY}\n`);
     expect(openDraft({ command: "rdd-specify", target: planStory.target }).text).toBe(`--story ${STORY}\n`);
-    expect(openDraft(newStory).text).toBe("");
+    expect(openDraft(fix).text).toBe(`${V2}\n`);
+    expect(openDraft(newStory).text).toBe(`${V2}\n`);
     expect(openingText(registerVersion)).toBe("");
     expect(openingText({ command: "rdd-rename-version", target: { kind: "version", path: "knowledge/ongoing/v3" } })).toBe("v3 to ");
   });
@@ -95,8 +97,12 @@ describe("the text rules (FR-012)", () => {
     for (const bad of ["a\u0007", "a\r\nb", "a\u007f", "a\u009b"]) expect(words(bad), JSON.stringify(bad)).toBe("The text holds a control character");
     expect(words("a\ud800")).toBe("The text is not valid text");
     expect(words("tab\tand\nline feed ‮ kept")).toBeUndefined();
-    expect(words("  \n ", newStory)).toBe("Describe the Story first");
-    expect(words("", fix)).toBe("Describe the defect first");
+    // the version's path alone describes nothing (Story v3.1.1/004, FR-007)
+    for (const text of ["", " \n", V2, `${V2}\n`, ` ${V2} \n\n`]) {
+      expect(words(text, fix), JSON.stringify(text)).toBe("Describe the defect first");
+      expect(words(text, newStory), JSON.stringify(text)).toBe("Describe the Story first");
+    }
+    for (const text of [`${V2}\nThe title overlaps`, "The title overlaps", `${V2}.1`]) for (const request of [fix, newStory]) expect(words(text, request), text).toBeUndefined();
     expect(words("", registerVersion)).toBe("Describe the version to register first");
     expect(words("", planStory)).toBeUndefined();
     const draft = edit(openDraft(planStory, COMMANDS), "  kept  \n");
@@ -157,7 +163,7 @@ describe("only Send sends, once (FR-011)", () => {
     expect(b.controller.cancel()).toBe(true);
     expect(b.controller.model.draft).toBeUndefined();
     expect(b.controller.open(fix)).toBe("opened");
-    expect(draftOf(b).text).toBe("");
+    expect(draftOf(b).text).toBe(`${V2}\n`);
     expect(dispatches(b)).toEqual([]);
   });
 

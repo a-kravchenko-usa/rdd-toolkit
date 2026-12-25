@@ -48,19 +48,42 @@ describe("the Ghost Building stands only in versions recorded In Development (FR
   });
 });
 
-describe("the launchpad and the unbuilt repair workshop (FR-007, FR-008)", () => {
-  it("stand at Ongoing's root, after everything observed, and nowhere else", () => {
-    expect(actionsAt(city())).toEqual(["@action/new-version", "@action/fix"]);
-    expect(ids(city()).slice(-2)).toEqual(["@action/new-version", "@action/fix"]);
+describe("the launchpad stands at Ongoing's root, the unbuilt repair workshop in its version (FR-008; Story v3.1.1/004, FR-001 to FR-004)", () => {
+  const NOWHERE = [initialFacts(), { kind: "failed" } as Facts, { kind: "unsupported" } as Facts, read({}), read({ v2: "Released" }), read({ v2: "Paused" }), read({ v2: { no: "unreadable" } })];
+
+  it("the launchpad is the root's only action, after everything observed, with records or without", () => {
+    for (const facts of [FACTS, ...NOWHERE]) expect(actionsAt(city(facts))).toEqual(["@action/new-version"]);
+    expect(ids(city()).at(-1)).toBe("@action/new-version");
     expect(objectOf(city(), "@action/new-version")).toEqual({ kind: "launchpad" });
-    expect(objectOf(city(), "@action/fix")).toEqual({ kind: "unbuilt-workshop" });
-    for (const path of [["v2"], ["v2", "stories", "001-a"], ["v2", "fixes"]]) expect(actionsAt(city(), ...path), path.join("/")).toEqual([]);
-    // with no records at all the two still stand: only the Ghost Building depends on them
-    expect(actionsAt(city(initialFacts()))).toEqual(["@action/new-version", "@action/fix"]);
   });
 
-  it("offers a real repair workshop's defect command beside it, and draws no workshop for a folder that does not exist (FR-022)", () => {
-    expect(actionBeside(city(), P("v2", "fixes"))).toEqual({ command: "rdd-fix", target: { kind: "none", path: null } });
+  it("the workshop stands last in the level of a version recorded In Development, and in no other level", () => {
+    expect(actionsAt(city(), "v2")).toEqual(["@action/fix/v2"]);
+    expect(ids(city(), "v2").at(-1)).toBe("@action/fix/v2");
+    expect(objectOf(city(), "@action/fix/v2")).toEqual({ kind: "unbuilt-workshop" });
+    for (const path of [["v1"], ["v3"], ["v2", "stories", "001-a"], ["v2", "fixes"]]) expect(actionsAt(city(), ...path), path.join("/")).toEqual([]);
+    for (const facts of NOWHERE) for (const v of ["v1", "v2", "v3"]) expect(actionsAt(city(facts), v), `${JSON.stringify(facts)} ${v}`).toEqual([]);
+  });
+
+  it("each of several versions in development has its own, for that version", () => {
+    const both = city(read({ v1: "In Development", v2: "In Development" }));
+    for (const v of ["v1", "v2"]) {
+      expect(actionsAt(both, v)).toEqual([`@action/fix/${v}`]);
+      expect(activate(both, `@action/fix/${v}`)).toEqual({ kind: "action", request: { command: "rdd-fix", target: { kind: "version", path: P(v) } } });
+    }
+  });
+
+  it("the level says in one sentence why neither it nor Release stands there, and says nothing where they do", () => {
+    const why = (facts: Facts, v: string): string | undefined => captionOf(city(facts), [v], null).find((line) => line.startsWith("No release or defect action"));
+    expect(why(FACTS, "v1")).toBe("No release or defect action: v1 is recorded Released.");
+    expect(why(FACTS, "v3")).toBe("No release or defect action: v3's status cannot be read.");
+    expect(why(read({ v2: "Paused" }), "v2")).toBe("No release or defect action: v2 is recorded Paused.");
+    expect(why(FACTS, "v2")).toBeUndefined();
+  });
+
+  it("offers a real repair workshop's defect command beside it for its version, only while that is recorded In Development, and draws no workshop for a folder that does not exist (FR-022)", () => {
+    expect(actionBeside(city(), P("v2", "fixes"))).toEqual({ command: "rdd-fix", target: { kind: "version", path: P("v2") } });
+    for (const facts of NOWHERE) expect(actionBeside(city(facts), P("v2", "fixes")), JSON.stringify(facts)).toBeUndefined();
     expect(objectOf(city(), P("v2", "fixes"))).toEqual({ kind: "repair-workshop" });
     expect(actionBeside(city(), P("v2", "stories"))).toBeUndefined();
     expect(activate(city(), P("v2", "fixes")).kind).toBe("enter");
@@ -71,13 +94,16 @@ describe("the launchpad and the unbuilt repair workshop (FR-007, FR-008)", () =>
 describe("an action is no entry (FR-009, AC-009)", () => {
   it("is named as an action with its command, asks for the composer and is never entered or opened", () => {
     const labels = (...path: string[]): string[] => listOf(city(), path, undefined).map((item) => item.label);
-    expect(labels().slice(-2)).toEqual(["New Version: action, starts /rdd-register-version", "Report a defect: action, starts /rdd-fix"]);
+    expect(labels().at(-1)).toBe("New Version: action, starts /rdd-register-version");
+    expect(labels().join(" ")).not.toContain("Report a defect");
+    expect(labels("v2").at(-1)).toBe("Report a defect: action, starts /rdd-fix");
     expect(labels("v2", "stories").at(-1)).toBe("New Story: action, starts /rdd-specify");
     expect(activate(city(), "@action/new-story/v2")).toEqual({ kind: "action", request: { command: "rdd-specify", target: { kind: "stories", path: P("v2", "stories") } } });
     expect(activate(city(), "@action/new-version")).toEqual({ kind: "action", request: { command: "rdd-register-version", target: { kind: "none", path: null } } });
-    expect(activate(city(), "@action/fix")).toEqual({ kind: "action", request: { command: "rdd-fix", target: { kind: "none", path: null } } });
+    expect(activate(city(), "@action/fix/v2")).toEqual({ kind: "action", request: { command: "rdd-fix", target: { kind: "version", path: P("v2") } } });
     expect(levelOf(city(), ["@action", "fix"])).toBeUndefined();
-    for (const id of ["@action/new-version", "@action/fix", "@action/new-story/v2"]) {
+    expect(levelOf(city(), ["@action", "fix", "v2"])).toBeUndefined();
+    for (const id of ["@action/new-version", "@action/fix/v2", "@action/new-story/v2"]) {
       expect(roleOf(city(), id)).toBe("action");
       expect(cityOfId(id)).toBe("ongoing");
     }
@@ -87,7 +113,7 @@ describe("an action is no entry (FR-009, AC-009)", () => {
     const volumes = (state: CityState, ...path: string[]): unknown[] => (levelOf(state, path) ?? []).filter((entry) => !entry.id.startsWith("@action/") && entry.kind === "folder").map((entry) => (entry.kind === "folder" ? [entry.id, entry.docs] : []));
     expect(volumes(city(), "v2")).toEqual(volumes(city(initialFacts()), "v2"));
     expect(volumes(city())).toEqual(volumes(city(initialFacts())));
-    const action = (levelOf(city(), []) ?? []).find((entry) => entry.id === "@action/fix");
+    const action = (levelOf(city(), ["v2"]) ?? []).find((entry) => entry.id === "@action/fix/v2");
     expect(action).toMatchObject({ kind: "folder", docs: 0 });
   });
 });
@@ -138,8 +164,8 @@ describe("a version's empty stories folder opens for its first Story (FR-005; PO
   });
 });
 
-describe("Ongoing's root actions (moved from Studio's `commands/layout.test.tsx`, Story v3/005, Slice 10)", () => {
-  it("are two: New Version and Report a defect stand in the root level", () => {
-    expect(ongoingCity().actions?.([], undefined)).toHaveLength(2);
+describe("Ongoing's root action (moved from Studio's `commands/layout.test.tsx`, Story v3/005, Slice 10)", () => {
+  it("is one: New Version stands in the root level, and Report a defect in its version (Story v3.1.1/004)", () => {
+    expect(ongoingCity().actions?.([], undefined).map((action) => action.name)).toEqual(["New Version"]);
   });
 });

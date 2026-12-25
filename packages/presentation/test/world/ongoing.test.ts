@@ -106,9 +106,9 @@ describe("what stands in Ongoing and in what order (FR-004, FR-009, SD-8; AC-004
   const ids = (...path: string[]): string[] => (levelOf(s, path) ?? []).map((entry) => entry.id);
 
   it("begins with the ONGOING sign and the folders, then the rest, in the observation's order", () => {
-    // Story v2/010 (FR-007, FR-008): the root's two actions stand after everything observed.
+    // Story v2/010 (FR-007, FR-008): the root's action stands after everything observed; Report a defect stands in its version (Story v3.1.1/004).
     // Story v2/011 (FR-012): the three bare places of the ground stand before the sign.
-    expect(ids()).toEqual([...GROUND_PLACES, ONGOING_SIGN_ID, P("v2"), P("v-nohub"), P("V3"), P("v4"), P("stories"), P("v9.md"), "@action/new-version", "@action/fix"]);
+    expect(ids()).toEqual([...GROUND_PLACES, ONGOING_SIGN_ID, P("v2"), P("v-nohub"), P("V3"), P("v4"), P("stories"), P("v9.md"), "@action/new-version"]);
     expect(objectOf(s, ONGOING_SIGN_ID)).toEqual({ kind: "city-sign", sign: { city: "ongoing", name: "ONGOING", directory: "knowledge/ongoing" } });
     expect(roleOf(s, ONGOING_SIGN_ID)).toBe("sign");
     expect(crumbsOf(["v2", "stories"], "Ongoing")).toEqual(["Ongoing", "v2", "stories"]);
@@ -335,8 +335,8 @@ describe("facts in the world: a failed reading is neutral, nothing earlier is ke
   });
 
   it("changes nothing structural: the same levels, order and ids with every kind of fact", () => {
-    // the New Story action is placed by the recorded status (Story v2/010, FR-005): it is no entry, and every entry is the same with every kind of fact
-    const shape = (facts: Facts): string[][] => ["", "v2", "v2/stories", "v2/stories/001-a"].map((p) => (levelOf(cityWith(facts), p === "" ? [] : p.split("/")) ?? []).map((e) => e.id).filter((id) => !id.startsWith("@action/new-story/")));
+    // New Story and Report a defect are placed by the recorded status (Story v2/010, FR-005; Story v3.1.1/004): they are no entry, and every entry is the same with every kind of fact
+    const shape = (facts: Facts): string[][] => ["", "v2", "v2/stories", "v2/stories/001-a"].map((p) => (levelOf(cityWith(facts), p === "" ? [] : p.split("/")) ?? []).map((e) => e.id).filter((id) => !/^@action\/(new-story|fix)\//.test(id)));
     expect(shape(readFacts())).toEqual(shape(initialFacts()));
     expect(shape({ kind: "failed" })).toEqual(shape({ kind: "unsupported" }));
     expect(shape(readFacts())).toEqual(shape({ kind: "failed" }));
@@ -472,9 +472,9 @@ describe("the Release action stands on the hub of a version recorded In Developm
       expect(listed(facts).map((item) => item.id)).not.toContain("@release/v2");
       expect(releaseAt(cityWith(facts), ["v2"])).toBeUndefined();
     }
-    expect(caption(readFacts({ status: "Released" }))).toContain("No release action: v2 is recorded Released.");
-    expect(caption(readFacts({ status: { no: "invalid" } }))).toContain("No release action: v2's status cannot be read.");
-    expect(caption(readFacts({ status: "In Development" })).join(" ")).not.toContain("No release action");
+    expect(caption(readFacts({ status: "Released" }))).toContain("No release or defect action: v2 is recorded Released.");
+    expect(caption(readFacts({ status: { no: "invalid" } }))).toContain("No release or defect action: v2's status cannot be read.");
+    expect(caption(readFacts({ status: "In Development" })).join(" ")).not.toContain("No release or defect action");
   });
 });
 

@@ -9,7 +9,7 @@ export type { BodyHooks, Heading } from "@rdd-toolkit/presentation/windows";
 
 /** Where a command applies, in words: from the shape of its target, and for a Superstory from what Studio recorded with it. */
 export function appliesTo(command: string, target: string | undefined, kind?: "superstory"): string {
-  if (target === undefined) return command === "rdd-fix" ? "Defect" : command === "rdd-register-version" ? "New version" : "Project";
+  if (target === undefined) return command === "rdd-register-version" ? "New version" : "Project";
   return targetWords(command, target, kind) ?? "Project";
 }
 

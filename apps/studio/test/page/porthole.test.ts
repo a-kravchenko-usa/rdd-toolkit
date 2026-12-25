@@ -35,7 +35,7 @@ describe("the header's words", () => {
     expect(appliesTo("rdd-sync-superstory", "knowledge/ongoing/v2/stories/004-game", "superstory")).toBe("Superstory 004");
     expect(appliesTo("rdd-specify", "knowledge/ongoing/v2/stories/004-game", "superstory")).toBe("New Story in Superstory 004");
     expect(appliesTo("rdd-specify", "knowledge/ongoing/v2/stories")).toBe("New Story");
-    expect(appliesTo("rdd-fix", undefined)).toBe("Defect");
+    expect(appliesTo("rdd-fix", "knowledge/ongoing/v3.1.1")).toBe("Version v3.1.1");
     expect(appliesTo("rdd-register-version", undefined)).toBe("New version");
     expect(appliesTo("rdd-plan", "somewhere/else")).toBe("Project");
   });

@@ -6,7 +6,7 @@ import type { AgentAdapter, CommandLocation } from "@rdd-toolkit/agents";
 import { readProjectManifest } from "@rdd-toolkit/core";
 import { COMMAND_IDS, isBlank, needsText, textProblem } from "@rdd-toolkit/agents";
 import type { CommandId } from "@rdd-toolkit/agents";
-import { ONGOING_SEGMENTS, STORIES_LEVEL, isNestedPath, targetSegments } from "@rdd-toolkit/core";
+import { ONGOING_SEGMENTS, STORIES_LEVEL, carriedVersion, isNestedPath, targetSegments } from "@rdd-toolkit/core";
 import { ConversationBook } from "./conversations.js";
 import type { Conversation } from "./conversations.js";
 import type { AgentItem, CommandsMessage, DispatchMessage, DispatchResult, PreviewMessage, PreviewResult, RefusalClass, RenameMessage, RenameRefusal, RenameResult, Target, UnavailableCommands } from "./commands-protocol.js";
@@ -273,7 +273,7 @@ export class CommandService {
   async #checked(message: DispatchMessage, respond: Respond, continued: Conversation | undefined): Promise<RefusalClass | undefined> {
     const { command, target, destination, text } = message;
     if (target.kind === STORIES_LEVEL || target.kind === "version") {
-      // Read from disk now: a delivered reading is never enough for this decision (FR-005; Story v2/011, PD-2: a release is recorded only for a version in development).
+      // Read from disk now: a delivered reading is never enough for this decision (FR-005; Story v2/011, PD-2: a release is recorded, and by Story v3.1.1/004 a defect reported, only for a version in development).
       const segments = targetSegments(target.kind, target.path as string) as readonly string[];
       const status = await (this.#hooks.versionStatus ?? readVersionStatus)(this.#root, segments.slice(0, 3).join("/"));
       if (status !== IN_DEVELOPMENT) return status === undefined ? "version-unreadable" : "version-not-in-development";
@@ -301,7 +301,8 @@ export class CommandService {
     const item = offered.commands.find((candidate) => candidate.id === command);
     if (item?.available !== true) return item?.reason === "not-supported" ? "prompt-refused" : "command-unavailable";
     if (textProblem(text) !== undefined) return "text";
-    if (needsText(target.kind, command) && isBlank(text)) return "blank";
+    // a text that is only the version's path its letter carries describes nothing (Story v3.1.1/004, FR-007)
+    if (needsText(target.kind, command) && (isBlank(text) || text.trim() === carriedVersion(command, target.kind, target.path))) return "blank";
     // A continued conversation is given no model and no effort: it keeps the agent's own.
     const { model, effort } = destination.kind === "new" ? destination : { model: null, effort: null };
     if (destination.kind === "running" && (model !== null || effort !== null)) return "choice";

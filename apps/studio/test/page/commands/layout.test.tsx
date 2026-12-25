@@ -48,7 +48,8 @@ function page(model: Partial<CommandsModel> = {}): string {
 describe("the actions in the entries' list (FR-023)", () => {
   it("names each with its command, and with why it cannot be run when it cannot", () => {
     expect(page()).toContain(">New Version: action, starts /rdd-register-version</button>");
-    expect(page()).toContain(">Report a defect: action, starts /rdd-fix</button>");
+    // it stands in its version (Story v3.1.1/004), and the page opens at the root
+    expect(page()).not.toContain("Report a defect");
     const none = page({ commands: { type: "commands", status: "unavailable", reason: "no-integration" } });
     expect(none).toContain("New Version: action, starts /rdd-register-version; unavailable: the project records no agent integration<");
   });

@@ -21,7 +21,7 @@ Objects are labeled with the exact name of their file or folder. A name too long
 
 In the Ongoing city, Studio recognizes certain files and folders by their position and their exact name, as the methodology lays them out, and draws each as its own object. Recognition never depends on content. Anything else, including a recognized name in another letter case or at another depth, is drawn as an ordinary building for a folder or billboard for a Markdown file.
 
-At the root of the Ongoing city stand, before the entrance sign, the fruit tree of [Working Tree Review](/docs/studio/terminals/#working-tree) and the rocket on its pad (see [Shortcuts to versions](#shortcuts)). When the project has a `README.md` at its root, a **Project README** scroll stands before the fruit tree; see [The project's README](/docs/studio/knowledge/#readme). The root also holds two actions, New Version after the versions and Report a defect; see [New Story, New Version and Report a defect](/docs/studio/terminals/#new).
+At the root of the Ongoing city stand, before the entrance sign, the fruit tree of [Working Tree Review](/docs/studio/terminals/#working-tree) and the rocket on its pad (see [Shortcuts to versions](#shortcuts)). When the project has a `README.md` at its root, a **Project README** scroll stands before the fruit tree; see [The project's README](/docs/studio/knowledge/#readme). The root also holds one action, New Version, after the versions. Report a defect stands inside each version recorded `In Development`. See [New Story, New Version and Report a defect](/docs/studio/terminals/#new).
 
 The objects of the Ongoing city:
 

@@ -7,7 +7,7 @@ import { crumpleOf, dartOf, draw, heading, quartersOf } from "@rdd-toolkit/prese
 import type { Commands } from "../../../src/page/commands/protocol.js";
 import { contrast } from "../../../src/page/terminal/palette.js";
 import { defaultParams, pastelIsometric, planetOf, renderObject, type Placed, type SceneContext, type Season, type Theme } from "@rdd-toolkit/presentation/foundation";
-import { COMMANDS, STORY, newStory, planStory } from "./support.js";
+import { COMMANDS, STORY, fix, newStory, planStory } from "./support.js";
 
 // Story v2/010, slice 3 (VC-09, VC-12; FR-007, FR-010, FR-023, FR-024): the ghost shed, the paper's states and the composer's markup, rendered
 // statically. This checks structure and words, not browser behavior; the look is the Product Owner's approval and the by-hand scenarios.
@@ -20,7 +20,7 @@ const view = { width: 1440, height: 900 };
 const ctx = (theme: Theme, season: Season, selectedId: string | null = null): SceneContext => ({
   theme, season, view, planet: planetOf(defaultParams, view), params: defaultParams, offset: 0, spin: 0, longitudeStep: 0, buildings: [], gaps: [], selectedId, openFileId: null,
 });
-const placed: Placed = { id: "@action/fix", kind: "folder", index: 0, name: "Report a defect", docs: 0, empty: false, alpha: 0, behind: false, angle: -0.4, length: 60, thickness: 46, scale: 1, opacity: 1, base: { x: 320, y: 400 }, tip: { x: 375, y: 376 } };
+const placed: Placed = { id: "@action/fix/v2", kind: "folder", index: 0, name: "Report a defect", docs: 0, empty: false, alpha: 0, behind: false, angle: -0.4, length: 60, thickness: 46, scale: 1, opacity: 1, base: { x: 320, y: 400 }, tip: { x: 375, y: 376 } };
 
 describe("the unbuilt repair workshop (the ghost shed)", () => {
   const shed = (theme: Theme, season: Season, selected: string | null = null): string =>
@@ -110,8 +110,8 @@ describe("the composer (FR-010, FR-023)", () => {
     expect(html).toContain('aria-disabled="true" data-waiting="false"');
     expect(markup(composed(openDraft(planStory, COMMANDS)), COMMANDS, false)).toContain(">Not connected: nothing was sent<");
     expect(markup(openDraft(planStory, COMMANDS), { type: "commands", status: "unavailable", reason: "no-integration" })).toContain(">the project records no agent integration<");
-    // a letter just opened does not begin with a complaint about its empty text
-    expect(markup(composed(openDraft(newStory, COMMANDS)))).toContain('<div class="paper-reason" role="alert"></div>');
+    // a letter just opened does not begin with a complaint about its empty text, nor about one that holds only the version's path (Story v3.1.1/004)
+    for (const request of [newStory, fix]) expect(markup(composed(openDraft(request, COMMANDS))), request.command).toContain('<div class="paper-reason" role="alert"></div>');
   });
 
   it("keeps the last command on screen while the next is composed, and Send waits without changing its look", () => {

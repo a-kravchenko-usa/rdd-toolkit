@@ -22,6 +22,7 @@ This version bundles RDD methodology 3.1.1.
 - Renaming a version also updates routes to its Sandbox prototypes.
 - Studio: a Superstory's parts list is much narrower. A sign alone shows each part's status, the count is short, such as "2/3", and a long Superstory name is shortened. The list of entries still says every status in words.
 - Studio: a terminal's header no longer says "Running" and has no dot; a word appears only when there is something to say.
+- Studio: "Report a defect" now stands inside each version in development instead of beside New Version, and its command names that version. The command of a New Story names its version too.
 
 ### Fixed
 

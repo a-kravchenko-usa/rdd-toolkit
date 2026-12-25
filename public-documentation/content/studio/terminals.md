@@ -6,7 +6,7 @@ RDD Studio is **Available with limitations**; see [Platforms and limitations](/d
 
 - **Studio is running** for the project, on a Mac with Apple silicon, or on Linux (see [Platforms and limitations](/docs/reference/platforms/#studio) for what was verified), for terminals. See [Starting Studio](/docs/studio/#start).
 - **For commands to the agent:** a computer on which terminals are available, because each command runs in a terminal, a new one unless you type it into a running session; the project records an agent integration, its agent commands are installed (under `.claude/skills/` for Claude Code, `.agents/skills/` for OpenAI Codex), and that agent is installed and logged in; the Toolkit does not check the login. See [Agent integrations](/docs/reference/agent-integrations/).
-- **For New Story and recording a release:** a version recorded `In Development`, in a project on methodology 2.2.0 or later. Without readable records, these actions are not offered.
+- **For New Story, Report a defect and recording a release:** a version recorded `In Development`, in a project on methodology 2.2.0 or later. Without readable records, these actions are not offered.
 - **For Working Tree Review:** the project is a Git repository, and Git is installed on your computer.
 
 ## Terminals {#terminals}
@@ -125,7 +125,7 @@ Every control opens the same composer, the **letter**:
 
 2. Under **Your text**, write what the command needs, such as a feature description for a new Story.
 
-   For a Story's command, the text already holds the Story's folder path, after `--story` for Specify; for a release, the version's name. Enter adds a line; only **Send** sends.
+   For a Story's command, the text already holds the Story's folder path, after `--story` for Specify; for a new Story or a defect report, the version's folder path; for a release, the version's name. Enter adds a line; only **Send** sends.
 
 3. Under **Where it runs**, choose **Start a new Claude Code session**.
 4. Optionally, choose a **Model** (Opus, Sonnet or Haiku) and a **Reasoning effort** (low, medium, high or max). "the agent's default" passes no choice.
@@ -188,15 +188,15 @@ alt: A board listing six stages with their recorded states and one suggested act
 
 ## New Story, New Version and Report a defect {#new}
 
-Three further controls start work that does not belong to one Story yet. They open the letter with an empty text, and the letter does not send an empty one.
+Three further controls start work that does not belong to one Story yet. The letter does not send a text without your description.
 
 | Control | Where it stands | What to write |
 |---|---|---|
 | New Story | A ghost building at the end of the `stories/` level of a version recorded `In Development` | What you want built and why, as for [Specify](/docs/story-lifecycle/specify/#start) |
 | New Version | An empty launchpad at the root of the Ongoing city, after the versions | The new version's name and, for a further version, its base; see [Register and release versions](/docs/guides/versions/) |
-| Report a defect | A translucent repair workshop at the root of the Ongoing city, and a button beside a focused `fixes` shop | The defect, as for [Fix a bug](/docs/guides/fix-a-bug/#start) |
+| Report a defect | A translucent repair workshop at the end of the level of a version recorded `In Development`, and a button beside that version's focused `fixes` shop | The defect, as for [Fix a bug](/docs/guides/fix-a-bug/#start) |
 
-The letter of New Story does not add the version to the command. If more than one version is in development, name it in your text; if you do not, the methodology instructs the agent to ask which one.
+The letters of New Story and Report a defect already hold the folder path of their version, such as `knowledge/ongoing/v2`, so the command names the version and you only describe the Story or the defect. In a version that is not recorded `In Development`, both controls are absent and the level says why. Before it starts the agent, Studio reads the version's status from the disk again.
 
 ## Superstory actions {#superstories}
 
@@ -206,7 +206,7 @@ Superstories are **Available with limitations**; see [Platforms and limitations]
 |---|---|---|
 | Superstory actions | A dashed `actions` pill beside the Superstory's parts list | `/rdd-superstory`, to change the Superstory, or `/rdd-sync-superstory`, to refresh its table, each with the Superstory's folder path. Further text is optional |
 | New Story inside a Superstory | A ghost building at the end of a Superstory's level, in a version recorded `In Development` | `/rdd-specify --superstory` with the Superstory's folder path, then the part you choose or your description |
-| "Superstory" in the letter of New Story | The letter of a version's `stories/` level, when `/rdd-superstory` is installed | `/rdd-superstory` with your text, to create one |
+| "Superstory" in the letter of New Story | The letter of a version's `stories/` level, when `/rdd-superstory` is installed | `/rdd-superstory` with the version's folder path and your text, to create one |
 
 - **A Superstory has no Story actions:** its stages are those of its parts. Each part has the ordinary Story actions board, and its commands carry its full folder path. A paused part says so on its board and keeps its commands.
 - **Choosing a part.** The letter lists the approved parts that have no folder yet, and "Another Story". Nothing is selected, and **Send** waits for your choice. If a chosen part can no longer be started, the letter says so and asks again.

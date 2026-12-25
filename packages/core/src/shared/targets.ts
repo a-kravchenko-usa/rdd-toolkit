@@ -59,6 +59,15 @@ export function targetWords(command: string, path: string, kind?: TargetKind): s
   return command === "rdd-specify" ? `New Story in Superstory ${numbers}` : `Superstory ${numbers}`;
 }
 
+/**
+ * The version's path that a command's letter carries in its text (Story v3.1.1/004), so that the command names its version, or `undefined` for a letter that carries none. The page writes it and the
+ * server refuses a text that is nothing else, both by this one rule. A release and a rename carry the version's name instead: that is another text, and theirs.
+ */
+export function carriedVersion(command: string, kind: TargetKind, path: string | null): string | undefined {
+  const carries = kind === "version" ? command === "rdd-fix" : kind === "stories" && (command === "rdd-specify" || command === "rdd-superstory");
+  return carries && path !== null ? versionOfPath(path) : undefined;
+}
+
 /** The version folder a path is, or stands beneath (Story v2/011), or `undefined` for a path that is neither. It does not ask whether the folder is a version. */
 export function versionOfPath(path: string): string | undefined {
   const segments = path.split("/");

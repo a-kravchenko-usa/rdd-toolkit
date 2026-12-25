@@ -187,7 +187,7 @@ describe("continuing (FR-017, AC-017)", () => {
       const session = registry.get(started.session) as TerminalSession;
       const write = vi.spyOn(session, "write");
       vi.spyOn(session, "bracketedPaste", "get").mockReturnValue(true);
-      const message = dispatch("rdd-fix", { kind: "none", path: null }, "first line\nsecond line", { kind: "running", conversation: started.id });
+      const message = dispatch("rdd-fix", { kind: "version", path: "knowledge/ongoing/v2" }, "first line\nsecond line", { kind: "running", conversation: started.id });
       client.send(message);
       expect(await answer(client, message.request)).toMatchObject({ outcome: "delivered", command: "rdd-fix" });
       expect(write).toHaveBeenCalledWith("\x1b[200~/rdd-fix first line\nsecond line\x1b[201~\r");

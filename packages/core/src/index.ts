@@ -162,5 +162,5 @@ export type {
 // The target shapes and the language table that Studio's server and the presentation package share (v3/005).
 export { LANGUAGES, languageOf } from "./shared/languages.js";
 export type { Language } from "./shared/languages.js";
-export { ONGOING_SEGMENTS, STORIES_FOLDER, STORIES_LEVEL, STORY_FOLDER_NAME, isNestedPath, isStoryFile, targetSegments, targetWords, versionOfPath } from "./shared/targets.js";
+export { ONGOING_SEGMENTS, STORIES_FOLDER, STORIES_LEVEL, STORY_FOLDER_NAME, carriedVersion, isNestedPath, isStoryFile, targetSegments, targetWords, versionOfPath } from "./shared/targets.js";
 export type { TargetKind } from "./shared/targets.js";

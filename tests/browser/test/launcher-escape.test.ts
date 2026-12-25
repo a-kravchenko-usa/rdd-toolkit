@@ -61,6 +61,12 @@ describe.each(ENGINES)("Escape in the launcher's window, in %s", (engine) => {
       await facts.getByRole("heading").click();
       await closes(facts, "its words were pressed");
 
+      // its title bar begins a drag, which moves no focus by itself
+      await manage();
+      await page.locator(".theme-key").focus();
+      await page.locator(".world-launcher .w-titlebar span[title]").click();
+      await closes(facts, "its title was pressed");
+
       // the key belongs to the window only while the focus is in it
       await manage();
       await page.locator(".theme-key").focus();

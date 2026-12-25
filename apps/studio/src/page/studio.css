@@ -262,7 +262,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 }
 
 /* Story v2/011: the Working Tree Review window. The colours are the document window's own tokens. */
-.world-review-keys { display: contents; }
+/* The element that hears a window's keys. It is a box, laid out as the frame lays its content, because an element without one cannot hold the focus, and it shows nothing when it does. */
+.world-review-keys { display: flex; flex-direction: column; flex: 1; min-height: 0; outline: none; }
 .review { display: flex; flex-direction: column; gap: 0.6rem; min-height: 100%; container-type: inline-size; }
 .review-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; font-weight: 600; }
 .review-buttons { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -391,8 +392,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 }
 .launcher-flight { position: fixed; left: 0; top: 0; width: 2.75rem; height: 2.75rem; z-index: 2500; pointer-events: none; transform-origin: 0 0; }
 .launcher-announce { position: fixed; width: 0.0625rem; height: 0.0625rem; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* a box of its own, unlike the other windows' keys, because an element without one cannot hold the focus */
-.world-launcher .world-review-keys { display: flex; flex-direction: column; flex: 1; min-height: 0; outline: none; }
 .world-launcher p { margin: 0 0 0.625rem; }
 .launcher-field { margin: 0 0 0.75rem; padding: 0; border: 0; min-width: 0; }
 .launcher-field > label, .launcher-field > legend { display: block; margin: 0 0 0.25rem; padding: 0; font-weight: 700; font-size: 0.75rem; }

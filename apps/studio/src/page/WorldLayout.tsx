@@ -7,6 +7,7 @@ import { INK_MS, InkClosing, DocumentWindows, FloatingWindow, PlaceholderCloud, 
 import { KiteSearch, type SearchPart } from "./search/KiteSearch.js";
 import { ReviewWindow, type ReviewActions } from "./workingTree/ReviewWindow.js";
 import { SessionsWindow } from "./sessions/SessionsWindow.js";
+import { useKeptFocus } from "./keptFocus.js";
 import { StopDialog, StopKey, type StopPart } from "./stop/StopControl.js";
 import { LauncherObject, objectLayout } from "./launcher/LauncherObject.js";
 import { hourFor } from "./theme/light.js";
@@ -153,6 +154,7 @@ export function WorldLayout(props: WorldLayoutProps) {
   );
   const { raise: raiseWindow } = stack;
   const reviewKeys = useRef<HTMLDivElement | null>(null);
+  const reviewFocus = useKeptFocus(reviewKeys);
   useEffect(() => {
     if (!reviewing) return;
     raiseWindow("review");
@@ -208,6 +210,7 @@ export function WorldLayout(props: WorldLayoutProps) {
   const [sessionsRect, setSessionsRect] = useState<Rect | null>(null);
   const archiveButton = useRef<HTMLButtonElement | null>(null);
   const sessionsKeys = useRef<HTMLDivElement | null>(null);
+  const sessionsFocus = useKeptFocus(sessionsKeys);
   useEffect(() => {
     if (!sessionsOpen) return;
     raiseWindow("sessions");
@@ -223,6 +226,7 @@ export function WorldLayout(props: WorldLayoutProps) {
   const [launcherRect, setLauncherRect] = useState<Rect | null>(null);
   const launcherButton = useRef<HTMLButtonElement | null>(null);
   const launcherKeys = useRef<HTMLDivElement | null>(null);
+  const launcherFocus = useKeptFocus(launcherKeys);
   const panelWas = useRef(launcherPanel);
   useEffect(() => {
     const was = panelWas.current;
@@ -465,8 +469,13 @@ export function WorldLayout(props: WorldLayoutProps) {
           <div
             className="world-review-keys"
             ref={reviewKeys}
+            {...reviewFocus}
             onKeyDown={(event) => {
-              if (event.key === "Escape") closeReview();
+              // the question before a discard is an inner step: wherever in the window the focus is, Escape answers it first and closes nothing
+              if (event.key === "Escape") {
+                if (working.model.review?.confirming === true) working.controller.keep();
+                else closeReview();
+              }
               keepFocusInside(event);
             }}
           >
@@ -493,6 +502,7 @@ export function WorldLayout(props: WorldLayoutProps) {
           <div
             className="world-review-keys"
             ref={sessionsKeys}
+            {...sessionsFocus}
             onKeyDown={(event) => {
               if (event.key === "Escape") closeSessions();
               keepFocusInside(event);
@@ -619,9 +629,8 @@ export function WorldLayout(props: WorldLayoutProps) {
         >
           <div
             className="world-review-keys"
-            // it holds the focus itself when a press lands on no control, or on a button that the browser does not focus (WebKit), so that Escape still reaches it (Issue Q-086)
-            tabIndex={-1}
             ref={launcherKeys}
+            {...launcherFocus}
             onKeyDown={(event) => {
               if (event.key === "Escape") launcher.controller.close();
               keepFocusInside(event);

@@ -22,7 +22,7 @@ This version bundles RDD methodology 3.1.1.
 - Agent commands no longer treat an empty `.gitkeep` as content. They add it to folders they leave empty and remove it when the first document arrives.
 - An Issue you defer to another version keeps its number there, and its entry in the old version stays as it was.
 - `rdd init` no longer adds `.gitkeep` to a folder that holds only a hidden file of yours.
-- Studio: Escape now closes the launcher window wherever you last clicked in it.
+- Studio: Escape now closes the launcher, Agent sessions and Working Tree Review windows wherever you last clicked in them. In the question before you discard changes, it only cancels the question.
 - Studio: a folder path with long names no longer covers the "Agent sessions" and "Open terminal" clouds, except in narrow windows.
 - Studio: in a project without versions, the Project README scroll is now fully visible when Studio opens.
 - Studio: a project with versions now always opens with the same view, focused on your versions.

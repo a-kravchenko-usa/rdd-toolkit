@@ -2,7 +2,7 @@ import { PRESENCE_WORDS, displayName } from "./view.js";
 import type { AreaView, Entry, ObservationView } from "./view.js";
 import { initialFacts } from "./facts.js";
 import type { Facts } from "./facts.js";
-import { ACTION_PREFIX, BOARD_PREFIX, GROUND_PREFIX, ONGOING, ONGOING_NAME, ONGOING_PATH, ONGOING_SIGN_ID, RELEASE_PREFIX, entryAction, ongoingActions, ongoingCaptions, groundPlacesOf, ongoingRecognizer, releaseOf, storyBoardOf , type BoardSpec } from "./ongoing.js";
+import { ACTION_PREFIX, BOARD_PREFIX, GROUND_PREFIX, ONGOING, OPENING_PLACE, README_PLACE, ONGOING_NAME, ONGOING_PATH, ONGOING_SIGN_ID, RELEASE_PREFIX, entryAction, ongoingActions, ongoingCaptions, groundPlacesOf, ongoingRecognizer, releaseOf, storyBoardOf , type BoardSpec } from "./ongoing.js";
 import type { ActionRequest, ActionSpec, Recognized, Recognizer, ReleaseSpec } from "./ongoing.js";
 import type { CityId, WorldFile, WorldFolder, WorldObject } from "../foundation/index.js";
 
@@ -307,6 +307,33 @@ export function versionsOf(state: CityState): { name: string; path: string }[] {
     const info = state.city.info.get(entry.id);
     return info?.rec?.kind === "version" ? [{ name: info.name, path: entry.id }] : [];
   });
+}
+
+/** The top of the screen (px) that belongs to the consumer's chips. */
+export const CHIPS_ROOM = 116;
+
+/**
+ * The place that stands in the middle when Ongoing's root opens. With a version it is the empty place, README or not: the view is on the work, and the README's scroll stands further up
+ * (Product Owner, 2026-12-24, Issue Q-089). Without one it is `OPENING_PLACE`, or, where that would put the README's scroll under the chips or past the screen's top, the nearest place
+ * before it that shows the scroll clear of them (Issue Q-040). `scrollTop` says how high the scroll stands with a place in the middle.
+ */
+export function openingPlaceOf(state: CityState, scrollTop: (place: number) => number): number {
+  if (!hasReadme(state)) return OPENING_PLACE;
+  if (versionsOf(state).length > 0) return OPENING_PLACE + 1;
+  let place = OPENING_PLACE;
+  while (place > 0 && scrollTop(place) < CHIPS_ROOM) place--;
+  return place;
+}
+const hasReadme = (state: CityState): boolean => levelOf(state, [])?.some((entry) => entry.id === README_PLACE) === true;
+
+/**
+ * `follow`, but where the user still stands where Ongoing opened and the README is only found after that, the world goes on to where it opens with one, so that the view does not depend on
+ * which came first (Issue Q-040). In a project with a version `follow` does that by itself: the empty place stays in the middle.
+ */
+export function followOpening(drawn: CityState, next: CityState, place: Place, scrollTop: (place: number) => number): Followed {
+  const untouched = place.path.length === 0 && place.selectedId === null && place.centerIndex === OPENING_PLACE;
+  if (!untouched || drawn.kind !== "city" || hasReadme(drawn) || !hasReadme(next) || versionsOf(next).length > 0) return follow(drawn, next, place);
+  return { kind: "stay", shift: openingPlaceOf(next, scrollTop) - place.centerIndex, selectedId: null };
 }
 
 export interface WorldState {

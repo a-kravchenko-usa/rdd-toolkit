@@ -395,9 +395,11 @@ export const ROCKET_PLACE = `${GROUND_PREFIX}rocket`;
 export const GROUND_PLACES: readonly string[] = [TREE_PLACE, ROCKET_PLACE, `${GROUND_PREFIX}space`];
 /** The Project README scroll'''s place (Story v3/008): before the tree'''s, and in the level only while the consumer supplies the README part (otherwise nothing is reserved). */
 export const README_PLACE = `${GROUND_PREFIX}readme`;
-/** The bare places of Ongoing'''s root, with the README'''s in front when there is one. `OPENING_PLACE` is index 2 in both cases: with a README it is the rocket's place, without one the empty place. */
+/** The bare places of Ongoing'''s root, with the README'''s in front when there is one. */
 export const groundPlacesOf = (readme: boolean): readonly string[] => (readme ? [README_PLACE, ...GROUND_PLACES] : GROUND_PLACES);
-/** The empty place: what stands in the middle when Ongoing's root is opened with nothing remembered. */
+/** The box of the README's scroll and of its button, in px: its middle `along` the place from the foot, and its size before it is turned with the place. */
+export const README_BOX = { along: 66, width: 128, height: 68 } as const;
+/** The index of the empty place without a README, which stands in the middle when Ongoing's root is opened with nothing remembered; `openingPlaceOf` (`city.ts`) says where it opens with one. */
 export const OPENING_PLACE = 2;
 const NO_TARGET = { kind: "none", path: null } as const;
 const DEFECT: ActionRequest = { command: "rdd-fix", target: NO_TARGET };

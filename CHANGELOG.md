@@ -8,6 +8,8 @@ What changed for users in each version of RDD Toolkit, newest first. "Unreleased
 
 - Studio: Escape now closes the launcher window wherever you last clicked in it.
 - Studio: a folder path with long names no longer covers the "Agent sessions" and "Open terminal" clouds, except in narrow windows.
+- Studio: in a project without versions, the Project README scroll is now fully visible when Studio opens.
+- Studio: a project with versions now always opens with the same view, focused on your versions.
 
 ## 3.1.0 (2026-12-24)
 

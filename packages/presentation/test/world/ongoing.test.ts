@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { GROUND_PLACES, ONGOING_PATH, ONGOING_SIGN_ID, isVersionFolder, kindOf, ongoingRecognizer } from "../../src/world/ongoing.js";
-import { FUNDAMENTAL_CITY, ONGOING_CITY, activate, buildCity, cityOf, crumbsOf, follow, levelOf, listOf, objectOf, roleOf, shouldAdopt, statusLines, worldOfArea, type CityState } from "../../src/world/city.js";
+import { GROUND_PLACES, OPENING_PLACE, ONGOING_PATH, ONGOING_SIGN_ID, isVersionFolder, kindOf, ongoingRecognizer } from "../../src/world/ongoing.js";
+import { CHIPS_ROOM, FUNDAMENTAL_CITY, ONGOING_CITY, activate, buildCity, cityOf, crumbsOf, follow, followOpening, levelOf, listOf, objectOf, openingPlaceOf, roleOf, shouldAdopt, statusLines, worldOfArea, type CityState } from "../../src/world/city.js";
 import type { Entry, ObservationView } from "../../src/world/view.js";
 
 // Story v2/009, slice 3 (plan VC-06, the recognition and the kind words; FR-004 to FR-009, FR-011, FR-016; AC-004, AC-005, AC-007, AC-009): the pure recognition of Ongoing's entries by position, exact name and
@@ -667,6 +667,48 @@ describe("a Superstory and its nested Stories (v3.1/005)", () => {
     for (const [status, why] of [["Released", "No New Story action: v2 is recorded Released."], [{ no: "invalid" }, "No New Story action: v2's status cannot be read."]] as [Recorded<VersionStatus>, string][]) {
       const base = GOOD.kind === "read" ? { ...GOOD, versions: { [V2]: { ...GOOD.versions[V2]!, status } } } : GOOD;
       expect(at(base)).toEqual({ last: `${GAME}/a-note.md`, words: [why] });
+    }
+  });
+});
+
+describe("where Ongoing's root opens (Issue Q-040)", () => {
+  const world = (versions: boolean, readme: boolean): CityState =>
+    worldOfArea(true, { presence: "present", node: dir("knowledge", dir("ongoing", ...(versions ? [version("v1", dir("stories"))] : [])), dir("fundamental")) }, undefined, true, readme).ongoing;
+  /** Every place nearer the README brings its scroll 100 px down. */
+  const from = (top: number) => (place: number): number => top + (OPENING_PLACE - place) * 100;
+  const at = { path: [], selectedId: null, centerIndex: OPENING_PLACE };
+
+  it("is the usual place while the scroll is clear of the chips there, and otherwise only as many places nearer as it takes", () => {
+    expect(openingPlaceOf(world(false, true), from(CHIPS_ROOM))).toBe(OPENING_PLACE);
+    expect(openingPlaceOf(world(false, true), from(CHIPS_ROOM - 1))).toBe(1);
+    expect(openingPlaceOf(world(false, true), from(CHIPS_ROOM - 101))).toBe(0);
+    expect(openingPlaceOf(world(false, true), from(-1_000))).toBe(0);
+  });
+
+  it("is the empty place with a version, whether or not there is a README and however high its scroll then stands (Issue Q-089), and the usual place with no version or no city", () => {
+    for (const readme of [true, false]) {
+      const state = world(true, readme);
+      expect(levelOf(state, [])?.[openingPlaceOf(state, from(-1_000))]?.id).toBe(GROUND_PLACES[2]);
+    }
+    for (const state of [world(false, false), { kind: "none" } as CityState]) expect(openingPlaceOf(state, from(-1_000))).toBe(OPENING_PLACE);
+  });
+
+  it("is where the world stands with a version when the README is found after it opened", () => {
+    const [bare, withIt] = [world(true, false), world(true, true)];
+    const followed = followOpening(bare, withIt, at, from(-1_000));
+    expect(followed.kind === "stay" && at.centerIndex + followed.shift).toBe(openingPlaceOf(withIt, from(-1_000)));
+  });
+
+  it("is the same when the README is found after the world opened, as long as the user has not moved", () => {
+    const [bare, withIt] = [world(false, false), world(false, true)];
+    expect(followOpening(bare, withIt, at, from(CHIPS_ROOM))).toEqual({ kind: "stay", shift: 0, selectedId: null });
+    expect(followOpening(bare, withIt, at, from(-1_000))).toEqual({ kind: "stay", shift: -OPENING_PLACE, selectedId: null });
+    for (const moved of [{ ...at, centerIndex: 3 }, { ...at, selectedId: ONGOING_SIGN_ID }]) expect(followOpening(bare, withIt, moved, from(-1_000))).toEqual(follow(bare, withIt, moved));
+  });
+
+  it("follows as ever with a version, and when a README or a version comes or goes later", () => {
+    for (const [drawn, next] of [[world(true, false), world(true, true)], [world(false, true), world(false, false)], [world(false, true), world(true, true)], [world(false, false), world(true, true)]] as const) {
+      expect(followOpening(drawn, next, at, from(-1_000))).toEqual(follow(drawn, next, at));
     }
   });
 });

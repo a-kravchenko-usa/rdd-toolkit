@@ -1,10 +1,10 @@
 import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { usePlaceControl, useWorldEvents, type Place, type WorldHandle, type WorldObserve } from "./control.js";
-import { actionBeside, actionLabel, activate, boardAt, emptyLevelOf, releaseAt, versionsOf, captionOf, cityConfigOf, cityOfId, crumbsOf, displayName, follow, levelOf, lightable, listOf, nextIndex, objectOf, roleOf, shouldAdopt, statusLines, worldOfArea, type CityState, type Followed, type WorldState } from "./city.js";
+import { actionBeside, actionLabel, activate, boardAt, emptyLevelOf, releaseAt, versionsOf, captionOf, cityConfigOf, cityOfId, crumbsOf, displayName, follow, followOpening, levelOf, lightable, listOf, nextIndex, objectOf, openingPlaceOf, roleOf, shouldAdopt, statusLines, worldOfArea, type CityState, type Followed, type WorldState } from "./city.js";
 import { initialFacts } from "./facts.js";
 import type { Facts } from "./facts.js";
 import type { ObservationView } from "./view.js";
-import { OPENING_PLACE, README_PLACE, ROCKET_PLACE, TREE_PLACE, type ActionRequest } from "./ongoing.js";
+import { README_BOX, README_PLACE, ROCKET_PLACE, TREE_PLACE, type ActionRequest } from "./ongoing.js";
 import { approachStep, useQuickJump } from "./quickJump.js";
 import { ShortcutButton } from "./ShortcutButton.js";
 import { treeLabel, treeName, type WorldTreeState } from "./tree-words.js";
@@ -186,10 +186,19 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
     shiftOf: () => (followed.current?.kind === "stay" ? followed.current.shift : 0),
     onPhase: (phase) => events.transition({ kind: "live", phase, level: levelKey(navRef.current.city, navRef.current.path) }),
   });
+  // how high on the screen the README's scroll stands with a place of Ongoing's root in the middle
+  const scrollTop = (state: CityState) => (index: number): number => {
+    const at = cornerLayout.place(levelOf(state, []) ?? [], approved.layout, viewport, index * approved.layout.spacing).find((item) => item.id === README_PLACE);
+    if (at === undefined) return Number.NEGATIVE_INFINITY;
+    const [across, up] = [Math.abs(Math.sin(at.angle)), Math.abs(Math.cos(at.angle))];
+    return at.base.y + Math.sin(at.angle) * README_BOX.along - (across * README_BOX.width + up * README_BOX.height) / 2;
+  };
+  const openingPlace = (): number => openingPlaceOf(drawn.ongoing, scrollTop(drawn.ongoing));
   const adoptable = nav.atRest && !live.playing;
   useEffect(() => {
     if (!shouldAdopt(adoptable, drawn, latest)) return;
-    followed.current = follow(drawn[nav.city], latest[nav.city], { path: nav.path, selectedId: nav.selectedId, centerIndex: Math.round(nav.offset / approved.layout.spacing) });
+    const at = { path: nav.path, selectedId: nav.selectedId, centerIndex: Math.round(nav.offset / approved.layout.spacing) };
+    followed.current = nav.city === "ongoing" && !placement.opensElsewhere ? followOpening(drawn.ongoing, latest.ongoing, at, scrollTop(latest.ongoing)) : follow(drawn[nav.city], latest[nav.city], at);
     before.current = drawn;
     setDrawn(latest);
   }, [adoptable, drawn, latest]);
@@ -207,7 +216,7 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
     const n = navRef.current;
     if (result.kind === "gone") {
       n.reset();
-      if (n.city === "ongoing") n.center(OPENING_PLACE, false);
+      if (n.city === "ongoing") n.center(openingPlace(), false);
       setNotice(null);
     } else if (result.kind === "stay") {
       n.shiftBy(result.shift);
@@ -225,7 +234,7 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
     if (placed.current || drawn.ongoing.kind !== "city" || nav.city !== "ongoing" || nav.path.length > 0) return;
     placed.current = true;
     if (placement.opensElsewhere) return; // the consumer said where the world opens
-    navRef.current.center(OPENING_PLACE, false);
+    navRef.current.center(openingPlace(), false);
   }, [drawn, nav.city]);
   // the sentence about a vanished place stays until the next navigation
   useEffect(() => {
@@ -297,7 +306,7 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
     atRest: resting,
     entriesAt: (c, p) => levelOf(drawn[c], p),
     entryId: (c, p) => `${cityConfigOf(c).path}/${p.join("/")}`,
-    opening: (c) => (c === "ongoing" ? OPENING_PLACE : undefined),
+    opening: (c) => (c === "ongoing" ? openingPlace() : undefined),
     say: (text, p) => setNotice({ text, at: p.join("/") }),
   });
   // a confirmed release on its way to the pad: its sequence stands at its first frame until the planet is there
@@ -354,11 +363,12 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
     const pending = approach.current;
     if (pending === null) return;
     const now = navRef.current;
-    const step = approachStep({ city: now.city, depth: now.path.length, atRest: resting, index: Math.round(now.offset / approved.layout.spacing), place: OPENING_PLACE, arrived: pending.arrived, centred: pending.centred });
+    const place = openingPlace();
+    const step = approachStep({ city: now.city, depth: now.path.length, atRest: resting, index: Math.round(now.offset / approved.layout.spacing), place, arrived: pending.arrived, centred: pending.centred });
     if (now.city === "ongoing" && now.path.length === 0) pending.arrived = true;
     if (step === "center") {
       pending.centred = true;
-      now.center(OPENING_PLACE);
+      now.center(place);
     } else if (step === "launch") launchNow();
   }, [approaches, resting, city, path]);
   const tracker = useRef<ConfirmationTracker | null>(null);
@@ -631,7 +641,7 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
         })()}
         {readme === undefined || readmePlace === undefined || readmeAt === null || path.length > 0 || turn !== null ? null : (() => {
           // the button lies along the place, over the board, as the board does
-          const along = 66;
+          const { along, width, height } = README_BOX;
           const x = readmePlace.base.x + Math.cos(readmePlace.angle) * along;
           const y = readmePlace.base.y + Math.sin(readmePlace.angle) * along;
           return (
@@ -641,7 +651,7 @@ export const CityWorld = memo(function CityWorld({ view, facts: given, theme, se
               ref={readmeButton}
               aria-label="Project README"
               title="Project README"
-              style={{ left: x - 64, top: y - 34, width: 128, height: 68, transform: `rotate(${String(readmePlace.angle)}rad)` }}
+              style={{ left: x - width / 2, top: y - height / 2, width, height, transform: `rotate(${String(readmePlace.angle)}rad)` }}
               onPointerEnter={() => setReadmeLit(true)}
               onPointerLeave={() => setReadmeLit(false)}
               onFocus={() => setReadmeLit(true)}

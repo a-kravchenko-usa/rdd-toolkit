@@ -13,6 +13,15 @@ type View = { readonly width: number; readonly height: number };
 /** Where the small kite stands: down the left side, above the tree and the rocket. */
 export const kiteSpot = (view: View): { x: number; y: number } => ({ x: 84, y: Math.max(130, Math.min(view.height * 0.25, view.height - 600)) });
 
+/** The kite's button, which takes its press, and how far the drawn tail hangs below its middle. */
+const BUTTON = { w: 68, h: 88 } as const;
+const TAIL = 76;
+/** What the kite covers in the window: from the top of its button to the end of its tail. The folders' trail keeps clear of it (Issue Q-090). */
+export const kiteBox = (view: View): { left: number; right: number; top: number; bottom: number } => {
+  const { x, y } = kiteSpot(view);
+  return { left: x - BUTTON.w / 2, right: x + BUTTON.w / 2, top: y - BUTTON.h / 2, bottom: y + TAIL };
+};
+
 /** The sail has one size whatever is searched; a lower window gives it less height, a narrow one less width. */
 export function sailBox(view: View): { x: number; y: number; w: number; h: number } {
   const w = Math.round(Math.min(440, Math.max(Math.min(320, view.width - 16), view.width * 0.3)));
@@ -117,7 +126,7 @@ export function KiteSearch({ view, theme, part, layering }: { view: View; theme:
         aria-label="Search knowledge"
         title="Search knowledge"
         aria-expanded={open}
-        style={{ left: spot.x - 34, top: spot.y - 44, width: 68, height: 88 }}
+        style={{ left: spot.x - BUTTON.w / 2, top: spot.y - BUTTON.h / 2, width: BUTTON.w, height: BUTTON.h }}
         onPointerEnter={() => setLit(true)}
         onPointerLeave={() => setLit(false)}
         onFocus={() => setLit(true)}

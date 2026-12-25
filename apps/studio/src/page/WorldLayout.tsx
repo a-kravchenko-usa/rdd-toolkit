@@ -4,7 +4,7 @@ import { ActivityNotes, ObservationStatusChip, OpenCountry, World, factsOf, firs
 import type { Snapshot } from "@rdd-toolkit/presentation/snapshot";
 import { CommandLayer, partsOf } from "./commands/CommandLayer.js";
 import { INK_MS, InkClosing, DocumentWindows, FloatingWindow, PlaceholderCloud, TitleBar, archivePlace, WindowRegion, clampRect, cloudsTop as cloudsTopOf, documentLimits, isNarrow, placeholderPlace, readBounds, useWindowStack, type DocumentView, type Rect } from "@rdd-toolkit/presentation/windows";
-import { KiteSearch, type SearchPart } from "./search/KiteSearch.js";
+import { KiteSearch, kiteBox, type SearchPart } from "./search/KiteSearch.js";
 import { ReviewWindow, type ReviewActions } from "./workingTree/ReviewWindow.js";
 import { SessionsWindow } from "./sessions/SessionsWindow.js";
 import { useKeptFocus } from "./keptFocus.js";
@@ -12,7 +12,7 @@ import { StopDialog, StopKey, type StopPart } from "./stop/StopControl.js";
 import { LauncherObject, objectLayout } from "./launcher/LauncherObject.js";
 import { hourFor } from "./theme/light.js";
 import { LitCity } from "./theme/LitCity.js";
-import { pillPlace, trailRoom } from "./theme/place.js";
+import { pillPlace, trailAround, trailRoom } from "./theme/place.js";
 import { ThemePill } from "./theme/ThemePill.js";
 import type { Light } from "./theme/useLight.js";
 import type { Choice } from "../shared/theme.js";
@@ -410,14 +410,18 @@ export function WorldLayout(props: WorldLayoutProps) {
   const launcherView = launcher?.model.view;
   const pill = part === undefined ? undefined : pillPlace(view.width, launcherView === undefined ? undefined : objectLayout(launcherView).width);
   const chips = useRef<HTMLDivElement | null>(null);
-  const cloudMiddles = [...(terminal === undefined ? [] : [cloudBox]), ...(commands === undefined ? [] : [archivePlace(cloudBox, view)])].map((box) => box.x + box.w / 2);
+  const cloudMiddles = [...(terminal === undefined ? [] : [cloudBox]), ...(commands === undefined ? [] : [archivePlace(cloudBox, view)])].map((box) => ({ x: box.x + box.w / 2, y: box.y + box.h / 2 }));
   useLayoutEffect(() => {
     const box = chips.current;
     const region = box?.parentElement;
     if (pill === undefined || box === null || region === null || region === undefined) return;
     // set on the element (the page's policy admits no style element); the folders' trail begins under the pills, however many lines they take, and follows them when they change
     // without the page being drawn again (under one line of pills it stays where it was, at 3rem)
-    region.style.setProperty("--theme-room", `${String(trailRoom(pill.chips.maxWidth, cloudMiddles))}px`);
+    region.style.setProperty("--theme-room", `${String(trailRoom(pill.chips.maxWidth, cloudMiddles.map(({ x }) => x)))}px`);
+    // where the kite flies, the trail flows around it; the style sheet reads these, and the trail's own beginning, so it holds for every path and at every size without measuring a line (Issue Q-090)
+    const around = finding === undefined ? undefined : trailAround(view, pill.chips.maxWidth, kiteBox(view), cloudMiddles);
+    region.toggleAttribute("data-trail-around", around !== undefined);
+    for (const [name, value] of Object.entries(around ?? {})) region.style.setProperty(`--trail-${name.toLowerCase()}`, `${String(value)}px`);
     const under = (): void => region.style.setProperty("--theme-trail-top", `${String(Math.max(48, Math.ceil(box.getBoundingClientRect().bottom + 7)))}px`);
     under();
     if (globalThis.ResizeObserver === undefined) return;

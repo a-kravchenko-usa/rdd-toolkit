@@ -230,6 +230,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .world-chips[data-room] .world-identity .root { flex: 0 1 auto; }
 .world-chips[data-room] .world-identity .root code { display: block; overflow: hidden; text-overflow: ellipsis; }
 .world-page .world-trail { top: var(--theme-trail-top, 3rem); max-width: var(--theme-room, calc(100vw - 21rem)); }
+/* Issue Q-090: from 1024 px the trail flows around the search kite, as text around a picture (`trailAround` in theme/place.ts gives the measures, in the window's px). Two floats shape its lines: the
+   one at the right keeps them before the signs of the dashed clouds, the one at the left takes the kite's place and nothing above it. The chips flow in lines with the spaces they always had. */
+.world-page[data-trail-around] .world-trail { width: var(--trail-width); max-width: none; }
+.world-page[data-trail-around] .world-trail::before { content: ""; float: right; width: var(--trail-clouds); height: max(0rem, calc(var(--trail-widefrom) - var(--theme-trail-top))); }
+.world-page[data-trail-around] .world-trail nav { display: block !important; }
+.world-page[data-trail-around] .world-trail nav::before { content: ""; float: left; width: var(--trail-kite); height: max(0rem, calc(var(--trail-bottom) - var(--theme-trail-top))); shape-outside: inset(max(0rem, calc(var(--trail-top) - var(--theme-trail-top))) 0 0 0); }
+.world-page[data-trail-around] .world-trail :is(.wl-chip, .wl-sep) { display: inline-block; box-sizing: border-box; height: var(--trail-chip); margin: 0 var(--trail-gap) var(--trail-gap) 0; vertical-align: top; }
+.world-page[data-trail-around] .world-trail .wl-sep { line-height: var(--trail-chip); }
 .cloud-caption { position: fixed; z-index: 1041; margin: 0; padding: 0.35rem 0.6rem; box-sizing: border-box; border: 0.0625rem solid var(--chip-border); border-radius: 0.6rem; background: var(--chip-bg); color: var(--chip-text); font-family: var(--chip-font); font-size: 0.75rem; line-height: 1.35; pointer-events: none; }
 
 /* The terminal inside its cloud: the emulator alone dissolves at its edges; what is said below it stays clear. */

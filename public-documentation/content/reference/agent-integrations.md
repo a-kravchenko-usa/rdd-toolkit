@@ -10,7 +10,7 @@ An agent integration is the set of files that lets one AI agent use the RDD meth
 
 Their status and limitations are on [Platforms and limitations](/docs/reference/platforms/#agents).
 
-The `codex` integration installs the same 16 agent commands, byte for byte, as `.agents/skills/<name>/SKILL.md`, where Codex finds a project's skills, and no other file. Codex reads the project's `AGENTS.md` itself, except in a folder it has marked untrusted. In a Codex session an agent command is written with `$`, for example `$rdd-specify`. No real Codex has run with the rules of methodology 3.1.0. The rest of this page describes the Claude Code integration unless it names Codex.
+The `codex` integration installs the same 16 agent commands, byte for byte, as `.agents/skills/<name>/SKILL.md`, where Codex finds a project's skills, and no other file. Codex reads the project's `AGENTS.md` itself, except in a folder it has marked untrusted. In a Codex session an agent command is written with `$`, for example `$rdd-specify`. No real Codex has run with the rules of methodology 3.1.0 or 3.1.1. The rest of this page describes the Claude Code integration unless it names Codex.
 
 The Toolkit uses the agent you installed, with your own login. It manages no credentials, implements no AI service of its own and does not interpret what the agent prints.
 

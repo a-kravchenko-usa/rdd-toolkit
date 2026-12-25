@@ -9,7 +9,7 @@ A record is an ordinary part of a Markdown document, such as a table row or a li
 - **Informational only.** Reading records is optional and best-effort. No command, approval or workflow depends on a record being readable, and reading a record never approves, closes, resolves or releases anything.
 - **Read by software.** `rdd validate` checks their form, and RDD Studio shows the states they record. A record that cannot be read gives no state at all, never an invented or default one.
 - **Recorded, not verified.** A record says what was written down. A checked parent slice, for example, means recorded as complete, not verified.
-- **Methodology 2.2.0 or later.** The formats apply to projects on methodology 2.2.0, 2.3.0, 2.4.0, 3.0.0 and 3.1.0. Projects on an earlier methodology version have no record formats.
+- **Methodology 2.2.0 or later.** The formats apply to projects on methodology 2.2.0, 2.3.0, 2.4.0, 3.0.0, 3.1.0 and 3.1.1. Projects on an earlier methodology version have no record formats.
 
 ## How records are read {#reading}
 
@@ -175,7 +175,7 @@ The methodology instructs agent commands to keep their records in form themselve
 
 ## Validation warnings {#warnings}
 
-For a project on methodology 2.2.0, 2.3.0, 2.4.0, 3.0.0 or 3.1.0, `rdd validate` also reads the records: in each version folder the hub, `ISSUES.md` and `RELEASE-BLOCKERS.md`; in each Story folder the hub and `03-tasks.md`; and the hub of Story 000. It checks their form, never their meaning. A document that does not exist is not reported. For projects on other methodology versions it reads none of them.
+For a project on methodology 2.2.0, 2.3.0, 2.4.0, 3.0.0, 3.1.0 or 3.1.1, `rdd validate` also reads the records: in each version folder the hub, `ISSUES.md` and `RELEASE-BLOCKERS.md`; in each Story folder the hub and `03-tasks.md`; and the hub of Story 000. It checks their form, never their meaning. A document that does not exist is not reported. For projects on other methodology versions it reads none of them.
 
 A record that cannot be read in its exact form gives one warning:
 

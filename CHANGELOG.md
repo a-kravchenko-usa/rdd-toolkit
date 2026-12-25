@@ -4,8 +4,24 @@ What changed for users in each version of RDD Toolkit, newest first. "Unreleased
 
 ## Unreleased
 
+This version bundles RDD methodology 3.1.1.
+
+### After updating
+
+- An existing project keeps its current rules until you run `rdd update` there and confirm the changes it shows.
+
+### Changed
+
+- When an agent works on a Superstory in separate sessions, it now archives the finished ones, with your permission. It never deletes a session or archives one it did not start.
+- An interrupted migration (`/rdd-migrate`) stays in the version where it was started, and you can finish it there even after that version was released.
+- Preparing an existing project: if one of its governing documents is unchanged, nothing is moved, even if you customized the other one. The agent first tells you which documents stay your own.
+- Renaming a version also updates routes to its Sandbox prototypes.
+
 ### Fixed
 
+- Agent commands no longer treat an empty `.gitkeep` as content. They add it to folders they leave empty and remove it when the first document arrives.
+- An Issue you defer to another version keeps its number there, and its entry in the old version stays as it was.
+- `rdd init` no longer adds `.gitkeep` to a folder that holds only a hidden file of yours.
 - Studio: Escape now closes the launcher window wherever you last clicked in it.
 - Studio: a folder path with long names no longer covers the "Agent sessions" and "Open terminal" clouds, except in narrow windows.
 - Studio: in a project without versions, the Project README scroll is now fully visible when Studio opens.

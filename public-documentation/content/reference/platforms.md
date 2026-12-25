@@ -1,6 +1,6 @@
 This page states what RDD Toolkit supports, what it does not, and its known limitations. Other pages summarize a status in a sentence and link here.
 
-It describes the current version of RDD Toolkit, which bundles methodology 3.1.0. The test results on this page come from builds and packages tested during its development.
+It describes the current version of RDD Toolkit, which bundles methodology 3.1.1. The test results on this page come from builds and packages tested during its development.
 
 ## Availability terms {#availability}
 
@@ -92,7 +92,7 @@ What Studio does not do is listed on [RDD Studio](/docs/studio/#status).
 
 ## Renaming a version {#rename-version}
 
-The agent command `/rdd-rename-version`, with Studio's Rename Version control, is **Available with limitations**. It renames a version that is in development, and it is implemented and complete: one of the 16 agent commands of methodology 3.1.0, and part of the methodology since 2.3.0. Studio's pencil beside the rocket's version name sends it.
+The agent command `/rdd-rename-version`, with Studio's Rename Version control, is **Available with limitations**. It renames a version that is in development, and it is implemented and complete: one of the 16 agent commands of methodology 3.1.1, and part of the methodology since 2.3.0. Studio's pencil beside the rocket's version name sends it.
 
 - **Verification:** tested during development with Claude Code only, on macOS, in disposable test projects and with an earlier methodology version. It was not tested with a real Codex.
 - **Existing projects** receive the command only through a confirmed `rdd update`.
@@ -104,7 +104,7 @@ See [Rename a version in development](/docs/guides/versions/#rename).
 A Superstory groups related Stories under one goal. Superstories are **Available with limitations**: their rules, the record format of their hub, the agent commands `/rdd-superstory` and `/rdd-sync-superstory`, their reading by `rdd validate` and their [place in RDD Studio](/docs/studio/visual-world/#superstories) are implemented and complete.
 
 - **Tested with Claude Code only,** in prepared sessions and on one small real project, mostly on drafts of methodology 3.1.0. Two short sessions ran on its final text. They were not tested with OpenAI Codex or on a large project.
-- **Preparing parts in separate sessions** was tried once with Claude Code, up to the drafts of two specifications. Later stages were not tried this way. See [Superstories](/docs/guides/parallel-work/#superstories).
+- **Preparing parts in separate sessions** was tried once with Claude Code, up to the drafts of two specifications. Later stages, and archiving finished sessions, were not tried. See [Superstories](/docs/guides/parallel-work/#superstories).
 - **Studio's part** was tested on synthetic projects with a stand-in for the agent.
 - **Existing projects** receive them only through a confirmed `rdd update`.
 
@@ -133,16 +133,17 @@ No capability is **In development** at present.
 - **Instruction loading in Claude Code.** Whether Claude Code loads the project's instructions can depend on the folder and the environment: in one tested temporary folder it loaded neither `AGENTS.md` nor the project's `CLAUDE.md`. The cause is unknown, and loading has not been checked with the current `CLAUDE.md`, which imports the four governing documents. See [Agent integrations](/docs/reference/agent-integrations/#limitations).
 - **Hard links.** The commands that write (`init`, `adopt`, `update`) need a file system that supports hard links. On FAT or exFAT the write fails with a reported reason, and nothing partial is left.
 - **The first version of a new project.** `rdd init` registers `v1` only in a new, empty folder. In any other project, register the first version with [`/rdd-register-version`](/docs/reference/skills/#rdd-register-version).
-- **Record formats.** `rdd validate` checks records only for projects on methodology 2.2.0, 2.3.0, 2.4.0, 3.0.0 or 3.1.0. A project on 2.0.0 or 2.1.0 gets no record warnings, and Studio shows no recorded states for it, until `rdd update` brings it to the bundled methodology.
+- **Record formats.** `rdd validate` checks records only for projects on methodology 2.2.0, 2.3.0, 2.4.0, 3.0.0, 3.1.0 or 3.1.1. A project on 2.0.0 or 2.1.0 gets no record warnings, and Studio shows no recorded states for it, until `rdd update` brings it to the bundled methodology.
 - **Verification scope.** Results apply to the versions listed on this page. The installed package was not verified on any other Node.js version, npm version, operating system or architecture.
 
 ## Methodology version {#methodology-version}
 
-This Documentation describes **methodology 3.1.0**, the version bundled in the current version of the Toolkit.
+This Documentation describes **methodology 3.1.1**, the version bundled in the current version of the Toolkit.
 
+- **Methodology 3.1.1 corrects rules of 3.1.0.** No recorded test with a real agent used these changes.
 - **The final text of methodology 3.1.0 was tried with Claude Code only, in three short sessions** on small sample projects. The agent created a Superstory and offered to prepare its Stories in separate sessions; it refused to implement a Story before the one it depends on, and then implemented that one; and it finished an interrupted implementation after its context was shortened. Every other result with a real agent on this page comes from an earlier methodology version or a draft of 3.1.0. No recorded test with a real agent used the final text of 3.0.0, and none with OpenAI Codex used 3.1.0.
 - A project whose `AGENTS.md` is customized keeps its own text through `rdd update`, so you change the sentences a new methodology version affects yourself. See [Update the methodology](/docs/guides/updating/).
-- What this version changed is on [What methodology 3.1.0 changes](/docs/guides/updating/#methodology-3-1).
+- What changed is on [What methodology 3.1.0 changes](/docs/guides/updating/#methodology-3-1) and [What methodology 3.1.1 changes](/docs/guides/updating/#methodology-3-1-1).
 - The methodology version and the Toolkit version are independent. `rdd --version` prints the Toolkit's.
 - Each project records the methodology version it uses in its manifest. See [Project structure](/docs/reference/project-structure/#rdd).
 - A project changes methodology version only through a confirmed `rdd update`. Installing or upgrading the Toolkit never changes a project.

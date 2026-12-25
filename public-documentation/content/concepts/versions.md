@@ -61,7 +61,7 @@ A Story that moves or is copied is renumbered in the destination, continuing aft
 
 A [Superstory](/docs/guides/parallel-work/#superstories) is handled by its parts: a closed one stays, one with no part begun moves whole, and otherwise it is divided, with one copy-or-leave decision for all begun parts.
 
-Story 000, which is used to bring an existing project's accumulated knowledge into RDD, is never renumbered. It is handled by its own recorded closure rather than by the table above.
+Story 000, which is used to bring an existing project's accumulated knowledge into RDD, is not handled by the table above: it always stays in the version where it was started, finished or not. An unfinished migration [continues there](/docs/getting-started/migration/#resume), also after the version was released.
 
 ```visual
 id: VA-06

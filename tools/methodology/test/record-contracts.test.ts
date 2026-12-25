@@ -36,8 +36,8 @@ const WRITERS = [
   "rdd-tasks",
 ];
 
-// The contract set of the BUNDLED methodology (3.1.0 since Story v3.1/004: the contracts of 2.2.0, which stays selectable and frozen, plus C10).
-const set = selectRecordContractSet("3.1.0") as RecordContractSet;
+// The contract set of the BUNDLED methodology (3.1.1, whose contracts are those of 3.1.0: the contracts of 2.2.0, which stays selectable and frozen, plus C10).
+const set = selectRecordContractSet("3.1.1") as RecordContractSet;
 const headingText = (anchor: HeadingAnchor): string => `${"#".repeat(anchor.level)} ${anchor.text}`;
 const ticks = (cell: string): string[] => [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1] ?? "");
 
@@ -206,7 +206,7 @@ describe("the distributed copy's version is the one the contract data is keyed t
     expect(entries.map((entry) => entry.version)).toContain(set.methodologyVersion);
     const manifest = JSON.parse(readFileSync(methodologyLocation.manifestPath, "utf8")) as { methodologyVersion: string };
     expect(manifest.methodologyVersion).toBe(set.methodologyVersion);
-    expect(set.methodologyVersion).toBe("3.1.0");
+    expect(set.methodologyVersion).toBe("3.1.1");
   });
 
   it("carries the contracts of 2.2.0 over unchanged and adds only C10: the two sets differ in their version and the Superstory contract alone, and the frozen set is still selectable", () => {

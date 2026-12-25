@@ -62,6 +62,8 @@ An identifier is always looked up in the registries of the version being worked 
 
 The original evidence of a problem is kept in one place, usually the Story where it was found, and the registry row links to it. A fix workspace can be linked from the row while it exists. When a problem looks like one already registered, the methodology tells the agent to search the version's Issues first, by identifier, behavior or affected area, and to read only the relevant evidence and decisions. If it is the same finding, new evidence is presented against the existing Issue instead of being registered as a new one.
 
+An Issue that you defer to another version is carried there with the same identifier and a link to its original evidence. Its row in the first version stays as it was, because each registry shows the problems as they were in its version.
+
 ## Who may change what {#authority}
 
 | Change | Who |

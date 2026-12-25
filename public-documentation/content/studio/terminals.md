@@ -171,7 +171,7 @@ The letter of New Story does not add the version to the command. If more than on
 
 ## Superstory actions {#superstories}
 
-Superstories are **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#superstories). The controls need a project on methodology 3.1.0. What a Superstory is, is on [Superstories](/docs/guides/parallel-work/#superstories); how Studio draws one is on [The visual world](/docs/studio/visual-world/#superstories).
+Superstories are **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#superstories). The controls need a project on methodology 3.1.0 or later. What a Superstory is, is on [Superstories](/docs/guides/parallel-work/#superstories); how Studio draws one is on [The visual world](/docs/studio/visual-world/#superstories).
 
 | Control | Where it stands | What it sends |
 |---|---|---|

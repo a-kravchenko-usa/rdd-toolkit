@@ -75,7 +75,7 @@ For example, the manifest of a project initialized without an agent integration:
 ```json
 {
   "formatVersion": 1,
-  "methodologyVersion": "3.1.0",
+  "methodologyVersion": "3.1.1",
   "toolkitVersion": "3.1.0",
   "integrations": [],
   "resources": [
@@ -110,7 +110,7 @@ For example, the manifest of a project initialized without an agent integration:
 | Field | Meaning |
 |---|---|
 | `formatVersion` | The manifest's format, `1` |
-| `methodologyVersion` | The methodology version the project uses, such as `3.1.0` |
+| `methodologyVersion` | The methodology version the project uses, such as `3.1.1` |
 | `toolkitVersion` | The version of the Toolkit that last wrote the manifest. Recorded only; it decides nothing |
 | `integrations` | One entry per agent integration, with its `id` and its `resources`. Empty without an integration |
 | `resources` | Each methodology file the Toolkit manages: its `path`, its `kind` (`governing`, `template` or `skill`), its `size` in bytes and its `sha256` checksum |
@@ -165,7 +165,7 @@ A fix workspace, `fixes/<problem-id>-<short-name>/`, holds the working documents
 
 ## Story 000 {#story-000}
 
-`stories/000-migration/` is the folder of Story 000, used to bring an existing project's accumulated knowledge into RDD; see [Migrate an existing project](/docs/getting-started/migration/). There is at most one Story 000 per project, and it is never renumbered.
+`stories/000-migration/` is the folder of Story 000, used to bring an existing project's accumulated knowledge into RDD; see [Migrate an existing project](/docs/getting-started/migration/). There is at most one Story 000 per project. It is never renumbered and always stays in the version where it was started.
 
 While a migration session works, it holds the hidden folder `knowledge/ongoing/.000-migration.lock/`. A project prepared for migration can also hold an `rdd-preparation/` folder at its root, which holds the files moved out of the way before migration and a record of each move.
 

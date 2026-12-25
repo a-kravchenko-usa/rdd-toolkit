@@ -43,7 +43,7 @@ Initialize the Version Control Hub:
 |---|---|
 ```
 
-Do not create `fixes/`; it is created only when a fix workspace is needed.
+Put an empty `.gitkeep` into the new `stories/`, and remove an empty one from `knowledge/ongoing/` ([Empty folders](../../../DEVELOPMENT_METHODOLOGY.md#1-knowledge--document-architecture)). Do not create `fixes/`; it is created only when a fix workspace is needed.
 
 For initial version registration, use `- **Base Version:** —` instead of the Base Version link.
 The Stories table is a summary; each Story Control Hub remains authoritative for its own state. The Version Control Hub is authoritative for version status.

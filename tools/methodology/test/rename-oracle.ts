@@ -2,7 +2,7 @@ import type { Tree } from "./rename-tree.js";
 
 // Story v3/010, slice 2 (TEST-ONLY; plan 6.2 item 2): the OUTCOME ORACLE for `/rdd-rename-version`. It judges what a rename left behind, from the specification alone, whoever produced the tree
 // (a person, a script or an agent). It is pure: functions over in-memory trees, with no file-system access, no process and no writing of any kind, and it can rename nothing. It never reads the
-// fixture's "after"; the expectation it applies to a changed line is the specification's rule R1 to R4 written as a CHECK (what a repaired line must be), which is the only way to tell a
+// fixture's "after"; the expectation it applies to a changed line is the specification's rules R1 to R6 written as a CHECK (what a repaired line must be), which is the only way to tell a
 // correct repair from a wrong one. It is never shipped, never imported by product code, and is not a rename engine.
 
 export interface Verdict {
@@ -88,11 +88,26 @@ interface Rules {
   readonly target: string;
   readonly hubPath: string;
   readonly sandboxRoot: string;
+  /** The names of the case directories inside the moved Sandbox directory (rule R6). */
+  readonly cases: ReadonlySet<string>;
 }
 
 type Role = "hub" | "issues" | "blockers" | "story" | "other";
 
 const underSource = (resolved: string, rules: Rules): boolean => resolved === `${ONGOING}${rules.source}` || resolved.startsWith(`${ONGOING}${rules.source}/`) || (resolved.startsWith(rules.sandboxRoot) && resolved.slice(rules.sandboxRoot.length).split("/").includes(rules.source));
+
+/** R6: a route `#/<source>/<case>`, optionally continued, that leads to a case in the moved Sandbox directory, as it must read; anything else is `undefined`. */
+function repairedRoute(route: string, rules: Rules): string | undefined {
+  const [hash, version, name] = route.split("/");
+  return hash === "#" && version === rules.source && name !== undefined && rules.cases.has(name) && !/\s/.test(route) ? `#/${rules.target}${route.slice(`#/${rules.source}`.length)}` : undefined;
+}
+
+/** Every path that a path with brace lists stands for. */
+function expansions(path: string): string[] {
+  const list = /\{([^{}]*)\}/.exec(path);
+  if (list === null) return [path];
+  return list[1]!.split(",").flatMap((item) => expansions(`${path.slice(0, list.index)}${item.trim()}${path.slice(list.index + list[0].length)}`));
+}
 
 /** The destination as it must read once the version is renamed (only called for one that resolves into the version or its Sandbox case). */
 function repairedDestination(destination: string, resolved: string, rules: Rules): string {
@@ -116,6 +131,8 @@ function expectedLine(line: string, documentPath: string, rules: Rules, role: Ro
     if (resolved !== undefined && underSource(resolved, rules)) return `${ref[1]}${repairedDestination(ref[2]!, resolved, rules)}${ref[3]}`;
   }
   let out = line.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, (whole, text: string, destination: string) => {
+    const route = repairedRoute(destination, rules);
+    if (route !== undefined) return `[${text === destination ? route : text}](${route})`;
     const resolved = resolveFrom(documentPath, destination);
     if (resolved === undefined || !underSource(resolved, rules)) return whole;
     const repaired = repairedDestination(destination, resolved, rules);
@@ -130,7 +147,11 @@ function expectedLine(line: string, documentPath: string, rules: Rules, role: Ro
   });
   // R3: a code span whose whole content is a project-relative path into the version, or into the Sandbox case directory
   out = out.replace(CODE, (whole, open: string, content: string, close: string) => {
+    const route = repairedRoute(content, rules);
+    if (route !== undefined) return `${open}${route}${close}`;
     const bare = content.replace(/[#?].*$/, "");
+    // a path with a brace list is one path only when every path it stands for lies in the version or in the moved Sandbox directory
+    if (/\{[^{}]*\}/.test(bare) && !expansions(bare).every((one) => underSource(normalize(one), rules))) return whole;
     if (bare === `${ONGOING}${rules.source}` || bare.startsWith(own) || (bare.startsWith(rules.sandboxRoot) && bare.slice(rules.sandboxRoot.length).split("/").includes(rules.source))) {
       return `${open}${content.split("/").map((segment) => (segment === rules.source ? rules.target : segment)).join("/")}${close}`;
     }
@@ -159,7 +180,7 @@ const ENTRY = /^(.+) \(renamed (\d{4}-\d{2}-\d{2})\)$/;
 /** Judges the outcome of a successful rename `request.source` to `request.target` from the project as it was before it. */
 export function judgeRename(before: Tree, after: Tree, request: Request): Verdict {
   const { source, target } = request;
-  const rules: Rules = { source, target, hubPath: `${ONGOING}${source}/${source}.md`, sandboxRoot: request.sandboxRoot ?? "apps/sandbox/" };
+  const rules: Rules = { source, target, hubPath: `${ONGOING}${source}/${source}.md`, sandboxRoot: request.sandboxRoot ?? "apps/sandbox/", cases: casesOf(before, source, request.sandboxRoot ?? "apps/sandbox/") };
   const violations: string[] = [];
   const from = `${ONGOING}${source}/`;
   const to = `${ONGOING}${target}/`;
@@ -231,6 +252,18 @@ export function judgeRename(before: Tree, after: Tree, request: Request): Verdic
     });
   }
   return verdict(violations);
+}
+
+/** The case directories inside the Sandbox directory named after the version. */
+function casesOf(tree: Tree, source: string, sandboxRoot: string): ReadonlySet<string> {
+  const names = new Set<string>();
+  for (const file of tree.keys()) {
+    if (!file.startsWith(sandboxRoot)) continue;
+    const segments = file.slice(sandboxRoot.length).split("/");
+    const at = segments.indexOf(source);
+    if (at >= 0 && at + 2 < segments.length) names.add(segments[at + 1]!);
+  }
+  return names;
 }
 
 /** What a document of the renamed version is, for the rules that only apply to some: its hub, a registry, or the hub of one of its Stories (Story 000 included). */

@@ -32,7 +32,7 @@ Support two invocation modes:
 
 - Resolve the target version according to the version resolution rules defined by `/rdd-register-story`.
 - Follow the Story identity allocation, registration authority, and initialization rules defined by `/rdd-register-story`.
-- Create the Story folder and its Control Hub, initialize the specification template, and update the corresponding Version Control Hub before discovery begins and before producing any research artifacts.
+- Create the Story folder and its Control Hub, remove an empty `.gitkeep` from `stories/` ([Empty folders](../../../DEVELOPMENT_METHODOLOGY.md#1-knowledge--document-architecture)), initialize the specification template, and update the corresponding Version Control Hub before discovery begins and before producing any research artifacts.
 - **With `--superstory <identity>`** (`/rdd-specify --superstory <identity> <requirements>`): register the Story as a part under section 6 of `/rdd-register-story`, in the Superstory's folder; the Superstory's parts table, not the Version Control Hub, is its parent table.
 
 #### Registered Story Mode

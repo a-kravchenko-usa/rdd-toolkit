@@ -39,7 +39,10 @@ describe("the block extraction", () => {
 describe("the format block states the relocation and reversal safety contract", () => {
   const block = formatBlock(readProcedure()) ?? "";
   it("rechecks the source digest and the absence of the destination immediately before each move and each reversal step", () => {
-    expect(block).toMatch(/Immediately before the `mv`, in the same step, \(1\) recompute the source's digest/);
+    expect(block).toMatch(/Immediately before the `mv`, \(1\) recompute the source's digest/);
+    // Issue Q-070: separate commands are allowed, but nothing may happen between the checks and the move
+    expect(block).toContain("The checks and the `mv` may be separate commands if nothing else happens between them; if anything does, repeat the checks. The verification after the move is always required.");
+    expect(block).not.toContain("in the same step");
     expect(block).toMatch(/\(2\) confirm that the destination does not exist/);
     expect(block).toMatch(/applies the safety contract to each step/);
   });

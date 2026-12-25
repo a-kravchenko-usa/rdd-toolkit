@@ -183,7 +183,7 @@ No explicit `+tag` was passed. All were discovered as affected:
 
 ### 2026-12-17: Sandbox S1 prepared, awaiting approval
 
-- **Case.** `apps/sandbox/src/experiments/v3.1.1/001-shared-presentation/`, route `#/v3.2/001-shared-presentation`. How to open it, the proposed design and the evidence are in [02b-sandbox-notes.md](./02b-sandbox-notes.md).
+- **Case.** `apps/sandbox/src/experiments/v3.1.1/001-shared-presentation/`, route `#/v3.1.1/001-shared-presentation`. How to open it, the proposed design and the evidence are in [02b-sandbox-notes.md](./02b-sandbox-notes.md).
 - **For approval:** the way-back colours, the move-and-resize key and pad, the optional carousel chips, and scaling the world's picture in regions narrower than 640 px ([notes §2](./02b-sandbox-notes.md#2-approved-design)). Nothing is approved yet.
 - **New evidence on `Q-020`:** the lettering falls to 1.00:1 at twilight. Same Issue; no new Issue and no status change ([notes §3](./02b-sandbox-notes.md#3-findings)).
 - **No impact found** on the specification or the plan. S2 is not authorized, and Tasks has not started.

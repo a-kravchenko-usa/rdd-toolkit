@@ -60,16 +60,16 @@ suite("the Skill rdd-rename-version (development copy)", () => {
     for (const part of ["`- **Formerly:** <old-name> (renamed <YYYY-MM-DD>)`", "oldest first", "Write it once per rename", "Story 000, if present, keeps its number and closure", "every Story, Issue and Release Blocker identifier", "approvals and their dates", "task checkboxes"]) expect(steps, part).toContain(part);
   });
 
-  it("classifies references by fixed rules R1 to R4 and lists what is never rewritten", () => {
+  it("classifies references by fixed rules R1 to R6 and lists what is never rewritten", () => {
     const text = skill();
     const refs = text.slice(text.indexOf("## 5. Structural References"), text.indexOf("## 6. Verify & Report"));
-    for (const part of ["**R1 Link destinations.**", "**R2 Link text that mirrors its destination.**", "**R3 Path identifiers in inline code.**", "**R4 Titles and the `Formerly` record**", "**R5 The `Version` field of the Story hubs of the renamed version.**", "Story 000's hub included", "records the version the Story belongs **now**", "a Story hub of any other version", "Do **not** perform a global text replacement", "fenced code blocks", "HTML comments", "`tests/status/`", "product version strings", "do not rewrite it", "References inside Sandbox source files are not rewritten"]) expect(refs, part).toContain(part);
+    for (const part of ["**R1 Link destinations.**", "**R2 Link text that mirrors its destination.**", "**R3 Path identifiers in inline code.**", "**R4 Titles and the `Formerly` record**", "**R5 The `Version` field of the Story hubs of the renamed version.**", "**R6 Sandbox routes.**", "only when it leads to a case in the moved Sandbox directory", "A route inside a URL, a command or a sentence is left.", "only when every path it stands for lies in `knowledge/ongoing/<source>/` or in the moved Sandbox directory", "Story 000's hub included", "records the version the Story belongs **now**", "a Story hub of any other version", "Do **not** perform a global text replacement", "fenced code blocks", "HTML comments", "`tests/status/`", "product version strings", "do not rewrite it", "References inside Sandbox source files are not rewritten"]) expect(refs, part).toContain(part);
   });
 
   it("verifies, runs the self-validation rule once, reports the required fields and never claims a product version changed", () => {
     const text = skill();
     const report = text.slice(text.indexOf("## 6. Verify & Report"), text.indexOf("## 7. Execution Boundaries"));
-    for (const part of ["[Machine-Readable Record Contracts](","DEVELOPMENT_METHODOLOGY.md#machine-readable-record-contracts)", "agent self-validation rule once", "by class (R1 to R5)", "no Story hub of the renamed version still names the source in its `Version` field", "deliberately left", "no product version, manifest, tag, release artifact or Git state was touched", "other working copies and branches", "State plainly what could not be verified", "Never state that the release scope or any product version changed"]) expect(report, part).toContain(part);
+    for (const part of ["[Machine-Readable Record Contracts](","DEVELOPMENT_METHODOLOGY.md#machine-readable-record-contracts)", "agent self-validation rule once", "by class (R1 to R6)", "no Story hub of the renamed version still names the source in its `Version` field", "deliberately left", "no product version, manifest, tag, release artifact or Git state was touched", "other working copies and branches", "State plainly what could not be verified", "Never state that the release scope or any product version changed"]) expect(report, part).toContain(part);
   });
 
   it("states the execution boundaries: no code, no manifests or tags, no tests, no Git, no stage or registry change, the Fundamental exception", () => {

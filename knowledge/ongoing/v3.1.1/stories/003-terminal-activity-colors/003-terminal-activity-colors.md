@@ -14,6 +14,7 @@
 - `+testing/test-infrastructure.md`
 - `+product/cli.md`
 - `+product/distribution.md`
+- `+technical/distribution.md`
 
 No explicit `+tag` was passed. All were discovered as affected.
 
@@ -26,9 +27,15 @@ No explicit `+tag` was passed. All were discovered as affected.
 | 3. Sandbox | Completed (approved by the Product Owner on 2026-12-25) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
 | 4. Tasks | Completed (approved by the Product Owner on 2026-12-25) | [03-tasks.md](./03-tasks.md) |
 | 5. Implement | Completed; 6 of 6 parent slices, Full Tests 2026-12-25 | [03-implementation-log.md](./03-implementation-log.md) |
-| 6. Reconcile | Not Started | |
+| 6. Reconcile | Completed (2026-12-25) | [04-reconcile.md](./04-reconcile.md) |
 
 ## Key Decisions / Open Questions
+
+### 2026-12-25: accepted and closed
+
+- **Accepted by the Product Owner:** the result, and the one image-drop test that failed once in Full Tests; it stays recorded as flaky.
+- **Directed:** `Q-091` stays open; page digests wait for the one check before the release; one commit, no push.
+- **Corrected at Reconcile:** two package tests that still expected the old number of files ([04-reconcile.md](./04-reconcile.md#verification)).
 
 ### 2026-12-25: implementation completed
 

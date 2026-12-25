@@ -10,6 +10,10 @@ This version bundles RDD methodology 3.1.1.
 
 - An existing project keeps its current rules until you run `rdd update` there and confirm the changes it shows.
 
+### New
+
+- Studio: a soft color and a word show whether something runs in a terminal ("Working"), waits for you ("Your turn") or has finished ("Done"). A command is recognized after 3 seconds; Claude Code says its state itself.
+
 ### Changed
 
 - When an agent works on a Superstory in separate sessions, it now archives the finished ones, with your permission. It never deletes a session or archives one it did not start.
@@ -17,6 +21,7 @@ This version bundles RDD methodology 3.1.1.
 - Preparing an existing project: if one of its governing documents is unchanged, nothing is moved, even if you customized the other one. The agent first tells you which documents stay your own.
 - Renaming a version also updates routes to its Sandbox prototypes.
 - Studio: a Superstory's parts list is much narrower. A sign alone shows each part's status, the count is short, such as "2/3", and a long Superstory name is shortened. The list of entries still says every status in words.
+- Studio: a terminal's header no longer says "Running" and has no dot; a word appears only when there is something to say.
 
 ### Fixed
 
@@ -27,6 +32,7 @@ This version bundles RDD methodology 3.1.1.
 - Studio: a folder path with long names no longer covers the "Agent sessions" and "Open terminal" clouds or the search kite, except in narrow windows.
 - Studio: in a project without versions, the Project README scroll is now fully visible when Studio opens.
 - Studio: a project with versions now always opens with the same view, focused on your versions.
+- Studio: in a minimized terminal, the header's buttons no longer touch the screen.
 
 ## 3.1.0 (2026-12-24)
 

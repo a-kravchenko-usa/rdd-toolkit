@@ -37,15 +37,21 @@ No explicit `+tag` was passed. All were discovered as affected:
 | 2. Plan | Completed (Revision 3: the targeted TD-1 refinement approved by the Product Owner on 2026-12-17) | [02-plan.md](./02-plan.md) |
 | 3. Sandbox | Completed (S1 approved by the Product Owner on 2026-12-17) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
 | 4. Tasks | Completed (24 parent slices, approved by the Product Owner on 2026-12-17) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | Completed (closed at the accepted release scope on 2026-12-17: 20 of 24 parent slices complete; Slices 17 to 20 are open and carried by the version transition; 24.3 done by the Product Owner's own exploratory review, VoiceOver and a real touch device not performed; Reconcile since started, see row 6) | [03-implementation-log.md](./03-implementation-log.md) |
-| 6. Reconcile | In Progress (all audit, Fundamental, tracker, Documentation and delivery-chain work done at the accepted scope; `presentation-8` produced; the cell is left open so that Slices 17 to 20 migrate with the Story; closing it awaits the Product Owner's decision) | [04-reconcile.md](./04-reconcile.md) |
+| 5. Implement | Completed (21 of 24 parent slices complete; Slices 18 to 20 deferred by the Product Owner on 2026-12-25, `Q-092`) | [03-implementation-log.md](./03-implementation-log.md) |
+| 6. Reconcile | Completed (2026-12-25) | [04-reconcile.md](./04-reconcile.md) |
 
 ## Key Decisions / Open Questions
+
+### 2026-12-25: Slice 17 complete, Slices 18 to 20 deferred, Story closed
+
+- **Product Owner's decisions.** Slice 17 is complete on the recorded evidence (SC-002 passed in Chromium and WebKit on 2026-12-25), and the recorded `studio.js` size is accepted. Slices 18, 19 and 20 are deferred and leave this Story's scope. The delivery chain and the handover are accepted as recorded.
+- **What remains** is Issue [`Q-092`](../../ISSUES.md), with the untested VoiceOver and real touch device. The Sandbox candidates stay.
+- **Report:** [04-reconcile.md](./04-reconcile.md). The entries below are history.
 
 ### 2026-12-17: presentation-7 and presentation-8 produced; delivery chain complete at the accepted scope
 
 - `presentation-7` (internal, PA-009) and `presentation-8` (public-presentation, PA-010 verbatim and PA-011), local tags and commits only: no push, no npm publication, no change of visibility, Landing untouched. [Delivery-chain record](./03-implementation-log.md#delivery-chain-record-fr-060-ac-059-2026-12-17); [handover](./handover-landing-coordination.md#6-final-handover-2026-12-17).
-- **Open decision for the Product Owner:** whether `6. Reconcile` may be `Completed` now. Closing the Story hides Slices 17 to 20 from the version transition, which migrates by closure; left `In Progress` to keep them.
+- **Open decision for the Product Owner** (decided 2026-12-25, above)**:** whether `6. Reconcile` may be `Completed` now. Closing the Story hides Slices 17 to 20 from the version transition, which migrates by closure; left `In Progress` to keep them.
 
 ### 2026-12-17: Reconcile, first part
 

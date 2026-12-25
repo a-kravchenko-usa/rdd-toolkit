@@ -153,9 +153,9 @@ In `packages/presentation/src/world/` and `commands/`, over the foundation, whic
 
 **Way back (Story `v3/005`, Slice 16, `Q-020`).** `look/wayBack.ts` holds the sign's own tokens (face, rim, drop shadow, lettering, hover 0.05): the lettering measures at least 4.5 to 1 in both themes at every reference instant, rest and hover (BC-08, both engines).
 
-**Moving and resizing without dragging (Slice 17).** `chrome/arrange/` (`arrange.ts`, `ArrangeControl.tsx`, `context.ts`): a 24 px step shared with the drag's clamping, a pad drawn through a portal into the region (so the foundation imports `react-dom`), the wrapped cloud's move rule shared by drag and pad. Every window and cloud exported by `./windows` draws the key; `./foundation`'s own frames do not. **State: implemented and verified by component tests and BC-02 in both engines; its parent slice is recorded unchecked** in Story `v2.4/002`, whose reconcile report carries SC-002's earlier failures. The latest recorded runs of SC-002 (2026-12-21) passed in both engines.
+**Moving and resizing without dragging.** `chrome/arrange/` (`arrange.ts`, `ArrangeControl.tsx`, `context.ts`): a 24 px step shared with the drag's clamping, a pad drawn through a portal into the region (so the foundation imports `react-dom`), the wrapped cloud's move rule shared by drag and pad. Every window and cloud exported by `./windows` draws the key; `./foundation`'s own frames do not. Verified by component tests and, in both engines, by BC-02 and by SC-002 on Studio's page.
 
-**Not built** (approved; Slices 18 to 20 of Story `v2.4/002`, unchecked): the optional carousel control, the contained world's narrow-container layout, ambient pause and hidden-page suspension, and the accessibility audit.
+**Not built** (designs approved, work deferred by the Product Owner on 2026-12-25; Issue [`Q-092`](../../ongoing/v3.1.1/ISSUES.md) links them and the Sandbox candidates): the optional carousel control, the contained world's narrow-container layout, ambient pause and hidden-page suspension, and the accessibility audit.
 
 **Provenance.** Studio's page is built from the package: the release tool compiles the package and builds the page twice (workspace and extracted tarball) and requires byte-identical output (`studioBuiltFrom`; see [public-documentation.md](public-documentation.md)).
 

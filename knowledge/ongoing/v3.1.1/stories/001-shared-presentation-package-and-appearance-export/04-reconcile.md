@@ -1,10 +1,17 @@
-# 005-shared-presentation-package-and-appearance-export: Reconcile (first part, at the accepted release scope)
+# 001-shared-presentation-package-and-appearance-export: Reconcile
 
-Reconcile of 2026-12-17, run after the internal release `presentation-6` (commit `a1bf7b2`, release commit `ca1074e`, tag `presentation-6`, not pushed). **This is the first part of Reconcile (plan C3, CP-R): the Story is not closed.** Slices 17 to 20 are unfinished by the Product Owner's decision, and the Story's own completion boundary (D-8, FR-060) is the delivery chain through a public-presentation release and the Landing handover (C4 to C6), which has not happened. `6. Reconcile` therefore stays `In Progress`, the Story stays `Not Completed` in the version hub, and the unfinished work migrates with the Story under the existing version transition. Nothing unfinished is represented as completed.
+**Closed on 2026-12-25** by the Product Owner's decision, at the delivered scope. Reconcile ran in two parts: the audit, Fundamental, Documentation and delivery chain on 2026-12-17, when the Story was `v3/005`, and the closing part on 2026-12-25. Sections and statements dated 2026-12-17 are kept as written then.
+
+## Closing decisions (Product Owner, 2026-12-25)
+
+- **Slice 17 is complete:** the records confirm it ([evidence](./03-implementation-log.md#slice-17-completed-2026-12-25)). The recorded size of `studio.js` is accepted.
+- **Slices 18, 19 and 20 are deferred** and leave this Story's scope. They were not done and stay unchecked. The approved specification and plan keep their text; Issue [`Q-092`](../../ISSUES.md) carries what they hold.
+- **VoiceOver and a real touch device were not tested.** The same Issue records it.
+- **The delivery chain and the handover are accepted** as recorded ([chain](./03-implementation-log.md#delivery-chain-record-fr-060-ac-059-2026-12-17), [handover](./handover-landing-coordination.md#6-final-handover-2026-12-17)).
 
 ## Entry gate
 
-Specify, Plan, Sandbox and Tasks `Completed`; Implement `Completed`, closed by the Product Owner at the accepted release scope (20 of 24 parent slices checked; Slices 17 to 20 open). No Show-Runner profile is configured. No implementation iteration is open.
+Specify, Plan, Sandbox, Tasks and Implement `Completed`; no implementation iteration is open. 21 of 24 parent slices are complete and three are deferred. Full Tests: the run of 2026-12-17 (6,603 of 6,610), whose seven failures were SC-002 in two engines, which passes now, and five load timeouts that passed alone. The later Full Tests of Story [003](../003-terminal-activity-colors/04-reconcile.md) on 2026-12-25 include this Story's suites. No Show-Runner profile is configured.
 
 ## Audit of requirements
 
@@ -12,18 +19,17 @@ Evidence for every row: [03-implementation-log.md](./03-implementation-log.md) p
 
 | Outcome | Requirements | Evidence and note |
 |---|---|---|
-| **Implemented** | FR-001 to FR-020, FR-022 to FR-029, FR-031 to FR-044, FR-047 to FR-059, FR-067 and their ACs; SC-001, SC-003, SC-005, SC-006; BC-01, BC-02, BC-05, BC-06, BC-08, BC-09, BC-12 | Slices 1 to 16, 21 to 23, passing gates (2,484 and 1,945 tests in the last two, the full run 6,603 of 6,610). FR-050 to FR-053, FR-060 steps 1 and 2: the local artifact and `presentation-6` |
+| **Implemented** | FR-001 to FR-020, FR-022 to FR-044, FR-047 to FR-060, FR-067 and their ACs, except those named below; SC-002, SC-003, SC-005, SC-006; BC-01, BC-02, BC-05, BC-08, BC-09, BC-12 | Slices 1 to 17, 21 to 24, passing gates (2,484 and 1,945 tests in the last two, the full run 6,603 of 6,610). FR-050 to FR-053, FR-060, AC-059: the delivery chain through `presentation-8`; FR-067, AC-067: the handover, both accepted on 2026-12-25. FR-030, AC-027, SC-002: [Slice 17](./03-implementation-log.md#slice-17-completed-2026-12-25) |
 | **Changed (approved)** | AC-003 (the manual Studio comparison) | The Product Owner declined the scripted comparison and performed an exploratory review of the running Studio instead, 2026-12-17: satisfied. No side-by-side comparison with the baseline was made ([by-hand record](../../../../../tests/status/TEST-STATUS-by-hand.md)). BC-01's automated layout equality stands |
 | **Changed (approved)** | FR-003, FR-055 (Sandbox case) | The case replaces the S1 review case and exercises navigation, transitions and release, the clock and reduced motion, the frames with consumer bodies and the included components; its ambient pause and the non-drag carousel control are not there, as those are not delivered. The S1 carousel and contained-layout designs are retained in `v3/005-shared-presentation-candidates` |
-| **Partial** | FR-030, FR-045 (frame controls); AC-027; SC-002 | Slice 17: the move and resize key is implemented and shown in both engines (BC-02); **SC-002 fails** on its own locator (F17-2, evidence preserved), the slice's gate was never completed; Studio's regression suites and BC-01 pass with it. Tracker: none (not a defect of the product); carried by the Story |
-| **Not delivered, carried** | FR-021, FR-062 (container, carousel, touch, hidden, pause rows), FR-063, FR-064, FR-065, FR-066 (world part); AC-019, AC-063, AC-064, AC-065, AC-066 | Slices 18 and 19, not implemented by the Product Owner's decision of 2026-12-17. SC-004's 320 px, pause and hidden steps; BC-03, BC-04, BC-10, BC-11 |
-| **Not delivered, carried** | FR-045, FR-046 (audit part), FR-061 (accessibility evidence), FR-062; AC-041, AC-042 (audit part), AC-061, AC-062; BC-06 (partly), BC-07 | Slice 20, not implemented. `Q-020`'s contrast correction itself is delivered (FR-046, AC-042's computed part, BC-08). No screen reader and no real touch device was used |
+| **Partial** | FR-045, FR-046, FR-061, FR-062; SC-001, SC-004; BC-06 | Delivered: the frames' controls (FR-045), the way back's contrast (FR-046, AC-042's computed part), the browser verification (FR-061), SC-001 with the pointer drag, SC-004's night and motion part. The rest is deferred by the Product Owner, 2026-12-25: `Q-092` |
+| **Deferred (Product Owner, 2026-12-25)** | FR-021, FR-062 (container, carousel, touch, hidden and pause rows), FR-063, FR-064, FR-065, FR-066 (world part); AC-019, AC-063 to AC-066; BC-03, BC-04, BC-10, BC-11 | Slices 18 and 19, not implemented: `Q-092` |
+| **Deferred (Product Owner, 2026-12-25)** | The accessibility audit and evidence of FR-045, FR-046, FR-061 and FR-062; AC-041, AC-042 (audit part), AC-061, AC-062; BC-07 | Slice 20, not implemented. No screen reader and no real touch device was used: `Q-092` |
 | **Deferred by earlier decision** | N-15 Knowledge Search and Working Tree Review for consumers | D-2 |
-| **Not yet, by design** | FR-060 steps 3 to 5, FR-067 (handover accepted), AC-059 steps 3 to 5, AC-067 | The public-presentation decision (C4), release (C5) and final verification and handover (C6) are the Product Owner's later checkpoints |
 
-The full list of open items is in the log's [carried-forward table](./03-implementation-log.md#carried-forward-work-for-the-version-transition); the unchecked slices of [03-tasks.md](./03-tasks.md) are the migrating record.
+Rows updated on 2026-12-25. The deferred requirements are in the approved [specification](./01-spec.md); nothing deferred is described as delivered.
 
-## Preserved, as decided
+## Preserved, as decided (2026-12-17)
 
 - **Bundle size.** `studio.js` 1,607,754 bytes, +2.03 % against the Slice 1 baseline, 400 over the +2 % tolerance; **accepted by the Product Owner for the first release**; the tolerance is unchanged ([sizes](./verification/sizes.md)). `studio.css` is inside its tolerance.
 - **Regression evidence.** Full run 2026-12-17: 6,610 executed, 6,603 passed, 7 failed: SC-002 in both engines (preserved evidence) and five load timeouts that passed in isolation (registered in `FLAKY.md`). Not repeated by this Reconcile.
@@ -32,6 +38,10 @@ The full list of open items is in the log's [carried-forward table](./03-impleme
 - **Handover.** [handover-landing-coordination.md](./handover-landing-coordination.md) lists what the package provides and does not, and names `presentation-6`.
 
 ## Fundamental updated
+
+**2026-12-25:** `product/visual-world.md`, `technical/visual-world.md` and `testing/test-infrastructure.md` no longer call the slices open parts of this Story: Slice 17 is stated as verified, and what is not built refers to `Q-092`. In the last one the path of the Sandbox consumer case was also repaired. No other Fundamental file named the slices as open.
+
+**2026-12-17:**
 
 | File | Why |
 |---|---|
@@ -51,10 +61,22 @@ The full list of open items is in the log's [carried-forward table](./03-impleme
 
 ## Registries
 
+- **`Q-092`: registered `Open` (2026-12-25).** It carries Slices 18 to 20, Studio's missing carousel control without dragging, and the untested VoiceOver and touch device. It replaces the statement below that the Story carries them.
+- **`Q-037` (SC-002's own locator):** `Resolved` on 2026-12-21 in v3.0; unchanged here.
+- **Release Blockers:** v3.1.1 has none.
+
+As recorded on 2026-12-17:
+
 - **`Q-020`: Resolved (2026-12-17).** The lettering contrast is corrected in the package and Studio and verified by computed contrast at every reference instant in both browser engines (BC-08) and by unit tests. **Remaining, unfinished and not part of the resolution:** the accessibility audit (Slice 20), screen-reader verification, and Studio's carousel SC 2.5.7 gap. They are carried by the Story, not by a new Issue, because nothing is a defect of delivered behavior.
 - **No Issue and no Release Blocker is registered or changed otherwise.** `Q-007` (real-browser verification) is not settled by the new browser suite and the Product Owner's review. `Q-032` is unchanged. The release blockers of the version are those of [RELEASE-BLOCKERS.md](../../../v2.1/RELEASE-BLOCKERS.md), unchanged by this Story.
 
-## Documentation currency (PM-1, FR-058, AC-055)
+## Product obligations at closure (2026-12-25)
+
+- **PM-1:** the statements about moving and resizing were checked and need no change ([17.4](./03-implementation-log.md#slice-17-completed-2026-12-25)). No page claims what is deferred. `impact` names 24 pages, the same number as before this closing part. Their check and their digests wait for the one check before the release, by the Product Owner's direction.
+- **PM-2:** no presentation release was produced.
+- **PM-3:** no changelog entry: this closure changes records only, and what the Story delivered is in versions already published.
+
+## Documentation currency (PM-1, FR-058, AC-055; 2026-12-17)
 
 Six pages had drifted sources: `studio`, `studio/knowledge`, `studio/terminals`, `reference/cli`, `reference/agent-integrations` and `reference/troubleshooting`. Their drifting sources are the Story's moves (`PaperComposer`, `StoryBoard`, `composer`, `guided`, `Cloud.tsx`, `claude-code.ts`, the search form and kite, `words.ts`, `DocumentWorkspace`, `editor-config`, `WorldLayout`, `run.ts`) and the two behavior changes. For each source, `git diff -M` against the Story's start showed extractions that kept behavior (the content moved to the package or was split from a modified file), apart from the two approved changes below; each page's statements were then checked against them.
 
@@ -68,4 +90,10 @@ Six pages had drifted sources: `studio`, `studio/knowledge`, `studio/terminals`,
 
 `presentation-7` (internal, PA-009) and `presentation-8` (public-presentation, PA-010 and PA-011) were produced from committed, tagged, clean revisions; the [delivery-chain record](./03-implementation-log.md#delivery-chain-record-fr-060-ac-059-2026-12-17) and the [final handover](./handover-landing-coordination.md#6-final-handover-2026-12-17) are complete at the accepted delivery scope. The pre-publication verification is [here](./verification/pre-publication-presentation-8.md). The documentation currency check above is the currency assessment; the Documentation `1.3.0` of both releases includes its corrections. Nothing was pushed or published.
 
-**State of the Story.** Everything Reconcile audits, consolidates and records is done at the accepted scope. **`6. Reconcile` is nevertheless left `In Progress`, on purpose:** the version-transition mechanism classifies a Story as unfinished by its closure, which the `6. Reconcile` cell alone records; closing the Story now would take Slices 17 to 20 (and the open end-to-end test SC-002) out of what the mechanism migrates, which the Product Owner asked to preserve. Setting the cell to `Completed` is one edit and awaits the Product Owner's decision on how the unfinished work travels (see the report).
+**State of the Story.** On 2026-12-17 `6. Reconcile` was left `In Progress` on purpose, so that Slices 17 to 20 would migrate with the Story. The decisions of 2026-12-25 end that: the Story is closed, and its remaining work is an Issue.
+
+## Verification of the closing part (2026-12-25)
+
+Only what this part changed was checked: `rdd validate` (0 errors, 0 warnings), the Documentation validator (120 of 120) and the links of the changed lines. No Full Tests and no product code change; every other result is reused from the runs named above.
+
+Not tested: VoiceOver, a real touch device. Closing this Story is not a release approval.

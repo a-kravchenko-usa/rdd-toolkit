@@ -22,8 +22,8 @@ Execution record of [03-tasks.md](./03-tasks.md). A fresh session reads this aft
 | 14. Markdown Preview moves to `./preview` | Complete, 2026-12-17 | None |
 | 15. Read-only Source view moves to `./source` | Complete, 2026-12-17; checkpoint C recorded | None |
 | 16. The way back's approved colors | Complete, 2026-12-17 | None |
-| 17. Move and resize without dragging | **Held, not complete (Awaiting Approval, 2026-12-17):** code and BC-02 done; the `studio.js` budget is 400 bytes exceeded (F17-1); SC-002 stopped by the circuit breaker (F17-2) | Product Owner direction on F17-1 and F17-2 |
-| 18. to 20. | **Not implemented, by the Product Owner's decision of 2026-12-17** (release priority over accessibility functionality); stay open for the version transition | None in this release |
+| 17. Move and resize without dragging | Complete, 2026-12-25 ([evidence](#slice-17-completed-2026-12-25)); held from 2026-12-17 until then | None |
+| 18. to 20. | **Not implemented.** Deferred by the Product Owner on 2026-12-25 and out of this Story's scope; Issue [`Q-092`](../../ISSUES.md) carries them | None in this Story |
 | 21. Sandbox consumer case and the consumer journeys | Complete at the adjusted scope, 2026-12-17 | None |
 | 22. Remaining browser scenarios | Complete at the adjusted scope, 2026-12-17 | None |
 | 23. Contracts document, size budgets and distribution integrity | Complete at the adjusted scope, 2026-12-17; `studio.js` tolerance exceeded and accepted by the Product Owner | None |
@@ -41,6 +41,8 @@ The Product Owner's decision, given with the resumption of Implement (verbatim i
 - **Authorized:** the final full regression run of up to 20 minutes. **Not authorized:** commit, tag, publication, ordered release, any change to Landing.
 
 ### Carried-forward work (for the version transition)
+
+**Superseded on 2026-12-25:** Slice 17 is [complete](#slice-17-completed-2026-12-25), and the other rows are carried by Issue [`Q-092`](../../ISSUES.md). The table is kept as it was.
 
 Open at the end of this Implement, by that decision. Every item is also unchecked in [03-tasks.md](./03-tasks.md); the requirement text stays in the specification.
 
@@ -1108,6 +1110,15 @@ Both code checkpoints, the gate (attempt 2, with the one flaky file passing in i
 
 Not complete. Open: the Product Owner's disposition of F17-1 (and of D17-1 for notice), direction on F17-2, then SC-002 to pass, BC-01 and the whole gate. Implement is `Awaiting Approval`.
 
+### Slice 17 completed (2026-12-25)
+
+Checked at Reconcile against the records; no test was run again.
+
+- **SC-002 (F17-2): passed in Chromium and WebKit**, 2026-12-25 12:27, in the Full Tests of Story [003](../003-terminal-activity-colors/04-reconcile.md) ([TEST-STATUS.md](../../../../../tests/status/TEST-STATUS.md)). The hypothesis was right: the lookup met the Specify row first. The test was corrected on 2026-12-21 under Issue `Q-037`, together with two stale expectations it had hidden, and the Product Owner accepted that the same day ([v3.0 registry](../../../v3.0/ISSUES.md)). Read against plan §8.3, the test covers the scenario with two small differences: it reaches the entries by focus and Enter instead of the arrow keys, and it does not assert that Source can be edited. `foundation-keys.test.ts` covers the arrow keys and `theme-change.test.ts` types in Studio's Source, in the same workspace.
+- **The rest of the gate, in the same run:** BC-02 (12 checks) and BC-01 passed in both engines, as did `packages/presentation`, `apps/studio` and `apps/sandbox`. The run's one failure, an image-drop test, is not this Story's; the Product Owner accepted it with Story 003. Application code has not changed since.
+- **17.4, Documentation:** `studio/terminals` states the third key, the pad, the 24 pixel step, the arrow keys, Shift with an arrow, Escape, the wrapped cloud's move-only pad and the same key on document windows; the glossary names the key. Both agree with the code's tests and with Fundamental. No page needed a change.
+- **F17-1:** the Product Owner accepts the recorded size of `studio.js`, 1,607,754 bytes ([sizes](./verification/sizes.md)). Later Stories have changed the file since; their growth is not part of this record.
+
 ## Slice 21: Sandbox consumer case and the consumer journeys (2026-12-17)
 
 **Complete at the Product Owner's adjusted scope** ([decision](#product-owner-decision-2026-12-17-first-release-priority)). Ran on Sonnet 5.5 (allocation: Sonnet, high effort).
@@ -1524,4 +1535,4 @@ States that later slices must remove (rule R-1).
 | Slice 9 | The compatibility record [landing-compat-2026-12-17.md](./verification/landing-compat-2026-12-17.md) binds to the release tool's sources at that time and to stand-in component entries | Repeated in full on the final package and tool: [landing-compat-final-2026-12-17.md](./verification/landing-compat-final-2026-12-17.md), `Result: compatible`. **Removed.** The old record stays refused by the gate |
 | Slices 10 to 15 | The release tool's sources changed (entry allowances, stub detection for split entries), so the gate refuses Slice 9's compatibility record for them. With every entry now marked Provided, the incomplete-artifact refusal no longer stops this package by itself; what refuses an ordered release until then is the stale compatibility record, the approvals and the provenance step | The complete run is recorded ([landing-compat-final-2026-12-17.md](./verification/landing-compat-final-2026-12-17.md)): **Removed**, with the condition that the record binds to the tool's sources at the tag |
 | Slice 17 | `apps/sandbox/src/world.ts` carries an extra `resizeRect` re-export that nothing uses now that the arrange candidates are in the package; the S1 review case imports the pad's components through the bridge | Slice 21. **Removed** |
-| Slice 17 | `tests/browser/test/sc-002.test.ts` exists and fails (F17-2), and Studio's `studio.js` is 400 bytes over its approved tolerance (F17-1) | **Carried forward by the Product Owner's decision of 2026-12-17**: the overrun is accepted for this release and recorded ([sizes](./verification/sizes.md)); SC-002 and Slice 17's gate stay open with Slices 17 to 20. Not a state later slices of this release remove |
+| Slice 17 | `tests/browser/test/sc-002.test.ts` exists and fails (F17-2), and Studio's `studio.js` is 400 bytes over its approved tolerance (F17-1) | **Carried forward by the Product Owner's decision of 2026-12-17**: the overrun is accepted for this release and recorded ([sizes](./verification/sizes.md)); SC-002 and Slice 17's gate stay open with Slices 17 to 20. Not a state later slices of this release remove. **Ended 2026-12-25:** [Slice 17 completed](#slice-17-completed-2026-12-25) |

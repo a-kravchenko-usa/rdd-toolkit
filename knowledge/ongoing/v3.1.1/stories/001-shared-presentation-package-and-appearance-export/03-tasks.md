@@ -397,7 +397,7 @@ Groups may be authorized singly or chained (G1–G2, G3–G4, G5–G6 are natura
   - **Done when:** the real sign renders the approved values in Studio and in a consumer page and measures at least 4.5:1 throughout.
   - **Show-Runners (after tests pass):** None; user-facing, but no profile is configured.
 
-- [ ] **17. Move and resize without dragging** (M10)
+- [x] **17. Move and resize without dragging** (M10)
   - **Scope:** Move `candidate/arrange.ts`, `ArrangeControl.tsx` and `arrange.css` into `./windows`, unchanged but for import paths. Wire the four-arrow key into **every** `FloatingWindow` title bar (pinned and unpinned document windows and Working Tree Review) and into the Porthole cloud through a keys slot, open and wrapped. The wrapped move bounds become one rule shared by the drag and the pad. Behavior exactly as notes §2.2.
   - **Inputs:** notes §2.2, §5; spec FR-030; plan §4; `+product/studio.md`, `+product/visual-world.md`.
   - **Dependencies:** 5, 12, 13
@@ -408,7 +408,7 @@ Groups may be authorized singly or chained (G1–G2, G3–G4, G5–G6 are natura
   - [x] **17.1 Pure step maths and pad in the package: 24 px step, far edge then near edge, limit messages, pad fixed where it opened**
   - [x] **17.2 Keys in the title bars and the cloud's keys slot, wrapped form move-only**
   - [x] **17.3 Keyboard and focus: Enter opens with focus inside, arrows move, Shift + arrows resize, Escape and Done return focus to the key; keys do not reach the world or the terminal**
-  - [ ] **17.4 SC-002 as a browser test; affected Documentation statements**
+  - [x] **17.4 SC-002 as a browser test; affected Documentation statements**
   - **Verify (after full parent slice):**
     - Automated: `npm test -- --workspace packages/presentation --workspace apps/studio --workspace tests/browser`.
     - Regression: frame, document-layer, porthole, working-tree and terminal suites.
@@ -419,6 +419,7 @@ Groups may be authorized singly or chained (G1–G2, G3–G4, G5–G6 are natura
   - **Show-Runners (after tests pass):** None; user-facing, but no profile is configured.
 
 - [ ] **18. Carousel option and the contained world's approved layout** (M10)
+  - **Deferred (Product Owner, 2026-12-25):** not implemented and no longer in this Story's scope; its work is carried by Issue [`Q-092`](../../ISSUES.md).
   - **Scope:** Move `candidate/CarouselControls.tsx`, `carousel.css` and the `worldFit` and `wayBackHeight` parts of `candidate/region.tsx` into the package. `carouselControls` on `World`, default `false`, not set by Studio. In `layout="contained"` only: below 640 px of region width the picture is laid out at 640 px and scaled as one, with chrome, way back, chips, windows and pad unscaled. The way back's board stands 58 px above the region's bottom border when the region is narrower than 900 px **and** the chips are shown; otherwise 72 px.
   - **Inputs:** notes §2.3, §2.4, §5, §7; spec FR-064, FR-066; plan-contracts §5.1.
   - **Dependencies:** 5, 11, 12, 16
@@ -439,6 +440,7 @@ Groups may be authorized singly or chained (G1–G2, G3–G4, G5–G6 are natura
   - **Show-Runners (after tests pass):** None; no profile is configured.
 
 - [ ] **19. Ambient pause, suspension while hidden and touch** (M10)
+  - **Deferred (Product Owner, 2026-12-25):** not implemented and no longer in this Story's scope; its work is carried by Issue [`Q-092`](../../ISSUES.md).
   - **Scope:** `motion.ambient` pause for CSS, SMIL and scripted ambient movement; suspension while the document is hidden; pointer and touch handling for carousel, journey, entries and frames with the existing thresholds and clamping. No pause control in Studio.
   - **Inputs:** plan §1.4; spec FR-021, FR-063, FR-065, §10.3.
   - **Dependencies:** 11, 12, 17, 18
@@ -459,6 +461,7 @@ Groups may be authorized singly or chained (G1–G2, G3–G4, G5–G6 are natura
   - **Show-Runners (after tests pass):** None; no profile is configured.
 
 - [ ] **20. Accessibility audit of the shared entries** (M10)
+  - **Deferred (Product Owner, 2026-12-25):** not implemented and no longer in this Story's scope; its work is carried by Issue [`Q-092`](../../ISSUES.md).
   - **Scope:** Contrast over the appearance model, roles, names, states and focus order of every shared control, and the WCAG 2.2 AA audit record in `verification/accessibility.md`, with automated evidence and assistive-technology verification in separate sections.
   - **Inputs:** spec FR-045, FR-046, FR-061, FR-062; plan §4, §7.2, §8.6; [discovery-consumer-requirements.md](./discovery-consumer-requirements.md); `+product/visual-world.md`; the v3 `ISSUES.md`.
   - **Dependencies:** 13, 14, 15, 16, 17, 18, 19
@@ -566,6 +569,10 @@ By the Product Owner's decision ([log](./03-implementation-log.md#product-owner-
 - **22:** SC-004 keeps the night environment, the `ui` switch without a color transition and the way back's contrast; the 320 px and 200 % layout, ambient pause and hidden-page steps belong to Slices 18 and 19. SC-005, SC-006 and the isolation guards are complete.
 - **23:** the contracts document states what the entries provide; `carouselControls`, `motion.ambient`, hidden-page suspension and the narrow-container scaling are listed as not provided. The `studio.js` overrun is recorded as a measurement with the Product Owner's exception, not as a stop.
 - **24:** the full run, `produce-local`, provenance, the compatibility run and the evidence pack are done on the content that exists. The Studio comparison (24.3) stays the Product Owner's. Implement does not become `Completed`.
+
+## Scope decision of 2026-12-25
+
+By the Product Owner's decision at Reconcile, Slice 17 is complete ([evidence](./03-implementation-log.md#slice-17-completed-2026-12-25)) and Slices 18, 19 and 20 are deferred and leave this Story's scope. They stay unchecked because they were not done. Issue [`Q-092`](../../ISSUES.md) carries their work. The statements above and in the slices that the unfinished work is carried by the version transition are history.
 
 ## Product Owner checkpoints
 

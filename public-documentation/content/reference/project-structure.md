@@ -36,7 +36,7 @@ caption: An RDD project's files and who writes them.
 alt: A folder tree of an RDD project with labels for the Toolkit, the agent and the user.
 ```
 
-Your application code, tests and other files sit beside these. `rdd init` also leaves an empty hidden file, `.gitkeep`, in `knowledge/fundamental/` and in `v1/stories/`. In a folder that was not empty, `rdd init` creates no `v1`; see [`rdd init`](/docs/reference/cli/#init).
+Your application code, tests and other files sit beside these. `rdd init` also leaves an empty hidden file, `.gitkeep`, in `knowledge/fundamental/` and in `v1/stories/`, because Git does not keep empty folders. The agent commands do the same for a folder they leave empty, and remove the file when the first Story or document arrives. In a folder that was not empty, `rdd init` creates no `v1`; see [`rdd init`](/docs/reference/cli/#init).
 
 ## Root files {#root}
 

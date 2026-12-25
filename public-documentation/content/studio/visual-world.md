@@ -104,7 +104,7 @@ The order of a level is the sign at the root, then the folders, then everything 
 
 Two folder states are drawn in both cities:
 
-- **Empty:** a folder that was read and holds nothing is a building of minimum height whose windows stay dark, without a door, and it cannot be entered. One exception: an empty `stories/` folder where the New Story action stands can be entered, so that a new version's first Story can be started. A `.gitkeep` that `rdd init` leaves in an otherwise empty `knowledge/fundamental/` or `stories/` folder, so that Git keeps it, is not drawn, and the folder still counts as empty.
+- **Empty:** a folder that was read and holds nothing is a building of minimum height whose windows stay dark, without a door, and it cannot be entered. One exception: an empty `stories/` folder where the New Story action stands can be entered, so that a new version's first Story can be started. An empty `.gitkeep`, which `rdd init` and the agent commands leave in an otherwise empty folder, such as `knowledge/fundamental/` or `stories/`, so that Git keeps it, is not drawn, and the folder still counts as empty.
 - **Unknown:** a folder whose contents are not known, because it cannot be read or a limit of what Studio reads was reached, is drawn with softened colors, a dashed outline, no door and dark windows. It is never shown as empty and cannot be entered.
 
 ```visual

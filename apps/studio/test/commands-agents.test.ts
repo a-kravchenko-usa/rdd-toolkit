@@ -301,7 +301,7 @@ describe("the shipped Codex adapter", () => {
     "rdd-tasks": { kind: "story", path: STORY },
     "rdd-implement": { kind: "story", path: STORY },
     "rdd-reconcile": { kind: "story", path: STORY },
-    "rdd-fix": { kind: "none", path: null },
+    "rdd-fix": { kind: "version", path: "knowledge/ongoing/v2" },
     "rdd-register-version": { kind: "none", path: null },
     "rdd-release-version": { kind: "version", path: "knowledge/ongoing/v2" },
   };

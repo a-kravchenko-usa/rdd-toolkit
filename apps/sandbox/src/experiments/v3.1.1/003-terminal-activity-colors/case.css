@@ -1,0 +1,57 @@
+/* Story v3.1.1/003 Sandbox: review furniture, and the sketch of the colour laid over the real terminal cloud. Mock only. */
+.ta-root { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#cfe6f5, #f6ece6); color: #24222b; font: 0.8125rem/1.4 system-ui, -apple-system, sans-serif; }
+.ta-root[data-scheme="dark"] { background: linear-gradient(#12102a, #262140); color: #ece4f0; }
+.ta-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 8px 14px 6px; }
+.ta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; width: 100%; }
+.ta-row label { display: inline-flex; align-items: center; gap: 6px; }
+.ta-choice { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; border: 0; margin: 0; padding: 0; }
+.ta-choice legend { float: left; margin-right: 6px; opacity: 0.7; padding: 0; line-height: 2; }
+.ta-panel button, .ta-panel select { font: inherit; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(128, 120, 130, 0.55); background: transparent; color: inherit; cursor: pointer; }
+.ta-panel button[aria-pressed="true"] { background: #3d405b; border-color: #3d405b; color: #fff; }
+.ta-said { opacity: 0.8; }
+.ta-contrast { position: fixed; right: 12px; bottom: 6px; z-index: 2000; margin: 0; display: flex; gap: 12px; opacity: 0.75; font-size: 0.75rem; }
+
+/* the mock screen */
+.ta-screen { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; box-sizing: border-box; height: 100%; padding: 6px 8px; outline: none; color: var(--ct-fg); font: 0.75rem/1.45 ui-monospace, "SF Mono", Menlo, monospace; }
+.ta-lines { display: flex; flex-direction: column; min-height: 0; overflow: hidden; white-space: pre; }
+.ta-cmds { display: flex; flex-wrap: wrap; gap: 4px; }
+.ta-cmds button { font: 0.6875rem/1.3 system-ui, sans-serif; padding: 2px 8px; border-radius: 999px; border: 1px dashed rgba(128, 120, 130, 0.7); background: transparent; color: inherit; cursor: pointer; }
+
+/* ---- what every variant shares: the word, without the dot ---- */
+.ta-term { display: contents; }
+.ta-term .ct-pill i, .ta-term .ct-wrapped-head i { display: none; }
+.ta-term .ct-pill, .ta-term .ct-pill:has(i) { padding: 0.25rem 0.625rem; }
+.ta-term[data-worded="false"] .ct-pill { display: none; }
+/* the word stays at the narrowest header: today's rule that shrinks the pill to its dot goes */
+.ta-term .ct-head .ct-pill { font-size: 0.71875rem; white-space: nowrap; }
+.ta-term[data-on="true"][data-pill="true"] .ct-pill { background: color-mix(in srgb, var(--ta-c) var(--ta-pill), var(--ct-surface)); }
+/* the minimized cloud: the word stands first, so that a long name is cut and never the word */
+.ta-term[data-command="true"] .ct-wrapped-head small { font-size: 0; }
+.ta-term[data-command="true"] .ct-wrapped-head small::before { content: var(--ta-word); font-size: 0.71875rem; font-weight: 700; color: var(--ct-ink); }
+.ta-term[data-neutral-focus="true"] [data-porthole] .ct-body:focus-within { box-shadow: inset 0 0 0 0.125rem var(--ct-muted), 0 0.0625rem 0 var(--ct-rim); }
+
+/* ---- A: a ring round the terminal's screen (outside it, so it takes no room and lies over no text) ---- */
+.ta-term[data-on="true"][data-look="ring"] .ct-body,
+.ta-term[data-on="true"][data-look="ring"] .ct-peek { outline: 4px solid color-mix(in srgb, var(--ta-c) var(--ta-line), transparent); outline-offset: 1px; }
+.ta-term[data-pulse="true"][data-look="ring"] .ct-body { animation: ta-outline var(--ta-period) ease-in-out infinite !important; }
+.ta-term[data-pulse="true"][data-look="ring"] .ct-peek { animation: ta-outline var(--ta-period) ease-in-out infinite; }
+@keyframes ta-outline { 50% { outline-color: color-mix(in srgb, var(--ta-c) var(--ta-low), transparent); } }
+
+/* ---- B: the cloud's own outline ---- */
+.ta-term[data-on="true"][data-look="edge"] [data-porthole] .ct-puff { stroke: color-mix(in srgb, var(--ta-c) var(--ta-line), var(--ct-line)); stroke-width: 7; stroke-opacity: 1; }
+.ta-term[data-on="true"][data-look="edge"] [data-porthole] .ct-rim { stroke-opacity: 0 !important; }
+.ta-term[data-pulse="true"][data-look="edge"] [data-porthole] .ct-puff { animation: ta-stroke var(--ta-period) ease-in-out infinite; }
+@keyframes ta-stroke { 50% { stroke-opacity: var(--ta-low); } }
+
+/* ---- C: a soft wide band inside the cloud's edge (the rim is clipped to the cloud, so half of the stroke shows) ---- */
+.ta-term[data-on="true"][data-look="band"] [data-porthole] .ct-rim { stroke: color-mix(in srgb, var(--ta-c) var(--ta-line), transparent); stroke-width: 22; }
+.ta-term[data-pulse="true"][data-look="band"] [data-porthole] .ct-rim { animation: ta-stroke var(--ta-period) ease-in-out infinite; }
+
+.ta-term[data-still="true"] * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .ta-term * { animation: none !important; } }
+
+/* ---- side fix asked by the Product Owner: the minimized header's keys stand clear of the screen and its ring. The small cloud keeps its size; its screen starts lower. ---- */
+.ta-term[data-roomy="true"] [data-porthole] .ct-wrapped { padding-top: 15px; }
+.ta-term[data-roomy="true"] .ct-wrapped .ct-peek { margin-top: 12px; }
+.ta-term[data-roomy="true"] [data-porthole] .ct-unwrap { top: 12px; }
+.ta-term[data-roomy="true"] .ct-keys-wrapped { margin-top: -2px; }

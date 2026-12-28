@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { listedConversations } from "../../src/page/commands/composer.js";
 import { parseServerMessage } from "../../src/page/commands/protocol.js";
 import type { Conversation } from "../../src/page/commands/protocol.js";
-import { appliesTo, headingOf } from "../../src/page/terminal/TerminalCloud.js";
+import { activityOf, appliesTo, headingOf } from "../../src/page/terminal/TerminalCloud.js";
 import { screenTail } from "../../src/page/terminal/tail.js";
 
 // The Porthole and the letter's earlier chats (Story v2/010; Product Owner direction of 2026-12-13): the pure parts behind what they show.
@@ -35,7 +35,7 @@ describe("the header's words", () => {
     expect(appliesTo("rdd-sync-superstory", "knowledge/ongoing/v2/stories/004-game", "superstory")).toBe("Superstory 004");
     expect(appliesTo("rdd-specify", "knowledge/ongoing/v2/stories/004-game", "superstory")).toBe("New Story in Superstory 004");
     expect(appliesTo("rdd-specify", "knowledge/ongoing/v2/stories")).toBe("New Story");
-    expect(appliesTo("rdd-fix", undefined)).toBe("Defect");
+    expect(appliesTo("rdd-fix", "knowledge/ongoing/v3.1.1")).toBe("Version v3.1.1");
     expect(appliesTo("rdd-register-version", undefined)).toBe("New version");
     expect(appliesTo("rdd-plan", "somewhere/else")).toBe("Project");
   });
@@ -43,7 +43,8 @@ describe("the header's words", () => {
   it("name a command terminal by its command and a shell by itself, with the state in a word", () => {
     const shell = { id, label: "Terminal 2", state: "running" as const };
     expect(headingOf({ ...shell, started: "rdd-superstory", target: "knowledge/ongoing/v2/stories/004-game", targetKind: "superstory" }, true)).toMatchObject({ title: "/rdd-superstory", where: "Superstory 004 · Terminal 2" });
-    expect(headingOf(shell, true)).toEqual({ title: "Terminal 2", where: "shell", name: { text: "Terminal 2", in: "title" }, word: "Running", dot: "running" });
+    // Story v3.1.1/003 (D-6): a terminal that only runs says no state and has no dot
+    expect(headingOf(shell, true)).toEqual({ title: "Terminal 2", where: "shell", name: { text: "Terminal 2", in: "title" } });
     const command = { ...shell, started: "rdd-plan", target: "knowledge/ongoing/v2/stories/003-export-reports" };
     expect(headingOf(command, true)).toMatchObject({ title: "/rdd-plan", where: "Story 003 · Terminal 2" });
     expect(headingOf({ ...shell, started: "rdd-register-version" }, true)).toMatchObject({ title: "/rdd-register-version", where: "Terminal 2" });
@@ -51,10 +52,29 @@ describe("the header's words", () => {
     expect(headingOf(command, true).name).toEqual({ text: "Terminal 2", in: "where", lead: "Story 003 · " });
     expect(headingOf({ ...shell, started: "rdd-register-version" }, true).name).toEqual({ text: "Terminal 2", in: "where" });
     expect(headingOf({ ...shell, label: "Release notes" }, true).name).toEqual({ text: "Release notes", in: "title" });
-    expect(headingOf(shell, false)).toMatchObject({ word: "Reconnecting…", dot: "waiting" });
+    expect(headingOf(shell, false)).toMatchObject({ word: "Reconnecting…" });
     expect(headingOf({ ...shell, state: "ending" }, true)).toMatchObject({ word: "Ending…" });
-    expect(headingOf({ ...shell, state: "ended", exit: { code: 0 } }, true)).toMatchObject({ word: "Exited · 0", dot: "ended" });
-    expect(headingOf({ ...shell, state: "ended", exit: { signal: "SIGHUP" } }, false)).toMatchObject({ word: "Exited · SIGHUP", dot: "ended" });
+    expect(headingOf({ ...shell, state: "ended", exit: { code: 0 } }, true)).toMatchObject({ word: "Exited · 0" });
+    expect(headingOf({ ...shell, state: "ended", exit: { signal: "SIGHUP" } }, false)).toMatchObject({ word: "Exited · SIGHUP" });
+  });
+
+  // Story v3.1.1/003 (FR-001, FR-016, FR-020)
+  it("say the activity of a running terminal in words, and color it only while Studio can tell", () => {
+    const shell = { id, label: "Terminal 2", state: "running" as const };
+    const working = { state: "working" as const, pulse: true };
+    const done = { state: "finished" as const, failed: false, id: 3 };
+    expect(headingOf(shell, true, working).word).toBe("Working");
+    expect(headingOf(shell, true, done).word).toBe("Done");
+    expect(headingOf(shell, true, { ...done, failed: true }).word).toBe("Done, with error");
+    expect(headingOf(shell, true, { state: "waiting" }).word).toBe("Your turn");
+    expect(headingOf(shell, true, working).dot).toBeUndefined();
+    expect(activityOf(shell, true, working)).toEqual({ state: "working", pulse: true });
+    expect(activityOf(shell, true, done)).toEqual({ state: "finished" });
+    expect(activityOf(shell, true, undefined)).toBeUndefined();
+    expect(headingOf(shell, false, working).word).toBe("Reconnecting…");
+    expect(activityOf(shell, false, working)).toBeUndefined();
+    expect(headingOf({ ...shell, state: "ending" }, true, working).word).toBe("Ending…");
+    expect(activityOf({ ...shell, state: "ending" }, true, working)).toBeUndefined();
   });
 });
 

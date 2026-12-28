@@ -162,7 +162,7 @@ describe("Studio from the installed package, sending to a stand-in Codex (macOS,
 
   const preview = (session: Session, text: string): Promise<Json | undefined> => ask(session, { type: "preview", revision: 1, agent: "codex", command: "rdd-fix", text }, "preview-result");
   const send = (session: Session, text: string, choices: Json): Promise<Json | undefined> =>
-    ask(session, { type: "dispatch", agent: "codex", command: "rdd-fix", target: { kind: "none", path: null }, destination: { kind: "new", model: null, effort: null, ...choices }, text, cols: 100, rows: 30 }, "dispatch-result");
+    ask(session, { type: "dispatch", agent: "codex", command: "rdd-fix", target: { kind: "version", path: "knowledge/ongoing/v1" }, destination: { kind: "new", model: null, effort: null, ...choices }, text, cols: 100, rows: 30 }, "dispatch-result");
 
   studioIt("sends the command by the Skill's path, with the required launch argument and the chosen effort and model", async () => {
     const where = machine("codex-studio");

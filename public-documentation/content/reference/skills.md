@@ -1,4 +1,4 @@
-Methodology 3.1.0 includes 16 agent commands, all beginning with `/rdd-`. This page lists, for each one, what it is for, how to invoke it, what it needs and what it leaves behind. What each stage means is explained on its own page in [The Story lifecycle](/docs/story-lifecycle/).
+Methodology 3.1.1 includes 16 agent commands, all beginning with `/rdd-`. This page lists, for each one, what it is for, how to invoke it, what it needs and what it leaves behind. What each stage means is explained on its own page in [The Story lifecycle](/docs/story-lifecycle/).
 
 ## How agent commands work {#how}
 
@@ -235,7 +235,7 @@ In the agent, enter the command followed by the problem's identifier. Replace `<
 
 ## `/rdd-register-version` {#rdd-register-version}
 
-Registers a version: a folder in `knowledge/ongoing/` with its hub, its two registries and an empty `stories/`. In a new, empty project, `rdd init` has already registered `v1`. See [Register and release versions](/docs/guides/versions/#further).
+Registers a version: a folder in `knowledge/ongoing/` with its hub, its two registries and an empty `stories/`, held by an empty `.gitkeep`. In a new, empty project, `rdd init` has already registered `v1`. See [Register and release versions](/docs/guides/versions/#further).
 
 For the first version of a project that has none, replace `<new-version>` with the name you choose, such as `v1`:
 
@@ -279,7 +279,7 @@ You can name the released version, the destination version or a new version's na
 | Arguments | Optionally, in words: the released version, the destination, a new version's name |
 | Requires | The version being released must be `In Development`: the one you name, or the only one. The destination is the only other version in development; if there is none, a new one is created, named with the next major number (`v1` becomes `v2`) unless you name it; if there are several, the agent asks |
 | Your decisions | For each Story whose implementation has started but which is not closed: copy it to the destination or leave it |
-| Result | Stories not yet implemented are moved to the destination, closed Stories stay; fix workspaces are moved; registries are carried over; the released version is `Released`, with its release date |
+| Result | Stories not yet implemented are moved to the destination, closed Stories and Story 000 stay; fix workspaces are moved; registries are carried over; the released version is `Released`, with its release date |
 
 ## `/rdd-rename-version` {#rdd-rename-version}
 
@@ -305,7 +305,7 @@ When several versions are in development, name the one to rename. Replace `<vers
 | Arguments | The new name and, when several versions are in development, the version to rename, written `<version> to <new-version>` |
 | Requires | A version recorded `In Development`, and a new name that is not used yet by any entry of `knowledge/ongoing/` (letter case ignored) and is a safe folder name: no spaces, slashes, brackets, parentheses, `<`, `>`, `#`, `?` or `%`, not starting with a dot, and not a name RDD uses itself, such as `stories` |
 | Refuses, and changes nothing | A missing new name; several versions in development and none named; no version in development; a version that does not exist or is `Released`; a name that is taken or not safe; a request it cannot read unambiguously; a Sandbox folder already in the way; a document it would have to repair but cannot read; a migration in progress |
-| Result | The version folder and hub under the new name; links, link text that repeats the path, and paths written as code that point into the version repaired in the project's Markdown knowledge, including released versions and Fundamental knowledge; a `Formerly` line in the hub naming the old name and the date; the `Version` field of each of the version's Story hubs set to the new name |
+| Result | The version folder and hub under the new name; links, link text that repeats the path, and paths and Sandbox routes written as code that point into the version repaired in the project's Markdown knowledge, including released versions and Fundamental knowledge; a `Formerly` line in the hub naming the old name and the date; the `Version` field of each of the version's Story hubs set to the new name |
 | Does not | Change statuses, identifiers, approvals or evidence; rewrite names that appear only as words ("Story v3/002"), quoted output or look-alike text; touch product versions, manifests, tags, source files, tests or `tests/status/`; run Git |
 | Afterwards | Its report lists what it repaired and what it deliberately left. Other working copies and branches, and agent sessions that use the old Story paths, have to catch up |
 
@@ -347,7 +347,7 @@ In the agent, enter the following to start a migration or to continue one:
 |---|---|
 | Lifecycle | Migration, outside the Story lifecycle |
 | Arguments | Optionally, in words: guidance and a version name |
-| Requires | The four governing documents, the `knowledge/` folder and a version that is `In Development` |
+| Requires | The four governing documents, the `knowledge/` folder and a version that is `In Development`; an interrupted migration also continues in a version that was released since |
 | Your decisions | The Charter, the structure of Fundamental knowledge, each area before it is written, what happens to each old source, and closure |
 | Refuses, and changes nothing | A missing prerequisite; a migration that is closed, or held by another session |
 | Records | `knowledge/ongoing/<version>/stories/000-migration/`, one per project |
@@ -355,7 +355,7 @@ In the agent, enter the following to start a migration or to continue one:
 
 ## Superstory commands {#superstory-commands}
 
-`/rdd-superstory` and `/rdd-sync-superstory` are **Available with limitations**: they were tested with Claude Code only. See [Platforms and limitations](/docs/reference/platforms/#superstories). They need a project on methodology 3.1.0. RDD Studio can send both; see [Superstory actions](/docs/studio/terminals/#superstories).
+`/rdd-superstory` and `/rdd-sync-superstory` are **Available with limitations**: they were tested with Claude Code only. See [Platforms and limitations](/docs/reference/platforms/#superstories). They need a project on methodology 3.1.0 or later. RDD Studio can send both; see [Superstory actions](/docs/studio/terminals/#superstories).
 
 | Command | What it does |
 |---|---|

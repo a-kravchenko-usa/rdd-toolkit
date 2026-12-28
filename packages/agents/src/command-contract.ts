@@ -8,7 +8,7 @@ export type CommandId = (typeof COMMAND_IDS)[number];
 
 export const isCommandId = (value: unknown): value is CommandId => typeof value === "string" && (COMMAND_IDS as readonly string[]).includes(value);
 
-/** The kinds of target each control sends: the Ghost Building a `stories/` folder, a board's Run a Story, a version hub's Release its version, the pad rocket's pencil (Story v3/010) the version it stands by, a Superstory's controls the Superstory (Story v3.1/005; a New Superstory a `stories/` folder), the other two nothing. */
+/** The kinds of target each control sends: the Ghost Building a `stories/` folder, a board's Run a Story, a version hub's Release its version, the pad rocket's pencil (Story v3/010) the version it stands by, Report a defect the version it stands in (Story v3.1.1/004), a Superstory's controls the Superstory (Story v3.1/005; a New Superstory a `stories/` folder), New Version nothing. */
 export const COMMAND_TARGETS: Readonly<Record<CommandId, readonly TargetKind[]>> = {
   "rdd-specify": ["stories", "story", "superstory"],
   "rdd-plan": ["story"],
@@ -18,7 +18,7 @@ export const COMMAND_TARGETS: Readonly<Record<CommandId, readonly TargetKind[]>>
   "rdd-reconcile": ["story"],
   "rdd-superstory": ["superstory", "stories"],
   "rdd-sync-superstory": ["superstory"],
-  "rdd-fix": ["none"],
+  "rdd-fix": ["version"],
   "rdd-register-version": ["none"],
   "rdd-release-version": ["version"],
   "rdd-rename-version": ["version"],

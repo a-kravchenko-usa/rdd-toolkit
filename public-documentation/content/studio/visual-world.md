@@ -21,7 +21,7 @@ Objects are labeled with the exact name of their file or folder. A name too long
 
 In the Ongoing city, Studio recognizes certain files and folders by their position and their exact name, as the methodology lays them out, and draws each as its own object. Recognition never depends on content. Anything else, including a recognized name in another letter case or at another depth, is drawn as an ordinary building for a folder or billboard for a Markdown file.
 
-At the root of the Ongoing city stand, before the entrance sign, the fruit tree of [Working Tree Review](/docs/studio/terminals/#working-tree) and the rocket on its pad (see [Shortcuts to versions](#shortcuts)). When the project has a `README.md` at its root, a **Project README** scroll stands before the fruit tree; see [The project's README](/docs/studio/knowledge/#readme). The root also holds two actions, New Version after the versions and Report a defect; see [New Story, New Version and Report a defect](/docs/studio/terminals/#new).
+At the root of the Ongoing city stand, before the entrance sign, the fruit tree of [Working Tree Review](/docs/studio/terminals/#working-tree) and the rocket on its pad (see [Shortcuts to versions](#shortcuts)). When the project has a `README.md` at its root, a **Project README** scroll stands before the fruit tree; see [The project's README](/docs/studio/knowledge/#readme). The root also holds one action, New Version, after the versions. Report a defect stands inside each version recorded `In Development`. See [New Story, New Version and Report a defect](/docs/studio/terminals/#new).
 
 The objects of the Ongoing city:
 
@@ -82,13 +82,13 @@ In a project whose methodology version defines Superstories, Studio decides from
 | Object | What it stands for | What its look shows |
 |---|---|---|
 | Stepped high-rise | A Superstory's folder, `<version>/stories/<NNN>-<name>/` | A flag on its roof with one sign and a count, such as "2/4". The building itself is the same for every state |
-| Parts list | The Superstory's hub | The parts in the order of its table, each with its number, name and recorded status, with the count and whether the Superstory is closed. With more than twelve parts, it says how many more there are. NOT RECORDED when the table cannot be read |
+| Parts list | The Superstory's hub | The parts in the order of its table, each with a sign for its recorded status, its number and its name, with the count, such as "2/4", and whether the Superstory is closed. A removed part is struck through, and a dashed ring means that the status cannot be read. With more than twelve parts, it says how many more there are. NOT RECORDED when the table cannot be read |
 | Construction site with a PAUSED banner | A part whose row in the table reads `Paused` | Its floors as for any Story; the banner comes from the table alone |
 | Bare concrete block with dashed windows | A numbered folder in `stories/` that holds numbered folders and has no usable hub | That there is no information. Its words give the reason and what you can do |
 
 - **The flag's sign** is the first of these that is true: a part waits for your decision or a stage for your approval; a part is in progress; a part is paused; nothing has started; the Superstory is closed. Without any of them the flag shows the count alone. When a needed record cannot be read, it says "no information". The words in the list of entries always give every state.
 - **The count** is the finished parts of all parts that are neither `Removed` nor `Proposed`. A closed Superstory is one whose hub says so; the count never decides it.
-- **Inside,** the hub stands first. Each part is an ordinary Story with the same objects, documents and [Story actions](/docs/studio/terminals/#story-actions). An approved part without a folder has no building; the parts list says "no folder yet".
+- **Inside,** the hub stands first. Each part is an ordinary Story with the same objects, documents and [Story actions](/docs/studio/terminals/#story-actions). An approved part without a folder has no building; the parts list shows it with an empty ring, like any part not started, and the list of entries says "no folder yet".
 - **A table that is out of date.** When a part's row and the part's own hub have given different statuses for two minutes, the parts list and the words say so, name the part and both statuses, and suggest `/rdd-sync-superstory`. Studio still shows the table, and never runs the command by itself. It says nothing of this in a version that is not recorded `In Development`.
 
 ## The Fundamental city {#fundamental}
@@ -104,7 +104,7 @@ The order of a level is the sign at the root, then the folders, then everything 
 
 Two folder states are drawn in both cities:
 
-- **Empty:** a folder that was read and holds nothing is a building of minimum height whose windows stay dark, without a door, and it cannot be entered. One exception: an empty `stories/` folder where the New Story action stands can be entered, so that a new version's first Story can be started. A `.gitkeep` that `rdd init` leaves in an otherwise empty `knowledge/fundamental/` or `stories/` folder, so that Git keeps it, is not drawn, and the folder still counts as empty.
+- **Empty:** a folder that was read and holds nothing is a building of minimum height whose windows stay dark, without a door, and it cannot be entered. One exception: an empty `stories/` folder where the New Story action stands can be entered, so that a new version's first Story can be started. An empty `.gitkeep`, which `rdd init` and the agent commands leave in an otherwise empty folder, such as `knowledge/fundamental/` or `stories/`, so that Git keeps it, is not drawn, and the folder still counts as empty.
 - **Unknown:** a folder whose contents are not known, because it cannot be read or a limit of what Studio reads was reached, is drawn with softened colors, a dashed outline, no door and dark windows. It is never shown as empty and cannot be entered.
 
 ```visual

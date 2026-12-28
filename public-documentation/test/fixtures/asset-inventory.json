@@ -195,9 +195,9 @@
     "id": "VA-18",
     "kind": "screenshot",
     "purpose": "Terminal cloud",
-    "shows": "A running terminal cloud with its header: the state, the name, and the wrap and close keys",
+    "shows": "A terminal cloud in which something runs: the header with the word Working, the name and the wrap and close keys, and the soft yellow ring round the screen",
     "caption": "A terminal in Studio.",
-    "alt": "A terminal window shaped like a cloud, titled Terminal 1, with a Running state and wrap and close keys.",
+    "alt": "A terminal window shaped like a cloud, titled Terminal 1, with the word Working, wrap and close keys and a soft yellow ring round its screen.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
     "line": 39,
@@ -212,7 +212,7 @@
     "alt": "A composer titled with the command, with the user's text, the choice of where it runs, the exact command, and Cancel and Send buttons.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 120,
+    "line": 149,
     "section": "Sending a command to the agent"
   },
   {
@@ -224,7 +224,7 @@
     "alt": "A board listing six stages with their recorded states and one suggested action.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 151,
+    "line": 180,
     "section": "Story actions"
   },
   {
@@ -236,7 +236,7 @@
     "alt": "A window listing changed files with a difference and a Discard Changes button.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 253,
+    "line": 282,
     "section": "Reviewing working-tree changes"
   },
   {

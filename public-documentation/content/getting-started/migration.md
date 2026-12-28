@@ -45,7 +45,7 @@ Run npm root -g, then read rdd-toolkit/docs/preparing-an-existing-project.md ins
 - The agent checks your project and lists what has to be moved aside, such as files that would block initialization. Nothing moves until you approve it by name, nothing is deleted, and each move is recorded in `rdd-preparation/RECORD.md`.
 - Before moving anything, it asks you to confirm that nothing else is changing the project.
 - A moved `AGENTS.md`, `CLAUDE.md` or other instruction file no longer instructs your agent until its knowledge has been migrated.
-- If your `DEVELOPMENT_METHODOLOGY.md` or `TEST_METHODOLOGY.md` is identical to the bundled one, nothing is moved: the agent points you to [adoption](/docs/getting-started/existing-project/#adopt) instead.
+- If your `DEVELOPMENT_METHODOLOGY.md` or `TEST_METHODOLOGY.md` is identical to the bundled one, nothing is moved, even if you customized the other one: the agent points you to [adoption](/docs/getting-started/existing-project/#adopt) instead. Before you confirm it, the agent lists the governing documents you customized: they stay your own, and `rdd update` will not update them.
 - When it has finished, it gives you the commands to run yourself. Until you run `rdd init`, the moves can be undone.
 
 ### Initialize the project {#initialize}
@@ -91,6 +91,7 @@ Contradictions and defects are recorded as findings, and one that needs your dec
 Progress is kept in files, not in the conversation. Start a new session and enter `/rdd-migrate` again: the agent reports where the migration stands and continues.
 
 - **If the earlier session was cut off,** for example because its terminal was closed while it was working, the new one reports that the migration is still held and changes nothing. Make sure that the earlier session has really ended, then authorize the takeover, naming the details that the agent shows. Do not delete the lock folder yourself.
+- **If the version was released in the meantime,** the migration stays in that version and continues there. New Issues go to the version that is `In Development`; the agent asks if there are several or none.
 - **If the preparation was cut off,** give the agent the same instruction in a new session. It continues from `rdd-preparation/RECORD.md`.
 
 ## How it ends {#end}

@@ -101,7 +101,7 @@ rdd init
 
 ```output
 Project root: /Users/you/projects/example
-Already initialized with methodology 3.1.0. Nothing was changed: rdd init does not update or verify an initialized project.
+Already initialized with methodology 3.1.1. Nothing was changed: rdd init does not update or verify an initialized project.
 ```
 
 With `--agent`, it adds the listed integrations to the initialized project, or completes one that the manifest records only in part. It creates files that are missing and not recorded, records those already present and identical, and never repairs a recorded file.

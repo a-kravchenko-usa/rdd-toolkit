@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { GROUND_PLACES, ONGOING_PATH, ONGOING_SIGN_ID, isVersionFolder, kindOf, ongoingRecognizer } from "../../src/world/ongoing.js";
-import { FUNDAMENTAL_CITY, ONGOING_CITY, activate, buildCity, cityOf, crumbsOf, follow, levelOf, listOf, objectOf, roleOf, shouldAdopt, statusLines, worldOfArea, type CityState } from "../../src/world/city.js";
+import { GROUND_PLACES, OPENING_PLACE, ONGOING_PATH, ONGOING_SIGN_ID, isVersionFolder, kindOf, ongoingRecognizer } from "../../src/world/ongoing.js";
+import { CHIPS_ROOM, FUNDAMENTAL_CITY, ONGOING_CITY, activate, buildCity, cityOf, crumbsOf, follow, followOpening, levelOf, listOf, objectOf, openingPlaceOf, roleOf, shouldAdopt, statusLines, worldOfArea, type CityState } from "../../src/world/city.js";
 import type { Entry, ObservationView } from "../../src/world/view.js";
 
 // Story v2/009, slice 3 (plan VC-06, the recognition and the kind words; FR-004 to FR-009, FR-011, FR-016; AC-004, AC-005, AC-007, AC-009): the pure recognition of Ongoing's entries by position, exact name and
@@ -106,9 +106,9 @@ describe("what stands in Ongoing and in what order (FR-004, FR-009, SD-8; AC-004
   const ids = (...path: string[]): string[] => (levelOf(s, path) ?? []).map((entry) => entry.id);
 
   it("begins with the ONGOING sign and the folders, then the rest, in the observation's order", () => {
-    // Story v2/010 (FR-007, FR-008): the root's two actions stand after everything observed.
+    // Story v2/010 (FR-007, FR-008): the root's action stands after everything observed; Report a defect stands in its version (Story v3.1.1/004).
     // Story v2/011 (FR-012): the three bare places of the ground stand before the sign.
-    expect(ids()).toEqual([...GROUND_PLACES, ONGOING_SIGN_ID, P("v2"), P("v-nohub"), P("V3"), P("v4"), P("stories"), P("v9.md"), "@action/new-version", "@action/fix"]);
+    expect(ids()).toEqual([...GROUND_PLACES, ONGOING_SIGN_ID, P("v2"), P("v-nohub"), P("V3"), P("v4"), P("stories"), P("v9.md"), "@action/new-version"]);
     expect(objectOf(s, ONGOING_SIGN_ID)).toEqual({ kind: "city-sign", sign: { city: "ongoing", name: "ONGOING", directory: "knowledge/ongoing" } });
     expect(roleOf(s, ONGOING_SIGN_ID)).toBe("sign");
     expect(crumbsOf(["v2", "stories"], "Ongoing")).toEqual(["Ongoing", "v2", "stories"]);
@@ -335,8 +335,8 @@ describe("facts in the world: a failed reading is neutral, nothing earlier is ke
   });
 
   it("changes nothing structural: the same levels, order and ids with every kind of fact", () => {
-    // the New Story action is placed by the recorded status (Story v2/010, FR-005): it is no entry, and every entry is the same with every kind of fact
-    const shape = (facts: Facts): string[][] => ["", "v2", "v2/stories", "v2/stories/001-a"].map((p) => (levelOf(cityWith(facts), p === "" ? [] : p.split("/")) ?? []).map((e) => e.id).filter((id) => !id.startsWith("@action/new-story/")));
+    // New Story and Report a defect are placed by the recorded status (Story v2/010, FR-005; Story v3.1.1/004): they are no entry, and every entry is the same with every kind of fact
+    const shape = (facts: Facts): string[][] => ["", "v2", "v2/stories", "v2/stories/001-a"].map((p) => (levelOf(cityWith(facts), p === "" ? [] : p.split("/")) ?? []).map((e) => e.id).filter((id) => !/^@action\/(new-story|fix)\//.test(id)));
     expect(shape(readFacts())).toEqual(shape(initialFacts()));
     expect(shape({ kind: "failed" })).toEqual(shape({ kind: "unsupported" }));
     expect(shape(readFacts())).toEqual(shape({ kind: "failed" }));
@@ -472,9 +472,9 @@ describe("the Release action stands on the hub of a version recorded In Developm
       expect(listed(facts).map((item) => item.id)).not.toContain("@release/v2");
       expect(releaseAt(cityWith(facts), ["v2"])).toBeUndefined();
     }
-    expect(caption(readFacts({ status: "Released" }))).toContain("No release action: v2 is recorded Released.");
-    expect(caption(readFacts({ status: { no: "invalid" } }))).toContain("No release action: v2's status cannot be read.");
-    expect(caption(readFacts({ status: "In Development" })).join(" ")).not.toContain("No release action");
+    expect(caption(readFacts({ status: "Released" }))).toContain("No release or defect action: v2 is recorded Released.");
+    expect(caption(readFacts({ status: { no: "invalid" } }))).toContain("No release or defect action: v2's status cannot be read.");
+    expect(caption(readFacts({ status: "In Development" })).join(" ")).not.toContain("No release or defect action");
   });
 });
 
@@ -571,7 +571,7 @@ describe("a Superstory and its nested Stories (v3.1/005)", () => {
     const said = "0 of 2 parts finished, 1 in progress, 1 not started, 001 awaits your approval, not closed (recorded)";
     expect(label(GOOD, "004-game")).toBe(`004-game, Superstory, ${said}`);
     expect(labels(GOOD, "v2", "stories", "004-game")[0]).toBe("004-game.md, Superstory hub, 0 of 2 parts finished, not closed (recorded); parts: 001 moves in progress; 003 themes not started, no folder yet");
-    expect(objectOf(cityOn(GOOD), `${GAME}/004-game.md`)).toEqual({ kind: "superstory-hub", hub: { rows: [{ number: "001", name: "moves", status: "in-progress" }, { number: "003", name: "themes", status: "no-folder" }], count: "0 of 2 parts finished", closure: "not closed" } });
+    expect(objectOf(cityOn(GOOD), `${GAME}/004-game.md`)).toEqual({ kind: "superstory-hub", hub: { rows: [{ number: "001", name: "moves", status: "in-progress" }, { number: "003", name: "themes", status: "no-folder" }], count: "0/2", closure: "not closed" } });
     // the city shows no object for a part without a folder (FR-010)
     expect((levelOf(cityOn(GOOD), ["v2", "stories", "004-game"]) ?? []).some((entry) => entry.id.includes("003-themes"))).toBe(false);
     expect(captionOf(cityOn(GOOD), ["v2", "stories"], GAME)).toContain(`004-game: ${said}.`);
@@ -667,6 +667,48 @@ describe("a Superstory and its nested Stories (v3.1/005)", () => {
     for (const [status, why] of [["Released", "No New Story action: v2 is recorded Released."], [{ no: "invalid" }, "No New Story action: v2's status cannot be read."]] as [Recorded<VersionStatus>, string][]) {
       const base = GOOD.kind === "read" ? { ...GOOD, versions: { [V2]: { ...GOOD.versions[V2]!, status } } } : GOOD;
       expect(at(base)).toEqual({ last: `${GAME}/a-note.md`, words: [why] });
+    }
+  });
+});
+
+describe("where Ongoing's root opens (Issue Q-040)", () => {
+  const world = (versions: boolean, readme: boolean): CityState =>
+    worldOfArea(true, { presence: "present", node: dir("knowledge", dir("ongoing", ...(versions ? [version("v1", dir("stories"))] : [])), dir("fundamental")) }, undefined, true, readme).ongoing;
+  /** Every place nearer the README brings its scroll 100 px down. */
+  const from = (top: number) => (place: number): number => top + (OPENING_PLACE - place) * 100;
+  const at = { path: [], selectedId: null, centerIndex: OPENING_PLACE };
+
+  it("is the usual place while the scroll is clear of the chips there, and otherwise only as many places nearer as it takes", () => {
+    expect(openingPlaceOf(world(false, true), from(CHIPS_ROOM))).toBe(OPENING_PLACE);
+    expect(openingPlaceOf(world(false, true), from(CHIPS_ROOM - 1))).toBe(1);
+    expect(openingPlaceOf(world(false, true), from(CHIPS_ROOM - 101))).toBe(0);
+    expect(openingPlaceOf(world(false, true), from(-1_000))).toBe(0);
+  });
+
+  it("is the empty place with a version, whether or not there is a README and however high its scroll then stands (Issue Q-089), and the usual place with no version or no city", () => {
+    for (const readme of [true, false]) {
+      const state = world(true, readme);
+      expect(levelOf(state, [])?.[openingPlaceOf(state, from(-1_000))]?.id).toBe(GROUND_PLACES[2]);
+    }
+    for (const state of [world(false, false), { kind: "none" } as CityState]) expect(openingPlaceOf(state, from(-1_000))).toBe(OPENING_PLACE);
+  });
+
+  it("is where the world stands with a version when the README is found after it opened", () => {
+    const [bare, withIt] = [world(true, false), world(true, true)];
+    const followed = followOpening(bare, withIt, at, from(-1_000));
+    expect(followed.kind === "stay" && at.centerIndex + followed.shift).toBe(openingPlaceOf(withIt, from(-1_000)));
+  });
+
+  it("is the same when the README is found after the world opened, as long as the user has not moved", () => {
+    const [bare, withIt] = [world(false, false), world(false, true)];
+    expect(followOpening(bare, withIt, at, from(CHIPS_ROOM))).toEqual({ kind: "stay", shift: 0, selectedId: null });
+    expect(followOpening(bare, withIt, at, from(-1_000))).toEqual({ kind: "stay", shift: -OPENING_PLACE, selectedId: null });
+    for (const moved of [{ ...at, centerIndex: 3 }, { ...at, selectedId: ONGOING_SIGN_ID }]) expect(followOpening(bare, withIt, moved, from(-1_000))).toEqual(follow(bare, withIt, moved));
+  });
+
+  it("follows as ever with a version, and when a README or a version comes or goes later", () => {
+    for (const [drawn, next] of [[world(true, false), world(true, true)], [world(false, true), world(false, false)], [world(false, true), world(true, true)], [world(false, false), world(true, true)]] as const) {
+      expect(followOpening(drawn, next, at, from(-1_000))).toEqual(follow(drawn, next, at));
     }
   });
 });

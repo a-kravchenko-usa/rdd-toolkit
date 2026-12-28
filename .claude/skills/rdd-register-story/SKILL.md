@@ -25,7 +25,7 @@ With `--superstory <identity>`, follow section 6 instead of this section and sec
 
 ## 3. Initialize Story Template
 
-Create the Story directory and the following two files, then update the selected Version Control Hub as described below:
+Create the Story directory and the following two files, remove an empty `.gitkeep` from `stories/` ([Empty folders](../../../DEVELOPMENT_METHODOLOGY.md#1-knowledge--document-architecture)), then update the selected Version Control Hub as described below:
 
 `<NNN>-<story-name>.md`:
 

@@ -21,11 +21,19 @@ export interface Heading {
   readonly title: string;
   /** For a command: where it applies and the terminal's name; for a shell: that it is one. */
   readonly where: string;
-  /** The state in a word, and its kind for the dot beside it. */
-  readonly word: string;
-  readonly dot: "running" | "waiting" | "ended";
+  /** The state in a word; left out, none is said. */
+  readonly word?: string | undefined;
+  /** Its kind, for a dot beside the word; left out, no dot is drawn, and a minimized terminal shows the word also where it shows the terminal's name. */
+  readonly dot?: "running" | "waiting" | "ended" | undefined;
   /** The terminal's own name, where one stands in the header (the title of a shell, the second line of a command): with `rename`, it is the part the user may replace. */
   readonly name?: { readonly text: string; readonly in: "title" | "where"; /** What stands before the name on its line. */ readonly lead?: string } | undefined;
+}
+
+/** What goes on in a terminal, for its color: the consumer decides it, the frame only draws it. */
+export interface TerminalActivity {
+  readonly state: "working" | "waiting" | "finished";
+  /** The color breathes gently; with reduced motion it is still. */
+  readonly pulse?: boolean | undefined;
 }
 
 /** What the cloud hands its body: what the wrapped cloud repeats comes from the emulator, and a line sent at the prompt ends the effort hint. */
@@ -56,6 +64,8 @@ export interface TerminalCloudFrameProps {
   onWrappedChange?: ((wrapped: boolean) => void) | undefined;
   /** What the header says; left out, the cloud has none (the Sandbox). */
   heading?: Heading | undefined;
+  /** Colors the ring round the screen, open and minimized, and the word's pill; left out, there is no color. It changes no size. */
+  activity?: TerminalActivity | undefined;
   /** For a running terminal started from a command whose agent declares the control: the effort it started with, and how it is changed. */
   effort?: { readonly started: string | undefined; readonly resumed: boolean; readonly change: EffortChange; readonly onChange: () => void } | undefined;
   /** Lets the user replace the heading's `name` in place; it says whether the name was taken (false: it stays open, for another). Left out, the name is only read. */
@@ -126,7 +136,7 @@ const sameRect = (a: Rect, b: Rect): boolean => a.x === b.x && a.y === b.y && a.
 /** How long a cloud takes to wrap or unwrap (ms). */
 const WRAP_MS = 260;
 
-export function TerminalCloudFrame({ label, bodyTitle, rect: given, onRectChange, startAt, placeWrapped, onWrappedChange, heading, effort, rename, confirming = false, index, initial, box, from, top, view, scheme, cloud, term, z, durationMs, fadeTop, fadeBottom, masked = false, watermark, onRaise, onClose, onGone, children }: TerminalCloudFrameProps) {
+export function TerminalCloudFrame({ label, bodyTitle, rect: given, onRectChange, startAt, placeWrapped, onWrappedChange, heading, activity, effort, rename, confirming = false, index, initial, box, from, top, view, scheme, cloud, term, z, durationMs, fadeTop, fadeBottom, masked = false, watermark, onRaise, onClose, onGone, children }: TerminalCloudFrameProps) {
   const motion = useCloud(durationMs ?? approved.cloud.durationMs, undefined, initial);
   const [own, setOwn] = useState<Rect | null>(null);
   const moved = given ?? own;
@@ -191,7 +201,9 @@ export function TerminalCloudFrame({ label, bodyTitle, rect: given, onRectChange
   const nameNode = heading?.name === undefined ? undefined : <TerminalName name={heading.name.text} label={label} rename={rename} />;
   const header = heading === undefined ? undefined : (
     <>
-      <span className="ct-pill" data-state={heading.dot}><i aria-hidden />{heading.word}</span>
+      {heading.word === undefined ? null : (
+        <span className="ct-pill" data-state={heading.dot} data-activity={activity?.state}>{heading.dot === undefined ? null : <i aria-hidden />}{heading.word}</span>
+      )}
       {/* the location stands under the name, so that neither is cut however long a command's name or a Story's number is */}
       <span className="ct-name">
         <b className="ct-title">{heading.name?.in === "title" ? <>{heading.name.lead}{nameNode}</> : heading.title}</b>
@@ -210,8 +222,14 @@ export function TerminalCloudFrame({ label, bodyTitle, rect: given, onRectChange
     </>
   );
 
+  // reduced motion asked for by the consumer stops the breathing as the system's setting does (the stylesheet's)
+  const drawn = activity === undefined ? undefined : { state: activity.state, pulse: activity.pulse === true && !forcedStill };
+  // a word with no dot is all that says the state, so it takes the minimized line also where the terminal's name stands there
+  const wordOnly = heading?.dot === undefined ? heading?.word : undefined;
+
   return (
     <Cloud
+      {...(drawn === undefined ? {} : { activity: drawn })}
       cloud={cloud}
       term={term}
       box={box}
@@ -228,6 +246,7 @@ export function TerminalCloudFrame({ label, bodyTitle, rect: given, onRectChange
       fadeTop={fadeTop ?? approved.cloud.fadeTop}
       fadeBottom={fadeBottom ?? approved.cloud.fadeBottom}
       label={label}
+      {...(heading?.word === undefined ? {} : { description: heading.word })}
       marker={MARKER}
       arrange={pastelIsometric.chrome[scheme].document}
       {...(bodyTitle === undefined ? {} : { bodyTitle })}
@@ -239,15 +258,18 @@ export function TerminalCloudFrame({ label, bodyTitle, rect: given, onRectChange
       wrapRef={wrapRef}
       wrappedRef={wrappedRef}
       onUnwrap={() => shape(false)}
-      peekLabel={`Unwrap ${label}${heading === undefined ? "" : `, ${heading.word}`}`}
+      peekLabel={`Unwrap ${label}${heading?.word === undefined ? "" : `, ${heading.word}`}`}
       peek={
         <>
           <span className="ct-wrapped-head">
-            <i aria-hidden data-state={heading?.dot ?? "running"} />
+            {heading !== undefined && heading.dot === undefined ? null : <i aria-hidden data-state={heading?.dot ?? "running"} />}
             <b>{heading?.title ?? label}</b>
-            <small>{heading === undefined || heading.title === label ? (heading?.word ?? "") : label}</small>
+            {wordOnly === undefined ? <small>{heading === undefined || heading.title === label ? (heading?.word ?? "") : label}</small> : <small data-word>{wordOnly}</small>}
           </span>
-          <span className="ct-peek">{tail.map((row, i) => <span key={i}>{row}</span>)}</span>
+          <span className="ct-peek-box">
+            <span className="ct-peek">{tail.map((row, i) => <span key={i}>{row}</span>)}</span>
+            {drawn === undefined ? null : <span aria-hidden className="ct-ring" data-activity={drawn.state} {...(drawn.pulse ? { "data-pulse": true } : {})} />}
+          </span>
         </>
       }
       closeRef={closeRef}

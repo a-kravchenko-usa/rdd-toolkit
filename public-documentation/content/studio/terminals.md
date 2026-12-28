@@ -6,7 +6,7 @@ RDD Studio is **Available with limitations**; see [Platforms and limitations](/d
 
 - **Studio is running** for the project, on a Mac with Apple silicon, or on Linux (see [Platforms and limitations](/docs/reference/platforms/#studio) for what was verified), for terminals. See [Starting Studio](/docs/studio/#start).
 - **For commands to the agent:** a computer on which terminals are available, because each command runs in a terminal, a new one unless you type it into a running session; the project records an agent integration, its agent commands are installed (under `.claude/skills/` for Claude Code, `.agents/skills/` for OpenAI Codex), and that agent is installed and logged in; the Toolkit does not check the login. See [Agent integrations](/docs/reference/agent-integrations/).
-- **For New Story and recording a release:** a version recorded `In Development`, in a project on methodology 2.2.0 or later. Without readable records, these actions are not offered.
+- **For New Story, Report a defect and recording a release:** a version recorded `In Development`, in a project on methodology 2.2.0 or later. Without readable records, these actions are not offered.
 - **For Working Tree Review:** the project is a Git repository, and Git is installed on your computer.
 
 ## Terminals {#terminals}
@@ -21,7 +21,7 @@ A terminal in Studio is an ordinary terminal: your own login shell, started in t
 
 2. Type in the terminal as in any other.
 
-Each terminal cloud has a header with its state, such as "Running" or "Exited · 0", its name, and three round keys: **move and resize**, **wrap**, which folds it into a small cloud showing its name, its state and the last three rows of its screen, and **close**. A wrapped cloud goes to the upper-left corner of the page, below the chips at the top left, each next one directly below the one before, when there is free room there; otherwise it stays where it was. Unwrapping it puts the whole cloud back where it stood before you wrapped it, unless you moved the small cloud in the meantime. Move a cloud by its header or body, and resize it from its rim; or use the move and resize key, which opens a small pad that moves the cloud, or changes its width or height, by 24 pixels at a press. With the pad open, the arrow keys move the cloud, Shift with an arrow resizes it, and Escape closes the pad. A wrapped cloud has the same key beside its unwrap mark, and its pad only moves it. Document windows have the same key in their title bar. In a terminal, Tab goes to the program; to leave the terminal with the keyboard, press Control+Shift+Escape, which moves the focus to the cloud's close key.
+Each terminal cloud has a header with its name, a word for its state when there is one to say, such as "Working" or "Exited · 0" (see [Colors and states](#activity)), and three round keys: **move and resize**, **wrap**, which folds it into a small cloud showing its command or name, its state in a word and a color, and the last three rows of its screen, and **close**. A wrapped cloud goes to the upper-left corner of the page, below the chips at the top left, each next one directly below the one before, when there is free room there; otherwise it stays where it was. Unwrapping it puts the whole cloud back where it stood before you wrapped it, unless you moved the small cloud in the meantime. Move a cloud by its header or body, and resize it from its rim; or use the move and resize key, which opens a small pad that moves the cloud, or changes its width or height, by 24 pixels at a press. With the pad open, the arrow keys move the cloud, Shift with an arrow resizes it, and Escape closes the pad. A wrapped cloud has the same key beside its unwrap mark, and its pad only moves it. Document windows, and the windows of Agent sessions, Working Tree Review and the launcher, have the same key in their title bar. In a terminal, Tab goes to the program; to leave the terminal with the keyboard, press Control+Shift+Escape, which moves the focus to the cloud's close key.
 
 - **Limits.** At most 16 terminals can run at once. Each keeps 1,000 lines of scrollback. A paste of more than 4 MiB is refused whole. The page shows no message when one of these limits refuses a terminal or a paste.
 - **Closing.** Closing a terminal ends its shell and the programs in it. If a program may still be running, Studio asks first. Once it is closed, the terminal's cloud blurs and fades away where it stood, in about half a second. A terminal whose program ended stays readable and says how it ended, until you close it.
@@ -32,18 +32,47 @@ Each terminal cloud has a header with its state, such as "Running" or "Exited ·
 Terminals have your normal permissions. The Toolkit's own statement of what that means, shown by `rdd studio --help`, reads:
 
 > [!WARNING]
-> "Terminals run with your normal user permissions on this computer. Anything you or a program run here can read, change or delete anything your account can. Studio does not sandbox, restrict, monitor or approve what runs in a terminal, and shows no approval of its own for an agent's actions. Stopping Studio ends its terminals and the programs running in them; programs that detach themselves from a terminal, or that a command starts outside it (for example background servers or applications it opens), can keep running. Images you drop on a terminal are copied to a private temporary folder outside the project, kept until that terminal's program ends, and readable from there by what runs in it."
+> "Terminals run with your normal user permissions on this computer. Anything you or a program run here can read, change or delete anything your account can. Studio does not sandbox, restrict, monitor or approve what runs in a terminal, and shows no approval of its own for an agent's actions. It shows only whether something is running, waiting for you or finished. Stopping Studio ends its terminals and the programs running in them; programs that detach themselves from a terminal, or that a command starts outside it (for example background servers or applications it opens), can keep running. Images you drop on a terminal are copied to a private temporary folder outside the project, kept until that terminal's program ends, and readable from there by what runs in it."
 
-Studio does not read what a terminal prints, except to draw the last rows of a wrapped cloud and to know whether the program has asked for bracketed paste before an image's location is pasted (see [Giving an agent an image](#images)), and never writes terminal content to a file. On macOS, a terminal's privacy permissions are generally those of the application that started `rdd studio`. On a Mac without Apple silicon, Studio runs, but the cloud says that terminals are unavailable and why; see [Troubleshooting](/docs/reference/troubleshooting/#studio-terminals).
+Studio does not read what a terminal prints, except to draw the last rows of a wrapped cloud, to take the state that a program reports about itself (see [Colors and states](#activity)) and to know whether the program has asked for bracketed paste before an image's location is pasted (see [Giving an agent an image](#images)), and never writes terminal content to a file. On macOS, a terminal's privacy permissions are generally those of the application that started `rdd studio`. On a Mac without Apple silicon, Studio runs, but the cloud says that terminals are unavailable and why; see [Troubleshooting](/docs/reference/troubleshooting/#studio-terminals).
 
 ```visual
 id: VA-18
 kind: screenshot
 purpose: Terminal cloud
-shows: A running terminal cloud with its header: the state, the name, and the wrap and close keys
+shows: A terminal cloud in which something runs: the header with the word Working, the name and the wrap and close keys, and the soft yellow ring round the screen
 caption: A terminal in Studio.
-alt: A terminal window shaped like a cloud, titled Terminal 1, with a Running state and wrap and close keys.
+alt: A terminal window shaped like a cloud, titled Terminal 1, with the word Working, wrap and close keys and a soft yellow ring round its screen.
 ```
+
+## Colors and states {#activity}
+
+A soft color round a terminal's screen, and a word in its header, say whether something runs in it, waits for you or has finished. A wrapped cloud shows the same.
+
+| What goes on | Color | Word |
+|---|---|---|
+| Something runs | Yellow, gently pulsing | "Working" |
+| A program says that it waits for you | Red | "Your turn" |
+| It has finished | Green | "Done", or "Done, with error" |
+| Nothing to say | None | None |
+
+- **An ordinary command** that you start in a shell shows "Working" once it has run for 3 seconds, and "Done" when it has ended and the shell is free again. A shorter command shows nothing, and so does a command that you suspend.
+- **A program that takes the keyboard for itself,** such as an editor, a pager, `ssh` or an agent that reports nothing, shows nothing. Studio goes by what the system says, not by a program's name.
+- **A program that reports its state** through the terminal protocol OSC 7501 is followed instead, at once. Claude Code does: this was checked with version 2.1.358 on macOS, with a stand-in for the model. No support for it was found in OpenAI Codex, so while Codex runs its terminal shows no state.
+- **Green does not mean success.** A command that failed reads "Done". An error is said only when a program reports one, or when the terminal's own program ends with a failure, as in "Exited · 1".
+- **Green ends when you have seen it:** press the terminal, unwrap it or move into it with the keyboard. If it already has the focus when its work finishes, green ends by itself after a few seconds, counted only while the browser window is in front. Every open page of the same Studio shows the same.
+- **Pulsing** stops after about 2 minutes, and the yellow stays. With reduced motion nothing pulses.
+- **Screen readers** find the word with the terminal, and hear once when it waits for you or has finished.
+
+Known limits:
+
+- "Working" does not mean that something moves on: a script that waits for a line of input is still running.
+- In a second shell that you open inside the shell, commands show "Working" but no "Done" after them.
+- If a program that reported "Working" is killed while a longer command around it goes on, "Working" stays until that command ends.
+- Where the system's tools that Studio asks are missing, as in a minimal Linux container, no state is shown and terminals work as usual.
+- The colored ring is faint in the light theme; the word says the same.
+
+The state is information only: Studio answers nothing and approves nothing with it.
 
 ## Giving an agent an image {#images}
 
@@ -96,16 +125,16 @@ Every control opens the same composer, the **letter**:
 
 2. Under **Your text**, write what the command needs, such as a feature description for a new Story.
 
-   For a Story's command, the text already holds the Story's folder path, after `--story` for Specify; for a release, the version's name. Enter adds a line; only **Send** sends.
+   For a Story's command, the text already holds the Story's folder path, after `--story` for Specify; for a new Story or a defect report, the version's folder path; for a release, the version's name. Enter adds a line; only **Send** sends.
 
 3. Under **Where it runs**, choose **Start a new Claude Code session**.
 4. Optionally, choose a **Model** (Opus, Sonnet or Haiku) and a **Reasoning effort** (low, medium, high or max). "the agent's default" passes no choice.
 5. Check **Exact command sent**: it shows the command and your text exactly as they will be sent to the agent.
 6. Press **Send**.
 
-   The letter folds into a paper airplane, and a new terminal grows where it vanished, with Claude Code running the command. Studio shows no message saying what it did, and never says that a command succeeded, finished or is waiting.
+   The letter folds into a paper airplane, and a new terminal grows where it vanished, with Claude Code running the command. Studio shows no message saying what it did. The terminal shows with a color and a word whether Claude Code works, waits for you or has finished; see [Colors and states](#activity).
 
-From here, the work happens in the agent's conversation in that terminal: answer its questions there, including Claude Code's own permission questions, which Studio never answers. Studio never reports that a command succeeded or finished; the world changes only when the project's files do.
+From here, the work happens in the agent's conversation in that terminal: answer its questions there, including Claude Code's own permission questions, which Studio never answers. Studio never says that a command succeeded: "Done" means only that the agent has finished. The world changes only when the project's files do.
 
 **Cancel**, or Escape, crumples the letter and sends nothing. If the connection is lost before Studio answers, the page says that the outcome is not known and keeps the letter; it never sends it again by itself.
 
@@ -159,25 +188,25 @@ alt: A board listing six stages with their recorded states and one suggested act
 
 ## New Story, New Version and Report a defect {#new}
 
-Three further controls start work that does not belong to one Story yet. They open the letter with an empty text, and the letter does not send an empty one.
+Three further controls start work that does not belong to one Story yet. The letter does not send a text without your description.
 
 | Control | Where it stands | What to write |
 |---|---|---|
 | New Story | A ghost building at the end of the `stories/` level of a version recorded `In Development` | What you want built and why, as for [Specify](/docs/story-lifecycle/specify/#start) |
 | New Version | An empty launchpad at the root of the Ongoing city, after the versions | The new version's name and, for a further version, its base; see [Register and release versions](/docs/guides/versions/) |
-| Report a defect | A translucent repair workshop at the root of the Ongoing city, and a button beside a focused `fixes` shop | The defect, as for [Fix a bug](/docs/guides/fix-a-bug/#start) |
+| Report a defect | A translucent repair workshop at the end of the level of a version recorded `In Development`, and a button beside that version's focused `fixes` shop | The defect, as for [Fix a bug](/docs/guides/fix-a-bug/#start) |
 
-The letter of New Story does not add the version to the command. If more than one version is in development, name it in your text; if you do not, the methodology instructs the agent to ask which one.
+The letters of New Story and Report a defect already hold the folder path of their version, such as `knowledge/ongoing/v2`, so the command names the version and you only describe the Story or the defect. In a version that is not recorded `In Development`, both controls are absent and the level says why. Before it starts the agent, Studio reads the version's status from the disk again.
 
 ## Superstory actions {#superstories}
 
-Superstories are **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#superstories). The controls need a project on methodology 3.1.0. What a Superstory is, is on [Superstories](/docs/guides/parallel-work/#superstories); how Studio draws one is on [The visual world](/docs/studio/visual-world/#superstories).
+Superstories are **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#superstories). The controls need a project on methodology 3.1.0 or later. What a Superstory is, is on [Superstories](/docs/guides/parallel-work/#superstories); how Studio draws one is on [The visual world](/docs/studio/visual-world/#superstories).
 
 | Control | Where it stands | What it sends |
 |---|---|---|
 | Superstory actions | A dashed `actions` pill beside the Superstory's parts list | `/rdd-superstory`, to change the Superstory, or `/rdd-sync-superstory`, to refresh its table, each with the Superstory's folder path. Further text is optional |
 | New Story inside a Superstory | A ghost building at the end of a Superstory's level, in a version recorded `In Development` | `/rdd-specify --superstory` with the Superstory's folder path, then the part you choose or your description |
-| "Superstory" in the letter of New Story | The letter of a version's `stories/` level, when `/rdd-superstory` is installed | `/rdd-superstory` with your text, to create one |
+| "Superstory" in the letter of New Story | The letter of a version's `stories/` level, when `/rdd-superstory` is installed | `/rdd-superstory` with the version's folder path and your text, to create one |
 
 - **A Superstory has no Story actions:** its stages are those of its parts. Each part has the ordinary Story actions board, and its commands carry its full folder path. A paused part says so on its board and keeps its commands.
 - **Choosing a part.** The letter lists the approved parts that have no folder yet, and "Another Story". Nothing is selected, and **Send** waits for your choice. If a chosen part can no longer be started, the letter says so and asks again.

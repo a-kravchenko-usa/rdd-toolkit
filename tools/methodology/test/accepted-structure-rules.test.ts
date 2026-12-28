@@ -29,6 +29,8 @@ const ACCEPTED: Readonly<Record<string, string>> = {
   // Methodology 3.1.0: the same Knowledge layout as 3.0.0 (a Superstory and its parts need no structural rule); the identity was approved by the
   // Product Owner on 2026-12-23 (Story v3.1/004) and differs from 3.0.0 only because it includes the methodology version.
   "3.1.0": "9060e6ce70404d7164fdba4398d86eba675315fa7f40fef1683d6e03d42e6eaf",
+  // Methodology 3.1.1: the same Knowledge layout as 3.1.0; the identity was shown to the Product Owner with the candidate, who approved the version on 2026-12-24.
+  "3.1.1": "cdae218fff15f19d910b96fe2e0d0ae929edd3bea9aaf53b9b9436320d275d84",
 };
 
 describe("the accepted structural rule sets (permanent anchor, development-time only)", () => {

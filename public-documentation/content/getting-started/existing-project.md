@@ -18,14 +18,14 @@ Adoption is **Available**. It attaches RDD Toolkit to a project that already con
 
 What adoption checks:
 
-- Each methodology document of the bundled methodology 3.1.0 is compared with the project's file at the same path, byte for byte, and reported as `identical`, `customized`, `absent` or `unverifiable`.
+- Each methodology document of the bundled methodology 3.1.1 is compared with the project's file at the same path, byte for byte, and reported as `identical`, `customized`, `absent` or `unverifiable`.
 - Adoption is refused only when the location of the project manifest cannot be used safely, or when no governing document (`DEVELOPMENT_METHODOLOGY.md` or `TEST_METHODOLOGY.md`) is identical to the bundled one.
 - It reads nothing inside `knowledge/fundamental/` or `knowledge/ongoing/`, and does not judge the project's Stories, versions or registries.
 
 What adoption records:
 
 - A report first, which changes nothing. Only when you confirm does it write the project manifest, `.rdd/manifest.json`, creating the `.rdd/` folder when it is absent, and nothing else.
-- The manifest records only the identical files. The Toolkit manages those; every other file is reported, left exactly as it is, and not managed.
+- The manifest records only the identical files. The Toolkit manages those; every other file is reported, left exactly as it is, and not managed. A governing document that you customized therefore stays your own, and `rdd update` does not update it.
 
 What adoption does not do:
 
@@ -46,7 +46,7 @@ Migration is **Available**. This section explains what it involves; [Migrate an 
 - Only verified facts about the current implementation, and intent that you have confirmed, may enter Fundamental knowledge, and only after review. Inferences, statements found only in documents, history and plans stay outside it.
 - Contradictions, undocumented behavior, defects and similar matters are to be recorded as findings, and one that needs your decision registered as an Issue.
 
-**Story 000.** Migration is recorded as a special Story, `stories/000-migration/`, of which a project has at most one. It is outside [the Story lifecycle](/docs/story-lifecycle/): it has no specification, plan, tasks or reconciliation of its own, and stages of its own instead. It is never renumbered, and once closed it is never reopened. Its record format is on [Record formats](/docs/reference/records/#story-000).
+**Story 000.** Migration is recorded as a special Story, `stories/000-migration/`, of which a project has at most one. It is outside [the Story lifecycle](/docs/story-lifecycle/): it has no specification, plan, tasks or reconciliation of its own, and stages of its own instead. It always stays in the version where it was started, is never renumbered, and once closed it is never reopened. Its record format is on [Record formats](/docs/reference/records/#story-000).
 
 **Preparation.** A project whose existing files would conflict with `rdd init` cannot be initialized as it is. The Toolkit includes a [procedure](/docs/getting-started/migration/#procedure), followed by an agent with you present and deciding, that prepares such a project: it moves aside only what would block initialization, conflict with RDD's structure or appear as authoritative Fundamental knowledge, and a demonstrably foreign manifest, each item only with your approval naming it. A legacy agent instruction file is moved aside only when you explicitly ask for it, naming it. Every move is recorded. It disposes of nothing; what happens to each existing source is decided later, in the migration.
 

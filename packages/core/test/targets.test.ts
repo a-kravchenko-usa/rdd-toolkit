@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isNestedPath, isStoryFile, targetSegments, targetWords, versionOfPath } from "../src/shared/targets.js";
+import { carriedVersion, isNestedPath, isStoryFile, targetSegments, targetWords, versionOfPath } from "../src/shared/targets.js";
 
 // Story v3.1/005 (Superstory in Studio), slice 2.1 (UT-11; FR-027 to FR-029, NFR-5; AC-012, AC-018): the shapes of a command's target with nested Stories, and the one place that names a target.
 
@@ -46,6 +46,23 @@ describe("the words of a target (FR-028, AC-012)", () => {
     expect(targetWords("rdd-superstory", `${V2}/stories`)).toBe("New Superstory");
     expect(targetWords("rdd-release-version", V2)).toBe("Version v2");
     for (const path of ["somewhere/else", `${GAME}/notes`, ""]) expect(targetWords("rdd-plan", path)).toBeUndefined();
+  });
+});
+
+// Story v3.1.1/004 (VC-3; FR-005, FR-007)
+describe("the version a letter carries in its text", () => {
+  it("is the version's path for a defect report, and for a New Story or a new Superstory at its `stories/` folder", () => {
+    expect(carriedVersion("rdd-fix", "version", V2)).toBe(V2);
+    for (const command of ["rdd-specify", "rdd-superstory"]) expect(carriedVersion(command, "stories", `${V2}/stories`), command).toBe(V2);
+  });
+
+  it("is nothing for a release and a rename, which carry the name, for a Story's and a Superstory's commands, and without a path", () => {
+    for (const command of ["rdd-release-version", "rdd-rename-version"]) expect(carriedVersion(command, "version", V2), command).toBeUndefined();
+    expect(carriedVersion("rdd-plan", "story", STORY)).toBeUndefined();
+    expect(carriedVersion("rdd-specify", "story", STORY)).toBeUndefined();
+    for (const command of ["rdd-specify", "rdd-superstory", "rdd-sync-superstory"]) expect(carriedVersion(command, "superstory", GAME), command).toBeUndefined();
+    expect(carriedVersion("rdd-register-version", "none", null)).toBeUndefined();
+    expect(carriedVersion("rdd-fix", "version", null)).toBeUndefined();
   });
 });
 

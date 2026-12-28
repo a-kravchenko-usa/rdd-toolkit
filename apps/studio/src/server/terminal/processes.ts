@@ -57,7 +57,8 @@ export function parseLinuxListing(stdout: string, leader: number): readonly Proc
   return entries;
 }
 
-const TTY_NAME = /^(tty[A-Za-z0-9]+|pts\/[0-9]+)$/;
+/** A terminal device name without `/dev/`: what a command about a terminal may be given. */
+export const TTY_NAME = /^(tty[A-Za-z0-9]+|pts\/[0-9]+)$/;
 
 /** What a session needs to find and end its processes; a test supplies its own. */
 export interface ProcessesPort {

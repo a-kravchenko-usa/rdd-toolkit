@@ -2,7 +2,7 @@ import { PRESENCE_WORDS, displayName } from "./view.js";
 import type { AreaView, Entry, ObservationView } from "./view.js";
 import { initialFacts } from "./facts.js";
 import type { Facts } from "./facts.js";
-import { ACTION_PREFIX, BOARD_PREFIX, GROUND_PREFIX, ONGOING, ONGOING_NAME, ONGOING_PATH, ONGOING_SIGN_ID, RELEASE_PREFIX, entryAction, ongoingActions, ongoingCaptions, groundPlacesOf, ongoingRecognizer, releaseOf, storyBoardOf , type BoardSpec } from "./ongoing.js";
+import { ACTION_PREFIX, BOARD_PREFIX, GROUND_PREFIX, ONGOING, OPENING_PLACE, README_PLACE, ONGOING_NAME, ONGOING_PATH, ONGOING_SIGN_ID, RELEASE_PREFIX, entryActions, ongoingActions, ongoingCaptions, groundPlacesOf, ongoingRecognizer, releaseOf, storyBoardOf , type BoardSpec } from "./ongoing.js";
 import type { ActionRequest, ActionSpec, Recognized, Recognizer, ReleaseSpec } from "./ongoing.js";
 import type { CityId, WorldFile, WorldFolder, WorldObject } from "../foundation/index.js";
 
@@ -39,6 +39,8 @@ export interface CityConfig {
   readonly recognizer?: Recognizer;
   /** The actions that stand in a level (Story v2/010): no entry of any folder, and counted nowhere. */
   readonly actions?: (names: readonly string[], rec: Recognized | undefined) => readonly ActionSpec[];
+  /** The action an entry offers beside what activating it does (Story v2/010): a real repair workshop's. */
+  readonly beside?: ReturnType<typeof entryActions>;
   /** The board of a level (Story v2/010). */
   readonly board?: typeof storyBoardOf;
   /** Bare places that stand before the sign in the root level: the consumer stands its own objects on them (Story v2/011). */
@@ -51,11 +53,11 @@ export interface CityConfig {
 
 export const FUNDAMENTAL_CITY: CityConfig = { id: "fundamental", directory: FUNDAMENTAL, path: FUNDAMENTAL_PATH, signId: SIGN_ID, name: CITY_NAME };
 /** Ongoing as the page draws it from the recorded facts it holds; with none (the default) every state-carrying object is in its neutral state. */
-export const ongoingCity = (facts: Facts = initialFacts(), readme = false): CityConfig => ({ id: "ongoing", directory: ONGOING, path: ONGOING_PATH, signId: ONGOING_SIGN_ID, name: ONGOING_NAME, recognizer: ongoingRecognizer(facts), actions: ongoingActions(facts), places: groundPlacesOf(readme), board: storyBoardOf, release: releaseOf(facts), captions: (known) => ongoingCaptions(facts, known) });
+export const ongoingCity = (facts: Facts = initialFacts(), readme = false): CityConfig => ({ id: "ongoing", directory: ONGOING, path: ONGOING_PATH, signId: ONGOING_SIGN_ID, name: ONGOING_NAME, recognizer: ongoingRecognizer(facts), actions: ongoingActions(facts), beside: entryActions(facts), places: groundPlacesOf(readme), board: storyBoardOf, release: releaseOf(facts), captions: (known) => ongoingCaptions(facts, known) });
 export const ONGOING_CITY: CityConfig = ongoingCity();
 /** A city whose action points are not offered: no action object stands in a level and no Release action is found (Story v3/005, FR-014). Everything else is the same city. */
 function withoutActions(config: CityConfig): CityConfig {
-  return Object.fromEntries(Object.entries(config).filter(([key]) => key !== "actions" && key !== "release")) as unknown as CityConfig;
+  return Object.fromEntries(Object.entries(config).filter(([key]) => key !== "actions" && key !== "beside" && key !== "release")) as unknown as CityConfig;
 }
 export { displayName };
 export const cityConfigOf = (id: CityId): CityConfig => (id === "ongoing" ? ONGOING_CITY : FUNDAMENTAL_CITY);
@@ -309,6 +311,33 @@ export function versionsOf(state: CityState): { name: string; path: string }[] {
   });
 }
 
+/** The top of the screen (px) that belongs to the consumer's chips. */
+export const CHIPS_ROOM = 116;
+
+/**
+ * The place that stands in the middle when Ongoing's root opens. With a version it is the empty place, README or not: the view is on the work, and the README's scroll stands further up
+ * (Product Owner, 2026-12-24, Issue Q-089). Without one it is `OPENING_PLACE`, or, where that would put the README's scroll under the chips or past the screen's top, the nearest place
+ * before it that shows the scroll clear of them (Issue Q-040). `scrollTop` says how high the scroll stands with a place in the middle.
+ */
+export function openingPlaceOf(state: CityState, scrollTop: (place: number) => number): number {
+  if (!hasReadme(state)) return OPENING_PLACE;
+  if (versionsOf(state).length > 0) return OPENING_PLACE + 1;
+  let place = OPENING_PLACE;
+  while (place > 0 && scrollTop(place) < CHIPS_ROOM) place--;
+  return place;
+}
+const hasReadme = (state: CityState): boolean => levelOf(state, [])?.some((entry) => entry.id === README_PLACE) === true;
+
+/**
+ * `follow`, but where the user still stands where Ongoing opened and the README is only found after that, the world goes on to where it opens with one, so that the view does not depend on
+ * which came first (Issue Q-040). In a project with a version `follow` does that by itself: the empty place stays in the middle.
+ */
+export function followOpening(drawn: CityState, next: CityState, place: Place, scrollTop: (place: number) => number): Followed {
+  const untouched = place.path.length === 0 && place.selectedId === null && place.centerIndex === OPENING_PLACE;
+  if (!untouched || drawn.kind !== "city" || hasReadme(drawn) || !hasReadme(next) || versionsOf(next).length > 0) return follow(drawn, next, place);
+  return { kind: "stay", shift: openingPlaceOf(next, scrollTop) - place.centerIndex, selectedId: null };
+}
+
 export interface WorldState {
   readonly ongoing: CityState;
   readonly fundamental: CityState;
@@ -370,7 +399,10 @@ export type Activation = { kind: "enter"; path: string[] } | { kind: "open"; pat
 export const boardStory = (state: CityState, id: string): string | undefined => infoOf(state, id)?.story;
 
 /** The action an entry offers beside what activating it does (a real repair workshop's defect command), or `undefined`. */
-export const actionBeside = (state: CityState, id: string): ActionRequest | undefined => entryAction(infoOf(state, id)?.rec);
+export function actionBeside(state: CityState, id: string): ActionRequest | undefined {
+  const info = infoOf(state, id);
+  return state.kind !== "city" || info === undefined ? undefined : state.city.config.beside?.(info.path, info.rec);
+}
 
 /** What activating an entry does (FR-003, FR-011, FR-015, FR-023, FR-024). The path opened is the real one, never a display name. */
 export function activate(state: CityState, id: string): Activation {

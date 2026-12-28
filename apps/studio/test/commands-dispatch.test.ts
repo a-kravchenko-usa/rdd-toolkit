@@ -114,7 +114,7 @@ describe("a new session (FR-016, AC-016, VC-10, VC-14)", () => {
     await withInstance(async ({ client }) => {
       const before = bench.agentRuns().length;
       const hostile = `$(touch pwned); y\n--dangerously-skip-permissions "q" 'q' \`id\` été`;
-      const message = dispatch("rdd-fix", { kind: "none", path: null }, hostile);
+      const message = dispatch("rdd-fix", { kind: "version", path: "knowledge/ongoing/v2" }, hostile);
       client.send(message);
       expect((await answer(client, message.request))["outcome"]).toBe("started");
       const run = await lastRun(before);
@@ -138,6 +138,17 @@ describe("a new session (FR-016, AC-016, VC-10, VC-14)", () => {
         const sent = message["text"] as string;
         expect(run.arguments.at(-1)).toBe(sent === "" ? `/${String(message["command"])}` : `/${String(message["command"])} ${sent}`);
       }
+    });
+  });
+
+  it("starts a New Story, and a new Superstory, with the version's path and the description (Story v3.1.1/004, FR-006)", async () => {
+    await withInstance(async ({ client }) => {
+      const text = "knowledge/ongoing/v2\nExport to CSV";
+      const before = bench.agentRuns().length;
+      const message = dispatch("rdd-specify", { kind: "stories", path: STORIES }, text);
+      client.send(message);
+      expect((await answer(client, message.request))["outcome"]).toBe("started");
+      expect((await lastRun(before)).arguments.at(-1)).toBe(`/rdd-specify ${text}`);
     });
   });
 
@@ -181,8 +192,9 @@ describe("a refusal starts nothing (FR-018, AC-018, VC-04)", () => {
       await refused(running, dispatch("rdd-plan", { kind: "story", path: gone }, gone), "target-gone");
       await refused(running, dispatch("rdd-specify", { kind: "stories", path: "knowledge/ongoing/v9/stories" }, "x"), "target-gone");
       for (const bad of ["a\u0007b", "a\rb", "a\u009bb", "a\ud800b"]) await refused(running, planStory(bad), "text");
-      await refused(running, dispatch("rdd-specify", { kind: "stories", path: STORIES }, " \n\t "), "blank");
-      await refused(running, dispatch("rdd-fix", { kind: "none", path: null }, ""), "blank");
+      // the version's path its letter carries describes nothing (Story v3.1.1/004, FR-007)
+      for (const text of [" \n\t ", "knowledge/ongoing/v2", " knowledge/ongoing/v2\n"]) await refused(running, dispatch("rdd-specify", { kind: "stories", path: STORIES }, text), "blank");
+      await refused(running, dispatch("rdd-register-version", { kind: "none", path: null }, ""), "blank");
       await refused(running, planStory(STORY, { kind: "new", model: "fable", effort: null }), "choice");
       await refused(running, planStory(STORY, { kind: "new", model: null, effort: "xhigh" }), "choice");
       await refused(running, planStory(STORY, { kind: "continue", conversation: "a".repeat(32) }), "conversation-unknown");
@@ -502,6 +514,57 @@ describe("recording a release (rdd-release-version)", () => {
       await withInstance(async ({ client }) => {
         const runs = bench.agentRuns().length;
         client.send(dispatch("rdd-release-version", target, "v2"));
+        await waitUntil(() => client.isClosed, 10_000, "the refusal of a malformed message");
+        expect(bench.agentRuns().length).toBe(runs);
+      });
+    }
+  });
+});
+
+// Story v3.1.1/004 (VC-5; FR-005, FR-007, FR-008; AC-005, AC-007, AC-008): a defect is reported for a version that the disk says is In Development.
+describe("reporting a defect (rdd-fix)", () => {
+  const V2 = "knowledge/ongoing/v2";
+  const defect = (text = `${V2}\nThe title overlaps`, path = V2) => dispatch("rdd-fix", { kind: "version", path }, text);
+
+  it("starts the agent once with the version's path and the description, for that version's terminal, and writes nothing itself", async () => {
+    await withInstance(async ({ client }) => {
+      const before = bench.agentRuns().length;
+      const files = snapshot(bench.root);
+      const message = defect();
+      client.send(message);
+      expect(await answer(client, message.request)).toMatchObject({ outcome: "started", command: "rdd-fix", continued: false });
+      expect((await lastRun(before)).arguments.at(-1)).toBe(`/rdd-fix ${V2}\nThe title overlaps`);
+      expect(bench.agentRuns().length).toBe(before + 1);
+      expect(snapshot(bench.root)).toEqual(files);
+    });
+  });
+
+  it("starts nothing without a description, the version's path alone included, for a version that is gone, or for one the disk says is Released or cannot be read, whatever was delivered before", async () => {
+    await withInstance(
+      async (running) => {
+        await running.client.waitFor((c) => c.of("records").length > 0, "the first records");
+        const hub = `${V2}/v2.md`;
+        const original = readFileSync(path.join(bench.root, hub), "utf8");
+        try {
+          for (const text of ["", " \n\t ", V2, ` ${V2}\n`]) await refused(running, defect(text), "blank");
+          await refused(running, defect("x", "knowledge/ongoing/v9"), "target-gone");
+          write(bench.root, hub, versionHub("Released"));
+          await refused(running, defect(), "version-not-in-development");
+          write(bench.root, hub, versionHub("Paused"));
+          await refused(running, defect(), "version-unreadable");
+        } finally {
+          write(bench.root, hub, original);
+        }
+      },
+      { hooks: { records: { periodMs: 3_600_000 } } },
+    );
+  });
+
+  it("closes the connection for a report that names no version, or another kind of target", async () => {
+    for (const target of [{ kind: "none", path: null }, { kind: "version", path: null }, { kind: "version", path: `${V2}/fixes` }, { kind: "stories", path: STORIES }]) {
+      await withInstance(async ({ client }) => {
+        const runs = bench.agentRuns().length;
+        client.send(dispatch("rdd-fix", target, "x"));
         await waitUntil(() => client.isClosed, 10_000, "the refusal of a malformed message");
         expect(bench.agentRuns().length).toBe(runs);
       });

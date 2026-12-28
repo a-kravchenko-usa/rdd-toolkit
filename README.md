@@ -21,7 +21,7 @@ RDD Toolkit sets up and runs **Reconciliation-Driven Development (RDD)** in a so
 |---|---|
 | **RDD CLI** | The `rdd` command. Initializes, adopts, validates and updates RDD projects, and starts your AI agent. |
 | **RDD Studio** | A local browser app for one project. Shows its knowledge and progress, and lets you edit documents, use terminals and send agent commands. |
-| **RDD methodology** | Four governing documents and 16 agent commands, installed into your project as Markdown files. The bundled version is 3.1.0. |
+| **RDD methodology** | Four governing documents and 16 agent commands, installed into your project as Markdown files. The bundled version is 3.1.1. |
 | **Agent integrations** | The files that let a supported AI agent, installed on your computer, use the methodology. |
 
 The Toolkit runs on your computer and needs no account, database or cloud service. It makes no outgoing network connections of its own and never handles your AI agent's credentials. The agent uses its own login and connection.

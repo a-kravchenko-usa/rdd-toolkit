@@ -105,7 +105,7 @@ const pathToFileUrl = (file: string): string => new URL(`file://${file}`).href;
 
 async function newAgentTerminal(wire: Wire): Promise<string> {
   const request = nextRequest();
-  wire.send({ type: "dispatch", request, agent: "claude-code", command: "rdd-fix", target: { kind: "none", path: null }, destination: { kind: "new", model: null, effort: null }, text: "images", cols: 100, rows: 30 });
+  wire.send({ type: "dispatch", request, agent: "claude-code", command: "rdd-fix", target: { kind: "version", path: "knowledge/ongoing/v1" }, destination: { kind: "new", model: null, effort: null }, text: "images", cols: 100, rows: 30 });
   await wire.until(() => wire.of("dispatch-result").some((message) => message["request"] === request), "the answer to the dispatch");
   const result = wire.of("dispatch-result").find((message) => message["request"] === request) as Record<string, unknown>;
   if (result["outcome"] !== "started") throw new Error(`the command did not start: ${JSON.stringify(result)}`);

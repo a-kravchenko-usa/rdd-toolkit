@@ -84,6 +84,24 @@ describe("Studio server boundary (guard)", () => {
     expect(code).not.toMatch(/shell:\s*true|\benv\s*:/);
   });
 
+  it("asks the system about a terminal's activity only in terminal/activity/foreground.ts: `ps` and `stty` by their literal paths, no shell, a limit, and no signal (Story v3.1.1/003)", () => {
+    const code = server().find(({ file }) => file.endsWith(path.join("activity", "foreground.ts")))?.code ?? "";
+    expect(importsOf(code).sort()).toEqual(["../processes.js", "node:child_process"]);
+    expect([...code.matchAll(/"(\/(?:bin|usr)\/[^"]+)"/g)].map((match) => match[1])).toEqual(["/bin/ps", "/bin/stty"]);
+    expect([...code.matchAll(/\bexecFile\(/g)]).toHaveLength(1);
+    expect(code).toContain('execFile(program, [...args], { timeout: timeoutMs, maxBuffer, encoding: "utf8" }');
+    expect(code).not.toMatch(/\b(spawn|spawnSync|execSync|execFileSync|fork)\s*\(|(^|[^.\w])exec\(|\bkill\b|shell\s*:|process\s*\.\s*(env|kill)/);
+    // the columns name numbers, states and the device alone: no name, argument or environment of any program (NFR-4)
+    expect([...code.matchAll(/"(tty=,[^"]*)"/g)].map((match) => match[1])).toEqual(["tty=,pid=,pgid=,tpgid=,sid=,stat=", "tty=,pid=,pgid=,tpgid=,stat="]);
+    const feature = server().filter(({ file }) => file.includes(`${path.sep}activity${path.sep}`));
+    expect(feature.map(({ name }) => name).sort()).toEqual(["foreground.ts", "reports.ts", "state.ts", "watcher.ts"]);
+    for (const { file, code: whole } of feature) {
+      // AC-022: nothing of it names a program or an agent, and nothing of it logs or stores
+      expect(whole, file).not.toMatch(/\b(claude|codex|gemini|cursor|aider|copilot|opencode|vim|less|ssh|npm)\b/i);
+      expect(whole, file).not.toMatch(/\bconsole\b|process\s*\.\s*(stdout|stderr)|node:fs/);
+    }
+  });
+
   it("runs the lock program only in flock.ts: one fixed executable, a fixed argument list, no shell, an empty environment, a limit (Story v2.2/004)", () => {
     const code = server().find(({ name }) => name === FLOCK)?.code ?? "";
     expect(importsOf(code).sort()).toEqual(["node:child_process", "node:fs"]);
@@ -129,7 +147,9 @@ describe("Studio server boundary (guard)", () => {
     // Story v3/009 (Slice 1): `terminal/placement.ts` joins the list (an added name, nothing removed or relaxed); it keeps the page's memory of its terminal clouds for smart placement and reads, sends and stores nothing.
     // Story v2.1/011 (Slice 4): `terminal/attach/{drop,notice,protocol,transfer}.ts` join the list (added names, nothing removed or relaxed); their own guard below holds what they may and may not do.
     // Minor enhancement (Copy file content): `documents/copy-content.ts` joins the list (an added name, nothing removed or relaxed); the clipboard is named in no module outside `documents/`.
-    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "CommandLayer.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "KiteSearch.tsx", "LauncherObject.tsx", "LauncherWindows.tsx", "LitCity.tsx", "PaperComposer.tsx", "ReviewWindow.tsx", "SearchForm.tsx", "SessionsWindow.tsx", "StopControl.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "ThemePill.tsx", "WorldLayout.tsx", "browser-address.ts", "capability-store.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "copy-content.ts", "diff.ts", "drop.ts", "editor-config.ts", "faces.tsx", "facts.ts", "flow.ts", "gate.ts", "icons.tsx", "images.ts", "light.ts", "links.ts", "links.ts", "main.tsx", "navigation.ts", "notice.ts", "observation.ts", "palette.ts", "paths.ts", "place.ts", "placement.ts", "position.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "render.ts", "root.ts", "session.ts", "source-editor.tsx", "style-sheets.ts", "tail.ts", "terminals.ts", "transfer.ts", "useLight.ts", "windows.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "xterm-view.tsx"]);
+    // Story v3.1.1/003 (Slice 3): `terminal/seen.ts` and `terminal/useSeen.ts` join the list (added names, nothing removed or relaxed); they read the page's focus, press and window events and store nothing.
+    // Story v3.1.1/003 (Slice 4): `terminal/announce.ts` and `terminal/TerminalAnnouncer.tsx` join the list (added names, nothing removed or relaxed); they read the page's terminal model and draw one live region.
+    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "CommandLayer.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "KiteSearch.tsx", "LauncherObject.tsx", "LauncherWindows.tsx", "LitCity.tsx", "PaperComposer.tsx", "ReviewWindow.tsx", "SearchForm.tsx", "SessionsWindow.tsx", "StopControl.tsx", "TerminalAnnouncer.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "ThemePill.tsx", "WorldLayout.tsx", "announce.ts", "browser-address.ts", "capability-store.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "copy-content.ts", "diff.ts", "drop.ts", "editor-config.ts", "faces.tsx", "facts.ts", "flow.ts", "gate.ts", "icons.tsx", "images.ts", "keptFocus.ts", "light.ts", "links.ts", "links.ts", "main.tsx", "navigation.ts", "notice.ts", "observation.ts", "palette.ts", "paths.ts", "place.ts", "placement.ts", "position.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "render.ts", "root.ts", "seen.ts", "session.ts", "source-editor.tsx", "style-sheets.ts", "tail.ts", "terminals.ts", "transfer.ts", "useLight.ts", "useSeen.ts", "windows.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "xterm-view.tsx"]);
     // Story v2.2/005 (slice 2): `stop/{StopControl.tsx,controller.ts,protocol.ts,words.ts}` join the list (added names, nothing removed or relaxed). Only the controller makes a Stop message.
     expect(page.filter(({ code }) => /\bencodeStop\(/.test(code)).map(({ file }) => file)).toEqual([path.join("src", "page", "stop", "controller.ts")]);
     // Story v2.2/005 (slice 4): `launcher/{LauncherObject.tsx,LauncherWindows.tsx,controller.ts,faces.tsx,protocol.ts,words.ts}` join the list (added names, nothing removed or relaxed). Only the controller makes a launcher message.
@@ -470,6 +490,8 @@ describe("Studio terminal boundary (guard, Story v2/004)", () => {
 
   it("runs /bin/ps and signals processes only in processes.ts (a literal path, no shell), and spawns a session's process only in pty.ts (one spawn)", () => {
     for (const { file, code, name } of terminal()) {
+      // Story v3.1.1/003: activity/foreground.ts asks `ps` and `stty` and signals nothing; its own guard is above
+      if (file.endsWith(path.join("activity", "foreground.ts"))) continue;
       const mine = name === "processes.ts";
       expect(importsOf(code).filter((module) => /^(node:)?(child_process|cluster|worker_threads)$/.test(module)).length > 0, file).toBe(mine);
       if (!mine) expect(code, file).not.toMatch(/\b(execFile|execFileSync|execSync|exec|spawnSync|fork)\s*\(|process\s*\.\s*kill\b/);

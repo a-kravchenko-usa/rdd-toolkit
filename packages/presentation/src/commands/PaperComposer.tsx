@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { DocumentStyle } from "../foundation/index.js";
+import { holdsNothing } from "./carried.js";
 import { ANOTHER_STORY, AWAITING_PREVIEW, agentOf, blocker, continuable, conversationWords, currentPreview, draftUnavailableWords, listedConversations, offersSuperstory, shownPreview, targetLine, textWords, visibleText, NOT_CONNECTED } from "./composer.js";
 import type { Draft, SendLimit } from "./composer.js";
 import { PaperFrame, type Stage } from "./PaperFrame.js";
@@ -88,7 +89,7 @@ export function PaperComposer(props: PaperComposerProps) {
   const waiting = blocked === AWAITING_PREVIEW && shown?.outcome === "composed";
   const unavailable = draftUnavailableWords(draft, commands);
   const notice = shown?.outcome === "composed" ? shown.notice : undefined;
-  const invalid = draft.text === "" && draft.superstory === undefined ? undefined : textWords(draft, props.limit);
+  const invalid = holdsNothing(draft) && draft.superstory === undefined ? undefined : textWords(draft, props.limit);
   const reason = draft.words ?? (!connected ? NOT_CONNECTED : commands !== undefined ? (unavailable ?? (draft.superstory === undefined ? invalid : undefined) ?? (pressed && !sending ? blocked : undefined)) : pressed ? blocked : undefined);
   const at = targetLine(draft.command, draft.target);
   const newPart = draft.superstory;

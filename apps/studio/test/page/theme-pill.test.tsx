@@ -2,7 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 import { objectLayout } from "../../src/page/launcher/LauncherObject.js";
 import type { LauncherView } from "../../src/page/launcher/protocol.js";
-import { EDGE, PANEL, foldedWidth, pillPlace } from "../../src/page/theme/place.js";
+import { EDGE, PANEL, foldedWidth, pillPlace, trailAround, trailRoom } from "../../src/page/theme/place.js";
+import { kiteBox } from "../../src/page/search/KiteSearch.js";
 import { ThemePill } from "../../src/page/theme/ThemePill.js";
 import { CHOICES, type Choice } from "../../src/shared/theme.js";
 
@@ -83,6 +84,35 @@ describe("the pill's place", () => {
         expect(chipsRight).toBeLessThanOrEqual(place.chips.top === place.top ? Math.min(pillLeft, panelLeft) : panelLeft);
       }
     }
+  });
+
+  it("lets the folders' trail end before the sign of the nearest dashed cloud, and keeps the pills' width where no whole chip fits before it (Issue Q-081)", () => {
+    expect(EDGE + trailRoom(1057, [648, 498])).toBeLessThan(498 - 14);
+    expect(trailRoom(300, [648, 498])).toBe(300);
+    expect(trailRoom(1057, [])).toBe(1057);
+    expect(trailRoom(641, [256])).toBe(220);
+    expect(trailRoom(641, [255])).toBe(641);
+  });
+
+  it("lets the folders' trail flow around the search kite from 1024 px: no line ends nearer than 4 px above it, and none beside it is held before the clouds' signs (Issue Q-090)", () => {
+    const clouds = [{ x: 460.8, y: 77 }, { x: 310.8, y: 77 }];
+    for (const height of [560, 600, 730, 768, 900, 1440]) {
+      const kite = kiteBox({ width: 1024, height });
+      const around = trailAround({ width: 1024 }, 641, kite, clouds)!;
+      expect(EDGE + around.kite).toBeGreaterThan(kite.right);
+      expect(around.bottom).toBeGreaterThan(kite.bottom);
+      // the widths: the room before the signs above the kite, the pills' whole room beside it, each with the space after the last chip
+      expect(around.width - around.clouds).toBeCloseTo(trailRoom(641, clouds.map(({ x }) => x)) + 6, 5);
+      expect(around.wideFrom).toBeGreaterThanOrEqual(77 + 14);
+      // a chip of 26 px that begins at `y` meets the float (its line has 6 px under it) exactly when it would end less than 4 px above the kite
+      for (let y = 48; y < kite.top; y++) {
+        const beside = y + 32 > around.top;
+        expect(beside, `${String(height)}: ${String(y)}`).toBe(y + 26 > kite.top - 4);
+        if (!beside) expect(y, "a line above the kite keeps its room").toBeLessThan(around.wideFrom);
+      }
+    }
+    expect(trailAround({ width: 1023 }, 641, kiteBox({ width: 1023, height: 768 }), clouds)).toBeUndefined();
+    expect(trailAround({ width: 1440 }, 1057, kiteBox({ width: 1440, height: 900 }), [])!.clouds).toBe(0);
   });
 
   it("starts Studio's pills one line lower at 640 px and less", () => {

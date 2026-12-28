@@ -36,6 +36,14 @@ export interface AbandonedLine {
 
 export type LedgerLine = ProducedLine | AbandonedLine;
 
+/** The page's digests in their fixed order; the first-picture script's only where the line holds it, so that the lines written without it keep their bytes. */
+const pageOf = (page: StudioBuild["page"]): StudioBuild["page"] => ({
+  "index.html": page["index.html"],
+  ...(page["assets/first-paint.js"] === undefined ? {} : { "assets/first-paint.js": page["assets/first-paint.js"] }),
+  "assets/studio.js": page["assets/studio.js"],
+  "assets/studio.css": page["assets/studio.css"],
+});
+
 /** The line in its fixed key order, as written to the ledger (without the newline). */
 export function serialize(line: LedgerLine): string {
   if (line.status === "abandoned") return JSON.stringify({ release: line.release, status: line.status, reason: line.reason });
@@ -54,7 +62,7 @@ export function serialize(line: LedgerLine): string {
     ...(line.studioBuiltFrom === undefined ? {} : { studioBuiltFrom: { package: line.studioBuiltFrom.package, integrity: line.studioBuiltFrom.integrity } }),
     ...(line.studioBuild === undefined
       ? {}
-      : { studioBuild: { page: { "index.html": line.studioBuild.page["index.html"], "assets/studio.js": line.studioBuild.page["assets/studio.js"], "assets/studio.css": line.studioBuild.page["assets/studio.css"] }, inputs: line.studioBuild.inputs, inputsDigest: line.studioBuild.inputsDigest } }),
+      : { studioBuild: { page: pageOf(line.studioBuild.page), inputs: line.studioBuild.inputs, inputsDigest: line.studioBuild.inputsDigest } }),
     build: { typescript: line.build.typescript, node: line.build.node, npm: line.build.npm },
     approvals: { internal: line.approvals.internal, publicPresentation: line.approvals.publicPresentation },
     currencyAssessment: line.currencyAssessment,

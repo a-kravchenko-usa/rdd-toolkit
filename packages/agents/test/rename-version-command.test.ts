@@ -32,6 +32,11 @@ describe("the command contract with /rdd-rename-version", () => {
   });
 });
 
+it("a defect report takes the version it is about, and nothing else (Story v3.1.1/004, FR-005)", () => {
+  expect(COMMAND_TARGETS["rdd-fix"]).toEqual(["version"]);
+  expect(needsText("version", "rdd-fix")).toBe(true);
+});
+
 describe("the command contract with a Superstory's two commands (Story v3.1/005, FR-021 to FR-023)", () => {
   it("takes a Superstory for both, a `stories/` folder for a new one, and a Superstory for a new Story in it", () => {
     for (const id of ["rdd-superstory", "rdd-sync-superstory"]) expect(isCommandId(id)).toBe(true);

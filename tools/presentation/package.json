@@ -35,6 +35,7 @@
       "apps/studio/",
       "tools/distribution/src/",
       "tools/distribution/package.json",
+      "tools/distribution/contract/inventory.json",
       "tsconfig.base.json"
     ]
   }

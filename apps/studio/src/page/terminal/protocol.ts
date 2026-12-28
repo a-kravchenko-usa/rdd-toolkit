@@ -31,8 +31,15 @@ export interface SessionItem {
   images?: true;
 }
 
+/** What a terminal shows of its activity (Story v3.1.1/003), as the server worked it out; the page only draws it. */
+export type Activity =
+  | { state: "working"; pulse: boolean }
+  | { state: "waiting" }
+  | { state: "finished"; failed: boolean; id: number };
+
 export type ServerMessage =
   | ImageServerMessage
+  | { type: "terminal-activity"; session: string; activity: Activity | null; there?: true }
   | { type: "capability"; value: string }
   | { type: "terminals"; status: "available" | "unavailable"; reason?: string; items: SessionItem[] }
   | { type: "snapshot"; session: string; data: string; cols: number; rows: number; truncated: boolean }
@@ -73,6 +80,16 @@ function item(value: unknown): SessionItem | undefined {
   };
 }
 
+/** An activity in its exact shape; undefined when it is not one. */
+function activityOf(value: unknown): Activity | undefined {
+  if (!isRecord(value)) return undefined;
+  if (value["state"] === "working") return typeof value["pulse"] === "boolean" ? { state: "working", pulse: value["pulse"] } : undefined;
+  if (value["state"] === "waiting") return { state: "waiting" };
+  if (value["state"] !== "finished") return undefined;
+  const { failed, id } = value;
+  return typeof failed === "boolean" && typeof id === "number" && Number.isSafeInteger(id) && id > 0 ? { state: "finished", failed, id } : undefined;
+}
+
 /** Validates one text message of the server; undefined when it is not one the page knows, in its exact shape. */
 export function parseServerMessage(value: unknown): ServerMessage | undefined {
   if (!isRecord(value)) return undefined;
@@ -101,6 +118,12 @@ export function parseServerMessage(value: unknown): ServerMessage | undefined {
     case "close-result": {
       const outcome = value["outcome"];
       return isId(value["session"]) && (outcome === "closed" || outcome === "needs-confirmation" || outcome === "failed") ? { type: "close-result", session: value["session"], outcome } : undefined;
+    }
+    case "terminal-activity": {
+      if (!isId(value["session"])) return undefined;
+      if (value["activity"] === null) return { type: "terminal-activity", session: value["session"], activity: null };
+      const activity = activityOf(value["activity"]);
+      return activity === undefined ? undefined : { type: "terminal-activity", session: value["session"], activity, ...(value["there"] === true ? { there: true } : {}) };
     }
     case "input-refused": {
       const reason = value["reason"];
@@ -131,6 +154,7 @@ export type ClientMessage =
   | { type: "auth"; capability: string }
   | { type: "create"; cols: number; rows: number }
   | { type: "close"; session: string; confirmed: boolean }
+  | { type: "activity-seen"; session: string; id: number }
   | { type: "input"; session: string; data: string }
   | { type: "resize"; session: string; cols: number; rows: number }
   | { type: "activate"; session: string }

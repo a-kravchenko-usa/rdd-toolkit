@@ -1,6 +1,6 @@
 import type { Notices } from "./attach/notice";
 import { pruneNotices } from "./attach/notice";
-import type { ClientMessage, Exit, ServerMessage, SessionItem } from "./protocol";
+import type { Activity, ClientMessage, Exit, ServerMessage, SessionItem } from "./protocol";
 
 // Story v2/004, plan PD-12 (FR-009 to FR-012, FR-020, FR-023, FR-026): the page's model of its terminals: tabs, states, the close confirmation and the
 // one polite status line. A pure reducer: no browser, no emulator. Every text is a fact the server reported; nothing is derived from terminal output (FR-021).
@@ -19,6 +19,8 @@ export interface TerminalsModel {
   readonly status?: string;
   /** Sessions whose latest screen said that older output was dropped. */
   readonly dropped: Readonly<Record<string, true>>;
+  /** What each terminal shows of its activity (Story v3.1.1/003); a terminal that shows nothing is not named. */
+  readonly activities?: Readonly<Record<string, Activity & { readonly there?: true }>>;
   /** The one notice of a failed image drop for each terminal (Story v2.1/011). */
   readonly notices?: Notices;
   /** Whether the channel is connected and authenticated for terminals: input is disabled otherwise. */
@@ -72,6 +74,7 @@ export function applyServer(model: TerminalsModel, message: ServerMessage): Term
         ...(selected === undefined ? {} : { selected }),
         ...(confirm === undefined ? {} : { confirm }),
         dropped,
+        ...(model.activities === undefined ? {} : { activities: Object.fromEntries(Object.entries(model.activities).filter(([id]) => sessions.some((session) => session.id === id))) }),
         ...(model.notices === undefined ? {} : { notices: pruneNotices(model.notices, sessions.map((session) => session.id)) }),
         status: unavailable ? unavailableText(message.reason) : model.status,
         live: true,
@@ -98,6 +101,11 @@ export function applyServer(model: TerminalsModel, message: ServerMessage): Term
       if (message.outcome === "failed") return { ...model, status: `${labelOf(model, message.session)} could not be ended and stays open.` };
       return model.confirm === message.session ? cancelConfirm(model) : model;
     }
+    case "terminal-activity": {
+      const { [message.session]: before, ...others } = model.activities ?? {};
+      if (message.activity === null) return before === undefined ? model : { ...model, activities: others };
+      return { ...model, activities: { ...others, [message.session]: message.there ? { ...message.activity, there: true } : message.activity } };
+    }
     case "input-refused":
       return {
         ...model,
@@ -115,10 +123,15 @@ export function applyServer(model: TerminalsModel, message: ServerMessage): Term
 }
 
 /** The channel is not connected: input is disabled and every tab says so; terminals keep running on the server. */
-export const channelLost = (model: TerminalsModel): TerminalsModel => ({ ...model, live: false });
+export function channelLost(model: TerminalsModel): TerminalsModel {
+  // While the connection is lost, Studio cannot tell what any terminal does: no activity is kept (FR-020); the server says it again after a connection
+  const { activities, ...rest } = model;
+  void activities;
+  return { ...rest, live: false };
+}
 
 /** No capability can be had in this browser window (no ticket, nothing stored, or it was refused). */
-export const needsRestart = (model: TerminalsModel): TerminalsModel => ({ ...model, access: "needs-restart", sessions: [], live: false, status: RESTART_TEXT });
+export const needsRestart = (model: TerminalsModel): TerminalsModel => ({ ...model, access: "needs-restart", sessions: [], activities: {}, live: false, status: RESTART_TEXT });
 
 export const select = (model: TerminalsModel, id: string): TerminalsModel => (model.sessions.some((session) => session.id === id) ? { ...model, selected: id } : model);
 

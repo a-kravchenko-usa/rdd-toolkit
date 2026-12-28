@@ -395,12 +395,13 @@ export const ROCKET_PLACE = `${GROUND_PREFIX}rocket`;
 export const GROUND_PLACES: readonly string[] = [TREE_PLACE, ROCKET_PLACE, `${GROUND_PREFIX}space`];
 /** The Project README scroll'''s place (Story v3/008): before the tree'''s, and in the level only while the consumer supplies the README part (otherwise nothing is reserved). */
 export const README_PLACE = `${GROUND_PREFIX}readme`;
-/** The bare places of Ongoing'''s root, with the README'''s in front when there is one. `OPENING_PLACE` is index 2 in both cases: with a README it is the rocket's place, without one the empty place. */
+/** The bare places of Ongoing'''s root, with the README'''s in front when there is one. */
 export const groundPlacesOf = (readme: boolean): readonly string[] => (readme ? [README_PLACE, ...GROUND_PLACES] : GROUND_PLACES);
-/** The empty place: what stands in the middle when Ongoing's root is opened with nothing remembered. */
+/** The box of the README's scroll and of its button, in px: its middle `along` the place from the foot, and its size before it is turned with the place. */
+export const README_BOX = { along: 66, width: 128, height: 68 } as const;
+/** The index of the empty place without a README, which stands in the middle when Ongoing's root is opened with nothing remembered; `openingPlaceOf` (`city.ts`) says where it opens with one. */
 export const OPENING_PLACE = 2;
 const NO_TARGET = { kind: "none", path: null } as const;
-const DEFECT: ActionRequest = { command: "rdd-fix", target: NO_TARGET };
 
 /** A version's recorded status, or `undefined` for every kind of "no information". */
 function recordedStatus(facts: Facts, version: string): string | undefined {
@@ -408,19 +409,22 @@ function recordedStatus(facts: Facts, version: string): string | undefined {
   return typeof status === "string" ? status : undefined;
 }
 
+/** What "Report a defect" asks for in a version, or `undefined` where it is not offered: in every version that is not RECORDED `In Development` (Story v3.1.1/004, FR-002 to FR-004). */
+const defectRequest = (facts: Facts, version: string): ActionRequest | undefined =>
+  recordedStatus(facts, version) === "In Development" ? { command: "rdd-fix", target: { kind: "version", path: `${ONGOING_PATH}/${version}` } } : undefined;
+
 /**
- * The actions of a level (`names` are the names below `knowledge/ongoing`): the launchpad and the unbuilt repair workshop at Ongoing's root, and the ghost building at the end of the
- * `stories/` folder, and of each Superstory, of a version RECORDED `In Development`, and of no other (a placement rule, not a judgment about any command).
+ * The actions of a level (`names` are the names below `knowledge/ongoing`): the launchpad at Ongoing's root; and, of a version RECORDED `In Development` and of no other, the unbuilt repair
+ * workshop at the end of its own level (Story v3.1.1/004) and the ghost building at the end of its `stories/` folder and of each Superstory (a placement rule, not a judgment about any command).
  */
 export function ongoingActions(facts: Facts): (names: readonly string[], rec: Recognized | undefined) => readonly ActionSpec[] {
   return (names, rec) => {
-    if (names.length === 0) {
-      return [
-        { id: `${ACTION_PREFIX}new-version`, name: "New Version", object: { kind: "launchpad" }, request: { command: "rdd-register-version", target: NO_TARGET } },
-        { id: `${ACTION_PREFIX}fix`, name: "Report a defect", object: { kind: "unbuilt-workshop" }, request: DEFECT },
-      ];
-    }
+    if (names.length === 0) return [{ id: `${ACTION_PREFIX}new-version`, name: "New Version", object: { kind: "launchpad" }, request: { command: "rdd-register-version", target: NO_TARGET } }];
     const version = names[0] as string;
+    if (rec?.kind === "version") {
+      const request = defectRequest(facts, version);
+      return request === undefined ? [] : [{ id: `${ACTION_PREFIX}fix/${version}`, name: "Report a defect", object: { kind: "unbuilt-workshop" }, request }];
+    }
     if ((rec?.kind !== "stories" && rec?.kind !== "superstory") || recordedStatus(facts, version) !== "In Development") return [];
     // inside a Superstory a new Story is a part of it (Story v3.1/005, FR-023)
     if (rec.kind === "superstory") return [{ id: `${ACTION_PREFIX}new-story/${names.join("/")}`, name: "New Story", object: { kind: "ghost-building" }, request: { command: "rdd-specify", target: { kind: "superstory", path: `${ONGOING_PATH}/${names.join("/")}` } } }];
@@ -465,15 +469,17 @@ export function releaseOf(facts: Facts): (names: readonly string[]) => ReleaseSp
   };
 }
 
-/** The words for a version's level where no Release action stands, or `undefined` where one does. */
+/** The words for a version's level where neither Release nor Report a defect stands, or `undefined` where both do: one status decides both. */
 function releaseWords(facts: Facts, version: string): string | undefined {
   const status = recordedStatus(facts, version);
   if (status === "In Development") return undefined;
-  return `No release action: ${status === undefined ? `${version}'s status cannot be read` : `${version} is recorded ${status}`}.`;
+  return `No release or defect action: ${status === undefined ? `${version}'s status cannot be read` : `${version} is recorded ${status}`}.`;
 }
 
-/** The action a recognized entry offers beside what it is: a real repair workshop's defect command (FR-007). */
-export const entryAction = (rec: Recognized | undefined): ActionRequest | undefined => (rec?.kind === "fixes" ? DEFECT : undefined);
+/** The action a recognized entry (`names` below `knowledge/ongoing`) offers beside what it is: a real repair workshop's defect command, for the version it belongs to. */
+export function entryActions(facts: Facts): (names: readonly string[], rec: Recognized | undefined) => ActionRequest | undefined {
+  return (names, rec) => (rec?.kind === "fixes" ? defectRequest(facts, names[0] as string) : undefined);
+}
 
 /** The words for a `stories/` or a Superstory's level where no New Story action stands (FR-005), or `undefined` where one does. */
 function placementWords(facts: Facts, version: string): string | undefined {

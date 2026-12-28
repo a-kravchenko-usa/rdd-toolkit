@@ -1,3 +1,5 @@
+import { createSystemForeground } from "./activity/foreground.js";
+import type { ForegroundPort } from "./activity/foreground.js";
 import { loadFacility } from "./facility.js";
 import type { Facility } from "./facility.js";
 import { resolveLimits } from "./limits.js";
@@ -20,6 +22,8 @@ export interface TerminalHooks {
   shell?: Partial<ShellPorts>;
   /** Replaces parts of the process listing and signalling (for example to make a listing unreliable). */
   processes?: Partial<ProcessesPort>;
+  /** Replaces parts of what the system is asked for terminal activity (for example to make it give no answer). */
+  foreground?: Partial<ForegroundPort>;
   /** Makes the first N process listings fail (so that idleness cannot be determined), then lets them work. */
   failFirstListings?: number;
   /** Lowers or changes bounds so that a test need not produce the real volume. */
@@ -57,6 +61,7 @@ export function createTerminals(options: { root: string; expectedRoot: { dev: nu
       now: hooks?.clock?.now ?? (() => Date.now()),
     },
     limits,
+    foreground: { ...createSystemForeground(limits.listingTimeoutMs, limits.listingOutputBytes), ...hooks?.foreground },
     root: options.root,
     ...(options.expectedRoot === undefined ? {} : { expectedRoot: options.expectedRoot }),
   });

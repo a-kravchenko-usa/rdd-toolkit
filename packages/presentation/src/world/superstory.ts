@@ -1,5 +1,5 @@
 import { closureWords, countOf, countWords, differenceWords, differencesOf, foldersOf, insideOf, isNo, rowsOf, statusesOf, superstoryAt } from "../foundation/index.js";
-import type { HubRow, HubRowStatus, PartDifference, PartStatus, Reason, SuperstoryFacts, SuperstoryFlag, SuperstoryHubState } from "../foundation/index.js";
+import type { HubRow, HubRowStatus, PartDifference, PartStatus, PartsCount, Reason, SuperstoryFacts, SuperstoryFlag, SuperstoryHubState } from "../foundation/index.js";
 import type { Facts } from "./facts.js";
 
 export { closureWords, countOf, countWords, differenceWords, differencesOf, foldersOf, isPaused, superstoryAt, tableAgrees } from "../foundation/index.js";
@@ -32,6 +32,9 @@ function awaitingOf(facts: Facts, path: string, superstory: SuperstoryFacts): st
     .map((story) => story.number);
 }
 
+/** The count as the flag and the hub object write it, "2/4"; `undefined` while no part is approved. */
+const shortCount = ({ finished, total }: PartsCount): string | undefined => (total > 0 ? `${finished}/${total}` : undefined);
+
 /**
  * What the flag of the building carries (FR-004): the first state that is true, in a fixed order that begins with what waits for the user, and the count. A closure, a table or a status that cannot
  * be read leaves "no information" and nothing else; what else is true at the same time is said in words.
@@ -40,7 +43,8 @@ export function flagOf(facts: Facts, path: string): SuperstoryFlag {
   const superstory = superstoryAt(facts, path);
   const statuses = superstory === undefined ? undefined : statusesOf(superstory);
   if (superstory === undefined || statuses === undefined || (superstory.closed !== null && isNo(superstory.closed))) return { text: "no information" };
-  const { finished, total } = countOf(superstory)!;
+  const count = countOf(superstory)!;
+  const { total } = count;
   const icon =
     statuses.includes("Proposed") || awaitingOf(facts, path, superstory).length > 0 ? "waiting"
     : statuses.includes("In Progress") ? "in-progress"
@@ -48,7 +52,7 @@ export function flagOf(facts: Facts, path: string): SuperstoryFlag {
     : total > 0 && statuses.every((status) => status === "Not Started" || status === "Removed") ? "not-started"
     : superstory.closed !== null ? "finished"
     : undefined;
-  const text = total > 0 ? `${finished}/${total}` : icon === undefined ? "no parts" : undefined;
+  const text = shortCount(count) ?? (icon === undefined ? "no parts" : undefined);
   return { ...(icon === undefined ? {} : { icon }), ...(text === undefined ? {} : { text }) };
 }
 
@@ -89,7 +93,7 @@ const hintWords = (facts: Facts, path: string): string => {
 
 const ROW: Readonly<Record<PartStatus, HubRowStatus>> = { Completed: "completed", "In Progress": "in-progress", Paused: "paused", "Not Started": "not-started", Proposed: "proposed", Removed: "removed" };
 
-/** What the hub object is told: the table's rows in their order, the count, the closure and, while it is said, the first difference. */
+/** What the hub object is told: the table's rows in their order, the count (short; where there is none, in words), the closure and, while it is said, the first difference. */
 export function hubStateOf(facts: Facts, path: string, safe: (name: string) => string): SuperstoryHubState | undefined {
   const superstory = superstoryAt(facts, path);
   if (superstory === undefined) return undefined;
@@ -99,9 +103,10 @@ export function hubStateOf(facts: Facts, path: string, safe: (name: string) => s
     return { number: part.number, name: safe(part.name.replace(/-/g, " ")), status: isNo(status) ? "unknown" : status === "Not Started" && folders[at] === "none" ? "no-folder" : ROW[status] };
   });
   const [first, ...others] = outOfDateAt(facts, path);
+  const count = countOf(superstory);
   return {
     rows,
-    count: countWords(superstory) ?? "parts: no information",
+    count: (count === undefined ? undefined : shortCount(count)) ?? countWords(superstory) ?? "parts: no information",
     closure: closureWords(superstory) ?? "closure: no information",
     ...(first === undefined ? {} : { differs: { number: first.number, row: first.row, own: first.own, ...(others.length === 0 ? {} : { more: others.length }) } }),
   };

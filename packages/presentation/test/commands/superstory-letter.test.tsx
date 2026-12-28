@@ -9,7 +9,8 @@ import { pastelIsometric } from "../../src/foundation/index.js";
 
 // Story v3.1/005 (Superstory in Studio), slice 4 (UT-9; FR-024, FR-025, FR-026, NFR-1; AC-010, AC-011): the two New Story letters.
 
-const STORIES = "knowledge/ongoing/v1/stories";
+const VERSION = "knowledge/ongoing/v1";
+const STORIES = `${VERSION}/stories`;
 const GAME = `${STORIES}/004-game`;
 const agent = (id: string, missing: readonly string[] = []) => ({ id, displayName: id, commands: ["rdd-specify", "rdd-superstory"].map((command) => ({ id: command, available: !missing.includes(command), ...(missing.includes(command) ? { reason: "not-installed" } : {}) })), choices: { models: [], efforts: [] } });
 const commandsOf = (...agents: ReturnType<typeof agent>[]): Commands => ({ type: "commands", status: "available", agents, lastAgent: agents[0]!.id, conversations: [] }) as unknown as Commands;
@@ -128,6 +129,13 @@ describe("a Story or a Superstory in a version's letter (FR-025, AC-011)", () =>
     expect(why(superstory)).toBeUndefined();
     expect(why(edit(superstory, "  "))).toBe("Describe what the Superstory is for first");
     expect(chooseSuperstory(superstory, false)).toMatchObject({ command: "rdd-specify", text: "A snake game" });
+    // Story v3.1.1/004 (FR-006, FR-007): the version's path the letter opened with stays through the choice, and alone describes nothing
+    const opened = openDraft(newStory, COMMANDS);
+    expect(opened.text).toBe(`${VERSION}\n`);
+    expect(chooseSuperstory(opened, true).text).toBe(opened.text);
+    expect(why(opened)).toBe("Describe the Story first");
+    expect(why(chooseSuperstory(opened, true))).toBe("Describe what the Superstory is for first");
+    expect(sentText(chooseSuperstory(edit(opened, `${opened.text}A snake game`), true))).toBe(`${VERSION}\nA snake game`);
     expect(sameRequest(superstory, newStory)).toBe(true);
     expect(sameRequest(superstory, newPart)).toBe(false);
   });
@@ -139,7 +147,7 @@ describe("a Story or a Superstory in a version's letter (FR-025, AC-011)", () =>
     expect(plain).not.toContain("paper-start");
     expect(markup(openDraft(newStory, COMMANDS), COMMANDS, { onSuperstory: undefined })).toBe(markup(openDraft(newStory, COMMANDS), COMMANDS, { onSuperstory: undefined, onPart: undefined }));
     // no other letter has it
-    for (const request of [{ command: "rdd-fix", target: { kind: "none", path: null } }, { command: "rdd-specify", target: { kind: "story", path: `${STORIES}/001-a` } }] as const) expect(markup(openDraft(request, COMMANDS))).not.toContain("paper-start");
+    for (const request of [{ command: "rdd-fix", target: { kind: "version", path: "knowledge/ongoing/v1" } }, { command: "rdd-specify", target: { kind: "story", path: `${STORIES}/001-a` } }] as const) expect(markup(openDraft(request, COMMANDS))).not.toContain("paper-start");
   });
 
   it("with several agents, stands while one of them has the command, and says for the other that it does not", () => {

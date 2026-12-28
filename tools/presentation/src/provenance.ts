@@ -5,7 +5,8 @@
 // - Build B is the same page with `@rdd-toolkit/presentation` taken from the extracted tarball instead.
 // - (i) Input identity: every module of the package that Build A loaded is in the tarball at the same path with the same bytes, and Build B loaded
 //   exactly that set, from the tarball and from nowhere else.
-// - (ii) Output identity: the two builds' `index.html`, `assets/studio.js` and `assets/studio.css` are byte-identical.
+// - (ii) Output identity: the two builds write the same files, byte for byte: `index.html`, `assets/first-paint.js`, `assets/studio.js` and
+//   `assets/studio.css`.
 //
 // Both builds are `tools/distribution`'s own `buildPage` (one implementation), with an observer that records every module the build loads. Nothing
 // is normalized: a difference refuses. Everything is written below `scratch`; Git is only read.
@@ -23,10 +24,11 @@ import { PRESENTATION_WORKSPACE } from "./paths.js";
 export const STUDIO = "apps/studio";
 const STUDIO_INPUTS = [`${STUDIO}/`, "tsconfig.base.json"];
 /** The page's files whose digests are recorded, as `buildPage` names them below `page/`. */
-export const PAGE_FILES = ["index.html", "assets/studio.js", "assets/studio.css"] as const;
+export const PAGE_FILES = ["index.html", "assets/first-paint.js", "assets/studio.js", "assets/studio.css"] as const;
 
 export interface StudioBuild {
-  page: Record<(typeof PAGE_FILES)[number], string>;
+  /** `assets/first-paint.js` is absent only in the lines of the releases up to v3.1.0, which were written without its digest (Issue Q-084). */
+  page: Record<Exclude<(typeof PAGE_FILES)[number], "assets/first-paint.js">, string> & { "assets/first-paint.js"?: string };
   /** How many modules of the package the page is built from. */
   inputs: number;
   /** SHA-256 over those modules, each as `<path in the package>\0<SHA-256 of its bytes>\n`, in path order. */

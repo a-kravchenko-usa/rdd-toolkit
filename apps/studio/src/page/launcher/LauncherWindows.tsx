@@ -1,5 +1,5 @@
 import { TitleBar, type DocumentStyle } from "@rdd-toolkit/presentation/windows";
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { launcherName } from "../../shared/launcher.js";
 import type { LauncherController, LauncherModel } from "./controller.js";
 import { BUILTINS, DEFAULT_FACE, FaceTile, Picture, faceName, type Face } from "./faces.js";
@@ -142,14 +142,17 @@ export function LauncherFacts({ part, project }: { part: LauncherPart; project: 
   const field = useRef<HTMLInputElement | null>(null);
   const actions = useRef<HTMLDivElement | null>(null);
   const cancel = useRef<HTMLButtonElement | null>(null);
-  // after a change the actions are back, with the focus among them: not every browser focuses a button that is clicked, and the keys must reach the window
-  useEffect(() => {
+  const icons = useRef<HTMLDivElement | null>(null);
+  // after a change the actions are back, with the focus among them: not every browser focuses a button that is clicked, and the keys must reach the window. It is moved with the change itself,
+  // before the page is drawn, so that no key is lost between the two (Issue Q-086)
+  useLayoutEffect(() => {
     if (notice === undefined) return;
     setPane("main");
   }, [notice]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (pane === "remove") cancel.current?.focus({ preventScroll: true });
     else if (pane === "rename") field.current?.focus({ preventScroll: true });
+    else if (pane === "icon") icons.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
     else if (pane === "main") actions.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus({ preventScroll: true });
   }, [pane, notice]);
   useEffect(() => {
@@ -215,7 +218,7 @@ export function LauncherFacts({ part, project }: { part: LauncherPart; project: 
       ) : null}
 
       {pane === "icon" ? (
-        <div>
+        <div ref={icons}>
           <IconChooser part={part} face={face} onFace={setFace} legend="New icon" />
           <p className="launcher-hint">{ICON_CHANGE_HINT}</p>
           <div className="launcher-actions">

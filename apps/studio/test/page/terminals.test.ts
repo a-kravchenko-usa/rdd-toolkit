@@ -85,6 +85,21 @@ describe("states and the one polite status line (FR-009, BR-7, AC-010)", () => {
     expect(listed(model, item(1)).live).toBe(true);
   });
 
+  // Story v3.1.1/003 (FR-020, FR-021)
+  it("keeps each terminal's activity apart from the list, and drops it with the terminal, with the channel and without a capability", () => {
+    const done = { state: "finished" as const, failed: false, id: 1 };
+    const told = (model: TerminalsModel, n: number, activity: typeof done | null) => applyServer(model, { type: "terminal-activity", session: id(n), activity });
+    let model = told(told(listed(initialTerminals(), item(1), item(2)), 1, done), 2, done);
+    expect(model.activities).toEqual({ [id(1)]: done, [id(2)]: done });
+    // what was there when the page connected is marked, so that it is not announced
+    expect(applyServer(model, { type: "terminal-activity", session: id(1), activity: done, there: true }).activities?.[id(1)]).toEqual({ ...done, there: true });
+    expect(told(model, 2, null).activities).toEqual({ [id(1)]: done });
+    model = listed(model, item(1));
+    expect(model.activities).toEqual({ [id(1)]: done });
+    expect(channelLost(model).activities).toBeUndefined();
+    expect(needsRestart(model).activities).toEqual({});
+  });
+
   it("tells a browser window that has no capability to restart Studio, and shows no sessions", () => {
     const model = needsRestart(listed(initialTerminals(), item(1)));
     expect(model).toMatchObject({ access: "needs-restart", sessions: [], live: false, status: RESTART_TEXT });

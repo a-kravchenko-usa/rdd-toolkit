@@ -194,7 +194,8 @@ describe("the board and the letter of a nested Story (Story v3.1/005, FR-008, FR
     expect(prefillOf({ command: "rdd-specify", target: { kind: "story", path: PART } })).toBe(`--story ${PART}`);
     expect(targetLine("rdd-plan", { kind: "story", path: PART })).toBe(`Story 004/001 · ${PART}`);
     expect(targetLine("rdd-plan", { kind: "story", path: STORY })).toBe(STORY);
-    expect(targetLine("rdd-fix", { kind: "none", path: null })).toBeUndefined();
+    expect(targetLine("rdd-register-version", { kind: "none", path: null })).toBeUndefined();
+    expect(targetLine("rdd-fix", { kind: "version", path: "knowledge/ongoing/v2" })).toBe("knowledge/ongoing/v2");
   });
 
   it("says what the folder no longer is when a command is refused for it (FR-026)", () => {

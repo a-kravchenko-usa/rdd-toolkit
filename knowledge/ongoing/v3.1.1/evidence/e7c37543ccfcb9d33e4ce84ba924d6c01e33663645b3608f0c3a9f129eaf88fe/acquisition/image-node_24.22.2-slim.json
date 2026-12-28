@@ -1,0 +1,18 @@
+{
+  "item": "image node:24.22.2-slim",
+  "tag": "node:24.22.2-slim",
+  "digest": "node@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9",
+  "size": 349226654,
+  "osRelease": "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"; VERSION_ID=\"12\"",
+  "presentBefore": false,
+  "pulledByThisRun": true,
+  "checksum": {
+    "result": "digest recorded",
+    "note": "Docker's content-addressed digest is recorded; it identifies the image, and is not an independent authenticity check."
+  },
+  "signature": {
+    "result": "not performed",
+    "reason": "no image signature (for example Docker Content Trust) is verified"
+  },
+  "run": "acquired"
+}

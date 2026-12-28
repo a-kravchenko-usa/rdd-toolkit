@@ -9,7 +9,7 @@ import type { ProjectFileSystem } from "./project-file-system.js";
 // registration beyond this constant form (no inheritance, selection or status transition).
 
 /** The one methodology version whose initial-registration form is written here. Any other bundled version gets no version. */
-export const INITIAL_VERSION_METHODOLOGY = "3.1.0";
+export const INITIAL_VERSION_METHODOLOGY = "3.1.1";
 
 /** The registered name. It is always this. */
 export const INITIAL_VERSION_NAME = "v1";
@@ -90,6 +90,16 @@ function isHub(bytes: Uint8Array): boolean {
 
 const visible = (names: readonly string[]): string[] => names.filter((name) => !name.startsWith("."));
 
+/** Hidden names that are no content of the user's: the placeholder and what the Finder leaves. */
+const isTechnical = (name: string): boolean => name === KEEP_NAME || name === ".DS_Store";
+
+/** Whether an existing, listable folder holds anything of the user's, hidden entries included: it is then not empty for Git either, and no placeholder is added to it (Issue Q-076). */
+async function holdsContent(listings: Listings, path: string): Promise<boolean> {
+  if ((await listed(listings, path)) !== true) return false;
+  const listing = await listings.get(path);
+  return listing.ok && listing.names.some((name) => !isTechnical(name));
+}
+
 /**
  * What is at the version's path. `incomplete` and `complete` are exactly the states an interrupted
  * initialization can leave once `stories/` exists (directories first, then the files in path order,
@@ -159,7 +169,7 @@ export async function decideFundamentalKeep(fileSystem: ProjectFileSystem, listi
   // The folder is there: it is ours only if an interrupted run of ours made it.
   if ((await listed(listings, ".rdd")) !== true) return undefined;
   const names = await visibleNamesOf(fileSystem, listings, FUNDAMENTAL);
-  if (names === undefined || names.length > 0) return undefined;
+  if (names === undefined || names.length > 0 || (await holdsContent(listings, FUNDAMENTAL))) return undefined;
   const kept = await listed(listings, FUNDAMENTAL_KEEP);
   if (kept === undefined) return undefined;
   if (kept && (await isEmptyPlaceholder(fileSystem, FUNDAMENTAL_KEEP)) !== true) return undefined;
@@ -260,6 +270,12 @@ export async function decideInitialVersion(fileSystem: ProjectFileSystem, listin
     // An existing hub is planned with its own bytes, so it is unchanged whatever day it says.
     { path: HUB, type: "file", bytes: state.kind === "complete" ? state.hub : hubBytes(day) },
   ];
+  // no placeholder beside anything of the user's, a hidden file included; one that is already there stays planned and is left unchanged
+  const dropped = new Set<string>();
+  for (const [folder, keep] of [[FUNDAMENTAL, FUNDAMENTAL_KEEP], [STORIES, KEEP]] as const) {
+    if (folder === STORIES && state.kind !== "incomplete" && state.kind !== "complete") continue;
+    if ((await listed(listings, KNOWLEDGE)) === true && (await holdsContent(listings, folder)) && (await listed(listings, keep)) !== true) dropped.add(keep);
+  }
   // What exists already, by path: the creation order is the directories, then the files in path order (the hub last), and the hidden file is not a visible member, so it is asked for.
   const exists = new Set<string>();
   if (state.kind !== "absent") exists.add(VERSION);
@@ -272,5 +288,6 @@ export async function decideInitialVersion(fileSystem: ProjectFileSystem, listin
   }
   // The placeholder of knowledge/fundamental/ is a file of this run's own, whatever state the version is in; it exists already only where an earlier run of ours published it.
   if ((await listed(listings, KNOWLEDGE)) === true && (await listed(listings, FUNDAMENTAL)) === true && (await listed(listings, FUNDAMENTAL_KEEP)) === true) exists.add(FUNDAMENTAL_KEEP);
-  return { kind: "register", entries, absent: new Set(entries.filter((entry) => !exists.has(entry.path)).map((entry) => entry.path)) };
+  const kept = entries.filter((entry) => !dropped.has(entry.path));
+  return { kind: "register", entries: kept, absent: new Set(kept.filter((entry) => !exists.has(entry.path)).map((entry) => entry.path)) };
 }

@@ -6,8 +6,8 @@ import { archiveOf, contract, replaceSpec, source, validSpecs, withoutSpec } fro
 import type { EntrySpec } from "./support/archive-writer.js";
 import type { SourceReader } from "../src/finding.js";
 
-// The bundled methodology: 3.1.0 since Story v3.1/004 (3.0.0, `c3f4856d…3845`, stays recorded in the ledger).
-const IDENTITY_BUNDLED = "acc879d7469ab1510f7d8c6df94f42ae964d7abbca6d60d4c75587fe46936688";
+// The bundled methodology: 3.1.1 since 2026-12-24 (3.1.0, `acc879d7…6688`, stays recorded in the ledger).
+const IDENTITY_BUNDLED = "1684e3f5de1052f648101a8567eb69ae96be22d7348af501887693397b1bc8bc";
 const descriptor = contract.descriptor;
 const resourcePath = (): string => {
   const entry = contract.inventory.components.flatMap((component) => component.entries).find((candidate) => candidate.path.startsWith(`${descriptor.methodology.packedResources}/`));
@@ -20,9 +20,9 @@ function check(specs: readonly EntrySpec[], reader: SourceReader = source) {
 }
 
 describe("the methodology content checks (FR-010, AC-010)", () => {
-  it("states the facts of the distributed methodology: version 3.1.0, 20 resources, the recorded identity", () => {
+  it("states the facts of the distributed methodology: version 3.1.1, 20 resources, the recorded identity", () => {
     const manifest = parseManifest((source(descriptor.methodology.manifest) as Buffer).toString("utf8"));
-    expect(manifest.methodologyVersion).toBe("3.1.0");
+    expect(manifest.methodologyVersion).toBe("3.1.1");
     expect(manifest.resources).toHaveLength(20);
     expect(resourceSetIdentity(manifest.resources)).toBe(IDENTITY_BUNDLED);
   });
@@ -46,7 +46,7 @@ describe("the methodology content checks (FR-010, AC-010)", () => {
     const manifestPath = descriptor.methodology.packedManifest;
     expect(check(withoutSpec(validSpecs(), manifestPath)).map((f) => f.code)).toEqual(["bundled-manifest-missing"]);
     expect(check(replaceSpec(validSpecs(), manifestPath, { content: "{ not json" })).map((f) => f.code)).toEqual(["bundled-manifest-invalid"]);
-    const changed = (source(descriptor.methodology.manifest) as Buffer).toString("utf8").replace('"methodologyVersion": "3.1.0"', '"methodologyVersion": "2.3.1"');
+    const changed = (source(descriptor.methodology.manifest) as Buffer).toString("utf8").replace('"methodologyVersion": "3.1.1"', '"methodologyVersion": "2.3.1"');
     const codes = check(replaceSpec(validSpecs(), manifestPath, { content: changed })).map((f) => f.code);
     expect(codes).toEqual(expect.arrayContaining(["manifest-differs", "ledger-lacks-version"]));
   });
@@ -56,7 +56,7 @@ describe("the methodology content checks (FR-010, AC-010)", () => {
     const forLedger = (replacement: Buffer | undefined): SourceReader => (file) => (file === descriptor.methodology.ledger ? replacement : source(file));
     const otherIdentity = Buffer.from(ledgerBytes.toString("utf8").replace(IDENTITY_BUNDLED, "0".repeat(64)));
     expect(check(validSpecs(), forLedger(otherIdentity)).map((f) => f.code)).toEqual(["ledger-identity"]);
-    const otherVersion = Buffer.from(ledgerBytes.toString("utf8").replace('"version": "3.1.0"', '"version": "7.7.7"'));
+    const otherVersion = Buffer.from(ledgerBytes.toString("utf8").replace('"version": "3.1.1"', '"version": "7.7.7"'));
     expect(check(validSpecs(), forLedger(otherVersion)).map((f) => f.code)).toEqual(["ledger-lacks-version"]);
     expect(check(validSpecs(), forLedger(undefined)).map((f) => f.code)).toEqual(["ledger-unreadable"]);
     expect(check(validSpecs(), forLedger(Buffer.from("{ nope"))).map((f) => f.code)).toEqual(["ledger-unreadable"]);

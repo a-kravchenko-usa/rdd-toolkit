@@ -763,3 +763,36 @@ At the release triage of 2026-12-21 the Product Owner accepted the existing Imag
 | Escape in the launcher window after a change of icon (`Q-086`) | **Not reported**; no result is inferred |
 
 Not the checklist `BH-01` to `BH-11`; no browser is claimed as supported.
+
+## Direct change "Narrower Superstory hub": the drawing in a browser (run by the agent, 2026-12-24)
+
+Studio of this repository's build on a synthetic project, uncommitted changes on `5da44d6`; Playwright's Chromium by day and by night and its WebKit by day, 1440 x 900, the board selected and not. Widths of the sheet in px, before and after, in Chromium:
+
+| Superstory | Before | After |
+|---|---|---|
+| 3 parts / 7 / 12 / 15 | 218 / 320 / 375 / 375 | 150 / 171 / 225 / 225 |
+| A long name, 3 parts / 7 parts | 386 / 384 | 150 / 171 |
+| Every status, a name and a status that cannot be read | 388 | 225 |
+| Out of date, 7 parts / 15 parts | 320 / 320 | 236 / 236 (the hint's own words) |
+| Table and closure that cannot be read / no part approved yet / closed | 225 / 242 / 185 | 187 / 169 / 150 |
+
+WebKit differs by at most 4 px. No words lie over others or over the frame, and the `actions` pill follows the edge of the sheet. Safari itself was not used.
+
+## Story v3.1.1/003 (terminal activity colors): real programs in Studio (run by the agent, not by hand, 2026-12-25)
+
+Studio of this repository's build on a throwaway project, uncommitted changes on `aac80c6`, macOS 27.2, headless Chromium (Playwright), a terminal with `/bin/zsh` and no start-up files of the user. The header's word and ring were logged at every change.
+
+**`git push` with this repository's pre-push check (AC-002),** to a throwaway bare repository on this Mac, never to `origin`: "Working" from 4.2 s, "Done" at 25.5 s when the whole command had ended, no "Done" in between; the green ended 4 s later, the terminal having the focus. The push passed. The throwaway repository was removed; the repository of the Toolkit was unchanged.
+
+**Claude Code 2.1.358 (AC-007),** against a model inside the test script on `127.0.0.1`, with a temporary home and config folder and a made-up key, so that no request and no allowance of the Product Owner was used:
+
+| What Claude Code did | What the header showed |
+|---|---|
+| Asked at its start whether auto mode should be the default | "Your turn" |
+| A turn of 8 s | "Working", then "Done" |
+| A background command of 12 s that outlived the answer | "Working" until the command ended, then "Done" |
+| A subagent of 8 s that outlived the answer | "Working" until it ended, then "Done" |
+| Asked for permission | "Working", "Your turn", "Working" after the yes, "Done" |
+
+In one earlier run Claude Code sent no report at all. The cause was found in Studio and fixed: see the Story's implementation log, Slice 5. After the fix all five rows passed again.
+

@@ -150,6 +150,14 @@ const cloud = (
   </TerminalCloudFrame>
 );
 
+describe("the state in words for assistive technology (Story v3.1.1/003, FR-018)", () => {
+  it("is the description of the terminal's region, and there is none without a word", () => {
+    expect(renderToStaticMarkup(cloud)).toMatch(/<aside [^>]*aria-label="Demo terminal" aria-description="Running"/);
+    const plain = renderToStaticMarkup(<TerminalCloudFrame {...cloud.props} heading={{ title: "/rdd-plan", where: "Story 001" }} />);
+    expect(plain).not.toContain("aria-description");
+  });
+});
+
 describe("the frames with a consumer body (FR-029, FR-043, AC-026)", () => {
   it("draws a window with the consumer's title and body, at the consumer's rectangle, with the marker on its root", () => {
     const markup = renderToStaticMarkup(

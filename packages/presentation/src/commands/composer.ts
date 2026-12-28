@@ -1,7 +1,8 @@
 import { TEXT_BYTES, TYPED_MODEL, isBlank, needsText, textProblem } from "@rdd-toolkit/agents/invocation";
 import type { CommandId } from "@rdd-toolkit/agents/invocation";
-import { isNestedPath, targetWords } from "../../../core/src/shared/targets.js";
+import { carriedVersion, isNestedPath, targetWords } from "../../../core/src/shared/targets.js";
 import type { Count, ReleaseFacts } from "../world/index.js";
+import { holdsNothing } from "./carried.js";
 import { RENAME, RENAME_BLANK, renameName, renamePrefix } from "./rename.js";
 import type { Agent, Commands, Conversation, Destination, DispatchResult, PreviewResult, Target } from "./types.js";
 
@@ -48,9 +49,11 @@ export const ANOTHER_STORY = "another";
 /** Without a list there is nothing to choose between: the letter is for another Story. */
 const withoutList = (parts: readonly string[] | undefined): boolean => parts === undefined || parts.length === 0;
 
-/** A Story's commands are offered its path, the identity the methodology uses; Specify in its registered-Story form. A release is offered its version's name. Nothing else is pre-filled. */
+/** A Story's commands are offered its path, the identity the methodology uses; Specify in its registered-Story form. A defect report and a New Story of a version are offered that version's path (Story v3.1.1/004), a release its version's name. Nothing else is pre-filled. */
 export function prefillOf(request: ComposerRequest): string {
   const { command, target } = request;
+  const carried = carriedVersion(command, target.kind, target.path);
+  if (carried !== undefined) return carried;
   if (target.kind === "version" && target.path !== null) {
     const version = target.path.slice(target.path.lastIndexOf("/") + 1);
     // Story v3/010: the text of a version rename is `<source> to <name>`; the source is the pencil's version, never typed, and the user writes only the name that follows
@@ -265,7 +268,7 @@ export function textWords(draft: Draft, limit?: SendLimit): string | undefined {
   if (draft.superstory !== undefined) {
     if (draft.superstory.choice === undefined) return CHOOSE_PART;
     if (draft.superstory.choice === ANOTHER_STORY && isBlank(draft.text)) return "Describe the Story.";
-  } else if (needsText(draft.target.kind, draft.command) && isBlank(draft.text)) return BLANK_WORDS[draft.command] ?? "Describe it first";
+  } else if (needsText(draft.target.kind, draft.command) && (isBlank(draft.text) || holdsNothing(draft))) return BLANK_WORDS[draft.command] ?? "Describe it first";
   return limit !== undefined && limit.bytesOf(draft) > limit.max ? "The text is too long to send in one message" : undefined;
 }
 
@@ -276,7 +279,7 @@ export function textWords(draft: Draft, limit?: SendLimit): string | undefined {
 export function shownPreview(draft: Draft, limit?: SendLimit): PreviewResult | undefined {
   const current = currentPreview(draft);
   if (current !== undefined) return current;
-  return (draft.text !== "" || draft.superstory !== undefined) && textWords(draft, limit) !== undefined ? undefined : draft.preview;
+  return (!holdsNothing(draft) || draft.superstory !== undefined) && textWords(draft, limit) !== undefined ? undefined : draft.preview;
 }
 
 /** Why Send does nothing while the preview of the current text is on its way. */

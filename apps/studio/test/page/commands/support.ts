@@ -90,6 +90,7 @@ export const dispatches = (b: Bench): Array<Record<string, unknown>> => b.sent.f
 
 export const planStory = { command: "rdd-plan", target: { kind: "story", path: STORY } } as const;
 export const newStory = { command: "rdd-specify", target: { kind: "stories", path: "knowledge/ongoing/v2/stories" } } as const;
-export const fix = { command: "rdd-fix", target: { kind: "none", path: null } } as const;
+export const V2 = "knowledge/ongoing/v2";
+export const fix = { command: "rdd-fix", target: { kind: "version", path: V2 } } as const;
 export const registerVersion = { command: "rdd-register-version", target: { kind: "none", path: null } } as const;
 export const renameVersion = { command: "rdd-rename-version", target: { kind: "version", path: "knowledge/ongoing/v3" } } as const;

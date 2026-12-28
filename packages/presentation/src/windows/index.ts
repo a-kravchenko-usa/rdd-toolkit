@@ -9,7 +9,7 @@ export type { FloatingWindowProps, PlaceholderCloudProps, WindowRegionProps } fr
 export { InlineName } from "./InlineName.js";
 export type { InlineNameProps } from "./InlineName.js";
 export { TerminalCloudFrame } from "./TerminalCloudFrame.js";
-export type { BodyHooks, EffortChange, Heading, TerminalCloudFrameProps } from "./TerminalCloudFrame.js";
+export type { BodyHooks, EffortChange, Heading, TerminalActivity, TerminalCloudFrameProps } from "./TerminalCloudFrame.js";
 export { CloudPuff, PuffDrawing, PUFF_MS } from "./CloudPuff.js";
 export { INK_MS, InkClosing } from "./InkClosing.js";
 export { DocumentWindows } from "./DocumentWindows.js";

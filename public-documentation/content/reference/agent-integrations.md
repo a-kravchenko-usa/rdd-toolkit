@@ -10,7 +10,7 @@ An agent integration is the set of files that lets one AI agent use the RDD meth
 
 Their status and limitations are on [Platforms and limitations](/docs/reference/platforms/#agents).
 
-The `codex` integration installs the same 16 agent commands, byte for byte, as `.agents/skills/<name>/SKILL.md`, where Codex finds a project's skills, and no other file. Codex reads the project's `AGENTS.md` itself, except in a folder it has marked untrusted. In a Codex session an agent command is written with `$`, for example `$rdd-specify`. No real Codex has run with the rules of methodology 3.1.0. The rest of this page describes the Claude Code integration unless it names Codex.
+The `codex` integration installs the same 16 agent commands, byte for byte, as `.agents/skills/<name>/SKILL.md`, where Codex finds a project's skills, and no other file. Codex reads the project's `AGENTS.md` itself, except in a folder it has marked untrusted. In a Codex session an agent command is written with `$`, for example `$rdd-specify`. No real Codex has run with the rules of methodology 3.1.0 or 3.1.1. The rest of this page describes the Claude Code integration unless it names Codex.
 
 The Toolkit uses the agent you installed, with your own login. It manages no credentials, implements no AI service of its own and does not interpret what the agent prints.
 
@@ -84,6 +84,7 @@ No minimum version is enforced, and the version shown is never stored. Nothing i
 
 RDD Studio can also start the recorded agent when you send it a command; that is described on [Terminals, commands and review](/docs/studio/terminals/#commands). Studio may add the model and the effort you choose, and a conversation identity (`--model`, `--effort`, `--session-id`, `--resume`), but never a permission, approval, sandbox or credential argument. Studio sets no environment variable for the agent beyond the terminal's own `TERM`, `COLORTERM` and, when needed, `LC_CTYPE`.
 
+- **State.** Claude Code reports to its terminal whether it works, waits for you or has finished, and Studio shows it with a color and a word; it uses this for nothing else. This was checked with version 2.1.358 on macOS, with a stand-in for the model. No support for it was found in OpenAI Codex. Studio has no rule for a particular agent here: see [Colors and states](/docs/studio/terminals/#activity).
 - **Images.** Studio can paste, at an agent's prompt, the location of an image you drop on its terminal. It never presses Enter and passes no argument for it. This is **Available with limitations**; see [Giving an agent an image](/docs/studio/terminals/#images).
 
 ## Known limitations {#limitations}

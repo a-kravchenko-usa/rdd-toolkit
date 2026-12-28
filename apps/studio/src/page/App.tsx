@@ -287,6 +287,7 @@ export function App(props: { ticket?: string | undefined }) {
     onNew: () => controller.newTerminal(),
     onClose: (id) => controller.requestClose(id),
     onSelect: (id) => controller.select(id),
+    onSeen: (id, finished) => controller.seen(id, finished),
     onRename: (id, name) => controller.rename(id, name),
     bodyOf: (id, options) => (
       <TerminalWindow

@@ -1,4 +1,7 @@
 import crypto from "node:crypto";
+import type { ForegroundPort } from "./activity/foreground.js";
+import type { Activity } from "./activity/state.js";
+import { ActivityWatcher } from "./activity/watcher.js";
 import type { Facility, UnavailableReason } from "./facility.js";
 import { resolveLimits } from "./limits.js";
 import type { TerminalLimits } from "./limits.js";
@@ -52,11 +55,15 @@ export interface RegistryOptions {
   readonly root: string;
   /** The root's identity at launch, when it could be taken. */
   readonly expectedRoot?: { dev: number; ino: number };
+  /** What the system is asked for the display of terminal activity (Story v3.1.1/003); absent in a test that exercises sessions alone. */
+  readonly foreground?: ForegroundPort;
 }
 
 export class TerminalRegistry {
   readonly #sessions = new Map<string, TerminalSession>();
   readonly #listeners = new Set<() => void>();
+  readonly #activityListeners = new Set<(id: string, activity: Activity | undefined) => void>();
+  readonly #activity: ActivityWatcher | undefined;
   readonly #limits: TerminalLimits;
   /** The one page that writes to each session at the moment (PD-9), by an opaque key per connection. */
   readonly #active = new Map<string, object>();
@@ -72,6 +79,17 @@ export class TerminalRegistry {
 
   constructor(private readonly options: RegistryOptions) {
     this.#limits = options.limits ?? resolveLimits();
+    this.#activity =
+      options.foreground === undefined
+        ? undefined
+        : new ActivityWatcher({
+            port: options.foreground,
+            limits: this.#limits,
+            now: options.ports.now,
+            changed: (id, activity) => {
+              for (const listener of [...this.#activityListeners]) listener(id, activity);
+            },
+          });
     this.ready = options.facility.then(
       (facility) => void (this.#facility = facility),
       () => void (this.#facility = { available: false, reason: "failed" }),
@@ -162,6 +180,22 @@ export class TerminalRegistry {
     return () => void this.#listeners.delete(listener);
   }
 
+  /** What each terminal shows of its activity now; a terminal that shows nothing is not named. */
+  activities(): Array<[string, Activity]> {
+    return this.#activity?.current() ?? [];
+  }
+
+  /** Calls `listener` whenever one terminal's activity changes. */
+  /** The user saw that a terminal finished (Story v3.1.1/003): its green ends, for every page. */
+  seen(id: string, finished: number): void {
+    this.#activity?.seen(id, finished);
+  }
+
+  subscribeActivity(listener: (id: string, activity: Activity | undefined) => void): () => void {
+    this.#activityListeners.add(listener);
+    return () => void this.#activityListeners.delete(listener);
+  }
+
   #changed(): void {
     for (const listener of [...this.#listeners]) listener();
   }
@@ -201,6 +235,7 @@ export class TerminalRegistry {
     const session = started.session;
     this.#sessions.set(session.id, session);
     session.onState(() => this.#changed());
+    this.#activity?.add(session);
     created?.(session);
     this.#changed();
     return { outcome: "created", session };
@@ -218,6 +253,7 @@ export class TerminalRegistry {
     const result = await session.end();
     if (result === "failed") return { outcome: "failed" };
     this.#sessions.delete(id);
+    this.#activity?.remove(id);
     this.#active.delete(id);
     this.#retired.add(id);
     if (this.#retired.size > 1024) this.#retired.delete(this.#retired.values().next().value as string);
@@ -233,6 +269,8 @@ export class TerminalRegistry {
   /** Ends every session as FR-016 describes, in parallel, each bounded; one that does not finish in time is ended synchronously. */
   async disposeAll(): Promise<void> {
     this.#shuttingDown = true;
+    this.#activity?.dispose();
+    this.#activityListeners.clear();
     const sessions = [...this.#sessions.values()];
     await Promise.all(
       sessions.map(async (session) => {
@@ -254,6 +292,7 @@ export class TerminalRegistry {
   /** The forced ending of a second signal: synchronous, nothing is awaited (PD-8). */
   forceEndSync(): void {
     this.#shuttingDown = true;
+    this.#activity?.dispose();
     for (const session of this.#sessions.values()) {
       try {
         session.endSync();

@@ -95,7 +95,7 @@ The rest needs no decision of yours:
 
 A [Superstory](/docs/guides/parallel-work/#superstories) whose parts have begun takes one copy-or-leave decision for all of them; see [What happens to Stories](/docs/concepts/versions/#stories).
 
-The agent stops before changing anything, and asks you, when the source or destination is ambiguous, when a Story's recorded state is contradictory, when a fix workspace's problem has no record in the destination, and when another conflict of identities or paths cannot be resolved under the methodology's rules. The same applies to Story 000, used to bring an existing project's accumulated knowledge into RDD: it is never renumbered, and the release stops when a migration session may be writing.
+The agent stops before changing anything, and asks you, when the source or destination is ambiguous, when a Story's recorded state is contradictory, when a fix workspace's problem has no record in the destination, and when another conflict of identities or paths cannot be resolved under the methodology's rules. It also stops when a migration session may be writing. Story 000, used to bring an existing project's accumulated knowledge into RDD, always stays in its version, finished or not, and the agent asks nothing about it; an unfinished migration [continues there](/docs/getting-started/migration/#resume).
 
 The released version's hub records how the transition went: where each Story went and which workspaces moved. The methodology does not prescribe a layout for this record. For example:
 
@@ -159,7 +159,7 @@ The scope of a version can change while it is developed: a version registered as
 
 3. Read the agent's report: what was moved, how many links and paths were repaired, what it left unchanged on purpose, and what you still have to do yourself, such as updating other working copies and branches, and agent sessions that work on a Story under its old path.
 
-The name of a version is not a product version. The command changes neither a package's version number nor a tag, and it never renames a released version. Stories, fix workspaces, registries, approvals and recorded evidence are kept, and the hub records the old name. If you ask for something it cannot do safely, for example a name that already exists, it refuses and changes nothing. If it was interrupted, ask for the rename again, naming both the old and the new name (`/rdd-rename-version v3 to v2.1`): it continues only when it can tell from the files what is still missing, and otherwise stops and reports.
+The name of a version is not a product version. The command changes neither a package's version number nor a tag, and it never renames a released version. Stories, fix workspaces, registries, approvals and recorded evidence are kept, and the hub records the old name. Routes to the version's Sandbox prototypes, such as `#/v3/001-import`, are updated where they stand as a link or as code of their own; what the agent cannot classify with confidence it leaves and lists. If you ask for something it cannot do safely, for example a name that already exists, it refuses and changes nothing. If it was interrupted, ask for the rename again, naming both the old and the new name (`/rdd-rename-version v3 to v2.1`): it continues only when it can tell from the files what is still missing, and otherwise stops and reports.
 
 ## Next steps {#next}
 

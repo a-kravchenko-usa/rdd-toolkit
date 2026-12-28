@@ -103,6 +103,10 @@ const LATER_DECLARATIONS = new Map<string, string>([
   ["lib/studio/dist/server/documents/images.js", "Story v2.4/005: the image check of the document server"],
   ["lib/studio/dist/shared/image-format.js", "Story v2.4/005: the image formats shared by attachments and document images"],
   ["README.md", "The first npm publication: the package page npm shows (Product Owner's decision, 2026-12-22)"],
+  ["lib/studio/dist/server/terminal/activity/foreground.js", "Story v3.1.1/003: terminal activity"],
+  ["lib/studio/dist/server/terminal/activity/reports.js", "Story v3.1.1/003: terminal activity"],
+  ["lib/studio/dist/server/terminal/activity/state.js", "Story v3.1.1/003: terminal activity"],
+  ["lib/studio/dist/server/terminal/activity/watcher.js", "Story v3.1.1/003: terminal activity"],
 ]);
 /**
  * A third-party component whose description a later piece of work changed, with the SHA-256 of the description it approved. Any other wording, and any other

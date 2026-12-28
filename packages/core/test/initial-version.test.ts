@@ -310,6 +310,31 @@ describe("the placeholder of knowledge/fundamental/ (Q-030)", () => {
     expect(exists(root, FUNDAMENTAL_KEEP)).toBe(false);
   });
 
+  // Issue Q-076: a hidden file of the user's is content too, and Git keeps the folder for it
+  it("is not added beside a hidden file of the user's, in either folder, and is added beside what the Finder leaves", async () => {
+    for (const [name, added] of [[".notes", false], [".DS_Store", true]] as const) {
+      const root = tempDir();
+      stateNamed("complete")(root);
+      rmSync(path.join(root, ...KEEP.split("/")), { force: true });
+      directory(root, FUNDAMENTAL);
+      write(root, `${FUNDAMENTAL}/${name}`, "mine");
+      write(root, `${V1}/stories/${name}`, "mine");
+      expect(await init(root, LATER), name).toMatchObject({ status: "initialized" });
+      expect([exists(root, FUNDAMENTAL_KEEP), exists(root, KEEP)], name).toEqual([added, added]);
+      expect(read(root, `${FUNDAMENTAL}/${name}`)).toBe("mine");
+    }
+  });
+
+  it("does not come back in a folder that has content, when the manifest is gone and init runs again", async () => {
+    const root = tempDir();
+    await init(root, DAY);
+    for (const file of [FUNDAMENTAL_KEEP, KEEP, PROJECT_MANIFEST_PATH]) rmSync(path.join(root, ...file.split("/")));
+    write(root, `${FUNDAMENTAL}/product.md`, "mine\n");
+    write(root, `${V1}/stories/001-first/001-first.md`, "mine\n");
+    await init(root, LATER);
+    expect([exists(root, FUNDAMENTAL_KEEP), exists(root, KEEP)]).toEqual([false, false]);
+  });
+
   it("takes an empty one that is already there as its own, and a rerun after an interruption leaves it unchanged", async () => {
     const root = tempDir();
     write(root, FUNDAMENTAL_KEEP, "");

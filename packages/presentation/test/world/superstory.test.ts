@@ -202,6 +202,14 @@ describe("the hub object and its words (FR-009 to FR-012, AC-006)", () => {
     });
   });
 
+  it("gives the hub object the count of the flag, and the words where there is none", () => {
+    const counted = (...statuses: Parameters<typeof rows>): string | undefined => hubStateOf(facts({ parts: rows(...statuses) }), SUPER, same)?.count;
+    expect(counted("Completed", "Completed", "Paused", "Not Started", "Removed", "Proposed")).toBe("2/4");
+    expect(flagOf(facts({ parts: rows("Completed", "Completed", "Paused", "Not Started", "Removed", "Proposed") }), SUPER).text).toBe("2/4");
+    expect(counted("Not Started")).toBe("0/1");
+    expect(counted("Proposed", "Removed")).toBe("no part is approved yet");
+  });
+
   it("leaves no part out of the words, however long the table is (FR-011)", () => {
     const many = facts({ parts: Array.from({ length: 120 }, (_, i) => row(String(i + 1).padStart(3, "0"), "Not Started")) });
     expect(hubWords(many, SUPER, why, same).parts.split("; ")).toHaveLength(120);

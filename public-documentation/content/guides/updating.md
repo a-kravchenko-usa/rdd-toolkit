@@ -13,7 +13,7 @@ It changes nothing else. Your Stories, registries and everything else in `knowle
 
 - **Only on your confirmation.** Only a confirmed `rdd update` moves a project to another methodology version. Installing or upgrading the Toolkit changes no file in the project. The one other way a Toolkit feature can change methodology files, Discard Changes in RDD Studio, is described in [Changing the rules](/docs/concepts/governing-documents/#changes).
 - **Forward only.** An update moves the whole set directly from the version the manifest records, whichever earlier one it is, to the one bundled version. You cannot choose another target. A project already on that version is reported as up to date; a project on a later version is refused.
-- **What was verified.** Updating to the bundled methodology 3.1.0 is checked by the Toolkit's own automated tests, with captured projects of methodology 2.0.0 and 2.1.0, and was tried on practice projects of 3.0.0. How far real agents were tested with it is on [Platforms and limitations](/docs/reference/platforms/#methodology-version).
+- **What was verified.** Updating to the bundled methodology 3.1.1 is checked by the Toolkit's own automated tests, with captured projects of methodology 2.0.0 and 2.1.0. Updating to 3.1.0 was also tried on practice projects of 3.0.0. How far real agents were tested with it is on [Platforms and limitations](/docs/reference/platforms/#methodology-version).
 - **What is not available.** A project that was not initialized or adopted by the Toolkit has no manifest and cannot be updated. Adopting a project in which neither governing document is identical to the bundled one is **Not available**; see [Bring an existing project](/docs/getting-started/existing-project/#situations).
 
 ## Before you update {#before}
@@ -42,7 +42,7 @@ The report names the project and both methodology versions, then gives one row p
 
 ```output
 Project root: /Users/you/projects/example
-Methodology: project 2.1.0, bundled 3.1.0
+Methodology: project 2.1.0, bundled 3.1.1
 Plan:
   .claude/skills/rdd-fix/SKILL.md                    skill (claude-code)                   replace  unmodified since it was recorded; the bundled file differs; permission bits 0644 are kept
   …
@@ -64,7 +64,7 @@ Report only: nothing was changed.
 
 What each action means is listed in [`rdd update`](/docs/reference/cli/#update). Check in particular which files are replaced, and whether any file is `leave` or `conflict`.
 
-- **Already up to date.** If the project is already on the bundled version, the report says `Already up to date with methodology 3.1.0. Nothing was changed.` and there is nothing to apply.
+- **Already up to date.** If the project is already on the bundled version, the report says `Already up to date with methodology 3.1.1. Nothing was changed.` and there is nothing to apply.
 - **Conflicts.** If any row is `conflict`, the whole plan is refused, the command exits with `1` and no plan identifier is printed. See [Files you modified](#modified).
 
 ## Apply the plan {#apply}
@@ -79,7 +79,7 @@ What each action means is listed in [`rdd update`](/docs/reference/cli/#update).
 3. Read the output. It lists what was changed and ends with a summary line. For the plan above:
 
    ```output
-   Updated: methodology 2.1.0 to 3.1.0: 15 replaced, 3 created, 3 current, 0 kept, 0 not managed.
+   Updated: methodology 2.1.0 to 3.1.1: 15 replaced, 3 created, 3 current, 0 kept, 0 not managed.
    ```
 
 The confirmed run plans again and applies the plan only if it is identical to the one you reviewed. If a relevant file changed in between, for example because you edited a template, it changes nothing and prints:
@@ -130,7 +130,7 @@ The Toolkit replaces whole files or leaves them; it never merges your changes in
 3. If you customized `AGENTS.md`, bring its rules up to date yourself, as described below.
 4. Commit the updated files, if the project is under version control. Whether and when to commit is your decision.
 
-**A customized `AGENTS.md` keeps its old text.** The update leaves the file as it is, so some of its rules can contradict the updated governing documents until you change them. For an update to methodology 3.1.0, compare these passages with the updated documents:
+**A customized `AGENTS.md` keeps its old text.** The update leaves the file as it is, so some of its rules can contradict the updated governing documents until you change them. For an update to methodology 3.1.0 or 3.1.1, compare these passages with the updated documents:
 
 | Section of `AGENTS.md` | What to bring up to date | When |
 |---|---|---|
@@ -155,6 +155,19 @@ Methodology 3.1.0 adds [Superstories](/docs/guides/parallel-work/#superstories) 
 - **Differences between the Core and the commands were settled.** Where the two said different things before, they now say the same. The pages of the stages name what changes for you.
 
 These rules were tried in short sessions with Claude Code on small sample projects: six kinds before the last small changes to the text, and three sessions on the final text. In two of the earlier ones the agent first missed a rule and followed it after a correction of the text. No real OpenAI Codex has run with them.
+
+## What methodology 3.1.1 changes {#methodology-3-1-1}
+
+Methodology 3.1.1 corrects rules of 3.1.0. The layout of a project, the record formats and `AGENTS.md` stay the same.
+
+- **Migration:** Story 000 always stays in the version where it was started, and an interrupted migration can be finished there, also after the version was released. See [Continue after a break](/docs/getting-started/migration/#resume).
+- **Preparing an existing project:** a project with one unchanged governing document is adopted and nothing of it is moved, even if you customized the other one. The checks before a move and the move itself may be separate commands if nothing happens between them.
+- **Empty folders:** an empty `.gitkeep` is not content. Commands add it to a folder they leave empty and remove it when the first Story or document arrives.
+- **Deferred Issues** keep their identifier in the other version, and the row in the first version stays as it was.
+- **Renaming a version** also updates routes to its Sandbox prototypes and paths written with a list in braces.
+- **Superstories:** an agent that prepares parts in separate sessions also archives the finished ones, with your permission. See [Superstories](/docs/guides/parallel-work/#superstories).
+
+No recorded test with a real agent used these changes.
 
 ## If an update is interrupted {#interrupted}
 

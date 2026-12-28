@@ -51,7 +51,7 @@ Created:
   …
   knowledge/ongoing/v1/v1.md
 Version v1 is registered as In Development.
-Initialized with methodology 3.1.0 and integration claude-code: 51 created, 0 unchanged.
+Initialized with methodology 3.1.1 and integration claude-code: 51 created, 0 unchanged.
 ```
 
 ```visual
@@ -147,7 +147,7 @@ Claude Code finds the agent commands, such as `/rdd-specify`, as project skills.
 
 ## Put it under version control {#git}
 
-`rdd init` never reads or changes `.git` or `.gitignore`, and creates no `.gitignore`. In the two folders it leaves empty, `knowledge/fundamental/` and `knowledge/ongoing/v1/stories/`, it creates an empty hidden file named `.gitkeep`, because Git does not keep empty folders. Whether and when to put the project under version control, and to commit the initialized files, is your decision. Under the methodology, Git operations stay under your control: no agent command commits, pushes or deploys on its own.
+`rdd init` never reads or changes `.git` or `.gitignore`, and creates no `.gitignore`. In the two folders it leaves empty, `knowledge/fundamental/` and `knowledge/ongoing/v1/stories/`, it creates an empty hidden file named `.gitkeep`, because Git does not keep empty folders. An empty `.gitkeep` is not content; the agent commands remove it when the first document arrives. Whether and when to put the project under version control, and to commit the initialized files, is your decision. Under the methodology, Git operations stay under your control: no agent command commits, pushes or deploys on its own.
 
 ## Next steps {#next}
 

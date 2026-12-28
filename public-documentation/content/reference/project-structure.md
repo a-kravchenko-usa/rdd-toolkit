@@ -76,7 +76,7 @@ For example, the manifest of a project initialized without an agent integration:
 {
   "formatVersion": 1,
   "methodologyVersion": "3.1.1",
-  "toolkitVersion": "3.1.0",
+  "toolkitVersion": "3.1.1",
   "integrations": [],
   "resources": [
     {

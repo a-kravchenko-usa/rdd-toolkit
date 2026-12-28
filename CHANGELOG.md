@@ -4,6 +4,8 @@ What changed for users in each version of RDD Toolkit, newest first. "Unreleased
 
 ## Unreleased
 
+## 3.1.1 (2026-12-27)
+
 This version bundles RDD methodology 3.1.1.
 
 ### After updating

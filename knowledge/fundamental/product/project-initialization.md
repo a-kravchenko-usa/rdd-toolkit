@@ -125,7 +125,7 @@ The manifest records what init established; it is not a continuing guarantee, an
 {
   "formatVersion": 1,
   "methodologyVersion": "3.1.1",
-  "toolkitVersion": "3.1.0",
+  "toolkitVersion": "3.1.1",
   "integrations": [],
   "resources": [
     { "path": "AGENTS.md", "kind": "template", "size": 16311, "sha256": "<64 lowercase hex>" }

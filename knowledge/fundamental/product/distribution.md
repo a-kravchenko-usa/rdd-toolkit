@@ -4,7 +4,7 @@ The product-level facts about the Toolkit's one npm package: what it contains, h
 
 ## What exists
 
-- **On npm:** `rdd-toolkit` `3.0.0` and `3.1.0`, published by the Product Owner on 2026-12-22 and 2026-12-24 and described below ([`3.0.0`](#the-published-package-300-2026-12-22), [`3.1.0`](#the-published-package-310-2026-12-24)). `3.1.1` was prepared for publication on 2026-12-27; what was checked on its file is in its [release record](../../ongoing/v3.1.1/release-3.1.1.md).
+- **On npm:** `rdd-toolkit` `3.0.0`, `3.1.0` and `3.1.1`, published by the Product Owner on 2026-12-22, 2026-12-24 and 2026-12-27 and described below ([`3.0.0`](#the-published-package-300-2026-12-22), [`3.1.0`](#the-published-package-310-2026-12-24), [`3.1.1`](#the-published-package-311-2026-12-27)).
 - A single local tarball, **`rdd-toolkit-<version>.tgz`** (`rdd-toolkit-3.1.1.tgz` for the current Toolkit version `3.1.1`), built by one command (`node tools/distribution/dist/cli.js pack --out <dir>`, after `npm run build`; `npm run distribution:pack -- --out <dir>` runs both). Building it publishes nothing: publishing is the Product Owner's act.
 - **Two kinds of build** (Story `v3.1/006`). The command above makes a **test build**: its `package.json` has `"private": true`, so npm refuses to publish it; it installs from its file like any other. Only `pack --publication` makes a **publication build**, without that mark. It stops before anything is built when `CHANGELOG.md` has no finished section for the Toolkit version, and prints that section at the end. Both have the same file name and otherwise the same content, and packing and verification name the kind. The final checks run on the publication build itself, and that same file is published.
 - **The changelog.** `CHANGELOG.md` in the repository root says what changed for users in each version, under "After updating", New, Changed and Fixed; "Unreleased" holds what is finished but not published. It is the only place where this text is written, kept current by PM-3 of `PRODUCT_METHODOLOGY.md`. It is not in the package; the website receives it with the [presentation releases](public-documentation.md#presentation-releases-pm-2).
@@ -50,9 +50,18 @@ The package carries third-party code, all under the MIT license and listed with 
 - **Not passed, and accepted by the Product Owner:** the full `npm test`, 8,348 of 8,350 (`Q-086`, and a test with an old version number, corrected and passed afterwards), and the Linux test suite on the source, 4,788 of 4,790 (two time limits, `Q-087`).
 - **Not done:** the file downloaded from npm was not installed or compared with the prepared one; the registry answered `3.1.0` on 2026-12-24 ([record](../../ongoing/v3.1.1/presentation-release-v3.1.0.md#currency-assessment)).
 
+## The published package `3.1.1` (2026-12-27)
+
+`rdd-toolkit-3.1.1.tgz`, methodology `3.1.1`, published by the Product Owner. SHA-256 **`e7c37543ccfcb9d33e4ce84ba924d6c01e33663645b3608f0c3a9f129eaf88fe`**, 1,537,912 bytes, 288 entries, a publication build from commit `5be4bb9`.
+
+- **Identity:** on 2026-12-27 the registry's `dist.integrity` for `3.1.1` equaled the sha512 integrity of the prepared file, `sha512-4OXQztguP/ystzncqgFOB+F4Gtp3DZpaDpDs0sCq8HxPJTInKMohEi7QBGuHXnK1OckJ4MMeQhFVuX0/b9AqaA==`, and `latest` named `3.1.1`.
+- **Checked on that file before the publication:** the statement fingerprint and the consistency gate; package verification, lint and typecheck; the full `npm test`, 8,517 of 8,517 executed tests passed and 122 skipped (58 for Linux only, 64 that read the development copy of the methodology); the command line on macOS 27.2.1 (arm64) under Node.js 20.19.0, 22.12.0 and 24.22.2; the installed Studio on macOS, 108 checks; and the installed package in 12 Linux environments, 68 checks each (x64 under emulation). Nothing failed. The [release record](../../ongoing/v3.1.1/release-3.1.1.md) has the details and the evidence.
+- **Not run, by the Product Owner's decision:** the Linux test suite on the source, real agent sessions, the by-hand browser checklist, VoiceOver, and load and persona tests.
+- **Not done:** the package was not installed from npm.
+
 ## Builds since that candidate
 
-Neither published package passed every gate: `3.0.0` did not go through all of them, and the full `npm test` of `3.1.0` had two accepted failures. What the other packages below were checked for is narrower:
+Neither `3.0.0` nor `3.1.0` passed every gate: `3.0.0` did not go through all of them, and the full `npm test` of `3.1.0` had two accepted failures. The file of `3.1.1` passed every check approved for it ([above](#the-published-package-311-2026-12-27)). What the other packages below were checked for is narrower:
 
 - **`rdd-toolkit-2.1.0.tgz`, SHA-256 `be46646c38f3ee11d759a0ed7084e49ffa1a4bfa52e636558b5e089be03e2bec`** (242 files, Story `v2.2/004`): verified by `pack`, installed and checked in the twelve Linux environments (68 checks each, all passed) and used by hand on one Ubuntu desktop virtual machine. Its packaged statement still says that Studio runs on macOS only; the statement's source was corrected afterwards (Issue `Q-053`).
 - **`rdd-toolkit-2.1.0.tgz`, SHA-256 `80040d0948fc758bf58234818485bb4ce7aa85c638407479f467123a8d890b6b`** (commit `7d94683`, methodology `2.3.0`): used for the by-hand hostile-output check in Google Chrome (`RB-004`) and the real-agent re-verification of the protected-file rule (`RB-005`), both on 2026-12-21; no release gate was run.

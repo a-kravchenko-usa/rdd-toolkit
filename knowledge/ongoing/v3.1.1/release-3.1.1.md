@@ -39,3 +39,7 @@ Product Owner, 2026-12-27:
 - **No rehearsal candidate** was made (step 1 of the finalization procedure): the claims are those of 3.1.0 for the same environments, and this file's own evidence supports each.
 
 **Not run, by the Product Owner's decision:** the separate Linux test suite (`npm run test:linux`), real agent sessions, the by-hand browser checklist, VoiceOver, and load and persona tests. The publication safeguard probe is only for test builds and was not run.
+
+## Publication
+
+The Product Owner published `3.1.1` on npm on 2026-12-27 (registry time `2026-12-28T03:15:51Z`). `npm view rdd-toolkit@3.1.1 dist.integrity` answered `sha512-4OXQztguP/ystzncqgFOB+F4Gtp3DZpaDpDs0sCq8HxPJTInKMohEi7QBGuHXnK1OckJ4MMeQhFVuX0/b9AqaA==`, the integrity of the publication file above, and `latest` named `3.1.1`. The package was not installed from npm.

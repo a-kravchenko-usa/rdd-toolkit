@@ -13,7 +13,7 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "c83fac491b600106d35d2faee0050224c1132095d9674d0729a93a4f3c6b5511"
+          "sha256": "f6f1d686a46375dc03a343469fb26a62a47c8fb15a9ae13d3f86e723c031ec68"
         },
         {
           "path": "packages/methodology/manifest.json",
@@ -29,8 +29,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#introduction",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#introduction",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "introduction/why-rdd": {
@@ -97,7 +97,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "775d163ff22eb1748a7b596b70ec16ef3e750cbf98368ffc9ebf09b183d5372e"
+          "sha256": "ede960310100abfe5ab8e9370b94b4fa691188e6bffeb2f6845388cff8a5e10f"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -117,8 +117,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#getting-started",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#getting-started",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "getting-started/installation": {
@@ -129,15 +129,15 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "c83fac491b600106d35d2faee0050224c1132095d9674d0729a93a4f3c6b5511"
+          "sha256": "f6f1d686a46375dc03a343469fb26a62a47c8fb15a9ae13d3f86e723c031ec68"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "775d163ff22eb1748a7b596b70ec16ef3e750cbf98368ffc9ebf09b183d5372e"
+          "sha256": "ede960310100abfe5ab8e9370b94b4fa691188e6bffeb2f6845388cff8a5e10f"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "d1a6ea3a6abc09cf3eb2187819a790efd31af82f21ff30eee99fb5637099d3b4"
+          "sha256": "b9636f1d2dff8b7fa791f68ea677c254d9a3377e3593e53f8847421858ad71b7"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -157,8 +157,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#getting-startedinstallation",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#getting-startedinstallation",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "getting-started/new-project": {
@@ -169,11 +169,11 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "c83fac491b600106d35d2faee0050224c1132095d9674d0729a93a4f3c6b5511"
+          "sha256": "f6f1d686a46375dc03a343469fb26a62a47c8fb15a9ae13d3f86e723c031ec68"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "775d163ff22eb1748a7b596b70ec16ef3e750cbf98368ffc9ebf09b183d5372e"
+          "sha256": "ede960310100abfe5ab8e9370b94b4fa691188e6bffeb2f6845388cff8a5e10f"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -201,8 +201,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#getting-startednew-project",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#getting-startednew-project",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "getting-started/first-story": {
@@ -341,11 +341,11 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "c83fac491b600106d35d2faee0050224c1132095d9674d0729a93a4f3c6b5511"
+          "sha256": "f6f1d686a46375dc03a343469fb26a62a47c8fb15a9ae13d3f86e723c031ec68"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "d1a6ea3a6abc09cf3eb2187819a790efd31af82f21ff30eee99fb5637099d3b4"
+          "sha256": "b9636f1d2dff8b7fa791f68ea677c254d9a3377e3593e53f8847421858ad71b7"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -385,8 +385,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#conceptsgoverning-documents",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#conceptsgoverning-documents",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "concepts/roles": {
@@ -849,7 +849,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "d1a6ea3a6abc09cf3eb2187819a790efd31af82f21ff30eee99fb5637099d3b4"
+          "sha256": "b9636f1d2dff8b7fa791f68ea677c254d9a3377e3593e53f8847421858ad71b7"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -873,19 +873,19 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#guidestesting",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#guidestesting",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "guides/parallel-work": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "c83fac491b600106d35d2faee0050224c1132095d9674d0729a93a4f3c6b5511"
+          "sha256": "f6f1d686a46375dc03a343469fb26a62a47c8fb15a9ae13d3f86e723c031ec68"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "d1a6ea3a6abc09cf3eb2187819a790efd31af82f21ff30eee99fb5637099d3b4"
+          "sha256": "b9636f1d2dff8b7fa791f68ea677c254d9a3377e3593e53f8847421858ad71b7"
         },
         {
           "path": "knowledge/fundamental/product/project-initialization.md",
@@ -941,8 +941,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#guidesparallel-work",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#guidesparallel-work",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "guides/versions": {
@@ -981,7 +981,7 @@
       "sources": [
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "d1a6ea3a6abc09cf3eb2187819a790efd31af82f21ff30eee99fb5637099d3b4"
+          "sha256": "b9636f1d2dff8b7fa791f68ea677c254d9a3377e3593e53f8847421858ad71b7"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
@@ -1005,19 +1005,19 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#guidesproduct-methodology",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#guidesproduct-methodology",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "guides/updating": {
       "sources": [
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "775d163ff22eb1748a7b596b70ec16ef3e750cbf98368ffc9ebf09b183d5372e"
+          "sha256": "ede960310100abfe5ab8e9370b94b4fa691188e6bffeb2f6845388cff8a5e10f"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "d1a6ea3a6abc09cf3eb2187819a790efd31af82f21ff30eee99fb5637099d3b4"
+          "sha256": "b9636f1d2dff8b7fa791f68ea677c254d9a3377e3593e53f8847421858ad71b7"
         },
         {
           "path": "knowledge/fundamental/product/project-validation.md",
@@ -1033,8 +1033,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#guidesupdating",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#guidesupdating",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "studio": {
@@ -1093,11 +1093,11 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "c83fac491b600106d35d2faee0050224c1132095d9674d0729a93a4f3c6b5511"
+          "sha256": "f6f1d686a46375dc03a343469fb26a62a47c8fb15a9ae13d3f86e723c031ec68"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "775d163ff22eb1748a7b596b70ec16ef3e750cbf98368ffc9ebf09b183d5372e"
+          "sha256": "ede960310100abfe5ab8e9370b94b4fa691188e6bffeb2f6845388cff8a5e10f"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -1117,8 +1117,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#studio",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#studio",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "studio/visual-world": {
@@ -1265,7 +1265,7 @@
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "775d163ff22eb1748a7b596b70ec16ef3e750cbf98368ffc9ebf09b183d5372e"
+          "sha256": "ede960310100abfe5ab8e9370b94b4fa691188e6bffeb2f6845388cff8a5e10f"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -1285,8 +1285,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#studioterminals",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#studioterminals",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "reference/cli": {
@@ -1333,11 +1333,11 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "c83fac491b600106d35d2faee0050224c1132095d9674d0729a93a4f3c6b5511"
+          "sha256": "f6f1d686a46375dc03a343469fb26a62a47c8fb15a9ae13d3f86e723c031ec68"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "d1a6ea3a6abc09cf3eb2187819a790efd31af82f21ff30eee99fb5637099d3b4"
+          "sha256": "b9636f1d2dff8b7fa791f68ea677c254d9a3377e3593e53f8847421858ad71b7"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -1365,8 +1365,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#referencecli",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#referencecli",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "reference/skills": {
@@ -1469,7 +1469,7 @@
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "d1a6ea3a6abc09cf3eb2187819a790efd31af82f21ff30eee99fb5637099d3b4"
+          "sha256": "b9636f1d2dff8b7fa791f68ea677c254d9a3377e3593e53f8847421858ad71b7"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -1497,8 +1497,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#referenceagent-integrations",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#referenceagent-integrations",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "reference/project-structure": {
@@ -1513,15 +1513,15 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "c83fac491b600106d35d2faee0050224c1132095d9674d0729a93a4f3c6b5511"
+          "sha256": "f6f1d686a46375dc03a343469fb26a62a47c8fb15a9ae13d3f86e723c031ec68"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "775d163ff22eb1748a7b596b70ec16ef3e750cbf98368ffc9ebf09b183d5372e"
+          "sha256": "ede960310100abfe5ab8e9370b94b4fa691188e6bffeb2f6845388cff8a5e10f"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "d1a6ea3a6abc09cf3eb2187819a790efd31af82f21ff30eee99fb5637099d3b4"
+          "sha256": "b9636f1d2dff8b7fa791f68ea677c254d9a3377e3593e53f8847421858ad71b7"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -1577,8 +1577,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#referenceproject-structure",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#referenceproject-structure",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "reference/records": {
@@ -1629,15 +1629,15 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "c83fac491b600106d35d2faee0050224c1132095d9674d0729a93a4f3c6b5511"
+          "sha256": "f6f1d686a46375dc03a343469fb26a62a47c8fb15a9ae13d3f86e723c031ec68"
         },
         {
           "path": "knowledge/fundamental/product/distribution.md",
-          "sha256": "775d163ff22eb1748a7b596b70ec16ef3e750cbf98368ffc9ebf09b183d5372e"
+          "sha256": "ede960310100abfe5ab8e9370b94b4fa691188e6bffeb2f6845388cff8a5e10f"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "d1a6ea3a6abc09cf3eb2187819a790efd31af82f21ff30eee99fb5637099d3b4"
+          "sha256": "b9636f1d2dff8b7fa791f68ea677c254d9a3377e3593e53f8847421858ad71b7"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -1665,8 +1665,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#referenceplatforms",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#referenceplatforms",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "reference/troubleshooting": {
@@ -1753,11 +1753,11 @@
         },
         {
           "path": "knowledge/fundamental/product/cli.md",
-          "sha256": "c83fac491b600106d35d2faee0050224c1132095d9674d0729a93a4f3c6b5511"
+          "sha256": "f6f1d686a46375dc03a343469fb26a62a47c8fb15a9ae13d3f86e723c031ec68"
         },
         {
           "path": "knowledge/fundamental/product/methodology-updates.md",
-          "sha256": "d1a6ea3a6abc09cf3eb2187819a790efd31af82f21ff30eee99fb5637099d3b4"
+          "sha256": "b9636f1d2dff8b7fa791f68ea677c254d9a3377e3593e53f8847421858ad71b7"
         },
         {
           "path": "knowledge/fundamental/product/project-adoption.md",
@@ -1805,8 +1805,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#referencetroubleshooting",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#referencetroubleshooting",
+        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
       }
     },
     "reference/glossary": {

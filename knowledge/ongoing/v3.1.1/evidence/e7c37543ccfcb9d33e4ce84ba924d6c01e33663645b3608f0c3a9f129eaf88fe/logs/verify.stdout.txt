@@ -1,0 +1,14 @@
+verify: rdd-toolkit-3.1.1.tgz
+  sha256 e7c37543ccfcb9d33e4ce84ba924d6c01e33663645b3608f0c3a9f129eaf88fe, 1537912 bytes, 288 entries
+  passed  digest equals the expected SHA-256
+  passed  strict archive reader
+  passed  archive safety
+  passed  inventory contract
+  passed  exclusions and policies
+  passed  bounded pattern scan
+          note: The scan detects only the patterns listed in scan-patterns.json (version 1); it does not prove that no other secret or personal datum is present.
+  passed  package identity and metadata
+  passed  bundled methodology
+  passed  module-graph closure
+  kind publication build
+verified: every check passed

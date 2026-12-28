@@ -18,3 +18,24 @@ Product Owner, 2026-12-27:
 - Fundamental Knowledge says that 3.0.0 and 3.1.0 are on npm, and what was checked on each.
 - The package statement (`PLATFORMS.md`) no longer says that a terminal's state can show only as a colored dot; Studio has no such dot since Story 003. Its platform claims stay as they were, and the consistency check compares each of them with the evidence of this file.
 - The public pages: [documentation check](./documentation-check-2026-12-27-release.md).
+
+## The publication file and its checks
+
+`rdd-toolkit-3.1.1.tgz`, SHA-256 `e7c37543ccfcb9d33e4ce84ba924d6c01e33663645b3608f0c3a9f129eaf88fe`, 1,537,912 bytes, 288 entries, publication build from the clean commit `5be4bb9`. Toolchain: Node.js 24.22.2 with npm 11.19.1 on macOS 27.2.1 (arm64); the Node.js archives were checked against the official checksums, without a signature check. The file and the raw evidence are outside the repository. [Evidence](./evidence/e7c37543ccfcb9d33e4ce84ba924d6c01e33663645b3608f0c3a9f129eaf88fe/).
+
+| Check | Result (2026-12-27) |
+|---|---|
+| Statement fingerprint, build, pack | Passed |
+| Package verification, lint, typecheck | Passed |
+| `npm test`, both classes, 36 min | Passed, 8,517 of 8,517 executed; 122 skipped |
+| Command line on macOS with Node.js 20.19.0, 22.12.0 and 24.22.2 | Passed |
+| Installed Studio on macOS, Node.js 24.22.2 | Passed, 108 checks |
+| Installed package in 12 Linux environments (x64 under emulation) | Passed, 68 checks each |
+| Statement against the evidence | Passed on the first run |
+
+- **Nothing failed and nothing was repeated.** No result is carried from another file.
+- **The 122 skipped tests:** 58 are for Linux only; 64 read the development copy of the methodology and need `RDD_DEVELOPMENT_COPY_ROOT`, which this run did not set.
+- **The Linux environments ran in three parts at the same time,** one for each Node.js version, each with its own observed exit status. The records of two parts are in the folders `linux-node-22.12.0` and `linux-node-24.22.2` of the evidence, because the gate numbers its records in the order they start; the twelve results are together in `runs`.
+- **No rehearsal candidate** was made (step 1 of the finalization procedure): the claims are those of 3.1.0 for the same environments, and this file's own evidence supports each.
+
+**Not run, by the Product Owner's decision:** the separate Linux test suite (`npm run test:linux`), real agent sessions, the by-hand browser checklist, VoiceOver, and load and persona tests. The publication safeguard probe is only for test builds and was not run.

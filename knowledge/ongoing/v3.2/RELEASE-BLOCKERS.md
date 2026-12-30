@@ -1,0 +1,6 @@
+# Release Blockers — v3.2
+
+Release-blocking questions and issues for this version, with stable references from the originating Story. Only the Product Owner designates or withdraws a Release Blocker. None was carried from [v3.1.1](../v3.1.1/RELEASE-BLOCKERS.md).
+
+| ID | Summary | Status | Evidence |
+|---|---|---|---|

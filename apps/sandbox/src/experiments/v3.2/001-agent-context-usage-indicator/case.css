@@ -1,0 +1,39 @@
+/* Story v3/006 Sandbox: review furniture and the sketch of the context bar. Mock only. */
+.cx-root { position: fixed; inset: 0; overflow: auto; padding: 14px 18px 40px 76px; font: 0.8125rem/1.45 system-ui, -apple-system, sans-serif; }
+.cx-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 8px; }
+.cx-controls fieldset { display: inline-flex; flex-wrap: wrap; gap: 6px; border: 0; margin: 0; padding: 0; }
+.cx-controls legend { float: left; margin-right: 8px; opacity: 0.7; padding: 0; line-height: 2; }
+.cx-controls button { font: inherit; padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(128, 120, 130, 0.5); background: transparent; color: inherit; cursor: pointer; }
+.cx-controls button[aria-pressed="true"] { background: #3d405b; border-color: #3d405b; color: #fff; }
+.cx-controls label { display: inline-flex; align-items: center; gap: 6px; }
+.cx-note { margin: 4px 0 10px; max-width: 90ch; opacity: 0.8; }
+.cx-h { margin: 22px 0 8px; font-size: 0.875rem; }
+.cx-stage { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; margin-top: 10px; }
+.cx-tip { max-width: 44ch; padding: 10px 12px; border-radius: 10px; border: 1px dashed rgba(128, 120, 130, 0.6); }
+.cx-tip pre { margin: 6px 0; white-space: pre-wrap; font: inherit; }
+
+/* a cloud's top strip: the real header rules need these variables and the cloud's own gradient */
+.cx-cloud { box-sizing: border-box; padding: 12px 18px 14px; border-radius: 28px; background: linear-gradient(var(--ct-top), var(--ct-bottom)); box-shadow: 0 0 0 1px rgba(147, 120, 111, 0.35), 0 10px 24px rgba(var(--ct-shade), 0.18); }
+.cx-head { cursor: default; }
+.cx-screen { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: var(--ct-screen); box-shadow: inset 0 0 0 1px var(--ct-screen-line); color: var(--ct-ink); font: 0.6875rem/1.35 ui-monospace, "SF Mono", Menlo, monospace; min-height: 54px; overflow: hidden; white-space: pre; }
+.cx-cloud .ct-keys { display: inline-flex; gap: 6px; flex: none; }
+.cx-cloud .ct-keys button { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border: 0; border-radius: 50%; cursor: pointer; }
+.cx-cloud .ct-key-wrap { background: var(--ct-wrap); color: var(--ct-wrap-ink); box-shadow: 0 2px 0 var(--ct-wrap-edge); }
+.cx-cloud .ct-close { background: var(--ct-close); color: var(--ct-close-ink); box-shadow: 0 2px 0 var(--ct-close-edge); }
+
+/* the bar: colors are this case's candidates (see Contrast in the page) */
+.cx-cloud[data-scheme="light"], .cx-cell[data-scheme="light"] { --cx-outline: #93786f; --cx-track: #fffefd; --cx-normal: #2f8a55; --cx-elevated: #a86a00; --cx-high: #c0392b; --cx-mark: rgba(47, 49, 80, 0.55); }
+.cx-cloud[data-scheme="dark"], .cx-cell[data-scheme="dark"] { --cx-outline: #a39dd4; --cx-track: #1f1c34; --cx-normal: #5fcf8a; --cx-elevated: #e0a93a; --cx-high: #ff8a7a; --cx-mark: rgba(236, 228, 240, 0.6); }
+.cx-bar { position: relative; flex: none; display: inline-block; box-sizing: border-box; border-radius: 62.4375rem; background: var(--cx-track); box-shadow: inset 0 0 0 1px var(--cx-outline); overflow: hidden; --cx-fill: var(--cx-normal); pointer-events: auto; }
+.cx-bar[data-level="elevated"] { --cx-fill: var(--cx-elevated); }
+.cx-bar[data-level="high"] { --cx-fill: var(--cx-high); }
+.cx-bar b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--cx-fill); }
+.cx-bar[data-variant="plain"] { width: 44px; height: 6px; }
+
+/* narrow header: the bar gives way below the 22 rem step (approved) */
+@container (max-width: 22rem) { .cx-bar { display: none; } }
+
+.cx-grid { display: flex; flex-wrap: wrap; gap: 14px; }
+.cx-cell { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--ct-top); color: var(--ct-ink); }
+.cx-table { border-collapse: collapse; }
+.cx-table td { padding: 2px 14px 2px 0; }

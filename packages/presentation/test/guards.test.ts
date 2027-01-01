@@ -56,9 +56,9 @@ describe("the manifest", () => {
     }
   });
 
-  it("exports the contract entries and the internal foundation, and nothing else", () => {
-    // Story v3/005, Slice 6: `./foundation` added; Slice 7: `./snapshot`; Slice 8: the five component stubs (plan-contracts §2; assertion change register)
-    expect(Object.keys(manifest.exports)).toEqual(["./appearance", "./appearance/base-palette.css", "./foundation", "./snapshot", "./world", "./windows", "./commands", "./preview", "./source"]);
+  it("exports the contract entries and the two internal ones, and nothing else", () => {
+    // Story v3/005, Slice 6: `./foundation` added; Slice 7: `./snapshot`; Slice 8: the five component stubs (plan-contracts §2; assertion change register); Story v3.2/002: `./workbench`, internal
+    expect(Object.keys(manifest.exports)).toEqual(["./appearance", "./appearance/base-palette.css", "./foundation", "./snapshot", "./world", "./windows", "./commands", "./preview", "./source", "./workbench"]);
   });
 });
 
@@ -79,7 +79,7 @@ describe("isolation (FR-042)", () => {
 
 /** The one package the built output may name besides the PD-1 libraries: React, the package's peer, and only from the foundation and the component entries (Story v3/005; plan-contracts §2). */
 const REACT = new Set(["react", "react/jsx-runtime", "react-dom"]);
-const REACT_DIRECTORIES = ["foundation", "world", "windows", "commands", "preview", "source"];
+const REACT_DIRECTORIES = ["foundation", "world", "windows", "commands", "preview", "source", "workbench"];
 const LIBRARIES = Object.keys((JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as { dependencies?: Record<string, string> }).dependencies ?? {});
 const isLibrary = (file: string, specifier: string): boolean => ["preview", "source", "highlighting"].some((directory) => file.startsWith(path.join(root, "dist", directory) + path.sep)) && LIBRARIES.some((name) => specifier === name || specifier.startsWith(`${name}/`));
 const mayUseReact = (file: string): boolean => REACT_DIRECTORIES.some((directory) => file.startsWith(path.join(root, "dist", directory) + path.sep));
@@ -138,7 +138,7 @@ describe("the built output", () => {
     }
     const reached = [...seen].map((file) => path.relative(path.join(root, "dist"), file).split(path.sep).join("/"));
     expect(reached.filter((file) => !file.startsWith("foundation/")).sort()).toEqual(["appearance/environment.js", "appearance/palette.js"]);
-    expect(reached.filter((file) => file.startsWith("foundation/")).length).toBe(91); // 86, the four drawings of Story v3.1/005 and, since Q-083, `superstoryRecords.js` (assertion change)
+    expect(reached.filter((file) => file.startsWith("foundation/")).length).toBe(92); // 86, the four drawings of Story v3.1/005, since Q-083 `superstoryRecords.js`, and since Story v3.2/002 the round keys, `chrome/cloud/keys.js` (assertion change)
     expect([...bare].sort()).toEqual(["react", "react-dom", "react/jsx-runtime"]);
     expect(existsSync(path.join(root, "dist", "foundation", "world.css"))).toBe(true);
   });
@@ -205,7 +205,7 @@ describe("boundaries with the rest of the repository", () => {
       }
     }
     // Story v3/005, Slice 6: the page draws through `./foundation`; Slice 7: from a snapshot, through `./snapshot` (assertion change register)
-    expect([...used].sort()).toEqual(["@rdd-toolkit/presentation/appearance", "@rdd-toolkit/presentation/commands", "@rdd-toolkit/presentation/foundation", "@rdd-toolkit/presentation/preview", "@rdd-toolkit/presentation/snapshot", "@rdd-toolkit/presentation/source", "@rdd-toolkit/presentation/windows", "@rdd-toolkit/presentation/world"]);
+    expect([...used].sort()).toEqual(["@rdd-toolkit/presentation/appearance", "@rdd-toolkit/presentation/commands", "@rdd-toolkit/presentation/foundation", "@rdd-toolkit/presentation/preview", "@rdd-toolkit/presentation/snapshot", "@rdd-toolkit/presentation/source", "@rdd-toolkit/presentation/windows", "@rdd-toolkit/presentation/workbench", "@rdd-toolkit/presentation/world"]);
     expect(isPresentation("@rdd-toolkit/core")).toBe(false);
   });
 

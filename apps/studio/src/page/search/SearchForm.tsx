@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { SearchResult } from "../../shared/search.js";
 import { QUERY_MAX } from "../../shared/search.js";
 import { ResultIcon } from "@rdd-toolkit/presentation/foundation";
@@ -22,7 +23,8 @@ function Marked({ text, match }: { text: string; match: readonly [number, number
   );
 }
 
-export function SearchForm({ model, actions }: { model: SearchModel; actions: SearchActions }) {
+/** `icon` draws what was found; left out, it is the world's object for it. */
+export function SearchForm({ model, actions, icon = (found) => <ResultIcon found={found} /> }: { model: SearchModel; actions: SearchActions; icon?: ((found: SearchResult["kind"]) => ReactNode) | undefined }) {
   const found = model.found;
   const words = !model.live ? NOT_CONNECTED : model.said ?? (model.query.trim() === "" ? "" : model.pending || found === undefined ? SEARCHING : countWords(found.query, found.total, found.results.length, found.partial));
   return (
@@ -39,7 +41,7 @@ export function SearchForm({ model, actions }: { model: SearchModel; actions: Se
           return (
             <li key={`${result.kind}:${result.path}`}>
               <button type="button" onClick={() => actions.choose(result)}>
-                <ResultIcon found={result.kind} />
+                {icon(result.kind)}
                 <span className="search-row">
                   <span className="search-head">
                     <b>{result.kind === "text" ? name : <Marked text={name} match={result.match} />}</b>

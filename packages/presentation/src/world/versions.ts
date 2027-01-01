@@ -132,13 +132,13 @@ export function sequenceEnd(after: Latest, batch: readonly string[]): "join" | "
 
 const listed = (names: readonly string[]): string => (names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`);
 
-/** What is said once for a confirmed batch. `nameOf` gives a version's name; `undated` says whether a confirmed version's release date cannot be read. */
-export function releaseCaption(batch: readonly string[], after: Latest, nameOf: (path: string) => string, undated: boolean): string {
+/** What is said once for a confirmed batch. `nameOf` gives a version's name; `undated` says whether a confirmed version's release date cannot be read; `leads`, what a version with a readable date is then. */
+export function releaseCaption(batch: readonly string[], after: Latest, nameOf: (path: string) => string, undated: boolean, leads = (latest: string): string => `the satellite leads to ${latest}, the latest readable release date`): string {
   const confirmed = `${listed(batch.map(nameOf))} ${batch.length === 1 ? "is" : "are"} recorded Released.`;
   if (after.kind !== "versions") return `${confirmed} The latest release cannot be determined.`;
   const latest = listed(after.paths.map(nameOf));
   if (sequenceEnd(after, batch) === "join") return `${confirmed} The latest release is ${latest}.`;
-  if (undated && after.incomplete) return `${confirmed} ${batch.length === 1 ? "Its release date cannot be read" : "A release date cannot be read"}: the satellite leads to ${latest}, the latest readable release date.`;
+  if (undated && after.incomplete) return `${confirmed} ${batch.length === 1 ? "Its release date cannot be read" : "A release date cannot be read"}: ${leads(latest)}.`;
   return `${confirmed} The latest release is still ${latest}.`;
 }
 

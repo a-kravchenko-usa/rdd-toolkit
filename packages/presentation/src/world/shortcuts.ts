@@ -26,7 +26,11 @@ export interface SatelliteShortcut extends Shortcut {
   readonly state: "latest" | "incomplete" | "unknown";
 }
 
-const words = (names: readonly string[]): string => (names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`);
+/** What is said of the latest release when it is not sure, or not known at all. */
+export const LATEST_UNSURE = "some release dates cannot be read, so “latest” may be incomplete";
+export const LATEST_UNKNOWN = "the latest release cannot be determined";
+
+export const words = (names: readonly string[]): string => (names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`);
 const among = (versions: readonly VersionRef[], paths: readonly string[]): VersionRef[] => versions.filter((version) => paths.includes(version.path));
 
 /** The rocket on its pad (FR-012), or `undefined` with no version in development: the pad's place stays empty. */
@@ -43,10 +47,10 @@ export function rocketShortcut(facts: Facts, versions: readonly VersionRef[]): S
 export function satelliteShortcut(facts: Facts, versions: readonly VersionRef[]): SatelliteShortcut | undefined {
   const latest = latestRelease(facts, versions.map((version) => version.path));
   if (latest.kind === "none") return undefined;
-  if (latest.kind === "undetermined") return { state: "unknown", drawn: "latest release unknown", label: "Go to Ongoing: the latest release cannot be determined", versions: [] };
+  if (latest.kind === "undetermined") return { state: "unknown", drawn: "latest release unknown", label: `Go to Ongoing: ${LATEST_UNKNOWN}`, versions: [] };
   const found = among(versions, latest.paths);
   const names = words(found.map((version) => version.name));
-  const doubt = latest.incomplete ? "; some release dates cannot be read, so “latest” may be incomplete" : "";
+  const doubt = latest.incomplete ? `; ${LATEST_UNSURE}` : "";
   const label = found.length === 1 ? `Go to ${names}, the latest release (released on ${latest.date}, recorded)${doubt}` : `Latest releases: ${names}, released on ${latest.date}, recorded${doubt}`;
   return { state: latest.incomplete ? "incomplete" : "latest", drawn: `${names} · latest release`, label, versions: found };
 }

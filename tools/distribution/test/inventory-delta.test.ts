@@ -107,6 +107,11 @@ const LATER_DECLARATIONS = new Map<string, string>([
   ["lib/studio/dist/server/terminal/activity/reports.js", "Story v3.1.1/003: terminal activity"],
   ["lib/studio/dist/server/terminal/activity/state.js", "Story v3.1.1/003: terminal activity"],
   ["lib/studio/dist/server/terminal/activity/watcher.js", "Story v3.1.1/003: terminal activity"],
+  ["lib/studio/dist/server/settings/word-file.js", "Story v3.2/002: the one file mechanism of the two per-user settings (slice 13)"],
+  ["lib/studio/dist/server/mode/file.js", "Story v3.2/002: the remembered mode (slice 13)"],
+  ["lib/studio/dist/server/mode/messages.js", "Story v3.2/002: the mode of Studio's page (slice 2)"],
+  ["lib/studio/dist/server/mode/service.js", "Story v3.2/002: the mode of Studio's page (slice 2)"],
+  ["lib/studio/dist/shared/mode.js", "Story v3.2/002: the mode of Studio's page (slice 2)"],
 ]);
 /**
  * A third-party component whose description a later piece of work changed, with the SHA-256 of the description it approved. Any other wording, and any other

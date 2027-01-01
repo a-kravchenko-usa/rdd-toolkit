@@ -20,10 +20,12 @@ const UNREAD: Record<Extract<WorldTreeState, { kind: "unknown" }>["reason"], str
   failed: "working tree cannot be read (Git could not report it)",
 };
 
-/** The name of the button over the tree; `at` is when the state was read. */
-export function treeName(state: WorldTreeState | undefined, at: string | undefined): string {
-  if (state === undefined) return "Review changes: working tree not read";
-  if (state.kind === "unknown") return `Review changes: ${UNREAD[state.reason]}`;
+/** What is known of the working tree, in words; `at` is when the state was read. */
+export function treeState(state: WorldTreeState | undefined, at: string | undefined): string {
+  if (state === undefined) return "working tree not read";
+  if (state.kind === "unknown") return UNREAD[state.reason];
   const what = state.kind === "clean" ? "working tree clean" : plural(state.total, "change");
-  return `Review changes: ${what}${at === undefined ? "" : ` (read ${at})`}`;
+  return `${what}${at === undefined ? "" : ` (read ${at})`}`;
 }
+/** The name of the button over the tree. */
+export const treeName = (state: WorldTreeState | undefined, at: string | undefined): string => `Review changes: ${treeState(state, at)}`;

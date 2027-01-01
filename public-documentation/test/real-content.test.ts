@@ -18,12 +18,12 @@ describe("the real Documentation (GT-D1)", () => {
     console.log(`validate on the real content: ${(performance.now() - started).toFixed(0)} ms`);
   });
 
-  it("has the recorded asset inventory: 21 placeholders, VA-01 to VA-21", () => {
+  it("has the recorded asset inventory: 22 placeholders, VA-01 to VA-22", () => {
     const recorded = JSON.parse(readFileSync(path.join(workspace, "test/fixtures/asset-inventory.json"), "utf8")) as Placeholder[];
     const rows = assetInventory(real);
     expect(rows).toEqual(recorded);
-    expect(rows).toHaveLength(21);
-    expect(rows.map((row) => row.id).sort()).toEqual(Array.from({ length: 21 }, (_, i) => `VA-${String(i + 1).padStart(2, "0")}`));
+    expect(rows).toHaveLength(22);
+    expect(rows.map((row) => row.id).sort()).toEqual(Array.from({ length: 22 }, (_, i) => `VA-${String(i + 1).padStart(2, "0")}`));
   });
 });
 

@@ -5,7 +5,8 @@ import { wrappedBox } from "@rdd-toolkit/presentation/foundation";
 // terminal the rectangle the page knows and whether it is minimized, and assembles the rectangles in the way at the moment of an operation. A cloud that took today's placement and was never moved
 // has no rectangle here: it is read as today's place for its list position, exactly as the frame draws it, so the fallback stays today's placement byte for byte (plan P-5).
 
-interface Entry { rect: Rect | undefined; wrapped: boolean }
+/** `whole`: the rectangle that a minimized cloud goes back to. */
+interface Entry { rect: Rect | undefined; wrapped: boolean; whole?: Rect | undefined }
 
 export class PlacementLedger {
   readonly #entries = new Map<string, Entry>();
@@ -18,6 +19,16 @@ export class PlacementLedger {
 
   wrapped(id: string, wrapped: boolean): void {
     this.#entry(id).wrapped = wrapped;
+  }
+
+  /** Where each terminal stands that the page knows a place of, for a world that is shown again (Story v3.2/002). */
+  places(): Record<string, Rect> {
+    return Object.fromEntries([...this.#entries].flatMap(([id, { rect }]) => (rect === undefined ? [] : [[id, rect]])));
+  }
+
+  /** The minimized ones, each with the rectangle it goes back to. */
+  minimized(): ReadonlyMap<string, Rect | undefined> {
+    return new Map([...this.#entries].flatMap(([id, { wrapped, whole }]) => (wrapped ? [[id, whole] as const] : [])));
   }
 
   /** A terminal that is gone is forgotten. */
@@ -85,6 +96,7 @@ export class PlacementLedger {
   placeWrapped(ids: readonly string[], id: string, rect: Rect, view: View, placeholder: Box, bounds: Bounds, fixed: readonly Rect[]): Rect | undefined {
     const top = (bounds.chipsBottom ?? 44) + GAP;
     const box = placeMinimized(view, this.reading(ids, id, view, placeholder, bounds, fixed), top);
+    this.#entry(id).whole = box === undefined ? undefined : rect;
     return box === undefined ? undefined : wholeForSmall(rect, box);
   }
 }

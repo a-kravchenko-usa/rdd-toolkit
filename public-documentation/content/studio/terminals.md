@@ -2,6 +2,8 @@ This guide covers the active parts of RDD Studio: opening terminals, sending an 
 
 RDD Studio is **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#studio). Terminals are verified on Apple silicon and on Debian 12 and Ubuntu 24.04 (Linux is supported as **Beta**; see [Platforms and limitations](/docs/reference/platforms/#os)). Only some of the commands and options that Studio sends were tested with a real agent.
 
+Studio has [two views](/docs/studio/#views), the World and the Workbench. The steps on this page name the controls of the World. The Workbench has the same functions in other places: [its terminals](#workbench-terminals), [its commands](#rows), and the notes in the sections on [sessions](#commands) and [uncommitted changes](#working-tree).
+
 ## Before you begin {#before}
 
 - **Studio is running** for the project, on a Mac with Apple silicon, or on Linux (see [Platforms and limitations](/docs/reference/platforms/#studio) for what was verified), for terminals. See [Starting Studio](/docs/studio/#start).
@@ -23,7 +25,7 @@ A terminal in Studio is an ordinary terminal: your own login shell, started in t
 
 Each terminal cloud has a header with its name, a word for its state when there is one to say, such as "Working" or "Exited · 0" (see [Colors and states](#activity)), and three round keys: **move and resize**, **wrap**, which folds it into a small cloud showing its command or name, its state in a word and a color, and the last three rows of its screen, and **close**. A wrapped cloud goes to the upper-left corner of the page, below the chips at the top left, each next one directly below the one before, when there is free room there; otherwise it stays where it was. Unwrapping it puts the whole cloud back where it stood before you wrapped it, unless you moved the small cloud in the meantime. Move a cloud by its header or body, and resize it from its rim; or use the move and resize key, which opens a small pad that moves the cloud, or changes its width or height, by 24 pixels at a press. With the pad open, the arrow keys move the cloud, Shift with an arrow resizes it, and Escape closes the pad. A wrapped cloud has the same key beside its unwrap mark, and its pad only moves it. Document windows, and the windows of Agent sessions, Working Tree Review and the launcher, have the same key in their title bar. In a terminal, Tab goes to the program; to leave the terminal with the keyboard, press Control+Shift+Escape, which moves the focus to the cloud's close key.
 
-- **Limits.** At most 16 terminals can run at once. Each keeps 1,000 lines of scrollback. A paste of more than 4 MiB is refused whole. The page shows no message when one of these limits refuses a terminal or a paste.
+- **Limits.** At most 16 terminals can run at once. Each keeps 1,000 lines of scrollback. A paste of more than 4 MiB is refused whole. In the World, the page shows no message when one of these limits refuses a terminal or a paste. In the Workbench, the reason stands under **Open terminal** for a few seconds.
 - **Closing.** Closing a terminal ends its shell and the programs in it. If a program may still be running, Studio asks first. Once it is closed, the terminal's cloud blurs and fades away where it stood, in about half a second. A terminal whose program ended stays readable and says how it ended, until you close it.
 - **Reloading the page** ends nothing: terminals belong to the running Studio, and the page reattaches to them with their recent output. Some terminal settings, such as the scroll region and the cursor's visibility and style, are not restored until the program sets them again. This is a known and accepted limitation.
 - **In a Studio that a launcher started**, terminals run with the search path recorded when the [launcher](/docs/studio/#launcher) was made; variables exported only in interactive shell startup files are not there.
@@ -44,6 +46,24 @@ shows: A terminal cloud in which something runs: the header with the word Workin
 caption: A terminal in Studio.
 alt: A terminal window shaped like a cloud, titled Terminal 1, with the word Working, wrap and close keys and a soft yellow ring round its screen.
 ```
+
+### Terminals in the Workbench {#workbench-terminals}
+
+In the [Workbench](/docs/studio/#workbench), terminals stand in the lower part of the page, beside each other, as many as there is room for. A document or a command that you open takes no room from them.
+
+1. Press **Open terminal**, at the right.
+
+   The new terminal takes the place of the one you used last, which becomes small and keeps running.
+
+2. To make a terminal small yourself, press its **wrap** key.
+
+   Small terminals stand under **Open terminal**. Each shows its command or name, its state in a word and a color, and the last three rows of its screen.
+
+3. To bring one back, press it.
+
+   It stands beside the others again, or in the place of one of them when there is no room.
+
+Everything else is as described above: the name, the three keys in the header, the states and their colors, dropping an image, the question before closing, the limits, and Control+Shift+Escape to leave a terminal. Only placing is different: the terminals share the space, so you move the [borders](/docs/studio/#workbench) between them and not the terminals themselves.
 
 ## Colors and states {#activity}
 
@@ -140,7 +160,7 @@ From here, the work happens in the agent's conversation in that terminal: answer
 
 **Continuing a conversation.** Instead of a new session, you can choose under "Or carry on an earlier conversation" one of the conversations that this Studio started while it was running. The newest one that ended by itself is listed first and marked *Suggested*; nothing is chosen for you. A conversation that is still running can be chosen too: Send then types the command into that terminal and starts no new terminal or session. Studio does not ask whether the agent is busy, so what the agent does with input given while it works is the agent's own. If that terminal ended before you pressed Send, nothing is typed and no new session is started; choose the conversation again to resume it. An ended conversation is resumed in a new terminal and keeps the agent's own model and effort. Studio remembers conversations only while it runs, and cannot continue a conversation you started yourself.
 
-**Seeing the sessions of this project.** Beside the terminal cloud stands a second dashed cloud, with a small archive cabinet, named "Agent sessions". Press it to open the Session Management window. It lists the same conversations as the letter, in the same order and in the same words and dots (green while running or being continued, amber when ended forcibly, grey when ended by itself), each with its agent's name. It shows only what this Studio started while it was running, and for an agent that Studio keeps no sessions for (today OpenAI Codex) it says so. Where the agent offers a rename (today Claude Code), a session that has ended has a small pencil: press it, type a name, and press Enter or the tick (Escape or the cross keeps the old name). Studio then asks the agent to store the name with the agent's own rename command, which makes no model request, and shows the name here and in the letter's list once the agent has confirmed it. A session that is still running has no pencil: end it first, or rename it inside the agent. Studio shows the name it last set, and does not read back a rename made inside the agent. Escape or the window's close key closes the window.
+**Seeing the sessions of this project.** In the Workbench, press the key **Agent sessions** in the title bar of the Knowledge window: the list stands in the place of the tree, and Escape or the same key brings the tree back. In the World, beside the terminal cloud stands a second dashed cloud, with a small archive cabinet, named "Agent sessions". Press it to open the Session Management window. It lists the same conversations as the letter, in the same order and in the same words and dots (green while running or being continued, amber when ended forcibly, grey when ended by itself), each with its agent's name. It shows only what this Studio started while it was running, and for an agent that Studio keeps no sessions for (today OpenAI Codex) it says so. Where the agent offers a rename (today Claude Code), a session that has ended has a small pencil: press it, type a name, and press Enter or the tick (Escape or the cross keeps the old name). Studio then asks the agent to store the name with the agent's own rename command, which makes no model request, and shows the name here and in the letter's list once the agent has confirmed it. A session that is still running has no pencil: end it first, or rename it inside the agent. Studio shows the name it last set, and does not read back a rename made inside the agent. Escape or the window's close key closes the window.
 
 **Changing the effort.** Studio has no control for it in a running terminal. Choose the effort when you start a command, and change it afterwards with the agent's own commands, typed in its terminal.
 
@@ -154,6 +174,36 @@ shows: The New Story letter, with the text, Where it runs, the exact command sen
 caption: Every command shows exactly what will be sent.
 alt: A composer titled with the command, with the user's text, the choice of where it runs, the exact command, and Cancel and Send buttons.
 ```
+
+### Running a command from a row {#rows}
+
+In the [Workbench](/docs/studio/#workbench), every command stands on the row of the [tree](/docs/studio/knowledge/#tree) that it concerns:
+
+| Row | Commands |
+|---|---|
+| Ongoing | **New Version** |
+| A version | **New Story**; behind the key with three dots, **Report a defect**, **Release** and **Rename Version** |
+| A stage of a Story | **Run**, which sends the command of that stage |
+| A Superstory | A plus, usually for a new Story in it; behind the key with three dots, the [commands of the Superstory](#superstories) |
+
+For example, to go on with a Story:
+
+1. In the Knowledge window, unfold the Story.
+
+   Its six stages appear. The suggested one has a filled **Run**.
+
+2. Press **Run** on the stage you want.
+
+   The composer opens beside your document. It holds the same as the letter: your text, the exact command, where it runs, the model and the effort.
+
+3. Add to the text if you want to, and check **Exact command sent**.
+4. Press **Send**.
+
+   The composer closes, and the command runs in a terminal below, where you answer the agent. Until you press Send, nothing is started; **Cancel** or Escape sends nothing.
+
+A **Run** that is pale starts nothing. Point at it, or go to its row with the keyboard, and the reason stands under the Story's stages. The same place says what to decide first where a stage needs your direction. The guidance is that of the [Story actions](#story-actions). On a version that is recorded `Released`, or whose status cannot be read, the commands stay in the menu, pale and with the reason.
+
+One command is written at a time. If you press another one meanwhile, the page says "Another command is still open. Send or cancel it first."
 
 ## Story actions {#story-actions}
 
@@ -196,7 +246,7 @@ Three further controls start work that does not belong to one Story yet. The let
 | New Version | An empty launchpad at the root of the Ongoing city, after the versions | The new version's name and, for a further version, its base; see [Register and release versions](/docs/guides/versions/) |
 | Report a defect | A translucent repair workshop at the end of the level of a version recorded `In Development`, and a button beside that version's focused `fixes` shop | The defect, as for [Fix a bug](/docs/guides/fix-a-bug/#start) |
 
-The letters of New Story and Report a defect already hold the folder path of their version, such as `knowledge/ongoing/v2`, so the command names the version and you only describe the Story or the defect. In a version that is not recorded `In Development`, both controls are absent and the level says why. Before it starts the agent, Studio reads the version's status from the disk again.
+The letters of New Story and Report a defect already hold the folder path of their version, such as `knowledge/ongoing/v2`, so the command names the version and you only describe the Story or the defect. In a version that is not recorded `In Development`, both controls are absent in the World and the level says why. Before it starts the agent, Studio reads the version's status from the disk again.
 
 ## Superstory actions {#superstories}
 
@@ -229,9 +279,9 @@ The `release` command records a release that your team has **already performed**
 3. Press **Send**.
 4. In the agent's terminal, answer its questions, such as what to do with Stories in progress.
 
-The pill appears only on a version recorded `In Development`. The counts inform you and never disable Send.
+The pill appears only on a version recorded `In Development`. In the Workbench, **Release** stands behind the three dots of the version's row. The counts inform you and never disable Send.
 
-A release is shown as recorded only when the version's hub reads `Released`, not when you press Send or the agent stops. Then a short sequence plays over the world (the planet first turns to the root of the Ongoing city, wherever you are, so that you see it from the rocket's pad): the version's rocket flies off and becomes a satellite, and the next version's rocket, if any, rises on the pad. From then on, the version's documents open read-only; see [Released versions are read-only](/docs/studio/knowledge/#archive). No run of the release command from Studio with real Claude Code has been recorded.
+A release is shown as recorded only when the version's hub reads `Released`, not when you press Send or the agent stops. Then a short sequence plays over the world (the planet first turns to the root of the Ongoing city, wherever you are, so that you see it from the rocket's pad): the version's rocket flies off and becomes a satellite, and the next version's rocket, if any, rises on the pad. The Workbench says it in one sentence instead. From then on, the version's documents open read-only; see [Released versions are read-only](/docs/studio/knowledge/#archive). No run of the release command from Studio with real Claude Code has been recorded.
 
 ## Approval stays in the conversation {#approval}
 
@@ -255,7 +305,9 @@ The **fruit tree** at the root of the Ongoing city shows the state: one fruit pe
 
 3. To read the state again, press **Refresh**.
 
-Git runs only when the page needs it, for example when the root of the Ongoing city comes into view, when the window opens or when you press Refresh; nothing runs in the background. At most 2,000 files are listed, with the total counted. Protected files are neither listed nor counted, and changes inside submodules are not reviewed. Binary files, links, files converted by a configured filter and differences over 256 KiB or 4,000 lines are described in words instead of shown.
+In the Workbench, the key **Uncommitted changes** in the title bar of the Knowledge window shows the number of changes. Press it, and the list of files stands in the place of the tree. The difference of the file you choose opens among the documents, under the title "Changes". Escape, or the same key, brings the tree back.
+
+Git runs only when the page needs it, for example when the root of the Ongoing city or the Workbench comes into view, when the window opens or when you press Refresh; nothing runs in the background. At most 2,000 files are listed, with the total counted. Protected files are neither listed nor counted, and changes inside submodules are not reviewed. Binary files, links, files converted by a configured filter and differences over 256 KiB or 4,000 lines are described in words instead of shown.
 
 **Discarding changes.** Discard Changes discards every change that can be discarded; it cannot discard a single chosen file.
 
@@ -298,7 +350,7 @@ alt: A window listing changed files with a difference and a Discard Changes butt
 
 ## Renaming a version {#rename-version}
 
-The pencil next to the rocket's version name starts `/rdd-rename-version` for a version in development. It renames the RDD version's name only: no product version, package manifest or tag changes. This control is [**Available with limitations**](/docs/reference/platforms/#rename-version). It needs a project on methodology 2.3.0 or later; in a project on an earlier version, the pencil says that the command is not installed.
+The pencil next to the rocket's version name starts `/rdd-rename-version` for a version in development. In the Workbench, **Rename Version** behind the three dots of the version's row does the same. It renames the RDD version's name only: no product version, package manifest or tag changes. This control is [**Available with limitations**](/docs/reference/platforms/#rename-version). It needs a project on methodology 2.3.0 or later; in a project on an earlier version, the pencil says that the command is not installed.
 
 1. Press the pencil next to the version's name. With several versions in development, press the pencil on that version's entry in the rocket's list.
 2. Type the new name in the one field of the sheet. An empty name is refused in the sheet; any other name is judged by the command.

@@ -456,18 +456,19 @@ export function captionOf(state: CityState, path: readonly string[], selectedId:
 
 // ---- the words about the project's state (plan §5.3) ------------------------------------------------------------------------------------
 
-/** Why there is no city, in the observed view's own vocabulary (never "empty"): the area, then the city's directory. */
-function noCityWords(view: ObservationView, config: CityConfig): string {
-  const noCity = `No ${config.name} city: `;
-  const area = view.areas.find((a) => a.name === config.directory[0])?.view;
-  if (area === undefined) return `${noCity}${config.directory[0]} is absent.`;
-  if (area.presence !== "present" || area.node === undefined) return `${noCity}${config.directory[0]} is ${PRESENCE_WORDS[area.presence] || "not observable"}.`;
+/** Why a city's directory cannot be drawn from, in the observed view's own vocabulary (never "empty"): the area, then the directory; without a sentence round it. */
+export function absenceWords(area: AreaView | undefined, config: CityConfig): string {
+  if (area === undefined) return `${config.directory[0]} is absent`;
+  if (area.presence !== "present" || area.node === undefined) return `${config.directory[0]} is ${PRESENCE_WORDS[area.presence] || "not observable"}`;
   const directory = area.node.children?.find((child) => child.name === config.directory[1]);
-  if (directory === undefined) return `${noCity}${config.path} is absent.`;
-  if (directory.type === "symbolic") return `${noCity}${config.path} is ${PRESENCE_WORDS.symbolic}.`;
-  if (directory.type !== "directory") return `${noCity}${config.path} is ${PRESENCE_WORDS["not-directory"]}.`;
-  return `${noCity}${config.path}: ${unknownWords(directory).join(", ") || "its contents are not known"}.`;
+  if (directory === undefined) return `${config.path} is absent`;
+  if (directory.type === "symbolic") return `${config.path} is ${PRESENCE_WORDS.symbolic}`;
+  if (directory.type !== "directory") return `${config.path} is ${PRESENCE_WORDS["not-directory"]}`;
+  return `${config.path}: ${unknownWords(directory).join(", ") || "its contents are not known"}`;
 }
+
+/** Why there is no city. */
+const noCityWords = (view: ObservationView, config: CityConfig): string => `No ${config.name} city: ${absenceWords(view.areas.find((a) => a.name === config.directory[0])?.view, config)}.`;
 
 /**
  * What the world says about the project and the connection, in words (FR-021, FR-022): before any state or while scanning, and when the observation is unavailable, the page's own status
@@ -505,6 +506,10 @@ export type Followed =
 /** A new state is adopted only at rest, and only when it is another state than the one drawn (a state delivered while moving is held, and only the latest is adopted). */
 export const shouldAdopt = <T,>(atRest: boolean, drawn: T, latest: T): boolean => atRest && drawn !== latest;
 
+/** Why a place that was there is not: what became of the first part of its path that cannot be entered. */
+export const goneWords = (name: string, info: { readonly kind: string; readonly unknown: boolean; readonly words: readonly string[] } | undefined): string =>
+  info === undefined ? `${name} is no longer there.` : info.kind !== "folder" ? `${name} is no longer a folder.` : info.unknown ? `${name}: ${info.words.join(", ")}.` : `${name} has no entries.`;
+
 /**
  * The continuity rule. The user stays in their level whatever changed elsewhere. The ANCHOR is the selected entry when it is in the level, otherwise the one in the middle; it keeps its
  * slot on the screen: entries added or removed between it and a change shift by exactly the slots the change took, a change beyond it moves nothing; an anchor that is gone is replaced
@@ -524,11 +529,7 @@ export function follow(drawn: CityState, next: CityState, place: Place): Followe
       const segment = path[missing - 1] ?? "";
       const info = next.city.info.get([next.city.config.path, ...path.slice(0, missing)].join("/"));
       const name = displayName(segment);
-      const notice =
-        info === undefined ? `${name} is no longer there.`
-        : info.kind !== "folder" ? `${name} is no longer a folder.`
-        : info.unknown ? `${name}: ${info.words.join(", ")}.`
-        : `${name} has no entries.`;
+      const notice = goneWords(name, info);
       return { kind: "move", to: path.slice(0, missing - 1), notice };
     }
     const old = levelOf(drawn, path) ?? [];

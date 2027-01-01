@@ -6,11 +6,13 @@ RDD Studio is **Available with limitations**; see [Platforms and limitations](/d
 
 - **Studio is running** for the project, and its page is open in the browser it was started with. See [Starting Studio](/docs/studio/#start).
 - **The project has knowledge to show:** documents under `knowledge/ongoing/` or `knowledge/fundamental/`.
-- **You know your way around the world:** which object stands for which document is described in [The visual world](/docs/studio/visual-world/).
+- **You know which view you are in.** Studio has [two views](/docs/studio/#views). In the World, documents are objects, described on [The visual world](/docs/studio/visual-world/). In the Workbench, they are rows of [a tree](#tree). What this page says holds for both views unless it names one.
 
 ## Opening a document {#open}
 
-1. In the world, go to the level where the document stands.
+In the Workbench, press the document's row in the tree; how documents stand there is described under [Documents side by side](#sides). In the World:
+
+1. Go to the level where the document stands.
 2. Activate its billboard or document object, with a click or with Enter in the list of entries.
 
    The document opens in the **pinned window** at the right, with its kind, its path in the project and its status.
@@ -19,7 +21,7 @@ RDD Studio is **Available with limitations**; see [Platforms and limitations](/d
 
    The document moves into a window of its own in the middle of the screen, unsaved text included, and the next document you choose opens in a new pinned window.
 
-A document opens from the world, from a link in a document you are viewing, or from a [search result](#search). Studio has no file tree, path field or open dialog. A document is in at most one window: choosing it again brings its window forward. There is no limit on the number of windows. Reloading the page reopens only the document in the pinned window. To paste a document into another tool, such as an AI conversation, press the copy button in the window's header, next to the pin and the close button. It copies the document's whole text, as the window holds it, between a line `========== BEGIN FILE: <path> ==========` and a line `========== END FILE: <path> ==========`, each naming the document's path in the project.
+A document opens from either view, from a link in a document you are viewing, or from a [search result](#search). Studio has no path field or open dialog, and shows no folder outside `knowledge/`. A document is in at most one window: choosing it again brings its window forward. There is no limit on the number of windows. Reloading the page reopens only the document in the pinned window. To paste a document into another tool, such as an AI conversation, press the copy button in the window's header, next to the pin and the close button. It copies the document's whole text, as the window holds it, between a line `========== BEGIN FILE: <path> ==========` and a line `========== END FILE: <path> ==========`, each naming the document's path in the project.
 
 Studio opens three kinds of file:
 
@@ -33,11 +35,49 @@ Studio shows a file only when it is a regular file reached without a symbolic li
 
 A document that cannot be edited says that it is read-only and why: for example, its version is recorded `Released`, the file has no write permission for you, or it mixes line-ending styles, so that an edit could not leave the other bytes untouched.
 
+## Knowledge as a tree {#tree}
+
+In the [Workbench](/docs/studio/#workbench), the **Knowledge** window at the left lists the project's knowledge as a tree. **Ongoing** stands at the top with the project's versions, those in development first. **Fundamental** stands below it, and the project's `README.md` last, while it can be opened. Both names stay in view when the tree is long.
+
+- **A version** holds its hub, its `ISSUES.md` and `RELEASE-BLOCKERS.md`, and the folders `fixes` and `stories`. When exactly one version is in development, its Stories are unfolded at first.
+- **A Story** holds its hub, its six stages, each with its document where there is one, and then everything else in its folder.
+- **A Superstory** holds its hub and its parts. A part without a folder is listed too, with its status.
+
+Each row shows what the records say about it, in words:
+
+| Row | What it shows |
+|---|---|
+| Version | "In development", "Released" with the date and, on the latest release, the word "latest", or "Status not known"; then the number of open Release Blockers and Issues, when there are any |
+| Story | Six small marks, one for each stage, and where the Story stands, such as "Implement, 3 of 5" for the parent slices of its task list. Point at the marks to read all six states |
+| Stage | Its recorded state, the name of its document, and **Run** |
+| Superstory | How many of its parts are finished |
+| `ISSUES.md`, `RELEASE-BLOCKERS.md` | How many are open |
+| Folder | How many Markdown documents it holds, at any depth |
+| Any other file | "not a document". It opens nothing |
+
+What cannot be read is shown as not known, never as empty or zero, and the row says why when you point at it. Which release is the latest is decided by the recorded dates alone. Several versions with the same date are all marked. When a release date cannot be read, a sentence under **Ongoing** says that "latest" may be incomplete, or that the latest release cannot be determined. The states are [recorded, not verified](/docs/studio/visual-world/#recorded).
+
+To use the tree:
+
+- **Press a folder** to unfold or fold it, and **a document** to open it. Double-click a document to keep it open beside the next one.
+- **With the keyboard,** the tree is one tab stop. Up and Down, Home and End go from row to row. Right unfolds a row and then goes to its buttons; Left goes back, folds the row and then goes to the folder above. Enter and Space do what a press does.
+- **When files change on disk,** the tree follows, and the rows you are looking at stay in their place. When the chosen entry is gone, the nearest folder above it is chosen and the page says what happened.
+
+What the buttons on the rows do is described under [Running a command from a row](/docs/studio/terminals/#rows).
+
+## Documents side by side {#sides}
+
+In the Workbench, documents stand at the upper right. All open documents have a title in the title bar of the window; press one to show it. A number after the name is the number of the document's Story. A mark after a title says, when you point at it, that the text has unsaved changes, a conflict or something else that needs your attention.
+
+- **Keeping a document.** The document with a pin in the title bar is the one that the next document replaces. Press the pin to keep it.
+- **Two beside each other.** With two or more documents open, press **Show on the other side** in the title bar. The document moves to a second window beside the first, and is kept. Press the same key there to bring it back.
+- **Closing.** The cross closes the document that is shown, under the rules of [Editing and saving](#editing).
+
 ## The project's README {#readme}
 
 When the project has a file named exactly `README.md` at its root, a **Project README** scroll stands on the ground at the root of the Ongoing city, before the fruit tree. Press it, or focus it and press Enter, to read that file in the document window. It opens as a [linked project file](#open): read-only, with Preview and Source.
 
-The scroll is there only while the README can be opened under the rules above: a regular file, reached without a symbolic link, at most 2 MiB and valid UTF-8 text. Without such a file, or with a different spelling such as `readme.md`, nothing is drawn and no place is kept for it. Studio looks again when you come back to the page. The scroll opens that one file only and gives no access to other files outside `knowledge/`.
+The scroll is there only while the README can be opened under the rules above: a regular file, reached without a symbolic link, at most 2 MiB and valid UTF-8 text. Without such a file, or with a different spelling such as `readme.md`, nothing is drawn and no place is kept for it. In the Workbench it is the last row of the tree, under the same rules. Studio looks again when you come back to the page. The scroll opens that one file only and gives no access to other files outside `knowledge/`.
 
 ## Preview and Source {#preview}
 
@@ -177,15 +217,15 @@ In its document windows, links, Knowledge Search and Working Tree Review, Studio
 
 and everything inside such a folder. A link to a protected file is shown as Blocked. `.gitignore` is not protected.
 
-The rule covers those four parts of Studio only. The visual world still shows the name of any file or folder under `knowledge/`, a protected name included, but never its content. Studio itself uses `.rdd/`: it reads the project's manifest there and keeps its lock file, `studio.lock`, in it.
+The rule covers those four parts of Studio only. Both views still show the name of any file or folder under `knowledge/`, a protected name included, but never its content. Studio itself uses `.rdd/`: it reads the project's manifest there and keeps its lock file, `studio.lock`, in it.
 
 **This is a guard by name, not secret detection.** Studio does not look inside files for secrets. A file whose name is not on the list, such as a `config.json`, or a Knowledge document into which a token was pasted, is shown like any other. The list is closed: a file with a protected name cannot be shown even when it holds nothing secret.
 
 ## Searching knowledge {#search}
 
-1. Press the kite in the top-left corner of the page, named "Search knowledge".
+1. In the World, press the kite in the top-left corner of the page, named "Search knowledge". In the Workbench, press the key with that name and a magnifying glass in the title bar of the Knowledge window.
 
-   It opens into a square sail with a search field.
+   The kite opens into a square sail with a search field. In the Workbench the search stands in the place of the tree.
 
 2. Type what you are looking for, from 1 to 200 characters.
 
@@ -197,9 +237,9 @@ The rule covers those four parts of Studio only. The visual world still shows th
 
 4. Choose a result.
 
-   The planet turns to it: into a folder, or to the level where a document stands, with the document selected. A document that stands in neither city opens in the pinned window.
+   The planet turns to it: into a folder, or to the level where a document stands, with the document selected. A document that stands in neither city opens in the pinned window. In the Workbench, a folder is shown in the tree; a document opens beside the results, which stay.
 
-5. Press Escape, or the sail's close button, to fold the search back into the kite.
+5. Press Escape, or the sail's close button, to fold the search back into the kite. In the Workbench, Escape or the same key brings the tree back.
 
 The search covers `knowledge/` only. It matches your text as written, without regard to letter case, never as a pattern. Protected files are never found, and a document over 1 MiB or that is not valid text is found by its name only. Nothing is indexed or stored.
 

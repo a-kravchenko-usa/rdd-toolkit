@@ -1,31 +1,30 @@
 import { environmentAt } from "@rdd-toolkit/presentation/appearance";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ActivityNotes, ObservationStatusChip, OpenCountry, World, factsOf, firstControl, initialFacts, keepFocusInside, type WorldHandlers } from "@rdd-toolkit/presentation/world";
-import type { Snapshot } from "@rdd-toolkit/presentation/snapshot";
-import { CommandLayer, partsOf } from "./commands/CommandLayer.js";
-import { INK_MS, InkClosing, DocumentWindows, FloatingWindow, PlaceholderCloud, TitleBar, archivePlace, WindowRegion, clampRect, cloudsTop as cloudsTopOf, documentLimits, isNarrow, placeholderPlace, readBounds, useWindowStack, type DocumentView, type Rect } from "@rdd-toolkit/presentation/windows";
-import { KiteSearch, kiteBox, type SearchPart } from "./search/KiteSearch.js";
-import { ReviewWindow, type ReviewActions } from "./workingTree/ReviewWindow.js";
+import { ActivityNotes, ObservationStatusChip, OpenCountry, World, type Place, firstControl, initialFacts, keepFocusInside, type WorldHandlers } from "@rdd-toolkit/presentation/world";
+import { CommandLayer } from "./commands/CommandLayer.js";
+import { useCommandEntry } from "./commands/entry.js";
+import { INK_MS, InkClosing, DocumentWindows, FloatingWindow, PlaceholderCloud, TitleBar, archivePlace, WindowRegion, clampRect, cloudsTop as cloudsTopOf, documentLimits, isNarrow, placeholderPlace, readBounds, useWindowStack, type Rect } from "@rdd-toolkit/presentation/windows";
+import { KiteSearch, kiteBox } from "./search/KiteSearch.js";
+import { ReviewWindow } from "./workingTree/ReviewWindow.js";
 import { SessionsWindow } from "./sessions/SessionsWindow.js";
 import { useKeptFocus } from "./keptFocus.js";
-import { StopDialog, StopKey, type StopPart } from "./stop/StopControl.js";
+import { StopDialog, StopKey } from "./stop/StopControl.js";
 import { LauncherObject, objectLayout } from "./launcher/LauncherObject.js";
 import { hourFor } from "./theme/light.js";
 import { LitCity } from "./theme/LitCity.js";
 import { pillPlace, trailAround, trailRoom } from "./theme/place.js";
 import { ThemePill } from "./theme/ThemePill.js";
-import type { Light } from "./theme/useLight.js";
-import type { Choice } from "../shared/theme.js";
-import { LauncherPanelBody, TITLES, type LauncherPart } from "./launcher/LauncherWindows.js";
+import { LauncherPanel } from "./launcher/LauncherPanel.js";
 import { TITLE as SESSIONS_TITLE } from "./sessions/words.js";
-import type { WorkingTreeController, WorkingTreeModel } from "./workingTree/controller.js";
-import { PAPER_TIMING, StoryBoard, SuperstoryBoard, boardLabel, composerMiddle, guidanceFor, superstoryBoardLabel, superstoryGuidance, unavailableWords, vanishingPoint, type ComposerRequest } from "@rdd-toolkit/presentation/commands";
-import type { CommandsController, CommandsModel } from "./commands/controller.js";
+import { PAPER_TIMING, StoryBoard, SuperstoryBoard, boardLabel, composerMiddle, superstoryBoardLabel, vanishingPoint, type ComposerRequest } from "@rdd-toolkit/presentation/commands";
+import type { LayoutProps } from "./layout/props.js";
+import { SwitchChip } from "./mode/SwitchChip.js";
+import { useIdentityGivesWay } from "./mode/givesWay.js";
+import { switchPlace } from "./mode/place.js";
 import type { Theme } from "./theme/root.js";
-import type { ObservationView } from "./observation";
 import { NAME_MAX } from "./terminal/protocol.js";
 import { PlacementLedger } from "./terminal/placement.js";
-import { TerminalCloud, activityOf, headingOf, type BodyHooks } from "./terminal/TerminalCloud.js";
+import { TerminalCloud, activityOf, headingOf } from "./terminal/TerminalCloud.js";
 import { TerminalAnnouncer } from "./terminal/TerminalAnnouncer.js";
 import { CLOUD, useSeen } from "./terminal/useSeen.js";
 import { RESTART_TEXT, unavailableText, type TerminalsModel } from "./terminal/terminals.js";
@@ -40,96 +39,24 @@ import {
 // page gives it the observed view (`city`, see CityWorld.tsx); without it, or while no city can be drawn, it is the baseline's open country at rest. Every capability region is a
 // SIBLING of the world's boundary, so nothing depends on the world drawing (FR-019).
 
-/** What the page gives the world to draw the city from (Story v2/008). */
-export interface CityPart {
-  /** The observed view of the project: its words about the observation and the connection. */
-  readonly view: ObservationView;
-  /** The snapshot the world draws (Story v3/005, FR-011): the observed `knowledge` area and the recorded facts; `undefined` before the observation has given the page that area. */
-  readonly snapshot: Snapshot | undefined;
-  /** Open a Markdown document by its project-relative path (the call a billboard or a document object makes). */
-  readonly onOpen: (path: string) => void;
-}
-
-export interface TerminalPart {
-  readonly model: TerminalsModel;
-  /** The body of one terminal's cloud (the emulator and what is said below it), given by the page; `visible` gives the emulator the focus, `onFocusEscape` hands focus to the cloud's close puff. */
-  /** `frozen`: the model this terminal was last seen in, while its cloud dissolves after it was closed (it is no longer in the live model). */
-  readonly bodyOf: (id: string, options: { visible: boolean; /** The cloud is wrapped: it takes no drop. */ wrapped: boolean; onFocusEscape: () => void; onTail?: BodyHooks["onTail"]; frozen?: TerminalsModel }) => ReactNode;
-  /** The user named a terminal: whether the name was taken (an empty or too long one is not). */
-  readonly onRename?: ((id: string, name: string) => boolean) | undefined;
-  /** Spawn a new terminal (the placeholder's activation). */
-  readonly onNew: () => void;
-  /** Close a terminal, with the existing confirmation when a program may still be running in it. */
-  readonly onClose: (id: string) => void;
-  /** The user took hold of a terminal's cloud: it becomes the one that has the focus. */
-  readonly onSelect: (id: string) => void;
-  /** The user saw that a terminal finished. */
-  readonly onSeen?: ((id: string, finished: number) => void) | undefined;
-}
-
-/** The command dispatch as the page holds it (Story v2/010). */
-export interface CommandsPart {
-  readonly model: CommandsModel;
-  readonly controller: CommandsController;
-}
-
-export interface WorldLayoutProps {
-  /** The user's clock, renewed every minute: the season follows it, and in Auto so do the sun, the moon and whether the page is light or dark. */
-  readonly now: Date;
-  /** The theme pill and its light (Story v3.1/007); left out, there is no pill and the light is the clock's. */
-  readonly theme?: ThemePart | undefined;
-  readonly identity: ReactNode;
-  readonly connection: ReactNode;
-  /** The observed view of the project: its status stands in words beside the connection, and the activity it reports, when it reports any, is shown (FR-024). */
-  readonly observed?: ObservationView | undefined;
-  /** The document windows there are (Story v2/011, FR-033): the pinned one, when it holds something, and those unpinned from it. */
-  readonly documents: readonly DocumentView[];
-  /** The document window that last came forward. */
-  readonly documentFront?: { readonly key: number; readonly serial: number } | undefined;
-  /** A window's close control: saves first, and stays open (saying why) when it cannot. */
-  readonly onCloseDocument: (key: number) => void;
-  /** The pinned window's document is to be kept in a window of its own. */
-  readonly onUnpinDocument: (key: number) => void;
-  readonly terminal: TerminalPart | undefined;
-  /** The Project README scroll (Story v3/008): present only while the project's root README.md opens; activating it opens that file in the document window. */
-  readonly readme?: { readonly onOpen: () => void } | undefined;
-  /** The data the city is drawn from; left out, the world is the open country. */
-  readonly city?: CityPart | undefined;
-  /** The command dispatch; left out, nothing in the world opens a composer. */
-  readonly commands?: CommandsPart | undefined;
-  /** Working Tree Review (Story v2/011); left out, no tree stands and no window opens. */
-  readonly workingTree?: WorkingTreePart | undefined;
-  /** Knowledge Search (Story v2/011); left out, no kite flies. */
-  readonly search?: SearchPart | undefined;
-  /** Stop Studio (Story v2.2/005): the key in the connection chip and its confirmation. */
-  readonly stop?: StopPart | undefined;
-  /** The project's launcher (Story v2.2/005): the object at the top right and its window. */
-  readonly launcher?: (LauncherPart & { readonly project: string }) | undefined;
-  /** The page's viewport; the page supplies it so a test can render at a size. */
-  readonly viewport?: { readonly width: number; readonly height: number } | undefined;
-}
-
-/** The choice of this page (Story v3.1/007): the light that is shown for it, the theme that goes with that light, and what the pill does. */
-export interface ThemePart {
-  readonly theme: Theme;
-  readonly light: Light;
-  readonly choice: Choice;
-  readonly unremembered: number;
-  readonly onChoose: (next: Choice) => void;
-}
-
-/** What the page gives the world for Working Tree Review: the state the tree shows and the window it opens. */
-export interface WorkingTreePart {
-  readonly model: WorkingTreeModel;
-  readonly controller: ReviewActions & Pick<WorkingTreeController, "open" | "close" | "atRoot">;
-}
-
 /** How long a terminal's cloud takes to grow out when it opens: half of the approved 800 ms, at the Product Owner's request of 2026-12-18 (the Sandbox's two-cities case shows it). */
 const TERMINAL_OPEN_MS = 400;
 
 const NOTHING_FORWARD = { key: 0, serial: 0 } as const;
 
-export function WorldLayout(props: WorldLayoutProps) {
+/** The stack with the document that was in front elsewhere as the foremost of the documents; every other window keeps its place. */
+export function withFront(order: readonly string[], key: number | undefined): readonly string[] {
+  const id = `document:${String(key)}`;
+  const last = order.findLastIndex((other) => other.startsWith("document:"));
+  if (key === undefined || order[last] === id) return order;
+  if (last < 0) return [...order, id];
+  return order.flatMap((other, at) => (at === last ? [other, id] : other === id ? [] : [other]));
+}
+
+/** What the page gives the world: the same as any layout gets (Story v3.2/002). */
+export type WorldLayoutProps = LayoutProps;
+
+export function WorldLayout(props: LayoutProps) {
   // Story v3/005 (FR-033): the page is the foundation's region in viewport mode, and its size is the region's.
   const view = useViewportSize(props.viewport);
   // The time of year comes from the user's calendar, and the time of day from the pill's choice (Story v3.1/007): the clock in Auto, else always midday or midnight. The sky here is the
@@ -142,13 +69,21 @@ export function WorldLayout(props: WorldLayoutProps) {
   const resolved: Theme = part?.theme ?? (environmentAt(now).ui === "day" ? "light" : "dark");
   const chrome = pastelIsometric.chrome[resolved];
   const document_ = chrome.document;
-  const stack = useWindowStack(["terminal", "review", "search", "sessions", "launcher"]);
+  // what the world keeps while the other presentation is shown (Story v3.2/002): where its terminals stand and in what order
+  const kept = props.kept?.world;
+  const [firstOrder] = useState(() => (kept?.order === undefined ? ["terminal", "review", "search", "sessions", "launcher"] : withFront(kept.order, props.kept?.shared.document)));
+  // the windows that were open here when the other presentation was chosen keep their places in the stack
+  const stood = useRef<ReadonlySet<string>>(kept?.open ?? new Set());
+  const stack = useWindowStack(firstOrder);
+  useEffect(() => {
+    if (kept !== undefined) kept.order = stack.order;
+  }, [kept, stack.order]);
 
   // ---- Working Tree Review: the tree in the city, and the window over the world ----------------------------------------------------------
   const working = props.workingTree;
   const reviewing = working?.model.review !== undefined;
   const controller = working?.controller;
-  const [reviewRect, setReviewRect] = useState<Rect | null>(null);
+  const [reviewRect, setReviewRect] = useState<Rect | null>(kept?.windows.review ?? null);
   const reviewHome = useRef<() => void>(() => undefined);
   const readState = working?.model.state;
   const readAt = working?.model.at;
@@ -161,7 +96,7 @@ export function WorldLayout(props: WorldLayoutProps) {
   const reviewFocus = useKeptFocus(reviewKeys);
   useEffect(() => {
     if (!reviewing) return;
-    raiseWindow("review");
+    if (!stood.current.has("review")) raiseWindow("review");
     firstControl(reviewKeys.current)?.focus({ preventScroll: true });
   }, [reviewing, raiseWindow]);
   // ---- Knowledge Search: what the sail chose, for the city to go to, and the words that come back ----------------------------------------
@@ -171,7 +106,7 @@ export function WorldLayout(props: WorldLayoutProps) {
   const foundPart = useMemo(() => (finder === undefined ? undefined : { chosen, say: (words: string) => finder.say(words) }), [chosen, finder]);
   const searching = finding?.model.open === true;
   useEffect(() => {
-    if (searching) raiseWindow("search");
+    if (searching && !stood.current.has("search")) raiseWindow("search");
   }, [searching, raiseWindow]);
   const closeReview = (): void => {
     controller?.close();
@@ -210,14 +145,14 @@ export function WorldLayout(props: WorldLayoutProps) {
   const commands = props.commands;
 
   // ---- Session Management (Story v3/007): the archive cloud and the window it opens, over what the dispatch form already holds -------------------------------------
-  const [sessionsOpen, setSessionsOpen] = useState(false);
-  const [sessionsRect, setSessionsRect] = useState<Rect | null>(null);
+  const [sessionsOpen, setSessionsOpen] = useState(() => kept?.open.has("sessions") === true);
+  const [sessionsRect, setSessionsRect] = useState<Rect | null>(kept?.windows.sessions ?? null);
   const archiveButton = useRef<HTMLButtonElement | null>(null);
   const sessionsKeys = useRef<HTMLDivElement | null>(null);
   const sessionsFocus = useKeptFocus(sessionsKeys);
   useEffect(() => {
     if (!sessionsOpen) return;
-    raiseWindow("sessions");
+    if (!stood.current.has("sessions")) raiseWindow("sessions");
     firstControl(sessionsKeys.current)?.focus({ preventScroll: true });
   }, [sessionsOpen, raiseWindow]);
   const closeSessions = (): void => {
@@ -226,55 +161,28 @@ export function WorldLayout(props: WorldLayoutProps) {
   };
   // ---- the launcher (Story v2.2/005): the object in the top-right band, and its window ----------------------------------------------------
   const launcher = props.launcher;
-  const launcherPanel = launcher?.model.panel ?? "closed";
-  const [launcherRect, setLauncherRect] = useState<Rect | null>(null);
-  const launcherButton = useRef<HTMLButtonElement | null>(null);
-  const launcherKeys = useRef<HTMLDivElement | null>(null);
-  const launcherFocus = useKeptFocus(launcherKeys);
-  const panelWas = useRef(launcherPanel);
+  const [launcherRect, setLauncherRect] = useState<Rect | null>(kept?.windows.launcher ?? null);
   useEffect(() => {
-    const was = panelWas.current;
-    panelWas.current = launcherPanel;
-    if (launcherPanel === "closed") {
-      // the focus goes back to the object when its window is put away
-      if (was !== "closed") launcherButton.current?.focus({ preventScroll: true });
-      return;
-    }
-    raiseWindow("launcher");
-    firstControl(launcherKeys.current)?.focus({ preventScroll: true });
-  }, [launcherPanel, raiseWindow]);
-  /** The facts as last delivered, for a letter that is opened from them. */
-  const latestFacts = useRef(initialFacts());
+    if (kept !== undefined) Object.assign(kept.windows, { review: reviewRect ?? undefined, sessions: sessionsRect ?? undefined, launcher: launcherRect ?? undefined });
+  }, [kept, reviewRect, sessionsRect, launcherRect]);
+  const launcherButton = useRef<HTMLButtonElement | null>(null);
+  const openNow = [reviewing ? "review" : "", searching ? "search" : "", sessionsOpen ? "sessions" : "", (launcher?.model.panel ?? "closed") === "closed" ? "" : "launcher"].filter((id) => id !== "").join(",");
+  useEffect(() => {
+    if (kept !== undefined) kept.open = new Set(openNow === "" ? [] : openNow.split(","));
+  }, [kept, openNow]);
+  // which letter opens, and why a command is not available, is the same in both presentations (Story v3.2/002); the world adds the place the letter flies from
+  const entry = useCommandEntry({ commands, city: props.city }, 'button.world-level[tabindex="0"]');
+  const { field, facts, returnFocus, unavailable, composerOut, focusComposer, open: openEntry, guidance, superstoryGuidance } = entry;
   const origin = useRef({ x: 0, y: 0 });
-  const returnFocus = useRef<() => void>(() => undefined);
-  const field = useRef<HTMLTextAreaElement | null>(null);
   const openComposer = useCallback(
-    (request: ComposerRequest, at: { x: number; y: number } | undefined, back: () => void): void => {
-      const controller = commands?.controller;
-      if (controller === undefined) return;
-      // one composer at a time: another entry point gives the focus to the one that is out, which keeps what was typed
-      if (controller.model.draft !== undefined) {
-        field.current?.focus();
-        return;
-      }
-      origin.current = at ?? { x: view.width * 0.18, y: view.height * 0.75 };
-      returnFocus.current = back;
-      // a New Story in a Superstory opens with the parts it can be started for (Story v3.1/005)
-      const { target } = request;
-      controller.open(request, request.command === "rdd-specify" && target.kind === "superstory" && target.path !== null ? partsOf(latestFacts.current, target.path) : undefined);
-    },
-    [commands?.controller, view.width, view.height],
+    (request: ComposerRequest, at: { x: number; y: number } | undefined, back: () => void): void =>
+      openEntry(request, back, () => { origin.current = at ?? { x: view.width * 0.18, y: view.height * 0.75 }; }),
+    [openEntry, view.width, view.height],
   );
-  const commandsSaid = commands?.model.commands;
-  const unavailable = useCallback((command: ComposerRequest["command"]) => (commandsSaid === undefined ? undefined : unavailableWords(command, commandsSaid)), [commandsSaid]);
   // ---- the Story Actions Board: the records as last delivered and the installed commands, drawn in its slot ---------------------------------
-  const records = props.city?.snapshot?.records;
-  const facts = records === undefined ? undefined : factsOf(records);
-  latestFacts.current = facts ?? initialFacts();
+  const commanding = commands !== undefined;
   const storyBoard = useMemo(() => {
-    if (commands === undefined) return undefined;
-    const controller = commands.controller;
-    const guidance = (story: string) => guidanceFor(facts ?? initialFacts(), story, unavailable);
+    if (!commanding) return undefined;
     return {
       label: (story: string): string => boardLabel(story, guidance(story)),
       render: ({ from, story, activation, returnFocus: back }: { from: BoardOrigin; story: string; activation: number; returnFocus: () => void }): ReactNode => (
@@ -287,34 +195,32 @@ export function WorldLayout(props: WorldLayoutProps) {
           story={story}
           guidance={guidance(story)}
           activation={activation}
-          composerOut={() => controller.model.draft !== undefined}
-          focusComposer={() => field.current?.focus()}
+          composerOut={composerOut}
+          focusComposer={focusComposer}
           returnFocus={back}
           onRun={(command, at) => openComposer({ command, target: { kind: "story", path: story } }, at, back)}
         />
       ),
     };
-  }, [commands?.controller, facts, unavailable, view, resolved, sky, document_, openComposer]);
+  }, [commanding, guidance, composerOut, focusComposer, view, resolved, sky, document_, openComposer]);
   // the board of a Superstory's two commands (Story v3.1/005): the world says which differences are shown, and so what is suggested
   const superstoryBoard = useMemo((): WorldHandlers["superstoryBoard"] => {
-    if (commands === undefined) return undefined;
-    const controller = commands.controller;
-    const said = facts ?? initialFacts();
+    if (!commanding) return undefined;
     return {
-      label: (superstory, outOfDate) => superstoryBoardLabel(superstory, superstoryGuidance(said, superstory, outOfDate, unavailable)),
+      label: (superstory, outOfDate) => superstoryBoardLabel(superstory, superstoryGuidance(superstory, outOfDate)),
       render: ({ superstory, outOfDate, returnFocus: back, ...at }) => (
         <SuperstoryBoard
           {...at}
           view={view} theme={resolved} doc={document_}
-          superstory={superstory} guidance={superstoryGuidance(said, superstory, outOfDate, unavailable)}
-          composerOut={() => controller.model.draft !== undefined}
-          focusComposer={() => field.current?.focus()}
+          superstory={superstory} guidance={superstoryGuidance(superstory, outOfDate)}
+          composerOut={composerOut}
+          focusComposer={focusComposer}
           returnFocus={back}
           onRun={(command, from) => openComposer({ command, target: { kind: "superstory", path: superstory } }, from, back)}
         />
       ),
     };
-  }, [commands?.controller, facts, unavailable, view, resolved, document_, openComposer]);
+  }, [commanding, superstoryGuidance, composerOut, focusComposer, view, resolved, document_, openComposer]);
 
   // ---- the world's handlers: Studio's controllers behind the package's `World` (Story v3/005, Slice 10) -----------------------------
   const city = props.city;
@@ -357,7 +263,7 @@ export function WorldLayout(props: WorldLayoutProps) {
   if (terminal !== undefined && terminal.model.live && baseline.current === null) baseline.current = new Set(terminal.model.sessions.map((session) => session.id));
 
   // a terminal that appears comes to the front of the ones before it (each cloud is a drawing and its text, which must not mix with another's)
-  const stacked = useRef(new Set<string>());
+  const stacked = useRef(new Set<string>(firstOrder.flatMap((id) => (id.startsWith("terminal:") ? [id.slice("terminal:".length)] : []))));
   const sessionKey = terminal?.model.sessions.map((session) => session.id).join(",") ?? "";
   useEffect(() => {
     for (const id of sessionKey === "" ? [] : sessionKey.split(",")) {
@@ -375,13 +281,17 @@ export function WorldLayout(props: WorldLayoutProps) {
   const arrivedKey = [...(commands?.model.arrived ?? [])].at(-1);
   // once, as it arrives: on `raise`, which stays the same, and not on the stack, which is a new object at every drawing and would keep this terminal in front of any other
   const { raise } = stack;
-  useEffect(() => {
-    if (arrivedKey !== undefined) raise(`terminal:${arrivedKey}`);
-  }, [arrivedKey, raise]);
   // a command typed into a terminal that was already there brings that terminal forward (the page selects it, so the focus goes into it)
   const raised = commands?.model.raised;
+  // a world that is shown again stands as it was left: what came forward before does not come forward again (Story v3.2/002)
+  const forward = useRef(kept?.order === undefined ? { arrivedKey: undefined, raised: undefined } : { arrivedKey, raised });
   useEffect(() => {
-    if (raised !== undefined) raise(`terminal:${raised.session}`);
+    if (arrivedKey !== undefined && arrivedKey !== forward.current.arrivedKey) raise(`terminal:${arrivedKey}`);
+    forward.current = { ...forward.current, arrivedKey };
+  }, [arrivedKey, raise]);
+  useEffect(() => {
+    if (raised !== undefined && raised !== forward.current.raised) raise(`terminal:${raised.session}`);
+    forward.current = { ...forward.current, raised };
   }, [raised, raise]);
 
   const cloudBox = placeholderPlace(view);
@@ -394,8 +304,13 @@ export function WorldLayout(props: WorldLayoutProps) {
   const cloudsTop = cloudsTopOf(cloudBox);
 
   // ---- smart placement (Story v3/009): where a terminal cloud that appears whole, or is minimized, goes when a free place exists; `undefined` leaves today's placement. Computed only at those two operations. --------
-  const [ledger] = useState(() => new PlacementLedger());
-  const [starts, setStarts] = useState<Readonly<Record<string, Rect>>>({});
+  const [ledger] = useState(() => kept?.ledger ?? new PlacementLedger());
+  const [starts, setStarts] = useState<Readonly<Record<string, Rect>>>(() => ledger.places());
+  // those that were minimized when the world was left are minimized again, and are not seen by that
+  const [small] = useState(() => ledger.minimized());
+  useEffect(() => {
+    for (const id of small.keys()) unwrapping(id, true);
+  }, []);
   const terminalIds = terminal?.model.sessions.map((session) => session.id) ?? [];
   const idsKey = terminalIds.join(",");
   const held = commands?.model.held;
@@ -411,10 +326,29 @@ export function WorldLayout(props: WorldLayoutProps) {
     if (Object.keys(placed).length > 0) setStarts((before) => ({ ...before, ...placed }));
   }, [idsKey, held]);
 
+  // this is about the return alone: after it a window that is opened comes to the front as always
+  useEffect(() => {
+    stood.current = new Set();
+  }, []);
+
+  // the document in front, for the other presentation
+  const there = props.documents.map(({ key }) => `document:${String(key)}`);
+  const inFront = stack.order.findLast((id) => there.includes(id)) ?? there[0];
+  useEffect(() => {
+    if (props.kept !== undefined) props.kept.shared.document = inFront === undefined ? undefined : Number(inFront.slice("document:".length));
+  }, [props.kept, inFront]);
+  // where the user is in the project, which the other presentation shares (Story v3.2/002): the world opens there, and tells where it comes to stand
+  const shared = props.kept?.shared;
+  const [opensAt] = useState(() => shared?.place);
+  const stands = useMemo(() => (shared === undefined ? undefined : (place: Place) => void (shared.place = place)), [shared]);
+
   // ---- the theme pill (Story v3.1/007): left of the launcher, whatever its words are; Studio's other pills and the way through the folders keep clear of it --------------------------
   const launcherView = launcher?.model.view;
   const pill = part === undefined ? undefined : pillPlace(view.width, launcherView === undefined ? undefined : objectLayout(launcherView).width);
   const chips = useRef<HTMLDivElement | null>(null);
+  // the switch to the other presentation (Story v3.2/002) moves no chip: only where they would reach it the path gives way, before the box is measured below
+  const switching = props.mode === undefined || pill === undefined ? undefined : switchPlace(view.width, pill);
+  useIdentityGivesWay(chips, switching?.chips, pill?.chips.maxWidth ?? 0);
   const cloudMiddles = [...(terminal === undefined ? [] : [cloudBox]), ...(commands === undefined ? [] : [archivePlace(cloudBox, view)])].map((box) => ({ x: box.x + box.w / 2, y: box.y + box.h / 2 }));
   useLayoutEffect(() => {
     const box = chips.current;
@@ -441,11 +375,11 @@ export function WorldLayout(props: WorldLayoutProps) {
         <div className="world-layer" aria-hidden="true">{worldLayer}</div>
       ) : (
         <LitCity light={light} now={now}>
-          {(time) => <World snapshot={props.city?.snapshot} observation={observation} handlers={handlers} time={time} size={view} openPath={pinnedPath} found={foundPart} />}
+          {(time) => <World snapshot={props.city?.snapshot} observation={observation} handlers={handlers} time={time} size={view} openPath={pinnedPath} found={foundPart} defaultPlace={opensAt} onPlaceChange={stands} />}
         </LitCity>
       )}
 
-      <div ref={chips} className="world-chips" data-room={pill === undefined ? undefined : "kept"} style={pill === undefined ? undefined : { top: pill.chips.top, maxWidth: pill.chips.maxWidth }}>
+      <div ref={chips} className="world-chips" data-room={pill === undefined ? undefined : "kept"} style={pill === undefined ? undefined : { top: pill.chips.top, maxWidth: switching?.chips ?? pill.chips.maxWidth }}>
         <div className="world-chip world-identity">{props.identity}</div>
         <div className="world-chip world-connection">
           {props.connection}
@@ -457,9 +391,10 @@ export function WorldLayout(props: WorldLayoutProps) {
           </div>
         )}
       </div>
+      {props.mode === undefined || switching === undefined ? null : <SwitchChip part={props.mode} place={switching} />}
       {props.observed === undefined ? null : <ActivityNotes items={props.observed.activity} />}
 
-      <DocumentWindows documents={props.documents} front={props.documentFront ?? NOTHING_FORWARD} view={view} narrow={narrow} style={document_} vars={vars} scheme={resolved} z={stack.z} raise={stack.raise} onClose={props.onCloseDocument} onUnpin={props.onUnpinDocument} />
+      <DocumentWindows documents={props.documents} front={props.documentFront ?? NOTHING_FORWARD} view={view} narrow={narrow} style={document_} vars={vars} scheme={resolved} z={stack.z} raise={stack.raise} onClose={props.onCloseDocument} onUnpin={props.onUnpinDocument} memory={kept?.documents} />
 
       {finding === undefined ? null : <KiteSearch view={view} theme={resolved} part={finding} layering={{ z: stack.z("search"), onRaise: () => stack.raise("search") }} />}
 
@@ -561,6 +496,7 @@ export function WorldLayout(props: WorldLayoutProps) {
               heading={headingOf(session, model.live, model.activities?.[session.id])}
               activity={activityOf(session, model.live, model.activities?.[session.id])}
               {...(starts[session.id] === undefined ? {} : { startAt: starts[session.id] })}
+              {...(small.has(session.id) ? { startWrapped: { whole: small.get(session.id) } } : {})}
               onRectChange={(rect) => ledger.moved(session.id, rect)}
               onWrappedChange={(wrapped) => {
                 unwrapping(session.id, wrapped);
@@ -631,30 +567,8 @@ export function WorldLayout(props: WorldLayoutProps) {
         />
       )}
       {launcher === undefined ? null : <LauncherObject model={launcher.model} theme={resolved} onPress={() => launcher.controller.press()} buttonRef={launcherButton} />}
-      {launcher === undefined || launcherPanel === "closed" ? null : (
-        <FloatingWindow
-          rect={clampRect(launcherRect ?? { w: Math.min(400, view.width - 16), h: Math.min(620, view.height - 68), x: Math.max(8, view.width - Math.min(400, view.width - 16) - 12), y: 56 }, view, documentLimits)}
-          onRectChange={setLauncherRect}
-          view={view}
-          z={stack.z("launcher")}
-          onRaise={() => stack.raise("launcher")}
-          frame={document_}
-          scheme={resolved}
-          className="world-window world-launcher"
-          label={TITLES[launcherPanel]}
-        >
-          <div
-            className="world-review-keys"
-            ref={launcherKeys}
-            {...launcherFocus}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") launcher.controller.close();
-              keepFocusInside(event);
-            }}
-          >
-            <LauncherPanelBody part={launcher} project={launcher.project} style={document_} vars={vars} />
-          </div>
-        </FloatingWindow>
+      {launcher === undefined ? null : (
+        <LauncherPanel launcher={launcher} view={view} style={document_} vars={vars} scheme={resolved} z={stack.z("launcher")} onRaise={() => stack.raise("launcher")} rect={launcherRect} onRect={setLauncherRect} opener={launcherButton} settled={stood.current.has("launcher")} />
       )}
 
       {props.stop === undefined ? null : <StopDialog part={props.stop} style={document_} vars={vars} launcher={props.launcher?.model.view?.state === "present"} />}

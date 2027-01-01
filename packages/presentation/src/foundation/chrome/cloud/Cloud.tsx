@@ -7,6 +7,7 @@ import { clampRect, resizeRect, type Edge, type Limits, type Rect } from "../win
 import type { ReactNode } from "react";
 import { blendOutlines, cloudMargin, cloudOutline, corePoint, easeInOut, outlinePath, stages, textBox, type Box } from "./cloudShape.js";
 import { CrossMark } from "../TitleBar.js";
+import { CloudKeys, UnwrapMark, cloudVars, maskOf } from "./keys.js";
 import { moveWrapped, slimCore, slimOutline, slimTextBox, wrappedBox } from "./slimCloudShape.js";
 
 // The terminal as a cloud. There is no window here: the cloud's own silhouette is the frame and the background, and the terminal's text is
@@ -115,23 +116,6 @@ const handlesOf = (C: number): readonly { edge: Edge; style: CSSProperties }[] =
 const HANDLES = handlesOf(30);
 const SLIM_HANDLES = handlesOf(26);
 
-const WrapMark = () => (
-  <svg aria-hidden width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ display: "block" }}>
-    <polyline points="10.2 5 7 5 7 1.8" />
-    <polyline points="1.8 7 5 7 5 10.2" />
-    <line x1="7" y1="5" x2="10.6" y2="1.4" />
-    <line x1="5" y1="7" x2="1.4" y2="10.6" />
-  </svg>
-);
-const UnwrapMark = () => (
-  <svg aria-hidden width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ display: "block" }}>
-    <polyline points="7 1.8 10.2 1.8 10.2 5" />
-    <polyline points="5 10.2 1.8 10.2 1.8 7" />
-    <line x1="10" y1="2" x2="6.8" y2="5.2" />
-    <line x1="2" y1="10" x2="5.2" y2="6.8" />
-  </svg>
-);
-
 export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, scheme, z, fadeTop, fadeBottom, children, label, bodyTitle, watermark, masked = true, scroll = false, disabled = false, glyph = "plus", buttonLabel = "Open terminal", slim = false, from, header, activity, description, openness = 1, onWrap, wrapRef, wrappedRef, peek, peekLabel, onUnwrap, arrange, closeRef, onOpen, onClose, onRaise, buttonRef, marker }: Props) {
   const placement = usePlacement();
   const [hover, setHover] = useState(false);
@@ -204,11 +188,8 @@ export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, 
   };
   const end = (): void => { drag.current = null; };
 
-  const mask = `linear-gradient(to bottom, transparent 0, #000 ${fadeTop}px, #000 calc(100% - ${fadeBottom}px), transparent 100%)`;
-  const vars = {
-    "--ct-fg": term.foreground, "--ct-bg": cloud.fill, "--ct-cursor": term.cursor, "--ct-selection": term.selection, "--ct-bar": cloud.stroke, "--ct-puff-hover": cloud.hoverFill,
-    "--ct-mask": mask, colorScheme: scheme,
-  } as CSSProperties;
+  const mask = maskOf(fadeTop, fadeBottom);
+  const vars = cloudVars(cloud, term, scheme, mask);
 
   return (
     <>
@@ -296,17 +277,7 @@ export function Cloud({ cloud, term, box, rect, onRect, phase, p, view, limits, 
             unwrapped ? (
               <div className="ct-head" style={{ position: placement, left: core.x + 18, top: core.y + 12, width: core.w - 36 }} onPointerDown={begin("move")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
                 <span className="ct-head-words">{header ?? (watermark === undefined ? null : <span className="ct-mark">{watermark}</span>)}</span>
-                <span className="ct-keys" onPointerDown={(event) => event.stopPropagation()}>
-                  {arrange === undefined ? null : <CloudArrangeButton name={label} open={arranging} onToggle={toggleArranging} keyRef={arrangeKey} />}
-                  {onWrap === undefined ? null : (
-                    <button ref={wrapRef} type="button" className="ct-key-wrap" aria-label={`Wrap ${label}`} title="Wrap" onClick={onWrap}>
-                      <WrapMark />
-                    </button>
-                  )}
-                  <button ref={closeRef} type="button" className="ct-close" aria-label="Close terminal" title="Close" onClick={onClose}>
-                    <CrossMark />
-                  </button>
-                </span>
+                <CloudKeys label={label} arrange={arrange === undefined ? null : <CloudArrangeButton name={label} open={arranging} onToggle={toggleArranging} keyRef={arrangeKey} />} onWrap={onWrap} wrapRef={wrapRef} closeRef={closeRef} onClose={onClose} />
               </div>
             ) : null
           ) : (

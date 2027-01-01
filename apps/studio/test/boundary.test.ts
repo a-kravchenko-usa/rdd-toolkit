@@ -46,8 +46,8 @@ const SENDER_LITERAL = /const LINUX_SENDER = '[^\n]*';/;
 const PEER = "peer.ts";
 /** Story v2.2/005 (plan PD-3, decision D-2): the re-entry channel, a second user-private Unix socket, in its own folder in the temporary directory. */
 const REENTRY = path.join("launcher", "reentry.ts");
-/** Story v3.1/007 (plan 4.2; AGENTS.md section 6, the per-user theme setting): the one module that reads and writes the user's theme (its guard is theme-guards.test.ts). */
-const THEME_SETTING = path.join("theme", "file.ts");
+/** Story v3.1/007 (plan 4.2) and v3.2/002 (plan 5.1); AGENTS.md section 6, the per-user theme and presentation settings: the one module that reads and writes the user's two words (its guard is theme-guards.test.ts). */
+const USER_SETTINGS = path.join("settings", "word-file.ts");
 /** Story v2.2/005 (plan PD-6): where the per-user launcher records and log are; the one server module that reads the two XDG variables. */
 const LOCATIONS = path.join("launcher", "locations.ts");
 /** Story v2.2/005 (plan PD-14, PD-6 to PD-9, PD-16): the one launcher module that runs programs, and the ones that write: the record, the fixed folder and the native items. */
@@ -149,7 +149,18 @@ describe("Studio server boundary (guard)", () => {
     // Minor enhancement (Copy file content): `documents/copy-content.ts` joins the list (an added name, nothing removed or relaxed); the clipboard is named in no module outside `documents/`.
     // Story v3.1.1/003 (Slice 3): `terminal/seen.ts` and `terminal/useSeen.ts` join the list (added names, nothing removed or relaxed); they read the page's focus, press and window events and store nothing.
     // Story v3.1.1/003 (Slice 4): `terminal/announce.ts` and `terminal/TerminalAnnouncer.tsx` join the list (added names, nothing removed or relaxed); they read the page's terminal model and draw one live region.
-    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "CommandLayer.tsx", "Compare.tsx", "DocumentWorkspace.tsx", "KiteSearch.tsx", "LauncherObject.tsx", "LauncherWindows.tsx", "LitCity.tsx", "PaperComposer.tsx", "ReviewWindow.tsx", "SearchForm.tsx", "SessionsWindow.tsx", "StopControl.tsx", "TerminalAnnouncer.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "ThemePill.tsx", "WorldLayout.tsx", "announce.ts", "browser-address.ts", "capability-store.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "copy-content.ts", "diff.ts", "drop.ts", "editor-config.ts", "faces.tsx", "facts.ts", "flow.ts", "gate.ts", "icons.tsx", "images.ts", "keptFocus.ts", "light.ts", "links.ts", "links.ts", "main.tsx", "navigation.ts", "notice.ts", "observation.ts", "palette.ts", "paths.ts", "place.ts", "placement.ts", "position.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "render.ts", "root.ts", "seen.ts", "session.ts", "source-editor.tsx", "style-sheets.ts", "tail.ts", "terminals.ts", "transfer.ts", "useLight.ts", "useSeen.ts", "windows.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "xterm-view.tsx"]);
+    // Story v3.2/002 (Slice 1): `terminal/emulators.ts` joins the list (an added name, nothing removed or relaxed); it holds the emulators and names no browser object.
+    // Story v3.2/002 (Slice 2): `layout/props.ts`, `mode/{SwitchChip.tsx,controller.ts,givesWay.ts,place.ts,words.ts}` and `workbench/{Chips.tsx,WorkbenchLayout.tsx,arrangement.ts,look.ts,words.ts}` join the list (added names, nothing removed or relaxed); only the controller of the mode sends, and nothing is stored.
+    // Story v3.2/002 (Slice 3): `layout/kept.ts` and `workbench/{Terminals.tsx,whole.ts}` join the list (added names, nothing removed or relaxed); `kept.ts` holds places in the page's memory and stores nothing.
+    // Story v3.2/002 (Slice 4): `documents/memory.ts` and `workbench/{DocumentLine.tsx,Documents.tsx,sides.ts}` join the list (added names, nothing removed or relaxed); they send and store nothing.
+    // Story v3.2/002 (Slice 5): `workbench/{Knowledge.tsx,KnowledgeWindow.tsx,icons.tsx}` join the list (added names, nothing removed or relaxed); they draw the package's rows and send and store nothing.
+    // Story v3.2/002 (Slice 6): `workbench/window.ts` joins the list (an added name, nothing removed or relaxed): the arithmetic of a long tree.
+    // Story v3.2/002 (Slice 7): `commands/entry.ts` (out of `WorldLayout.tsx`, for both presentations) and `workbench/{Composer.tsx,RowMenu.tsx,signs.ts}` join the list (added names, nothing removed or relaxed);
+    // what they open is sent by the one controller.
+    // Story v3.2/002 (Slice 8): `workbench/{Changes.tsx,views.ts}` join the list (added names, nothing removed or relaxed); the review's rules stay in `workingTree/`.
+    // Story v3.2/002 (Slice 9): `launcher/LauncherPanel.tsx` joins the list (an added name, nothing removed or relaxed): the launcher's window, out of `WorldLayout.tsx`, for both presentations.
+    // Story v3.2/002 (Slice 11): `workbench/small.ts` joins the list (an added name, nothing removed or relaxed): which part a small window shows.
+    expect(page.map(({ name }) => name).sort()).toEqual(["App.tsx", "Changes.tsx", "Chips.tsx", "CommandLayer.tsx", "Compare.tsx", "Composer.tsx", "DocumentLine.tsx", "DocumentWorkspace.tsx", "Documents.tsx", "KiteSearch.tsx", "Knowledge.tsx", "KnowledgeWindow.tsx", "LauncherObject.tsx", "LauncherPanel.tsx", "LauncherWindows.tsx", "LitCity.tsx", "PaperComposer.tsx", "ReviewWindow.tsx", "RowMenu.tsx", "SearchForm.tsx", "SessionsWindow.tsx", "StopControl.tsx", "SwitchChip.tsx", "TerminalAnnouncer.tsx", "TerminalCloud.tsx", "TerminalWindow.tsx", "Terminals.tsx", "ThemePill.tsx", "WorkbenchLayout.tsx", "WorldLayout.tsx", "announce.ts", "arrangement.ts", "browser-address.ts", "capability-store.ts", "components.tsx", "composer.ts", "connection.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "controller.ts", "copy-content.ts", "diff.ts", "drop.ts", "editor-config.ts", "emulators.ts", "entry.ts", "faces.tsx", "facts.ts", "flow.ts", "gate.ts", "givesWay.ts", "icons.tsx", "icons.tsx", "images.ts", "kept.ts", "keptFocus.ts", "light.ts", "links.ts", "links.ts", "look.ts", "main.tsx", "memory.ts", "navigation.ts", "notice.ts", "observation.ts", "palette.ts", "paths.ts", "place.ts", "place.ts", "placement.ts", "position.ts", "props.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "protocol.ts", "render.ts", "root.ts", "seen.ts", "session.ts", "sides.ts", "signs.ts", "small.ts", "source-editor.tsx", "style-sheets.ts", "tail.ts", "terminals.ts", "transfer.ts", "useLight.ts", "useSeen.ts", "views.ts", "whole.ts", "window.ts", "windows.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "words.ts", "xterm-view.tsx"]);
     // Story v2.2/005 (slice 2): `stop/{StopControl.tsx,controller.ts,protocol.ts,words.ts}` join the list (added names, nothing removed or relaxed). Only the controller makes a Stop message.
     expect(page.filter(({ code }) => /\bencodeStop\(/.test(code)).map(({ file }) => file)).toEqual([path.join("src", "page", "stop", "controller.ts")]);
     // Story v2.2/005 (slice 4): `launcher/{LauncherObject.tsx,LauncherWindows.tsx,controller.ts,faces.tsx,protocol.ts,words.ts}` join the list (added names, nothing removed or relaxed). Only the controller makes a launcher message.
@@ -174,7 +185,7 @@ describe("Studio server boundary (guard)", () => {
     const writes = /\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdir|mkdirSync|rm|rmSync|rmdir|rmdirSync|unlink|unlinkSync|rename|renameSync|ftruncate|ftruncateSync|truncate|truncateSync|writeSync|createWriteStream|copyFile|copyFileSync|symlink|symlinkSync|link|linkSync|chmod|chmodSync|utimes|utimesSync)\b/;
     for (const { file, code, name } of server()) {
       // Story v2.2/005: the re-entry channel makes and removes only its own folder and socket (its guard below holds every call).
-      if (name === "claim.ts" || file.endsWith(REPORT_SOCKET) || file.endsWith(ATTACH_TREE) || file.endsWith(ATTACH_OWNERSHIP) || file.endsWith(REENTRY) || file.endsWith(THEME_SETTING) || LAUNCHER_WRITERS.some((writer) => file.endsWith(writer))) continue;
+      if (name === "claim.ts" || file.endsWith(REPORT_SOCKET) || file.endsWith(ATTACH_TREE) || file.endsWith(ATTACH_OWNERSHIP) || file.endsWith(REENTRY) || file.endsWith(USER_SETTINGS) || LAUNCHER_WRITERS.some((writer) => file.endsWith(writer))) continue;
       // The document modules name wire messages (`doc-link-outcomes`) in string literals; they hold no filesystem import (their own guard below), so literals are set aside here.
       // Story v2/011: the working tree's modules say why a file is kept ("link") in string literals; what they import of the filesystem is guarded below.
       // Story v2.2/005: the launcher's connection names its wire messages (`launcher-rename`) in the same way, and imports no filesystem.
@@ -260,8 +271,8 @@ describe("Studio server boundary (guard)", () => {
       if (file.endsWith(ATTACH_TREE)) continue;
       // Story v2.2/004: peer.ts reads the kernel's two connection tables (pinned by its own guard); nothing of the project.
       if (name === PEER) continue;
-      // Story v3.1/007: the theme setting is a file of the user's, outside every project.
-      if (file.endsWith(THEME_SETTING)) continue;
+      // Story v3.1/007, v3.2/002: the theme and the presentation are files of the user's, outside every project.
+      if (file.endsWith(USER_SETTINGS)) continue;
       expect(code, file).not.toMatch(reads);
     }
     const assets = server().find(({ name }) => name === "assets.ts");

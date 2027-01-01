@@ -19,6 +19,9 @@ export const versionOf = (path: string | null): string => (path === null ? "" : 
 /** The text a rename draft starts with: the source and the joint. */
 export const renamePrefix = (version: string): string => `${version}${RENAME_JOINT}`;
 
+/** The whole text of a rename draft for a name as typed. */
+export const renameText = (draft: Draft, name: string): string => `${renamePrefix(versionOf(draft.target.path))}${name}`;
+
 /** The part of a rename draft's text that the user typed: what follows `<source> to `. */
 export function renameName(draft: Draft): string {
   const prefix = renamePrefix(versionOf(draft.target.path));

@@ -64,6 +64,8 @@ interface Props {
   scheme?: "light" | "dark";
   className?: string;
   label: string;
+  /** Said to assistive technology of the window, after its name (Story v3.2/002): a terminal's state in words. */
+  description?: string | undefined;
   /** Only the title bar is shown, at its own height, with no resize handles; the rectangle is kept for the restore. The body stays in the page (hidden). Left out: as before. */
   collapsed?: boolean;
   /** The title bar offers the keyboard and single-pointer way to move and resize the window (Story v3/005, FR-030). Left out, it does not: the frame is as it was. */
@@ -71,7 +73,7 @@ interface Props {
   children: ReactNode;
 }
 
-export function FloatingWindow({ rect, onRect, view, limits, z, onRaise, frame, scheme, className, label, collapsed, arrange = false, children, marker }: Props) {
+export function FloatingWindow({ rect, onRect, view, limits, z, onRaise, frame, scheme, className, label, description, collapsed, arrange = false, children, marker }: Props) {
   const placement = usePlacement();
   const drag = useRef<{ edge: Edge; x: number; y: number; start: Rect } | null>(null);
   const moving = useRef<{ x: number; y: number; start: Rect } | null>(null);
@@ -116,6 +118,7 @@ export function FloatingWindow({ rect, onRect, view, limits, z, onRaise, frame, 
       data-collapsed={collapsed === true ? "true" : undefined}
       role="complementary"
       aria-label={label}
+      {...(description === undefined ? {} : { "aria-description": description })}
       onPointerDownCapture={onRaise}
       onPointerDown={downTitle}
       onPointerMove={moveTitle}

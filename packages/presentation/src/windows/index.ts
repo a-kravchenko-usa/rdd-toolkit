@@ -13,7 +13,7 @@ export type { BodyHooks, EffortChange, Heading, TerminalActivity, TerminalCloudF
 export { CloudPuff, PuffDrawing, PUFF_MS } from "./CloudPuff.js";
 export { INK_MS, InkClosing } from "./InkClosing.js";
 export { DocumentWindows } from "./DocumentWindows.js";
-export type { DocumentView, DocumentWindowsProps } from "./DocumentWindows.js";
+export type { DocumentPlaces, DocumentView, DocumentWindowsProps } from "./DocumentWindows.js";
 export { UNPIN_MS, archivePlace, cloudLimits, cloudPlace, cloudsTop, documentLimits, isNarrow, narrowBelow, pinnedPlace, placeholderPlace, unpinnedPlace } from "./arrangement.js";
 export { GAP, placeExpanded, placeMinimized, readBounds, wholeForSmall } from "./placement.js";
 export type { Bounds, BoundsRoot, Known, Measurable, Reading } from "./placement.js";

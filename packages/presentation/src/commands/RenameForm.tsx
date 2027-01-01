@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { DocumentStyle } from "../foundation/index.js";
 import { AWAITING_PREVIEW, NOT_CONNECTED, blocker, draftUnavailableWords, textWords } from "./composer.js";
+import { letterVars } from "./ComposerForm.js";
 import { renameName, versionOf } from "./rename.js";
 import type { Draft, SendLimit } from "./composer.js";
 import { PaperFrame, type Stage } from "./PaperFrame.js";
@@ -11,13 +12,11 @@ import type { Commands } from "./types.js";
 // always a new session with the agent's defaults, so nothing of "Where it runs", conversations, model, effort or the exact command is shown; the preview is still asked for and awaited, unseen.
 // The text of the draft is `<source> to <name>`: the field shows and edits only the name. The page judges only that the name is not empty; the command alone judges the name.
 
-export interface RenameFormProps {
+export interface RenamePartsProps {
   limit?: SendLimit | undefined;
   draft: Draft;
   commands: Commands | undefined;
   connected: boolean;
-  doc: DocumentStyle;
-  stage: Stage;
   /** Given the input as it mounts, so that the consumer can move the focus into it. */
   field: RefObject<HTMLTextAreaElement | HTMLInputElement | null>;
   /** The name as typed; the consumer of the letter is given the whole text (`<source> to <name>`). */
@@ -27,8 +26,14 @@ export interface RenameFormProps {
   onSend: () => void;
 }
 
-export function RenameForm(props: RenameFormProps) {
-  const { draft, commands, connected, doc, stage, field } = props;
+export interface RenameFormProps extends RenamePartsProps {
+  doc: DocumentStyle;
+  stage: Stage;
+}
+
+/** The form as parts, for the presentation to put in their places (Story v3.2/002, plan 3.6). */
+export function useRenameForm(props: RenamePartsProps): { readonly head: ReactNode; readonly name: ReactNode; readonly agents: ReactNode; readonly reason: ReactNode; readonly actions: ReactNode } {
+  const { draft, commands, connected, field } = props;
   const source = versionOf(draft.target.path);
   const [pressed, setPressed] = useState(false);
   useEffect(() => setPressed(false), [draft.text]);
@@ -59,24 +64,17 @@ export function RenameForm(props: RenameFormProps) {
   const name = renameName(draft);
   const invalid = name === "" ? undefined : textWords(draft, props.limit);
   const reason = draft.words ?? (!connected ? NOT_CONNECTED : commands !== undefined ? (unavailable ?? invalid ?? (pressed && !sending ? blocked : undefined)) : pressed ? blocked : undefined);
-  const style = {
-    "--paper-line": doc.frameBorder,
-    "--paper-text": doc.bodyText,
-    "--paper-muted": doc.muted,
-    "--paper-accent": doc.accent,
-    "--paper-control": doc.bodyBackground,
-    "--paper-send": doc.activeControlBackground,
-    "--paper-send-text": doc.activeControlText,
-    "--paper-warning": stage.theme === "light" ? "#9d4430" : "#ff9f85",
-    colorScheme: stage.theme,
-  } as CSSProperties;
-  return (
-    <PaperFrame stage={stage} label="Rename Version" style={style} onKeyDown={(event) => { if (event.key === "Escape" && !event.nativeEvent.isComposing && event.keyCode !== 229) { event.stopPropagation(); props.onCancel(); } }}>
-      <div className="paper-body">
+  return {
+    head: (
+      <>
         <header className="paper-head">
           <div><span>Re</span> <h2>Rename Version</h2></div>
           <div className="paper-target"><span>Of</span> {source}</div>
         </header>
+      </>
+    ),
+    name: (
+      <>
         <label className="paper-label" htmlFor="paper-name">New version name</label>
         <input
           id="paper-name" className="paper-name" type="text" value={name} placeholder={source} readOnly={sending} spellCheck={false} autoComplete="off" autoCapitalize="off"
@@ -84,6 +82,10 @@ export function RenameForm(props: RenameFormProps) {
           onChange={(event) => props.onEditName(event.target.value)}
         />
         <div className="paper-hint">Renames the RDD version only. No product version changes.</div>
+      </>
+    ),
+    agents: (
+      <>
         {offered.length < 2 || !asked.current ? null : (
           <fieldset className="paper-where paper-agents" disabled={sending}>
             <legend>Who runs it</legend>
@@ -94,13 +96,37 @@ export function RenameForm(props: RenameFormProps) {
             ))}
           </fieldset>
         )}
+      </>
+    ),
+    reason: (
+      <>
         <div className="paper-reason" role="alert">{reason}</div>
+      </>
+    ),
+    actions: (
+      <>
         <div className="paper-actions">
           <button type="button" onClick={props.onCancel} disabled={sending}>Cancel</button>
           <button type="button" className="paper-send" aria-disabled={blocked !== undefined} data-waiting={waiting} disabled={sending} onClick={() => { setPressed(true); props.onSend(); }}>
             {sending ? "Renaming…" : "Rename"}
           </button>
         </div>
+      </>
+    ),
+  };
+}
+
+export function RenameForm(props: RenameFormProps) {
+  const { doc, stage } = props;
+  const parts = useRenameForm(props);
+  return (
+    <PaperFrame stage={stage} label="Rename Version" style={letterVars(doc, stage.theme)} onKeyDown={(event) => { if (event.key === "Escape" && !event.nativeEvent.isComposing && event.keyCode !== 229) { event.stopPropagation(); props.onCancel(); } }}>
+      <div className="paper-body">
+        {parts.head}
+        {parts.name}
+        {parts.agents}
+        {parts.reason}
+        {parts.actions}
       </div>
     </PaperFrame>
   );

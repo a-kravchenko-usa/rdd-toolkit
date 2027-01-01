@@ -1,4 +1,4 @@
-import { deleteCharBackward, deleteCharForward, deleteGroupBackward, deleteGroupForward, history, insertNewlineKeepIndent, redo, undo } from "@codemirror/commands";
+import { deleteCharBackward, deleteCharForward, deleteGroupBackward, deleteGroupForward, history, historyField, insertNewlineKeepIndent, redo, undo } from "@codemirror/commands";
 import { EditorState, Transaction } from "@codemirror/state";
 import type { ChangeSpec, Extension } from "@codemirror/state";
 import { EditorView, keymap, type KeyBinding } from "@codemirror/view";
@@ -97,4 +97,19 @@ export function editorExtensions(options: EditorOptions): Extension[] {
 /** A fresh editor state: the document is the text (BOM stripped by the caller). Read it back with `state.sliceDoc()`, which joins lines by the document's separator (`doc.toString()` always uses `\n`). */
 export function createEditorState(text: string, options: EditorOptions): EditorState {
   return EditorState.create({ doc: text, extensions: editorExtensions(options) });
+}
+
+/** An editor that is not drawn now (Story v3.2/002): its text, selection and undo history, and how far it was scrolled. */
+export interface KeptEditor {
+  readonly text: string;
+  readonly state: unknown;
+  readonly top: number;
+}
+
+export const keepEditor = (state: EditorState, top: number): KeptEditor => ({ text: state.sliceDoc(), state: state.toJSON({ history: historyField }), top });
+
+/** The editor's state for `text`: the kept one while it holds that very text, with the extensions of the new view; else a fresh one. */
+export function resumeEditor(kept: KeptEditor | undefined, text: string, options: EditorOptions): { readonly state: EditorState; readonly resumed: boolean } {
+  if (kept === undefined || kept.text !== text || !options.editable) return { state: createEditorState(text, options), resumed: false };
+  return { state: EditorState.fromJSON(kept.state, { extensions: editorExtensions(options) }, { history: historyField }), resumed: true };
 }

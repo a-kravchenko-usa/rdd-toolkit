@@ -177,8 +177,10 @@ const UNSUPPORTED_WORDS = "this project's methodology version has no record cont
 const FAILED_WORDS = "the records could not be read";
 const PENDING_WORDS = "not read yet";
 
+/** Why there is no value, in words. */
+export const reasonWords = (reason: Reason): string => REASON_WORDS[reason];
 /** Why the facts as a whole give nothing, or `undefined` when they were read. */
-const wholeReason = (facts: Facts): string | undefined => (facts.kind === "unsupported" ? UNSUPPORTED_WORDS : facts.kind === "failed" ? FAILED_WORDS : facts.kind === "pending" ? PENDING_WORDS : undefined);
+export const wholeReason = (facts: Facts): string | undefined => (facts.kind === "unsupported" ? UNSUPPORTED_WORDS : facts.kind === "failed" ? FAILED_WORDS : facts.kind === "pending" ? PENDING_WORDS : undefined);
 
 const isNo = <T,>(value: Recorded<T>): value is { no: Reason } => typeof value === "object" && value !== null;
 const reasonOf = (value: { no: Reason }): string => REASON_WORDS[value.no];
@@ -186,7 +188,7 @@ const reasonOf = (value: { no: Reason }): string => REASON_WORDS[value.no];
 /** The most rows the checklist station draws; above it the 15th row stands for the rest (the foundation's own rule, said here in words). */
 const MAX_ROWS = MAX_CHECKLIST_ROWS;
 const FLOORS = [0, 1, 3, 4, 5] as const;
-const STAGE_NAMES = ["Specify", "Plan", "Sandbox", "Tasks", "Implement", "Reconcile"] as const;
+export const STAGE_NAMES = ["Specify", "Plan", "Sandbox", "Tasks", "Implement", "Reconcile"] as const;
 const STATUS: Readonly<Record<Exclude<StageTerm, "Skipped">, StageStatus>> = { "Not Started": "not-started", "In Progress": "in-progress", "Awaiting Approval": "awaiting-approval", Completed: "completed" };
 
 function versionFacts(facts: Facts, path: string): VersionFacts | undefined {
@@ -469,11 +471,16 @@ export function releaseOf(facts: Facts): (names: readonly string[]) => ReleaseSp
   };
 }
 
-/** The words for a version's level where neither Release nor Report a defect stands, or `undefined` where both do: one status decides both. */
-function releaseWords(facts: Facts, version: string): string | undefined {
+/** Why nothing starts in a version, or `undefined` for one recorded `In Development`: one status decides it for a new Story, a defect, a release and a rename. */
+export function closedWords(facts: Facts, version: string): string | undefined {
   const status = recordedStatus(facts, version);
-  if (status === "In Development") return undefined;
-  return `No release or defect action: ${status === undefined ? `${version}'s status cannot be read` : `${version} is recorded ${status}`}.`;
+  return status === "In Development" ? undefined : status === undefined ? `${version}'s status cannot be read` : `${version} is recorded ${status}`;
+}
+
+/** The words for a version's level where neither Release nor Report a defect stands, or `undefined` where both do. */
+function releaseWords(facts: Facts, version: string): string | undefined {
+  const why = closedWords(facts, version);
+  return why === undefined ? undefined : `No release or defect action: ${why}.`;
 }
 
 /** The action a recognized entry (`names` below `knowledge/ongoing`) offers beside what it is: a real repair workshop's defect command, for the version it belongs to. */
@@ -483,9 +490,8 @@ export function entryActions(facts: Facts): (names: readonly string[], rec: Reco
 
 /** The words for a `stories/` or a Superstory's level where no New Story action stands (FR-005), or `undefined` where one does. */
 function placementWords(facts: Facts, version: string): string | undefined {
-  const status = recordedStatus(facts, version);
-  if (status === "In Development") return undefined;
-  return `No New Story action: ${status === undefined ? `${version}'s status cannot be read` : `${version} is recorded ${status}`}.`;
+  const why = closedWords(facts, version);
+  return why === undefined ? undefined : `No New Story action: ${why}.`;
 }
 
 /** The recognizer of Ongoing's entries, with the recorded facts it draws their states from. Total: a failure for an entry gives the generic entry. */
@@ -504,6 +510,13 @@ export function ongoingRecognizer(facts: Facts = initialFacts()): Recognizer {
 
 // ---- the words of Ongoing (FR-027) -----------------------------------------------------------------------------------------------------------------------------------------------------------
 
+/** What is said of the records as a whole: that nothing can be shown from them, and why, or that they are read under an unfrozen contract. */
+export function recordLines(facts: Facts): readonly string[] {
+  if (facts.kind === "unsupported") return [`Status and progress cannot be shown: ${UNSUPPORTED_WORDS}.`];
+  if (facts.kind === "failed") return ["The records could not be read: status and progress are not shown."];
+  return facts.kind === "read" && facts.development ? ["Status and progress are read under an unfrozen development record contract."] : [];
+}
+
 interface Known {
   readonly name: string;
   readonly rec?: Recognized | undefined;
@@ -516,11 +529,8 @@ interface Known {
  */
 export function ongoingCaptions(facts: Facts, known: ReadonlyMap<string, Known>): (path: readonly string[], selectedId: string | null) => string[] {
   return (path, selectedId) => {
-    const lines: string[] = [];
-    if (facts.kind === "unsupported") lines.push(`Status and progress cannot be shown: ${UNSUPPORTED_WORDS}.`);
-    else if (facts.kind === "failed") lines.push("The records could not be read: status and progress are not shown.");
-    else if (facts.kind === "read") {
-      if (facts.development) lines.push("Status and progress are read under an unfrozen development record contract.");
+    const lines: string[] = [...recordLines(facts)];
+    if (facts.kind === "read") {
       if (path.length === 0) {
         const versions = [...known.entries()].filter(([, info]) => info.rec?.kind === "version");
         if (versions.length > 0) {

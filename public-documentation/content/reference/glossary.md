@@ -124,7 +124,7 @@ Terms of RDD Toolkit, the software that installs, checks and updates the methodo
 
 ## RDD Studio terms {#studio}
 
-Terms of RDD Studio, the local visual environment of RDD Toolkit, which is **Available with limitations**. Most of them name objects of its visual world.
+Terms of RDD Studio, the local visual environment of RDD Toolkit, which is **Available with limitations**. Most of them name objects of its visual world, which the World view shows.
 
 | Term | Definition | Explained in |
 |---|---|---|
@@ -149,9 +149,10 @@ Terms of RDD Studio, the local visual environment of RDD Toolkit, which is **Ava
 | **Journal** | A Story's `03-implementation-log.md` in the Ongoing city | [The visual world: The Ongoing city](/docs/studio/visual-world/#ongoing) |
 | **Journey** | The move from one city to the other, made from a city's root level | [The visual world: The planet and two cities](/docs/studio/visual-world/#cities) |
 | **Knowledge Search** | Studio's search of the names of folders and Markdown documents under `knowledge/`, and, when you ask, of the text inside Markdown documents | [Knowledge and documents: Searching knowledge](/docs/studio/knowledge/#search) |
+| **Knowledge window** | The window at the left of the Workbench. It lists the project's knowledge as a tree, with the recorded states and the commands on its rows, and shows the search, the uncommitted changes or the agent sessions in its place | [Knowledge and documents: Knowledge as a tree](/docs/studio/knowledge/#tree) |
 | **Launch address** | The address with a single-use key that Studio opens in your browser, or prints with `--no-open`. It works once, in one browser | [RDD Studio: Starting Studio](/docs/studio/#start) |
 | **Launcher** | The application or application menu entry that Studio makes for one project, which opens its Studio without a terminal. Studio can rename it, change its icon, repair and remove it | [RDD Studio: A launcher for your project](/docs/studio/#launcher) |
-| **Letter** | The composer that the command controls open, except the Rename Version pencil, which has a sheet of its own: your text, where it runs, the exact command that will be sent, and **Cancel** and **Send** | [Terminals, commands and review: Sending a command to the agent](/docs/studio/terminals/#commands) |
+| **Letter** | The composer that the command controls open, except the Rename Version pencil, which has a sheet of its own: your text, where it runs, the exact command that will be sent, and **Cancel** and **Send**. In the Workbench the composer is a window beside the documents | [Terminals, commands and review: Sending a command to the agent](/docs/studio/terminals/#commands) |
 | **Level** | What the world shows of one folder: a city's root, or the contents of one folder in it | [The visual world: Moving around](/docs/studio/visual-world/#navigation) |
 | **Lookout building** | The `show-runners` folder directly inside `knowledge/fundamental/`, drawn as a building with a glazed lookout deck | [The visual world: The Fundamental city](/docs/studio/visual-world/#fundamental) |
 | **Neutral marker** | A file that is not Markdown, or another entry such as a link, in the Fundamental city. It opens nothing | [The visual world: The Fundamental city](/docs/studio/visual-world/#fundamental) |
@@ -176,4 +177,6 @@ Terms of RDD Studio, the local visual environment of RDD Toolkit, which is **Ava
 | **Terminal cloud** | A terminal in Studio, shaped like a cloud: your own login shell in the project's root folder, with a header for its state, its name and its keys to move and resize, wrap and close it. It runs with your normal permissions and is not a sandbox | [Terminals, commands and review: Terminals](/docs/studio/terminals/#terminals) |
 | **Visual world** | Studio's drawing of the project's knowledge: a planet with two cities, in which buildings stand for folders and flat documents stand for files | [The visual world: The planet and two cities](/docs/studio/visual-world/#cities) |
 | **Way back** | A street sign marked "BACK" at the left edge of the screen that returns to the level above | [The visual world: Moving around](/docs/studio/visual-world/#navigation) |
+| **Workbench** | One of the two views of Studio: the project's knowledge as a tree, documents beside it and terminals below, in windows that fill the page side by side. It has the same functions as the World | [RDD Studio: The Workbench](/docs/studio/#workbench) |
 | **Working Tree Review** | Studio's view of the project's uncommitted changes as Git reports them, from which you can discard changes you confirm. It is the only part of Studio that uses Git | [Terminals, commands and review: Reviewing working-tree changes](/docs/studio/terminals/#working-tree) |
+| **World** | One of the two views of Studio: the page with the visual world, in which terminals are clouds and windows float | [RDD Studio: Two views](/docs/studio/#views) |

@@ -9,7 +9,7 @@ export const CLOUD = "data-terminal-cloud";
 
 const cloudOf = (target: EventTarget | null): string | undefined => (target instanceof Element ? (target.closest(`[${CLOUD}]`)?.getAttribute(CLOUD) ?? undefined) : undefined);
 
-export function useSeen(activities: Readonly<Record<string, Activity>> | undefined, seen: ((session: string, id: number) => void) | undefined): (session: string, wrapped: boolean) => void {
+export function useSeen(activities: Readonly<Record<string, Activity>> | undefined, seen: ((session: string, id: number) => void) | undefined): (session: string, wrapped: boolean, byUser?: boolean) => void {
   const [ports] = useState(() => ({ seen }));
   ports.seen = seen;
   const [tracker] = useState(
@@ -60,5 +60,5 @@ export function useSeen(activities: Readonly<Record<string, Activity>> | undefin
   useEffect(() => {
     tracker.finished(new Map(Object.entries(activities ?? {}).flatMap(([session, activity]) => (activity.state === "finished" ? [[session, activity.id] as const] : []))));
   }, [tracker, activities]);
-  return (session, wrapped) => tracker.wrapped(session, wrapped);
+  return (session, wrapped, byUser) => tracker.wrapped(session, wrapped, byUser);
 }

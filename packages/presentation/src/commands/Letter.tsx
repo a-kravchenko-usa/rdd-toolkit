@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type RefObject } from "react";
 import type { DocumentStyle, Theme } from "../foundation/index.js";
 import type { Draft, SendLimit } from "./composer.js";
-import { RENAME, renamePrefix, versionOf } from "./rename.js";
+import { RENAME, renameText } from "./rename.js";
 import { useFlight } from "./flight.js";
 import { PaperComposer } from "./PaperComposer.js";
 import { RenameForm } from "./RenameForm.js";
@@ -92,7 +92,7 @@ export function Letter(props: LetterProps) {
           doc={props.doc}
           stage={{ flight, origin: props.origin, theme: props.theme, view, cx: composerMiddle(view.width) }}
           field={props.field}
-          onEditName={(name) => props.onEdit(`${renamePrefix(versionOf(draft.target.path))}${name}`)}
+          onEditName={(name) => props.onEdit(renameText(draft, name))}
           onAgent={props.onAgent}
           onCancel={cancel}
           onSend={() => { if (!closing.current) props.onSend(); }}

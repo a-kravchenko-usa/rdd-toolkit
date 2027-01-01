@@ -50,14 +50,15 @@ describe("the contract document (AC-043)", () => {
     const rows = [...document.matchAll(/^\| `(\w+)` (\d+) \| `(\.\/[\w./-]+)` \| (Provided|Not yet provided) \|$/gm)].map((match) => ({ contract: match[1], major: match[2], entry: match[3], state: match[4] }));
     expect(new Set(rows.map((row) => `${row.contract} ${row.major}`))).toEqual(new Set(["appearance 1", "snapshot 1", "components 1"]));
     expect(rows.every((row) => row.state === "Provided")).toBe(true);
-    // every export of the manifest is a row, but the internal foundation, which the document says is outside every contract
-    expect(rows.map((row) => row.entry).sort()).toEqual(Object.keys(manifest.exports).filter((key) => key !== "./foundation").sort());
+    // every export of the manifest is a row, but the two internal ones, which the document says are outside every contract
+    expect(rows.map((row) => row.entry).sort()).toEqual(Object.keys(manifest.exports).filter((key) => key !== "./foundation" && key !== "./workbench").sort());
   });
 
   it("says what is not provided in this version, and that the foundation is not for consumers", () => {
     expect(document).toContain("## Not provided in this version");
     for (const absent of ["carouselControls", "motion.ambient"]) expect(document, absent).toContain(absent);
     expect(document).toMatch(/`\.\/foundation` is the drawing foundation[^\n]*internal and outside every contract[^\n]*must not be imported by a consumer/);
+    expect(document).toMatch(/`\.\/workbench` is what RDD Studio's second presentation[^\n]*internal and outside every contract[^\n]*must not be imported by a consumer/);
     expect(document).not.toContain("./internal/shared");
   });
 

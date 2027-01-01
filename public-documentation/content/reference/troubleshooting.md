@@ -622,7 +622,7 @@ A [launcher](/docs/studio/#launcher) that cannot do its work says why: in a dial
 | There is no graphical session | Open the launcher from your desktop |
 | Studio is running but cannot be entered from here | Use the page it was opened with, or stop it and open the launcher again |
 
-**The launcher object says Needs attention.** Press it to read the reason:
+**The launcher object, or its key in the Workbench, says Needs attention.** Press it to read the reason:
 
 | Reason | Meaning and what to do |
 |---|---|
@@ -666,9 +666,9 @@ The reason after `unavailable here:` is one of these:
 
 ### A terminal cannot be opened {#terminal-not-started}
 
-**What you see.** Pressing the button opens no terminal. Studio's page shows a line under the button only for the last row of this table; for the others it shows no message, and the table lists the reasons Studio's server gives, so that you can recognize the cause. The reasons are:
+**What you see.** Pressing the button opens no terminal. In the Workbench, the reason stands under the button for a few seconds. In the World, the page shows a line under the button only for the last row of this table; for the others it shows no message, and the table lists the reasons Studio's server gives, so that you can recognize the cause. The reasons are:
 
-| Reason (not shown on the page, except the last row) | Cause |
+| Reason (not shown in the World, except the last row) | Cause |
 |---|---|
 | `The terminal could not be started: no usable shell was found.` | Neither your account's login shell nor a standard shell could be used |
 | `The terminal could not be started: permission was denied.` | The system refused to start the shell |
@@ -684,11 +684,11 @@ The reason after `unavailable here:` is one of these:
 
 **What to do.** For the limit, close a terminal you no longer need. For a moved project folder, stop Studio and start it again in the project folder. For an unusable shell, a permission or a resource limit, resolve it on your system, then press the button again. For a size that was not valid or an unknown reason, the Toolkit documents no remedy.
 
-**Input that is refused shows no message either.** A paste larger than 4 MiB is not sent, and input to a terminal whose program has ended goes nowhere. Paste a smaller text, or open a new terminal.
+**In the World, input that is refused shows no message either.** A paste larger than 4 MiB is not sent, and input to a terminal whose program has ended goes nowhere. Paste a smaller text, or open a new terminal.
 
 ### A command to the agent is not sent {#commands-unavailable}
 
-**What you see.** The letter's Send does nothing and says why, or, after Send, the letter says `Nothing was started:` followed by the reason. For example:
+**What you see.** The Send of the letter, or of the Workbench's composer, does nothing and says why, or, after Send, it says `Nothing was started:` followed by the reason. For example:
 
 ```text
 Nothing was started: terminals are unavailable here.

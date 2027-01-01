@@ -179,6 +179,8 @@ describe("resolution in plain Node, in a process of its own (F8-1, FR-031)", () 
     // 227 since Story v3/010: the one new name is `renamePlateCentre`, where the Rename Version pencil's button stands (the world reaches the foundation through this entry alone)
     // 236 since Story v3.1/005: nine names for Superstories (`hubOf`, `pausedBanner`, `FLAG_ICONS`, `flagLength`, `superstoryBuilding`, `HUB_ROW_STATUSES`, `superstoryHub`, `superstoryHubWidth`, `unknownHubBuilding`)
     // 249 since Q-083: the thirteen questions of a Superstory's records that `./world` and `./commands` both ask moved into the foundation (assertion change)
-    expect(report.exports["./foundation"]!.length).toBe(249);
+    // 254 since Story v3.2/002: the round keys, the mark and the colors of a terminal's cloud, for a terminal in a plain window (`CloudKeys`, `UnwrapMark`, `cloudVars`, `maskOf`, `CloudArrangement`)
+    // 255 with the pad of a tiled window, which offers only what the tile can do (`ArrangeCan`)
+    expect(report.exports["./foundation"]!.length).toBe(255);
   });
 });

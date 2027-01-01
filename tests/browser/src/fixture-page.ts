@@ -24,8 +24,9 @@ export interface FixturePage {
  * `script` is an ES module. It may import the presentation package's entries by name and finds an empty `<main id="fixture">` to draw in.
  * `within` is the directory the page is built in, whose `node_modules` its bare specifiers resolve from: by default this workspace, so that
  * they resolve as they do for its own code; a consumer directory with an installed artifact for a check of that artifact (Story v3/005, BC-12).
+ * `plugins` are the bundler's: those of Studio's page, for a check of one of its own modules (Story v3.2/002).
  */
-export async function buildFixturePage(script: string, options: { within?: string } = {}): Promise<FixturePage> {
+export async function buildFixturePage(script: string, options: { within?: string; plugins?: readonly unknown[] } = {}): Promise<FixturePage> {
   const base = mkdtempSync(path.join(options.within ?? workspace, ".fixture-"));
   const remove = (): void => rmSync(base, { recursive: true, force: true });
   try {
@@ -42,6 +43,7 @@ export async function buildFixturePage(script: string, options: { within?: strin
         base: "/",
         mode: "production",
         logLevel: "silent",
+        plugins: [...(options.plugins ?? [])],
         define: { "process.env.NODE_ENV": '"production"' },
         build: { outDir: path.join(base, "dist"), emptyOutDir: true, target: "es2022", cssCodeSplit: false, assetsInlineLimit: 0, modulePreload: { polyfill: false }, sourcemap: false },
       });

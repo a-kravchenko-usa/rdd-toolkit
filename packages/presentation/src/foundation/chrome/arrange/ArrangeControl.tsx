@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import type { DocumentStyle } from "../../look/skin.js";
 import type { Limits, Rect, View } from "../window.js";
 import { actionOfKey, arrangeRect, outcomeOf, type ArrangeAction } from "./arrange.js";
-import { ArrangeContext } from "./context.js";
+import { ArrangeCan, ArrangeContext } from "./context.js";
 
 export const ArrangeMark = ({ size = 14 }: { size?: number }) => (
   <svg aria-hidden width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ display: "block" }}>
@@ -35,11 +35,16 @@ export interface ArrangePadProps {
   moveOnly?: { move: (rect: Rect, action: ArrangeAction) => Rect } | undefined;
   opener: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
+  /** What the frame can do where it stands; left out, everything. */
+  can?: ((action: ArrangeAction) => boolean) | undefined;
 }
+
+/** Said when a press can do nothing for a frame that stands among others. */
+const NOT_HERE = "Not possible here: the windows are tiled";
 
 const glyph = { left: "←", right: "→", up: "↑", down: "↓" } as const;
 
-export function ArrangePad({ name, rect, onRect, view, limits, look, host, z, moveOnly, opener, onClose }: ArrangePadProps) {
+export function ArrangePad({ name, rect, onRect, view, limits, look, host, z, moveOnly, opener, onClose, can }: ArrangePadProps) {
   const pad = useRef<HTMLDivElement | null>(null);
   const [place, setPlace] = useState<{ x: number; y: number } | null>(null);
   const [said, setSaid] = useState("");
@@ -77,6 +82,7 @@ export function ArrangePad({ name, rect, onRect, view, limits, look, host, z, mo
   }, [host, onClose, opener]);
 
   const act = (action: ArrangeAction): void => {
+    if (can?.(action) === false) return setSaid(NOT_HERE);
     const next = moveOnly === undefined ? arrangeRect(rect, action, view, limits) : moveOnly.move(rect, action);
     onRect(next);
     setSaid(outcomeOf(action, rect, next));
@@ -96,7 +102,7 @@ export function ArrangePad({ name, rect, onRect, view, limits, look, host, z, mo
     "--ar-hover": look.controlHover, "--ar-accent": look.accent, "--ar-muted": look.muted, "--ar-font": look.titleFont,
   } as CSSProperties;
   const button = (action: ArrangeAction, label: string, text: string, area: string) => (
-    <button type="button" aria-label={label} title={label} style={{ gridArea: area }} onClick={() => act(action)}>{text}</button>
+    <button type="button" aria-label={label} title={label} {...(can === undefined ? {} : { "aria-disabled": !can(action) })} style={{ gridArea: area }} onClick={() => act(action)}>{text}</button>
   );
 
   return createPortal(
@@ -185,6 +191,7 @@ export const hostOf = (key: HTMLElement | null): HTMLElement | null => key?.clos
 /** The key and the pad of a floating window, drawn by its title bar when the frame offers them (`FloatingWindow arrange`). */
 export function WindowArrangement({ look }: { look: DocumentStyle }) {
   const frame = useContext(ArrangeContext);
+  const can = useContext(ArrangeCan);
   const [open, setOpen] = useState(false);
   const key = useRef<HTMLButtonElement | null>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -193,7 +200,24 @@ export function WindowArrangement({ look }: { look: DocumentStyle }) {
   return (
     <>
       <WindowArrangeKey look={look} name={frame.name} open={open} onToggle={() => setOpen((now) => !now)} keyRef={key} />
-      {host === null ? null : <ArrangePad name={frame.name} rect={frame.rect} onRect={frame.onRect} view={frame.view} limits={frame.limits} look={frame.look} host={host} z={PAD_Z} opener={key} onClose={close} />}
+      {host === null ? null : <ArrangePad name={frame.name} rect={frame.rect} onRect={frame.onRect} view={frame.view} limits={frame.limits} look={frame.look} host={host} z={PAD_Z} opener={key} onClose={close} can={can} />}
+    </>
+  );
+}
+
+/** The same for a frame with the Porthole's round keys (Story v3.2/002): the round key, and the pad in a window's look. */
+export function CloudArrangement({ look }: { look: DocumentStyle }) {
+  const frame = useContext(ArrangeContext);
+  const can = useContext(ArrangeCan);
+  const [open, setOpen] = useState(false);
+  const key = useRef<HTMLButtonElement | null>(null);
+  const close = useCallback(() => setOpen(false), []);
+  if (frame === undefined) return null;
+  const host = open ? hostOf(key.current) : null;
+  return (
+    <>
+      <CloudArrangeButton name={frame.name} open={open} onToggle={() => setOpen((now) => !now)} keyRef={key} />
+      {host === null ? null : <ArrangePad name={frame.name} rect={frame.rect} onRect={frame.onRect} view={frame.view} limits={frame.limits} look={look} host={host} z={PAD_Z} opener={key} onClose={close} can={can} />}
     </>
   );
 }

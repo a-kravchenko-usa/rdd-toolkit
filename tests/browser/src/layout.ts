@@ -32,6 +32,7 @@ export const ROLES: readonly (readonly [name: string, selector: string])[] = [
   ["cloud body", ".ct-body"],
   ["cloud close", ".ct-close"],
   ["cloud wrap", ".ct-key-wrap"],
+  ["mode switch", ".mode-chip"],
 ];
 
 export interface Box {

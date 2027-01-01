@@ -84,8 +84,9 @@ export function Sail({ p, view, theme, model, actions, onClose, layering }: { p:
 export function KiteSearch({ view, theme, part, layering }: { view: View; theme: Theme; part: SearchPart; layering?: Layering | undefined }) {
   const { model, controller } = part;
   const animator = useAnimator();
-  const [p, setP] = useState(0);
-  const at = useRef(0);
+  // drawn again while it is open (the user changed the presentation), it stands open at once
+  const [p, setP] = useState(model.open ? 1 : 0);
+  const at = useRef(p);
   const [lit, setLit] = useState(false);
   const kite = useRef<HTMLButtonElement | null>(null);
   const closing = useRef(false);

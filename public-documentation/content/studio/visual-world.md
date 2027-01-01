@@ -1,5 +1,7 @@
 RDD Studio draws the project's knowledge as a small world: a planet with two cities, in which buildings stand for folders and flat documents stand for files. This page explains what each object stands for, what its look tells you, and how to move around.
 
+The World is one of Studio's [two views](/docs/studio/#views). The other, the [Workbench](/docs/studio/#workbench), shows the same knowledge and the same recorded states as [a tree](/docs/studio/knowledge/#tree), without any of the objects on this page.
+
 RDD Studio is **Available with limitations**; see [Platforms and limitations](/docs/reference/platforms/#studio). What Studio is, and how to start it, is on [RDD Studio](/docs/studio/).
 
 ## The planet and two cities {#cities}
@@ -118,7 +120,7 @@ alt: Skyscrapers of different heights for folders and billboards for documents.
 
 ## Recorded, not verified {#recorded}
 
-The states the world shows are what the project's records say, never a verification. A built floor, a ticked box, a seal, a stamp on a permit, the rocket and the satellite each mean that the state is **recorded** in the Story's hub, the version's hub, the task list or a registry. The world shows no percentage, grade or score, and infers nothing from which documents exist or from a count of files.
+The states the world shows are what the project's records say, never a verification. The same holds for the tree of the Workbench. A built floor, a ticked box, a seal, a stamp on a permit, the rocket and the satellite each mean that the state is **recorded** in the Story's hub, the version's hub, the task list or a registry. The world shows no percentage, grade or score, and infers nothing from which documents exist or from a count of files.
 
 - **No information is not zero.** A state that is missing, cannot be read or is not in the record format is shown as no information, distinct from `Not Started`, from "none open" and from zero. When a reading fails, objects that depend on it turn neutral; an earlier value is not kept on the screen.
 - **The project's methodology version decides.** Records are read as the methodology version the project declares defines them. A project on methodology 2.0.0 or 2.1.0 shows its folders and documents, with every permit marked not recorded and no recorded states, until [`rdd update`](/docs/guides/updating/) brings it to a later version. The formats are on [Record formats](/docs/reference/records/).
@@ -177,7 +179,7 @@ The world follows your computer's clock and calendar:
 
 Trees and other scenery carry no meaning. Because the look follows the time and the season, the same project looks different at different times, and screenshots of Studio are illustrative.
 
-A switch named **Theme** stands at the top right, beside the launcher, and shows the current choice in one word. Pressing it gives three choices:
+A switch named **Theme** stands at the top right, beside the launcher, and shows the current choice in one word. Pressing it gives three choices. In the Workbench the same three stand open in the top line, under the words of the second column:
 
 | Choice | Shown as | What it does |
 |---|---|---|
@@ -185,6 +187,6 @@ A switch named **Theme** stands at the top right, beside the launcher, and shows
 | **Go dark** | Dark | The moon stands at its highest point, as at midnight, at every hour |
 | **Follow the sun** | Auto | Day and night follow your computer's clock, as described above. This is the default |
 
-The city, the windows, documents, terminals and the launcher change together, without a reload; the sun or the moon travels to its new place in about a second, or is there at once with reduced motion. Seasons follow the calendar in all three choices. The switch works with the keyboard, and Escape closes it without a change. The setting of your operating system has no effect.
+The city, the windows, documents, terminals and the launcher change together, without a reload; the sun or the moon travels to its new place in about a second, or is there at once with reduced motion. Seasons follow the calendar in all three choices, and show in the World only. The switch works with the keyboard, and Escape closes it without a change. The setting of your operating system has no effect.
 
 Your choice is remembered for you on this computer, not in a project: it applies to every project, browser and later start of Studio, and Studio pages that are already open take it over within a few seconds. If it cannot be remembered, for example because the folder cannot be written, it still applies to the page you made it in, and the page says so. What Studio writes is on [What Studio reads and writes](/docs/studio/#files).

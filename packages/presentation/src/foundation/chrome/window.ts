@@ -75,9 +75,9 @@ export function resizeRect(start: Rect, edge: Edge, dx: number, dy: number, view
 
 const BASE = 1060;
 
-export function useWindowStack(initial: readonly string[]): { z: (id: string) => number; raise: (id: string) => void } {
+export function useWindowStack(initial: readonly string[]): { z: (id: string) => number; raise: (id: string) => void; /** From back to front. */ readonly order: readonly string[] } {
   const [order, setOrder] = useState<readonly string[]>(initial); // back to front
   const raise = useCallback((id: string) => setOrder((current) => (current[current.length - 1] === id ? current : [...current.filter((other) => other !== id), id])), []);
   const z = useCallback((id: string) => BASE + Math.max(0, order.indexOf(id)) * 2, [order]);
-  return { z, raise };
+  return { z, raise, order };
 }

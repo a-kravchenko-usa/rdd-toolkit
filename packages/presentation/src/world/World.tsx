@@ -1,6 +1,6 @@
-import { memo, useEffect, useMemo, useState, type ReactNode, type Ref } from "react";
+import { memo, useMemo, useState, type ReactNode, type Ref } from "react";
 import {
-  ReducedMotionContext, Region, approved, browserScheduler, cornerLayout, daylightWindow, hourOf, pastelIsometric, seasonAt, skyAt, useClock, useRegionSize, useViewportSize,
+  ReducedMotionContext, Region, approved, cornerLayout, daylightWindow, hourOf, pastelIsometric, seasonAt, skyAt, useClock, useRegionSize, useViewportSize,
   type BoardOrigin, type ChromeStyle, type SeasonState, type SkyState, type Theme, type Viewport,
 } from "../foundation/index.js";
 import { opaque } from "../foundation/chrome/tokens.js";
@@ -11,8 +11,8 @@ import { CityWorld, MARKER, OpenCountry } from "./CityWorld.js";
 import type { Place, WorldHandle, WorldObserve } from "./control.js";
 import { factsOf, initialFacts, type Facts } from "./facts.js";
 import type { ActionRequest } from "./ongoing.js";
-import { DifferenceDelay } from "./superstory-hint.js";
-import { differenceKeys, withOutOfDate, type PartDifference } from "./superstory.js";
+import type { PartDifference } from "./superstory.js";
+import { useOutOfDate } from "./useOutOfDate.js";
 import type { Found } from "./target.js";
 import type { WorldTreeState } from "./tree-words.js";
 import type { AreaView, ObservationView } from "./view.js";
@@ -160,16 +160,6 @@ export function sceneAt(time: { readonly now: Date } | { readonly environment: W
 }
 
 const realClock = (): Date => new Date();
-
-const NOTHING_SHOWN: ReadonlySet<string> = new Set();
-/** The facts with what has lasted long enough to be said of a Superstory's table (Story v3.1/005, plan 3.4). The time is counted while the world is mounted, and a page without a Superstory schedules nothing. */
-function useOutOfDate(facts: Facts): Facts {
-  const [shown, setShown] = useState(NOTHING_SHOWN);
-  const [delay] = useState(() => new DifferenceDelay(browserScheduler, setShown));
-  useEffect(() => delay.adopt(differenceKeys(facts)), [delay, facts]);
-  useEffect(() => () => delay.dispose(), [delay]);
-  return useMemo(() => withOutOfDate(facts, shown), [facts, shown]);
-}
 
 export const World = memo(function World({ snapshot, observation, handlers, openPath, found, time, motion, layout = "viewport", keyboard, size, place, defaultPlace, onPlaceChange, userNavigation, observe, ref }: WorldProps) {
   const problem = useMemo(() => (snapshot === undefined ? undefined : validateSnapshot(snapshot)[0]), [snapshot]);

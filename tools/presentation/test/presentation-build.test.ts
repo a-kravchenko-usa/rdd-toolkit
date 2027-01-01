@@ -74,7 +74,7 @@ describe("a fresh build of a committed, tagged, clean revision (IT-R10)", () => 
   it("holds the compiled entries, the three documents, the manifest and the identity file, and nothing else", () => {
     const files = [...built.files.keys()].sort();
     expect(files.filter((file) => !file.startsWith("dist/"))).toEqual(["CONTRACTS.md", "LICENSE", "THIRD-PARTY-NOTICES.md", "package.json", "rdd-artifact.json"]);
-    for (const entry of ["appearance", "snapshot", "foundation", "world", "windows", "commands", "preview", "source"]) {
+    for (const entry of ["appearance", "snapshot", "foundation", "world", "windows", "commands", "preview", "source", "workbench"]) {
       expect(files).toContain(`dist/${entry}/index.js`);
       expect(files).toContain(`dist/${entry}/index.d.ts`);
     }

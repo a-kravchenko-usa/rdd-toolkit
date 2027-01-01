@@ -36,6 +36,8 @@ export interface StudioUnderTest {
   /** Story v2.1/011: the private temporary directory of this Studio's image attachments (the instance's own, outside the machine's), and the bytes the fixture agent has been sent since it began to capture. */
   readonly attachmentsRoot: string;
   agentInput(): Buffer;
+  /** Story v3.2/002: stops Studio as `close` does and leaves the project, for another start of the same one (`root`); `close` is still due, and removes it. */
+  stop(): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -52,17 +54,21 @@ export async function launchStudio(options: {
   readonly shell?: string;
   /** The name of the project's folder, for a project whose path is long (default `sample-project`). */
   readonly folder?: string;
+  /** Story v3.2/002: the project of a Studio that was stopped, to start again on it as it is. */
+  readonly root?: string;
 } = {}): Promise<StudioUnderTest> {
   const base = realpathSync(mkdtempSync(path.join(tmpdir(), "rdd-browser-studio-")));
   const remove = (): void => rmSync(base, { recursive: true, force: true });
   const controller = new AbortController();
   try {
-    const root = path.join(base, options.folder ?? "sample-project");
-    mkdirSync(root);
-    execFileSync(process.execPath, [path.join(repository, "apps", "cli", "bin", "rdd.js"), "--cwd", root, "init", "--agent", (options.agents ?? ["claude-code"]).join(",")], { stdio: "pipe" });
-    for (const [file, text] of Object.entries({ ...FILES, ...options.files })) {
-      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-      writeFileSync(path.join(root, file), text);
+    const root = options.root ?? path.join(base, options.folder ?? "sample-project");
+    if (options.root === undefined) {
+      mkdirSync(root);
+      execFileSync(process.execPath, [path.join(repository, "apps", "cli", "bin", "rdd.js"), "--cwd", root, "init", "--agent", (options.agents ?? ["claude-code"]).join(",")], { stdio: "pipe" });
+      for (const [file, text] of Object.entries({ ...FILES, ...options.files })) {
+        mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+        writeFileSync(path.join(root, file), text);
+      }
     }
     options.prepare?.(root);
     const bin = path.join(base, "bin");
@@ -104,6 +110,10 @@ export async function launchStudio(options: {
     ]);
     if (event.launchAddress === undefined) throw new Error("Studio reported no launch address");
     let closed: Promise<void> | undefined;
+    const stop = async (): Promise<void> => {
+      controller.abort("SIGTERM");
+      await result;
+    };
     return {
       launchAddress: event.launchAddress,
       origin: new URL(event.address).origin,
@@ -129,11 +139,11 @@ export async function launchStudio(options: {
         const log = path.join(bin, "renames.log");
         return existsSync(log) ? readFileSync(log, "utf8").split("\n").filter((line) => line.trim() !== "").length : 0;
       },
+      stop,
       close() {
         closed ??= (async () => {
-          controller.abort("SIGTERM");
           try {
-            await result;
+            await stop();
           } finally {
             remove();
           }

@@ -70,6 +70,7 @@ const ENTRIES: Record<string, Allowance> = {
   "./commands": { files: /^dist\/((commands|foundation|appearance|internal\/agents)\/|windows\/marker\.js$|internal\/core\/shared\/targets\.js$)/, bare: react, component: true, documents: false },
   "./preview": { files: /^dist\/((preview|highlighting)\/|windows\/marker\.js$)/, bare: (s) => react(s) || MARKDOWN.test(s) || EDITOR.test(s), component: true, documents: true },
   "./source": { files: /^dist\/((source|highlighting)\/|windows\/marker\.js$|internal\/core\/shared\/languages\.js$)/, bare: (s) => react(s) || EDITOR.test(s), component: true, documents: true },
+  "./workbench": { files: /^dist\/((workbench|world|windows|commands|foundation|appearance|internal\/agents)\/|snapshot\/validate\.js$|internal\/core\/shared\/targets\.js$)/, bare: react, component: false, documents: false },
   "./internal/shared": { files: /^dist\/internal\//, bare: none, component: false, documents: false },
 };
 

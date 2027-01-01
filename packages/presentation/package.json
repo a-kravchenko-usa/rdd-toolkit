@@ -52,8 +52,11 @@
       "types": "./dist/source/index.d.ts",
       "node": "./dist/source/index.js",
       "default": "./dist/source/browser.js"
+    },
+    "./workbench": {
+      "types": "./dist/workbench/index.d.ts",
+      "default": "./dist/workbench/index.js"
     }
-
   },
   "files": [
     "dist",

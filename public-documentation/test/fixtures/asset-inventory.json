@@ -120,6 +120,18 @@
     "section": "What Studio is"
   },
   {
+    "id": "VA-22",
+    "kind": "screenshot",
+    "purpose": "First impression of the Workbench",
+    "shows": "The Workbench with a small example project: the Knowledge window with a Story unfolded into its stages, two documents beside each other, one terminal in which something runs, and one small terminal beside it",
+    "caption": "Studio in the Workbench view.",
+    "alt": "Studio's window: a tree of versions and Stories at the left, two documents at the upper right, and terminals below them.",
+    "url": "/docs/studio/",
+    "file": "studio/index.md",
+    "line": 59,
+    "section": "The Workbench"
+  },
+  {
     "id": "VA-11",
     "kind": "diagram",
     "purpose": "How Studio works",
@@ -128,7 +140,7 @@
     "alt": "Boxes for the rdd command, a local server, the browser, terminals, the agent, Git and the project folder, connected by arrows; nothing outside the computer.",
     "url": "/docs/studio/",
     "file": "studio/index.md",
-    "line": 131,
+    "line": 174,
     "section": "What Studio reads and writes"
   },
   {
@@ -140,7 +152,7 @@
     "alt": "A legend pairing each Ongoing object (headquarters, permit, notice board, beacon, factory, cargo terminal, construction site, Story card, target, blueprint, easel, checklist station, journal, certificate, shop and patched house) with its file or folder.",
     "url": "/docs/studio/visual-world/",
     "file": "studio/visual-world.md",
-    "line": 58,
+    "line": 60,
     "section": "The Ongoing city"
   },
   {
@@ -152,7 +164,7 @@
     "alt": "A building under construction with five floors and a crane, beside a card with six stage stamps.",
     "url": "/docs/studio/visual-world/",
     "file": "studio/visual-world.md",
-    "line": 67,
+    "line": 69,
     "section": "The Ongoing city"
   },
   {
@@ -164,7 +176,7 @@
     "alt": "Skyscrapers of different heights for folders and billboards for documents.",
     "url": "/docs/studio/visual-world/",
     "file": "studio/visual-world.md",
-    "line": 110,
+    "line": 112,
     "section": "The Fundamental city"
   },
   {
@@ -176,7 +188,7 @@
     "alt": "A document window showing Conflict, a comparison of the lines only on disk and only in your version, and the buttons Keep my version and Use the disk version.",
     "url": "/docs/studio/knowledge/",
     "file": "studio/knowledge.md",
-    "line": 144,
+    "line": 184,
     "section": "When the file changes elsewhere"
   },
   {
@@ -188,7 +200,7 @@
     "alt": "The search panel with a query and a list of matching folders and documents.",
     "url": "/docs/studio/knowledge/",
     "file": "studio/knowledge.md",
-    "line": 208,
+    "line": 248,
     "section": "Searching knowledge"
   },
   {
@@ -200,7 +212,7 @@
     "alt": "A terminal window shaped like a cloud, titled Terminal 1, with the word Working, wrap and close keys and a soft yellow ring round its screen.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 39,
+    "line": 41,
     "section": "Terminals"
   },
   {
@@ -212,7 +224,7 @@
     "alt": "A composer titled with the command, with the user's text, the choice of where it runs, the exact command, and Cancel and Send buttons.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 149,
+    "line": 169,
     "section": "Sending a command to the agent"
   },
   {
@@ -224,7 +236,7 @@
     "alt": "A board listing six stages with their recorded states and one suggested action.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 180,
+    "line": 230,
     "section": "Story actions"
   },
   {
@@ -236,7 +248,7 @@
     "alt": "A window listing changed files with a difference and a Discard Changes button.",
     "url": "/docs/studio/terminals/",
     "file": "studio/terminals.md",
-    "line": 282,
+    "line": 334,
     "section": "Reviewing working-tree changes"
   },
   {

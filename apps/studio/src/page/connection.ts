@@ -59,6 +59,8 @@ export interface ConnectionOptions {
   onLauncherMessage?(message: unknown): void;
   /** The remembered theme and the answer to a choice (Story v3.1/007). */
   onThemeMessage?(message: unknown): void;
+  /** The answer to a choice of presentation (Story v3.2/002). */
+  onModeMessage?(message: unknown): void;
   /** A piece of the launcher's icon (binary frame kind 4). */
   onLauncherFrame?(data: ArrayBuffer | Uint8Array): void;
   /** Takes every binary frame of terminal output (kind 1). */
@@ -222,6 +224,9 @@ export function createConnection(options: ConnectionOptions): Connection {
         } else if (state === "connected" && typeof message?.type === "string" && THEME_TYPES.has(message.type)) {
           armSilence();
           options.onThemeMessage?.(message);
+        } else if (state === "connected" && message?.type === "mode-result") {
+          armSilence();
+          options.onModeMessage?.(message);
         } else if (state === "connected" && message?.type === "search-result") {
           armSilence();
           options.onSearchMessage?.(message);

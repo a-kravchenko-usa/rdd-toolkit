@@ -163,6 +163,10 @@
         {"path": "lib/studio/dist/server/theme/file.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/theme/messages.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/theme/service.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/settings/word-file.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/mode/file.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/mode/messages.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/server/mode/service.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/commands-protocol.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/commands.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/server/conversations.js", "type": "file", "executable": false},
@@ -241,6 +245,7 @@
         {"path": "lib/studio/dist/shared/search.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/shared/terminal-notice.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/shared/theme.js", "type": "file", "executable": false},
+        {"path": "lib/studio/dist/shared/mode.js", "type": "file", "executable": false},
         {"path": "lib/studio/dist/shared/workingTree.js", "type": "file", "executable": false}
       ]
     },

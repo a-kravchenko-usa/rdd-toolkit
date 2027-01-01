@@ -48,6 +48,8 @@ export interface InstanceState {
   readonly capability: TerminalCapability;
   /** The choice of theme the first paint is served with (Story v3.1/007, FR-018): `light`, `dark` or `auto`. */
   themeChoice: () => "light" | "dark" | "auto";
+  /** The presentation the page is served in (Story v3.2/002, FR-008). */
+  pageMode: () => "world" | "workbench";
   readonly assets: AssetTable;
   readonly channel: Channel;
   /**
@@ -108,6 +110,8 @@ export function refuseSocket(socket: Duplex, status: number, state: Pick<Instanc
 
 /** The one literal of the page that the server replaces by the remembered choice (asserted at start: the server refuses to start without it). */
 export const FIRST_PAINT_TOKEN = 'data-theme-choice="auto"';
+/** The literal that says which presentation the page opens in (Story v3.2/002), replaced and asserted in the same way. */
+export const MODE_TOKEN = 'data-mode="world"';
 
 const gateInput = (request: IncomingMessage, upgrade: boolean): GateRequest => ({ method: request.method, url: request.url, rawHeaders: request.rawHeaders, upgrade });
 
@@ -141,7 +145,7 @@ function answer(request: IncomingMessage, response: ServerResponse, state: Insta
     if (target === "/api/channel") return refuse(response, 426, state);
     if (asset !== undefined) {
       // The page carries the choice of theme as ONE literal, `data-theme-choice="auto"`, replaced at each request: its first-paint script sets the theme from it, with no request and no flash.
-      const body = target === "/" ? Buffer.from(asset.body.toString("utf8").replace(FIRST_PAINT_TOKEN, `data-theme-choice="${state.themeChoice()}"`), "utf8") : asset.body;
+      const body = target === "/" ? Buffer.from(asset.body.toString("utf8").replace(FIRST_PAINT_TOKEN, `data-theme-choice="${state.themeChoice()}"`).replace(MODE_TOKEN, `data-mode="${state.pageMode()}"`), "utf8") : asset.body;
       response.writeHead(200, { ...hardeningHeaders(state.port), "Content-Type": asset.contentType, "Content-Length": String(body.length) });
       response.end(head ? undefined : body);
       return;

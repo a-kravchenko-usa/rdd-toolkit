@@ -3,8 +3,9 @@ import { FitAddon } from "@xterm/addon-fit";
 import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { Terminal } from "@xterm/xterm";
-import { useEffect, useRef } from "react";
-import type { PanePort, TerminalController } from "./controller";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import type { TerminalController } from "./controller";
+import type { EmulatorHost, EmulatorPort, Emulators } from "./emulators";
 import { isFocusEscape, openLink } from "./links";
 import { browserThemeHost, isDark, onThemeChange } from "../theme/root.js";
 import { paletteFor } from "./palette";
@@ -14,10 +15,7 @@ import { screenTail } from "./tail";
 // port. What a program prints cannot act on the page: window titles are ignored, no clipboard addon is loaded (an OSC 52 request has no handler), the
 // bell is ignored, links open only on a click and only as `http` or `https` with no opener and no referrer, and the emulator draws inside its own element.
 
-export interface XtermPort extends PanePort {
-  /** Calls `listener` with the last rows of the screen now and after each change. */
-  watchTail(listener: (rows: string[]) => void): () => void;
-}
+export type XtermPort = EmulatorPort;
 
 export function createXtermPort(container: HTMLElement, onFocusEscape: () => void): XtermPort {
   const media = (query: string): MediaQueryList => globalThis.matchMedia(query);
@@ -100,25 +98,67 @@ export function createXtermPort(container: HTMLElement, onFocusEscape: () => voi
   };
 }
 
-/** One terminal: mounts an emulator in its own element and registers it with the controller; `visible` gives it the focus (the newest, or the one the user took). */
-export function TerminalView(props: { id: string; visible: boolean; controller: TerminalController; onFocusEscape: () => void; onTail?: ((rows: string[]) => void) | undefined }) {
+/** The place where emulators wait that no view shows: on the page, because an emulator outside the document cannot measure, but unseen and out of the reach of focus and assistive technology. */
+function parkingOf(document: Document): HTMLElement {
+  const found = document.querySelector<HTMLElement>(".terminal-parking");
+  if (found !== null) return found;
+  const made = document.createElement("div");
+  made.className = "terminal-parking";
+  made.setAttribute("aria-hidden", "true");
+  document.body.append(made);
+  return made;
+}
+
+/** The browser's part of `Emulators` (Story v3.2/002): each emulator in an element of its own, which is moved between the views' places and the parking. */
+export function xtermHost(document: Document = globalThis.document): EmulatorHost<HTMLElement> {
+  const park = (element: HTMLElement): void => {
+    // the size it has in the place it leaves, so that its own size observer finds nothing changed
+    const { width, height } = element.getBoundingClientRect();
+    if (width > 0 && height > 0) {
+      element.style.width = `${String(width)}px`;
+      element.style.height = `${String(height)}px`;
+    }
+    parkingOf(document).append(element);
+  };
+  return {
+    create: (onFocusEscape) => {
+      const element = document.createElement("div");
+      element.className = "terminal-emulator";
+      parkingOf(document).append(element);
+      return { element, port: createXtermPort(element, onFocusEscape) };
+    },
+    show: (element, place, keep) => {
+      if (!keep) {
+        element.style.width = "";
+        element.style.height = "";
+      }
+      place.append(element);
+    },
+    park,
+    remove: (element) => element.remove(),
+  };
+}
+
+/** One terminal: shows its emulator, which is made when no view has shown it yet; `visible` gives it the focus (the newest, or the one the user took). */
+export function TerminalView(props: { id: string; visible: boolean; controller: TerminalController; emulators: Emulators<HTMLElement>; onFocusEscape: () => void; /** The terminal is out of view: its screen is held at the size it has. */ resting?: boolean | undefined; onTail?: ((rows: string[]) => void) | undefined }) {
   const container = useRef<HTMLDivElement | null>(null);
   const port = useRef<XtermPort | undefined>(undefined);
-  const { id, controller } = props;
-  // the latest hand-off of focus, read when the escape key is pressed: a new function on every render must not rebuild the emulator
+  const { id, controller, emulators } = props;
+  const resting = props.resting === true;
+  // the latest hand-off of focus, read when the escape key is pressed: a new function on every render must not take the emulator away and back
   const escape = useRef(props.onFocusEscape);
   escape.current = props.onFocusEscape;
-  useEffect(() => {
+  // before the browser takes this view's elements away, while the emulator can still be measured in them
+  useLayoutEffect(() => {
     const element = container.current;
     if (element === null) return undefined;
-    const created = createXtermPort(element, () => escape.current());
-    port.current = created;
-    controller.registerPane(id, created);
+    const adopted = emulators.adopt(id, element, () => escape.current(), resting);
+    port.current = adopted.port;
     return () => {
-      controller.unregisterPane(id);
+      adopted.release();
       port.current = undefined;
     };
-  }, [id, controller]);
+  }, [id, emulators, resting]);
   const tail = useRef(props.onTail);
   tail.current = props.onTail;
   const watched = props.onTail !== undefined;
@@ -132,5 +172,5 @@ export function TerminalView(props: { id: string; visible: boolean; controller: 
     port.current?.focus();
     controller.sizeChanged(id);
   }, [props.visible, id, controller]);
-  return <div ref={container} className="terminal-emulator" />;
+  return <div ref={container} className="terminal-place" />;
 }

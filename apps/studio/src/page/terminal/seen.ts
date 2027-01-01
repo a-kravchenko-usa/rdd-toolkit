@@ -58,9 +58,10 @@ export class SeenTracker {
     this.#tell(session, green);
   }
 
-  wrapped(session: string, wrapped: boolean): void {
+  /** `byUser` left out: the user wrapped or unwrapped it. One that comes into view by itself was not seen by that. */
+  wrapped(session: string, wrapped: boolean, byUser = true): void {
     if (wrapped) this.#wrapped.add(session);
-    else if (this.#wrapped.delete(session)) this.visit(session);
+    else if (this.#wrapped.delete(session) && byUser) this.visit(session);
     this.#count();
   }
 

@@ -23,8 +23,15 @@ import { TerminalController } from "./terminal/controller";
 import { TerminalWindow } from "./terminal/TerminalWindow";
 import { initialTerminals } from "./terminal/terminals";
 import type { TerminalsModel } from "./terminal/terminals";
-import { TerminalView } from "./terminal/xterm-view";
-import { WorldLayout, type TerminalPart } from "./WorldLayout.js";
+import { Emulators } from "./terminal/emulators.js";
+import { TerminalView, xtermHost } from "./terminal/xterm-view";
+import { createKept } from "./layout/kept.js";
+import type { LayoutProps, TerminalPart } from "./layout/props.js";
+import { ModeController, modeOfPage, type ModeModel } from "./mode/controller.js";
+import { DocumentLine, markOf } from "./workbench/DocumentLine.js";
+import { WorkbenchLayout } from "./workbench/WorkbenchLayout.js";
+import { WorldLayout } from "./WorldLayout.js";
+import { otherMode } from "../shared/mode.js";
 import { useClock } from "@rdd-toolkit/presentation/foundation";
 import { SearchController, initialSearch, type SearchModel } from "./search/controller.js";
 import { WorkingTreeController, initialWorkingTree, type WorkingTreeModel } from "./workingTree/controller.js";
@@ -52,6 +59,8 @@ export function App(props: { ticket?: string | undefined }) {
   const [identity, setIdentity] = useState<Identity | undefined>();
   const [terminals, setTerminals] = useState<TerminalsModel>(initialTerminals);
   const [controller, setController] = useState<TerminalController | undefined>();
+  // Story v3.2/002: the emulators outlive the views that show them
+  const [emulators, setEmulators] = useState<Emulators<HTMLElement> | undefined>();
   // The command dispatch (Story v2/010): in page memory only, like everything it holds.
   const [commander, setCommander] = useState<CommandsController | undefined>();
   const [commandsModel, setCommandsModel] = useState<CommandsModel | undefined>();
@@ -84,6 +93,22 @@ export function App(props: { ticket?: string | undefined }) {
   const theme = useSyncExternalStore(light.subscribe, light.theme, light.theme);
   useLayoutEffect(() => applyTheme(themeHost.current, theme), [theme]);
   const onChooseTheme = useCallback((next: ThemeModel["choice"]) => theming.choose(next), [theming]);
+  // Story v3.2/002: which of the two presentations this page shows; the server served the page in the one chosen last
+  const [modeModel, setModeModel] = useState<ModeModel>(() => ({ mode: modeOfPage(), unremembered: 0 }));
+  const [moding] = useState(() => {
+    const controller: ModeController = new ModeController(modeModel.mode, () => setModeModel(controller.model));
+    return controller;
+  });
+  const switched = useRef(false);
+  const [kept] = useState(createKept);
+  // the terminal that was chosen when the page changed its presentation: it is shown there and does not take the focus, which stays with the control that was pressed, until the user turns to it
+  const chosen = useRef<string | undefined>(undefined);
+  const [hushed, setHushed] = useState<string | undefined>(undefined);
+  const onSwitchMode = useCallback(() => {
+    switched.current = true;
+    setHushed(chosen.current);
+    moding.switchTo(otherMode(moding.model.mode));
+  }, [moding]);
   const [state, setState] = useState<ConnectionState>("connecting");
   const [observation, setObservation] = useState<ObservationModel>(initialObservation);
   // The project's records (Story v2/009): page memory only; a later `records` message replaces them wholly, a lost connection keeps them (SD-11).
@@ -107,6 +132,7 @@ export function App(props: { ticket?: string | undefined }) {
         const address = `${globalThis.location.protocol === "https:" ? "wss:" : "ws:"}//${globalThis.location.host}/api/channel`;
         const channel: { current?: ReturnType<typeof createConnection> } = {};
         theming.connect((text) => channel.current?.send(text) ?? false);
+        moding.connect((text) => channel.current?.send(text) ?? false);
         const terminal = new TerminalController({
           send: (text) => void channel.current?.send(text),
           sendBinary: (data) => channel.current?.sendBinary(data) ?? false,
@@ -118,6 +144,7 @@ export function App(props: { ticket?: string | undefined }) {
           defaultSize: () => ({ cols: 100, rows: 30 }),
         });
         setController(terminal);
+        setEmulators(new Emulators(xtermHost(), terminal));
         const command: CommandsController = new CommandsController({
           send: (text) => channel.current?.send(text) ?? false,
           scheduler,
@@ -174,6 +201,7 @@ export function App(props: { ticket?: string | undefined }) {
               stopping.setLive(false);
               launching.setLive(false);
               theming.setLive(false);
+              moding.setLive(false);
             }
             if (next !== "connected" && next !== "connecting") docs.channelClosed(next === "stopped");
             // A document address held by a reload or a history entry of this instance opens once the channel is live (PD-6e: a hand-typed one opens nothing).
@@ -196,12 +224,14 @@ export function App(props: { ticket?: string | undefined }) {
             stopping.setLive(terminal.model.live);
             launching.setLive(terminal.model.live);
             theming.setLive(terminal.model.live);
+            moding.setLive(terminal.model.live);
           },
           onTreeMessage: (message) => working.receive(message),
           onSearchMessage: (message) => finding.receive(message),
           onStopMessage: (message) => stopping.receive(message),
           onLauncherMessage: (message) => launching.receive(message),
           onThemeMessage: (message) => theming.receive(message),
+          onModeMessage: (message) => moding.receive(message),
           onLauncherFrame: (data) => launching.receiveFrame(data),
           onCommandMessage: (message) => command.receive(message),
           onBinary: (data) => terminal.receiveFrame(data),
@@ -274,6 +304,8 @@ export function App(props: { ticket?: string | undefined }) {
     if (terminals.access === "needs-restart") documents?.capabilityLost();
   }, [terminals.access, documents]);
 
+  useEffect(() => emulators?.list(terminals.sessions.map((session) => session.id)), [emulators, terminals.sessions]);
+
   // a program that ended in a terminal may have changed files (Story v2/011, PD-14)
   const ended = terminals.sessions.filter((session) => session.state === "ended").length;
   const endedBefore = useRef(0);
@@ -282,11 +314,18 @@ export function App(props: { ticket?: string | undefined }) {
     endedBefore.current = ended;
   }, [ended, tree]);
 
-  const terminalPart: TerminalPart | undefined = controller === undefined ? undefined : {
+  chosen.current = terminals.selected;
+  const terminalPart: TerminalPart | undefined = controller === undefined || emulators === undefined ? undefined : {
     model: terminals,
-    onNew: () => controller.newTerminal(),
+    onNew: () => {
+      setHushed(undefined);
+      controller.newTerminal();
+    },
     onClose: (id) => controller.requestClose(id),
-    onSelect: (id) => controller.select(id),
+    onSelect: (id) => {
+      setHushed(undefined);
+      controller.select(id);
+    },
     onSeen: (id, finished) => controller.seen(id, finished),
     onRename: (id, name) => controller.rename(id, name),
     bodyOf: (id, options) => (
@@ -295,13 +334,31 @@ export function App(props: { ticket?: string | undefined }) {
         id={id}
         actions={{ onConfirm: () => controller.confirmClose(), onCancel: () => controller.cancelClose(), onFiles: (files) => void controller.attachImages(id, files), onDismissNotice: () => controller.dismissNotice(id) }}
         droppable={options.wrapped === false && options.frozen === undefined}
-        pane={<TerminalView id={id} visible={options.visible} controller={controller} onFocusEscape={options.onFocusEscape} onTail={options.onTail} />}
+        pane={<TerminalView id={id} visible={options.visible && id !== hushed} controller={controller} emulators={emulators} onFocusEscape={options.onFocusEscape} resting={options.resting} onTail={options.onTail} />}
       />
     ),
   };
   // the observed view is computed once per change and shared by the Knowledge window and the city
   const observed = useMemo(() => viewOf(observation, state), [observation, state]);
   const openDocument = useCallback((path: string) => void documents?.open({ path }, { push: true }), [documents]);
+  // a document that is to be kept (Story v3.2/002) is kept as soon as it is open: until then there is nothing to keep
+  const keeping = useRef<string | undefined>(undefined);
+  const keepDocument = useCallback(
+    (path: string) => {
+      keeping.current = path;
+      openDocument(path);
+    },
+    [openDocument],
+  );
+  useEffect(() => {
+    const pinned = windows.find((window) => window.pinned);
+    if (keeping.current === undefined || pinned === undefined) return;
+    if (pinned.model.path !== keeping.current) keeping.current = undefined;
+    else if (pinned.model.phase === "open") {
+      keeping.current = undefined;
+      documents?.unpin();
+    }
+  }, [documents, windows]);
   const openReadme = useCallback(() => documents?.openReadme(), [documents]);
   // Story v2/011 (FR-019): each open document follows its version's recorded status; from the moment the page reads `Released` nothing of it is saved
   const openPaths = windows.map((window) => window.model.path ?? "").join("\n");
@@ -315,8 +372,8 @@ export function App(props: { ticket?: string | undefined }) {
   const cityPart = useMemo(() => {
     if (documents === undefined) return undefined;
     const snapshot = pageSnapshot(observed, records);
-    return { view: observed, snapshot, onOpen: openDocument };
-  }, [documents, observed, records, openDocument]);
+    return { view: observed, snapshot, onOpen: openDocument, onKeep: keepDocument };
+  }, [documents, observed, records, openDocument, keepDocument]);
   /** The workspace of one window: what is done in it is done by its own controller. */
   const workspaceOf = (window: DocumentWindow) => {
     const of = () => documents?.of(window.key);
@@ -324,6 +381,8 @@ export function App(props: { ticket?: string | undefined }) {
     return (
       <DocumentWorkspace
         model={window.model}
+        memory={window.model.path === undefined ? undefined : kept.memories.of(window.key, window.model.path)}
+        arrange={modeModel.mode === "workbench" ? DocumentLine : undefined}
         theme={theme}
         actions={{
           onMode: (mode, position) => of()?.setMode(mode, position),
@@ -347,32 +406,40 @@ export function App(props: { ticket?: string | undefined }) {
       />
     );
   };
-  const documentViews = windows.map((window) => ({ key: window.key, pinned: window.pinned, path: window.model.path, canUnpin: window.pinned && window.model.phase === "open", onCopy: copyContentOf(window.model), body: workspaceOf(window) }));
+  useEffect(() => {
+    kept.memories.keep(windows.flatMap((window) => (window.model.path === undefined ? [] : [{ key: window.key, path: window.model.path }])));
+  }, [kept, openPaths]);
+  const documentViews = windows.map((window) => ({ key: window.key, pinned: window.pinned, path: window.model.path, canUnpin: window.pinned && window.model.phase === "open", onCopy: copyContentOf(window.model), state: markOf(window.model), body: workspaceOf(window) }));
 
-  return (
-    <main>
-      <WorldLayout
-        now={now}
-        theme={{ theme, light, choice: themeModel.choice, unremembered: themeModel.unremembered, onChoose: onChooseTheme }}
-        identity={identity === undefined ? <h1>{PRODUCT_NAME}</h1> : <ProjectIdentity name={identity.name} root={identity.root} />}
-        connection={<ConnectionStatus state={state} />}
-        observed={observed}
-        documents={documentViews}
-        documentFront={documentFront}
-        onCloseDocument={(key) => void documents?.requestClose(key)}
-        onUnpinDocument={(key) => {
-          // the key is the pinned window's: the one the holder unpins
-          if (windows.find((window) => window.pinned)?.key === key) documents?.unpin();
-        }}
-        terminal={terminalPart}
-        readme={readme ? { onOpen: openReadme } : undefined}
-        city={cityPart}
-        workingTree={tree === undefined ? undefined : { model: treeModel, controller: tree }}
-        search={finder === undefined ? undefined : { model: searchModel, controller: finder }}
-        stop={stopper === undefined ? undefined : { model: stopModel, controller: stopper }}
-        launcher={launcherController === undefined ? undefined : { model: launcherModel, controller: launcherController, project: identity?.name ?? "" }}
-        commands={commander === undefined || commandsModel === undefined ? undefined : { model: commandsModel, controller: commander }}
-      />
-    </main>
-  );
+  const layout: LayoutProps = {
+    now,
+    theme: { theme, light, choice: themeModel.choice, unremembered: themeModel.unremembered, onChoose: onChooseTheme },
+    identity: identity === undefined ? <h1>{PRODUCT_NAME}</h1> : <ProjectIdentity name={identity.name} root={identity.root} />,
+    connection: <ConnectionStatus state={state} />,
+    observed,
+    documents: documentViews,
+    documentFront,
+    onCloseDocument: (key) => void documents?.requestClose(key),
+    onUnpinDocument: (key) => {
+      // the key is the pinned window's: the one the holder unpins
+      if (windows.find((window) => window.pinned)?.key !== key) return;
+      // kept while the world is not shown, it stands there where it stood (Story v3.2/002)
+      const places = kept.world.documents;
+      if (moding.model.mode === "workbench" && places.pinned !== undefined) places.windows = { ...places.windows, [key]: places.pinned };
+      documents?.unpin();
+    },
+    terminal: terminalPart,
+    readme: readme ? { onOpen: openReadme } : undefined,
+    city: cityPart,
+    workingTree: tree === undefined ? undefined : { model: treeModel, controller: tree },
+    search: finder === undefined ? undefined : { model: searchModel, controller: finder },
+    stop: stopper === undefined ? undefined : { model: stopModel, controller: stopper },
+    launcher: launcherController === undefined ? undefined : { model: launcherModel, controller: launcherController, project: identity?.name ?? "" },
+    commands: commander === undefined || commandsModel === undefined ? undefined : { model: commandsModel, controller: commander },
+    mode: { mode: modeModel.mode, unremembered: modeModel.unremembered, arrived: switched.current, onSwitch: onSwitchMode },
+    kept,
+  };
+
+  // one of the two, never both: the world costs drawing and listens to the page's keys
+  return <main>{modeModel.mode === "workbench" ? <WorkbenchLayout {...layout} /> : <WorldLayout {...layout} />}</main>;
 }

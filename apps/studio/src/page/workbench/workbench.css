@@ -1,0 +1,333 @@
+/* Story v3.2/002: the Workbench. Everything stands under `.workbench`. Its colors are the variables of `look.ts`; its windows, chips, keys and buttons are Studio's own classes, and only what neither
+   of Studio's two windows has is drawn here, with the measures of the approved Sandbox case. */
+.workbench { position: fixed; inset: 0; overflow: hidden; }
+.wb-page { position: absolute; inset: 0; background: var(--wb-ground); }
+/* the Workbench's own parts have its type; the windows and terminals it shares inherit what they inherit in the world */
+.wb-page :is(.wb-chips, .wb-column, .wb-menu), .wb-window .world-window-body { color: var(--foreground); font: 0.8125rem/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+/* ---- the line at the top ---- */
+/* above the windows, so that a sentence under the line can be read */
+.wb-chips { position: absolute; z-index: 1080; left: 0.75rem; right: 0.75rem; top: 0.5rem; height: 2rem; display: flex; align-items: flex-start; gap: 0.4rem; white-space: nowrap; }
+.wb-chips > .world-chip { flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 0.5rem; min-height: 1.875rem; }
+/* the path gives way first; a long sentence about the connection takes more lines, over the windows, and is never cut */
+.wb-chips > .wb-identity { flex: 0 1000 auto; min-width: 5rem; }
+.wb-chips > .world-connection { flex: 0 1 auto; min-width: 9rem; }
+.wb-chips .world-connection .status { white-space: normal; }
+.wb-chips .wb-identity section { flex-wrap: nowrap; min-width: 0; }
+.wb-chips .wb-identity h1 { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.wb-chips .wb-identity .root { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wb-chips .world-observation-status, .wb-outdated { margin: 0; }
+.wb-outdated { padding-left: 0.5rem; border-left: 0.2rem solid var(--warn); }
+.wb-chips > .wb-keys { padding-right: 0.375rem; }
+.wb-chips > .wb-keys:not(:has(> .wb-label)) { padding-left: 0.375rem; }
+.wb-chips .theme-key[data-attention] { border-color: var(--warn); }
+.wb-space { flex: 1; min-width: 0; }
+.wb-versions span { display: inline-flex; align-items: center; gap: 0.375rem; }
+.wb-versions span + span { padding-left: 0.5rem; border-left: 0.0625rem solid var(--chip-border); }
+.wb-chips > .wb-said { max-width: min(34rem, 100%); white-space: normal; }
+.wb-chips > .world-activity { position: static; max-width: 16rem; overflow: hidden; }
+/* as in the approved case: the versions stand here where the line has room for them; Knowledge names them in any window */
+@media (max-width: 93.75em) { .wb-chips > .wb-versions { display: none; } }
+/* the path has no room here: it lies unseen over the name, where its tooltip and assistive technology find it */
+.wb-chips .wb-identity { position: relative; }
+@media (max-width: 71.875em) { .wb-chips .wb-identity .root { position: absolute; inset: 0; opacity: 0; } .wb-chips .wb-identity h1 { padding-right: 0; } .wb-chips > .wb-identity { flex-shrink: 1; } }
+/* a small window: the line takes the lines it needs, and the windows begin under it */
+.wb-chips[data-compact] { height: auto; flex-wrap: wrap; row-gap: 0.375rem; }
+.wb-chips[data-compact] > :is(.wb-space, .wb-versions) { display: none; }
+.wb-chips[data-compact] > .wb-identity { flex-shrink: 1; }
+/* what the pad cannot do for a tile */
+.workbench .rdd-arrange button[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.wb-column[data-row] { flex-direction: row; align-items: stretch; overflow: auto hidden; padding: 0; }
+.wb-column[data-row] > .wb-open { align-self: center; padding: 0 1.25rem; }
+.wb-column[data-row] > .wb-small { width: 15.75rem; }
+.wb-column[data-row] .wb-min { height: 6.75rem; }
+.wb-column[data-row] > .wb-reason { align-self: center; }
+
+/* ---- windows ---- */
+.wb-window .w-titlebar { min-height: 2.625rem; box-sizing: border-box; }
+.wb-window .world-window-body[data-parts] { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 0; container-type: inline-size; }
+.wb-none { margin: 0; color: var(--muted); }
+.wb-unseen { position: absolute; width: 0.0625rem; height: 0.0625rem; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wb-control { display: flex; align-items: center; justify-content: center; flex: none; width: 1.625rem; height: 1.625rem; padding: 0; border: 0.0625rem solid var(--wb-border); border-radius: 0.8125rem; background: var(--wb-control); color: var(--wb-control-text); cursor: pointer; }
+.wb-control:disabled { opacity: 0.5; cursor: default; }
+.wb-control[aria-pressed="true"] { background: var(--wb-active); color: var(--wb-active-text); }
+/* the package's own hover of a title bar's control is for one that is not pressed */
+.wb-control[aria-pressed="true"]:hover { background: var(--wb-active) !important; }
+
+/* ---- the Knowledge window: a tree of rows with the corners, border and hover of the review list, the names of both areas held at its edges ---- */
+.wb-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 0.375rem; scroll-padding: 2.25rem 0; scrollbar-width: thin; }
+/* what is read is held in its place by the tree itself (`Knowledge.tsx`): the browser must not do it a second time */
+.wb-tree { overflow-anchor: none; padding-bottom: 0.375rem; }
+.wb-tree > [data-place] { display: block; }
+.wb-rows { position: relative; }
+.wb-rows > .wb-row { position: absolute; left: 0; right: 0; }
+.wb-row { user-select: none; -webkit-user-select: none; position: relative; box-sizing: border-box; padding: 0 0.625rem 0 calc(0.375rem + var(--wb-indent, 0rem)); border: 0.0625rem solid transparent; border-radius: 0.5rem; cursor: pointer; }
+.wb-row[data-level="2"] { --wb-indent: 0.8125rem; }
+.wb-row[data-level="3"] { --wb-indent: 1.625rem; }
+.wb-row[data-level="4"] { --wb-indent: 2.4375rem; }
+.wb-row[data-level="5"] { --wb-indent: 3.25rem; }
+.wb-row[data-level="6"] { --wb-indent: 4.0625rem; }
+.wb-row[data-level="7"] { --wb-indent: 4.875rem; }
+.wb-row:is([data-level="8"], [data-level="9"]), .wb-row[data-level]:not([data-level="1"], [data-level="2"], [data-level="3"], [data-level="4"], [data-level="5"], [data-level="6"], [data-level="7"]) { --wb-indent: 5.6875rem; }
+.wb-row:hover { background: var(--wb-hover); }
+.wb-row[aria-selected="true"] { border-color: var(--accent); background: var(--wb-control-hover); }
+.wb-row:is(:hover, [aria-selected="true"]) { --muted: var(--foreground); }
+.wb-page .wb-row:focus-visible { outline-offset: -0.125rem; }
+.wb-row:is([data-kind="inert"], [data-kind="missing"]) { color: var(--muted); }
+.wb-entry { display: flex; align-items: center; gap: 0.375rem; height: 100%; min-width: 0; }
+.wb-entry > .wb-icon { flex: none; color: var(--muted); }
+.wb-entry > :is(.wb-name, .wb-two) { flex: 1; }
+.wb-entry small { flex: none; color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.wb-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wb-number { margin-right: 0.375rem; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.wb-row[data-open] .wb-name { font-weight: 600; }
+.wb-twist { flex: none; display: grid; place-items: center; width: 0.75rem; height: 0.875rem; color: var(--muted); }
+.wb-twist[data-unfolded] { rotate: 90deg; }
+.wb-two { display: flex; flex-direction: column; min-width: 0; }
+.wb-two > .wb-name { line-height: 1.0625rem; }
+.wb-sub { display: flex; align-items: center; gap: 0.4375rem; overflow: hidden; color: var(--muted); font-size: 0.75rem; line-height: 1rem; white-space: nowrap; }
+/* in a narrow line the date gives way first: that a version is the latest, and what is open in it, stay whole */
+.wb-status { display: flex; min-width: 0; white-space: pre; }
+.wb-status > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wb-status > :last-child:not(:first-child) { flex: none; }
+.wb-sub > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.wb-page [data-at="awaiting"], .wb-page [data-tone="unknown"] { color: var(--warn); }
+.wb-page [data-at="unknown"], .wb-page [data-tone="danger"] { color: var(--stopped); }
+.wb-count { flex: none; display: inline-flex; align-items: center; gap: 0.1875rem; font-variant-numeric: tabular-nums; }
+.wb-row:is([data-kind="version"], [data-kind="story"], [data-kind="superstory"], [data-kind="missing"], [data-kind="stage"]) > .wb-entry { align-items: flex-start; padding-top: 0.25rem; }
+.wb-row:is([data-kind="version"], [data-kind="story"], [data-kind="superstory"], [data-kind="missing"]) > .wb-entry > :is(.wb-twist, .wb-icon) { margin-top: 0.125rem; }
+/* a Story's stages, and its other files in the same column */
+.wb-row[data-beside] .wb-twist { display: none; }
+.wb-row[data-kind="stage"] > .wb-entry { padding-top: 0.1875rem; }
+.wb-stagemark { flex: none; display: grid; place-items: center; width: 0.9375rem; margin-top: 0.125rem; }
+.wb-row[data-kind="stage"] .wb-name { display: flex; align-items: baseline; gap: 0.5rem; font-weight: 400; }
+.wb-row[data-kind="stage"] b { font-weight: 500; }
+.wb-row[data-kind="stage"][data-open] .wb-sub { color: var(--foreground); font-weight: 600; }
+/* both areas stay in reach: Ongoing at the upper edge while its rows are in view, Fundamental at the lower one until its place comes */
+.wb-row[data-kind="area"] { position: sticky; z-index: 3; top: 0; bottom: 0; border-radius: 0; background: var(--background); font-family: var(--wb-font); }
+.wb-row[data-kind="area"]:hover { background: var(--wb-hover); }
+.wb-row[data-kind="area"] ~ .wb-row[data-kind="area"], .wb-row[data-kind="readme"] { margin-top: 0.375rem; border-top-color: var(--wb-line); }
+.wb-row[data-kind="area"][aria-selected="true"] { border-color: var(--accent); border-radius: 0.5rem; background: var(--wb-control-hover); }
+.wb-treenote { margin: 0; padding: 0.1875rem 0.625rem 0.5rem 1.5rem; color: var(--muted); font-size: 0.75rem; line-height: 1.35; }
+.wb-strip { flex: none; display: inline-flex; gap: 0.125rem; }
+.wb-mark { flex: none; display: block; color: var(--muted); }
+.wb-mark .l { fill: none; stroke: currentcolor; stroke-width: 1.1; stroke-linecap: round; opacity: 0.8; }
+.wb-mark .f { fill: currentcolor; }
+.wb-mark .k { fill: none; stroke: var(--background); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.wb-mark[data-mark="completed"] { opacity: 0.82; }
+.wb-mark:is([data-mark="none"], [data-mark="skipped"]) .l { opacity: 0.8; }
+.wb-mark:is([data-mark="progress"], [data-mark="awaiting"], [data-mark="unknown"]) .l { opacity: 1; }
+.wb-mark[data-mark="progress"] { color: var(--accent); }
+.wb-mark[data-mark="awaiting"] { color: var(--warn); }
+.wb-mark[data-mark="unknown"] { color: var(--stopped); }
+.wb-knowledge .wb-none { padding: 0.75rem 1rem; }
+
+/* what can be started from a row: it stands on the row's first line, so that the second, with the state, has the whole width */
+.wb-actions { position: absolute; right: 0.5rem; top: 0.125rem; display: inline-flex; align-items: center; gap: 0.1875rem; }
+.wb-row[data-kind="area"] > .wb-actions { top: 0; bottom: 0; }
+.wb-row[data-kind="version"] .wb-two > .wb-name { padding-right: 8.5rem; line-height: 1.1875rem; }
+.wb-row[data-kind="superstory"] .wb-two > .wb-name { padding-right: 3.25rem; }
+.wb-row[data-kind="stage"] .wb-two > .wb-name { padding-right: 3rem; }
+.wb-do { flex: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; height: 1.375rem; margin: 0; padding: 0 0.625rem; border: 0.0625rem solid var(--muted); border-radius: 0.6875rem; background: var(--wb-control); color: var(--foreground); font: 700 0.71875rem/1 system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.wb-do:hover:not([aria-disabled="true"], [data-primary]) { border-color: var(--foreground); background: var(--wb-control-hover); }
+.wb-do[data-primary] { border-color: var(--foreground); background: var(--foreground); color: var(--background); }
+.wb-quiet { border-color: transparent; background: transparent; color: var(--muted); }
+.wb-quiet:hover:not([aria-disabled="true"], [data-primary]) { border-color: var(--muted); color: var(--foreground); }
+.wb-do[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.wb-round { flex: none; box-sizing: border-box; display: grid; place-items: center; width: 1.375rem; height: 1.375rem; margin: 0; padding: 0; border: 0.0625rem solid var(--wb-border); border-radius: 50%; background: var(--wb-control); color: var(--wb-control-text); cursor: pointer; }
+.wb-round:hover { background: var(--wb-control-hover); }
+.wb-round[aria-expanded="true"] { background: var(--wb-active); color: var(--wb-active-text); }
+.wb-row[data-suggested] { --muted: var(--foreground); }
+.wb-row[data-kind="stage"][data-suggested] b { font-weight: 700; }
+/* what is said of a Story's or a Superstory's actions, under its rows; the reason of the stage that is pointed at or focused may be longer and lies over what follows */
+.wb-note { position: absolute; left: 0; right: 0; box-sizing: border-box; margin: 0; padding: 0.1875rem 0.625rem 0.25rem calc(2.3125rem + var(--wb-indent, 0rem)); color: var(--muted); font-size: 0.75rem; line-height: 1.35; pointer-events: none; }
+.wb-note[data-told] { z-index: 2; border-radius: 0 0 0.5rem 0.5rem; background: var(--background); color: var(--foreground); }
+.wb-note[data-level="2"] { --wb-indent: 0.8125rem; }
+.wb-note[data-level="3"] { --wb-indent: 1.625rem; }
+.wb-note[data-level="4"] { --wb-indent: 2.4375rem; }
+.wb-note[data-level="5"] { --wb-indent: 3.25rem; }
+.wb-note[data-level="6"] { --wb-indent: 4.0625rem; }
+/* the rarer actions, above the windows */
+.wb-menu { position: absolute; z-index: 1300; box-sizing: border-box; width: 14.75rem; padding: 0.375rem; border: 0.0625rem solid var(--wb-border); border-radius: 1rem; background: var(--wb-frame); color: var(--wb-title-text); box-shadow: var(--wb-shadow); font-size: 0.8125rem; }
+.wb-menu button { box-sizing: border-box; display: flex; align-items: center; gap: 0.5625rem; width: 100%; height: 1.875rem; margin: 0; padding: 0 0.75rem; border: 0.0625rem solid transparent; border-radius: 0.75rem; background: transparent; color: inherit; font: 700 0.8125rem/1 var(--wb-font); text-align: left; cursor: pointer; }
+.wb-menu button:is(:hover, :focus-visible):not([aria-disabled="true"]) { border-color: currentcolor; }
+.wb-menu button[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.wb-menu em { margin-left: auto; padding: 0.0625rem 0.4375rem; border: 0.0625rem solid var(--accent); border-radius: 1rem; color: var(--accent); font: 700 0.65625rem/1.3 system-ui, sans-serif; }
+.wb-menu p { margin: 0.25rem 0.75rem 0.375rem; font-size: 0.75rem; line-height: 1.35; overflow-wrap: anywhere; }
+
+/* ---- what stands in the place of the tree: Studio's own sessions, search and review ---- */
+.wb-control { position: relative; }
+.wb-control em { position: absolute; right: -0.3125rem; top: -0.3125rem; min-width: 0.9375rem; height: 0.9375rem; box-sizing: border-box; padding: 0 0.25rem; border-radius: 0.5rem; background: var(--accent); color: var(--background); font: 700 0.625rem/0.9375rem var(--wb-font); text-align: center; }
+.wb-part { flex: 1; min-height: 0; display: flex; flex-direction: column; outline: none; }
+.wb-sessions { overflow: auto; padding: 0.75rem; scrollbar-width: thin; }
+.wb-search { --sail-ink: var(--foreground); --sail-muted: var(--muted); --sail-line: var(--muted); --sail-field: var(--background); }
+.wb-search .search-field { flex: none; width: auto; margin: 0.75rem 1rem 0; font-size: 0.875rem; }
+.wb-search .search-field:focus-visible { outline: 0.1875rem solid var(--accent); outline-offset: 0; }
+.wb-search .search-contents { margin: 0.5rem 1rem 0; gap: 0.375rem; font-size: 0.75rem; }
+.wb-search .search-contents input { accent-color: var(--accent); }
+.wb-search .search-count { margin: 0.5rem 1rem 0.375rem; font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+.wb-search .search-results { margin: 0; padding: 0 0.375rem 0.375rem; }
+.wb-search .search-results li { border-top: 0; }
+.wb-search .search-results li + li { border-top: 0.0625rem solid var(--wb-line); }
+.wb-search .search-results button { grid-template-columns: 0.875rem minmax(0, 1fr); gap: 0.5rem; padding: 0.5rem 0.625rem; border-radius: 0.35rem; }
+.wb-search .search-results button:is(:hover, :focus-visible) { background: var(--wb-hover); }
+.wb-search .search-results .wb-icon { margin-top: 0.125rem; color: var(--muted); }
+.wb-search .search-results button:focus-visible { outline-offset: -0.125rem; }
+.wb-search .search-head b { font-weight: 600; }
+.wb-search .search-head small { font-size: 0.6875rem; font-weight: 400; text-transform: none; }
+.wb-changes { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; font-size: 0.8125rem; }
+.wb-changes > .review-bar { flex: none; flex-wrap: nowrap; padding: 0.4375rem 0.75rem 0.4375rem 1rem; color: var(--muted); font-weight: 400; font-size: 0.75rem; }
+.wb-changes .review-buttons button { flex: none; box-sizing: border-box; min-height: 1.75rem; margin: 0; padding: 0.25rem 0.75rem; border: 0.09375rem solid var(--muted); border-radius: 1rem; background: transparent; color: var(--foreground); font: 700 0.75rem/1.2 system-ui, sans-serif; cursor: pointer; }
+.wb-changes > .review-bar .review-buttons button { min-height: 1.375rem; padding: 0 0.625rem; border-width: 0.0625rem; font-size: 0.71875rem; }
+.wb-changes .review-buttons button:hover:not(:disabled) { border-color: var(--foreground); background: var(--wb-control-hover); }
+.wb-changes .review-buttons button:disabled { opacity: 0.55; cursor: default; }
+.wb-changes .review-buttons .review-danger { border-color: var(--stopped); background: var(--stopped); color: var(--background); }
+.wb-changes .review-buttons .review-danger:hover:not(:disabled) { border-color: var(--foreground); background: var(--stopped); }
+.wb-changed { flex: 1; min-height: 0; overflow: auto; padding: 0.25rem 0.375rem; scrollbar-width: thin; }
+.wb-changed > p { margin: 0.375rem 0.625rem; }
+.wb-changed > .review-confirm { max-height: none; margin: 0.375rem 0.375rem 0.75rem; box-shadow: var(--wb-shadow); }
+.wb-changes .review-files { max-height: none; overflow: visible; }
+.wb-changes .review-files button { box-sizing: border-box; align-items: baseline; gap: 0.5rem; margin: 0; padding: 0.25rem 0.6rem; border: 0.0625rem solid transparent; border-radius: 0.5rem; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.wb-changes .review-files button:hover { background: var(--wb-hover); }
+.wb-changes .review-files button[aria-current="true"] { border-color: var(--accent); background: var(--wb-control-hover); }
+.wb-changes .review-files button:focus-visible { outline-offset: -0.125rem; }
+.wb-changes .review-path b { display: block; font-weight: 500; }
+.wb-changes .review-path small { display: block; color: var(--muted); font-size: 0.75rem; }
+.wb-changes .review-mark { font: 700 0.75rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.wb-changes .review-mark[data-change="added"] { color: var(--ok); }
+.wb-changes .review-mark[data-change="changed"] { color: var(--warn); }
+.wb-changes .review-mark[data-change="deleted"] { color: var(--stopped); }
+.wb-changes > footer { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; padding: 0.625rem 1rem 0.75rem; border-top: 0.0625rem solid var(--wb-line); color: var(--muted); font-size: 0.75rem; }
+.wb-changes > footer p { margin: 0; font-size: inherit; }
+.wb-difference { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.wb-difference > .wb-none { padding: 0.75rem 1rem; }
+.wb-difference > .review-diff { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.wb-difference .review-name { flex: none; margin: 0; padding: 0.5625rem 1rem; font: 0.75rem/1.4 system-ui, sans-serif; }
+.wb-difference .review-diff > p:not(.review-name) { margin: 0 1rem; }
+.wb-difference .review-diff pre { flex: 1; min-height: 0; max-height: none; margin: 0 0.75rem 0.75rem; }
+
+/* ---- the composer: the letter's own parts in two halves, with the look of the document window. Its fields and buttons are those of Studio's launcher window ---- */
+.wb-form { flex: 1; min-height: 0; display: flex; flex-direction: column; outline: none; }
+.wb-halves { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.wb-halves > section { min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem 1rem; overflow: auto; scrollbar-width: thin; }
+.wb-halves > section + section { padding-left: 0; }
+.wb-halves > section > * { flex: none; }
+.wb-target { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.wb-form :is(.paper-label, .paper-where legend, .paper-past-head) { margin: 0; padding: 0 0 0.25rem; color: var(--foreground); font: 700 0.75rem/1.3 system-ui, sans-serif; }
+.wb-halves > section > .paper-label { padding: 0; margin-bottom: -0.25rem; }
+.wb-form .paper-where { margin: 0; min-width: 0; }
+.wb-form .paper-past-head { margin-top: 0.5rem; }
+.wb-form :is(.paper-text, .paper-name, select, input[type="text"]) { box-sizing: border-box; width: 100%; min-width: 0; margin: 0; padding: 0.375rem 0.5625rem; border: 0.09375rem solid var(--muted); border-radius: 0.5rem; background: var(--background); color: inherit; font: inherit; }
+.wb-form .paper-text.paper-text, .wb-form .paper-name.paper-name { font: 0.8125rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.wb-form :is(.paper-text, .paper-name, select, input[type="text"]):focus-visible { outline: 0.1875rem solid var(--accent); outline-offset: 0; }
+/* the text takes what the exact command leaves */
+.wb-halves .paper-text { flex: 1 1 4.5rem; min-height: 4.5rem; resize: none; }
+.wb-form .paper-preview { flex: 0 1 auto; min-height: 2.75rem; max-height: 6.5rem; padding: 0.375rem 0.5625rem; border-color: var(--wb-border); border-radius: 0.5rem; background: var(--code-background); font: 0.75rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.wb-form .paper-notice { margin: 0; padding: 0.375rem 0.625rem; border-left: 0; border-radius: 0.625rem; background: var(--code-background); font-size: 0.8125rem; }
+.wb-form :is(.paper-note, .paper-hint) { margin: 0.125rem 0 0; color: var(--muted); font-size: 0.75rem; }
+.wb-form .paper-agents { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.wb-form .paper-option { margin: 0.125rem 0; }
+.wb-form .paper-agents .paper-option { margin: 0; }
+.wb-form input[type="radio"] { accent-color: var(--accent); margin: 0 0.125rem 0 0; vertical-align: -0.125rem; }
+.wb-form .paper-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.5rem 0; }
+.wb-form .paper-choices label { gap: 0.125rem; min-width: 0; color: var(--muted); }
+.wb-form .paper-choices :is(select, input) { color: var(--foreground); }
+/* a new session is a choice like the conversations under it (`.paper-row`) */
+.wb-form .paper-option:has(input[name="paper-destination"]) { position: relative; margin: 0.125rem 0 0; padding: 0.4375rem 0.6875rem; border: 0.0625rem solid var(--paper-line); border-radius: 0.75rem; background: var(--paper-control); box-shadow: 0 0.125rem 0 var(--paper-line); font-weight: 700; cursor: pointer; }
+.wb-form .paper-option:has(input[name="paper-destination"]:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 0.0625rem var(--accent), 0 0.125rem 0 var(--paper-line); }
+.wb-form .paper-option input[name="paper-destination"] { position: absolute; opacity: 0; pointer-events: none; }
+.wb-form .paper-option:has(input[name="paper-destination"]:focus-visible) { outline: 0.125rem dashed var(--accent); outline-offset: -0.3125rem; }
+.wb-form .paper-past { max-height: none; overflow: visible; }
+.wb-form > footer { flex: none; display: flex; align-items: center; padding: 0.5rem 1rem; border-top: 0.0625rem solid var(--wb-line); }
+.wb-form .paper-reason { min-height: 0; margin: 0; }
+.wb-form .paper-reason:not(:empty) { flex: 1; min-width: 0; max-height: 3.5rem; overflow: auto; }
+.wb-form > footer > .paper-hint { flex: 1; min-width: 0; margin: 0; }
+.wb-form .paper-reason:not(:empty) + .paper-hint { display: none; }
+.wb-form .paper-actions { flex: none; margin: 0 0 0 auto; padding-left: 0.5rem; }
+.wb-form .paper-actions button { box-sizing: border-box; min-height: 2rem; padding: 0.375rem 0.875rem; border: 0.09375rem solid var(--muted); border-radius: 1rem; background: transparent; color: inherit; font: 700 0.78125rem/1.2 system-ui, sans-serif; cursor: pointer; }
+.wb-form .paper-actions button:hover:not(:disabled, .paper-send) { border-color: var(--foreground); background: var(--wb-control-hover); }
+.wb-form .paper-actions .paper-send { border-color: var(--foreground); background: var(--foreground); color: var(--background); }
+.wb-form .paper-actions .paper-send::after { content: none; }
+.wb-form .paper-actions button:is(:disabled, [aria-disabled="true"]:not([data-waiting="true"])) { opacity: 0.55; cursor: default; }
+@container (max-width: 30rem) { .wb-halves { display: block; overflow: auto; } .wb-halves > section { overflow: visible; } .wb-halves > section + section { padding: 0 1rem 0.75rem; } }
+
+/* ---- documents: the titles of a side stand in its title bar, the one in front as the title; what is said of it stands in one line ---- */
+.wb-document .w-titlebar > span:nth-child(2) { display: none; }
+.wb-titles { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; padding-right: 1.125rem; mask-image: linear-gradient(to right, var(--foreground) calc(100% - 1.125rem), transparent); }
+.wb-titles[data-scrolled] { mask-image: linear-gradient(to right, transparent, var(--foreground) 1.125rem, var(--foreground) calc(100% - 1.125rem), transparent); }
+.wb-titles > button { flex: none; display: inline-flex; align-items: center; gap: 0.375rem; max-width: min(13.75rem, 100% - 1.125rem); height: 1.625rem; margin: 0; padding: 0 0.6875rem; border: 0.0625rem solid transparent; border-radius: 0.8125rem; background: transparent; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.wb-titles > button > span { overflow: hidden; text-overflow: ellipsis; }
+.wb-titles small { color: inherit; font-weight: 400; }
+.wb-titles > button:hover { border-color: var(--wb-border); }
+.wb-titles > button[aria-selected="true"] { border-color: var(--wb-border); background: var(--wb-control); }
+.wb-page .wb-titles > button:focus-visible { outline-offset: -0.125rem; }
+.wb-titles i { flex: none; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: currentcolor; }
+.wb-titles [data-state="conflict"] i { background: var(--stopped); border-radius: 0.0625rem; }
+.wb-titles [data-state="attention"] i { background: var(--warn); border-radius: 0.0625rem; rotate: 45deg; }
+.wb-panel, .wb-doc { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.wb-docline { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.625rem; padding: 0.3125rem 0.75rem 0.3125rem 1rem; border-bottom: 0.0625rem solid var(--wb-line); font-size: 0.75rem; white-space: nowrap; }
+.wb-docline > * { min-height: 1.75rem; }
+.wb-docstatus { display: contents; }
+.wb-docstatus > .wb-word { min-height: 0; padding-left: 0.5rem; border-left: 0.25rem solid var(--muted); font-weight: 600; }
+.wb-docstatus.status-saved > .wb-word { border-color: var(--ok); }
+.wb-docstatus:is(.status-unsaved, .status-saving, .status-cannot-save) > .wb-word { border-color: var(--warn); }
+.wb-docstatus:is(.status-conflict, .status-gone, .status-stopped, .status-restart) > .wb-word { border-color: var(--stopped); }
+.wb-more { order: 9; flex: 1 0 100%; padding: 0 0 0.25rem 0.75rem; line-height: 1.35; white-space: normal; }
+.wb-more:not([data-named])::first-letter { text-transform: uppercase; }
+.wb-docpath { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); line-height: 1.75rem; }
+.wb-dockind { flex: none; color: var(--muted); line-height: 1.75rem; }
+.wb-docline .mode { flex: none; display: inline-flex; align-items: center; gap: 0.75rem; margin: 0; }
+.wb-docline .mode label { margin: 0; line-height: 1.75rem; }
+.wb-docline .mode input { accent-color: var(--accent); margin: 0 0.125rem 0 0; vertical-align: -0.125rem; }
+.wb-key { flex: none; align-self: center; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; min-height: 1.375rem; margin: 0; padding: 0 0.625rem; border: 0.0625rem solid var(--muted); border-radius: 1rem; background: transparent; color: inherit; font: 700 0.71875rem/1.2 system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.wb-docline > .wb-key { min-height: 1.375rem; }
+.wb-key > svg { display: none; }
+.wb-key:hover:not([aria-disabled="true"], :disabled) { border-color: var(--foreground); background: var(--wb-control-hover); }
+.wb-key:is([aria-disabled="true"], :disabled) { opacity: 0.55; cursor: default; }
+@container (max-width: 46rem) { .wb-docline > .wb-dockind { display: none; } }
+@container (max-width: 32.5rem) { .wb-docline { column-gap: 0.5rem; } .wb-key:has(> svg) { width: 1.625rem; min-height: 1.625rem; padding: 0; } .wb-docline > .wb-key:has(> svg) { min-height: 1.625rem; } .wb-key > svg { display: block; } .wb-key > svg + span { position: absolute; width: 0.0625rem; height: 0.0625rem; overflow: hidden; clip-path: inset(50%); } }
+/* what waits for the user, over the document; it never takes the whole window */
+.wb-docask { flex: 0 1 auto; display: flex; flex-direction: column; max-height: 62%; overflow: auto; font-size: 0.8125rem; }
+.wb-docask > * { flex: none; }
+.wb-docask > p { margin: 0; padding: 0.5rem 1rem 0; }
+.wb-docask :is([role="alertdialog"], .gone, .discarded) { margin: 0.625rem 0.75rem; }
+.wb-docask :is([role="alertdialog"], .gone, .discarded) > p { margin: 0 0 0.5rem; }
+.wb-docask button, .wb-choices button { box-sizing: border-box; min-height: 1.75rem; margin: 0 0.5rem 0.25rem 0; padding: 0.25rem 0.75rem; border: 0.09375rem solid var(--muted); border-radius: 1rem; background: transparent; color: inherit; font: 700 0.78125rem/1.2 system-ui, sans-serif; cursor: pointer; }
+.wb-docask button:hover:not(:disabled), .wb-choices button:hover:not(:disabled) { border-color: var(--foreground); background: var(--wb-control-hover); }
+.wb-docask button:disabled, .wb-choices button:disabled { opacity: 0.55; cursor: default; }
+.wb-docbody { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; container-type: size; }
+/* a conflict: the comparison has the height of the window but for the choices, which never leave it; the text comes after them */
+.wb-compared { box-sizing: border-box; max-height: calc(100cqh - 4.25rem); overflow: auto; padding: 0.375rem 1rem; background: var(--code-background); }
+.wb-compared:empty { display: none; }
+.wb-compared .compare > p { margin: 0 0 0.25rem; }
+.wb-compared .compare ul.diff { margin: 0; font-size: 0.75rem; line-height: 1.55; white-space: pre; }
+.wb-choices { position: sticky; z-index: 2; top: 0; bottom: 0; box-sizing: border-box; min-height: 4.25rem; padding: 0.4375rem 1rem 0.25rem; border-block: 0.125rem solid var(--warn); background: var(--background); }
+.wb-choices > p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.75rem; line-height: 1.35; }
+.wb-choices ~ .doc-body:has(> .source-editor) { height: calc(100% - 4.25rem); }
+.wb-docbody .doc-body:has(> .preview) { padding: 0.75rem 1rem 1rem; font-size: 0.9375rem; }
+.wb-docbody .doc-body:has(> .source-editor), .wb-docbody .source-editor, .wb-docbody .cm-editor { height: 100%; max-height: none; }
+.wb-docbody .source-editor { border: 0; }
+.wb-docbody .source-editor .cm-content { padding: 0.75rem 0; }
+.wb-docbody .source-editor .cm-line { padding: 0 1rem; }
+.wb-docbody [data-heading] { scroll-margin-top: 0.75rem; }
+.wb-empty { position: absolute; box-sizing: border-box; display: grid; place-items: center; border: 0.125rem dashed var(--wb-dash); border-radius: 1.5rem; }
+.wb-empty p { margin: 0; }
+
+/* ---- terminals: those in view are drawn by the package (`TerminalTile`); beside them what opens one, and those out of view (its classes, in a frame of the same fill and line) ---- */
+.wb-terminal { display: contents; }
+.wb-column { position: absolute; z-index: 1060; box-sizing: border-box; display: flex; flex-direction: column; gap: 0.75rem; overflow-y: auto; padding: 0 0 0.5rem; }
+.wb-open { flex: none; display: flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2.875rem; margin: 0; border: 0.125rem dashed var(--wb-dash); border-radius: 1.4375rem; background: transparent; color: inherit; font: 600 0.8125rem/1 var(--wb-font); cursor: pointer; }
+.wb-open > svg { color: var(--wb-plus); }
+.wb-open:hover:not(:disabled) { background: var(--wb-frame); }
+.wb-open:disabled { opacity: 0.55; cursor: not-allowed; }
+.wb-reason { margin: 0; }
+.wb-reason:empty { display: none; }
+.wb-small { position: relative; flex: none; }
+.wb-min { height: 7.25rem; }
+.wb-min > .ct-wrapped { width: 100%; height: 100%; padding: 0.875rem 1rem 0.8125rem; }
+.wb-min .ct-wrapped-head { padding-right: 1.75rem; }
+/* the emulator of one out of view: held, not shown, and in no one's way */
+.wb-rest { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+.wb-page :is(button, input, [tabindex]):focus-visible { outline: 0.125rem solid var(--foreground); outline-offset: 0.125rem; }
+/* what only holds the focus of its keys shows none */
+.wb-page :is(.wb-form, .wb-part):focus-visible { outline: none; }

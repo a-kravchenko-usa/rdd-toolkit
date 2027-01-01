@@ -1,3 +1,4 @@
+import type { ArrangeAction } from "./arrange.js";
 import { createContext } from "react";
 import type { DocumentStyle } from "../../look/skin.js";
 import type { Limits, Rect, View } from "../window.js";
@@ -15,3 +16,6 @@ export interface ArrangeFrame {
 }
 
 export const ArrangeContext = createContext<ArrangeFrame | undefined>(undefined);
+
+/** What a frame can do where it stands, for one that is tiled with others (Story v3.2/002, FR-048): the pad offers the rest pale, says so and does nothing. Left out, everything is offered. */
+export const ArrangeCan = createContext<((action: ArrangeAction) => boolean) | undefined>(undefined);

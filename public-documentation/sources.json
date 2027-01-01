@@ -1114,6 +1114,42 @@
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
           "sha256": "99e9abc54d831fded395bffc5fac486ac7a042b7ddd32d43fba8358c887f5dc3"
+        },
+        {
+          "path": "apps/studio/src/shared/mode.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/mode/place.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/WorkbenchLayout.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/Chips.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/arrangement.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/words.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/server/mode/service.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/server/mode/file.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/server/settings/word-file.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
       ],
       "verified": {
@@ -1134,6 +1170,14 @@
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
           "sha256": "eade187fde92d304bc0e41eaade5abbab808926fd4d9ae48f7e8a37f7660cec1"
+        },
+        {
+          "path": "apps/studio/src/shared/mode.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/Chips.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
       ],
       "verified": {
@@ -1202,6 +1246,30 @@
         {
           "path": "packages/agents/src/claude-code.ts",
           "sha256": "49e8d2d310304a54380e39a40868264c11c71f8097d22867bf527ff12efa5b36"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/Knowledge.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/KnowledgeWindow.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/Documents.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "packages/presentation/src/workbench/outline.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "packages/presentation/src/workbench/states.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "packages/presentation/src/workbench/versions.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
       ],
       "verified": {
@@ -1282,6 +1350,30 @@
         {
           "path": "packages/methodology/resources/DEVELOPMENT_METHODOLOGY.md.resource",
           "sha256": "eade187fde92d304bc0e41eaade5abbab808926fd4d9ae48f7e8a37f7660cec1"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/Terminals.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/Composer.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/Changes.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/Knowledge.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "packages/presentation/src/workbench/actions.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/whole.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
       ],
       "verified": {
@@ -1662,6 +1754,10 @@
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
           "sha256": "99e9abc54d831fded395bffc5fac486ac7a042b7ddd32d43fba8358c887f5dc3"
+        },
+        {
+          "path": "apps/studio/src/shared/mode.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
       ],
       "verified": {
@@ -1802,6 +1898,18 @@
         {
           "path": "packages/schemas/src/project.ts",
           "sha256": "3be560c3cb398319446c6a23ad279c50180dd3b2c34c43b8de5b29548b701716"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/Terminals.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/Chips.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/Composer.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
       ],
       "verified": {
@@ -1822,6 +1930,18 @@
         {
           "path": "knowledge/fundamental/product/visual-world.md",
           "sha256": "9ce4a6a129a8fd5a23e833af65fc3aabc82f1d9fdc67ec4896ea8b777acf65bf"
+        },
+        {
+          "path": "apps/studio/src/shared/mode.ts",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/WorkbenchLayout.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "path": "apps/studio/src/page/workbench/KnowledgeWindow.tsx",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
       ],
       "verified": {

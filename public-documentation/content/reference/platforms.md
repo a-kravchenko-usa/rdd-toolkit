@@ -37,6 +37,7 @@ Operating systems and Node.js versions are not capabilities. They are described 
 | The OpenAI Codex integration | **Available with limitations** | Tested with one Codex version, on macOS only. See [AI agents](#agents) |
 | Dropping an image on a terminal in Studio | **Available with limitations** | Tested on macOS only. See [RDD Studio](#studio) |
 | Superstories: grouping Stories under one goal | **Available with limitations** | Tested with Claude Code only. See [Superstories](#superstories) |
+| The Workbench, the second view of Studio | **Available** | In the development state after version 3.1.1. The published version 3.1.1 does not have it. See [Two views](/docs/studio/#views) |
 | The theme switch in Studio (Light, Dark, Auto) | **Available** | See [Time of day and seasons](/docs/studio/visual-world/#appearance) |
 | Agents other than Claude Code and OpenAI Codex | **Not available** | See [Not available](#not-available) |
 
@@ -85,6 +86,7 @@ RDD Studio is **Available with limitations**.
 - **Terminals:** verified on Apple silicon and in the Linux environments above. On a processor or system without the Toolkit's native terminal component they report themselves unavailable.
 - **Node.js:** see [Node.js](#node).
 - **Browsers:** no browser is claimed as supported. Studio's page has been tested only in part in Safari, Chrome and Firefox, and no screen reader has been tested with Studio.
+- **The Workbench,** the second of Studio's [two views](/docs/studio/#views), is part of the development state after version 3.1.1 and not of the published version. It was tested on macOS in the Chromium and WebKit browser engines, with a stand-in for the agent; Safari and Chrome themselves, Linux and a screen reader were not tried with it.
 - **Hostile terminal output:** the display of deliberately malicious output from a program was checked in one browser only, Google Chrome on macOS.
 - **Dropping an image on a terminal** is **Available with limitations**. It was tested on macOS with Claude Code and, in part, with OpenAI Codex, and has not been verified on Linux or with any other agent. See [Giving an agent an image](/docs/studio/terminals/#images).
 

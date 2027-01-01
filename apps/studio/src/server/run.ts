@@ -26,9 +26,10 @@ import { LauncherService } from "./launcher/service.js";
 import { OwnedResources } from "./registry.js";
 import { createAttachments } from "./attachments/index.js";
 import { ContextReporting } from "./reporting/index.js";
-import { FIRST_PAINT_TOKEN, LIMITS, LOOPBACK_HOST, closeServer, createStudioServer, listen, refuseSocket } from "./server.js";
+import { FIRST_PAINT_TOKEN, LIMITS, LOOPBACK_HOST, MODE_TOKEN, closeServer, createStudioServer, listen, refuseSocket } from "./server.js";
 import type { InstanceState } from "./server.js";
 import { Credentials } from "./session.js";
+import { ModeService } from "./mode/service.js";
 import { ThemeService } from "./theme/service.js";
 import type { OpenResult, StudioPausePoint, StudioRequest, StudioResult, StudioSignal } from "./types.js";
 
@@ -105,6 +106,8 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
 
   // The page carries the choice of theme as one literal that the server replaces (Story v3.1/007): without it the first paint cannot follow the choice, so the server does not start.
   if (assets.get("/")?.body.toString("utf8").split(FIRST_PAINT_TOKEN).length !== 2) return { status: "not-installed", reason: "the page has no first-paint theme token" };
+  // The same for the presentation it opens in (Story v3.2/002).
+  if (assets.get("/")?.body.toString("utf8").split(MODE_TOKEN).length !== 2) return { status: "not-installed", reason: "the page has no presentation token" };
 
   // B1: claim exclusivity for the project (the only project-local state of an instance).
   const claimed = claimProject(request.root);
@@ -127,7 +130,10 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
   const graceMs = tuning?.graceMs ?? GRACE_MS;
   const id = crypto.randomBytes(8).toString("hex");
   // The user's choice of theme (Story v3.1/007): read for each first picture and for the connected pages, written only on a choice made in one of them.
-  const theme = new ThemeService(request.hooks?.settingsFolder ?? settingsFolder(), { broadcast: (text) => state.channel.broadcast(text), connected: () => state.channel.hasClients() });
+  const settings = request.hooks?.settingsFolder ?? settingsFolder();
+  const theme = new ThemeService(settings, { broadcast: (text) => state.channel.broadcast(text), connected: () => state.channel.hasClients() });
+  // The user's choice of presentation (Story v3.2/002), in a file of its own beside it: read for each page that is served, written only on a choice.
+  const mode = new ModeService(settings);
   const state: InstanceState = {
     port: 0,
     root: request.root,
@@ -136,6 +142,7 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
     credentials: new Credentials(request.hooks?.launcher?.now),
     capability: new TerminalCapability(request.hooks?.terminal?.clock?.now),
     themeChoice: () => theme.current(),
+    pageMode: () => mode.current(),
     assets,
     channel: createChannel({ instance: id, heartbeatMs: tuning?.heartbeatMs ?? HEARTBEAT_MS, onRefusal: (socket) => refuseSocket(socket, 400, state), ...(tuning?.backlog === undefined ? {} : { backlog: tuning.backlog }), ...(tuning?.authenticatedPayload === undefined ? {} : { authenticatedPayload: tuning.authenticatedPayload }) }),
   };
@@ -320,7 +327,7 @@ export async function runStudio(request: StudioRequest): Promise<StudioResult> {
     },
     () => requestStop(),
   );
-  state.channel.setTerminals((transport) => new TerminalConnection({ registry: terminals, capability: state.capability, limits: terminals.limits, transport, now, documents, commands, tree, search, reporting, attachments, stop, launcher, theme }));
+  state.channel.setTerminals((transport) => new TerminalConnection({ registry: terminals, capability: state.capability, limits: terminals.limits, transport, now, documents, commands, tree, search, reporting, attachments, stop, launcher, theme, mode }));
   request.hooks?.terminal?.control?.(terminals);
 
   // B4: ask the system to open the browser, never waiting for it, and say what happened.

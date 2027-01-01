@@ -73,7 +73,7 @@ Made on 2026-12-30 by the orchestrating agent, to whom the Product Owner delegat
 | A-4 | Everything is one ordinary Story. | OQ-5 |
 | A-5 | The decoration of [section 8](#8-what-is-dropped) is dropped, and nothing else. | OQ-6 |
 | A-6 | Words that name a metaphor are replaced by plain ones in Serious Mode only. The world keeps its words. | OQ-7 |
-| A-7 | Messages that the Product Owner removed from the page stay removed in both modes. | OQ-8 |
+| A-7 | Messages that the Product Owner removed from the page stay removed in both modes. **Replaced by the Product Owner on 2027-01-01 ("Да, закрывай"): they stay removed in the world; Serious Mode shows them** ([OQ-8](#oq-8-may-serious-mode-show-terminal-messages-that-the-world-hides)). | OQ-8 |
 | A-8 | No new keyboard shortcuts. | OQ-9 |
 | A-9 | At least two documents side by side; as many terminals side by side as fit at their minimum size. | OQ-10 |
 | A-10 | In Serious Mode the switch stands at the right of the top line. | OQ-12 |
@@ -388,7 +388,9 @@ Kept although colored or moving: the yellow, red and green of Terminal activity 
 
 ### OQ-8 May Serious Mode show terminal messages that the world hides?
 
-**Decided:** no. The messages removed on 2026-12-18 stay removed in both modes.
+**Decided on 2027-01-01 by the Product Owner:** yes. Asked whether to close the Story with these messages staying in the Workbench, and told that they depart from his decision of 2026-12-18 for the page, he answered: «Да, закрывай». The world stays without them.
+
+**Decided before, on 2026-12-30, under the delegation:** no; the messages removed on 2026-12-18 stay removed in both modes. The implementation had departed from this; [Reconcile](./04-reconcile.md#deviations) found it (D-3).
 
 - **Example.** With 16 terminals open, pressing "Open terminal" does nothing visible. The sentence exists, but on 2026-12-18 the Product Owner removed the strip that showed it.
 - **Provisional:** the decision of 2026-12-18 holds in both modes. **Recommended:** show it in Serious Mode, where a quiet place for messages covers nothing. This changes an earlier decision, so it was not assumed.

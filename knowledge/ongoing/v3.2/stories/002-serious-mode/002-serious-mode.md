@@ -29,7 +29,7 @@
 | 3. Sandbox | Completed (approved by the Product Owner on 2026-12-30, as shown; case `apps/sandbox/src/experiments/v3.2/002-serious-mode/`, route `#/v3.2/002-serious-mode`) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
 | 4. Tasks | Completed (approved by the orchestrating agent under the Product Owner's delegation of 2026-12-30) | [03-tasks.md](./03-tasks.md) |
 | 5. Implement | Completed (2026-12-31: 14 of 14 parent slices; commits `258659b` and `ef539f1` on `v3.2`, not pushed; Full Tests at `ef539f1`: 8,531 of 8,532 passed, the one failure is a registered flaky test) | [03-implementation-log.md](./03-implementation-log.md) |
-| 6. Reconcile | In Progress (ordered by the Product Owner on 2027-01-01; done up to the commit that `verify-page` needs, and two dispositions are open) | [04-reconcile.md](./04-reconcile.md#before-the-closure) |
+| 6. Reconcile | Completed (2027-01-01; closed with the Product Owner's answer «Да, закрывай») | [04-reconcile.md](./04-reconcile.md) |
 
 ## Key Decisions / Open Questions
 
@@ -45,9 +45,11 @@
 
 D-1 to D-13 in [section 5 of the specification](./01-spec.md#5-fixed-decisions-of-the-product-owner): parity, one shared logic, the world unchanged, Studio's own elements and palette, one Knowledge window with all progress and actions, documents above and terminals below, no overview, one design, and **the chosen mode is remembered across starts**.
 
+**At the closure, 2027-01-01:** «Да, закрывай», to the question whether to close the Story with the terminal messages staying in the Workbench (the world stays without them, which replaces OQ-8), with the one failure of Full Tests accepted, and with local commits on `v3.2`.
+
 ### Decisions of the orchestrating agent under the delegation
 
-OQ-1 without a remembered choice Studio opens in the world, and no question on the first start; OQ-3 World and Workbench, the names in one place; OQ-5 one ordinary Story; OQ-6, OQ-10, OQ-12 as recommended; OQ-7 plain words in Serious Mode only; OQ-8 messages removed on 2026-12-18 stay removed; OQ-9 no shortcuts; the switch at the right. Details: [section 14](./01-spec.md#14-open-questions).
+OQ-1 without a remembered choice Studio opens in the world, and no question on the first start; OQ-3 World and Workbench, the names in one place; OQ-5 one ordinary Story; OQ-6, OQ-10, OQ-12 as recommended; OQ-7 plain words in Serious Mode only; OQ-8 messages removed on 2026-12-18 stay removed (replaced on 2027-01-01, above); OQ-9 no shortcuts; the switch at the right. Details: [section 14](./01-spec.md#14-open-questions).
 
 ### The constitution
 
@@ -77,4 +79,4 @@ One set of properties for two layouts; the world's rules reused through an inter
 - Issues `Q-093` and `Q-094` were registered at Reconcile; `Q-094` keeps the open proposals and later candidates. No Release Blocker.
 - **To tell the Product Owner** (the orchestrating agent does it): the pages call Serious Mode Available by the existing definition; the name of the switch in the world.
 - **Tasks: approved by the orchestrating agent,** 2026-12-30, with the planned changes to assertions of slices 2, 3 and 13 and the complex infrastructure test `presentation-build` in slice 3. It is asked after slices 2, 7 and 12, and slice 13 stayed blocked until it confirmed the constitutional wording on 2026-12-31.
-- **Next:** [what is missing before the closure](./04-reconcile.md#before-the-closure).
+- **Next:** nothing in this Story. What stays open is in `Q-093` and `Q-094`.

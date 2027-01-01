@@ -99,6 +99,8 @@ Read on 2027-01-01, after the Fundamental documents had been updated. Impact che
 
 **Method.** The differences of the four documents were compared with every mention of Studio, its views, its settings and the package in each page; the passages on the two views, the Workbench and what Studio writes were read in full. **No page had to be edited.** The new `product/workbench.md` is declared as a source of the five pages that describe the Workbench, with a digest of zeros until they are verified. `verify-page` takes only committed sources, so each page is verified with its heading below after the commit.
 
+**After the commit `37f77ef`** (2027-01-01) the five pages that declare `workbench.md` were compared once more with its changed sentence, that a remembered view was tried once by hand in an installed package. None of them says anything of an installed package with the Workbench. *RDD Studio* says that every later start opens in the view chosen last, which the trial bears out. Accurate.
+
 ### At Reconcile: introduction
 
 Changed source: `cli.md`. The page calls Studio "a local visual app for an RDD project" and says nothing of views or settings. Accurate.
@@ -153,7 +155,7 @@ Changed sources: `studio.md`, `visual-world.md`. Added: `workbench.md`. *Knowled
 
 ### At Reconcile: studio/terminals
 
-Changed sources: `distribution.md`, `studio.md`, `visual-world.md`. Added: `workbench.md`. *Terminals in the Workbench* and *Running a command from a row* were read in full beside it, with the sentences on messages that only the Workbench shows. Accurate. **It depends on a decision:** if those messages were taken away ([04-reconcile.md](./04-reconcile.md#deviations)), this page and Troubleshooting would change again.
+Changed sources: `distribution.md`, `studio.md`, `visual-world.md`. Added: `workbench.md`. *Terminals in the Workbench* and *Running a command from a row* were read in full beside it, with the sentences on messages that only the Workbench shows. Accurate. The Product Owner accepted those messages on 2027-01-01 ([04-reconcile.md](./04-reconcile.md#deviations), D-3).
 
 ### At Reconcile: reference/cli
 
@@ -177,11 +179,11 @@ Changed source: `studio.md`. That Studio shows the recorded states and never an 
 
 ### At Reconcile: reference/platforms
 
-Changed sources: `cli.md`, `distribution.md`, `studio.md`, `visual-world.md`. Added: `workbench.md`. The Workbench's row and its line of what was tested agree with its verification state. The page does not say that a remembered view was not tried in an installed package; it says that the Workbench is not in the published version. Accurate.
+Changed sources: `cli.md`, `distribution.md`, `studio.md`, `visual-world.md`. Added: `workbench.md`. The Workbench's row and its line of what was tested agree with its verification state. The page does not speak of a remembered view in an installed package; it says that the Workbench is not in the published version. Accurate.
 
 ### At Reconcile: reference/troubleshooting
 
-Changed sources: `cli.md`, `studio.md`. Where the reasons of a refused terminal, input or command are said in each view agrees with the new text. Accurate, with the same dependence on a decision as *studio/terminals*.
+Changed sources: `cli.md`, `studio.md`. Where the reasons of a refused terminal, input or command are said in each view agrees with the new text. Accurate; the messages of the Workbench are accepted, as for *studio/terminals*.
 
 ### At Reconcile: reference/glossary
 

@@ -2,7 +2,7 @@
 
 Closure audit of Story v3.2/002, Serious Mode (in the product: the **Workbench**), on 2027-01-01. Ordered by the Product Owner that day: «Все, что мне нужно, это чтобы ты сделал reconcile». He uses the result himself afterwards and polishes it with later fixes or Stories; the Story closes as a first version (D-12). Evidence: [03-implementation-log.md](./03-implementation-log.md), [documentation-check.md](./documentation-check.md), `tests/status/TEST-STATUS.md`.
 
-**State: not closed.** What is missing is under [Before the closure](#before-the-closure).
+**Closed on 2027-01-01** with the Product Owner's answer «Да, закрывай» ([Before the closure](#before-the-closure)).
 
 ## What was built
 
@@ -24,14 +24,14 @@ RDD Studio has a second view, the Workbench: the project's knowledge as a tree w
 | FR-019, FR-021 | Implemented | `workbench-following`, `-released`, `-reveal`; SC-004 |
 | FR-020 | Implemented after a correction: the latest release is told in the tree at every width | Log, *Correction after Slice 12*; `workbench-versions` |
 | FR-023 to FR-026 | Implemented | `workbench-documents` in both suites, SC-003 to SC-005; the document rules' tests unchanged |
-| FR-028, FR-033 | Implemented; **more is said than decision A-7 allows** (D-3) | `workbench-terminals`, SC-006 |
+| FR-028, FR-033 | Implemented; **changed**, accepted by the Product Owner: more is said than decision A-7 allowed (D-3) | `workbench-terminals`, SC-006 |
 | FR-029 to FR-032, FR-034, FR-035 | Implemented | `workbench-terminals`, `emulators`, SC-001 to SC-003, SC-006, `image-attachments` |
 | FR-036 to FR-039, FR-056 | Implemented | `workbench-actions`, `-composer`; SC-002, SC-004, SC-006 |
 | FR-040 | Implemented as today; "Show" of the approved case left out (D-4) | `sessions-window`, SC-002 |
 | FR-041, FR-042 | Implemented; the changes were not tried over a real repository in the browser (D-5) | `workbench-tools`, `working-tree-real` (unchanged code) |
 | FR-043 to FR-046 | Implemented | `launcher*`, `stop`, `workbench-page`, `workbench-chips` |
 | FR-047 to FR-051 | Implemented; no screen reader (D-6) | SC-006, `workbench-borders`, `-roles`, `-contrast` |
-| FR-052 | Implemented; the last `verify-page` is open | [Product obligations](#product-obligations) |
+| FR-052 | Implemented | [Product obligations](#product-obligations) |
 | FR-054, FR-055, FR-057, FR-058 | Implemented | SC-001, SC-002, SC-004; `workbench-knowledge`, `-arrangement` |
 | FR-059, FR-060 | Implemented | `mode-file`, `mode-channel`, `theme-guards`, `settings-isolation`, SC-005 |
 | BR-1 to BR-5 | Implemented | As above; no link or address carries the view |
@@ -45,7 +45,7 @@ RDD Studio has a second view, the Workbench: the project's knowledge as a tree w
 | AC-010 | Implemented; its last sentence, the Product Owner's own trial before Reconcile, is **changed by his order:** it follows the closure (D-7) |
 | AC-012 | **Changed**, approved: the set, names, kinds and words are the World's, the order the approved case's (D-2) |
 | AC-026 | Implemented; see D-3 |
-| AC-045 | The pages and the changelog are done; `verify-page` of 22 pages is open |
+| AC-045 | Implemented: pages updated and verified, validator passed, changelog entry written |
 | SC-001 to SC-006 | Passed in Chromium and WebKit |
 | VC-01 to VC-13, VC-16 | Passed |
 | VC-14, VC-15 | VC-14 not done (D-7); VC-15 passed but for VoiceOver, recorded as not done (D-6) |
@@ -58,7 +58,7 @@ Nothing was deferred or dropped but what is named here.
 |---|---|---|
 | D-1 | A change of view does not keep a name being typed into a pencil's field, an open menu of a row, and the World's unfolded Story Actions Board. They close as with Escape | Accepted by the orchestrating agent, 2026-12-31 |
 | D-2 | The order in the tree is the approved case's (FR-013, AC-012). A document's kind has no line of its own; it is in the status line where there is room, else in the tooltip and description (FR-022) | Decided by the orchestrating agent, 2026-12-30; the specification was corrected |
-| D-3 | **The Workbench says the limit of terminals, a failed start, a refused input or paste and an end that failed,** for 8 seconds under "Open terminal". Decision A-7 (OQ-8) says that the messages which the Product Owner removed on 2026-12-18 stay removed in both views. The log named this difference from the case (Slice 3), with FR-028 as its reason, but not that it goes against A-7; the public pages describe it. The specification's author had recommended showing them | **Open. Found in this audit.** Needed: accept it, or take the messages away with a fix, which also changes two pages |
+| D-3 | **The Workbench says the limit of terminals, a failed start, a refused input or paste and an end that failed,** for 8 seconds under "Open terminal". Decision A-7 (OQ-8) says that the messages which the Product Owner removed on 2026-12-18 stay removed in both views. The log named this difference from the case (Slice 3), with FR-028 as its reason, but not that it goes against A-7; the public pages describe it. The specification's author had recommended showing them | Found in this audit; **accepted by the Product Owner, 2027-01-01** («Да, закрывай»). The World stays without the messages |
 | D-4 | "Show" at a running session, which the approved case had, does not exist: the server does not tell the page which terminal holds a conversation (D-1 of the specification) | Left out by the orchestrating agent, 2026-12-30; a candidate for later |
 | D-5 | In the browser tests of uncommitted changes the answers of Git are the test's own | Recorded in Slice 8; the server's test with a real repository is unchanged and passed |
 | D-6 | No pass with a screen reader | Planned so (plan, VC-15) |
@@ -68,7 +68,7 @@ Nothing was deferred or dropped but what is named here.
 
 ## Verification
 
-- **Full Tests** at `ef539f1`, clean, 2026-12-31: **8,531 of 8,532 passed**, 58 skipped by their own conditions, the 32 complex infrastructure files left out. The one failure, `readme-opening` in Chromium, passed alone (8 of 8) and did not come again in 340 repeated openings. It is in [FLAKY.md](../../../../../tests/status/FLAKY.md); **its cause is not established** (`Q-093`).
+- **Full Tests** at `ef539f1`, clean, 2026-12-31: **8,531 of 8,532 passed**, 58 skipped by their own conditions, the 32 complex infrastructure files left out. The one failure, `readme-opening` in Chromium, passed alone (8 of 8) and did not come again in 340 repeated openings. It is in [FLAKY.md](../../../../../tests/status/FLAKY.md); **its cause is not established** (`Q-093`). Accepted by the Product Owner, 2027-01-01 («Да, закрывай»).
 - **Complex infrastructure tests** that the Story affects ran at the second commit and passed in the end: the real package assembled, packed, installed and used (293 entries), `presentation-build`, `presentation-release`, `local`, `bc-12`.
 - **Show-Runners:** none; no profile is configured.
 - **Not verified:** a real agent in the Workbench; Safari and Chrome themselves; a screen reader; Linux; a real touchpad or touch device.
@@ -85,12 +85,13 @@ Run in the private copy of the repository at `ef539f1` with these uncommitted ch
 | `apps/studio -- documents-links` | 16 passed, 5 s; it turned out to test Studio's link check on invented projects and says nothing of these documents |
 | `tools/presentation -- changelog impact guards presentation-closure` | 76 passed, 4 s |
 | Every link and heading anchor in `knowledge/fundamental/` and in the changed records of this Story, by a script | One finding, older: an example address in `agent-integrations.md` that is no link target |
-| `tools/presentation impact` | 22 pages, as expected before `verify-page` |
+| `tools/presentation impact` | 22 pages before the commit; after `verify-page` at `37f77ef` no drift, no open page |
+| After `verify-page`, in the private copy at `37f77ef`: `public-documentation`, whole, and `tools/presentation -- impact` | 120 passed, 3 s; 15 passed, 8 s |
 | `rdd validate`, `git diff --check` | 0 errors, 0 warnings; clean |
 
 ## Product obligations
 
-- **PM-1.** After Fundamental was updated, `impact` names 22 pages, all for four documents of `knowledge/fundamental/product/`. Each was compared with the changes; none had to be edited. `product/workbench.md` is a declared source of five pages now. The record is [page by page](./documentation-check.md#at-reconcile). **Open:** `verify-page`, which takes only committed sources. The Workbench is **Available** by the existing definition; the sentence that the published `3.1.1` has the World only must change when a version with it is published.
+- **PM-1.** After Fundamental was updated, `impact` names 22 pages, all for four documents of `knowledge/fundamental/product/`. Each was compared with the changes; none had to be edited. `product/workbench.md` is a declared source of five pages now. The record is [page by page](./documentation-check.md#at-reconcile). **Verified** at `37f77ef`, all 22 pages with `verify-page`, one by one. The Workbench is **Available** by the existing definition; the sentence that the published `3.1.1` has the World only must change when a version with it is published.
 - **PM-2:** no presentation release was produced.
 - **PM-3:** one entry under "Unreleased", New. Nothing is asked of a user after updating. The faults corrected on the way were never published and have no entry.
 
@@ -125,9 +126,11 @@ Kept in `Q-094`. None of it blocks the closure.
 
 ## Before the closure
 
-1. **The commit** of this state, which the orchestrating agent makes; then `verify-page` for the 22 pages, one by one, each with its heading in the record, the impact check without an open page, and the validator.
-2. **A disposition of D-3.**
-3. **The Product Owner's disposition of the one failure of Full Tests,** recorded here in his words. It was named in his agent's order for this Reconcile as something to state openly.
-4. Then `6. Reconcile` and the row of the version hub become `Completed`.
+**Settled on 2027-01-01.** The Product Owner was asked whether to close the Story with the messages in the Workbench staying, which depart from his decision of 2026-12-18 for the page, with the one failure of Full Tests accepted, and with local commits on `v3.2`. He answered: **«Да, закрывай»**.
+
+1. **The commit** is `37f77ef`, made by the orchestrating agent. All 22 pages were then verified, one by one, each with its heading in the record; the impact check has no open page and the validator passes.
+2. **D-3** is accepted; the specification and the hub say so, with the earlier decision beside it.
+3. **The one failure of Full Tests** is accepted; `Q-093` stays `Open`.
+4. `6. Reconcile` and the row of the version hub are `Completed`.
 
 Closing this Story says nothing about release readiness. Nothing was pushed.

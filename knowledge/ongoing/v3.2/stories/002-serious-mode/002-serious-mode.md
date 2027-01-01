@@ -6,15 +6,19 @@
 ## Relevant tags
 
 - `+product/studio.md`
+- `+product/workbench.md`
 - `+product/visual-world.md`
 - `+technical/studio.md`
 - `+technical/visual-world.md`
 - `+product/public-documentation.md`
 - `+product/distribution.md`
 - `+technical/workspace-architecture.md`
+- `+technical/distribution.md`
+- `+technical/public-documentation.md`
+- `+product/cli.md`
 - `+testing/test-infrastructure.md`
 
-The first four were given with the request; the others were discovered as affected.
+`studio.md` and `visual-world.md` of both folders were given with the request; `product/workbench.md` came with Reconcile; the others were discovered as affected.
 
 ## Stages
 
@@ -24,8 +28,8 @@ The first four were given with the request; the others were discovered as affect
 | 2. Plan | Completed (approved by the orchestrating agent under the Product Owner's delegation of 2026-12-30) | [02-plan.md](./02-plan.md) |
 | 3. Sandbox | Completed (approved by the Product Owner on 2026-12-30, as shown; case `apps/sandbox/src/experiments/v3.2/002-serious-mode/`, route `#/v3.2/002-serious-mode`) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
 | 4. Tasks | Completed (approved by the orchestrating agent under the Product Owner's delegation of 2026-12-30) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | In Progress (14 of 14 parent slices complete; the work is committed on `v3.2` as `258659b`; the verified pages, the records and five complex tests that are stale in that commit follow in a second local commit, whose gate passed on 2026-12-31; next action: Full Tests on the committed revision, when the orchestrating agent says so) | [03-implementation-log.md](./03-implementation-log.md) |
-| 6. Reconcile | Not Started | |
+| 5. Implement | Completed (2026-12-31: 14 of 14 parent slices; commits `258659b` and `ef539f1` on `v3.2`, not pushed; Full Tests at `ef539f1`: 8,531 of 8,532 passed, the one failure is a registered flaky test) | [03-implementation-log.md](./03-implementation-log.md) |
+| 6. Reconcile | In Progress (ordered by the Product Owner on 2027-01-01; done up to the commit that `verify-page` needs, and two dispositions are open) | [04-reconcile.md](./04-reconcile.md#before-the-closure) |
 
 ## Key Decisions / Open Questions
 
@@ -35,7 +39,7 @@ The first four were given with the request; the others were discovered as affect
 - **Specification, plan and tasks: the Product Owner delegated their approval to the orchestrating agent,** 2026-12-30: «Я даю тебе на откуп ... ты имеешь право утверждать спецификацию, план», «я даю автоматически approve, пускай он дальше имплементит аж, и пока только дойдет до реконсайла и остановится». He has not approved their content himself. An approval is recorded here only after the orchestrating agent gave it.
 - **Specification and plan: approved by the orchestrating agent,** 2026-12-30, after reading both in full, with three corrections that are made: no existing element of the world moves at 1280 px and more (FR-007); the availability definition is applied and not changed; a VoiceOver pass is recorded as not done. It also confirmed that open pages do not follow a switch made elsewhere (FR-060), and the names on the switches, "World view" and "Workbench view".
 - **Not delegated:** constitutional and Product Methodology changes, availability terms, Release Blockers, Known Behavior, commits, pushes, publication, a full regression suite between slices, a slice whose verification exceeds ten minutes.
-- **Reconcile does not start by itself.** The Product Owner tries the result first. He expects to close the Story as a first version and to polish it with later fixes or Stories.
+- **Reconcile was ordered by the Product Owner on 2027-01-01:** «Все, что мне нужно, это чтобы ты сделал reconcile». He uses the result afterwards and polishes it with later fixes or Stories; the Story closes as a first version.
 
 ### Decisions of the Product Owner
 
@@ -70,7 +74,7 @@ One set of properties for two layouts; the world's rules reused through an inter
 
 - [Story v3.2/001](../001-agent-context-usage-indicator/001-agent-context-usage-indicator.md) is suspended after 3 of 7 slices. Its server part is in the code, no bar is shown in either presentation. This Story gives both a shared terminal head with a place for the bar and touches nothing of 001.
 - PM-1 and PM-3 apply. PM-2 is not triggered. No Show-Runner profile is configured.
-- No Issue or Release Blocker was registered.
-- **To tell the Product Owner before Reconcile** (the orchestrating agent does it): the pages call Serious Mode Available by the existing definition; the name of the switch in the world.
+- Issues `Q-093` and `Q-094` were registered at Reconcile; `Q-094` keeps the open proposals and later candidates. No Release Blocker.
+- **To tell the Product Owner** (the orchestrating agent does it): the pages call Serious Mode Available by the existing definition; the name of the switch in the world.
 - **Tasks: approved by the orchestrating agent,** 2026-12-30, with the planned changes to assertions of slices 2, 3 and 13 and the complex infrastructure test `presentation-build` in slice 3. It is asked after slices 2, 7 and 12, and slice 13 stayed blocked until it confirmed the constitutional wording on 2026-12-31.
-- **Next:** see the [implementation log](./03-implementation-log.md).
+- **Next:** [what is missing before the closure](./04-reconcile.md#before-the-closure).

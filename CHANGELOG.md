@@ -4,6 +4,10 @@ What changed for users in each version of RDD Toolkit, newest first. "Unreleased
 
 ## Unreleased
 
+### New
+
+- Studio has a second view, the Workbench: your project's knowledge as a tree, documents beside it and terminals below, in windows that fill the page as in a code editor. "Workbench view" at the top right changes to it and "World view" changes back. Your open work stays as it is, and Studio remembers the view you chose.
+
 ## 3.1.1 (2026-12-27)
 
 This version bundles RDD methodology 3.1.1.

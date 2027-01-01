@@ -1,4 +1,4 @@
-# Public Documentation check (PM-1, slice 14)
+# Public Documentation check (PM-1, slice 14 and Reconcile)
 
 Each heading names a page, so that `verify-page <page> --record <this file>#<anchor>` can cite it. Checked on 2026-12-31 against the working tree on `deeec6b`, whose changes of this Story were not committed then.
 
@@ -92,3 +92,97 @@ Their declared sources are unchanged and their digests current, so none needs `v
 | `reference/agent-integrations` | What Studio passes, states, images. Accurate |
 | `reference/project-structure` | What Studio writes in the project: unchanged. Accurate |
 | `reference/records` | That Studio shows recorded states. Accurate |
+
+## At Reconcile
+
+Read on 2027-01-01, after the Fundamental documents had been updated. Impact check: 22 pages, all of them for changes of `cli.md`, `distribution.md`, `studio.md` or `visual-world.md` in `knowledge/fundamental/product/`. No other declared source has changed since `ef539f1`.
+
+**Method.** The differences of the four documents were compared with every mention of Studio, its views, its settings and the package in each page; the passages on the two views, the Workbench and what Studio writes were read in full. **No page had to be edited.** The new `product/workbench.md` is declared as a source of the five pages that describe the Workbench, with a digest of zeros until they are verified. `verify-page` takes only committed sources, so each page is verified with its heading below after the commit.
+
+### At Reconcile: introduction
+
+Changed source: `cli.md`. The page calls Studio "a local visual app for an RDD project" and says nothing of views or settings. Accurate.
+
+### At Reconcile: getting-started
+
+Changed source: `distribution.md` (how many files the package of the current state holds). The page names no number and nothing of Studio's page. Accurate.
+
+### At Reconcile: getting-started/installation
+
+Changed sources: `cli.md`, `distribution.md`, `studio.md`. What is needed, what is installed and the launcher are untouched by the second view; the page gives no count of files and does not speak of settings. Accurate.
+
+### At Reconcile: getting-started/new-project
+
+Changed sources: `cli.md`, `distribution.md`. The page does not mention Studio. Accurate.
+
+### At Reconcile: concepts/governing-documents
+
+Changed sources: `cli.md`, `studio.md`. Discard Changes as the one other way is the same in both views. Accurate.
+
+### At Reconcile: concepts/roles
+
+Changed source: `studio.md`. The page does not mention Studio. Accurate.
+
+### At Reconcile: story-lifecycle
+
+Changed source: `studio.md`. The page names no control of Studio. Accurate.
+
+### At Reconcile: guides/ai-agents
+
+Changed source: `studio.md`. Terminals, their states, images and what Studio passes are one code for both views. Accurate.
+
+### At Reconcile: guides/parallel-work
+
+Changed sources: `cli.md`, `studio.md`. The page sends the reader to the World for how a Superstory is drawn, by a link that names the Ongoing city. Accurate.
+
+### At Reconcile: guides/updating
+
+Changed sources: `distribution.md`, `studio.md`. Only Discard Changes is named. Accurate.
+
+### At Reconcile: studio
+
+Changed sources: `cli.md`, `distribution.md`, `studio.md`, `visual-world.md`. Added: `workbench.md`. *Two views*, *The Workbench*, *What Studio reads and writes* and the list of what Studio does not do were read in full beside the new Fundamental text: the switch, what it keeps and does not keep, the file, the arrangement, 1,500, 1,024 and 960 pixels and the pad say the same. Accurate.
+
+### At Reconcile: studio/visual-world
+
+Changed sources: `studio.md`, `visual-world.md`. The page describes the World alone and says so; the three theme choices of the Workbench agree. Accurate.
+
+### At Reconcile: studio/knowledge
+
+Changed sources: `studio.md`, `visual-world.md`. Added: `workbench.md`. *Knowledge as a tree* and *Documents side by side* were read in full beside it: order, rows, "latest", keys, the pin and the second window agree. Accurate.
+
+### At Reconcile: studio/terminals
+
+Changed sources: `distribution.md`, `studio.md`, `visual-world.md`. Added: `workbench.md`. *Terminals in the Workbench* and *Running a command from a row* were read in full beside it, with the sentences on messages that only the Workbench shows. Accurate. **It depends on a decision:** if those messages were taken away ([04-reconcile.md](./04-reconcile.md#deviations)), this page and Troubleshooting would change again.
+
+### At Reconcile: reference/cli
+
+Changed sources: `cli.md`, `studio.md`. The row of `rdd studio` names both choices and the folder. Accurate.
+
+### At Reconcile: reference/skills
+
+Changed source: `studio.md`. That Studio can send the commands holds in both views. Accurate.
+
+### At Reconcile: reference/agent-integrations
+
+Changed source: `studio.md`. What Studio passes, the states and images are unchanged. Accurate.
+
+### At Reconcile: reference/project-structure
+
+Changed sources: `cli.md`, `distribution.md`, `studio.md`, `visual-world.md`. What Studio writes in the project is unchanged; the two settings are outside it, which the page does not treat. Accurate.
+
+### At Reconcile: reference/records
+
+Changed source: `studio.md`. That Studio shows the recorded states and never an invented one holds in both views. Accurate.
+
+### At Reconcile: reference/platforms
+
+Changed sources: `cli.md`, `distribution.md`, `studio.md`, `visual-world.md`. Added: `workbench.md`. The Workbench's row and its line of what was tested agree with its verification state. The page does not say that a remembered view was not tried in an installed package; it says that the Workbench is not in the published version. Accurate.
+
+### At Reconcile: reference/troubleshooting
+
+Changed sources: `cli.md`, `studio.md`. Where the reasons of a refused terminal, input or command are said in each view agrees with the new text. Accurate, with the same dependence on a decision as *studio/terminals*.
+
+### At Reconcile: reference/glossary
+
+Changed source: `visual-world.md`. Added: `workbench.md`. Knowledge window, Letter, Workbench and World agree. Accurate.

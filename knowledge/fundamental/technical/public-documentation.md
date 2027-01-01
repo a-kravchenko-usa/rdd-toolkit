@@ -16,7 +16,7 @@ Technical description of the public Documentation workspace and the presentation
   - `index.ts`: exports `validate`, `assetInventory`, `formatVersion`, `buildModel`, `modelOf`, `hierarchyOf`, `root` and the types.
   Each ported module's header names its Landing source, the commit and the source's SHA-256.
 - **Data:** `documentation.json`, `content/**.md`, `media/`, `LICENSE` (the Toolkit's MIT), `README.md` (the authoring guide), `FORMAT.md`, `sources.json` (per page: declared sources with their SHA-256 as last verified, and the record and revision of that verification), `approved-removals.json`.
-- **Extra reads:** `rddTest.extraReads` lists `presentation-releases/`, `tests/reporter/src/` and every declared source (exact paths, or directory prefixes), so an affected run selects this workspace whenever one changes (see [test-infrastructure.md](../testing/test-infrastructure.md)).
+- **Extra reads:** `rddTest.extraReads` lists `presentation-releases/`, `tests/reporter/src/` and every declared source (exact paths, or directory prefixes such as `apps/studio/src/shared/` and `packages/presentation/src/workbench/`), so an affected run selects this workspace whenever one changes (see [test-infrastructure.md](../testing/test-infrastructure.md)).
 
 ## `tools/presentation/` (`@rdd-toolkit/presentation-tools`)
 

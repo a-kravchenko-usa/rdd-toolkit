@@ -1150,6 +1150,10 @@
         {
           "path": "apps/studio/src/server/settings/word-file.ts",
           "sha256": "c5c3ed5c35d70cbfea17319e4ba58223db2301c68e0f66212741b4d0535712e6"
+        },
+        {
+          "path": "knowledge/fundamental/product/workbench.md",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
       ],
       "verified": {
@@ -1270,6 +1274,10 @@
         {
           "path": "packages/presentation/src/workbench/versions.ts",
           "sha256": "9503d43991404b2c407c9acea92eddaee4b6f51e69dab86cce64c469e901cc14"
+        },
+        {
+          "path": "knowledge/fundamental/product/workbench.md",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
       ],
       "verified": {
@@ -1374,6 +1382,10 @@
         {
           "path": "apps/studio/src/page/workbench/whole.ts",
           "sha256": "030e1478395dc9b3d85a4cae10dead8e2e660d62939826c942c7fc5ecf3e5a46"
+        },
+        {
+          "path": "knowledge/fundamental/product/workbench.md",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
       ],
       "verified": {
@@ -1758,6 +1770,10 @@
         {
           "path": "apps/studio/src/shared/mode.ts",
           "sha256": "a5c3018e8ea718acb65ab07a39ecdd3b56ccab89dc08bfdff6a0bc44cc340bdd"
+        },
+        {
+          "path": "knowledge/fundamental/product/workbench.md",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
       ],
       "verified": {
@@ -1942,6 +1958,10 @@
         {
           "path": "apps/studio/src/page/workbench/KnowledgeWindow.tsx",
           "sha256": "9703e8dd6107a7a0f09dc970a9fcd42dc7f9398be4214063a0c7a6c35037b3c5"
+        },
+        {
+          "path": "knowledge/fundamental/product/workbench.md",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
       ],
       "verified": {

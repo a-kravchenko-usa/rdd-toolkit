@@ -674,7 +674,7 @@ No failed attempt. **All 14 parent slices are complete.** Full Tests follows on 
 | 0 | `tools/presentation -- impact local guards` | 2 | 63 passed, **1 failed** | 10 s |
 | 0 | `tools/presentation`, whole, with its complex tests | 2 | 356 passed, **1 failed** | 222 s |
 | 0, again | `tools/presentation -- presentation-release packed-artifact`; then `presentation-version`, which uses the same helper | 2 | 22 and 27 passed | 148 s, 68 s |
-| 1 | `apps/studio -- documents-links` (every link in Knowledge); `tools/methodology`, whole | 4, 2 | 16 and 487 passed | 3 s, 12 s |
+| 1 | `apps/studio -- documents-links` (corrected on 2027-01-01: it tests Studio's link check on invented projects, not the links in Knowledge, as stood here); `tools/methodology`, whole | 4, 2 | 16 and 487 passed | 3 s, 12 s |
 | 2 | `packages/core` and `packages/agents`, whole: not run since 2026-12-27 | 4 | 1,284 and 449 passed | 29 s, 19 s |
 
 Reused: everything else of the Commit Gate at the first commit, as no product code has changed. CPU 472 % at most.
@@ -705,3 +705,60 @@ No slice and neither gate had run them, although an affected complex test belong
   - **Direction of the orchestrating agent,** the same night, on the Product Owner's words for it («Все, что нужно там по тестам, по имплементации, я разрешаю»), after it had checked the five modules itself: one single further attempt for this one test, no standing exception.
   - **Third attempt:** line 228 reads 217; `tools/distribution -- assembly`, 2 workers: **39 passed**, 26 s.
 - **`258659b` holds all of these stale tests** (`local`, `presentation-release`, `assembly`, `publication`, `bc-12`); the second commit corrects them.
+
+## Second commit
+
+`ef539f1` on `v3.2`, 2026-12-31, made by the orchestrating agent; not pushed.
+
+## Full Tests
+
+**2026-12-31, 23:25 to 23:51. Passed: 8,532 executed, 8,531 passed, 1 failed, which is confirmed flaky** and registered in [FLAKY.md](../../../../../tests/status/FLAKY.md) under `TEST_METHODOLOGY.md`, section 6.
+
+- **Revision and tree:** `ef539f1`, clean. Run in the private copy of the repository, brought to that commit and built there; nothing was edited during the run.
+- **Command:** the ordinary set of `npm test -- --ordinary`, in fifteen parts through the same recording runner, because that command takes no worker limit: for each workspace `npm test -- --workspace <workspace> -- --exclude <each of its listed files> --maxWorkers=<n>`. One part after the other, `caffeinate -i`; the tests that measure time ran alone, as the configuration does it.
+- **Left out:** the 32 complex infrastructure test files of `tests/complex-tests.json`. Those that this Story affects ran at the second commit.
+- **Duration:** 1,541 s, about 26 minutes. CPU at most 478 % of the 600 % allowed.
+- **Not executed:** 58, skipped by their own conditions, most of them for Linux.
+- No part was interrupted.
+
+| Workspace | Workers | Complex files left out | Passed | Failed | Skipped | Time |
+|---|---|---|---|---|---|---|
+| `packages/schemas` | 4 | 0 | 27 | 0 | 0 | 1 s |
+| `packages/methodology` | 4 | 0 | 247 | 0 | 0 | 1 s |
+| `packages/core` | 4 | 1 | 1282 | 0 | 23 | 28 s |
+| `packages/agents` | 4 | 0 | 449 | 0 | 1 | 17 s |
+| `packages/presentation` | 4 | 0 | 1296 | 0 | 0 | 6 s |
+| `apps/sandbox` | 4 | 0 | 107 | 0 | 0 | 1 s |
+| `public-documentation` | 4 | 1 | 117 | 0 | 0 | 2 s |
+| `tools/methodology` | 2 | 0 | 487 | 0 | 0 | 15 s |
+| `tools/migration-fixtures` | 2 | 0 | 55 | 0 | 0 | 1 s |
+| `tools/presentation` | 2 | 10 | 178 | 0 | 0 | 3 s |
+| `tools/distribution` | 2 | 13 | 483 | 0 | 0 | 16 s |
+| `tests/reporter` | 4 | 4 | 69 | 0 | 0 | 4 s |
+| `apps/studio` | 4 | 1 | 2560 | 0 | 32 | 246 s |
+| `apps/cli` | 4 | 1 | 815 | 0 | 2 | 423 s |
+| `tests/browser` | 3 | 1 | 359 | 1 | 0 | 777 s |
+
+**The failure.** `tests/browser`, `readme-opening.test.ts`, in Chromium at 1280 by 800: the page did not say "Up to date" within 30 s. Alone, with no code changed, the file passed, 8 of 8. Because the test concerns the order of messages at the start, and this Story changed `App.tsx`, the same opening was repeated by a script, 200 times at `ef539f1` and 140 times at `deeec6b`: it failed in neither. The Story is not shown to be its cause; the cause is not established. Nothing was changed for it.
+
+**Implement is complete.**
+
+## For Reconcile
+
+**Used on 2027-01-01** by [04-reconcile.md](./04-reconcile.md), which holds the outcome and what is open. Collected on the way, as it stood before:
+
+- **Fundamental, found by search, to be read whole then:**
+  - `product/studio.md`: the two views; "there is no file tree" (Documents, limits); *the file* of the theme, now two files and the exception's new name; the status list of what Studio does not do.
+  - `product/visual-world.md`: that the World is one of two views, and the switch in it. The plan expects a new `product/workbench.md` to be clearer than doubling both files.
+  - `product/distribution.md` and `technical/distribution.md`: 288 entries of the package, now 293, Studio 121; the statement `studio-documents`; the installed checks write only the theme.
+  - `technical/studio.md`: the two layouts on one set of properties, `layout/`, `workbench/`, `mode/`, `terminal/emulators.ts`, `settings/word-file.ts`, the guards.
+  - `technical/visual-world.md` and `technical/workspace-architecture.md`: the internal entry `./workbench`, the parts taken out of `Cloud.tsx` and `PaperComposer.tsx`, 255 names of the foundation.
+  - `technical/public-documentation.md`, `product/public-documentation.md`: 22 picture placeholders, two more folders of declared sources.
+  - `testing/test-infrastructure.md`: the new suites and helpers, the latest Full Tests, and that a slice must also run the complex tests it affects.
+- **PM-1 again after Fundamental:** the pages declare `studio.md`, `visual-world.md` and `distribution.md`, so the impact check will name them.
+- **PM-3, drafts for "Unreleased"** (nothing was written to `CHANGELOG.md`):
+  - New: Studio has a second view, the Workbench: your knowledge as a tree, documents beside it and terminals below, in windows that fill the page like in a code editor. "Workbench view" at the top right changes to it, "World view" back; open work stays as it is, and Studio remembers the view you chose.
+  - The held arrow key and the other faults corrected on the way were never published and need no entry.
+- **To tell the Product Owner before Reconcile:** the pages call the Workbench **Available**, by the existing definition; the sentence that the published 3.1.1 has the World only must change when a version with it is published.
+- **Open proposals and later candidates** stand in the [hub](./002-serious-mode.md): an obligation that every feature works in both views, a question on the first start, "Show" at a running session, a mark on a folded version, and the three things that a change of view does not keep.
+- **Not verified:** a screen reader; Safari and Chrome themselves; Linux; an installed package with the remembered view; a real agent in the Workbench.

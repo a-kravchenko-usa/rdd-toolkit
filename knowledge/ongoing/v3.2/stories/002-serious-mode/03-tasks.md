@@ -195,8 +195,8 @@ Breakdown of the [plan](./02-plan.md), approved on 2026-12-30. Visual reference 
     - **Scenarios:** SC-005, whole. **Estimate: 4 min**
   - **Measured: about 1 min 10 s** (2026-12-31)
   - **Show-Runners (after tests pass):** None: no profile exists
-- [ ] **14. Documentation**
-  - **State (2026-12-31):** written, checked and validated; open are `verify-page` for seven pages and the impact check, which need committed sources ([record](./documentation-check.md)).
+- [x] **14. Documentation**
+  - **Measured: about 5 s** of tests (2026-12-31); nine pages verified one by one at `258659b` ([record](./documentation-check.md))
   - **Scope:** the public pages of the [specification's list](./01-spec.md#12-non-functional-requirements): each changed or checked for two presentations, the switch, Knowledge as a tree and the glossary's names; no page says any more that Studio has no file tree or cannot split terminals; new pictures only where a page needs one. **Not here:** sentences about remembering the mode (slice 13). Until slice 13 is done the pages say nothing about whether the choice lasts.
   - **Dependencies:** 12
   - **Requirements:** FR-052; AC-045; VC-13

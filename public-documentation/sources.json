@@ -153,12 +153,12 @@
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "99e9abc54d831fded395bffc5fac486ac7a042b7ddd32d43fba8358c887f5dc3"
+          "sha256": "ea717e0a9ee58edcfb7958d3b75cb40fe8b2905744aa7d6c5c3698baab2b53c3"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#getting-startedinstallation",
-        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
+        "record": "knowledge/ongoing/v3.2/stories/002-serious-mode/documentation-check.md#getting-startedinstallation",
+        "revision": "258659b67e52948f9d7bdf9878779e9a93ee37a9"
       }
     },
     "getting-started/new-project": {
@@ -1045,7 +1045,7 @@
         },
         {
           "path": "packages/presentation/src/commands/PaperComposer.tsx",
-          "sha256": "9695523cbf743ed1075f361533c204e054030313434b160f6d4e9e0406457f5d"
+          "sha256": "699d4ea7ee1dd4250fc5364e7a105d8e9bd0000dff0deaa7980151d79a8af670"
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
@@ -1061,23 +1061,23 @@
         },
         {
           "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
-          "sha256": "4115697cbc02a1c9736a6e6096fe24f7ba7e5bb124fb8231f0878faf3e9a0f4d"
+          "sha256": "68df1884c8975cc23db0936281a1561b5944ee701c56c3c1de06ad145de9d056"
         },
         {
           "path": "apps/studio/src/page/documents/editor-config.ts",
-          "sha256": "94a27e725d9d7ba047c4a2a7ee231dd7cff1392b0a59fe73576b4565881483a6"
+          "sha256": "716a20dac0b383db76b95bf893df4e4f29020f2170943009265a36d11565c174"
         },
         {
           "path": "apps/studio/src/page/search/KiteSearch.tsx",
-          "sha256": "8141aee57b3d08037aacfe912dd54da979bd774a353385e279e3399f9f2fa533"
+          "sha256": "8ad2a4fee5bf0935f0fcb60da0b31ab57b136b5ac3b2e58d18cfd35c41e2451f"
         },
         {
           "path": "apps/studio/src/page/search/SearchForm.tsx",
-          "sha256": "53ed4c804c23ea576c6709e9f7a81f0702ed4ab72a37fff3c47a66d0b9636cc4"
+          "sha256": "5053e2b242985a330e388f7949f6902a1299fe99b6ce1de213704fc64fb32a57"
         },
         {
           "path": "apps/studio/src/page/workingTree/ReviewWindow.tsx",
-          "sha256": "4f9b440a5bf9fc8ac1df268679f5789bb399ce77cf6da00417b62beafcb7ffb2"
+          "sha256": "cb2787a1a73e34298e868e90494ce2feb6b40a60a4aed0b778bc598519a98d63"
         },
         {
           "path": "apps/studio/src/page/workingTree/words.ts",
@@ -1085,7 +1085,7 @@
         },
         {
           "path": "packages/presentation/src/foundation/chrome/cloud/Cloud.tsx",
-          "sha256": "c246043cb2bac1a9a67f944e9ff2538c6c6edea70e58047ff24286f788e75d7c"
+          "sha256": "7beef9f726f711b08eae534b8b81596c58bf2db8eab0749e73658cf002cfc6d6"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -1113,48 +1113,48 @@
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "99e9abc54d831fded395bffc5fac486ac7a042b7ddd32d43fba8358c887f5dc3"
+          "sha256": "ea717e0a9ee58edcfb7958d3b75cb40fe8b2905744aa7d6c5c3698baab2b53c3"
         },
         {
           "path": "apps/studio/src/shared/mode.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "a5c3018e8ea718acb65ab07a39ecdd3b56ccab89dc08bfdff6a0bc44cc340bdd"
         },
         {
           "path": "apps/studio/src/page/mode/place.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "a4d00a30de08d1f3de4ef74aa65b2ad389aa20af7c83fbd6e41fc93861c42847"
         },
         {
           "path": "apps/studio/src/page/workbench/WorkbenchLayout.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "7346a9ed4d3201f0419eff76404da237df740e8fb0ac3c312a3918d66dd8a8e1"
         },
         {
           "path": "apps/studio/src/page/workbench/Chips.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "08a2bc5015f53a426e5469ccf5c7337661b8aad3de3bcc06b2dad3ae4a008eea"
         },
         {
           "path": "apps/studio/src/page/workbench/arrangement.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "7234ea335f25a43823a83064ea3e18164cd50973c43a7bd54f6ec8e096d73c22"
         },
         {
           "path": "apps/studio/src/page/workbench/words.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "09168051dfc98fa5b32f74b97a05f765a27aa905fa48e67c38831aac3252f331"
         },
         {
           "path": "apps/studio/src/server/mode/service.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "22d7a98e81c070e0847504b5bcbb51fe748d1a71abca9ebc278ee7279f15c61a"
         },
         {
           "path": "apps/studio/src/server/mode/file.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "e4da004e1b0df74e83ebb62bb672d786c55270df9594fdaa68dc42b1e665927a"
         },
         {
           "path": "apps/studio/src/server/settings/word-file.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "c5c3ed5c35d70cbfea17319e4ba58223db2301c68e0f66212741b4d0535712e6"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#studio",
-        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
+        "record": "knowledge/ongoing/v3.2/stories/002-serious-mode/documentation-check.md#studio",
+        "revision": "258659b67e52948f9d7bdf9878779e9a93ee37a9"
       }
     },
     "studio/visual-world": {
@@ -1173,16 +1173,16 @@
         },
         {
           "path": "apps/studio/src/shared/mode.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "a5c3018e8ea718acb65ab07a39ecdd3b56ccab89dc08bfdff6a0bc44cc340bdd"
         },
         {
           "path": "apps/studio/src/page/workbench/Chips.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "08a2bc5015f53a426e5469ccf5c7337661b8aad3de3bcc06b2dad3ae4a008eea"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#studiovisual-world",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.2/stories/002-serious-mode/documentation-check.md#studiovisual-world",
+        "revision": "258659b67e52948f9d7bdf9878779e9a93ee37a9"
       }
     },
     "studio/knowledge": {
@@ -1193,7 +1193,7 @@
         },
         {
           "path": "packages/presentation/src/commands/PaperComposer.tsx",
-          "sha256": "9695523cbf743ed1075f361533c204e054030313434b160f6d4e9e0406457f5d"
+          "sha256": "699d4ea7ee1dd4250fc5364e7a105d8e9bd0000dff0deaa7980151d79a8af670"
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
@@ -1209,23 +1209,23 @@
         },
         {
           "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
-          "sha256": "4115697cbc02a1c9736a6e6096fe24f7ba7e5bb124fb8231f0878faf3e9a0f4d"
+          "sha256": "68df1884c8975cc23db0936281a1561b5944ee701c56c3c1de06ad145de9d056"
         },
         {
           "path": "apps/studio/src/page/documents/editor-config.ts",
-          "sha256": "94a27e725d9d7ba047c4a2a7ee231dd7cff1392b0a59fe73576b4565881483a6"
+          "sha256": "716a20dac0b383db76b95bf893df4e4f29020f2170943009265a36d11565c174"
         },
         {
           "path": "apps/studio/src/page/search/KiteSearch.tsx",
-          "sha256": "8141aee57b3d08037aacfe912dd54da979bd774a353385e279e3399f9f2fa533"
+          "sha256": "8ad2a4fee5bf0935f0fcb60da0b31ab57b136b5ac3b2e58d18cfd35c41e2451f"
         },
         {
           "path": "apps/studio/src/page/search/SearchForm.tsx",
-          "sha256": "53ed4c804c23ea576c6709e9f7a81f0702ed4ab72a37fff3c47a66d0b9636cc4"
+          "sha256": "5053e2b242985a330e388f7949f6902a1299fe99b6ce1de213704fc64fb32a57"
         },
         {
           "path": "apps/studio/src/page/workingTree/ReviewWindow.tsx",
-          "sha256": "4f9b440a5bf9fc8ac1df268679f5789bb399ce77cf6da00417b62beafcb7ffb2"
+          "sha256": "cb2787a1a73e34298e868e90494ce2feb6b40a60a4aed0b778bc598519a98d63"
         },
         {
           "path": "apps/studio/src/page/workingTree/words.ts",
@@ -1233,7 +1233,7 @@
         },
         {
           "path": "packages/presentation/src/foundation/chrome/cloud/Cloud.tsx",
-          "sha256": "c246043cb2bac1a9a67f944e9ff2538c6c6edea70e58047ff24286f788e75d7c"
+          "sha256": "7beef9f726f711b08eae534b8b81596c58bf2db8eab0749e73658cf002cfc6d6"
         },
         {
           "path": "knowledge/fundamental/product/studio.md",
@@ -1249,32 +1249,32 @@
         },
         {
           "path": "apps/studio/src/page/workbench/Knowledge.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "892015dee3497eb690465b2b07392966279766f56efffdede117cc21d4cac9ad"
         },
         {
           "path": "apps/studio/src/page/workbench/KnowledgeWindow.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "9703e8dd6107a7a0f09dc970a9fcd42dc7f9398be4214063a0c7a6c35037b3c5"
         },
         {
           "path": "apps/studio/src/page/workbench/Documents.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "a64b174cc3a8fc75ffc4f43e08bc51b27b0eb4ea9d1796de030870d45e876166"
         },
         {
           "path": "packages/presentation/src/workbench/outline.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "8cc7d2b43900ab2363013491d7513a7f6905a0c686fa859f8c310e67a4454654"
         },
         {
           "path": "packages/presentation/src/workbench/states.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "94b38e4078e2bdc5cc26a5e56e8a750e8301b09c3ba7864121de4965e2139337"
         },
         {
           "path": "packages/presentation/src/workbench/versions.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "9503d43991404b2c407c9acea92eddaee4b6f51e69dab86cce64c469e901cc14"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#studioknowledge",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.2/stories/002-serious-mode/documentation-check.md#studioknowledge",
+        "revision": "258659b67e52948f9d7bdf9878779e9a93ee37a9"
       }
     },
     "studio/terminals": {
@@ -1285,7 +1285,7 @@
         },
         {
           "path": "packages/presentation/src/commands/PaperComposer.tsx",
-          "sha256": "9695523cbf743ed1075f361533c204e054030313434b160f6d4e9e0406457f5d"
+          "sha256": "699d4ea7ee1dd4250fc5364e7a105d8e9bd0000dff0deaa7980151d79a8af670"
         },
         {
           "path": "packages/presentation/src/commands/StoryBoard.tsx",
@@ -1301,23 +1301,23 @@
         },
         {
           "path": "apps/studio/src/page/documents/DocumentWorkspace.tsx",
-          "sha256": "4115697cbc02a1c9736a6e6096fe24f7ba7e5bb124fb8231f0878faf3e9a0f4d"
+          "sha256": "68df1884c8975cc23db0936281a1561b5944ee701c56c3c1de06ad145de9d056"
         },
         {
           "path": "apps/studio/src/page/documents/editor-config.ts",
-          "sha256": "94a27e725d9d7ba047c4a2a7ee231dd7cff1392b0a59fe73576b4565881483a6"
+          "sha256": "716a20dac0b383db76b95bf893df4e4f29020f2170943009265a36d11565c174"
         },
         {
           "path": "apps/studio/src/page/search/KiteSearch.tsx",
-          "sha256": "8141aee57b3d08037aacfe912dd54da979bd774a353385e279e3399f9f2fa533"
+          "sha256": "8ad2a4fee5bf0935f0fcb60da0b31ab57b136b5ac3b2e58d18cfd35c41e2451f"
         },
         {
           "path": "apps/studio/src/page/search/SearchForm.tsx",
-          "sha256": "53ed4c804c23ea576c6709e9f7a81f0702ed4ab72a37fff3c47a66d0b9636cc4"
+          "sha256": "5053e2b242985a330e388f7949f6902a1299fe99b6ce1de213704fc64fb32a57"
         },
         {
           "path": "apps/studio/src/page/workingTree/ReviewWindow.tsx",
-          "sha256": "4f9b440a5bf9fc8ac1df268679f5789bb399ce77cf6da00417b62beafcb7ffb2"
+          "sha256": "cb2787a1a73e34298e868e90494ce2feb6b40a60a4aed0b778bc598519a98d63"
         },
         {
           "path": "apps/studio/src/page/workingTree/words.ts",
@@ -1325,7 +1325,7 @@
         },
         {
           "path": "packages/presentation/src/foundation/chrome/cloud/Cloud.tsx",
-          "sha256": "c246043cb2bac1a9a67f944e9ff2538c6c6edea70e58047ff24286f788e75d7c"
+          "sha256": "7beef9f726f711b08eae534b8b81596c58bf2db8eab0749e73658cf002cfc6d6"
         },
         {
           "path": "knowledge/fundamental/product/agent-integrations.md",
@@ -1353,32 +1353,32 @@
         },
         {
           "path": "apps/studio/src/page/workbench/Terminals.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "47b4efd19c522201752fa5bff564cd82fc9061974e7610674cc40f1f830ee67a"
         },
         {
           "path": "apps/studio/src/page/workbench/Composer.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "c4a65e4ba69affa9f6e38d5c2cbc0c19b71e1d2c97850cb61562690c48ac4bdb"
         },
         {
           "path": "apps/studio/src/page/workbench/Changes.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "90d87773ba8932580e3f94dd5e41458a201d169046aec93b5d4a84f7a2fbc619"
         },
         {
           "path": "apps/studio/src/page/workbench/Knowledge.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "892015dee3497eb690465b2b07392966279766f56efffdede117cc21d4cac9ad"
         },
         {
           "path": "packages/presentation/src/workbench/actions.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "910b5125ce3eea6a8c416734713cb4f86ebba496cc942b0308558688b86a97a4"
         },
         {
           "path": "apps/studio/src/page/workbench/whole.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "030e1478395dc9b3d85a4cae10dead8e2e660d62939826c942c7fc5ecf3e5a46"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#studioterminals",
-        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
+        "record": "knowledge/ongoing/v3.2/stories/002-serious-mode/documentation-check.md#studioterminals",
+        "revision": "258659b67e52948f9d7bdf9878779e9a93ee37a9"
       }
     },
     "reference/cli": {
@@ -1405,7 +1405,7 @@
         },
         {
           "path": "apps/cli/src/commands/studio.ts",
-          "sha256": "ed398641422f9ed76ed797ac02e1bf33ed8096cd64d11d2ba004a8c488c97aba"
+          "sha256": "1c480170e2c4dd371bc8ceed1be7da37fd5371bb0d317ef8b4609e183e583d18"
         },
         {
           "path": "apps/cli/src/commands/update.ts",
@@ -1457,8 +1457,8 @@
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#referencecli",
-        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
+        "record": "knowledge/ongoing/v3.2/stories/002-serious-mode/documentation-check.md#referencecli",
+        "revision": "258659b67e52948f9d7bdf9878779e9a93ee37a9"
       }
     },
     "reference/skills": {
@@ -1753,16 +1753,16 @@
         },
         {
           "path": "tools/distribution/contract/PLATFORMS.md",
-          "sha256": "99e9abc54d831fded395bffc5fac486ac7a042b7ddd32d43fba8358c887f5dc3"
+          "sha256": "ea717e0a9ee58edcfb7958d3b75cb40fe8b2905744aa7d6c5c3698baab2b53c3"
         },
         {
           "path": "apps/studio/src/shared/mode.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "a5c3018e8ea718acb65ab07a39ecdd3b56ccab89dc08bfdff6a0bc44cc340bdd"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#referenceplatforms",
-        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
+        "record": "knowledge/ongoing/v3.2/stories/002-serious-mode/documentation-check.md#referenceplatforms",
+        "revision": "258659b67e52948f9d7bdf9878779e9a93ee37a9"
       }
     },
     "reference/troubleshooting": {
@@ -1789,7 +1789,7 @@
         },
         {
           "path": "apps/cli/src/commands/studio.ts",
-          "sha256": "ed398641422f9ed76ed797ac02e1bf33ed8096cd64d11d2ba004a8c488c97aba"
+          "sha256": "1c480170e2c4dd371bc8ceed1be7da37fd5371bb0d317ef8b4609e183e583d18"
         },
         {
           "path": "apps/cli/src/commands/update-output.ts",
@@ -1809,7 +1809,7 @@
         },
         {
           "path": "apps/studio/src/page/WorldLayout.tsx",
-          "sha256": "ebf4a83bba8b947dfaaebb65799ba5788bc69ac137175f4b983dadbf93a1768c"
+          "sha256": "2fbcbbac13f05ea8d9f8f1646fb6c2384150c02f3124e18e1e3915bbdd2ec662"
         },
         {
           "path": "apps/studio/src/page/components.tsx",
@@ -1833,11 +1833,11 @@
         },
         {
           "path": "apps/studio/src/server/run.ts",
-          "sha256": "1b8800dc252fde896837a41401dc43157c548076735e593ef448a31dbbc3bcab"
+          "sha256": "efe1f9a282f3a50ed7fc2f06e246cae80e8a2bb81fa63d8916ce772e21d6ec27"
         },
         {
           "path": "apps/studio/src/server/server.ts",
-          "sha256": "8df4dd44ded0abbad99677ce76feefc5b3008da039b915462d26c1b1deb08df1"
+          "sha256": "61fd4889fd888a3afb7445103afafc8f22a02ca1b216750b7a6ce12ccd5728d1"
         },
         {
           "path": "apps/studio/src/server/session.ts",
@@ -1901,20 +1901,20 @@
         },
         {
           "path": "apps/studio/src/page/workbench/Terminals.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "47b4efd19c522201752fa5bff564cd82fc9061974e7610674cc40f1f830ee67a"
         },
         {
           "path": "apps/studio/src/page/workbench/Chips.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "08a2bc5015f53a426e5469ccf5c7337661b8aad3de3bcc06b2dad3ae4a008eea"
         },
         {
           "path": "apps/studio/src/page/workbench/Composer.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "c4a65e4ba69affa9f6e38d5c2cbc0c19b71e1d2c97850cb61562690c48ac4bdb"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-publication.md#referencetroubleshooting",
-        "revision": "2e07baa0eb4b923970962e07256f5beb90d21876"
+        "record": "knowledge/ongoing/v3.2/stories/002-serious-mode/documentation-check.md#referencetroubleshooting",
+        "revision": "258659b67e52948f9d7bdf9878779e9a93ee37a9"
       }
     },
     "reference/glossary": {
@@ -1933,20 +1933,20 @@
         },
         {
           "path": "apps/studio/src/shared/mode.ts",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "a5c3018e8ea718acb65ab07a39ecdd3b56ccab89dc08bfdff6a0bc44cc340bdd"
         },
         {
           "path": "apps/studio/src/page/workbench/WorkbenchLayout.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "7346a9ed4d3201f0419eff76404da237df740e8fb0ac3c312a3918d66dd8a8e1"
         },
         {
           "path": "apps/studio/src/page/workbench/KnowledgeWindow.tsx",
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "9703e8dd6107a7a0f09dc970a9fcd42dc7f9398be4214063a0c7a6c35037b3c5"
         }
       ],
       "verified": {
-        "record": "knowledge/ongoing/v3.1.1/documentation-check-2026-12-27-release.md#referenceglossary",
-        "revision": "cdc2d430df583adcab74ecdba5bd6f8554289649"
+        "record": "knowledge/ongoing/v3.2/stories/002-serious-mode/documentation-check.md#referenceglossary",
+        "revision": "258659b67e52948f9d7bdf9878779e9a93ee37a9"
       }
     }
   }

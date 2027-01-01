@@ -114,7 +114,7 @@ describe("local artifacts and the changelog (Story v3.1/006, IT-7, IT-8)", () =>
 });
 
 describe("the real Documentation package, installed offline and consumed (IT-R9)", () => {
-  it("validate returns [] and assetInventory 21 rows from the installed package's own data", async () => {
+  it("validate returns [] and assetInventory 22 rows from the installed package's own data", async () => {
     const out = tempDir("rdd-it-r9-out-");
     const local = await produceLocal({ root: repositoryRoot, out });
     const tarball = path.join(local.directory, local.manifest.artifacts[0]!.file);
@@ -148,7 +148,7 @@ process.stdout.write(JSON.stringify({ problems: pkg.validate(input), inventory: 
     expect(result.status, result.stderr).toBe(0);
     const output = JSON.parse(result.stdout) as { problems: unknown[]; inventory: number; exports: string[] };
     expect(output.problems).toEqual([]);
-    expect(output.inventory).toBe(21);
+    expect(output.inventory).toBe(22);
     expect(output.exports).toEqual(expect.arrayContaining(["assetInventory", "formatVersion", "validate"]));
   }, T);
 });

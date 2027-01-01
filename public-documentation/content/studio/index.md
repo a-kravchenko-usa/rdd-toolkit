@@ -36,13 +36,13 @@ To change the view:
 1. In the World, press **Workbench view** at the top right, beside the **Theme** switch. In a window narrower than 1,024 pixels it stands at the right edge, under the clouds that open terminals.
 2. To go back, press **World view** in the top line of the Workbench.
 
-Nothing is closed, saved or sent by a change of view. Open documents keep their unsaved text, terminals keep running with their programs, and a command you have begun to write stays as it is. The view you come to shows the place in the project where you were. A name you are typing for a terminal or a session, and an open menu, are not kept.
+A change of view closes, saves and sends nothing of your work. Open documents keep their unsaved text, terminals keep running with their programs, and a command you have begun to write stays as it is. The view you come to shows the place in the project where you were. A name you are typing for a terminal or a session, and an open menu, are not kept.
 
 Your choice is remembered for you on this computer, not in a project. Every project and every later start of Studio opens in the view you chose last. A page that is already open does not change by itself. If the choice cannot be remembered, the page says "Studio could not remember this view.", and the view then lasts at most until Studio stops. Without a choice, Studio opens in the World.
 
 ## The Workbench {#workbench}
 
-The windows of the Workbench stand side by side and share the page. Only the launcher's window, menus and questions lie over them.
+The windows of the Workbench stand side by side and share the page. Only the launcher's window and small things, such as menus and questions, lie over them.
 
 | Where | What stands there |
 |---|---|

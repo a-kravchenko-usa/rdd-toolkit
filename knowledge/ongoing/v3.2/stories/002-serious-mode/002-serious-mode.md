@@ -24,7 +24,7 @@ The first four were given with the request; the others were discovered as affect
 | 2. Plan | Completed (approved by the orchestrating agent under the Product Owner's delegation of 2026-12-30) | [02-plan.md](./02-plan.md) |
 | 3. Sandbox | Completed (approved by the Product Owner on 2026-12-30, as shown; case `apps/sandbox/src/experiments/v3.2/002-serious-mode/`, route `#/v3.2/002-serious-mode`) | [02b-sandbox-notes.md](./02b-sandbox-notes.md) |
 | 4. Tasks | Completed (approved by the orchestrating agent under the Product Owner's delegation of 2026-12-30) | [03-tasks.md](./03-tasks.md) |
-| 5. Implement | In Progress (13 of 14 parent slices complete; Slice 14 is written and checked, and waits for a commit to verify its pages; the Commit Gate passed on 2026-12-31; next action: the orchestrating agent, the commit) | [03-implementation-log.md](./03-implementation-log.md) |
+| 5. Implement | In Progress (14 of 14 parent slices complete; the work is committed on `v3.2` as `258659b`; the verified pages, the records and five complex tests that are stale in that commit follow in a second local commit, whose gate passed on 2026-12-31; next action: Full Tests on the committed revision, when the orchestrating agent says so) | [03-implementation-log.md](./03-implementation-log.md) |
 | 6. Reconcile | Not Started | |
 
 ## Key Decisions / Open Questions

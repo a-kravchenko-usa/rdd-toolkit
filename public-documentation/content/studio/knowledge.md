@@ -55,7 +55,7 @@ Each row shows what the records say about it, in words:
 | Folder | How many Markdown documents it holds, at any depth |
 | Any other file | "not a document". It opens nothing |
 
-What cannot be read is shown as not known, never as empty or zero, and the row says why when you point at it. Which release is the latest is decided by the recorded dates alone. Several versions with the same date are all marked. When a release date cannot be read, a sentence under **Ongoing** says that "latest" may be incomplete, or that the latest release cannot be determined. The states are [recorded, not verified](/docs/studio/visual-world/#recorded).
+What cannot be read is shown as not known, never as empty or zero, and the row says why when you point at it. Which release is the latest is decided by the recorded dates alone. When several versions share the latest date, all of them are marked. When a release date cannot be read, a sentence under **Ongoing** says that "latest" may be incomplete, or that the latest release cannot be determined. The states are [recorded, not verified](/docs/studio/visual-world/#recorded).
 
 To use the tree:
 

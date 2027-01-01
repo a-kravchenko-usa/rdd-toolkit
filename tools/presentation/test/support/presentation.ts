@@ -46,6 +46,7 @@ export function recordCompatibility(repo: FixtureRepo, digest: string, result = 
 }
 
 const COMPONENT_ENTRIES = ["world", "windows", "commands", "preview", "source"] as const;
+const WORKBENCH_ENTRY = "packages/presentation/src/workbench/index.ts";
 
 /**
  * Makes every component entry of the fixture's package a stub that exports nothing, marked "Not yet provided", whatever this repository's package
@@ -61,6 +62,8 @@ export function stubEntries(repo: FixtureRepo): void {
     manifest.sideEffects = manifest.sideEffects.filter((file) => file !== `./dist/${entry}/browser.js`);
     contracts = contracts.replace(`| \`./${entry}\` | Provided |`, `| \`./${entry}\` | Not yet provided |`);
   }
+  // Story v3.2/002: the internal Workbench entry is made of the entries above, so it holds nothing while they do
+  repo.write(WORKBENCH_ENTRY, "export {};\n");
   repo.write("packages/presentation/package.json", `${JSON.stringify(manifest, null, 2)}\n`);
   repo.write("packages/presentation/CONTRACTS.md", contracts);
 }
@@ -71,6 +74,7 @@ export function stubEntries(repo: FixtureRepo): void {
  */
 export function completeEntries(repo: FixtureRepo): void {
   for (const file of ["package.json", "CONTRACTS.md"]) cpSync(path.join(repositoryRoot, "packages/presentation", file), path.join(repo.root, "packages/presentation", file));
+  cpSync(path.join(repositoryRoot, WORKBENCH_ENTRY), path.join(repo.root, WORKBENCH_ENTRY));
   const contracts = readFileSync(path.join(repositoryRoot, "packages/presentation/CONTRACTS.md"), "utf8");
   for (const entry of COMPONENT_ENTRIES) {
     if (contracts.includes(`| \`./${entry}\` | Provided |`)) {

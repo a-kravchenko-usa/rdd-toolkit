@@ -525,7 +525,7 @@ stop for the orchestrating agent; Slice 13 is blocked, 14 only on direction
 
 ## Slice 14: Documentation
 
-**Written and checked, 2026-12-31; not closed: `verify-page` needs committed sources.**
+**Complete, 2026-12-31.** Written and checked first, then open until the commit, as `verify-page` needs committed sources; see *Slice 14, closed* below.
 
 **Directions of the orchestrating agent (2026-12-31).** Slices 10 to 12 are accepted with their recorded differences. Slice 14 starts before 13: no sentence on whether the choice of view lasts or on what Studio keeps outside a project. The pages are for a reader who has never seen the Workbench; the working name of the Story appears nowhere. After 14 stop; no Full Tests, as slice 13 changes the server. **No change and no build under `apps/` and `packages/` meanwhile: the Product Owner may be trying the present build, and a Studio that he starts from this working copy is his.**
 
@@ -643,3 +643,65 @@ Typecheck and lint of the five changed workspaces: clean. SC-005 was tried first
 Reused from slice 13 and the correction after slice 12, nothing they depend on having changed: `public-documentation` whole; `tools/distribution` inventory, statements, policy, boundary; `tests/browser` mode-switch, theme-first-picture, theme-pages-follow, theme-not-remembered, world-contrast. CPU 224 % at most.
 
 **The failure: one cause, a real fault of this Story, first failed attempt of both tests.** `tools/methodology` `boundary.test.ts` forbids the names of the methodology's own files in every source. The invented manifest of the Sandbox case (`data/project.ts`) named two of them. They carried nothing: the manifest now has empty lists. Five screens of the case are the same pixel for pixel. It was not seen earlier because no slice ran that workspace.
+
+## First commit
+
+`258659b` on `v3.2`, 2026-12-31, made by the orchestrating agent after the Commit Gate above; not pushed. It changed two trivial things before: a blank line at the end of `layout/kept.ts`, and the scratch path in this log's standing directions.
+
+## Slice 14, closed
+
+**Complete, 2026-12-31, after the commit.**
+
+- **Second look at the nine pages** against the sources at `258659b`. Three sentences corrected, none with a declared source: that a change of view saves and sends nothing (the choice itself is kept since slice 13; it now speaks of the user's work), what lies over the tiled windows, and that in a tie it is the latest date that counts.
+- **`verify-page`, nine times,** one page each with its heading in the [record](./documentation-check.md). No digest was written in any other way; no digest of zeros is left.
+
+| Check | Result | Time |
+|---|---|---|
+| `tools/presentation impact` | no drift, no open page | |
+| `public-documentation`, whole, by the recording runner without the build step | 120 passed | 2 s |
+| Lint and typecheck of `public-documentation` | clean | |
+
+No failed attempt. **All 14 parent slices are complete.** Full Tests follows on the committed revision.
+
+## Commit Gate of the second commit
+
+**Passed, 2026-12-31;** one test only on its third attempt, under a direction for it alone (below). What the commit holds: the two corrected pages, `sources.json`, five test files of `tools/presentation`, `tools/distribution` and `tests/browser`, the records and the generated status file. No product code. Run in the private copy, brought to `258659b` first, so that the results name the revision.
+
+| Ring | Command (filters shortened) | Workers | Result | Time |
+|---|---|---|---|---|
+| 0 | typecheck and lint of `public-documentation` and `tools/presentation` | 2 | clean | |
+| 0 | `public-documentation`, whole | 4 | 120 passed | 5 s |
+| 0 | `tools/presentation -- impact local guards` | 2 | 63 passed, **1 failed** | 10 s |
+| 0 | `tools/presentation`, whole, with its complex tests | 2 | 356 passed, **1 failed** | 222 s |
+| 0, again | `tools/presentation -- presentation-release packed-artifact`; then `presentation-version`, which uses the same helper | 2 | 22 and 27 passed | 148 s, 68 s |
+| 1 | `apps/studio -- documents-links` (every link in Knowledge); `tools/methodology`, whole | 4, 2 | 16 and 487 passed | 3 s, 12 s |
+| 2 | `packages/core` and `packages/agents`, whole: not run since 2026-12-27 | 4 | 1,284 and 449 passed | 29 s, 19 s |
+
+Reused: everything else of the Commit Gate at the first commit, as no product code has changed. CPU 472 % at most.
+
+**Two failures, both stale tests (class 2), first failed attempt each, passed on the second:**
+
+- `local.test.ts` counts the picture placeholders of the real pages: 21, and 22 since `VA-22`. Slice 14 had raised the count in `public-documentation` alone.
+- `presentation-release.test.ts` recreates the package as it was before its component entries existed, by emptying five entries. The internal entry `./workbench` of this Story is made of them and was not emptied, so the compiler failed before the message that the test expects. The helper now empties it too, and restores it. No assertion changed, and the release tool was right.
+
+**Why they were not seen earlier:** both are complex infrastructure tests. Slice 12 ran `presentation-build` of this group alone, and the first Commit Gate took the ordinary files; **so `258659b` holds both stale tests, and the second commit corrects them.** Full Tests leaves complex tests out and would not have shown them.
+
+### The other complex tests that this Story affects
+
+No slice and neither gate had run them, although an affected complex test belongs to its slice: a gap in the checks of slices 2, 3, 11 and 13. Run now, for the same commit:
+
+| Command (filters shortened) | Workers | Result | Time |
+|---|---|---|---|
+| `tools/distribution`, its 13 complex files: the real package is assembled, packed, installed and used | 2 | 253 passed, **2 failed** | 337 s |
+| `tools/distribution -- assembly publication`, after the correction | 2 | 76 passed, **1 failed** | 31 s |
+| `tests/browser -- bc-12` | 2 | 2 passed, **2 failed**; after the correction: 4 passed | 11 s, 11 s |
+| `apps/cli -- studio-working-tree-scenarios`; `tests/reporter`, whole | 2, 4 | 4 and 107 passed | 3 s, 17 s |
+
+**All are counts that had gone stale (class 2); the package, its installation and the entries are right.**
+
+- `publication.test.ts` and `assembly.test.ts`: 288 files of the package, 293 since the five modules of slices 2 and 13. The first passed on its second attempt.
+- `bc-12.test.ts`: 249 internal names of the foundation, 255 since slices 3 and 11, as the package's own test counts them. Passed on the second attempt.
+- **`assembly.test.ts`, "assembles the 293 declared entries …": three attempts.** The work on it stopped after the second. First attempt: `expected 293 to be 288`, line 223. Second: `expected [ … ] to have a length of 212 but got 217`, line 228, the modules that run. I had corrected the first number without reading on. Looked at outside the test, with the tool's own `stageCandidate`: 217 modules, 212 and the five of this Story (`server/mode/file.js`, `messages.js`, `service.js`, `server/settings/word-file.js`, `shared/mode.js`); the two assertions after it agree already (`dist/index.js` alone admitted, four omitted as types).
+  - **Direction of the orchestrating agent,** the same night, on the Product Owner's words for it («Все, что нужно там по тестам, по имплементации, я разрешаю»), after it had checked the five modules itself: one single further attempt for this one test, no standing exception.
+  - **Third attempt:** line 228 reads 217; `tools/distribution -- assembly`, 2 workers: **39 passed**, 26 s.
+- **`258659b` holds all of these stale tests** (`local`, `presentation-release`, `assembly`, `publication`, `bc-12`); the second commit corrects them.
